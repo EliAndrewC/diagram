@@ -70,7 +70,7 @@ pub struct At<'a> {
 }
 
 // Whether `l` is the lane's move `m`.
-pub(super) fn is(l: &Value, m: &str) -> bool {
+pub(in crate::dispatch) fn is(l: &Value, m: &str) -> bool {
     l["event"] == moves::MOVE && l["move"] == m
 }
 
@@ -79,7 +79,7 @@ pub(super) fn text(l: &Value, key: &str) -> String {
 }
 
 // The feature and the ids of the run-list name `name` (`477 T16,T17 (repair r9)` -> `477`, `T16,T17`).
-pub(super) fn feature_ids(name: &str) -> (&str, &str) {
+pub(in crate::dispatch) fn feature_ids(name: &str) -> (&str, &str) {
     let mut words = name.split_whitespace();
     (
         words.next().unwrap_or_default(),

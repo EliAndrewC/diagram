@@ -173,6 +173,16 @@
     "why": "On trial from S2548: whether a finished task costs less at low effort, its second builders and its reds at promotion counted (`docs/process/audits/builder-effort.md`). To end the trial at once: `session`.",
     "place": "never moved: the trial runs inside the value by-turns, the two arms side by side, so no before and after judges it; S2560 reads the trial and sets the value that stands"
   },
+  "builder-model": {
+    "takes": [
+      "session",
+      "measurements-on-sonnet"
+    ],
+    "default": "measurements-on-sonnet",
+    "sets": "the model the lane's runner starts a run-list builder on: the session's for all (session), or Sonnet for a plain measurement and the session's for the rest (measurements-on-sonnet): its first type Measurement, its kind docs, its sort one figure or a quick count; a builder that mends a red, and a task two Sonnet builders stopped on, are always on the session's",
+    "why": "Set ahead of its trial at the GM's word (S2591): Sonnet costs half as much a token, and a plain count follows a procedure (`docs/process/audits/builder-model.md`). To end it at once: `session`.",
+    "place": "never moved: no before and after judges it; S2582 reads the tasks built on Sonnet against those before and sets the value that stands"
+  },
   "embed-places": {
     "takes": "count",
     "default": "1",

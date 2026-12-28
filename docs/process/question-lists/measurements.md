@@ -12,19 +12,22 @@ Each has two lines. **SETTLED BY** is the cheap look that answers it in the comm
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer, and neither is a
 review nobody asked for. The rules are in [answering.md](answering.md). A bar marked GUESS has not been measured.
 
-| # | The question | When | One figure | Two compared | A tool |
-|---|---|---|---|---|---|
-| 1 | What will be decided from it? | before | yes | yes | yes |
-| 2 | Can something already tell us, and is it worth what it ties up? | before | yes | yes | yes |
-| 3 | What exactly is being counted, and does the name say so? | after | yes | yes | yes |
-| 4 | Which cases were counted, out of how many, and what was left out? | both | yes | yes | yes |
-| 5 | Is everything in its right place, and do the parts add up? | after | yes | yes | yes |
-| 6 | Are the two things compared alike? | both | no | yes | no |
-| 7 | Is every number measured, or is one a guess? | after | yes | yes | no |
-| 8 | Could one odd case or chance explain it, and how much of the whole is it? | after | yes | yes | no |
-| 9 | Can someone else get the same figure, and has anyone checked it? | after | yes | yes | yes |
-| 10 | Is everything that was asked answered, and the rest written down? | after | yes | yes | yes |
-| 11 | What should it take, and how far from that is it? | both | yes | yes | yes |
+| # | The question | When | One figure | An analysis | Two compared | A tool |
+|---|---|---|---|---|---|---|
+| 1 | What will be decided from it? | before | yes | yes | yes | yes |
+| 2 | Can something already tell us, and is it worth what it ties up? | before | yes | yes | yes | yes |
+| 3 | What exactly is being counted, and does the name say so? | after | yes | yes | yes | yes |
+| 4 | Which cases were counted, out of how many, and what was left out? | both | yes | yes | yes | yes |
+| 5 | Is everything in its right place, and do the parts add up? | after | yes | yes | yes | yes |
+| 6 | Are the two things compared alike? | both | no | no | yes | no |
+| 7 | Is every number measured, or is one a guess? | after | yes | yes | yes | no |
+| 8 | Could one odd case or chance explain it, and how much of the whole is it? | after | yes | yes | yes | no |
+| 9 | Can someone else get the same figure, and has anyone checked it? | after | yes | yes | yes | yes |
+| 10 | Is everything that was asked answered, and the rest written down? | after | yes | yes | yes | yes |
+| 11 | What should it take, and how far from that is it? | both | yes | yes | yes | yes |
+
+**An analysis** is a measurement whose result is a judgment and not a figure alone: why, whether it is worth doing, what it should be. It
+answers what one figure does, and its builder stays on the session's model where a plain figure's may not (the setting `builder-model`).
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less -->
 **A quick count** answers questions 1, 3, 4 and 10 alone, and 11 as well where it reports a cost (`SORT="quick count: 11"`). It is one

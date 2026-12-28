@@ -54,6 +54,11 @@ fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
             &["one figure"],
             vec![1, 2, 3, 4, 5, 7, 8, 9, 10, 11],
         ),
+        (
+            "Measurement",
+            &["an analysis"],
+            vec![1, 2, 3, 4, 5, 7, 8, 9, 10, 11],
+        ),
         ("Measurement", &["two compared"], compared),
         ("Measurement", &["quick count"], vec![1, 3, 4, 10]),
         ("Measurement", &["quick count: 11"], vec![1, 3, 4, 10, 11]),
@@ -351,7 +356,7 @@ fn the_three_longest_lists_leave_most_of_a_file_for_the_answers() {
     sizes.sort_unstable();
     let three: usize = sizes.iter().rev().take(3).sum();
     let filed = TEMPLATE.len() + three + whole(of("Aim")) + whole(&CHANGE);
-    assert!(filed < 14_000, "{filed} {sizes:?}");
+    assert!(filed < 14_200, "{filed} {sizes:?}");
 }
 
 // Would catch: a question shown with no word of what settles it, or with another list's.

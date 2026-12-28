@@ -31,6 +31,15 @@
 - **Taken**: the move first, for six agents that follow a procedure or a checklist (`downgrade_after_trial`). The GM: "doing things like
   cutting over to Sonnet in advance of some of the measurements that we would ordinarily take ... seems like it is probably worth doing".
   The week's usage ran at some 2.3% an hour, against 1% wanted.
-- **Kept on Opus**: what judges (`round-arbiter`, `pace-look`, `spec-fidelity` on a spec or a plan's decisions), and `escalation-check`,
+- **Rejected**: the same for what judges (`round-arbiter`, `pace-look`, `spec-fidelity` on a spec or a plan's decisions), and `escalation-check`,
   which failed on Sonnet on 2026-11-26.
 - **Reopens**: S2582's figures: a fault let through that Opus found, or a run that costs no less.
+
+## A builder of a plain measurement, on Sonnet ahead of its trial (2026-12-28, S2591, the GM)
+
+- **Weighed**: every builder on the session's model, as since 470 T103, against Sonnet where the work follows a procedure. The entry "A
+  builder's model" reopened: the GM asked for Sonnet "if you are just taking a measurement".
+- **Taken**: `session_tier_named` with one exception, started by the lane's runner and not pinned in the file, so that one setting,
+  `builder-model`, ends it. Why these tasks and no others: `docs/process/audits/builder-model.md`.
+- **Reopens**: S2582's figures: a plain figure made on Sonnet that a later reader corrects, or a finished task that costs no less.
+- **Measurements**: `measurements/2026-12-28/s2591-plain-measurements/results.md`, the 24 plain measurements before it.

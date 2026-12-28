@@ -16,19 +16,38 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.tier_pinned"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     }
   ],
   "named_by": [
     "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
     "docs/process/CHEAPER_CHECK_PROVED/history.md",
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
+    "docs/process/audits/builder-model.md",
     "docs/process/feature-work/part-2.md",
-    "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
+    "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/model/tests.rs"
   ],
   "names": [
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "docs/process/audits/builder-model.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2582"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2591"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -41,6 +60,58 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2591"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/read.py",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/read.py",
+      "name": "S2548"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/read.py",
+      "name": "S2591"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/results.md",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/results.md",
+      "name": "S2151"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/results.md",
+      "name": "S2164"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/results.md",
+      "name": "S2165"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/results.md",
+      "name": "S2311"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/results.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/results.md",
+      "name": "S2583"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/results.md",
+      "name": "S2591"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/results.md",
+      "name": "529 T04"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/results/2026-12-23T17-31-51Z/commands.txt",
@@ -67,6 +138,14 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.tier_pinned"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/tests.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     }
   ]
 }
