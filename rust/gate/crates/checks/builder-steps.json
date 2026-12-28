@@ -309,7 +309,13 @@
         "those paths put in order by their parts, 7 each": 0.015,
         "three lists of 55 KB, 98 manifests and the few files changed read": 0.005
       },
-      "takes": 0.15
+      "takes": 0.15,
+      "judged": {
+        "verdict": "adopt",
+        "by": "builder-step-check-2026-12-28T234025Z",
+        "on": "2026-12-28",
+        "key": "7435480b9cbaf97b"
+      }
     },
     {
       "step": "builder-checks: rust test --reaching",
