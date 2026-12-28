@@ -16,17 +16,12 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use crate::guards::coordinator_hooks::common_of;
-use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::make::invoked;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{notice_once, Answer, Event};
 use l7r_lane::quiet_job::{dir, FILING, FILINGS, RECORDS};
 use l7r_text::layout::Layout;
 use l7r_text::shape::strip_heredocs;
-
-// The escape's token, in the command.
-// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
-const TOKEN: &str = "WAKE_OK";
 
 // How many texts deep a make is looked for, the command's own the first: the session's filings of 2026-12-25 went four deep, a script that runs
 // another that takes in a third. It bounds a script that runs itself.
@@ -154,8 +149,8 @@ fn is(cmd: &str, cwd: &Path) -> bool {
         && makes.iter().all(|m| of(&FILINGS, m) || of(&RECORDS, m))
 }
 
-// What the call `input` is answered where it is a filing: run as a quiet job, or refused for an escape with no reason. None for any other
-// call, for one that `WAKE_OK` keeps, and where the job's script could not be written.
+// What the call `input` is answered where it is a filing: run as a quiet job. None for any other call, and where the job's script could not
+// be written.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
 pub(super) fn answer(
     event: &Event,
@@ -166,14 +161,6 @@ pub(super) fn answer(
     let (cmd, cwd) = (field(input, "command"), field(&event.input, "cwd"));
     if !is(cmd, Path::new(cwd)) {
         return None;
-    }
-    match escape_or_refuse(cmd, TOKEN) {
-        Escape::Refused(why) => return Some(vec![Answer::Refuse(why)]),
-        Escape::Escaped(why) => {
-            fire("escaped", &why, "wake-ok");
-            return None;
-        }
-        Escape::None => {}
     }
     let id = field(&event.input, "tool_use_id");
     let ti = apart(input, id, Path::new(cwd), clone)?;

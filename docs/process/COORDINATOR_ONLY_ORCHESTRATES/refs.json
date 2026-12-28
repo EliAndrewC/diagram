@@ -306,6 +306,10 @@
       "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
     },
     {
+      "file": "rust/guard/session/src/guards/foreground_hooks.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/agent.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
     },

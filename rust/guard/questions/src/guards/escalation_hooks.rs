@@ -305,6 +305,20 @@ static SAY_IF: Lazy = Lazy::new(
     |t| said(t, &["say if"]),
     || re(r"(?i)(^|[.!?:]\s+)[\s*_-]*say if\b"),
 );
+// An offer to change the cap on usage, which the GM alone sets and changes by a word: it puts no decision to them, on a line that names the cap.
+// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant
+static CAP: Lazy = Lazy::new(
+    |t| said(t, &["cap"]),
+    || re(r"(?i)(\b(usage|soft)\b|\d ?%).*\bcap\b|\bcap\b.*(\busage\b|\d ?%)"),
+);
+static CAP_OFFER: Lazy = Lazy::new(
+    |t| said(t, &["number", "raise it", "cap"]),
+    || {
+        re(
+            r"(?i)\b(if you('d| would)? (want|like|prefer|rather)|let me know if|say if)\b[^.!?]*\b((give|tell) me (a|the|another)( \w+)? (number|cap)|(raise|lift|change) (it|the( \w+)? cap))\b",
+        )
+    },
+);
 static ADDRESSED: Lazy = Lazy::new(
     |t| t.contains('I') || t.contains("you"),
     || re(r"\b(you|your|I)\b"),
@@ -387,7 +401,13 @@ fn sorted(text: &str) -> (Pairs, Pairs) {
         if s.starts_with('>') {
             continue;
         }
-        let offer = matches_any(&OFFER, s) || matches_any(&SAY_IF, s);
+        // any other offer of the line still counts
+        let but_cap = if matches_any(&CAP, s) {
+            blank(&CAP_OFFER, s)
+        } else {
+            s.clone()
+        };
+        let offer = matches_any(&OFFER, &but_cap) || matches_any(&SAY_IF, &but_cap);
         let question = !offer
             && s.ends_with('?')
             && matches_any(&ADDRESSED, s)

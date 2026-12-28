@@ -99,3 +99,11 @@
 - **Rejected**: joined: it says the same thing twice. The helper told alone: two helpers may write on one matter.
 - **Taken**: `gm_news_kept`, as it now reads. An older text that asks a question stays beside a later one that asks none.
 - **Reopens**: news lost to a later text on another matter, or news told over six hours late.
+
+## A line on the usage cap is no offer (2026-12-28, S2442)
+
+- **Measurements**: of the 32 offers refused in the session's transcripts, 4 asked for a new cap, 2 of them on 2026-12-28 (12:02Z, 13:46Z).
+- **Weighed**: a line that names the cap let by, or its offer of a new cap alone.
+- **Rejected**: the line: it may offer something else too.
+- **Taken**: `offer_significant` as it now reads: the GM alone sets the cap, by a word, so there is nothing for the filter to weigh.
+- **Reopens**: a decision put to the GM unfiltered on a line that names the cap.

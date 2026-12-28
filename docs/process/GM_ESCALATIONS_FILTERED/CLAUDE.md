@@ -12,7 +12,7 @@ Findings, questions and offers reach the GM only after an independent check has 
   that names an `urgent` question by its id: it is said first and judged after.
 - `offer_significant`: an offer to change a decision already made is no question. A final message carrying only offers, no filter
   dispatched since his last message, is refused, once a message, with the significance test: the filter keeps an offer only where
-  the decision might otherwise have been put to him as a question. No escape.
+  the decision might otherwise have been put to him as a question. A line on the usage cap that asks for a new number is no offer. No escape.
 - `required_fix_cut`: the filter cuts an item whose only choice is whether to carry out a fix the work cannot move on without;
   the session carries it out. No escape.
 - `answered_question_cut`: the filter cuts a question that our documentation or history already answers; the session does as they

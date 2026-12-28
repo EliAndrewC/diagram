@@ -179,3 +179,20 @@
 - **Rejected**: by the ask: one on a slow run may find a stopped lane.
 - **Taken**: `asks_nothing_kept`, and `desk_answers_first` and `GM_ESCALATIONS_FILTERED.gm_news_kept` as they now read.
 - **Reopens**: work that stood still told late since its helper wrote `GM:`, or a watchdog that died unseen with its waiter gone.
+
+## One repair carried through a chain of the session's own jobs (2026-12-28, S2442; the GM)
+
+- **Measurements**: 139 turns from 2026-12-25T20:48Z to 12-28T14:56Z were opened by the end of a command, 89 with `WAKE_OK=`, 50 without; 95 of those
+  commands were sent in a turn that the GM had not opened (counted 2026-12-28, the session's transcript).
+- **Weighed**: a further attempt after S1532, S1780, S1844 and S1877, not enough because too loose: S1532's `WAKE_OK=` had no bound, and S1780's
+  `BY_HAND_OK` opens as many commands again and stood in each job of the stopped promotion; and other: S1844 took the wakes of the watchdog and
+  left the session's own jobs with it, and S1877 mended the count, not the wakes.
+- **Weighed**: every second `WAKE_OK=` in 30 minutes refused, or any further job in a turn that a job's end opened.
+- **Rejected**: the token alone: half the wakes had none, 56 of the 125 refused stood in a turn of the GM's, and 3 of 6 sound uses were stopped.
+- **Taken**: `one_wake_kept`, whatever the job runs. Replayed over those days it refuses 73 of 214 jobs, 18 of them without the token.
+- **Weighed**: a job counted when sent, or once the call has passed. **Rejected**: when sent: a command mended after another guard's refusal
+  would be the second.
+- **Weighed**: the unfiled hold passing a file under two minutes old, or seeing the filing. **Rejected**: the age: a file truly left would pass its Stop.
+  **Taken**: `wait_for_conditions` also sees a filing by the gate's own program, as the lane's runner files; the Reopens case of "The line
+  `UNFILED_OK`, and what a running filing is" (2026-12-24).
+- **Reopens**: a matter handed to the desk that came back undone in more than 1 of 10 (GUESS), or over 4 turns an hour that the GM did not start.

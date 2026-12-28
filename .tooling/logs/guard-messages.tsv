@@ -130,7 +130,6 @@ key	verdict	chars	guard	kind	by	over	head
 280e9cfb59ece02a	PASS	438	repo-safety-hooks	refuse	af9cd2f4b39f724fb		BLOCKED (repo-safety): `git push` writes in <path>: the GM does all git
 286afdd9c2cfb57a	PASS	372	repo-safety-hooks	refuse	af9cd2f4b39f724fb		BLOCKED (repo-safety): `git commit` writes in <path>: the GM does all git
 288a00f04ff5666b	PASS	1166	gm-tree-hooks	refuse	message-check aa7ab3963055a2063		gm-assistant's main working tree was changed while this command ran: <path> <path>
-28b085e7144d6ade	PASS	118	foreground-hooks	notice	a0c0f51b750058445		foreground: `make owe` was started in the background. Its completion notice wakes
 28ed2f967f9e8c01	PASS	322	builder-brief-hooks	refuse	a3900cbb5068a6ab1		BLOCKED (builder-brief): N TN's builder is sent as subagent_type "claude", so it
 2a0e76789d84a9f6	BASELINE	337	batching-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (batching): N of your last N turns were one quick call
 2a26f5646f3c8275	BASELINE	337	workflow-hooks	refuse	unreviewed - workflow, its refusals reworded by S96 alone, a family of 11 keys: 19 shown in its busiest 7 days, 14,060 characters at most, under 11 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: an agent() call with no agentType: agent('x', {label: 'a'}) A default
@@ -161,7 +160,6 @@ key	verdict	chars	guard	kind	by	over	head
 30d95262d0f5c94f	PASS	652	research-switch-hooks	refuse	aef7d53f47f17f33a		BLOCKED: make page-session - research is DEFERRED (make switches; since N-N-NTN:N:NZ by
 3132f34d74338959	PASS	545	archive-first-hooks	refuse	message-check a0d2db60160d85a89		The source archive already holds this page (captured N-N-N) - read it
 316d437076e768cc	PASS	175	builder-confine-hooks	refuse	message-check ab3af79494e9e0804		BLOCKED: BUILDER_CONFINE_OK with no reason given. Give one where the token is,
-31b9d19748d2cb8f	PASS	215	foreground-hooks	notice	a0c0f51b750058445		foreground: this filing runs as a quiet job: its failure wakes you,
 31cc9cd5be61446f	PASS	405	archive-first-hooks	refuse	message-check a0d2db60160d85a89		The source archive already holds this page (captured N-N-N) - read it
 324871588d6adbdb	BASELINE	415	house-style-hooks	notice	unreviewed - house-style's both-spellings notice, a family of 2 keys: 20 shown a session, 8,300 characters, under 2 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style, in this command payload: `centre`. Not corrected for you: this
 335e54eacc055a46	BASELINE	362	coordinator-hooks	refuse	unreviewed - coordinator, its refusals reworded by S96 alone, a family of 25 keys: 312 shown in its busiest 7 days, 246,480 characters at most, under 25 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: <path> - the coordinating session's own code changes go to a
@@ -195,6 +193,7 @@ key	verdict	chars	guard	kind	by	over	head
 3a485398144b0bfa	PASS	505	readme-hooks	refuse	aa15677f9cbf0f681		BLOCKED: writing a README (README.md').write_text). A README is not loaded into context;
 3a7aebecb09d29c8	BASELINE	162	idle-tests-hooks	notice	unreviewed - stood before 451 T170		idle-tests: ran NTNZ in Ns on N (<path>; suspends N, deferrals N):
 3ae2bbbbc60d906b	PASS	592	shell-check-hooks	refuse	af182aec969551eba (a second review failing on BREVITY alone - the text stands, the round arbiter's standing rule, ask:guard-wordings-sleep-and-slot; the first: a04b1ee97c197148c, key de9adc32fa0028d3)		BLOCKED: a backtick span that bash will EXECUTE: `make done`. Inside double
+3ae98f06e42384b4	PASS	356	foreground-hooks	refuse	aafb10eb1a95ac618		BLOCKED (foreground): a job of yours ended and opened this turn, and
 3b4219808fe0288e	PASS	415	guard-file-hooks	notice	abde8c175b2761729		This is the ROSTER OF ROLLED HAMLETS, and it is a GUARD
 3c4db61b4fe5be8b	PASS	582	make-only-hooks	refuse	af6e4fbe17abad75a		BLOCKED: a GUARD FILE written from a shell command. Run this instead:
 3c518d125bb41c89	PASS	165	static-runs-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: FOREGROUND_OK with no reason given. Give one where the token is,
@@ -811,7 +810,6 @@ e9605cb27fb66f7a	BASELINE	390	coordinator-hooks	refuse	unreviewed - coordinator,
 e9810070116d2696	FAIL	598	no-poll-hooks	refuse	a4ed291362791fe3a		BLOCKED (no-poll): this wait sleeps up to N s between its checks,
 ea33fda924b402d0	PASS	494	builder-confine-hooks	refuse	a4a7ada2fec86acf2		BLOCKED (builder-confine): `cargo` compiles, and <path> is a light tree, where nothing
 ea77cad127a936ea	PASS	602	agent-prefix-hooks	refuse	a6418ff26764dc897		BLOCKED: N characters of this prompt repeat an earlier `quote-check` dispatch's, from
-ea8da9d0de237717	PASS	126	foreground-hooks	notice	message-check a0c789fd65634174a		foreground: `make file-staged` was started in the background. Its completion notice wakes
 eb8dbc9f738d4fce	BASELINE	467	gm-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write into gm-assistant's main working tree (<path>). A dirty main
 ebb74cc3bb3416c9	PASS	244	escalation-hooks	refuse	message-check a68e7ef1a11fc40cc		QUESTIONS WAIT ON THE GM and your final message does not put
 ebc04c6560fd5603	PASS	199	set-down-hooks	refuse	name alone, from 61da3047a0df6dc1, 199 characters: the task's title as its file lists it, T259 -> T259 [touches: none]		BLOCKED: feature N-x has N open task(s) and nothing is running -

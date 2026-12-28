@@ -11,8 +11,8 @@
 // WHAT PASSES:
 // - a commit a filing HELD BACK, whose directory owes its FAITHFUL or its closing: the filing keeps the tree's place in [`KEPT`]
 //   (`rust/gate/crates/land_filing/src/file_staged/kept_ref.rs`), so what that ref holds has been through a filing;
-// - a FILING RUNNING: a background shell of one of [`FILERS`], or of a script that makes one; a detached make of one standing in the
-//   tree; or another process holding the tree's commit lock ([`LOCK`]);
+// - a FILING RUNNING: a background shell of one of [`FILERS`], or of a script that makes one; a detached make of one, or the gate's own program at one,
+//   standing in the tree; or another process holding the tree's commit lock ([`LOCK`]);
 // - what a running AGENT THAT COMMITS THERE ([`AGENTS`]) writes, its own to file at its end ([`Agent::owns`]): its feature's
 //   directory, the records and saved measurements, or a verdict-apply's decision directories - never the coordinator's own work beside it.
 // The coordinator's tree is the layout's, judged wherever in the repository the session stands as its turn ends (a `cd` switches

@@ -91,6 +91,10 @@
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.offer_significant"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.question_filtered"
     },
     {
@@ -579,6 +583,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2441"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2442"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",

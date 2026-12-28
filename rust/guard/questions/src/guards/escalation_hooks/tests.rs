@@ -397,6 +397,32 @@ fn a_report_of_an_ask_a_check_s_question_or_a_figure_is_no_ask() {
     }
 }
 
+// The cap on usage is the GM's alone to set, so a line that says how to change it offers no decision. Would catch the turn spent on one (the
+// lines are the session's of 2026-12-28), and another offer let by because its line names the cap.
+// Asserts GM_ESCALATIONS_FILTERED.offer_significant.
+#[test]
+fn a_line_on_the_usage_cap_is_no_offer_and_another_offer_beside_it_is() {
+    let cap = [
+        "**At this pace, we'll reach the 25% cap around 9:30 AM and the builders will wind down.** If you'd like them to keep going, give me a new number.",
+        "- **Usage is at 23%,** so the builders will probably wind down within the next hour or so at your 25% cap. If you want them to keep going, tell me a new number.",
+        "**The soft cap stays off after the reset too**, so nothing will slow the builders down. If you want it back, give me a number.",
+        "Usage is at 90%, and the cap is at 95%. If you'd like more headroom, raise it.",
+    ];
+    for s in cap {
+        let (asks, offers) = classify(s);
+        assert!(asks.is_empty() && offers.is_empty(), "{s}");
+    }
+    let offers = [
+        "Usage is at 23% of the 25% cap. If you want them to keep going, tell me a new number. I can revert the map.",
+        "We'll reach the 25% cap by noon. If you'd rather it be plain, that's a one-line change.",
+        // no cap named: a number of something else
+        "Twelve builders run. If you want fewer, give me a new number.",
+    ];
+    for s in offers {
+        assert_eq!(classify(s).1.len(), 1, "{s}");
+    }
+}
+
 // Asserts GM_ESCALATIONS_FILTERED.question_filtered.
 #[test]
 fn a_question_owes_the_filter_once_and_a_dispatch_since_the_gm_answers_it() {

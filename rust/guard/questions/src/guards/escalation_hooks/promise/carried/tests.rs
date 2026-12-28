@@ -67,6 +67,17 @@ fn a_filing_is_found_detached_or_in_a_script() {
     assert!(!makes(&proc, &tree, &targets));
     process(&proc, 24, "make -s file-staged", "", &tree.join("rust"));
     assert!(makes(&proc, &tree, &targets));
+    // the lane's runner files by the gate's own program, and its launcher
+    for (pid, gate) in [
+        (25, "/t/debug/l7r-gate-task file-staged --form file"),
+        (26, "/bin/bash /x/scripts/gates/l7r-gate.sh file-staged"),
+    ] {
+        let alone = d.join(format!("proc{pid}"));
+        process(&alone, 30, "/t/debug/l7r-gate-lane watchdog", "", &tree);
+        assert!(!makes(&alone, &tree, &targets));
+        process(&alone, pid, gate, "", &tree);
+        assert!(makes(&alone, &tree, &targets), "{gate}");
+    }
     let script = d.join("file it.sh").with_file_name("file.sh");
     std::fs::write(&script, "#!/bin/sh\ncd /d && make -s file-staged MSG=x\n").unwrap();
     let quiet = d.join("count.sh");

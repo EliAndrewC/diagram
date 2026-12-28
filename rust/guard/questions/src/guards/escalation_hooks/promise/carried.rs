@@ -78,10 +78,20 @@ fn hand_session(proc: &Path, sid: &str) -> Option<String> {
         .and_then(|(at, _)| Some(at.file_name()?.to_string_lossy().into_owned()))
 }
 
-// Whether a process under `proc` standing in `tree` runs a make of one of `targets`, as a filing started detached does.
+// Whether a process under `proc` standing in `tree` runs one of `targets`: a make of it, as a filing started detached does, or the gate's own
+// program, by which the lane's runner files.
 pub(super) fn makes(proc: &Path, tree: &Path, targets: &[&str]) -> bool {
     commands(proc)
-        .filter(|(_, w)| program(w) == "make" && w.iter().any(|x| targets.contains(&x.as_str())))
+        .filter(|(_, w)| {
+            // the program itself, or its launcher, a script
+            let gate = |w: &String| {
+                w.rsplit('/')
+                    .next()
+                    .is_some_and(|n| n.starts_with("l7r-gate"))
+            };
+            (program(w) == "make" || w.iter().take(2).any(gate))
+                && w.iter().any(|x| targets.contains(&x.as_str()))
+        })
         .any(|(at, _)| std::fs::read_link(at.join("cwd")).is_ok_and(|d| d.starts_with(tree)))
 }
 

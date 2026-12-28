@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# test-foreground-hooks.sh - prove foreground-hooks still bites (feature 501 T30, S1532): the coordinating session's `make file-staged` runs
+# test-foreground-hooks.sh - prove foreground-hooks still bites (feature 501 T30, S1532, S2442): the coordinating session's `make file-staged` runs
 # as a quiet job, its `make wait-for` starts in the background with its timeout dropped, any other foreground call is capped at the knob coordinator-foreground-s and told so once;
-# a call already in the background, a subagent and a clone with no pool pass. Red when the guard is deleted: no rewrite.
+# one more job in a turn that a job's end opened is refused within 30 minutes; a call already in the background, a subagent and a clone with no pool pass. Red when the guard is deleted: no rewrite.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/foreground-hooks.sh"
 pass=0 fail=0
@@ -15,8 +15,8 @@ export COORDINATOR_ROOT="$C"
 printf '{"trees": [{"tree": "%s-t1", "feature": "501", "tasks": ["T1"], "since": ""}]}\n' "$C" > "$C/.git/builder-pool.json"
 
 run() {  # run <agent or ""> <tool_input json>
-  OUT=$(jq -nc --arg a "$1" --argjson ti "$2" --arg cwd "$C" \
-    '{hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:$ti,session_id:"s1",cwd:$cwd} + (if $a == "" then {} else {agent_id:$a} end)' \
+  OUT=$(jq -nc --arg a "$1" --argjson ti "$2" --arg cwd "$C" --arg t "$W/t.jsonl" \
+    '{hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:$ti,session_id:"s1",cwd:$cwd,transcript_path:$t} + (if $a == "" then {} else {agent_id:$a} end)' \
     | "$HOOK" PreToolUse 2>&1)
   RC=$?
 }
@@ -48,6 +48,12 @@ expect "a filing's notice says who hears of its end" '.additionalContext | conta
 run "" '{"command":"WAKE_OK=\"its id is needed\" make file-staged MSG=x","run_in_background":true}'
 expect_quiet "a filing whose result is needed"
 find "$GUARD_LOG_DIR" -type f -exec cat {} + | jq -se 'any(.[]; .event == "escaped" and .detail == "its id is needed")' >/dev/null && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the kept filing is recorded without its reason"; }
+# GUARD_EDIT_OK: S2442 - one more job in a turn that a job's end opened goes to the desk; the kept filing above is the job before it
+# Asserts COORDINATOR_KEPT_AWAKE.one_wake_kept.
+mkdir -p "$C/.settings"; printf '[run-dispatch]\nstate = "runner"\n' > "$C/.settings/switches.toml"
+printf '%s\n' '{"type":"user","origin":{"kind":"task-notification"},"message":{"content":"<task-notification>\n<task-id>b1</task-id>"}}' > "$W/t.jsonl"
+run "" '{"command":"bash /x/mend.sh","run_in_background":true}'
+if [ "$RC" -eq 2 ] && grep -qF 'make desk ASK="' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: one more job should go to the desk, got rc=$RC: $OUT"; fi
 run a1 '{"command":"make file-staged"}'
 expect_quiet "a subagent"
 rm "$C/.git/builder-pool.json"

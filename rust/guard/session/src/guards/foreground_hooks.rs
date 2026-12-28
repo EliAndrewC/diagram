@@ -9,7 +9,8 @@
 //   session at its end; it does not kill it. A `timeout` at or under the cap stands.
 //
 // Before either, a filing, a hand-in or a landing is run as a quiet job, sent in the background or not (`filing.rs`): its good end asks
-// nothing of the session and would wake it. `WAKE_OK="<why>"` in the command keeps it as it was sent, for one whose result is needed next.
+// nothing of the session and would wake it. `WAKE_OK="<why>"` in the command keeps it as it was sent, for one whose result is needed next;
+// one more job in a turn that a job's end opened is refused (`kept.rs`).
 //
 // The counts behind it: `docs/process/audits/coordinator-foreground-cap.md`.
 //
@@ -17,7 +18,7 @@
 // (`builder_confine_hooks/background.rs`), any subagent, a session the lane's runner started and a clone with no pool pass.
 //
 // It comes last in the guards' order, so that every other guard reads the command and not the job it becomes; `no-poll-hooks`' own
-// backgrounding of `make wait-for` reaches it as a background call and passes. No other escape: nothing is refused, and `make tiers SET=coordinator-foreground-s=0` lifts the cap.
+// backgrounding of `make wait-for` reaches it as a background call and passes. No other escape: `make tiers SET=coordinator-foreground-s=0` lifts the cap.
 
 use std::path::Path;
 
@@ -31,6 +32,7 @@ use l7r_os::log;
 use l7r_os::session::Session;
 
 mod filing;
+mod kept;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -66,10 +68,46 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
     let fire = |kind: &str, detail: &str, rule: &str| {
         log::fire("foreground", kind, detail, rule, &event.input, session);
     };
-    let record = |rule: &str| fire("rewrote", &shown(cmd), rule);
-    if let Some(answers) = filing::answer(event, input, clone, &fire) {
-        return answers;
+    let refused = |rule: &str, text: String| {
+        fire("blocked", &shown(cmd), rule);
+        vec![Answer::Refuse(text)]
+    };
+    let why = match kept::reason(cmd) {
+        Ok(why) => why,
+        Err(text) => return refused("wake-bare", text),
+    };
+    if why.is_none() {
+        if let Some(answers) = filing::answer(event, input, clone, &fire) {
+            return answers;
+        }
     }
+    if why.is_none() && !(l7r_base::wait::background(input) && kept::job(cmd)) {
+        return timed(event, input, clone, &fire);
+    }
+    let path = field(&event.input, "transcript_path");
+    match kept::sent(&common_of(clone), path, l7r_os::iso::now() as i64) {
+        Err(text) => refused("second-wake", text),
+        Ok(job) => {
+            if let Some(why) = why {
+                fire("escaped", &why, "wake-ok");
+            }
+            let mut answers = timed(event, input, clone, &fire);
+            answers.push(job);
+            answers
+        }
+    }
+}
+
+// The call `input` sent to the background, or its `timeout` brought down to the cap; none where it stands.
+// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn
+fn timed(
+    event: &Event,
+    input: &Value,
+    clone: &Path,
+    fire: &dyn Fn(&str, &str, &str),
+) -> Vec<Answer> {
+    let cmd = field(input, "command");
+    let record = |rule: &str| fire("rewrote", &shown(cmd), rule);
     if l7r_base::wait::background(input) {
         return Vec::new();
     }
