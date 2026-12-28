@@ -34,9 +34,11 @@ remember them. So the order is written down, every handout reads it, and a depar
   entry briefed KIND=measurement. Its place is fixed, so its line must be the file's first class line: anywhere else it is refused as
   malformed, the file read as the default and the error said. The default ranks it too, as it ranks perf and bugfix. Under a `make
   pool-run` list an owed repair still comes first, on the list or off it; after it the order is the list's
-  (`POOL_TREES_KEPT_BUSY.run_list`), the set the GM chose being worked as he chose it. `make designate`'s
-  work keeps this order, since he settled that priorities order it. A `make prioritize` priority puts its one task
-  first after an owed repair, ahead of `[detection]` and `[blocking]` too, and leaves the rest in this order.
+  (`POOL_TREES_KEPT_BUSY.run_list`), the set the GM chose being worked as he chose it. Where names were put first on the list, its
+  `[blocking]` tasks go before them, as with no list. `make designate`'s
+  work keeps this order, since he settled that priorities order it. A `make prioritize` priority puts its task
+  after an owed repair and `[blocking]` work, ahead of `[detection]` too, and leaves the rest in this order: what the GM called out goes
+  first unless something has stopped all work. Blocking work passes `[detection]` while such a priority stands, and only then.
 - **`perf_by_benefit`: performance work is ranked by what it saves.** A level class lets a sub-minute saving take a builder
   a stall-costing task needs. A task's line carries
   its estimate and its source (`make task-add BENEFIT=` asks one of a performance filing, refusing it with none; for a benefit not known, `BENEFIT_OK="<why
@@ -90,6 +92,9 @@ remember them. So the order is written down, every handout reads it, and a depar
   list, so finished names do not fill the places.
 - **`priority_asked`: a filing can carry the GM's priority without quoting or naming him**, so no reading of its title would catch it, and
   the filer must say. A tool can test only his words quoted in the title, which is where the check on `no` stops.
+  What he noticed enough to call out goes to the front whether or not he calls it a priority, so any fresh words of his in the title are
+  enough; an old word is mostly a ruling cited, hence the bound in days. A program's filing is asked nothing and work filed before the rule
+  was not either, so `make queue` names what still stands behind.
 - **`follow_by_kind`: a kind of change that leaves more work behind follows further.** The GM asked that each category of task
   carry its own defaults for how many follow-ups join a run and how deep. Each kind's depth and cap is a GUESS read off its
   expected follow-ups a landed change (`BUILDER_PRE_REVIEW.follow_ups_by_kind`): `structural` 3 levels and 12 joined,

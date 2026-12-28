@@ -681,7 +681,7 @@ pub fn hold_filed_as(
         )
     } else {
         return Ok(run::beside(common, name, parents, utc)?.map(|parent| {
-            format!("prioritize: {name} joins the priority beside {parent}, a follow-up of it (make prioritize) - the scheduling policy ranks it with them, first after an owed repair\n")
+            format!("prioritize: {name} joins the priority beside {parent}, a follow-up of it (make prioritize) - the scheduling policy ranks it with them, first after an owed repair and [blocking] work\n")
         }));
     };
     let end = [end.to_owned()];

@@ -335,7 +335,7 @@ pub fn first(r: &mut Run, block: &[(String, u64)], kinds: &BTreeMap<String, Stri
 }
 
 // The file a priority set with no run list standing is kept in, in the git common directory beside the hold's: the scheduling
-// policy ranks its names first after an owed repair (`builder_queue::policy::run::prioritized`).
+// policy ranks its names first after an owed repair and blocking work (`builder_queue::policy::run::prioritized`).
 pub const PRIORITY_FILE: &str = "pool-priority.json";
 
 // The names prioritized with no run list standing (`make prioritize`), the first first; none where none is, or the file does not

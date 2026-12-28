@@ -102,7 +102,7 @@ fn with_no_run_a_prioritized_task_s_follow_up_joins_the_priority_beside_it() {
     let line = hold_filed_by(&common, "477 T40", "u", (&by("477 T3"), None))
         .unwrap()
         .unwrap();
-    assert_eq!(line, "prioritize: 477 T40 joins the priority beside 477 T3, a follow-up of it (make prioritize) - the scheduling policy ranks it with them, first after an owed repair\n");
+    assert_eq!(line, "prioritize: 477 T40 joins the priority beside 477 T3, a follow-up of it (make prioritize) - the scheduling policy ranks it with them, first after an owed repair and [blocking] work\n");
     hold_filed_by(&common, "477 T41", "u", (&by("477 T3"), None)).unwrap();
     hold_filed_by(&common, "477 T42", "u", (&by("477 T40"), None)).unwrap();
     // filed again: no second place; by a task not prioritized: nothing

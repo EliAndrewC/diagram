@@ -6,7 +6,8 @@
 //   the clone and split as the pool-idle Stop guard splits it, with its exact `make builder-brief` command; a task's pick is followed by
 //   the other tasks ranked next. It says too the pool's count against the recorded one; with no work to hand out, why. No command here
 //   keeps a rule of its own, so none names a brief that `make builder-brief` would turn away as a departure from the policy.
-// - `make queue [F=<feature>]` lists every piece of work the policy would hand out now, in its order, then the same pick.
+// - `make queue [F=<feature>]` lists every piece of work the policy would hand out now, in its order, then what the GM called out lately
+//   that stands behind other work, then the same pick.
 // - [`dispatch`] is that pick as `make builder-done`'s step 1.
 
 use std::fmt::Write as _;
@@ -47,6 +48,25 @@ fn listing(r: &policy::Ranking) -> String {
     let mut out = format!("queue: {} free to hand out, in order\n", r.work.len());
     for (i, w) in r.work.iter().enumerate() {
         let _ = writeln!(out, "  {:>3}  {:<14} {}", i + 1, w.work.name(), w.why);
+    }
+    out
+}
+
+// The lines naming each task of the ranking `r` that holds what the GM called out lately and stands behind other work, each with the
+// command that puts it first; empty where there is none.
+// PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked
+fn called_out(p: &Pool, r: &policy::Ranking) -> String {
+    let behind = queue::called_out::behind(&p.clone, r, l7r_os::iso::now());
+    if behind.is_empty() {
+        return String::new();
+    }
+    let mut out = format!(
+        "queue: {} task(s) the GM called out in the last {} days stand behind other work; each goes first unless he put it off:\n",
+        behind.len(),
+        queue::called_out::FRESH_DAYS
+    );
+    for (at, key, id) in behind {
+        let _ = writeln!(out, "  {at:>3}  make prioritize T={id} F={key}");
     }
     out
 }
@@ -400,6 +420,7 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
     };
     if verb == "queue" {
         out += &listing(&r);
+        out += &called_out(&p, &r);
         out += &handout;
     } else if named {
         out += &handout;

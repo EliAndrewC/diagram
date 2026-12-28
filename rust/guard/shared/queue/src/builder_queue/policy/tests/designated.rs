@@ -88,11 +88,11 @@ fn only_the_designated_work_and_what_comes_of_it_is_offered() {
     let run = r.run.unwrap();
     assert!(run.standing().unwrap().contains("make designate"));
     assert!(run.done().is_none());
-    // the priority puts a member first, and one outside is dropped like any other
+    // the priority puts a member first after the showstopper, and one outside is dropped like any other
     let first = ["470 T9".to_owned(), "462 T560".to_owned()];
     pool_hold::run::write_priority(&git, &first, UTC).unwrap();
     let all = names(&ranked(&clone, "").work);
-    assert_eq!(all[1], "462 T560", "{all:?}");
+    assert_eq!(all[1..3], ["470 T6", "462 T560"], "{all:?}");
     assert!(!all.contains(&"470 T9".to_owned()));
     // a brief's line says why its task is in, or that it is not
     let why = |t: &str, repair| designated::why(&clone, "470", &[t.to_owned()], repair).unwrap();

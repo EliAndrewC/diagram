@@ -62,6 +62,10 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/feature_rank.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.policy_record"
     },
@@ -130,6 +134,14 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.follow_by_kind"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/called_out.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/called_out.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.policy_record"
     },
@@ -156,6 +168,14 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/ranked.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/stopped.rs",
@@ -321,6 +341,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/tests/offered.rs",
     "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
     "rust/gate/crates/task_brief/src/builder_queue.rs",
+    "rust/gate/crates/task_brief/src/builder_queue/tests.rs",
     "rust/gate/crates/task_brief/src/feature_rank.rs",
     "rust/gate/crates/task_brief/src/feature_rank/tests.rs",
     "rust/gate/crates/task_brief/src/pool_hold.rs",
@@ -340,12 +361,15 @@
     "rust/guard/shared/lane/src/pool_hold/run.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/os/src/change_kind.rs",
+    "rust/guard/shared/queue/src/builder_queue/called_out.rs",
+    "rust/guard/shared/queue/src/builder_queue/called_out/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/benefit.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/departure.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/half.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/ranked.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/stopped.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/closing.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/designated.rs",
@@ -439,11 +463,19 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S2287"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "461 T222"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "461 T225"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "477 T626"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -460,6 +492,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "489 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "491 T01"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -1063,6 +1099,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/called_out.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/policy.rs"
     },
     {
@@ -1200,6 +1240,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "S1339"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "S2287"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -3340,6 +3384,10 @@
       "rule": "BUILDER_SCHEDULING_POLICY.first_at_every_wait"
     },
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
+    },
+    {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
       "rule": "BUILDER_SCHEDULING_POLICY.category_held"
     },
@@ -3488,6 +3536,14 @@
       "rule": "BUILDER_SCHEDULING_POLICY.pass_kept"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_queue/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/feature_rank.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
     },
@@ -3560,6 +3616,14 @@
       "rule": "BUILDER_SCHEDULING_POLICY.follow_by_kind"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/called_out.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/called_out/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.priority_asked"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.policy_record"
     },
@@ -3586,6 +3650,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/ranked.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/run.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.rank_order"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/stopped.rs",

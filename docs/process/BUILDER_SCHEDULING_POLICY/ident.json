@@ -50,9 +50,17 @@
       "date": "2026-12-23",
       "measurement": null,
       "at": "rust/guard/shared/lane/src/pool_hold/first.rs:FIRST"
+    },
+    {
+      "name": "FRESH_DAYS",
+      "value": 7.0,
+      "date": "2026-12-28",
+      "measurement": null,
+      "at": "rust/guard/shared/queue/src/builder_queue/called_out.rs:FRESH_DAYS"
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S2287", "rule": "priority_asked", "figures": {"works": {"by_hand": "the session: the tasks make queue names as called out by the GM and standing behind other work that were filed after S2287 landed; above 0 is a miss"}, "unbroken": {"by_hand": "the session: open [blocking] tasks that make queue lists behind a name of the priority's list; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: tasks filed since S2287 landed whose title quotes the GM with a date of the 7 days before; 5 open ones quoted him of 2026-12-22 to 2026-12-27 and 4 of 2026-12-28 on 2026-12-28, below 1 is a miss"}}},
     {"kind": "looks", "task": "S1339", "rule": "rank_order", "figures": {"works": {"by_hand": "the session: open tasks with a kind field, no [measurement] or [measure] tag and a title that holds measure first or first measure but does not open on measure, re-measure or trace, that make builder-next offers as KIND=measurement; above 0 is a miss"}, "unbroken": {"by_hand": "the session: open tasks whose title opens on measure, re-measure or trace that make builder-next offers as any kind but measurement; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: tasks filed since 2026-12-26 with a kind field whose title holds measure first or first measure; 8 of 2,373 archived task lines did on 2026-12-26, below 1 is a miss"}}},
     {"kind": "looks", "task": "S1223", "rule": "rank_order", "figures": {"works": {"by_hand": "the session: open tasks whose title holds an old reference, then [perf], [bugfix], [blocking] or [detection] among its first tags, that make builder-next ranks below an ordinary task no list or hold put first; 8 open tasks were misread on 2026-12-26 (S943, S968, S971, S972, S985, S986, S987, S1000), above 0 is a miss"}, "unbroken": {"by_hand": "the session: open tasks ranked in a class by a tag their title only quotes, after its first words; 4 titles quote one on 2026-12-26 and none is ranked by it, above 0 is a miss"}, "used": {"by_hand": "the session: open tasks whose title holds an old reference before one of the four tags, 8 of 989 on 2026-12-26, with those of them landed since; below 1 is a miss"}}},
     {

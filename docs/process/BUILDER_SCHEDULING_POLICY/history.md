@@ -224,3 +224,17 @@
 - **Taken**: a further attempt after 511 T23, not enough because its escape is written for one start, and a set of twelve was answered by a
   script: one reason for the ask, kept with its tasks in the lane's log as a `run-named` move.
 - **Reopens**: work the GM named critical left waiting while tasks so started ran; once (a GUESS).
+
+## What the GM called out goes first by itself (2026-12-28, S2287, `priority_asked`, `rank_order`)
+
+- **Weighed**: a further attempt after 511 T22, 528 T73, 501 T23, 511 T23 and S2203, not enough because each rule was too loose or not enforced: the first refused
+  `no` only where the quoted words call the task a priority, nothing refused an untagged task under the second, and the third put his named
+  first behind blocking work for `first` features alone; the last two guard a start against
+  passing the pick, and a task never put first is no pick. This takes out the part of 491 T01's and 477 T626's order that stood a priority
+  ahead of `[blocking]`. The GM, 2026-12-28 (S2287's title): what he noticed enough to call out goes to the front, but for a showstopper.
+- **Taken**: `priority_asked` refuses `no` for any quoted words or named message of his of the last 7 days, and `make queue` names what stands
+  behind. `rank_order` puts `[blocking]` work before the priority's names, which stood before it, under a run list too, as the GM ruled on
+  2026-12-21 (501's request).
+- **Rejected**: every citation of his with a date (`the GM, 2026-12-25`): it mostly names a ruling the work rests on. A place given by the
+  tool without asking: it cannot tell what he put off. `[detection]` before the names too: he excepted showstoppers alone.
+- **Reopens**: a task he called out found behind other work with no word of his that puts it off.

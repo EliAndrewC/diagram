@@ -104,12 +104,30 @@ fn no_is_refused_where_his_quoted_words_call_it_a_priority() {
 fn no_is_taken_where_the_word_stands_outside_his_quote() {
     let w = World::new("priority-outside");
     let title =
-        "the priority's list, its critical build (the GM, 2026-12-22: 'show it to me'), urgent";
+        "the priority's list, its critical build (the GM, 2026-09-22: 'show it to me'), urgent";
     let r = w.filed(title, "no");
     ok(&r);
     assert!(r
         .stdout
         .contains("given no place on the priority's list (PRIORITY=no)"));
+}
+
+// Would catch: what the GM called out today filed as plain work, his words holding none of the priority words.
+// Asserts BUILDER_SCHEDULING_POLICY.priority_asked.
+#[test]
+fn no_is_refused_where_the_title_holds_what_he_called_out_lately() {
+    let w = World::new("priority-called-out");
+    let now = l7r_gate_core::record::repo::utc_now();
+    let today = now.get(..10).unwrap();
+    let quote = format!("the line goes. The GM, {today}: \"why do we hide that stuff?\"");
+    let word =
+        format!("holds what the GM called out on {today}: PRIORITY=first; or, where he put it off");
+    w.refused(&w.filed(&quote, "no"), &word);
+    let message = format!("the line goes, by the GM's message of {today}");
+    w.refused(&w.filed(&message, "no"), &word);
+    ok(&w.filed(&quote, "last: 'not this week', he said"));
+    ok(&w.filed(&message, "first"));
+    assert_eq!(w.list(), ["9001 T03", "9001 T02"]);
 }
 
 // Asserts BUILDER_SCHEDULING_POLICY.priority_asked.

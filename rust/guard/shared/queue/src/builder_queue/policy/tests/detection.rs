@@ -64,6 +64,72 @@ fn a_priority_the_gm_set_stands_before_a_detection_task() {
     assert_eq!(names(&r), vec!["462 T9", "477 T611", "461 T3"]);
 }
 
+// Would catch: what the GM put first holding up the mend of what has stopped all work. A name of his that is itself blocking goes before
+// the rest of the blocking work, and an owed repair before all of it.
+// Asserts BUILDER_SCHEDULING_POLICY.rank_order.
+#[test]
+fn blocking_work_stands_before_the_priority_s_names() {
+    let blocks = |task: &str| Work {
+        blocking: true,
+        ..work("464", task, Source::Unlisted(0), false, true)
+    };
+    let w = vec![
+        work("462", "T9", Source::Unlisted(2), false, false),
+        blocks("T1"),
+        blocks("T2"),
+        Work {
+            detection: true,
+            ..work("477", "T611", Source::Unlisted(5), false, false)
+        },
+        work("461", "T2", Source::Repair("r1".to_owned()), false, false),
+    ];
+    let mut r = rank(&Policy::default(), w, &[], "");
+    let first = ["462 T9".to_owned(), "464 T2".to_owned()];
+    crate::builder_queue::policy::run::prioritized(&mut r, &first);
+    let want = ["461 T2", "464 T2", "464 T1", "462 T9", "477 T611"];
+    assert_eq!(names(&r), want);
+}
+
+// Would catch: a showstopper on a run list left behind the names put at its head, or a list with no such names worked out of its order.
+// Asserts BUILDER_SCHEDULING_POLICY.rank_order.
+#[test]
+fn a_run_list_s_blocking_work_stands_before_its_prioritized_names() {
+    let blocks = |task: &str| Work {
+        blocking: true,
+        ..work("464", task, Source::Unlisted(0), false, true)
+    };
+    let w = || {
+        let work = vec![
+            work("462", "T9", Source::Unlisted(2), false, false),
+            blocks("T2"),
+            blocks("T1"),
+            work("477", "T5", Source::Unlisted(5), false, false),
+            work("461", "T2", Source::Repair("r1".to_owned()), false, false),
+        ];
+        rank(&Policy::default(), work, &[], "")
+    };
+    let mut run = l7r_lane::pool_hold::run::Run {
+        tasks: ["462 T9", "477 T5", "464 T1", "464 T2"]
+            .map(str::to_owned)
+            .to_vec(),
+        ..Default::default()
+    };
+    let ordered = |run: &l7r_lane::pool_hold::run::Run| {
+        let mut r = w();
+        crate::builder_queue::policy::run::order(&mut r, run);
+        names(&r)
+    };
+    assert_eq!(
+        ordered(&run),
+        ["461 T2", "462 T9", "477 T5", "464 T1", "464 T2"]
+    );
+    run.priority = vec!["462 T9".to_owned()];
+    assert_eq!(
+        ordered(&run),
+        ["461 T2", "464 T1", "464 T2", "462 T9", "477 T5"]
+    );
+}
+
 // The one reader takes the tag from the box: an unlisted [detection] task is the pick,
 // before the world's [bugfix] and [perf] work.
 // Asserts BUILDER_SCHEDULING_POLICY.rank_order.

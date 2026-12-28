@@ -253,6 +253,11 @@ pub(super) fn said_of(clone: &Path, name: &str) -> Option<String> {
     Some(format!("{line}\n{text}"))
 }
 
+// The box's line of the task `name` under `clone`, its title and tags alone ([`said_of`]).
+pub(in crate::builder_queue) fn line_of(clone: &Path, name: &str) -> Option<String> {
+    said_of(clone, name)?.lines().next().map(str::to_owned)
+}
+
 // The box lines of the feature directory `d` by their tasks' ids, a task's line in `tasks.md` before one in its archive. Kept a ranking: each
 // standalone task a wait names asked for all of them again, every task's file read each time.
 fn boxes_of(d: &Path) -> std::rc::Rc<std::collections::HashMap<String, String>> {
@@ -549,9 +554,11 @@ pub fn priority_of(clone: &Path) -> Vec<String> {
 }
 
 // THE PRIORITY WITH NO RUN STANDING: what the GM asks to be done first is ranked first by the tooling, so no session has to
-// remember it. Each of `ranked` holding a name of `first` ranks after the owed repairs and before all other work, in `first`'s
-// order; every other piece keeps the policy's order behind them. Nothing is passed over: the pool still hands out by policy once
+// remember it. Each of `ranked` holding a name of `first` ranks after the owed repairs and the blocking work, which stops everything,
+// and before all other work, in `first`'s order; every other piece keeps the policy's order behind them. Of the blocking work a name of
+// `first` goes first. Nothing is passed over: the pool still hands out by policy once
 // the priority is worked.
+// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order
 pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
     if first.is_empty() {
         return;
@@ -571,15 +578,20 @@ pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
             })
             .min();
         let Some(n) = at else {
-            r.key.0 += 1;
+            if r.work.blocking {
+                r.key.0 = 1;
+                r.key.2 += 2 * first.len();
+            } else {
+                r.key.0 += 2;
+            }
             continue;
         };
-        r.key.0 = 1;
+        r.key.0 = if r.work.blocking { 1 } else { 2 };
         r.key.1 = std::cmp::Reverse(None);
         let closes = super::half::closes(&r.work);
         r.key.2 = n + if closes { 0 } else { first.len() };
         r.why = format!(
-            "place {} of the priority, make prioritize - first after an owed repair{}",
+            "place {} of the priority, make prioritize - first after an owed repair and [blocking] work{}",
             n + 1,
             if closes { super::half::AHEAD } else { "" }
         );
@@ -589,7 +601,9 @@ pub fn prioritized(ranked: &mut [Ranked], first: &[String]) {
 }
 
 // THE RUN LIST'S ORDER: each of `ranked` given its rank under the run - an owed repair first as the policy ranks it (0), then the
-// list's order (1 on), work off the list last - and sorted by it.
+// list's order, work off the list last - and sorted by it. Where the list has prioritized names, what the GM called out among them, its
+// blocking work goes before them all (1), as it does with no list ([`prioritized`]); a list with none keeps its order whole.
+// PROCESS: BUILDER_SCHEDULING_POLICY.rank_order
 pub fn order(ranked: &mut [Ranked], run: &Run) {
     for r in ranked.iter_mut() {
         if matches!(r.work.source, Source::Repair(_)) {
@@ -598,9 +612,10 @@ pub fn order(ranked: &mut [Ranked], run: &Run) {
         let at = place(run, &r.work);
         let closes = super::half::closes(&r.work);
         let begun = if closes { 0 } else { run.tasks.len() };
-        r.key.0 = at.map_or(usize::MAX, |n| n + 1 + begun);
+        let stops = r.work.blocking && !run.priority.is_empty();
+        r.key.0 = at.map_or(usize::MAX, |n| if stops { 1 } else { n + 2 + begun });
         r.key.1 = std::cmp::Reverse(None);
-        r.key.2 = 0;
+        r.key.2 = at.filter(|_| stops).unwrap_or(0);
         if let Some(n) = at {
             let ahead = if closes { super::half::AHEAD } else { "" };
             r.why = format!("place {} of the run list, make pool-run{ahead}", n + 1);

@@ -4,19 +4,19 @@
 // takes its place as it is filed:
 //
 // - `first`: at the head of the priority's list, as `make prioritize` puts it;
-// - `last: <reason>`: at its end, where the word in his quote is said of something else. A name on the list already is not moved;
+// - `last: <reason>`: at its end, where the word in his quote is said of something else, where he put the work off himself, or where its kind
+//   is on hold. A name on the list already is not moved;
 // - `no`: his words do not call it a priority, and it gets no place. Refused where the title quotes him (`the GM, <date>: '...'`) and
-//   the quote holds one of [`WORDS`].
+//   the quote holds one of [`WORDS`], and where it quotes him of the last days or names a message of his of then, whatever the words
+//   ([`called_out::fresh`]): what he noticed enough to call out goes first, behind owed repairs and `[blocking]` work alone.
 //
 // Not asked: a filing that is not `make task-add`'s own (`need` false, as the lane's carry is), and a close-out's fix round
 // (`CLOSE_OUT=`), which its close-out alone briefs and which so takes no place. A note under another box (`FOLD_INTO=`) is asked, and the
 // place is that box's.
 
-use std::sync::LazyLock;
-
-use fancy_regex::Regex;
 use l7r_gate_core::record::repo::utc_now;
 use l7r_gate_task_brief::pool_hold::run::prioritize;
+use l7r_queue::builder_queue::called_out;
 use l7r_text::py_text::strip;
 
 use crate::tick::Env;
@@ -32,12 +32,6 @@ const WORDS: [&str; 7] = [
     "front of the queue",
     "blocker",
 ];
-
-// His words as a title quotes them, up to a closing quote mark that no letter follows (an apostrophe closes nothing).
-static QUOTED: LazyLock<Regex> = LazyLock::new(|| {
-    let form = r#"\bthe GM,? \d{4}-\d\d-\d\d[^:'"]{0,40}: *(['"])(.*?)\1(?!\w)"#;
-    l7r_text::regex::build(form).unwrap_or_else(|e| unreachable!("{e}"))
-});
 
 // The place a filing takes.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -61,11 +55,19 @@ fn refusal(why: &str) -> Reply {
 
 // The word of [`WORDS`] in what `title` quotes of the GM.
 fn called(title: &str) -> Option<&'static str> {
-    QUOTED
-        .captures_iter(title)
-        .map_while(Result::ok)
-        .filter_map(|c| c.get(2).map(|q| q.as_str().to_lowercase()))
-        .find_map(|q| WORDS.into_iter().find(|w| q.contains(w)))
+    called_out::quoted(title)
+        .into_iter()
+        .map(|(_, his)| his.to_lowercase())
+        .find_map(|his| WORDS.into_iter().find(|w| his.contains(w)))
+}
+
+// Why `PRIORITY=no` is refused of `title` at `now`, if it is.
+fn not_no(title: &str, now: f64) -> Option<String> {
+    if let Some(w) = called(title) {
+        return Some(format!("PRIORITY=no, and the GM's words it quotes hold `{w}`: PRIORITY=first, or where the word is said of something else PRIORITY=\"last: <reason>\""));
+    }
+    let date = called_out::fresh(title, now)?;
+    Some(format!("PRIORITY=no, and it holds what the GM called out on {date}: PRIORITY=first; or, where he put it off himself or its kind of work is on hold (research, map work), PRIORITY=\"last: <his words, or the hold>\""))
 }
 
 // The place `title`'s filing asks for (`TASK_PRIORITY`), or its refusal.
@@ -84,9 +86,8 @@ pub(super) fn asked(title: &str, env: Env, need: bool) -> Result<Place, Reply> {
         ("first", "") => Ok(Place::First),
         ("last", "") => Err(refusal("PRIORITY=last gives its reason, that the word is said of something else than this task: PRIORITY=\"last: <reason>\"; else PRIORITY=first")),
         ("last", why) => Ok(Place::Last(why.to_owned())),
-        ("no", "") => called(title).map_or(Ok(Place::No), |w| {
-            Err(refusal(&format!("PRIORITY=no, and the GM's words it quotes hold `{w}`: PRIORITY=first, or where the word is said of something else PRIORITY=\"last: <reason>\"")))
-        }),
+        ("no", "") => not_no(title, l7r_os::iso::now())
+            .map_or(Ok(Place::No), |why| Err(refusal(&why))),
         _ => Err(refusal("say whether the GM's words call this a priority: PRIORITY=first (the head of make prioritize's list), PRIORITY=\"last: <reason>\" (its end: the word is said of something else) or PRIORITY=no (they do not)")),
     }
 }

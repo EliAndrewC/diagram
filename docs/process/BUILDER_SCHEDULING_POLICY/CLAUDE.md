@@ -6,8 +6,9 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
 - `one_ranking`: every offer, brief, start and pick wake asks one ranking.
 - `rank_order`: an owed repair or fix-up; `[detection]`; `[blocking]`; a `<key> first` feature; class measurement; the
   other class lines; the feature's form (floor unmet, `all`, `share`, floor met); the caller's feature; name order; queue
-  lines by task number, then unlisted tasks. A `make prioritize` task or the run list (`POOL_TREES_KEPT_BUSY.run_list`) comes next after an
-  owed repair. `make designate`'s work stands in this order, what `LAST=` names behind the rest.
+  lines by task number, then unlisted tasks. A `make prioritize` task comes next after an owed repair and
+  `[blocking]` work, the run list (`POOL_TREES_KEPT_BUSY.run_list`) after an owed repair, its `[blocking]` tasks first
+  where it holds a prioritized one. `make designate`'s work stands in this order, what `LAST=` names behind the rest.
 - `closing_half_ahead`: a prioritized or run-list task whose build half is in goes ahead of the listed tasks not begun.
 - `perf_by_benefit`: in class perf the larger `[benefit: ...]` first, an unestimated task last, one under 5 min/day after
   class bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a fix `[blocking]`, `[perf]` or neither.
@@ -27,8 +28,9 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
   builds take the next compiler place, behind critical and short ones (`COMPILER_PLACES_SHARED`). A ninth keeps its place in the ranking
   alone.
 - `priority_asked`: `make task-add` refuses a filing that does not say whether the GM's words call it a priority: `PRIORITY=first` heads
-  the list, `last: <reason>` ends it, `no` gives no place and is refused where the title quotes him saying so. No escape: answer `first`
-  or `last: <reason>`.
+  the list, `last: <reason>` ends it, `no` gives no place and is refused where the title quotes him saying so, or holds any words or
+  named message of his of the last 7 days (a GUESS). `make queue` names such a task behind other work. No escape: answer `first`, or
+  `last: <reason>` where he put it off or its kind is on hold.
 - `ruled_priority_given_unasked`: work that meets what was already ruled high priority (a class of the record, `[blocking]`) is
   given its tag when that is found, without the GM naming it: at filing, or on a standing task by `make task-tag`, which writes
   `[blocking]` and `[bugfix]` alone. Nothing refuses an untagged one, so there is no escape.

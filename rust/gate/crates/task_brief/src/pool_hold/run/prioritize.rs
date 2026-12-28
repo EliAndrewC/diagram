@@ -14,7 +14,7 @@
 // keeps the prioritized names it lists at its head, saying any it drops ([`kept_first`]).
 //
 // With none standing the block is written as the pool's priority (`l7r_lane::pool_hold::run::PRIORITY_FILE`), ahead of any earlier
-// priority still open. The scheduling policy ranks it first after an owed repair and everything else behind in its own order, passing
+// priority still open. The scheduling policy ranks it first after an owed repair and blocking work, and everything else behind in its own order, passing
 // nothing over (`policy::run::prioritized`), and a run list set later takes the names it lists as its own prioritized head. `CLEAR=1`
 // ends this priority.
 //

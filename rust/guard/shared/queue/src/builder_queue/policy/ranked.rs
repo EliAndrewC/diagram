@@ -105,7 +105,7 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
     if let Some(s) = list {
         run::order(&mut work, &s.run);
     } else {
-        // with no list standing, a priority set by make prioritize ranks first after an owed repair
+        // with no list standing, a priority set by make prioritize ranks first after an owed repair and [blocking] work
         run::prioritized(&mut work, &first);
     }
     Ranking {

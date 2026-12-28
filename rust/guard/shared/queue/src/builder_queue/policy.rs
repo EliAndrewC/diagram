@@ -35,7 +35,8 @@
 // it holds up all other work. The record cannot name or move it: `class blocking` is refused as a line.
 //
 // THE DETECTION CLASS, no record's line either: a box tagged [`DETECTION_TAG`] (make task-add DETECTION=1) - a task closing a gap in
-// the tools that a session found by hand - ranks above blocking, first after an owed repair; `make prioritize`'s names stand before it.
+// the tools that a session found by hand - ranks above blocking, first after an owed repair; `make prioritize`'s names stand before it, and
+// where any stand so does blocking work, which those names stay behind ([`run::prioritized`]).
 //
 // THE MEASUREMENT CLASS, a record line: where the record names `class measurement`, a measurement - a box tagged
 // [`l7r_text::names::MEASUREMENT_TAG`] or `[measure]`, a line [`l7r_lane_facts::builder_brief::measurement`] reads as one

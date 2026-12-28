@@ -23,7 +23,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `pause_silences`: under `make pool-pause` no pick is offered and each filing is held until its end.
 - `soft_cap_starts_nothing`: at the login's weekly soft cap the runner writes the pool's pause itself and briefs no new task; builders at
   work, their resumes, repairs, fix-ups and batches go on.
-- `run_list`: under `make pool-run` only its tasks, in order, and any owed lane repair are picks. A filing is held until its end, a close-out's fix round
+- `run_list`: under `make pool-run` only its tasks, in order (`BUILDER_SCHEDULING_POLICY.rank_order`), and any owed lane repair are picks. A filing is held until its end, a close-out's fix round
   too, since its own brief takes it; the session's other tooling or bug filings and `FOLLOW`'s joins go onto the list.
   Each change of the priority's names first logs the list before it. It never stands beside `make designate`.
 - `designated_only`: while `make designate` stands, the only picks are the work it names (tasks, whole features), what that waits on or needs

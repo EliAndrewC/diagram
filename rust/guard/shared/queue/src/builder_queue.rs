@@ -37,6 +37,8 @@ pub mod staging_start;
 pub mod tool_wait;
 // the queryable task index: a feature's spec facts, kept by its generation
 pub mod task_index;
+// what the GM called out, read in a task's title
+pub mod called_out;
 use facts::key_of;
 pub use facts::{facts_in, Reads};
 // the settled count and a piece of work as its paths and waits, the lane crate's, so a crate that needs these alone stands below the queue

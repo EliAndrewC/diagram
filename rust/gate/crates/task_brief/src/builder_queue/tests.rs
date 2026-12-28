@@ -224,6 +224,26 @@ fn a_standalone_task_is_named_by_its_own_file() {
     assert!(next.stdout.contains(&at), "{} {}", next.stdout, next.stderr);
 }
 
+// Catches a task the GM called out left standing behind other work with nobody told.
+// Asserts BUILDER_SCHEDULING_POLICY.priority_asked.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+#[test]
+fn the_queue_names_what_the_gm_called_out_behind_other_work() {
+    let (_dir, root, _e, _tree) = queued("queue-called-out");
+    let now = l7r_gate_core::record::repo::utc_now();
+    let title = format!("it goes (the GM, {}, in chat - 'why hide it?')", &now[..10]);
+    let file = |title: &str| {
+        let text = format!("---\nid: S6\ntitle: {title}\ntype: Lane\nkind: local/tooling\n---\n");
+        put(&root, "specs/open/standalone-tasks/S6.md", &text);
+        l7r_gate_task_tree::world::filed_on_develop(&root);
+        ask("queue", &["9001"], &root).stdout
+    };
+    assert!(!file(&title).contains("called out"));
+    let said = file(&title.replace("chat -", "chat:"));
+    let want = "queue: 1 task(s) the GM called out in the last 7 days stand behind other work; each goes first unless he put it off:\n    2  make prioritize T=S6 F=standalone\nqueue: ";
+    assert!(said.contains(want), "{said}");
+}
+
 // The `make builder-brief` command named for a performance task, run as named, takes its tree, and that task's `make
 // task-start` is not refused for performance work coming first. The start asks the scheduling policy, whose pick is work a free builder
 // could take: once the brief holds T06's tree, T06 is no pick, and a start of T02 beside it departs from nothing (the converse, a start

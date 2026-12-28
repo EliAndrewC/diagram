@@ -423,7 +423,7 @@ fn the_runner_s_picks_past_the_first_few_are_counted() {
     assert_eq!(run_mod::taken_said(&taken[..5]).len(), 5);
 }
 
-// With no run standing, a priority set by `make prioritize` ranks first after an owed repair, the rest in the policy's order behind
+// With no run standing, a priority set by `make prioritize` ranks first after an owed repair and blocking work, the rest in the policy's order behind
 // it, nothing passed over; cleared, the policy's order again.
 #[test]
 fn a_priority_with_no_run_standing_ranks_first_after_an_owed_repair() {
@@ -441,7 +441,7 @@ fn a_priority_with_no_run_standing_ranks_first_after_an_owed_repair() {
     assert_eq!(at, 1, "{after:?}");
     assert_eq!(
         r.work[at].why,
-        "place 1 of the priority, make prioritize - first after an owed repair"
+        "place 1 of the priority, make prioritize - first after an owed repair and [blocking] work"
     );
     // the rest keep the policy's order, nothing passed over
     let rest: Vec<&String> = after.iter().filter(|n| *n != "462 T533").collect();
