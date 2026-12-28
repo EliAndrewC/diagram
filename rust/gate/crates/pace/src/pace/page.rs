@@ -135,13 +135,19 @@ fn of_tasks((row, spent): (&Value, &Spent), name: &str) -> String {
     for t in past.iter().take(NAMED) {
         let _ = writeln!(
             out,
-            "- {} ({}): {}; {} files, {} crates changed, {} code lines",
+            "- {} ({}): {}; {} files, {} crates changed, {} code lines and {} of tests{}",
             t["task"].as_str().unwrap_or_default(),
             t["commit"].as_str().unwrap_or_default(),
             (value(t) * 10.0).round() / 10.0,
             t["files"],
             t["crates"],
-            t["lines"]
+            t["lines"],
+            t["test_lines"],
+            if t["size"] == t["lines"] {
+                ""
+            } else {
+                ", sized by both: the work was in the tests"
+            }
         );
     }
     if minutes::sized(name) {

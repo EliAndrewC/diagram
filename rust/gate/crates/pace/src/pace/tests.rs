@@ -294,9 +294,9 @@ fn the_night_s_two_causes_are_named_and_the_change_s_own_crates_are_not() {
         "- l7r_guard: 90 s in 1 tasks; cargo's reasons: none: same 1",
         "- l7r_guard: 60 s in 1 tasks; cargo's reasons: none: same 1",
         "- standalone S1 (",
-        "): 3; 1 files, 1 crates changed, 1 code lines",
+        "): 3; 1 files, 1 crates changed, 1 code lines and 0 of tests",
         "- l7r_text: 70 s in 1 tasks; cargo's reasons: DeclaredFeaturesChanged 1",
-        "): 70; 1 files, 1 crates changed, 1 code lines",
+        "): 70; 1 files, 1 crates changed, 1 code lines and 0 of tests",
         "the oldest first: none yet",
     ] {
         assert!(page.contains(has), "{has}\n{page}");

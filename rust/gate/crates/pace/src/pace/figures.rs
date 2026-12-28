@@ -68,8 +68,8 @@ pub struct Work<'a> {
     pub tree: &'a Crates,
     pub before: &'a Before<'a>,
     pub usual: &'a Usual<'a>,
-    // how many lines of code it changed
-    pub code: usize,
+    // the lines it is sized by, as `minutes::Lines` counts them
+    pub size: usize,
     // the lines of checks and hand-ins that built nothing
     pub beside: &'a [Line],
 }
@@ -102,7 +102,7 @@ impl Work<'_> {
             of.extend([(PAPER, paper), (AFTER_RED, red)]);
         }
         if let Some(clock) = &self.done.clock {
-            of.extend(clock.figures(self.code));
+            of.extend(clock.figures(self.size));
         }
         let beside: Vec<&Line> = self.beside.iter().filter(|l| self.has(l)).collect();
         of.extend(minutes::of_lines(&mine, &beside));
@@ -110,7 +110,7 @@ impl Work<'_> {
             return of;
         }
         self.compiled(&mine, &mut of, spent);
-        if minutes::small(self.code) {
+        if minutes::small(self.size) {
             of.extend(small::of(&mine, self.tree, self.own));
         }
         let count = |n: usize| f64::from(u32::try_from(n).unwrap_or(u32::MAX));

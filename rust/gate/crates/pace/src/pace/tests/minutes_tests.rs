@@ -3,7 +3,8 @@
 use serde_json::json;
 
 use super::super::minutes::{
-    code_lines, sized, Clock, AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, REFUSED, REVIEW, UNNAMED,
+    code_lines, sized, Clock, Lines, AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, REFUSED, REVIEW,
+    UNNAMED,
 };
 use super::{figures, line, World, T0};
 
@@ -58,6 +59,60 @@ fn minutes_at_work_are_held_by_the_size_of_the_change() {
         page.contains("A task, over those of that size: 12.0 now"),
         "{page}"
     );
+}
+
+// Catches a task that rewrote a slow test held to the minutes of the smallest change, as S2308 was, a small fix that only added its tests taken for
+// one, and tests alone held to nothing.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_task_whose_work_was_in_its_tests_is_sized_by_them_too() {
+    let w = World::new("pace-in-tests");
+    let code = |n: usize| "let x = 1;\n".repeat(n);
+    w.file("rust/gate/low/src/memory_tests.rs", &code(44));
+    w.commit("before");
+    w.file("rust/gate/low/src/a.rs", &code(5));
+    w.file(
+        "rust/gate/low/src/memory_tests.rs",
+        &"let y = 2;\n".repeat(97),
+    );
+    w.commit("S1: a slow test");
+    w.file("rust/gate/low/src/b.rs", &code(5));
+    w.file("rust/gate/low/src/b_tests.rs", &code(97));
+    w.commit("S2: a fix and its tests");
+    w.file("rust/gate/low/src/c_tests.rs", &code(20));
+    w.commit("S3: tests alone");
+    for id in ["S1", "S2", "S3"] {
+        row(&w, id, 60.0);
+    }
+    let look = w.look(T0);
+    let sizes = [0, 1, 2].map(|n| {
+        let t = &look["tasks"][n];
+        (
+            t["lines"].clone(),
+            t["test_lines"].clone(),
+            t["size"].clone(),
+        )
+    });
+    let of = |a, b, c| (json!(a), json!(b), json!(c));
+    assert_eq!(sizes, [of(5, 141, 146), of(5, 97, 5), of(0, 20, 20)]);
+    let held = [2, 0, 1].map(|size| AT_WORK[size].0);
+    for (n, name) in held.iter().enumerate() {
+        assert_eq!(look["tasks"][n]["figures"][name], 56.0, "{name}");
+    }
+    let page = w.page(T0);
+    let has = "5 code lines and 141 of tests, sized by both: the work was in the tests\n";
+    assert!(page.contains(has), "{page}");
+    assert!(page.contains("5 code lines and 97 of tests\n"), "{page}");
+    assert!(line(&look).contains("  sized-by-tests-too 2"));
+    let old = json!({"tasks": [{"lines": 5}]});
+    assert!(!line(&old).contains("sized-by-tests-too"));
+    // as many taken out as code changed is no more
+    let even = Lines {
+        code: 4,
+        tests_added: 9,
+        tests_taken: 4,
+    };
+    assert_eq!((even.size(), Lines::default().in_tests()), (4, false));
 }
 
 // Catches a check beside a build counted as time of its own, another task's runs, and a refused hand-in that nothing counts.
@@ -116,7 +171,7 @@ fn a_moved_file_counts_what_changed_in_it() {
     std::fs::write(w.place.tree.join("x.rs"), [0, 1, 0]).unwrap();
     let hash = w.commit("moved");
     let of = code_lines(&w.place.common, &[&hash]).unwrap();
-    assert_eq!(of[&hash], 1);
+    assert_eq!((of[&hash].code, of[&hash].tests()), (1, 0));
     let none = Clock::of(&json!({"minutes": {"wall": 1.0, "by": {}}})).unwrap();
     assert!(
         none.parts.values().all(|m| m.is_sign_positive()),

@@ -13,7 +13,7 @@ use serde_json::Value;
 use super::lines::Line;
 use super::small;
 
-// The minutes at work, a figure for each size of change: its name and the most code lines it holds.
+// The minutes at work, a figure for each size of change: its name and the most lines it holds, as [`Lines::size`] counts them.
 // PROCESS: GUESS
 pub const AT_WORK: [(&str, usize); 4] = [
     ("work-min-to-10", 10),
@@ -105,14 +105,14 @@ impl Clock {
         self
     }
 
-    // Its figures, for a change of `code` lines. A change of no code has no size, and its minutes at work are held to nothing.
+    // Its figures, for a change of the size `lines` ([`Lines::size`]). A change of no code and no test has no size, and its minutes at work are held to nothing.
     #[must_use]
-    pub fn figures(&self, code: usize) -> BTreeMap<&'static str, f64> {
+    pub fn figures(&self, lines: usize) -> BTreeMap<&'static str, f64> {
         let mut of = self.parts.clone();
         of.insert(BETWEEN, self.between);
-        let size = AT_WORK.iter().find(|(_, most)| code <= *most);
+        let size = AT_WORK.iter().find(|(_, most)| lines <= *most);
         of.extend(
-            size.filter(|_| code > 0)
+            size.filter(|_| lines > 0)
                 .map(|(name, _)| (*name, self.work)),
         );
         of
@@ -125,10 +125,10 @@ pub fn sized(figure: &str) -> bool {
     AT_WORK.iter().any(|(name, _)| *name == figure) || small::PARTS.contains(&figure)
 }
 
-// Whether a change of `code` lines is of the smallest size of [`AT_WORK`].
+// Whether a change of the size `lines` is of the smallest size of [`AT_WORK`].
 #[must_use]
-pub fn small(code: usize) -> bool {
-    (1..=AT_WORK[0].1).contains(&code)
+pub fn small(lines: usize) -> bool {
+    (1..=AT_WORK[0].1).contains(&lines)
 }
 
 // What the minutes of the tasks `of` one size went to, the mean of each part, the largest first.
@@ -163,11 +163,48 @@ fn means(of: &[&Value], parts: &[&str]) -> String {
     words.join(", ")
 }
 
-// The code lines added and taken out by each of the commits `hashes`, its tests apart.
+// How large a change is: its lines of code, added and taken out both, and those of its tests.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Lines {
+    pub code: usize,
+    pub tests_added: usize,
+    pub tests_taken: usize,
+}
+
+impl Lines {
+    #[must_use]
+    pub fn plus(self, more: Self) -> Self {
+        Self {
+            code: self.code + more.code,
+            tests_added: self.tests_added + more.tests_added,
+            tests_taken: self.tests_taken + more.tests_taken,
+        }
+    }
+
+    #[must_use]
+    pub fn tests(self) -> usize {
+        self.tests_added + self.tests_taken
+    }
+
+    // Whether the work was in the tests: more of their lines were taken out than code changed, or no code changed at all. Tests added say
+    // nothing of it, since nearly every change adds more of them than it has code.
+    #[must_use]
+    pub fn in_tests(self) -> bool {
+        self.tests() > 0 && (self.code == 0 || self.tests_taken > self.code)
+    }
+
+    // The lines that the change is sized by: its code, and its tests too where the work was in them.
+    #[must_use]
+    pub fn size(self) -> usize {
+        self.code + if self.in_tests() { self.tests() } else { 0 }
+    }
+}
+
+// The lines added and taken out by each of the commits `hashes`.
 //
 // # Errors
 // Git's own words.
-pub fn code_lines(common: &Path, hashes: &[&str]) -> Result<BTreeMap<String, usize>, String> {
+pub fn code_lines(common: &Path, hashes: &[&str]) -> Result<BTreeMap<String, Lines>, String> {
     if hashes.is_empty() {
         return Ok(BTreeMap::new());
     }
@@ -175,7 +212,8 @@ pub fn code_lines(common: &Path, hashes: &[&str]) -> Result<BTreeMap<String, usi
     words.extend(hashes);
     let said = super::git(common, &words)?;
     let one = |(hash, _, rows): super::finished::Commit| {
-        (hash, rows.iter().filter_map(|r| code_row(r)).sum())
+        let rows = rows.iter().filter_map(|r| code_row(r));
+        (hash, rows.fold(Lines::default(), Lines::plus))
     };
     Ok(super::finished::parsed(&said)
         .into_iter()
@@ -184,13 +222,27 @@ pub fn code_lines(common: &Path, hashes: &[&str]) -> Result<BTreeMap<String, usi
 }
 
 // The lines of a row of git's `--numstat`, `<added>\t<taken>\t<path>`, where the file is code; a file of bytes has dashes for numbers.
-fn code_row(row: &str) -> Option<usize> {
+fn code_row(row: &str) -> Option<Lines> {
     let mut cells = row.splitn(3, '\t');
     let (added, taken, path) = (cells.next()?, cells.next()?, cells.next()?);
     // a file that moved is told as `src/{a.rs => b.rs}`
     let kind = path.trim_end_matches('}').rsplit('.').next()?;
-    let code = CODE.contains(&kind) && !path.contains("test");
-    code.then_some(added.parse::<usize>().ok()? + taken.parse::<usize>().ok()?)
+    if !CODE.contains(&kind) {
+        return None;
+    }
+    let (added, taken) = (added.parse().ok()?, taken.parse().ok()?);
+    Some(if path.contains("test") {
+        Lines {
+            code: 0,
+            tests_added: added,
+            tests_taken: taken,
+        }
+    } else {
+        Lines {
+            code: added + taken,
+            ..Lines::default()
+        }
+    })
 }
 
 // The figures of a task's checks and hand-ins: `built` its lines that compiled, tested or waited, `rest` its others. None where it ran neither.

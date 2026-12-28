@@ -186,14 +186,14 @@ fn look(
     for d in &done {
         let (commit, files) = d.change(&commits, &closings);
         let own = tree.changed(&files);
-        let lines = d.code_lines(&commits, &closings, &sizes);
+        let lines = d.lines(&commits, &closings, &sizes);
         let work = figures::Work {
             done: d,
             own: &own,
             tree: &tree,
             before: &before,
             usual: &usual,
-            code: lines,
+            size: lines.size(),
             beside: &beside,
         };
         let of = work.figures(&read, &mut spent);
@@ -205,7 +205,7 @@ fn look(
             .filter(|l| of.get(l.name.as_str()).is_some_and(|v| *v > l.at(code)))
             .map(|l| l.name.as_str())
             .collect();
-        tasks.push(json!({"task": d.name(), "commit": commit, "files": code, "crates": own.len(), "lines": lines, "figures": of, "past": past}));
+        tasks.push(json!({"task": d.name(), "commit": commit, "files": code, "crates": own.len(), "lines": lines.code, "test_lines": lines.tests(), "size": lines.size(), "figures": of, "past": past}));
     }
     let talk = turns::read(&place.make, &place.tree, (&from.0, &from.1));
     let (promoted, gone) =
@@ -350,6 +350,14 @@ fn line(row: &Value) -> String {
             };
             let _ = write!(out, "  {name} {v:.1}{up}");
         }
+    }
+    // a look before S2329 kept no size
+    let by_tests = |t: &&Value| t["size"].is_number() && t["size"] != t["lines"];
+    let tasks = row["tasks"].as_array().into_iter().flatten();
+    let by_tests = tasks.filter(by_tests).count();
+    // left out at none, so that a report shows the last look that had one
+    if by_tests > 0 {
+        let _ = write!(out, "  sized-by-tests-too {by_tests}");
     }
     if let Some(said) = promotion::said(row) {
         let _ = write!(out, "  {said}");

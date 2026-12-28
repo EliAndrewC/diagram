@@ -7,7 +7,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::git;
-use super::minutes::Clock;
+use super::minutes::{Clock, Lines};
 
 // One finished task, or several handed in as one.
 #[derive(Debug, Clone, PartialEq)]
@@ -146,16 +146,17 @@ impl Done {
             || closed.is_some_and(|(_, names)| self.tasks.iter().all(|t| names.contains(&file(t))))
     }
 
-    // The code lines of its commits, by `lines` of each.
+    // The lines of its commits, by `lines` of each.
     #[must_use]
-    pub fn code_lines(
+    pub fn lines(
         &self,
         commits: &[Commit],
         closings: &Closings,
-        lines: &BTreeMap<String, usize>,
-    ) -> usize {
+        lines: &BTreeMap<String, Lines>,
+    ) -> Lines {
         let own = commits.iter().filter(|c| self.owns(&c.0, &c.1, closings));
-        own.filter_map(|c| lines.get(&c.0)).sum()
+        own.filter_map(|c| lines.get(&c.0))
+            .fold(Lines::default(), |sum, l| sum.plus(*l))
     }
 
     // Its commit, the newest of several, and the files of them all.

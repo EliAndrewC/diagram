@@ -143,3 +143,16 @@
 - **Rejected**: every finished task walked. The median shows what a task meets, and one page stays short enough to be answered.
 - **Rejected**: a session told to walk one by hand. It was remembered once.
 - **Reopens**: a step found far above need, by the GM or a session, that stood in the walked tasks and was asked of nobody.
+
+## 2026-12-28: a task whose work is in its tests is sized by them too (S2329)
+
+- **Weighed**: a further attempt after S2209, not enough because of a plain bug: it left every test line out of a change's size. S2308 rewrote a slow
+  memory test and was held as 5 code lines to the 6 minutes of the smallest change, at 55.8. How a task of tests is told from a fix with its tests.
+- **Taken**: `finished_tasks_looked_at` adds a task's test lines to its size where it took out more of them than it changed code lines, or changed
+  no code. The look's row and page give both counts. Tried on the 519 tasks with a commit in the looks since 2026-12-26 (measured
+  2026-12-28, `git log --numstat` of each one's newest commit): 43 are sized by both and 34 change size, 7 of them out of the 35 of 1 to 10
+  lines, and 19 with no code get a size.
+- **Rejected**: both counted wherever test lines outnumber code lines, as the task first put it. That holds for 203 of the 519 and for 29 of the 35
+  smallest, since nearly every fix adds more tests than code: the figure of small changes would have lost nearly all of them.
+- **Rejected**: a figure of its own for tasks of tests. It would need a limit nobody can derive yet, and few tasks a look would have it.
+- **Reopens**: a look whose reader finds a task held to the wrong size for its test lines, tests only added beside a little code among them.
