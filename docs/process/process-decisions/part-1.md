@@ -16,7 +16,8 @@ overnight, what is closed under the pre-approval, what is the GM's to decide, ho
 <!-- PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed -->
 <!-- PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing -->
 Every optimization or procedure that costs time or tokens has an entry under `docs/process/audits/` (one Markdown file each: what it is
-for, the measurement that justified it with its date and command, its falsifier and threshold, its cost source in `make task-time`,
+for, the measurement that justified it with its date and command, its falsifier, a trial's naming also what must not get worse
+(`NO_SINGLE_MEASURE_IS_THE_AIM.second_thing_named`), and threshold, its cost source in `make task-time`,
 when it was last audited and its cadence). A `cost:` or `measurement:` that states time says of each figure whether work waits on it, it
 runs beside the work, or that was not measured, and never adds them (the GM, 2026-12-23, RN-243; an older entry says it at its next
 audit, and until then reads as not measured). `make audits` lists them, the overdue first. A decision here that adds such a mechanism

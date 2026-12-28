@@ -279,6 +279,8 @@
     "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
     "docs/process/MEASURED_MAX_BUILDERS/ident.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/history.md",
+    "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
     "docs/process/POOL_TREES_KEPT_BUSY/history/02.md",
@@ -4697,6 +4699,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/CLAUDE.md",
       "rule": "BUILDER_SCHEDULING_POLICY.first_at_every_wait"
+    },
+    {
+      "file": "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/history.md",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",

@@ -154,7 +154,7 @@ None of these sources comes from map work.
 - **Is every rescue by hand counted beside the result?** Past runs of a dozen tasks had looked like progress while work got stuck or
   was fixed by hand. Also: Lane. (RN-112, RN-171)
 - **Are time, turns and tokens recorded as the work runs?** Turns and tokens had to be read out of old transcripts for each question.
-  He weighs time first, then tokens, and turns only as far as they move either. (RN-214)
+  He weighs tokens above time since 2026-12-28, and neither alone; turns only as far as they move either. (RN-214)
 - **Is there one place that says what our figures mean and where they come from?** No incident; he asked whether someone new could
   follow them. Also: Rule text. (RN-185)
 - **Can the count still change after it is written down?** No incident; places a search missed come to light only in later checks.

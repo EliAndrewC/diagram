@@ -23,3 +23,6 @@ decision's `history.md`.
   week holds each hour of the day and each day. Too long where the week holds a change that widened the scatter.
 - `GIVEN_UP_S`, one day, a GUESS (`setting_trials/look.rs`): a trial that still cannot be read so long past its look is closed, not judged.
 - `LATE_S`, 4 hours, a GUESS (`lane_dispatch`'s `dispatch/run/trials.rs`): a trial with no line so long past its time is filed as a task.
+
+**The form of a trial.** Its entry's `falsifier` names, before it starts, what should get better and at least one thing that must not get
+worse, each with its figure: no single measure is the aim (`NO_SINGLE_MEASURE_IS_THE_AIM.second_thing_named`).

@@ -65,8 +65,9 @@ marked GUESS has not been measured.
 
 ## 5. What is lost where less is read?
 
-- **SETTLED BY**: before, what the shorter form leaves out, and which reader needed it at least once. After, one past case that the long
-  form got right, tried on the short one.
+- **SETTLED BY**: before, what the shorter form leaves out, and which reader needed it at least once; and one thing beside the tokens that must
+  not get worse, minutes or faults let through say, with its figure now (`NO_SINGLE_MEASURE_IS_THE_AIM.second_thing_named`). After, that
+  figure again, and one past case that the long form got right, tried on the short one.
 - **DEEPER WHEN**: a reader needed what is left out, or the past case goes wrong. Then say where that reader now finds it, and that
   something sends them there. If nothing does, put it back.
 - **What happened**: a builder may read only so much of a file in one call, to save tokens. The bar then refused the very rules that every

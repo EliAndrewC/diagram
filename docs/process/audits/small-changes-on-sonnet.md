@@ -5,7 +5,7 @@ for: whether a small change to tooling is built as well, and for less, on Sonnet
 measured: 2026-12-28
 measurement: docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/results.md - before the trial, 126 and 127 finished tasks, all on the session's model: the halves' typical price differs by -4.3%, 95% range -17.5% to +10.4%, so the split favors neither
 command: python3 docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/read.py
-falsifier: a finished task's price on Sonnet no lower, or plainly more of its tasks put out of promotion for a red or mended by a later bugfix
+falsifier: a finished task's price on Sonnet no lower, or plainly more of its tasks put out of promotion for a red or mended by a later bugfix, or its builders plainly longer from start to staging
 threshold: 40 finished tasks an arm at the latest (the GM's task), which show 30% less in price 4 times in 5
 cost: what Sonnet builds worse before S2606 reads the trial, and a second builder where it stops
 last-audited: never

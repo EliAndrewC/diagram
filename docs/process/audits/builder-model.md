@@ -5,7 +5,7 @@ for: whether a plain measurement is made as well, and for less, on Sonnet - the 
 measured: 2026-12-28
 measurement: docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/results.md - before it, 24 plain measurements begun in nine days on the session's model: the middle finished one 880 k of price, 4 with a second builder
 command: python3 docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/read.py <the landing's UTC time> <now>
-falsifier: a finished task's price on Sonnet no lower, or a larger share of its figures corrected by a later reader
+falsifier: a finished task's price on Sonnet no lower, a larger share of its figures corrected by a later reader, or its builders plainly longer from start to report
 threshold: any figure on Sonnet found wrong that a decision rested on
 cost: a figure made worse before S2582 reads them
 last-audited: never

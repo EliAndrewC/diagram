@@ -1,0 +1,15 @@
+{
+  "summary": "No single measure is the aim: a choice names what must not get worse beside what should get better",
+  "label": "RULED",
+  "values": [],
+  "triggers": [
+    {"kind": "looks", "task": "S2622", "rule": "second_thing_named", "past_cases": "caught 2 of 3, stopped 0 of 6", "figures": {"works": {"by_hand": "the session: of the last ten closed tasks that sh docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/measurements/second-thing.sh 10 prints, those filed since the landing whose answer names no second thing that must not get worse, with its figure, and does not say why there is none; 4 of 10 on 2026-12-28 before the change, above 2 of ten is a miss", "no_command": "whether an answer names such a thing is read from its words", "clock": false}, "unbroken": {"by_hand": "the session: the largest number that sh docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/measurements/second-thing.sh bytes prints, the bytes a reminder adds to a task's file; 137 on 2026-12-28, above 400 is a miss (GUESS)", "no_command": "no make target reads the lists' bytes, and the script is the ident's own", "clock": false}, "used": {"by_hand": "the session: of those ten tasks and the trials' entries in docs/process/audits written since the landing, the choices that the second thing changed or stopped, read from their sections; 0 on 2026-12-28, below 1 at the third look is a miss", "no_command": "what changed a choice is read from its reasons", "clock": false}}},
+    {"kind": "event", "case": "a choice that won on its figure while something nobody had named got worse; or the GM says again that one figure is being aimed at"}
+  ],
+  "enforcement": [
+    {"kind": "checklist", "what": "question 1 of docs/process/question-lists/measurements.md, question 7 of speed-ups.md and question 5 of token-efficiency.md ask for the second thing; docs/process/audits/setting-trials.md gives the form of a trial"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "measurements/second-thing.sh prints the answers of the last closed tasks, read for a second thing, and the bytes of the reminders, recorded under measurements/results/"}
+  ]
+}

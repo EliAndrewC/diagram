@@ -131,7 +131,8 @@ another step, at another time, or under another name.
 
 ## 7. What does the faster way give up?
 
-- **SETTLED BY**: one line on what is now done less, later or not at all, and what would show if that mattered. For a result that is
+- **SETTLED BY**: one line on what is now done less, later or not at all, and what would show if that mattered: one thing beside
+  time that must not get worse, tokens say, with its figure (`NO_SINGLE_MEASURE_IS_THE_AIM.second_thing_named`). For a result that is
   kept and used again: everything it depends on, and which of those would not be noticed if it changed. For work started early: how
   often it would be thrown away; what it shares with the work it runs beside (a cache, a tree, a build place); and what it leaves broken
   there if it is cut short. For a cheaper model or a shorter text: one past case that the old way got right, tried the new way.
@@ -172,11 +173,10 @@ another step, at another time, or under another name.
   re-run. And a change of nine lines (S1728) was done in about 25 minutes, its test having counted 12 listings and 12 reads fall to 1 and
   6. An hour more went to running the whole program old and new, which changed nothing (S1831). And with the shared compile cache (S1527)
   each builder was to recompile only what it changed. It served 1.1%, by a bug, then about a third. It was asked only whether that beat
-  the 19% where it pays, never why it was not near all: nothing put the current libraries in, and only a task's first build read it. And a
-  report's "compiles" left out those of the lint (451 T522), so a faster compiler could have shown as faster lint. And two builders waited
-  34 and 37 minutes on their own trials at a load of 45 to 98 on 22 cores (S2237, S2265); a replay had decided the first already.
-- **It would have caught**: the first of those fixes, and so the choice of the next; the hour; the two trials; the cache's two missing parts; and that
-  report.
+  the 19% where it pays, never why it was not near all: nothing put the current libraries in, and only a task's first build read it. And
+  two builders waited 34 and 37 minutes on their own trials at a load of 45 to 98 on 22 cores (S2237, S2265); a replay had decided the first
+  already.
+- **It would have caught**: the first of those fixes, and so the choice of the next; the hour; the two trials; and the cache's two missing parts.
 - **From**: RN-005, RN-009, RN-090, RN-108, RN-147, RN-150, RN-153, RN-165, RN-206; declined: rust-compile-levers, build-levers; the
   performance checklist's fifth question. Answers RN-008. Answers RN-009. Answers RN-206.
 

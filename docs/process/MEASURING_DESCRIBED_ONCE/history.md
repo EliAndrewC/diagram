@@ -96,3 +96,12 @@
 - **Taken**: `report_named` as it stands: the first three entered in `NAMED`, and all four given a line in part 4.
 - **Rejected**: any of them ruled out: each reports a figure of the project's work by its help line.
 - **Reopens**: S1493 landed and a target still reaching `develop` unnamed.
+
+## Tokens above time, and no figure alone (2026-12-28, S2622)
+
+- **Weighed**: a further attempt after 530 T17, whose text put time before tokens on the GM's words of 2026-12-19; his words of 2026-12-28 put tokens above
+  time, both counting.
+- **Taken**: `one_document` served: part 1 gives his latest order and points to `NO_SINGLE_MEASURE_IS_THE_AIM` for why no figure rules alone,
+  in place of the reasons it held.
+- **Rejected**: the reasons kept in both places: they would drift apart.
+- **Reopens**: he weighs them otherwise again.

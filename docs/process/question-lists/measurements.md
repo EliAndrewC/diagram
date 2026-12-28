@@ -39,10 +39,12 @@ counted, and is the number measured or a guess?
 # The questions
 
 <!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+<!-- PROCESS: NO_SINGLE_MEASURE_IS_THE_AIM.second_thing_named -->
 
 ## 1. What will be decided from it?
 
-- **SETTLED BY**: one or two sentences, before the start: the decision, the one figure that will settle it, and which answer leads to
+- **SETTLED BY**: one or two sentences, before the start: the decision, the figure of what should get better and that of at least one thing
+  that must not get worse (no single measure is the aim, `NO_SINGLE_MEASURE_IS_THE_AIM.second_thing_named`), and which answers lead to
   which choice. Also the tasks that wait for the result, and what it waits for itself. If nothing will be decided, it is not done. Then
   which of two it is, by what a wrong choice would cost, whom it reaches, how soon it would show and how it is undone. **Guess and
   check**: cheap, soon seen and undone in one step, so the change is made and watched, and not measured first. **Measure twice, cut

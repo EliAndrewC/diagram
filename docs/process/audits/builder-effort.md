@@ -5,7 +5,7 @@ for: whether a finished task costs less at low effort - the setting builder-effo
 measured: 2026-12-28
 measurement: docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/results.md - before the trial, both halves at medium, 193 and 182 finished tasks: the odd ids' typical price -4.3% beside the even ones', 95% range -17.7% to +12.0%, so the split favors neither
 command: python3 docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/read.py <the landing's UTC time> <now>
-falsifier: low's price a finished task no lower than medium's, or a larger share of its tasks with a second builder or put out of promotion for a red
+falsifier: low's price a finished task no lower than medium's, or a larger share of its tasks with a second builder, put out of promotion for a red or with a bug filed against them, or its builders plainly longer from start to staging
 threshold: 15% less in price is the smallest saving to act on (GUESS), which 342 finished tasks an arm show 4 times in 5, some three days
 cost: what low effort loses in tasks built worse while the trial runs; builders that mend a red stay at the user's effort
 last-audited: never

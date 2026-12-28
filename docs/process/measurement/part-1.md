@@ -5,18 +5,20 @@ Part 1 of [measurement.md](../measurement.md), which lists every part; split by 
 ## 1. Why we measure
 <!-- PROCESS: MEASURING_DESCRIBED_ONCE.one_document -->
 
-The GM asks for measurements so that changes to the process are judged by what they did, not by impressions. He weighs time first,
-tokens second, and turns only as far as they move either (2026-12-19, `F494/request/03-2026-12-17-a-hook-never-compiles-the.md`). This
-replaces his words of 2026-11-27, which put tokens level with throughput. Their reason still holds: over a week, tokens are often the
-real limit on throughput (his fifth message, `docs/process/reviewer-notes.md`). Answers RN-214.
+The GM asks for measurements so that changes to the process are judged by what they did, not by impressions. He weighs tokens above
+time, and both count (2026-12-28, the task S2622; `NO_SINGLE_MEASURE_IS_THE_AIM.tokens_above_time`); turns only as far as they move either
+(2026-12-19, `F494/request/03-2026-12-17-a-hook-never-compiles-the.md`, whose order, time before tokens, this replaces). Over a week, tokens
+are often the real limit on throughput (his fifth message, `docs/process/reviewer-notes.md`). Answers RN-214.
 
 On how exact a figure must be: not 100% exact, only a broad understanding of where a task's time goes (his ruling on blocking
 time, `F451/request.md`, "2026-11-25: the task time breakdown (451 T243)").
 
-On why no single figure rules: many metrics are collected so that none of them has supremacy (the same notes,
-`docs/process/reviewer-notes.md`). A figure that becomes the goal stops measuring well. Tasks finished an hour would double if
-each task were cut in half, with no more work done and twice the overhead; lines of code as a goal would do worse. So a figure is
-evidence for a judgment, read beside the others and beside what no figure shows, such as whether the maps look good. Answers RN-005.
+<!-- PROCESS: NO_SINGLE_MEASURE_IS_THE_AIM.evidence_never_aim -->
+<!-- PROCESS: NO_SINGLE_MEASURE_IS_THE_AIM.tokens_above_time -->
+<!-- PROCESS: NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated -->
+No single figure rules: each is evidence for a judgment, read beside the others and beside what no figure shows, such as whether the maps
+look good. A choice that wins on one and plainly loses on another is written down as that trade, and not taken for its sum. The rule and its
+reasons: `docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/`. Answers RN-005.
 
 And the project's own rule, from the root `CLAUDE.md`: "when stuck, the next step is a measurement" (and
 `docs/process/feature-work.md`: "when stuck, the next step is a MEASUREMENT, not another speculative edit").
