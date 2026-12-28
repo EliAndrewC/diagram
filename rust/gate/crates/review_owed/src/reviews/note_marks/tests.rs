@@ -561,7 +561,7 @@ fn a_pointer_in_a_part_of_a_history_counts_as_its_decisions() {
 fn a_ruling_counts_for_the_mark_it_judged_and_a_note_shows_its_history() {
     let d = world("marks-ruled");
     let ruling = |minute: usize, said: &str| {
-        format!("{{\"kind\": \"ruling\", \"note\": \"RN-001\", \"ruling\": \"{said}\", \"by\": \"coverage-check\", \"utc\": \"2026-12-25T21:00:00Z\", \"mark\": \"2026-12-25T20:{minute:02}:00Z\"}}\n")
+        format!("{{\"kind\": \"ruling\", \"note\": \"RN-001\", \"ruling\": \"{said}\", \"by\": \"note-mark-check\", \"utc\": \"2026-12-25T21:00:00Z\", \"mark\": \"2026-12-25T20:{minute:02}:00Z\"}}\n")
     };
     let all = line("RN-001", 1, FULL) + &ruling(1, "MISSED") + &line("RN-001", 2, FULL);
     let put_store = |t: &str| put(&d, ".git/l7r-note-marks/marks.jsonl", t);
@@ -576,7 +576,7 @@ fn a_ruling_counts_for_the_mark_it_judged_and_a_note_shows_its_history() {
     let one = marks(&d, "--note|RN-001").stdout;
     assert!(one.starts_with("note-marks: RN-001, 4 line(s)"), "{one}");
     assert!(one.contains("\n2026-12-25T20:01:00Z full by T01\n  evidence: SOME_RULE.the_rule\n"),);
-    assert!(one.contains("Z MISSED by coverage-check\n"), "{one}");
+    assert!(one.contains("Z MISSED by note-mark-check\n"), "{one}");
 }
 
 // Asserts REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store.

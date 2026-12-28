@@ -425,6 +425,9 @@
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s2603-check-agents/results.md",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
@@ -4097,6 +4100,14 @@
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s2603-check-agents/results.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",

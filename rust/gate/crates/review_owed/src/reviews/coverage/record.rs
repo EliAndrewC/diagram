@@ -1,4 +1,4 @@
-// A coverage-check reply recorded: each ruling one line of `kind: ruling` in the store of the marks (`note_marks.rs`), naming the mark it
+// A note-mark-check reply recorded: each ruling one line of `kind: ruling` in the store of the marks (`note_marks.rs`), naming the mark it
 // judged by its time, so that a ruling says nothing of a mark set after it. A reply that breaks its form ([`parse`], [`wrong`]) is
 // refused whole and nothing is written, so that no reply is ever half recorded. Among what is refused: an item of its bundle left out,
 // ruled twice or not in it; a ruling outside the three, or one with no `WHY`; and a `PARTIAL` with no `LEFT`, or a `LEFT` on any other.

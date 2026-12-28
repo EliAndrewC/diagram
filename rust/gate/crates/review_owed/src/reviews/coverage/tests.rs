@@ -1,4 +1,4 @@
-// The coverage check's bundle and record, on fixtures.
+// The note-mark check's bundle and record, on fixtures.
 
 use std::path::Path;
 
@@ -243,7 +243,7 @@ fn two_notes_are_bundled_with_what_their_marks_rest_on() {
     let said = bundle(&d, &store(), None, &out, "abc123").unwrap();
     assert!(said.contains("2 item(s) in 1 bundle(s)"), "{said}");
     let md_path = out.join("bundle-01.md");
-    assert!(said.contains(&format!("Agent(subagent_type: \"coverage-check\", prompt: \"Read the bundle {} and rule each item in it.\")", md_path.display())));
+    assert!(said.contains(&format!("Agent(subagent_type: \"note-mark-check\", prompt: \"Read the bundle {} and rule each item in it.\")", md_path.display())));
     let md = std::fs::read_to_string(&md_path).unwrap();
     assert!(md.contains(&format!(
         "BUNDLE: {}\nTREE: abc123\nITEMS: RN-001 RN-004\n",

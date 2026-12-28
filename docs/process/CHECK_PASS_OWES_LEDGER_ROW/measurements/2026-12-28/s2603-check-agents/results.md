@@ -9,7 +9,7 @@ What is not measured: whether an acted-on finding was right, and runs or prices 
 `make agent-census`: spec-fidelity's subagent runs 2,470 here, 2,466 there a few minutes earlier.
 
 Endings: **keep**; **needed** (ask of it only when needed, which what starts it already does); **script** (make a script);
-**GM** (a question to him). No agent is joined: the near pairs differ in model, in what they may write, or in what they are blind to.
+**GM told** (kept, and his own words made it). No agent is joined: the near pairs differ in model, in what they may write, or in what they are blind to.
 
 | agent | asked for by | runs | price M | last run | what it changed | a script? | ending |
 |---|---|---|---|---|---|---|---|
@@ -55,7 +55,7 @@ Endings: **keep**; **needed** (ask of it only when needed, which what starts it 
 | record-format | `make record-owed` (GM) | 592 | 52.4 | 12-25 | 1384 / 1494 | prepass already is | keep |
 | intro-check | `make record-owed` (GM) | 87 | 2.8 | 12-25 | 130 / 196 | no | keep |
 | translation-check | `make translation-owed` (GM) | 520 | 35.8 | 12-25 | 468 / 939 | no | keep |
-| record-style | feature 292, closed (GM) | 0 | 0 | ledger 10-01 | 1 measured ledger row | no | GM |
+| record-style | feature 292, closed (GM) | 0 | 0 | ledger 10-01 | 1 measured ledger row | no | keep; GM told |
 | source-filter | `make uncited` (GM) | 0 | 0 | none kept | the filter of feature 312: 1085 kept, 1767 not | no | needed |
 | size-exception | a page over the cap (GM) | 0 | 0 | none kept | no page has a limit of its own | no | needed |
 | size-audit | a new sized kind (GM) | 0 | 0 | ledger 11-22 | 14 / 32 | band check after it already is | needed |
@@ -69,6 +69,8 @@ Endings: **keep**; **needed** (ask of it only when needed, which what starts it 
 
 **Restart reviews with no verdict.** 15 of the 16 are one burst, 2026-12-27 02:40Z to 05:00Z; none since. Not filed.
 
-**For the GM.** One agent's job is finished and it is his by his own words: `record-style` was made for feature 292, which is closed.
-His words (`specs/closed/features/292-research-presentation-style/request.md`): "I do have some new style rules, which should
-probably become subagent checks or something." End it, or keep it for sections restyled later? `research/STYLE.md` names it.
+**For the GM.** `record-style` is kept, and he is told, not asked (escalation-check, 2026-12-28). Its finds are over the bars of
+`PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds` (its one measured run: 1 FAIL, 2 NOTE), and it is idle only while research is off.
+He is told with his own words beside it, since it was made for feature 292, which is closed
+(`specs/closed/features/292-research-presentation-style/request.md`): "I do have some new style rules, which should probably become
+subagent checks or something." `research/STYLE.md` names it.

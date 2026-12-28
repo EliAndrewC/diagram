@@ -2,7 +2,7 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": ".claude/agents/coverage-check.md",
+      "file": ".claude/agents/note-mark-check.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
     },
     {
@@ -131,7 +131,7 @@
     }
   ],
   "named_by": [
-    ".claude/agents/coverage-check.md",
+    ".claude/agents/note-mark-check.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
     "Makefile",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
@@ -143,7 +143,7 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/looks.jsonl",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/approach-checklist.md",
-    "docs/process/audits/coverage-check.md",
+    "docs/process/audits/note-mark-check.md",
     "docs/process/process-idents/part-1.md",
     "docs/process/question-lists/CLAUDE.md",
     "docs/process/question-lists/lane.md",
@@ -417,7 +417,7 @@
   ],
   "rules": [
     {
-      "file": ".claude/agents/coverage-check.md",
+      "file": ".claude/agents/note-mark-check.md",
       "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
     {

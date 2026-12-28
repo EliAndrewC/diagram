@@ -166,7 +166,9 @@
 - **Weighed**: the GM asked which of the agents need to exist at all. Each of the 51 files of `.claude/agents` was judged on its runs,
   its price, who asks for it and what the records hold of what it changed.
 - **Taken**: none is ended on our own reading. Three become scripts or are renamed by tasks of their own (close-out-runner,
-  spec-cycle, coverage-check), the arbiter's first part is measured, and `record-style`, its feature closed, is a question to the GM.
+  spec-cycle, coverage-check), the arbiter's first part is measured, and `record-style`, its feature closed, is kept: its finds are
+  over the bars of `PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds` (it is idle only while research is off), so the GM is told,
+  not asked (escalation-check, 2026-12-28).
 - **Rejected**: ending an agent for running 0 times, where maps and research are on hold; joining pairs that differ in model or in
   what they are blind to.
 - **Reopens**: an agent started on no occasion for 30 days after maps and research are back on.

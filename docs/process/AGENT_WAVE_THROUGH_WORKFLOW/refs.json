@@ -2,11 +2,11 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": ".claude/agents/coverage-check.md",
+      "file": ".claude/agents/note-mark-check.md",
       "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->"
     },
     {
-      "file": ".claude/agents/coverage-check.md",
+      "file": ".claude/agents/note-mark-check.md",
       "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason -->"
     },
     {
@@ -123,7 +123,7 @@
     }
   ],
   "named_by": [
-    ".claude/agents/coverage-check.md",
+    ".claude/agents/note-mark-check.md",
     ".claude/agents/process-format.md",
     ".tooling/logs/review-ledger/2026-12-102.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
@@ -331,11 +331,11 @@
   ],
   "rules": [
     {
-      "file": ".claude/agents/coverage-check.md",
+      "file": ".claude/agents/note-mark-check.md",
       "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
     },
     {
-      "file": ".claude/agents/coverage-check.md",
+      "file": ".claude/agents/note-mark-check.md",
       "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason"
     },
     {

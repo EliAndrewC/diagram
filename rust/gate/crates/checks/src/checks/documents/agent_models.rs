@@ -76,7 +76,7 @@ const TIERS: &[(&str, &str, &str)] = &[
     ("verdict-apply", "sonnet", "medium"), // MOVED AHEAD OF ITS TRIAL by the GM, 2026-12-28, read by S2582; applies a process-format verdict's quoted fixes to one ident's text; process-format's tier
     ("fix-reader", "opus", "medium"), // completes a set-aside finding's FIX from the code; verdict-apply's tier (a GUESS)
     ("measure-reader", "sonnet", "medium"), // a read-only measurement: it reads and counts
-    ("coverage-check", "sonnet", "high"), // MOVED AHEAD OF ITS TRIAL by the GM, 2026-12-28, read by S2582; judges whether a decision speaks to a note's words
+    ("note-mark-check", "sonnet", "high"), // MOVED AHEAD OF ITS TRIAL by the GM, 2026-12-28, read by S2582; judges whether a decision speaks to a note's words
     ("process-drift", "opus", "medium"), // impl-drift's shape and tier, a process claim against its decision
     ("process-measurer", "sonnet", "medium"), // runs a run's recorded commands and reports each figure, judging nothing (a GUESS)
     ("process-format", "opus", "medium"), // an ident's format against the format's rules; record-format's shape and tier (a GUESS)

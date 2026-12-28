@@ -1,4 +1,4 @@
-// The adversarial coverage check: an agent, `coverage-check`, reads each note for the process reviewer that a mark says is addressed
+// The adversarial note-mark check: an agent, `note-mark-check`, reads each note for the process reviewer that a mark says is addressed
 // (`note_marks.rs`) and says whether what the mark rests on really speaks to it. It is given the note's original words ([`words`]) beside
 // its evidence: a decision's directory whole (`docs/process/<IDENT>/`), its generated list of citations ([`REFS`]) and its
 // `measurements/` units ([`MEASUREMENTS`]) named and not given; a question list or any other file whole; a commit's message and the files it changed. It rules `CAPTURED`,
@@ -44,7 +44,7 @@ pub const PARTS: &str = "docs/process/reviewer-notes";
 // Where each ident's directory stands: `docs/process/<IDENT>/`.
 pub const IDENTS: &str = "docs/process";
 // The agent a bundle is dispatched to.
-pub const AGENT: &str = "coverage-check";
+pub const AGENT: &str = "note-mark-check";
 
 // One ledger row: a note, the file its words stand in, and where in it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -291,7 +291,7 @@ fn bundle_text(
 ) -> (String, Value) {
     let ids: Vec<&str> = items.iter().map(|i| i.row.id.as_str()).collect();
     let mut md = format!(
-        "# Coverage check, bundle {n} of {of}\n\nBUNDLE: {}\nTREE: {commit}\nITEMS: {}\n\n{FORM}",
+        "# Note-mark check, bundle {n} of {of}\n\nBUNDLE: {}\nTREE: {commit}\nITEMS: {}\n\n{FORM}",
         path.display(),
         ids.join(" ")
     );

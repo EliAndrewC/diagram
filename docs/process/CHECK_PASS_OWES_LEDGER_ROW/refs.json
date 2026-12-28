@@ -174,6 +174,7 @@
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",

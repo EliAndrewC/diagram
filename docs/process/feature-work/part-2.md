@@ -96,7 +96,7 @@ finding and raises no false alarm. The tier each check runs on is `rust/gate/cra
 | settlement-review, fix-check | Sonnet (the alias at the time), high | 2026-10 (feature 294 T34) | found the seeded fault 3 of 3; ON SONNET | `F294` |
 | spec-fidelity, glyph-check, impl-drift, building-review, modal-form, modal-research, modal-depiction | Sonnet 5.5 | 2026-10-17 | each missed a known finding in all or most runs; stay Opus. Sonnet found two real modal errors Opus had missed | `F383/research.md` R10 |
 | spec-fidelity, MODE 4 (the plan review of a task's section) | Sonnet 5.6, medium; three recorded cases | 2026-12-28 | right in 9 of 9 runs, 37% less price; stays Opus until three more cases pass (S2609) | `docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md` |
-| coverage-check | Sonnet 5.6, medium and high; one bundle | 2026-12-28 | missed the known gap in 3 of 4 runs; back to Opus (S2610) | the same |
+| note-mark-check | Sonnet 5.6, medium and high; one bundle | 2026-12-28 | missed the known gap in 3 of 4 runs; back to Opus (S2610) | the same |
 | builder-step-check | Sonnet 5.6, medium and high; eight steps | 2026-12-28 | refused a sound page in 5 of 6 runs; back to Opus (S2610) | the same |
 | session-desk | Sonnet 5.6, medium; nine live runs read, none replayed | 2026-12-28 | nothing done wrong, 58% less price; ON SONNET | the same |
 | translation-check, intro-check, record-style, source-applicability, size-audit, round-arbiter, source-filter | - | never | on Opus untried | - |

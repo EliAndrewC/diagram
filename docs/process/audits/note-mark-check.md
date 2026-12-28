@@ -1,6 +1,6 @@
 ---
 kind: adopted
-title: the adversarial coverage check of the process reviewer's notes - the coverage-check agent, its bundles and its rulings
+title: the adversarial note-mark check of the process reviewer's notes - the note-mark-check agent, its bundles and its rulings
 for: a note marked as addressed is read again, beside the evidence its mark names, by an agent that did not set the mark, so an answer claimed but not given is found and what is left of a note is said
 measured: unmeasured
 first-audit: the first wave over notes really marked full or unmeasured (none stood before 530 T09's store) - per bundle the agent's tokens and minutes, its rulings by kind, and for each PARTIAL or MISSED whether the session acted on it (another mark set, a decision amended) or dismissed it
@@ -11,9 +11,9 @@ threshold: 1 in 10 acted on, half dismissed, 1 in 5 refused - all GUESSES; BUNDL
 cost: one opus agent at high effort a bundle of 8 items, each bundle holding its items' words and the evidence they name once; run only when the session asks
 last-audited: never
 cadence-days: 30
-covers: .claude/agents/coverage-check.md
+covers: .claude/agents/note-mark-check.md
 covers: BUNDLE_ITEMS
-covers: standing orders of .claude/agents/coverage-check.md: the bundle alone read, once, whole; every item ruled CAPTURED, PARTIAL or MISSED with a WHY quoting both sides; a PARTIAL says LEFT, what the evidence does not speak to; the fixed reply form opened by the bundle's path, recorded by make coverage-checked
+covers: standing orders of .claude/agents/note-mark-check.md: the bundle alone read, once, whole; every item ruled CAPTURED, PARTIAL or MISSED with a WHY quoting both sides; a PARTIAL says LEFT, what the evidence does not speak to; the fixed reply form opened by the bundle's path, recorded by make coverage-checked
 ---
 
 479 T04 (spec FR-005, SC-003; plan D3, D7). The GM, 2026-12-07, `F479/request.md`, "The GM's request". Informal (FR-005): run when
