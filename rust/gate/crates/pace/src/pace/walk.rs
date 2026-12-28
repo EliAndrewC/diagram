@@ -23,7 +23,8 @@ use serde_json::{json, Value};
 use super::answers::is_id;
 use super::finished::Done;
 use super::lines::{logs, start, Line};
-use super::{minutes, page, Place};
+use super::settings::Settings;
+use super::{minutes, page};
 
 // How many times above what it should take a step is asked of.
 // PROCESS: TARGET_TIME_RATCHETED.steps_walked
@@ -35,7 +36,7 @@ const SHARE: f64 = 0.05;
 pub const UNNAMED: &str = "unnamed time";
 // The builder's calls that ran no `make`: its reading, its edits, git.
 const OTHER: &str = "calls that run no make";
-// The steps' list, under the tree.
+// The steps' list, under a tree.
 const LIST: &str = "rust/gate/crates/checks/builder-steps.json";
 // That list as a look names it where it cannot be read.
 pub const LISTED: &str = "the list of builders' steps (rust/gate/crates/checks/builder-steps.json)";
@@ -195,12 +196,11 @@ fn took(read: &[Value], of: &Walked<'_>) -> BTreeMap<String, Took> {
 }
 
 // The rows of the steps' list that the log has names for.
-fn listed(tree: &Path) -> Result<Vec<Value>, String> {
-    let at = l7r_text::settings_dir::at(tree, LIST);
-    let said = std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))?;
-    let whole: Value = serde_json::from_str(&said).map_err(|e| format!("{}: {e}", at.display()))?;
+fn listed(from: Settings<'_>) -> Result<Vec<Value>, String> {
+    let said = from.text(LIST)?;
+    let whole: Value = serde_json::from_str(&said).map_err(|e| format!("{LIST}: {e}"))?;
     let rows = whole["steps"].as_array().cloned();
-    rows.ok_or_else(|| format!("{}: no steps", at.display()))
+    rows.ok_or_else(|| format!("{LIST}: no steps"))
 }
 
 // The task that goes on with the step `name`: the one its row names, or the one the last answer to it did, where that is still open.
@@ -277,18 +277,23 @@ fn steps(
     out
 }
 
-// The walk of the median of `all`, `before` the looks before; null where no task can be walked.
+// The walk of the median of `all` by the steps' list of `from`, `before` the looks before; null where no task can be walked.
 //
 // # Errors
 // A steps' list that is not there or is no list.
-pub fn read(place: &Place, all: Vec<Walked<'_>>, before: &[Value]) -> Result<Value, String> {
+pub fn read(
+    common: &Path,
+    from: Settings<'_>,
+    all: Vec<Walked<'_>>,
+    before: &[Value],
+) -> Result<Value, String> {
     let Some(of) = median(all) else {
         return Ok(Value::Null);
     };
-    let rows = listed(&place.tree)?;
+    let rows = listed(from)?;
     let mut read = Vec::new();
     // a call that names no task stands in another log than its session's steps
-    for at in logs(&place.common, of.from) {
+    for at in logs(common, of.from) {
         // a log that cannot be read on leaves its time unnamed, which is asked of
         read.extend(lines(&at, &of).unwrap_or_default());
     }
@@ -296,7 +301,7 @@ pub fn read(place: &Place, all: Vec<Walked<'_>>, before: &[Value]) -> Result<Val
         &of,
         took(&read, &of),
         &rows,
-        (before, &page::closed_files(&place.common)),
+        (before, &page::closed_files(common)),
     );
     Ok(
         json!({"task": of.done.name(), "min": round(of.min), "model": round(of.model), "steps": steps}),

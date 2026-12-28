@@ -54,6 +54,7 @@ fn list(w: &World, more: &Value) {
         {"step": "tests", "logged": ["builder-checks:build", "builder-checks:test"], "should": 6},
         {"step": "make decide", "logged": ["make decide"], "task": more["decide"]}]});
     w.file(LIST, &rows.to_string());
+    w.commit("the steps");
 }
 
 // The world: S2 stood between S1 and S3 by its minutes, ten of them.
@@ -213,10 +214,11 @@ fn a_step_whose_task_is_open_is_not_asked_of_and_one_unanswered_is_filed() {
     w.file("specs/closed/standalone-tasks/S2288.md", "done\n");
     w.commit("S2288 closed");
     let place = &w.place;
-    let limits = limits::read(&place.tree).unwrap();
+    let settings = Settings::Develop(&place.common);
+    let limits = limits::read(settings).unwrap();
     let before = rows(&place.common);
     let hours = (time("2026-12-26T04:00:00Z"), time(T0));
-    let (again, _) = crate::pace::look(place, (&limits, &before), hours).unwrap();
+    let (again, _) = crate::pace::look(place, (settings, &limits, &before), hours).unwrap();
     let now = asked(&again);
     assert!(
         now.contains(&IDENTS) && now.contains(&walk::UNNAMED) && !now.contains(&PICK),
@@ -231,11 +233,47 @@ fn a_list_that_cannot_be_read_is_said_and_stops_no_look() {
     let w = world("walk-list");
     for text in ["no list", "{}"] {
         w.file(LIST, text);
+        w.commit("a list of none");
         let look = w.look(T0);
         let lacks = look["lacks"].as_array().unwrap();
         assert!(lacks.contains(&json!(walk::LISTED)));
         std::fs::remove_file(w.place.common.join("l7r-lane/pace.jsonl")).unwrap();
     }
     std::fs::remove_file(w.place.tree.join(LIST)).unwrap();
+    w.commit("the list is gone");
     assert_eq!(w.look(T0)["walk"], Value::Null);
+}
+
+// A call of a builder's cut the look of 2026-12-28 short, and set it against its tree's old list, which said no `should`: what develop's rows
+// answer was asked of the reader again.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_look_not_the_runner_s_keeps_nothing_and_a_kept_one_reads_develop() {
+    let w = world("walk-kept");
+    let old =
+        json!({"steps": [{"step": IDENTS, "logged": ["builder-checks:check:process-idents"]}]});
+    w.file(LIST, &old.to_string());
+    w.file(".settings/pace.json", "[]");
+    let last = json!({"utc": "2026-12-26T04:00:00Z"});
+    crate::pace::keep(&w.place.common, &last).unwrap();
+    let lane = w.place.common.join("l7r-lane");
+    let files = || std::fs::read_dir(&lane).unwrap().count();
+    let had = files();
+    for hours in [&["look"][..], &["look", "2026-12-26T04:00:00Z", T0]] {
+        let (said, code) = w.cli(hours);
+        // since the last look, by the tree's own list
+        assert!(code == 0 && said.starts_with("2026-12-26T04:00:00Z to "));
+        assert!(said.contains("its row says no `should`"), "{said}");
+    }
+    assert_eq!((rows(&w.place.common), files()), (vec![last], had));
+    // hours gone by are never kept
+    assert_eq!(w.cli(&["keep", "2026-12-26T04:00:00Z", T0]).1, 2);
+    let look = w.look(T0);
+    let steps = look["walk"]["steps"].as_array().unwrap();
+    let idents = steps.iter().find(|s| s["step"] == IDENTS).unwrap();
+    assert!(idents["should"].is_number(), "{idents}");
+    // a limit of develop's, which the tree has none of
+    let turns = |name: &str| look["past"][name].is_number();
+    assert!(LIMITS.iter().any(|(n, _)| turns(n)), "{look}");
+    assert_eq!(rows(&w.place.common).len(), 2);
 }

@@ -53,7 +53,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 
 | report | the question it answers | code |
 |---|---|---|
-| `make pace`, `make pace-report`, `make pace-answered` | what each finished task compiled, waited and turned beyond what its own change needed, with promotion's minutes, each figure held to its limit; the last looks and what was answered to them (S1927) | `rust/gate/crates/pace/src/pace.rs` |
+| `make pace` (kept only as the runner starts it, by `KEEP=1`), `make pace-report`, `make pace-answered` | what each finished task compiled, waited and turned beyond what its own change needed, with promotion's minutes, each figure held to its limit; the last looks and what was answered to them (S1927) | `rust/gate/crates/pace/src/pace.rs` |
 | `make slow-run` | why a flagged slow run was slow: a figure for each question of `docs/process/question-lists/slow-run.md` (S1639) | `rust/gate/crates/lane_watch/src/watchdog/flag/figures.rs` |
 | `make test-times` | each test of a crate timed alone, those over a tenth of a second listed | `rust/gate/crates/rustc/src/rustc/times.rs` |
 | `make test-starts` | the most real git processes that the tests of three mended crates started in one run of the last three days, and their mean seconds at promotion (S2301, S2313) | `rust/gate/crates/pace/src/pace/starts.rs` |

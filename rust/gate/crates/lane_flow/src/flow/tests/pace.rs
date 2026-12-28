@@ -47,7 +47,7 @@ fn looked(tag: &str, past: &str) {
     .unwrap();
     std::fs::create_dir_all(rows.parent().unwrap()).unwrap();
     let script = format!(
-        "#!/bin/sh\ncase \"$2\" in *'make -s pace '*) echo '{{\"utc\":\"{now}\",\"past\":{{\"{past}\":1}}}}' > '{}';; esac\n",
+        "#!/bin/sh\ncase \"$2\" in *'make -s pace KEEP=1 '*) echo '{{\"utc\":\"{now}\",\"past\":{{\"{past}\":1}}}}' > '{}';; esac\n",
         rows.display()
     );
     l7r_gate_core::write_executable(&shell, &script);

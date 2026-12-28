@@ -34,7 +34,7 @@ const LATE_S: f64 = 3.0 * EVERY_S;
 // The lane log's event of a promotion (`lane_tier`'s `snapshot::promoted::EVENT`, a crate this one does not stand on).
 const PROMOTED: &str = "promoted";
 // The look, let go at once: its words go to a file of their own, since a pipe held open would hold the runner.
-const LOOK: &str = "setsid -f nice -n 10 make -s pace > \"$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/pace.out\" 2>&1 < /dev/null";
+const LOOK: &str = "setsid -f nice -n 10 make -s pace KEEP=1 > \"$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/pace.out\" 2>&1 < /dev/null";
 
 // The reader started last, where its look is not closed yet.
 fn unclosed(lines: &[Value]) -> Option<&Value> {

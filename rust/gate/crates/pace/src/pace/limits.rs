@@ -3,9 +3,11 @@
 // that grows with the change says by how much a file.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
-use std::path::Path;
-
 use serde_json::Value;
+
+use super::settings::Settings;
+
+const FILE: &str = ".settings/pace.json";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Limit {
@@ -54,14 +56,13 @@ impl Limit {
     }
 }
 
-// The limits as `tree` has them.
+// The limits as `from` has them.
 //
 // # Errors
 // The file could not be read, or a row lacks a field.
-pub fn read(tree: &Path) -> Result<Vec<Limit>, String> {
-    let at = tree.join(".settings/pace.json");
-    let said = |e: String| format!("{}: {e}", at.display());
-    let text = std::fs::read_to_string(&at).map_err(|e| said(e.to_string()))?;
+pub fn read(from: Settings<'_>) -> Result<Vec<Limit>, String> {
+    let said = |e: String| format!("{FILE}: {e}");
+    let text = from.text(FILE)?;
     let v: Value = serde_json::from_str(&text).map_err(|e| said(e.to_string()))?;
     let rows = v
         .as_array()

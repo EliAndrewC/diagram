@@ -17,6 +17,7 @@ use super::figures::{
 };
 use super::minutes::{AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, REFUSED, REVIEW};
 use super::promotion::{COMPILE, WAIT as TO_DEVELOP};
+use super::settings::Settings;
 use super::{
     cli, finished, git, keep, limits, line, lines, page_of, rows, run, slower, turns, Place,
 };
@@ -907,7 +908,7 @@ fn a_chance_says_why() {
 #[test]
 fn the_limits_are_the_settings_and_a_row_cut_short_is_refused() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let all = limits::read(&root).unwrap();
+    let all = limits::read(Settings::Tree(&root)).unwrap();
     // each figure has its limit
     for &(name, _) in LIMITS {
         assert!(all.iter().any(|l| l.name == name), "{name}");
@@ -926,6 +927,11 @@ fn the_limits_are_the_settings_and_a_row_cut_short_is_refused() {
     }
     std::fs::remove_file(w.place.tree.join(".settings/pace.json")).unwrap();
     assert_eq!(w.cli(&["look"]).1, 1);
+    // `develop` has the whole file still, until it is gone there too
+    assert_eq!(w.cli(&["keep"]).1, 0);
+    w.commit("the limits are gone");
+    let (said, code) = w.cli(&["keep"]);
+    assert!(code == 1 && said.contains("pace.json"), "{said}");
 }
 
 // Catches a figure's sum printed where its mean a task is meant.

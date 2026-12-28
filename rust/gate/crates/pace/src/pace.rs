@@ -8,7 +8,9 @@
 // are held to the limits of `.settings/pace.json` ([`limits`]), and so are the turns, promotion's two ([`promotion`])
 // and the crates whose tests grew slow ([`slower`]), which are of no task but of the whole look ([`whole`]).
 //
-// A look is a row of `l7r-lane/pace.jsonl`. Where a figure is past its limit the row names it, and a page for one reader is written ([`page`]);
+// A look that the lane's runner started (`make pace KEEP=1`) is a row of `l7r-lane/pace.jsonl`, held to the settings of `develop`; any other call
+// prints its figures and keeps nothing ([`settings`]): a builder's own once cut a look short and set it against its tree's old list of steps.
+// Where a figure is past its limit the row names it, and a page for one reader is written ([`page`]);
 // the lane's runner (`lane_dispatch`'s `dispatch/run/pace.rs`) starts that reader, `.claude/agents/pace-look.md`, and hands its last message to
 // `make pace-answered` ([`answers`]). A closed speed task whose figure has not fallen is named beside them ([`mends`]). A look with nothing to name
 // starts nobody. One task of each look, the median, has its every step held to what the step should take ([`walk`]).
@@ -37,6 +39,7 @@ pub mod mends;
 pub mod minutes;
 pub mod page;
 pub mod promotion;
+pub mod settings;
 pub mod slower;
 pub mod small;
 pub mod starts;
@@ -45,6 +48,7 @@ pub mod usual;
 pub mod walk;
 
 use limits::Limit;
+use settings::Settings;
 
 // The rows, in the lane's directory.
 pub const ROWS: &str = "pace.jsonl";
@@ -58,7 +62,7 @@ const LACKING: usize = 3;
 // PROCESS: NONE - how much a report prints
 const SHOWN: usize = 12;
 
-// What a look reads: the clone, the tree whose settings hold and where `make` is asked, and by what `make`.
+// What a look reads: the clone, the tree whose settings a look that is only printed holds to and where `make` is asked, and by what `make`.
 pub struct Place {
     pub common: PathBuf,
     pub tree: PathBuf,
@@ -165,7 +169,7 @@ fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
 // The look at `now` over the tasks finished since `since`: its row, and where the time went, by figure.
 fn look(
     place: &Place,
-    (limits, looks): (&[Limit], &[Value]),
+    (settings, limits, looks): (Settings<'_>, &[Limit], &[Value]),
     (since, now): (f64, f64),
 ) -> Result<(Value, figures::Spent), String> {
     let from = (utc(since), utc(now));
@@ -214,7 +218,7 @@ fn look(
     let tests = slower::read(&place.common, (since, now));
     let totals = totals(&tasks, limits);
     let worked = read.iter().any(|l| l.from >= since && l.in_pool());
-    let walk = walk::read(place, walked, looks);
+    let walk = walk::read(&place.common, settings, walked, looks);
     let unlisted = walk.is_err().then_some(walk::LISTED);
     let walk = walk.unwrap_or_default();
     // each input is there, or quiet - read, with nothing in it for these hours -, or gone
@@ -291,16 +295,21 @@ fn used() -> Option<f64> {
     Some(ticks.sum::<f64>() / 100.0)
 }
 
-// `make pace`: one look at `now`, its row kept and its page written where something is past its limit.
-fn run(place: &Place, now: f64) -> Result<String, String> {
-    let limits = limits::read(&place.tree)?;
-    let before = rows(&place.common);
+// The hours of the look at `now`: since the last of the looks `before`, or [`FIRST_S`].
+fn hours(before: &[Value], now: f64) -> (f64, f64) {
     let last = before.iter().rev().find_map(|r| r["utc"].as_str());
-    let since = last
-        .and_then(l7r_os::iso::parse)
-        .unwrap_or(now - FIRST_S)
-        .min(now);
-    let (mut row, spent) = look(place, (&limits, &before), (since, now))?;
+    let since = last.and_then(l7r_os::iso::parse);
+    (since.unwrap_or(now - FIRST_S).min(now), now)
+}
+
+// `make pace KEEP=1`, the lane's runner's: one look at `now` by the settings of `develop`, its row kept and its page written where something is
+// past its limit.
+fn run(place: &Place, now: f64) -> Result<String, String> {
+    let settings = Settings::Develop(&place.common);
+    let limits = limits::read(settings)?;
+    let before = rows(&place.common);
+    let hours = hours(&before, now);
+    let (mut row, spent) = look(place, (settings, &limits, &before), hours)?;
     mends::judge(&place.common, &mut row, &limits, &before)?;
     let at = row["utc"].as_str().unwrap_or_default().to_owned();
     if row["past"].as_object().is_some_and(|p| !p.is_empty()) {
@@ -315,15 +324,21 @@ fn run(place: &Place, now: f64) -> Result<String, String> {
     Ok(format!("{}\n", line(&row)))
 }
 
-// `make pace SINCE= UNTIL=`: the page of a look over hours gone by, no row or page kept and nobody started.
+// The page of a look over `hours` by the settings of the caller's tree, no row or page kept and nobody started.
+fn shown(place: &Place, before: &[Value], hours: (f64, f64)) -> Result<String, String> {
+    let settings = Settings::Tree(&place.tree);
+    let limits = limits::read(settings)?;
+    let (row, spent) = look(place, (settings, &limits, before), hours)?;
+    let page = page::text(&place.common, (&row, &spent), &limits, before);
+    Ok(format!("{}\n\n{page}", line(&row)))
+}
+
+// `make pace SINCE= UNTIL=`: a look over hours gone by, printed.
 fn past(place: &Place, from: &str, to: &str) -> Result<String, String> {
     let time = |t: &str| {
         l7r_os::iso::parse(t).ok_or_else(|| format!("{t:?} is no time, as 2026-12-26T05:00:00Z"))
     };
-    let limits = limits::read(&place.tree)?;
-    let (row, spent) = look(place, (&limits, &[]), (time(from)?, time(to)?))?;
-    let page = page::text(&place.common, (&row, &spent), &limits, &[]);
-    Ok(format!("{}\n\n{page}", line(&row)))
+    shown(place, &[], (time(from)?, time(to)?))
 }
 
 // A look on one line, each figure as its mean a task.
@@ -397,25 +412,29 @@ fn report(place: &Place) -> Result<String, String> {
             }
         }
     }
-    for l in limits::read(&place.tree)? {
+    for l in limits::read(Settings::Tree(&place.tree))? {
         let _ = writeln!(out, "{}: {}; {}", l.name, l.says, l.words());
     }
     Ok(out)
 }
 
-// `l7r-gate measure pace look [<since> <until>]|report|starts|crate-users <crate>...|answered <look> <log>`, in `place`.
+// `l7r-gate measure pace look [<since> <until>]|keep|report|starts|crate-users <crate>...|answered <look> <log>`, in `place`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place) -> Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let done = match words[..] {
-        ["look"] | ["look", "", ""] => run(place, l7r_os::iso::now()),
+        ["keep"] | ["keep", "", ""] => run(place, l7r_os::iso::now()),
+        ["look"] | ["look", "", ""] => {
+            let before = rows(&place.common);
+            shown(place, &before, hours(&before, l7r_os::iso::now()))
+        }
         ["look", from, to] => past(place, from, to),
         ["report"] => report(place),
         ["starts"] => Ok(starts::report(&place.common, l7r_os::iso::now())),
         ["crate-users", ref asked @ ..] => crates::report(&place.tree, asked),
         ["answered", look, log] => answers::take(&place.common, look, Path::new(log)),
         _ => {
-            let usage = "usage: l7r-gate measure pace look [<since> <until>]|report|starts|crate-users <crate>...|answered <look's utc> <its reader's log> (make pace, pace-report, test-starts, crate-users, pace-answered)\n";
+            let usage = "usage: l7r-gate measure pace look [<since> <until>]|keep|report|starts|crate-users <crate>...|answered <look's utc> <its reader's log> (make pace, pace-report, test-starts, crate-users, pace-answered)\n";
             return reply(String::new(), usage.to_owned(), 2);
         }
     };

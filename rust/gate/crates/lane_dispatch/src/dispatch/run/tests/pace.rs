@@ -81,7 +81,9 @@ fn a_look_is_started_every_four_hours_and_one_reader_answers_what_is_past() {
     // a harness that names no shell is no runner
     assert!(sweep(none, &w.t.proc()).is_empty());
     assert_eq!(w.at("2026-12-26T01:00:00Z")[0]["move"], LOOKED);
-    assert!(w.ran().starts_with("setsid -f nice -n 10 make -s pace > "));
+    assert!(w
+        .ran()
+        .starts_with("setsid -f nice -n 10 make -s pace KEEP=1 > "));
     w.look("2026-12-26T01:00:05Z", &json!({}));
     assert!(w.at("2026-12-26T01:10:00Z").is_empty());
     assert_eq!(w.at("2026-12-26T05:00:00Z")[0]["move"], LOOKED);

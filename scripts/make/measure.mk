@@ -158,8 +158,8 @@ session-turns:  ## [project] the coordinating session's turns, a row a day: what
 	@DAYS="$(DAYS)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog turns
 
 # PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
-pace:          ## [project] {internal} the lane's runner, every four hours: one look at the tasks finished since the last - what each compiled, waited and turned beyond what its own change needed, the session's turns an hour and promotion's minutes and wait a change with them - each figure held to its limit in .settings/pace.json; it builds nothing, and what is past a limit goes to one reader; with SINCE= and UNTIL= the page of hours gone by, printed and not kept   [SINCE=<utc> UNTIL=<utc>] (S1927)
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace look "$(SINCE)" "$(UNTIL)"
+pace:          ## [project] {internal} the lane's runner, every four hours: one look at the tasks finished since the last - what each compiled, waited and turned beyond what its own change needed, the session's turns an hour and promotion's minutes and wait a change with them - each figure held to its limit in .settings/pace.json; it builds nothing, and what is past a limit goes to one reader. Only the runner's own call is kept, by KEEP=1; any other prints the page of the hours since the last look, or of those from SINCE= to UNTIL=, and keeps nothing (S2408)   [SINCE=<utc> UNTIL=<utc>] (S1927)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace $(if $(KEEP),keep,look) "$(SINCE)" "$(UNTIL)"
 pace-report:   ## [project] the last looks at finished tasks, a line each with what was answered to them, and each figure's limit (S1927)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace report
 # PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few

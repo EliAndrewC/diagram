@@ -1,23 +1,3 @@
-## 2026-12-26: `make quick` judged again, and what a full `make done` is (S1435)
-
-- **Weighed**: a further attempt after 171, 174, 192, 440, 526 T51, not enough because nothing enforced the rule. `make quick`'s call had gone with its
-  Python tests (449 T78), `make done` marked every run incremental (449 T70), and nothing was red; 526 T51 found both and filed them. Which runs each check can fairly judge now.
-- **Taken**: `quick_on_the_run` for a run that built no tool, its baseline pinned at 9 s: five such runs took 3.7 to 17.7 s net of load, median
-  8.5 (`measurements/results/2026-12-26T23-55-00Z/`). The ceiling is still the GM's 15 s. The green is recorded after the verdict.
-- **Taken**: `full_runs_only`, a full run being one with `FULL=1`. The 400 s of `make done` stands, armed. A test reads both recipes, so a call
-  lost in a rewrite is red.
-- **Rejected**: `make done` judged on the runs that reuse results. Their time follows how much changed, and a fuller promotion would look slower, which
-  the GM will not have (S1957).
-- **Rejected**: the row of `make done` not armed, on the ground that its 400 s was the Python gate's. The GM named that number (192), and 174 judged a
-  loose bar better than none. The fifth full run may be refused by it with nothing slower; a new number is measured first, then goes to him (S2078).
-- **Taken**: `quick_net_of_load` stops at a slowdown of 2.24. 440's `Reopens` came true: seven runs of one unchanged `make quick` came to 3.7, 6, 8.5, 9,
-  12, 17.7 and 36 s net, at slowdowns of 2.43 to 11, and the bound stands under the least of them. 440 had two runs put right at 2.74 and 3.00, so it is cautious.
-- **Rejected**: every run over 15 s net refused. Two of those seven would have been, with nothing slower in them.
-- **Reopens**: two `make quick` runs refused whose next run passes with nothing changed, or a day of `make quick` runs all left unjudged for the load.
-- **Measurements**:
-  - `measurements/results/2026-12-26T23-55-00Z/`: `make quick` with no tool built, five runs timed beside the calculation loop at loads of 35 to 48: 3.7 to 17.7 s net
-    of load, median 8.5, so the baseline is 9 s. Two more, timed by the recipe: 12 and 36 s.
-
 ## 2026-12-26: the idents' check asks its patterns of less text (S2077)
 
 - **Weighed**: a further attempt after 440, S1435, not enough because other: both corrected the time that is judged and left the work as it was. How
@@ -181,3 +161,15 @@
   checks in the event log ran inside `write:lists` (measured 2026-12-28); one that ran in no other step would show as time no step names.
 - **Rejected**: a mark in each line of the log: the lines written so far would still be asked of.
 - **Reopens**: another line of the log that is no step, asked of at a look.
+
+## 2026-12-28: only the runner's look is kept, and it reads develop's settings (S2408)
+
+- **Weighed**: a first attempt. `make pace` kept a row, a page and a reader for whoever typed it, by the limits and the steps' list of that caller's tree.
+  Of the 8 looks kept from 2026-12-27T22:19Z to 2026-12-28T12:24Z, 4 have no `pace-looked` line of the runner's (measured 2026-12-28,
+  `l7r-lane/pace.jsonl` beside `lane.jsonl`). The last was a builder's in a light tree whose list lacked most of develop's `should`s.
+- **Taken**: `finished_tasks_looked_at` keeps a look only for `make pace KEEP=1`, the runner's own command, and that one reads both files as `develop` holds
+  them. Any other call prints the page of the same hours and keeps nothing, by its own tree's files, so that a limit may be tried before it lands.
+- **Rejected**: a refusal of the bare command. A builder may want the figures, and printing them harms nothing.
+- **Rejected**: the runner known by its process or by its `pace-looked` line. That line is written after the look has started, and the word is plain to read.
+- **Rejected**: the four rows taken out of the log. Their figures are true of their hours, and the looks after them begin where they end.
+- **Reopens**: a kept look with no `pace-looked` line near it.
