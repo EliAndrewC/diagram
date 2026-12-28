@@ -12,7 +12,7 @@ uncited_scripts() {
   top=$(cd "$HERE/../.." && pwd)
   mkdir -p "$dest/scripts" "$dest/.settings" && cp -r "$top/scripts/." "$dest/scripts/" || return 1
   # the registry of tools, which the gate run in the fixture reads
-  mkdir -p "$dest/rust/gate/crates/checks" && cp "$top/rust/gate/crates/checks/tool-registry.json" "$dest/rust/gate/crates/checks/" || return 1
+  mkdir -p "$dest/rust/gate/crates/checks" "$dest/rust/gate/crates/process_checks" && cp "$top/rust/gate/crates/checks/tool-registry.json" "$dest/rust/gate/crates/checks/" || return 1
   grep -rlZE 'PROCESS: *`?[A-Z]' "$dest/scripts" | xargs -0 -r sed -i -E 's/PROCESS: *`?[A-Z][A-Z0-9_]+[A-Za-z0-9_.,` ]*/PROCESS: NONE /'
-  grep -E '"file": ?"scripts/' "$top/rust/gate/crates/process_checks/process-citation-baseline.jsonl" > "$dest/rust/gate/crates/process_checks/process-citation-baseline.jsonl" || true
+  grep -E '"file": ?"scripts/' "$top/rust/gate/crates/process_checks/process-citation-baseline.jsonl" > "$dest/rust/gate/crates/process_checks/process-citation-baseline.jsonl" || [ $? = 1 ]   # 1: no row for scripts/; a file that cannot be read or written fails the fixture (S1902)
 }

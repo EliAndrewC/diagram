@@ -115,6 +115,8 @@ echo "7. the seams refuse outside a fixture"
 echo "7b. feature 375 FR-007: owed only for findings left open (GUARD_EDIT_OK: new cases for the disposal rule)"
 # Asserts GM_ESCALATIONS_FILTERED.disposed_review_passes.
 mkdir -p "$FIX/.settings" "$FIX/.tooling/logs/review-ledger"
+# the rows are git-ignored here: a new ledger file not yet filed holds the Stop by a rule of its own (S2047), which would answer before this one
+echo .tooling/logs/review-ledger/ >> "$FIXG/info/exclude"
 LEDGER_HEAD='## Review checks, measured (feature 294 on)
 
 | date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |
@@ -124,7 +126,7 @@ printf '%s\n' "$LEDGER_HEAD" > "$FIX/.tooling/logs/review-ledger/2026-10.md"
 agent settlement-review "DELTA review of x" >/dev/null
 printf '%s\n' '| 2026-10-11 | settlement-review | bath on ochiba | PASS | the steam arcs off center | judgment | no | fixed: arcs re-centered | 90 s | 300k in (250k cached) / 8.0k out |' >> "$FIX/.tooling/logs/review-ledger/2026-10.md"
 rc=0; stop_call || rc=$?
-[ "$rc" -eq 0 ] && [ -z "$(armed_by)" ] && ok "a review whose findings are all disposed owes nothing, and disarms" || no "a disposed review still owed the filter" "(rc=$rc)"
+[ "$rc" -eq 0 ] && [ -z "$(armed_by)" ] && ok "a review whose findings are all disposed owes nothing, and disarms" || no "a disposed review still owed the filter" "(rc=$rc) $(cat "$HOOK_ERR")"
 printf '%s\n' "$LEDGER_HEAD" > "$FIX/.tooling/logs/review-ledger/2026-10.md"
 agent settlement-review "DELTA review of x" >/dev/null
 printf '%s\n' '| 2026-10-11 | settlement-review | bath on ochiba | NEEDS-WORK | the door band | judgment | yes | held for the GM | 90 s | 300k in (250k cached) / 8.0k out |' >> "$FIX/.tooling/logs/review-ledger/2026-10.md"
@@ -506,7 +508,7 @@ make task-add TITLE="$(cat /j/t.txt)"
 two words' ] && ok "make owe hands on WHAT= as written" || no "make owe lost WHAT=" "$out"
 gitc() { git -C "$FIX" -c user.name=t -c user.email=t@t "$@"; }
 mkdir -p "$FIX/.settings" "$FIX/specs/open/features/494-x"; mkdir -p "$FIX/.settings" && : > "$FIX/.settings/switches.toml"
-echo "- [ ] T01 one" > "$FIX/specs/open/features/494-x/tasks.md" && task_files "$FIX/specs/open/features/494-x"; gitc add docs specs; gitc commit -qm "base"; gitc branch staging
+echo "- [ ] T01 one" > "$FIX/specs/open/features/494-x/tasks.md" && task_files "$FIX/specs/open/features/494-x"; gitc add .settings specs; gitc commit -qm "base"; gitc branch staging
 : > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
 rc=0; final_stop "Done." || rc=$?
 [ "$rc" -eq 0 ] && ok "a tree whose filings staging holds passes" || no "a filed tree was held" "(rc=$rc) $(cat "$HOOK_ERR")"
