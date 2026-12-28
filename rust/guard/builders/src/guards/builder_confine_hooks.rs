@@ -39,7 +39,7 @@
 // - `plan.rs`: it reads its plan by `make plan-section`, the escape `PLAN_READ_OK`.
 // - `sleep.rs`: it waits on its plan review by the reply and not by a sleep, the escape `REVIEW_SLEEP_OK`.
 // - `whole.rs`: its reads of files together stay under the knob `builder-read-bar`, the escape `WHOLE_READ_OK`.
-// - `trial.rs`: a speed-up's timed trials take 10 minutes in all, the escape `TRIAL_OK`.
+// - `trial.rs`: a speed-up's timed trials, and any task's replays over past cases, take 10 minutes in all, the escape `TRIAL_OK`.
 // - `light.rs`: in a light tree (`light<N>`) it runs nothing that compiles.
 // - `background.rs`: its long make runs in the foreground.
 
@@ -352,14 +352,15 @@ fn sleep_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answ
 }
 
 // PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out
-// The refusal of a speed-up's builder's timed trial `cmd` once its trials have taken their minutes; None passes it.
+// The refusal of a builder's timed trial or replay `cmd` once those it is held to have taken their minutes; None passes it.
 fn trial_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answer>> {
-    let b = caller(&event.input)?;
-    let spent = trial::minutes(&b.own, cmd).filter(|m| *m > trial::MOST_MIN)?;
-    if !trial::on_speed_up(&b.home, &b.feature, &b.task) {
+    if !trial::may_count(cmd) {
         return None;
     }
-    let text = trial::refusal(&format!("{} {}", b.feature, b.task), spent);
+    let b = caller(&event.input)?;
+    let held = trial::held(&b.home, &b.feature, &b.task)?;
+    let spent = trial::minutes(&b.own, held, cmd).filter(|m| *m > trial::MOST_MIN)?;
+    let text = trial::refusal(&format!("{} {}", b.feature, b.task), held, spent);
     let rules = ["trial-ok", "TRIAL_OK-no-reason", "trial-minutes"];
     unless_escaped(event, session, (cmd, trial::TOKEN), rules, text)
 }

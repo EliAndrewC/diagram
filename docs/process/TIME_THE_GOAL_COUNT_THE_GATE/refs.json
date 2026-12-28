@@ -231,6 +231,26 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2056"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2086"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2090"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2091"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2094"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S2202"
     },
     {
@@ -291,6 +311,14 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2453"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2459"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "427 T03"
     },
     {
@@ -340,6 +368,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "S2393"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "S2453"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2307-trial-waits/day.txt",
@@ -1370,6 +1402,118 @@
       "name": "491 T37"
     },
     {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S1111"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2086"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2090"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2091"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2237"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2263"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2288"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2301"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2308"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2312"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2313"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2314"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2321"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2324"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2345"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2348"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2352"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/day.txt",
+      "name": "S2412"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/replay-minutes.py",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/trial.rs"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/results.md",
+      "name": "S2056"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/results.md",
+      "name": "S2086"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/results.md",
+      "name": "S2091"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/results.md",
+      "name": "S2237"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/results.md",
+      "name": "S2365"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/results.md",
+      "name": "S2396"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/results.md",
+      "name": "S2412"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/results.md",
+      "name": "S2453"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2453-replay-minutes/results.md",
+      "name": "S2459"
+    },
+    {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/looks.jsonl",
       "name": "specs/closed/standalone-tasks"
     },
@@ -1442,6 +1586,10 @@
     {
       "file": "docs/process/question-lists/hooks.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/question-lists/hooks.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     },
     {
       "file": "docs/process/question-lists/lane.md",

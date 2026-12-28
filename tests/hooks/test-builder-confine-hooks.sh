@@ -132,11 +132,19 @@ jq -nc '{type:"user",timestamp:"2026-12-28T08:12:00Z",message:{content:[{type:"t
 expect_allow a1 Bash "$(b 'time ./new')"
 mkdir -p "$T/specs/open/features/470-x/tasks"
 printf -- '---\nid: F470.T06\ntitle: t\ntype: Speed-up\n---\n' > "$T/specs/open/features/470-x/tasks/F470.T06.md"
-expect_block a1 Bash "$(b 'time ./new')" 'waited 12 minutes on timed trials'
+expect_block a1 Bash "$(b 'time ./new')" 'waited 12 minutes on timed trials and replays'
 expect_block a1 Bash "$(b 'time ./new  # TRIAL_OK')" 'with no reason'
 expect_allow a1 Bash "$(b 'time ./new  # TRIAL_OK: the two forms differ in kind')"
 expect_allow a1 Bash "$(b './new')"
 expect_allow "" Bash "$(b 'time ./new')"
+# S2453: any other task's replay over past cases is held to the same minutes, a wait on it too
+WAIT="timeout 170 tail --pid=\$(pgrep -f 'bash /tmp/470-t06-replay.sh') -f /dev/null"
+printf -- '---\nid: F470.T06\ntitle: t\ntype: Lane\n---\n' > "$T/specs/open/features/470-x/tasks/F470.T06.md"
+expect_allow a1 Bash "$(b "$WAIT")"
+jq -nc --arg c "$WAIT" '{type:"assistant",timestamp:"2026-12-28T08:20:00Z",message:{content:[{type:"tool_use",id:"tt2",name:"Bash",input:{command:$c}}]}}' >> "$W/s/subagents/agent-a1.jsonl"
+jq -nc '{type:"user",timestamp:"2026-12-28T08:31:00Z",message:{content:[{type:"tool_result",tool_use_id:"tt2",content:"ok"}]}}' >> "$W/s/subagents/agent-a1.jsonl"
+expect_block a1 Bash "$(b "$WAIT")" 'waited 11 minutes on replays'
+expect_allow a1 Bash "$(b "$WAIT  # TRIAL_OK: a rare case is looked for")"
 rm -r "$T/specs"
 
 # --- 499 T20, 501 T84: a call's reads over the bar together (builder-read-bar, 8,000 bytes) name each file's bytes and the ranged

@@ -164,7 +164,8 @@ Question 5 asks whether each stop was needed. This one asks whether anything cor
 
 - **SETTLED BY**: the hook run over a week of real commands, with everything it stopped or changed read: how many commands there were,
   how many it stopped or changed, and how many of those were correct as they stood.
-  The commands are in the sessions' transcripts. `make hookbench` is no such week: it keeps only the commands holding a British
+  The commands are in the sessions' transcripts; where all of them take over 10 minutes, a sample named beforehand, asked by one process beside the
+  plan section and the tests (`TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out`). `make hookbench` is no such week: it keeps only the commands holding a British
   spelling or a forbidden dash, so it settles this for the house-style hook alone.
 - **DEEPER WHEN**: one of them was correct. Then that command becomes a test, the hook is mended, and the week is run again.
 - **What happened**: the hook that limits waiting took the word "until", in the reason given for a wait, for the start of a loop. It

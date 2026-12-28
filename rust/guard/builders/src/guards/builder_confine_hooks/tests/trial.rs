@@ -83,7 +83,7 @@ fn the_trial_after_ten_minutes_of_them_is_refused_with_the_load() {
         let said = w.bash(cmd);
         let text = refusal(&said).unwrap_or_else(|| panic!("refused: {cmd}"));
         assert!(
-            text.contains("470 T06 has waited 11 minutes on timed trials"),
+            text.contains("470 T06 has waited 11 minutes on timed trials and replays"),
             "{text}"
         );
         assert!(
@@ -139,4 +139,72 @@ fn a_task_that_is_no_speed_up_and_the_minutes_of_a_check_are_not_counted() {
     }
     std::fs::remove_dir_all(w.tree.join("specs")).unwrap();
     assert!(w.bash("time ./new").is_empty());
+}
+
+const REPLAY: &str = "cat > /tmp/470-t06-replay.sh <<'E'\nxargs -a list -P 4 -I{} bash -c 'one {}'\nE\nbash /tmp/470-t06-replay.sh old new";
+
+// Catches a builder of any task that waits out replays over all past cases, S2086's: the first run, then waits by its pid on it and on a
+// second whose script a copy made; with it, a refusal of the launch in the background, of a build's wait and of a measurement's replay.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
+#[test]
+fn a_replay_is_held_to_the_same_minutes_in_any_task_but_a_measurement() {
+    let w = world("trial-replay", &["T06"], "");
+    typed(&w, "Lane");
+    let wait = "sleep 1; timeout 170 tail --pid=$(pgrep -f 'bash /tmp/470-t06-replay.sh' | head -1) -f /dev/null; ls r | wc -l";
+    ran(
+        &w,
+        &[(sh(REPLAY), 0, 3), (sh(wait), 3, 9), (sh(wait), 4, 10)],
+    );
+    assert!(w.bash(wait).is_empty(), "10 minutes are the most");
+    ran(
+        &w,
+        &[(sh(REPLAY), 0, 3), (sh(wait), 3, 9), (sh(wait), 4, 12)],
+    );
+    for cmd in [
+        wait,
+        "bash /tmp/470-t06-replay.sh old new",
+        "timeout 172 tail --pid=$(pgrep -f '^python3 -I /tmp/470-t06-replay[2]' | head -1) -f /dev/null",
+    ] {
+        let said = w.bash(cmd);
+        let text = refusal(&said).unwrap_or_else(|| panic!("refused: {cmd}"));
+        assert!(
+            text.contains("470 T06 has waited 12 minutes on replays over past cases"),
+            "{text}"
+        );
+        assert!(
+            text.contains("Name a sample of the cases first") && text.contains("TRIAL_OK="),
+            "{text}"
+        );
+    }
+    for cmd in [
+        "timeout 170 tail --pid=$(cat /tmp/470-t06-build.pid) -f /dev/null",
+        "tail -3 /tmp/470-t06-replay.txt",
+        "wc -l /tmp/470-t06-replay.sh",
+        "time ./new",
+        "TRIAL_OK=\"a rare case is looked for\" bash /tmp/470-t06-replay.sh",
+    ] {
+        assert!(w.bash(cmd).is_empty(), "{cmd}");
+    }
+    typed(&w, "Measurement");
+    assert!(w.bash(wait).is_empty());
+}
+
+// Catches a speed-up's trial that is put in the background and waited on there, S2237's and S2412's, uncounted; and its replays counted
+// apart from its trials.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
+#[test]
+fn a_speed_up_waiting_on_its_trial_in_the_background_is_counted() {
+    let w = world("trial-behind", &["T06"], "");
+    typed(&w, "Speed-up");
+    let wait =
+        "timeout 175 tail --pid=$(pgrep -f 'sh /tmp/470-t06-tr[i].sh' | head -1) -f /dev/null";
+    ran(
+        &w,
+        &[(sh(WRITES), 0, 1), (sh(wait), 1, 8), (sh(REPLAY), 8, 12)],
+    );
+    let said = w.bash(wait);
+    assert!(refusal(&said)
+        .is_some_and(|t| t.contains("has waited 12 minutes on timed trials and replays")));
+    typed(&w, "Lane");
+    assert!(w.bash(wait).is_empty());
 }

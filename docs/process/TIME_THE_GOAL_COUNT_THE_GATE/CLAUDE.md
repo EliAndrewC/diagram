@@ -35,6 +35,9 @@ A speed change aims at time, and the count of work is what refuses
   above the cores; processor seconds, by turns, may be compared then. The change is handed in saying `not timed: <the load, or the
   minutes>`, and its `looks` trigger or a task of its own takes the figure. Past the 10 minutes the builder's next trial is refused (`builder-confine`), where
   its task's type is a speed-up and no measurement; `TRIAL_OK="<reason>"` in the command passes it.
+  A replay over past cases, in any task but a measurement, is held to the same 10 minutes and refused alike: where all the cases would take
+  longer, a sample is named beforehand and the section says how many of how many; one process judges them all, not a start for each; and it runs beside
+  the plan section and the tests, its output read once it is there. The guard knows a replay by a script's name that holds `replay`, and counts a wait on one by its pid.
 - `should_take_worked_out`: whoever makes something faster, reports a cost, or makes a tool that reads logs or transcripts works out first
   what the work should take in time, memory and processor time, from what it must read, keep and print, never from the old figure. Done, they say how
   many times above that it stands and what accounts for the rest. Ten times or more above, or a rest nobody can account for, is not finished.

@@ -470,6 +470,7 @@ key	verdict	chars	guard	kind	by	over	head
 84dd592c5558d229	PASS	476	builder-brief-hooks	refuse	aa036e4763f6fd549		BLOCKED (builder-brief): a note under N TN's block asks its builder for
 84eeb245cba5bb33	PASS	417	last-run-hooks	notice	message-check a4c31d7946cd192cf		last-run: not run again - nothing changed since the last run of
 8503b574080b8435	PASS	682	builder-confine-hooks	refuse	a0afbcb1887179f28		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
+853d018c851003fa	PASS	610	builder-confine-hooks	refuse	a00895cc7878aabfa		BLOCKED (builder-confine): N TN has waited N minutes on replays over past
 855e49662e7527aa	PASS	730	review-round-hooks	refuse	a936d3cdfdda0ad26		BLOCKED: round N of feature N-fixture's spec review - past the five-round
 857e724b549031ec	PASS	357	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
 85a8d6ebc0b31900	PASS	462	workflow-hooks	refuse	message-check acdfaddc20e398476		BLOCKED (builder-brief): this dispatch works in a pool tree and its prompt
@@ -779,6 +780,7 @@ df99fd6fe6ddcc17	PASS	801	readme-hooks	refuse	message-check aa7ab3963055a2063		A
 e034cf298ddd968b	PASS	476	escalation-hooks	refuse	a6708cfa2cd08ad9f		AN HOUR RANGE, NO LIST OF WHAT REMAINS: your final message gives
 e03702186f2cc387	PASS	336	finished-run-hooks	notice	aac8bf188da9fe140		finished-run: `make static` finished Ns ago: no make error in its output
 e044923c6681496d	PASS	69	check-bundle-hooks	refuse	a9055958e67b1dfb5		BLOCKED: ask:done is already ruled - one ruling per trigger, binding
+e06281c61d56851a	PASS	533	builder-confine-hooks	refuse	ae814f76b9e75a1b9		BLOCKED (builder-confine): N TN has waited N minutes on timed trials and
 e0b5fa619159d411	PASS	972	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 e0d7b1fff5fe779c	PASS	318	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): KIND=mechanism-build is no builder's kind. Run: make builder-brief T=TN F=N
 e0ee2d7eff723738	PASS	189	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit N - a guard of its type refused it:

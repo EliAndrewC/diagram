@@ -141,3 +141,20 @@
 - **Rejected**: taking `l7r_held_git` out from under `l7r_os` here: S2363 has it.
 - **Measurements**: `measurements/2026-12-28/s2393-crates-built-on/results.md`.
 - **Reopens**: a speed-up that states a saving of under a seventh of its landing's minutes and edits a crate that 50 or more are built on.
+
+## A replay over all past cases, waited out (2026-12-28, S2453)
+
+- **Weighed**: a further attempt after S2365, not enough because the rule was too loose: it spoke of a speed-up's trials, and its guard counted no call that
+  waits on a run put in the background. S2086, 36 lines, waited 28 minutes on two replays of all 535 changes to a `spec.md`. Advice alone, a bar on the
+  cases, or the same 10 minutes for replays.
+- **Taken**: `trial_not_waited_out` holds a replay in any task but a measurement, and the guard counts the waits on it by its pid, a speed-up's background
+  trials with them. The refusal says what to do: decide on the cases judged so far, or let it run beside the section and the tests.
+- **Taken**: a replay is known by its script's name. S2086, S2090 and S2091 each called theirs `replay`; what a script does with past cases cannot be told from its text.
+- **Taken**: the sample, the one process and the work beside it stand on the card, in the refusal and in question 10 of `hooks.md`, which asked for a week of commands and named no end.
+- **Rejected**: counting a survey written as a temporary test here, S2094's and four more by the look of 14:23Z: the guard sees one call's compile and test as one time, so S2459 takes it in the test runner.
+- **Rejected**: every wait on a script of the builder's own: most are wrappers of `make` checks, S2363's 85 minutes among them.
+- **Rejected**: advice alone: S2307's words were read by S1111's builder and not followed.
+- **Rejected**: a bar on the number of cases: S2056's 1,409 commands should take seconds in one process, S2086's 535 took 9 minutes at two starts and two `git archive` a case.
+- **Rejected**: a line in `common.md`, which every builder reads: 6 more sessions of 262 waited a minute or more on a replay, none of them past 10.
+- **Measurements**: `measurements/2026-12-28/s2453-replay-minutes/results.md`: 2 of the 262 builders newly held would have been refused, with 35 of their 59 minutes still to come.
+- **Reopens**: a builder found past 10 minutes on a replay under another name, or a change landed on a sample and found wrong on a case left out of it.

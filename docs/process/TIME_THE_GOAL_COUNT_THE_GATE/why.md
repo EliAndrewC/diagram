@@ -31,6 +31,9 @@ count (40 households, the old engine and the new by turns, 2026-10-27; `F435/req
   a GUESS: few trials pass it, and those few held half of all the minutes waited. The figure is put off and not dropped, so a change
   that made things slower is found by its look, some hours later than a trial would have found it. The minutes are added up by a guard, since
   nobody adds them while working: one who had read the rule waited 62 minutes on trials of which each seemed short.
+  - A replay is held to them in every task, since it costs the same wait: one builder waited 28 minutes on two replays of all 535 cases, of which 357 were
+    judged in the first 6. A sample taken after its cases have been seen could be picked to please, so it is named before. A measurement is left out:
+    reading all the cases is its job.
 - **`shortfall_told_apart`: a gain that pays can still hide a part never built.** The GM, 2026-12-26: a shortfall is sometimes only a
   wrong estimate, "and that is fine, and we should accept that", and at other times means "that there is a bug or that we, on reflection,
   did not actually do the thing". The estimate comes last because it is the one answer that ends the search. A bar such as a
