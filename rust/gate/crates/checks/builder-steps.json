@@ -14,13 +14,15 @@
       "logged": [
         "builder-checks:base"
       ],
+      "should": 0.05,
+      "should_sum": "the launcher and the program started 0.04, two git questions 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
+      "takes": 0.05,
       "judged": {
         "verdict": "adopt",
         "by": "a54f09726edf69bb8",
         "on": "2026-12-28",
         "key": "aef72fdd9d7fb1a2"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-checks: rust comments",
@@ -36,13 +38,15 @@
       "logged": [
         "builder-checks:comments"
       ],
+      "should": 0.1,
+      "should_sum": "a start 0.05, the diff from the base 0.03, some 110 KB of changed files parted from their comments 0.02; what changed is asked once a run, on green-tree's row (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
+      "takes": 0.87,
       "judged": {
         "verdict": "refuse",
         "by": "a54f09726edf69bb8",
         "on": "2026-12-28",
         "key": "0a50db3e520f16c5"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-checks: rust format",
@@ -58,13 +62,15 @@
       "logged": [
         "builder-checks:format"
       ],
+      "should": 0.15,
+      "should_sum": "a start 0.05, rustfmt over the few changed files, some 1,500 lines, 0.1 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.17,
       "judged": {
         "verdict": "refuse",
         "by": "a54f09726edf69bb8",
         "on": "2026-12-28",
         "key": "0384b4480ea37797"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-checks: check spec-lint",
@@ -80,13 +86,16 @@
       "logged": [
         "builder-checks:check:spec-lint"
       ],
+      "should": 0.06,
+      "should_sum": "a start 0.05, one or two spec files of 20 KB read 0.01; what changed is asked once a run, on green-tree's row (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
+      "takes": 0.94,
+      "task": "S2274",
       "judged": {
         "verdict": "refuse",
         "by": "a54f09726edf69bb8",
         "on": "2026-12-28",
         "key": "c379f985017c4fc4"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-checks: check md-size",
@@ -102,13 +111,16 @@
       "logged": [
         "builder-checks:check:md-size"
       ],
+      "should": 0.07,
+      "should_sum": "a start 0.05, the sizes of the changed documents 0.01, this list of 90 KB read for the pages builders read 0.01; what changed is asked once a run, on green-tree's row (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
+      "takes": 1.86,
+      "task": "S2288a",
       "judged": {
         "verdict": "adopt",
         "by": "a54f09726edf69bb8",
         "on": "2026-12-28",
         "key": "97fac73defe8c731"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-checks: scripts/gates/meets-staging.sh",
@@ -124,13 +136,15 @@
       "logged": [
         "builder-checks:meets-staging"
       ],
+      "should": 0.1,
+      "should_sum": "a start 0.05, one join of trees in git 0.01, the names staging and the work changed 0.04 (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
+      "takes": 0.53,
       "judged": {
         "verdict": "adopt",
         "by": "af5a9c5931d7b4ede",
         "on": "2026-12-24",
         "key": "175b7a8652fa2f34"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-checks: scripts/gates/builder-green.sh",
@@ -146,13 +160,15 @@
       "logged": [
         "builder-checks:green-tree"
       ],
+      "should": 0.66,
+      "should_sum": "the tree written as git holds it, 44,700 files looked at, 0.33, twice a run: before the checks and once they are green (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
+      "takes": 0.78,
       "judged": {
         "verdict": "adopt",
         "by": "a54f09726edf69bb8",
         "on": "2026-12-28",
         "key": "6e1620f8d043e369"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-checks: check process-idents",
@@ -169,9 +185,8 @@
         "builder-checks:check:process-idents"
       ],
       "should": 0.4,
-      "should_sum": "one git status of 44,535 files 0.25, the changed files 0.01, a look-up of their citations, idents and task lines in a kept index 0.1 (GUESS from measured parts, S2227 taken apart, 2026-12-28)",
-      "takes": 6.5,
-      "task": "S2288",
+      "should_sum": "one git status of 44,535 files 0.25, the changed files 0.01, a look-up of their citations, idents and task lines in a kept index 0.1 (GUESS from measured parts, S2227 taken apart, 2026-12-28; takes: S2288's own figure after its mend)",
+      "takes": 1.8,
       "judged": {
         "verdict": "adopt",
         "by": "a54f09726edf69bb8",
@@ -193,13 +208,16 @@
       "logged": [
         "builder-checks:check:comment-form"
       ],
+      "should": 0.06,
+      "should_sum": "a start 0.05, the changed lines read 0.01; what changed is asked once a run, on green-tree's row (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
+      "takes": 0.84,
+      "task": "S2274",
       "judged": {
         "verdict": "refuse",
         "by": "a54f09726edf69bb8",
         "on": "2026-12-28",
         "key": "88f8c6c36417bad8"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-checks: check feature-sets",
@@ -215,13 +233,15 @@
       "logged": [
         "builder-checks:check:feature-sets"
       ],
+      "should": 0.1,
+      "should_sum": "two git questions 0.04; where a manifest changed, a start 0.05 and 98 manifests read as they are and were 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
+      "takes": 0.72,
       "judged": {
         "verdict": "adopt",
         "by": "a19b13285dac8af46",
         "on": "2026-12-25",
         "key": "3718bc891794ed33"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-checks: rust test --reaching",
@@ -238,13 +258,15 @@
         "builder-checks:test",
         "builder-checks:build"
       ],
+      "should": 4.6,
+      "should_sum": "one build of a crate's tests 3.5, the tests that reach the change 1, the pick of them 0.1 (GUESS from measured parts, S2311, 2026-12-28; takes: S2227 taken apart)",
+      "takes": 30,
       "judged": {
         "verdict": "adopt",
         "by": "a2b0e2c5c4d0cbd24",
         "on": "2026-12-28",
         "key": "7d2ed17057e855d1"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-checks: rust check --dependents",
@@ -294,13 +316,15 @@
         "builder-checks:tool-wait"
       ],
       "logged_only": true,
+      "should": 0.05,
+      "should_sum": "a place asked for and told in one small file 0.05; a wait uses no processor, and a build is owed only where none is kept (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.2,
       "judged": {
         "verdict": "adopt",
         "by": "a2b0e2c5c4d0cbd24",
         "on": "2026-12-28",
         "key": "4d2d6bf0f7495dd4"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-checks: rust lint",
@@ -372,13 +396,15 @@
       "logged": [
         "builder-done:end"
       ],
+      "should": 2.7,
+      "should_sum": "the rows below added, 2.3, but for resume, taken in place of apply, and carry, taken after a lost swap; and the work kept as a commit first: the tree looked at 0.33 and one commit written 0.07 (GUESS from measured parts, S2311, 2026-12-28; takes: the mean of the hand-ins S2298 watched from outside, 19, before its change)",
+      "takes": 19.1,
       "judged": {
         "verdict": "adopt",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "914f05d4cd159c49"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: found",
@@ -394,13 +420,15 @@
       "logged": [
         "builder-done:found"
       ],
+      "should": 0.1,
+      "should_sum": "a start 0.05, the tree's registry and the task's file read 0.02, some five git questions 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.24,
       "judged": {
         "verdict": "adopt",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "7d770aa32a1d3735"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: ready",
@@ -416,13 +444,15 @@
       "logged": [
         "builder-done:ready"
       ],
+      "should": 0.05,
+      "should_sum": "some five git questions 0.03, the tree's last greens read 0.02 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.27,
       "judged": {
         "verdict": "adopt",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "205fdc5841f996f3"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: base",
@@ -438,13 +468,15 @@
       "logged": [
         "builder-done:base"
       ],
+      "should": 0.01,
+      "should_sum": "one ref read 0.007 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.01,
       "judged": {
         "verdict": "adopt",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "9d89a12b16996621"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: resume",
@@ -460,13 +492,15 @@
       "logged": [
         "builder-done:resume"
       ],
+      "should": 0.3,
+      "should_sum": "what stands unmerged asked of the whole tree 0.25, the few files at issue read and compared 0.05 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.35,
       "judged": {
         "verdict": "adopt",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "156e75d4499b3cdb"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: apply",
@@ -482,13 +516,16 @@
       "logged": [
         "builder-done:apply"
       ],
+      "should": 0.24,
+      "should_sum": "its parts: sweep 0.01, scratch 0.02, detach 0.01, pick 0.2 (GUESS from measured parts, S2311, 2026-12-28; takes: the mean of the hand-ins S2298 watched from outside, its pick alone)",
+      "takes": 3.5,
+      "task": "S2321",
       "judged": {
         "verdict": "adopt",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "159b43b36e476291"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: part sweep",
@@ -504,13 +541,15 @@
       "logged": [
         "builder-done:apply:sweep"
       ],
+      "should": 0.01,
+      "should_sum": "one look for files of one name where the tests leave them 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.04,
       "judged": {
         "verdict": "refuse",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "c6680ff2c080b54b"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: part scratch",
@@ -526,13 +565,15 @@
       "logged": [
         "builder-done:apply:scratch"
       ],
+      "should": 0.02,
+      "should_sum": "the commit the run has already kept the work in read and named, three git questions, 0.02 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.17,
       "judged": {
         "verdict": "refuse",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "6b88ad8cb27f625b"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: part detach",
@@ -549,13 +590,15 @@
         "builder-done:apply:detach",
         "builder-done:carry:detach"
       ],
+      "should": 0.01,
+      "should_sum": "one ref written a task 0.004 and two small files 0.001 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.01,
       "judged": {
         "verdict": "adopt",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "9624a4ad9b307ab4"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: part pick",
@@ -572,13 +615,16 @@
         "builder-done:apply:pick",
         "builder-done:carry:pick"
       ],
+      "should": 0.2,
+      "should_sum": "one join of trees 0.01, git's index of 44,700 files read and written 0.15, the few files that moved written 0.04 (GUESS from measured parts, S2311, 2026-12-28; takes: the mean of the hand-ins S2298 watched from outside)",
+      "takes": 3.5,
+      "task": "S2321",
       "judged": {
         "verdict": "adopt",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "247d79c24baa82da"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: settle",
@@ -597,13 +643,15 @@
         "builder-done:page",
         "builder-done:render"
       ],
+      "should": 0.3,
+      "should_sum": "the tree looked at for what to stage 0.25, the staged names 0.03, some 20 files read for a conflict's marks 0.02 (GUESS from measured parts, S2311, 2026-12-28; takes: its git calls by hand)",
+      "takes": 0.49,
       "judged": {
         "verdict": "adopt",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "0fe9df6690e66b73"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: write",
@@ -619,13 +667,15 @@
       "logged": [
         "builder-done:write"
       ],
+      "should": 0.36,
+      "should_sum": "its parts: own 0.06, rows 0.1, lists 0.2 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 1.6,
       "judged": {
         "verdict": "adopt",
         "by": "a4b4ab570cdccf065",
         "on": "2026-12-25",
         "key": "a15d8cb18b8ad858"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: part own",
@@ -641,13 +691,15 @@
       "logged": [
         "builder-done:write:own"
       ],
+      "should": 0.06,
+      "should_sum": "some five git questions 0.04, the task's own files read 0.02 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.31,
       "judged": {
         "verdict": "adopt",
         "by": "a4b4ab570cdccf065",
         "on": "2026-12-25",
         "key": "22b170ad980be004"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: part lists",
@@ -663,13 +715,15 @@
       "logged": [
         "builder-done:write:lists"
       ],
+      "should": 0.2,
+      "should_sum": "the names staging moved 0.03, 297 lists of 5.6 MB read 0.1, the claims index of 2.5 MB read 0.05, the few that moved written 0.02 (GUESS from measured parts, S2311, 2026-12-28; takes: GUESS, the middle of the 1 to 2 S2298 expects of its change; 7.4 before it, the mean of ten watched)",
+      "takes": 1.5,
       "judged": {
         "verdict": "adopt",
         "by": "a946a84db6765b448",
         "on": "2026-12-28",
         "key": "ec9f03c496a14b59"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: part rows",
@@ -685,13 +739,15 @@
       "logged": [
         "builder-done:write:rows"
       ],
+      "should": 0.1,
+      "should_sum": "the feature's ledger and the passes of one task read 0.07, a row written 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.5,
       "judged": {
         "verdict": "adopt",
         "by": "a4b4ab570cdccf065",
         "on": "2026-12-25",
         "key": "0a4f8e8a2c278044"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: first-pass",
@@ -711,13 +767,16 @@
         "builder-done:pass:entry-gate.sh",
         "builder-done:pass:plan-gate.sh"
       ],
+      "should": 0.25,
+      "should_sum": "the work's diff 0.03, its message and the task's files read 0.02, the ledger and the claims index of 2.5 MB read 0.1, its script asks started 0.1 (GUESS from measured parts, S2311, 2026-12-28; takes: the mean of the hand-ins S2298 watched from outside)",
+      "takes": 3.9,
+      "task": "S2321",
       "judged": {
         "verdict": "adopt",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "f6da4cab74e43e9c"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: ask wording",
@@ -731,13 +790,15 @@
       "later": "The hand-in's own tick makes the same call on the same changed paths seconds later, before anything is committed. Lost: the refusal comes one step later, and a task the tick skips (build half, left open) is not asked until its own tick.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2276 acts on (S2256)",
       "logged": [],
+      "should": 0.01,
+      "should_sum": "the changed paths, held already, and one task's type read 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: GUESS, no line of the log is its own)",
+      "takes": 0.01,
       "judged": {
         "verdict": "refuse",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "25efea1799e81816"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: ask process_exits",
@@ -751,13 +812,15 @@
       "later": "Only the author knows whether a changed refusal changed its rule, and one line or entry says so. At promotion a session would have to re-read each such change to write it. Unasked, the decision and the code drift apart unseen.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [],
+      "should": 0.03,
+      "should_sum": "the diff of the changed sources 0.02, the cards they cite read 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: GUESS, no line of the log is its own)",
+      "takes": 0.05,
       "judged": {
         "verdict": "adopt",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "1c2d50afda1d8f46"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: ask completes",
@@ -771,13 +834,15 @@
       "later": "The promotion's review can read the messages once and reopen a task ticked with work unbuilt; no other builder is broken by it. Lost: a wrong tick stands until then. If kept at all, ask measurements only, not every message saying \"filed as\".",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2276 acts on (S2256)",
       "logged": [],
+      "should": 0.01,
+      "should_sum": "the message, held already, and one task's type read 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: GUESS, no line of the log is its own)",
+      "takes": 0.01,
       "judged": {
         "verdict": "refuse",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "163b12ce4895cd03"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: ask review_again",
@@ -791,13 +856,15 @@
       "later": "Promotion runs the checks that ejected the change again on its repair, and a session filing the repair can ask for a new review there. Lost: a repair under an unchanged plan section may land on its old verdict.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2276 acts on (S2256)",
       "logged": [],
+      "should": 0.01,
+      "should_sum": "the task's rows of the review ledger read 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: GUESS, no line of the log is its own)",
+      "takes": 0.01,
       "judged": {
         "verdict": "refuse",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "26c89cf9df556963"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: ask decisions",
@@ -811,13 +878,15 @@
       "later": "The batched review that reads the list can ask for a missing one, once a batch. Lost nothing today: review-tier is `builder`, where this ask returns at once. Weigh it again if the knob moves.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2276 acts on (S2256)",
       "logged": [],
+      "should": 0.01,
+      "should_sum": "one setting read 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: GUESS, no line of the log is its own)",
+      "takes": 0.01,
       "judged": {
         "verdict": "refuse",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "9104771ea7dbe8ef"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: tick",
@@ -836,13 +905,15 @@
         "builder-done:tick:root",
         "builder-done:tick:report"
       ],
+      "should": 0.3,
+      "should_sum": "its parts stage 0.1 and index 0.06, one task's file read, asked its answers, written and moved 0.07, those paths staged again 0.07 (GUESS from measured parts, S2311, 2026-12-28; takes: the mean of the hand-ins S2298 watched from outside, its part tick alone)",
+      "takes": 2.6,
       "judged": {
         "verdict": "adopt",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "a41640aafb6bb9d5"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: part stage",
@@ -858,13 +929,15 @@
       "logged": [
         "builder-done:tick:stage"
       ],
+      "should": 0.1,
+      "should_sum": "the few files written since the last staging added by name 0.07, the staged names 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: its git calls by hand)",
+      "takes": 0.49,
       "judged": {
         "verdict": "adopt",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "40263cb2f9108376"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: part index",
@@ -880,13 +953,15 @@
       "logged": [
         "builder-done:tick:index"
       ],
+      "should": 0.06,
+      "should_sum": "git's index of 44,700 files written as a tree 0.06 (GUESS from measured parts, S2311, 2026-12-28; takes: its git calls by hand)",
+      "takes": 0.06,
       "judged": {
         "verdict": "adopt",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "d022b01ae70af346"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: commit",
@@ -902,13 +977,15 @@
       "logged": [
         "builder-done:commit"
       ],
+      "should": 0.3,
+      "should_sum": "one commit over an index of 44,700 files 0.2, its hook's format of the few staged sources 0.1 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.31,
       "judged": {
         "verdict": "adopt",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "7b50255d3658bf95"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: swap",
@@ -924,13 +1001,15 @@
       "logged": [
         "builder-done:swap"
       ],
+      "should": 0.02,
+      "should_sum": "one ref read, compared and written 0.01, one line of the log 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.14,
       "judged": {
         "verdict": "adopt",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "2af4f45d2070b1f8"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: carry",
@@ -947,13 +1026,15 @@
         "builder-done:carry",
         "builder-done:carry:log"
       ],
+      "should": 0.3,
+      "should_sum": "the work joined with the moved tip 0.2, the lists that move reaches written 0.1 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 1.06,
       "judged": {
         "verdict": "adopt",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "e680fb793b568799"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: keep",
@@ -977,13 +1058,15 @@
         "builder-done:keep:marks",
         "builder-done:keep:arbiter"
       ],
+      "should": 0.35,
+      "should_sum": "the claims the commit owes looked up 0.05, its refs written 0.02, the tree put on its next base and its registry written 0.2, the next task named 0.05, the notices read 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: the mean of the hand-ins S2298 watched from outside)",
+      "takes": 3,
       "judged": {
         "verdict": "adopt",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "87ec34da286c8e0c"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: lane-start",
@@ -999,13 +1082,15 @@
       "logged": [
         "builder-done:lane-start"
       ],
+      "should": 0.01,
+      "should_sum": "one lock looked at and one program started 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 0.01,
       "judged": {
         "verdict": "adopt",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "53fcac00a606debe"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: direct",
@@ -1021,13 +1106,15 @@
       "logged": [
         "builder-done:direct"
       ],
+      "should": 0.01,
+      "should_sum": "one setting read and one line of the log written 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: GUESS, no line of the log is its own)",
+      "takes": 0.01,
       "judged": {
         "verdict": "refuse",
         "by": "ac6576f2b848989c2",
         "on": "2026-12-28",
         "key": "758a76856f451777"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "builder-done: waits and builds",
@@ -1349,13 +1436,15 @@
         "make rust-test"
       ],
       "logged_only": true,
+      "should": 4.2,
+      "should_sum": "a start and the pick of tests 0.2, one build of a crate's tests 3.5, the changed modules' tests 0.5 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 15.9,
       "judged": {
         "verdict": "adopt",
         "by": "a2b0e2c5c4d0cbd24",
         "on": "2026-12-28",
         "key": "4477eeddd40a3eb5"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "make task-add",
@@ -1372,13 +1461,15 @@
         "make task-add"
       ],
       "logged_only": true,
+      "should": 0.8,
+      "should_sum": "a start 0.1, one file written under a lock 0.02, the checks of that one file 0.3, one commit onto staging 0.38 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 1.02,
       "judged": {
         "verdict": "adopt",
         "by": "a57186d92c607c715",
         "on": "2026-12-28",
         "key": "d0789245e5298e5e"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "make hooks-test",
@@ -1395,13 +1486,15 @@
         "make hooks-test"
       ],
       "logged_only": true,
+      "should": 2.5,
+      "should_sum": "what 74 suites were last green on compared 0.1, the guard built 1.8, one changed guard's suite of some 100 starts 0.6 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 9.9,
       "judged": {
         "verdict": "refuse",
         "by": "a57186d92c607c715",
         "on": "2026-12-28",
         "key": "760f6d7ca516c863"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "make decide",
@@ -1443,13 +1536,16 @@
         "make plan-section"
       ],
       "logged_only": true,
+      "should": 0.15,
+      "should_sum": "make and a start 0.12, one file of 20 KB read 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
+      "takes": 1.86,
+      "task": "S2336",
       "judged": {
         "verdict": "adopt",
         "by": "a57186d92c607c715",
         "on": "2026-12-28",
         "key": "31324686b61fe59d"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "make crate-checks",
@@ -1466,13 +1562,16 @@
         "make crate-checks"
       ],
       "logged_only": true,
+      "should": 18,
+      "should_sum": "a start 0.2, one crate linted 3.3, its tests built 3.5 and run 2, built again for coverage 7 and run 2 (GUESS from measured parts, S2311, 2026-12-28; takes: the medians of its phases over one crate added, the clock on a quiet machine)",
+      "takes": 33,
+      "task": "S1108",
       "judged": {
         "verdict": "adopt",
         "by": "a2b0e2c5c4d0cbd24",
         "on": "2026-12-28",
         "key": "18ab4fa0d6ee183d"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "make guard-messages",
@@ -1489,13 +1588,15 @@
         "make guard-messages"
       ],
       "logged_only": true,
+      "should": 2.6,
+      "should_sum": "a start 0.1, the guard built 1.8, one suite of some 100 starts 0.6, its wordings compared 0.1 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 20.3,
       "judged": {
         "verdict": "refuse",
         "by": "a57186d92c607c715",
         "on": "2026-12-28",
         "key": "4bb5b0f46df3107d"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "make wait-reply",
@@ -1512,13 +1613,16 @@
         "make wait-reply"
       ],
       "logged_only": true,
+      "should": 0.2,
+      "should_sum": "make and a start 0.12, one file's size asked 80 times in 160 s 0.03, the reply read and saved 0.05; the wait uses no processor (GUESS from measured parts, S2311, 2026-12-28; takes: its start, by hand)",
+      "takes": 0.95,
+      "task": "S2278",
       "judged": {
         "verdict": "refuse",
         "by": "a57186d92c607c715",
         "on": "2026-12-28",
         "key": "8c477ea87374c223"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "make plan-delta",
@@ -1535,13 +1639,15 @@
         "make plan-delta"
       ],
       "logged_only": true,
+      "should": 0.55,
+      "should_sum": "make and a start 0.12, one git status 0.25, one diff 0.03, the plan's blocks and their verdicts read 0.1, a bundle of 35 KB written 0.05 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
+      "takes": 2.36,
       "judged": {
         "verdict": "adopt",
         "by": "a57186d92c607c715",
         "on": "2026-12-28",
         "key": "e504b96e320cedf3"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "make claims-triage",
@@ -1586,13 +1692,15 @@
         "make switches"
       ],
       "logged_only": true,
+      "should": 0.12,
+      "should_sum": "make and a start 0.11, two settings files read 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
+      "takes": 0.78,
       "judged": {
         "verdict": "refuse",
         "by": "a57186d92c607c715",
         "on": "2026-12-28",
         "key": "4675d59ae4d9b1a2"
-      },
-      "task": "S2311"
+      }
     },
     {
       "step": "make builder-next",
@@ -1609,13 +1717,16 @@
         "make builder-next"
       ],
       "logged_only": true,
+      "should": 0.3,
+      "should_sum": "make and a start 0.12, 620 open tasks of 2.6 MB read 0.1, the ends of the pool's and the lane's logs 0.08 (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
+      "takes": 7.4,
+      "task": "S1002",
       "judged": {
         "verdict": "refuse",
         "by": "a57186d92c607c715",
         "on": "2026-12-28",
         "key": "83853b77eea6c927"
-      },
-      "task": "S2311"
+      }
     }
   ]
 }

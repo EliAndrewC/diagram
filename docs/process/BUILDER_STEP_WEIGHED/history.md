@@ -152,3 +152,13 @@
 - **Rejected**: every row refused until it has a sum. The rows that stood before have none but two, and promotion would stop for all of them.
 - **Rejected**: a closed `task` refused at promotion. It would turn a change red that touched no step; the look names it.
 - **Reopens**: a new row whose sum its reader passed and a walk then found wrong.
+
+## 2026-12-28: the steps that stood before say what they should take (S2311)
+
+- **Weighed**: a further attempt after S2256 and S2296, not enough because other: S2256 judged the rows and wrote no sum, and S2296 asked one of new rows
+  alone and left the 51 to this task.
+- **Taken**: a sum on each row by `should_stated`, unchanged. What git says has changed is counted once a run, on one row, since one answer can serve every check.
+- **Rejected**: a git status on each check's row. Every cheap check would then stand within its sum while the run asks the same thing seven times.
+- **Rejected**: leaving `takes` out where only the clock is known. The row says which it is.
+- **Reopens**: a walk that finds a sum wrong, or the processor seconds of the hand-in's steps, which their lines hold since S2298.
+- **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2311-should/results.md`.
