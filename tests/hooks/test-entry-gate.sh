@@ -8,6 +8,8 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REAL="$(git -C "$HERE" rev-parse --show-toplevel)"
 GATE="$HERE/../../scripts/gates/entry-gate.sh"
+# PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
+. "$HERE/under-make.sh"  # under_make: an operation that asks for make, run under one (S1977)
 # A THROWAWAY CLONE, NOT THE LIVE TREE (feature 329, found when this suite's probe text - "a short walk apart." - was
 # swept into a commit by a `git commit -a` made while hooks-test ran). The suite edits a real question page to drive
 # the guard; it now edits that page in a local clone of HEAD, whose origin/main is HEAD, so the delta the guard sees is
@@ -76,7 +78,7 @@ answer_all() {
     END { for (k in notes) { split(k, p, "|"); c = p[1]; print k "|" notes[k] "|" (c in done ? "" : kinds[c]); done[c] = 1 }
           for (c in kinds) if (!(c in done)) print c "|||" kinds[c] }' |
   { while IFS='|' read -r check q notes kinds; do
-      "$g" record record-owed --root "$ROOT" --answer "$check" --result 0/0/0 ${q:+--q "$q"} ${notes:+--notes "$notes"} \
+      under_make "$g" record record-owed --root "$ROOT" --answer "$check" --result 0/0/0 ${q:+--q "$q"} ${notes:+--notes "$notes"} \
         ${kinds:+--kind "$kinds"} --reason "the suite answers its own edits" >/dev/null &
     done; wait; }
 }

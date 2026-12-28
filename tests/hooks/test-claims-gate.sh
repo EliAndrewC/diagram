@@ -49,9 +49,11 @@ ok "$(find "$S/.git/l7r-records/bypass-log" -name '*.json' | wc -l | tr -d ' ')"
 # (feature 449 T82: the fixture's Python over `claims.py` ported with it, `ask:449-T069-suites`)
 B="$(mktemp -d)"
 LG="$HERE/../../scripts/gates/l7r-gate.sh"
+# PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_under_make
+. "$HERE/under-make.sh"  # under_make: an operation that asks for make, run under one (S1977)
 "$LG" claims --root "$T" bundle --owed --out "$B/b" >/dev/null 2>&1
 jq -r 'keys[] | "VERDICT \(.) IN-STEP - the fixture [§]"' "$B/b/units.json" > "$B/reply.txt"
-"$LG" claims --root "$T" record --bundle "$B/b" --reply "$B/reply.txt" >/dev/null 2>&1; ok "$?" 0 "the fixture's verdicts recorded"
+under_make "$LG" claims --root "$T" record --bundle "$B/b" --reply "$B/reply.txt" >/dev/null 2>&1; ok "$?" 0 "the fixture's verdicts recorded"
 rm -rf "$B"
 ( cd "$T" && "$GATE" >/dev/null 2>&1 ); ok "$?" 0 "every claim recorded"
 g add -A; g commit -q -m base

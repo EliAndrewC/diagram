@@ -197,3 +197,12 @@
 - **Measurements**: the 82,598 distinct commands naming make in the transcripts changed in the 7 days to 2026-12-27, read by the new code
   - 27 are refused, each with such an option of make's own; 7 of them the old pattern let through, 2 of those running
     `switches map-skip` by `--eval` (method: a throwaway test over the Bash calls' text, every hit read).
+
+## The last two suites under a make of their own (2026-12-28, S1977)
+
+- **Weighed**: a further attempt after S2159, not enough because its search for callers went by the operations' names: `claims record` is
+  written with `--root` between its words, `record record-owed --answer` was missed too, and both suites stood red on the refusal.
+- **Taken**: `run_under_make` unchanged; both call `under_make`, and every suite of `tests/hooks` was run to find what a search misses.
+- **Rejected**: a wider search in place of the run, which finds only the spellings somebody thought of.
+- **Reopens**: a suite found red on the refusal again.
+- **Measurements**: every suite run once on 2026-12-28 by `make hooks-test SUITE=`: 5 red, 2 of them on the refusal; the 5 green after.

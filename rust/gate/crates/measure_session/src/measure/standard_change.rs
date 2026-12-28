@@ -19,7 +19,8 @@ use super::reads::{every_transcript, git};
 use crate::Reply;
 
 // The standard change's task, its text and the field that makes it a trial: what `RUNS=` files.
-pub const TASK: &str = include_str!("standard_change/task.md");
+// No `.md`: a tool build is not keyed by one, so an edit of the text would leave the tool there running (test-l7r-gate.13.sh).
+pub const TASK: &str = include_str!("standard_change/task.txt");
 const FIELD: &str = "^trial: standard-change$";
 const STEPS: [&str; 9] = [
     "tree taken, to the builder's first word",
