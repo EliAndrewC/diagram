@@ -7,6 +7,10 @@
 // which the job's stand-in does not see (`rust/gate/crates/lane/src/quiet_job.rs`), and a `sleep` with no filing after it, which waits for
 // something the session wants to be told of. One before a filing waits to file.
 //
+// The token `WAKE_OK` keeps no filing's wake: from 2026-12-25T20:48Z to 12-28T21:58Z the ends of 19 filings so sent opened a turn, most to
+// tell the GM a number, which stands in the job's output for the next message. A failure wakes the session all the same. A step that needs
+// the result goes into the same command, whose other make leaves it as it was sent.
+//
 // The makes are read in the command's own lines, in a script that it writes and runs, and in the script files it runs, [`DEEP`] deep. A
 // script that a program in the command makes out of others is read as those ([`Known::sources`]): three of the session's filings of
 // 2026-12-28 were made so by Python, and each woke it for nothing. What the program changed is not seen here, but the job's stand-in sees
@@ -231,8 +235,9 @@ pub(super) fn answer(
 }
 
 // What the session is told of its filing run apart, once until a compaction forgets it.
-const QUIET: &str = "foreground: this filing runs as a quiet job: its failure wakes you, its good end does not, so do not wait for it. \
-For a later filing whose result you need next, put WAKE_OK=\"<why: 2+ words, 8+ characters>\" in its command.";
+const QUIET: &str = "foreground: this filing runs as a quiet job: its failure wakes you, its good end does not, WAKE_OK= or no, so do not \
+wait for it. Its number will stand in the output named below: tell the GM it in your next message. Put a step that needs its result in \
+the same command.";
 
 // `text` in single quotes, for the shell.
 fn quoted(text: &str) -> String {

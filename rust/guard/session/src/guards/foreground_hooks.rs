@@ -9,7 +9,7 @@
 //   session at its end; it does not kill it. A `timeout` at or under the cap stands.
 //
 // Before either, a filing, a hand-in or a landing is run as a quiet job, sent in the background or not (`filing.rs`): its good end asks
-// nothing of the session and would wake it. `WAKE_OK="<why>"` in the command keeps it as it was sent, for one whose result is needed next;
+// nothing of the session and would wake it. `WAKE_OK="<why>"` keeps the wake of any other command, and of a filing only beside another make;
 // one more job in a turn that a job's end opened is refused, and a call moved at the cap is counted as a job after it (`kept.rs`).
 //
 // The counts behind it: `docs/process/audits/coordinator-foreground-cap.md`.
@@ -85,10 +85,11 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
         Ok(why) => why,
         Err(text) => return refused("wake-bare", text),
     };
-    if why.is_none() {
-        if let Some(answers) = filing::answer(event, input, clone, &fire) {
-            return answers;
+    if let Some(answers) = filing::answer(event, input, clone, &fire) {
+        if let Some(why) = why {
+            fire("rewrote", &why, "wake-dropped");
         }
+        return answers;
     }
     let path = field(&event.input, "transcript_path");
     if why.is_none() && !(l7r_base::wait::background(input) && kept::job(cmd)) {

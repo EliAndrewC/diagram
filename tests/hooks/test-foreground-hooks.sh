@@ -45,8 +45,11 @@ expect_quiet "a background call"
 run "" '{"command":"make file-staged MSG=x","description":"File S9","run_in_background":true}'
 expect "a filing is run as a quiet job" '.updatedInput | (has("run_in_background") | not) and (.command | test(" quiet-job SCRIPT=.* WHAT=.File S9.$"))'
 expect "a filing's notice says who hears of its end" '.additionalContext | contains("its failure wakes you, its good end does not")'
-run "" '{"command":"WAKE_OK=\"its id is needed\" make file-staged MSG=x","run_in_background":true}'
-expect_quiet "a filing whose result is needed"
+# GUARD_EDIT_OK: S2570 - a filing with the token is a quiet job all the same; one beside another make keeps its wake
+run "" '{"command":"WAKE_OK=\"its number is told\" make file-staged MSG=x","run_in_background":true}'
+expect "a filing with the token is a quiet job too" '.updatedInput.command | test(" quiet-job SCRIPT=")'
+run "" '{"command":"WAKE_OK=\"its id is needed\" make file-staged MSG=x; make rust-test CRATE=y","run_in_background":true}'
+expect_quiet "a filing beside a make whose result is needed"
 find "$GUARD_LOG_DIR" -type f -exec cat {} + | jq -se 'any(.[]; .event == "escaped" and .detail == "its id is needed")' >/dev/null && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the kept filing is recorded without its reason"; }
 # GUARD_EDIT_OK: S2442 - one more job in a turn that a job's end opened goes to the desk; the kept filing above is the job before it
 # Asserts COORDINATOR_KEPT_AWAKE.one_wake_kept.

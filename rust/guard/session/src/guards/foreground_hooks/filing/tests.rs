@@ -37,6 +37,9 @@ fn a_filing_is_known_wherever_its_make_stands_and_any_doubt_leaves_the_call_as_i
         "make file-staged MSG=\"a b\"".to_owned(),
         "cd /c && L7R_GATE_TOOLS=1 make -s tick F=1 T=T2 NOTE='x' 2>&1 | tail -2".to_owned(),
         "make owed-done ID=3; make prioritize T=S9".to_owned(),
+        // filed and put on the GM's list, as S2551 was
+        "WAKE_OK=\"the GM is told its number\" make -s task-add TITLE=x; make -s designate ADD=S9"
+            .to_owned(),
         "timeout 600 make land F=1 T=T2".to_owned(),
         wrote("for i in 1 2 3; do make -s file-staged COMMITTED=1 && break; done; echo NOT FILED"),
         format!("bash {at}/adds.sh KIND=docs/tooling TITLE=\"a\""),
@@ -55,6 +58,7 @@ fn a_filing_is_known_wherever_its_make_stands_and_any_doubt_leaves_the_call_as_i
         "ls".to_owned(),
         "echo make file-staged".to_owned(),
         "make owed-done ID=3".to_owned(),
+        "make -s designate".to_owned(),
         // a result beside the filing
         "make file-staged && make rust-test CRATE=x".to_owned(),
         wrote("make file-staged\nmake process-format-bundle"),
@@ -129,10 +133,11 @@ fn the_job_runs_the_command_as_it_was_written() {
     assert_eq!(apart(&input, "x", &clone, Path::new("/")), None);
 }
 
-// A filing runs as a quiet job, sent in the background or not, and the session is told once; `WAKE_OK` keeps its wake, with a reason.
+// A filing runs as a quiet job, sent in the background or not, and the session is told once. Would catch a wake that `WAKE_OK` keeps for
+// a filing alone, whose end only told the GM its number, and one lost where a make beside the filing has a result.
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 #[test]
-fn a_filing_is_run_as_a_quiet_job_unless_its_result_is_needed() {
+fn a_filing_is_run_as_a_quiet_job_whatever_its_token_unless_a_result_stands_beside_it() {
     let (_dir, clone) = world("filing");
     let sent = |cmd: &str, back: bool| {
         let mut c =
@@ -152,12 +157,21 @@ fn a_filing_is_run_as_a_quiet_job_unless_its_result_is_needed() {
     assert!(named, "{line}");
     assert!(told(&first)
         .unwrap()
-        .contains("WAKE_OK=\"<why: 2+ words, 8+ characters>\""));
+        .contains("tell the GM it in your next message"));
     let again = sent("make -s task-add TITLE=x", false);
     assert!(rewritten(&again).is_some() && told(&again).is_none());
+    let number = sent(
+        "WAKE_OK=\"the GM is told its number\" make task-add TITLE=x",
+        true,
+    );
+    let line = rewritten(&number).unwrap()["command"].as_str().unwrap();
+    assert!(line.contains(" quiet-job SCRIPT="), "{line}");
     // kept as it was sent
-    let kept = "WAKE_OK=\"its id is needed next\" make task-add TITLE=x";
-    assert!(sent(kept, true).is_empty());
+    let kept = sent(
+        "WAKE_OK=\"its test is read\" make task-add TITLE=x; make rust-test CRATE=x",
+        true,
+    );
+    assert!(kept.is_empty(), "{kept:?}");
     let bare = sent("WAKE_OK=1 make task-add TITLE=x", true);
     let refused = matches!(&bare[..], [Answer::Refuse(why)] if why.contains("WAKE_OK"));
     assert!(refused, "{bare:?}");

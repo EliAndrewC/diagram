@@ -3,8 +3,8 @@
 // such further steps. So a job sent in a turn that the end of one of its own opened, within [`WINDOW`] of the last, is refused, with the
 // command that gives the whole matter to a helper of its desk.
 //
-// A JOB is a command sent in the background, or one with [`TOKEN`], which keeps the wake of a filing. A filing without it runs as a quiet
-// job, and a make of [`WAITS`] is a wait on a condition: neither is one. A foreground call that outlasts the cap wakes the session too:
+// A JOB is a command sent in the background, or one with [`TOKEN`]. A filing runs as a quiet job, with the token or without, and a make of
+// [`WAITS`] is a wait on a condition: neither is one. A foreground call that outlasts the cap wakes the session too:
 // nobody can tell beforehand, so it is a job from when Claude Code has moved it to the background ([`moved`]). Most such calls end while the
 // turn still runs and wake nobody, but no one can tell that either: over the days above, counting all 136 refused 2 more jobs. A job refused
 // and sent again in the foreground, as the same command, is refused there too ([`again`]); one reworded is let by, and counted if moved. A turn the GM opened, or wrote in, refuses none, nor does one that the watchdog, the desk or a timer opened.
@@ -164,7 +164,7 @@ fn refusal(last: i64) -> String {
         "BLOCKED (foreground): a job of yours ended and opened this turn, and this one would open another (last job sent {}Z; next job \
          allowed {}Z). Hand a helper every step left of the matter:\n\
          make desk ASK=\"<what to do, and what the GM must hear>\"\n\
-         It wakes you once or not at all. WAKE_OK= does not pass this; a filing without it still runs, as a quiet job.",
+         It wakes you once or not at all. WAKE_OK= does not pass this; a filing still runs, as a quiet job.",
         hhmm(last),
         hhmm(last + WINDOW)
     )

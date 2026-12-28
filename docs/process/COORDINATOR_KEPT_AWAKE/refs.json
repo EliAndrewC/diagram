@@ -1210,39 +1210,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1828"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1832"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1842"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1844"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1877"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1886"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1891"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1925"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1959"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1250,15 +1218,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1993"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2093"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S2126"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1286,10 +1246,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S2451"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2460"
     },
     {
@@ -1310,15 +1266,11 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S2556"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2566"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S2705"
+      "name": "S2570"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1354,31 +1306,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "503 T101"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "511 T21"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "524 T13"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "525 T05"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "526 T20"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "529 T06"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "531 T02"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/01.md",
@@ -1937,6 +1865,130 @@
       "name": "531 T02"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1509"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1532"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1780"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1793"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1828"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1832"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1842"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1844"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1877"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1886"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1891"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1925"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1959"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S1993"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S2126"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S2199"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S2441"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S2442"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S2442a"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S2451"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S2556"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "S2705"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "468 T129"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "477 T486"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "503 T101"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "511 T21"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "524 T13"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "525 T05"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "526 T20"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "529 T06"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/12.md",
+      "name": "531 T02"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2556-headless-launch/launches.py"
     },
@@ -2031,6 +2083,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "rust/guard/shared/lane/src/owed_due/tests.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "rust/guard/shared/lane/src/quiet_job.rs"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -2131,6 +2187,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S2566"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S2570"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",

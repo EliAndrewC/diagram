@@ -31,7 +31,7 @@ pub const FILINGS: [&str; 9] = [
 
 // The makes that write a record and whose good end is as empty: beside a filing they leave its command a filing.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
-pub const RECORDS: [&str; 3] = ["owed-done", "gm-reviewed", "pool-hold"];
+pub const RECORDS: [&str; 4] = ["owed-done", "gm-reviewed", "pool-hold", "designate"];
 
 // How the name of a script opens that holds a filing the session sent as a command of its own: one in which no filing went well has failed.
 pub const FILING: &str = "filing-";

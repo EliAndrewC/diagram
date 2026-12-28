@@ -77,7 +77,7 @@ pub(super) fn told(answers: &[Answer]) -> Option<&str> {
 fn a_known_slow_target_starts_in_the_background_with_no_timeout_to_stop_it() {
     let (_dir, clone) = world("slow");
     for target in SLOW {
-        let cmd = format!("cd /x && WAKE_OK=\"its id is needed\" make -s -C /x/c {target} MSG=\"a b\" 2>&1 | tail -3");
+        let cmd = format!("cd /x && WAKE_OK=\"its id is needed\" make room; make -s -C /x/c {target} MSG=\"a b\" 2>&1 | tail -3");
         let got = ask(
             &clone,
             &call(&json!({"command": cmd, "timeout": 500_000, "description": "d"})),

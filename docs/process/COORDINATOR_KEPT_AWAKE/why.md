@@ -34,8 +34,7 @@ rule here is either one or a check that one runs. No one layer sees every case.
   `unbuilt_fixup_said` watch. An unknown kind wakes, since most ask an act; so does a report's
   item with no `NOTE:`, costing a wake, never an ask.
 - **`runner_takes_step`: no judgment, no turn.** Only a step's own words are run.
-- **`quiet_job`: the harness wakes a session at every background end, whatever it was.** Sessions seldom chose it, so a hook
-  does.
+- **`quiet_job`: the harness wakes a session at every background end, whatever it was.** So a hook does, `WAKE_OK=` or no.
 - **`decline_said`: a runner that declines looks the same as one forming a batch.** 15 minutes is about the longest honest wait, on a
   promotion check (15.4 at the day's slowest); a batch that can form does so in 1.5 to 2.4. The reason goes to
   the lane's log and `make lane`. Do instead: mend the state the line names.
