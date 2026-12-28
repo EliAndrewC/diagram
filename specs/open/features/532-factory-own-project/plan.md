@@ -52,8 +52,9 @@ places it.
   folders, and a session marks in the hand placings which of them hold factory matter and which only use the factory. A program cannot tell
   the two apart: a guide that says to run `make map` is no tie, and the workflow rules in the root `CLAUDE.md` are one.
 
-Comments and tests count, shown apart in the totals because they are cheaper to mend. The check judges added lines alone, and passes a line
-that only moved, as `house_style_delta.rs` does.
+Comments and tests count, shown apart in the totals because they are cheaper to mend. The check judges added lines alone. A line that
+only moved passes where it came from a file already on the factory's side, since its tie stood before the change (FR-010). One moved in from
+any other file is a new tie, and is refused.
 
 ### D5 The check's tests use a made-up project (T06; FR-014)
 
@@ -63,10 +64,14 @@ refuse its own tests. Reading the lists from the tree judged (D2) makes this pos
 ### D6 The check is a step of `make builder-checks` (T06; FR-009, FR-012)
 
 That is what every builder runs before handing in; `make quick` they do not run, and the push's checks are switched off now, so in either
-place nothing would enforce FR-009. It reads the change's added lines in code files alone. It has its row in
-`rust/gate/crates/checks/builder-steps.json`, which says a run should take under 0.1 processor seconds (GUESS), and `builder-step-check`
-judges that row before the step goes in (`BUILDER_STEP_WEIGHED.row_judged`). It never turns a promotion red: a tie that slips through shows
-at the next count (SC-003).
+place nothing would enforce FR-009. It reads the change's added lines in code files alone; a `Cargo.toml` is a code file here, since a
+dependency is a tie (D4). It has its row in `rust/gate/crates/checks/builder-steps.json`, which says a run should take under 0.1 processor
+seconds (GUESS), and `builder-step-check` judges that row before the step goes in (`BUILDER_STEP_WEIGHED.row_judged`). It never turns a
+promotion red, so no promotion waits on it.
+
+A change that no builder hands in does not meet that step. A tie it adds is mended at a named point: the lane runner's four-hourly look
+(`make pace`) runs the count and files one task, first in the queue, naming each tie of the first three kinds added since the last look and
+the commit that added it. Such a tie is so caught within one look. SC-003 is read from the same looks.
 
 ## Tasks
 
@@ -77,6 +82,6 @@ at the next count (SC-003).
 | T03 the ties counted by kind | FR-006, FR-007 | the six kinds with their counts, the fifth as candidates, and each tie's file and line on request; `building_maps` shows as built on factory code, and `checks` as built on the research tools | T01 |
 | T04 the unplaced placed and the fifth kind marked by hand, and the sort checked | FR-004 to FR-006, SC-001 | nothing unplaced and no candidate unmarked; 50 items drawn at random and read, with the number found wrong | T02, T03 |
 | T05 stage 3 estimated | FR-008, SC-002 | the GM has the counts and, for each kind of tie, how it would be removed, in how many tasks and on what ground | T04 |
-| T06 new ties refused | FR-009 to FR-014, SC-003 | a planted tie of each of the three kinds and an unplaced new code file refused; a clean factory change, one that uses `.map(`, a map change and an unplaced new document passed; the step's row in `builder-steps.json` adopted by `builder-step-check` | T04 |
+| T06 new ties refused | FR-009 to FR-014, SC-003 | a planted tie of each of the three kinds and an unplaced new code file refused; a clean factory change, one that uses `.map(`, a map change and an unplaced new document passed; a line naming maps refused when moved in from a map file, and passed when moved between factory files; a tie planted past the step named, with its commit, in one task filed first in the queue by the next `make pace` look; the step's row in `builder-steps.json` adopted by `builder-step-check` | T04 |
 
 FR-015 needs no task: nothing in stages 1 and 2 pauses a builder.
