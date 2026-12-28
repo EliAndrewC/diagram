@@ -215,3 +215,12 @@
 - **Rejected**: the refusal made a remark: the reviewer opens what an answer names, and a sentence that names nothing gives them nothing to open.
 - **Measurements**: `2026-12-28/s2121-form-refusals/results.md`: 84 of 429 refusals held it, 52 for that alone.
 - **Reopens**: refusals for that alone still above 6 in 100 of the runs of `make decide`.
+
+## The trial of the lists is read (2026-12-28, S1092)
+
+- **Weighed**: the notes of 18 tasks by the two bars of 2026-12-22, for `cheap_look_first` and `first_tasks_noted`.
+- **Taken**: all ten Hook questions stay. Measurement 7 and 10 and eight questions of other lists changed nothing (S2678); Speed-up 8 went deeper for
+  nothing in 8 of 17 (S2680); the notes stop (S2681).
+- **Rejected**: the pages changed in the measurement's own task: each question is weighed by whoever takes it out.
+- **Measurements**: `measurements/2026-12-28/s1092-list-trial/results.md`.
+- **Reopens**: a small change to a hook found wrong in a question it was not asked; none noted that way.

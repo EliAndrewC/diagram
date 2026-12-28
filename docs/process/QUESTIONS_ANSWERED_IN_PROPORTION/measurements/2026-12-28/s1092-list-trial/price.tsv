@@ -1,0 +1,114 @@
+trial notes still empty	 {'open': 407, 'closed': 109}
+list	question	answers	median bytes	bytes in all
+Aim	1	259	206	57576
+Aim	2	259	250	72266
+Aim	3	259	207	56352
+Check	1	48	338	17462
+Check	2	26	311	8627
+Check	3	9	155	2082
+Check	4	9	193	1827
+Check	5	58	456	27507
+Check	6	3	277	994
+Check	7	9	216	1906
+Check	8	9	228	1892
+Check	9	10	336	3317
+Check	10	3	291	862
+Hook	1	39	198	9011
+Hook	2	34	194	6982
+Hook	3	28	238	8468
+Hook	4	35	401	14158
+Hook	5	34	308	12564
+Hook	6	34	266	10239
+Hook	7	29	324	9369
+Hook	8	31	346	11830
+Hook	9	34	236	9096
+Hook	10	38	312	14527
+Lane	1	56	402	23569
+Lane	2	56	274	17121
+Lane	3	85	264	23304
+Lane	4	56	201	12160
+Lane	5	56	179	11223
+Lane	6	85	324	26397
+Lane	7	80	336	32919
+Lane	8	56	180	12241
+Lane	9	56	320	20726
+Lane	10	56	241	13691
+Measurement	1	70	262	19476
+Measurement	2	59	239	15334
+Measurement	3	70	284	20853
+Measurement	4	70	372	28067
+Measurement	5	59	238	15072
+Measurement	6	19	389	8151
+Measurement	7	35	191	6744
+Measurement	8	35	265	9433
+Measurement	9	59	236	14960
+Measurement	10	70	247	17607
+Measurement	11	48	414	21409
+Move	1	34	192	7008
+Move	2	34	651	25031
+Move	3	34	396	14794
+Move	4	18	356	6800
+Move	5	34	262	8902
+Move	6	3	289	928
+Move	7	16	221	3677
+Move	8	34	312	10528
+Process change	1	536	188	107995
+Process change	2	531	364	226408
+Process change	3	531	339	211027
+Process change	4	531	369	196978
+Process change	5	531	202	111503
+Process change	6	531	143	78315
+Process change	7	77	299	27097
+Research	1	1	81	81
+Research	2	1	130	130
+Research	3	1	241	241
+Research	4	1	148	148
+Research	5	2	292	584
+Research	6	2	152	304
+Research	7	1	162	162
+Research	8	1	222	222
+Review	1	6	242	1441
+Review	2	18	270	5862
+Review	3	14	236	3776
+Review	4	13	272	4249
+Review	5	10	384	3696
+Review	6	10	356	3785
+Review	7	11	281	3089
+Review	8	21	276	6400
+Review	9	13	234	3080
+Review	10	21	241	5436
+Rule text	1	25	362	9696
+Rule text	2	30	200	6573
+Rule text	3	4	318	1261
+Rule text	4	30	375	11603
+Rule text	5	30	230	7284
+Rule text	6	25	345	9733
+Rule text	7	25	264	6608
+Rule text	8	25	187	5426
+Rule text	9	25	224	5991
+Speed-up	1	114	314	38121
+Speed-up	2	114	187	21864
+Speed-up	3	114	275	33846
+Speed-up	4	114	263	33371
+Speed-up	5	114	288	34418
+Speed-up	6	114	372	44499
+Speed-up	7	114	398	48528
+Speed-up	8	114	343	41073
+Speed-up	9	114	183	22213
+Speed-up	12	104	542	61097
+Task handling	1	69	277	20186
+Task handling	2	35	254	11369
+Task handling	3	23	235	6261
+Task handling	4	35	198	7251
+Task handling	5	23	242	5796
+Task handling	6	57	233	13278
+Task handling	7	12	212	2737
+Task handling	8	12	173	2219
+Task handling	9	69	284	20408
+Task handling	10	35	259	9868
+Token-efficiency	1	9	133	1952
+Token-efficiency	2	9	221	1867
+Token-efficiency	3	9	183	2080
+Token-efficiency	4	9	482	4100
+Token-efficiency	5	9	433	3783
+Token-efficiency	6	9	253	2413
