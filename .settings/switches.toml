@@ -58,10 +58,10 @@ who = "Eli Courtwright"
 utc = "2026-12-20T20:37:30Z"
 
 [compiler-places]
-state = "10"
-why = "12 builders wait 138 minutes an hour for a place, 33 with 8; a trial of two hours after the verdict of builders-12-after.md"
+state = "5"
+why = "S2505, the GM's experiment: six builders are left, so the compiler places are halved too"
 who = "Eli Courtwright"
-utc = "2026-12-26T04:59:50Z"
+utc = "2026-12-28T16:03:02Z"
 
 [research-trees]
 state = "9"
