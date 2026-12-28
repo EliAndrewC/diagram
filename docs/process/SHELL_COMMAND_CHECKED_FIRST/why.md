@@ -37,11 +37,11 @@ conflict, an output sent to a file keeps every line, and the check after the mer
 (`egrep` and `fgrep` with it) count as cutting, the three its request named. The escape is for a merge whose conflict does not
 matter, as one made to be thrown away.
 
-**`heredoc_prompt`.** Claude Code asks a permission for such a command when it also holds a comment, a variable, an `rm` or a
-`sed -i`, even where permissions are bypassed; no one answers, and the call is denied after 120 s, the wait of the hook that denies
-it. The whole form is refused, since the program's own list of what it asks for is not published. It stops at `$$(` in a quoted
-body: `$(` or a bare `$$` there ran with no prompt when tried. Why it stops at quoted heredocs, and not `$$(` elsewhere, is
-unexplained. The refusal does not name the escape, since a comment is one of the things that raise the prompt.
+**`heredoc_prompt`.** Claude Code asks a permission for such a command when it also holds a comment, an assignment, an `rm`, a
+`sed -i` or a pipe into `cut`, even where permissions are bypassed; no one answers, and the call is denied after 120 s, the wait of
+the hook that denies it. The whole form is refused, since the program's own list of what it asks for is not published. The text
+itself raises the prompt, wherever it stands, so the rule reads no quoting; its name is from the time it read heredocs alone. It stops
+at `$$(`: `$(`, a bare `$$`, `\$\$(` and `$$''(` ran with no prompt when tried, and the last two are the ways out. The refusal does not name the escape, since a comment is one of the things that raise the prompt.
 
 **`sed_address`.** An empty variable leaves no address, so `sed` edits every line, and the damage reads like each line's own text. It
 stops at a script that opens on `$n`, `${n}` or `$(...)` with an edit in place: `${n:?}` stops the command, `${n:-1}` and

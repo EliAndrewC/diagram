@@ -7,7 +7,7 @@
 // - it is a `git commit -m` that needs a heredoc. One whose message is unambiguous is rewritten into a quoted `-F -` heredoc;
 // - it carries a co-author address that is not ours;
 // - it pipes a `git merge`, `cherry-pick` or `revert` into `head`, `tail` or `grep`, which can hide the CONFLICT lines (`conflict.rs`);
-// - a quoted heredoc's body in it holds `$$(`, for which Claude Code asks a permission no one answers (`prompt.rs`);
+// - it holds `$$(`, for which Claude Code asks a permission no one answers (`prompt.rs`);
 // - it is a `sed -i` whose script opens on a variable that may be empty, which would edit every line (`sed_address.rs`);
 // - it searches the whole container, as `find /` does, or stops such a search by a name it does not run under (`disk_walk.rs`);
 // - it searches the whole history, as `git log -S<word>` over no path does (`history_search.rs`).
@@ -569,7 +569,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: PathBuf) -> Vec<Answ
     }
     fire("blocked", &shown, rule);
     // These messages are whole as they stand: each names its own fix or escape, so the wrapper of the other rules would only add words. For
-    // a heredoc-prompt its escape would be wrong too: a comment or a variable in the command is itself what raises the prompt.
+    // a heredoc-prompt the escape would be wrong too: a comment or a variable in the command is itself what raises the prompt.
     if matches!(
         rule,
         "cut-conflict" | "heredoc-prompt" | "sed-address" | "whole-disk" | "whole-history"

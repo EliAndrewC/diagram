@@ -12,8 +12,9 @@ A Bash command that cannot work, or that parses into something its writer did no
   `-F <file>` or `--trailer`. Instead: that address; other trailers pass.
 - `cut_conflict`: a `git merge`, `cherry-pick` or `revert` piped into `head`, `tail` or `grep`. Instead: run it unpiped or into a
   log file, then `git diff --name-only --diff-filter=U`; with that check after it in the same command, the pipe passes.
-- `heredoc_prompt`: a quoted heredoc whose body holds `$$(`. Instead: write the file with the Write or Edit tool and run it in a
-  command of its own.
+- `heredoc_prompt`: a command that holds `$$(` anywhere: in a heredoc, in quotes, in a comment. Instead: `$$''(` in single quotes;
+  `\$\$(` in double quotes or in a pattern of `grep` or `sed` (`\$\$\(` with `-E` or `-P`); for a heredoc, write the file with the Write or Edit tool and run it
+  in a command of its own.
 - `sed_address`: a `sed -i` whose script opens on a variable or a `$(...)` that may be empty. Instead: `${n:?}`, a substitution's
   result assigned to `n` first.
 - `whole_disk`: a `find`, `bfs`, `du`, recursive `grep` or `rg` over `/`, or over `.` after a `cd /`, and a `pkill -f` of a `find`.

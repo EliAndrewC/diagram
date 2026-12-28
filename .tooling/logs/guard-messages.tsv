@@ -198,6 +198,7 @@ key	verdict	chars	guard	kind	by	over	head
 3d599f978e83f136	PASS	867	agent-model-hooks	refuse	ac1df8d661090ad85		BLOCKED: this `general-purpose` agent names no model and carries no `SESSION_MODEL:` line,
 3daa302a595c7285	PASS	1013	main-tree-hooks	refuse	af2a3c05966af4e2f		BLOCKED: your shell is standing in <path>, inside <path> - the MIRROR
 3db79cbeb398dc30	PASS	228	shell-check-hooks	refuse	a08cee32e510c28de		BLOCKED: this shell runs `find` as `bfs`, so a `pkill -f` of
+3e765fb019fe0a0f	PASS	368	shell-check-hooks	refuse	message-check a314c0d6e0b43ca71		BLOCKED: `$$(` anywhere in a command, quoted or not, can make Claude
 3ed42c747f3786c6	BASELINE	611	pair-hooks	refuse	unreviewed - pair, its refusals reworded by S96 alone, a family of 11 keys: 164 shown in its busiest 7 days, 114,636 characters at most, under 11 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: this settlement-review would spend its round on work that has not
 3f2c1b7cb8c28091	PASS	973	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: this builder's context is N tokens, past the cap of N:
 3f4997eacfccf38d	PASS	429	escalation-hooks	refuse	name alone, from 16aa8759225c34ef, 429 characters: queue.txt -> notes.txt		FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work

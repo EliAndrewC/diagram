@@ -50,9 +50,12 @@ pub(super) fn cases() -> Vec<Case> {
         ("...with the check after it", cmd("git merge staging 2>&1 | tail -3; git diff --name-only --diff-filter=U"), "ok"),
         ("an abort beside a cut status", cmd("git cherry-pick --abort; git status --short | head -2"), "ok"),
         ("a fast-forward only", cmd("git merge --ff-only staging 2>&1 | tail -3"), "ok"),
-        // (6) A HEREDOC BODY HOLDING `$$(`: Claude Code stops it for a permission prompt, denied where nobody answers
+        // (6) A COMMAND HOLDING `$$(`: Claude Code stops it for a permission prompt, denied where nobody answers
         ("a recipe substitution in a quoted heredoc body", cmd("cat > /dev/null <<'E'\na=$$(git rev-parse --show-toplevel)\nE\necho x  # a comment"), "blocked"),
         ("...but `$(` there runs unprompted", cmd("cat > /dev/null <<'E'\na=$(git rev-parse --show-toplevel)\nE\necho x  # a comment"), "ok"),
+        ("a search for it in single quotes", cmd("cd /t; grep -rnF '$$(' docs 2>/dev/null | cut -c1-300"), "blocked"),
+        ("...split as the message says", cmd("cd /t; grep -rnF '$$''(' docs 2>/dev/null | cut -c1-300"), "ok"),
+        ("...and escaped as it says", cmd("cd /t; grep -rn '\\$\\$(' docs 2>/dev/null | cut -c1-300"), "ok"),
         // (7) A `sed -i` SCRIPT OPENING ON A VARIABLE: an empty one leaves no address, so the edit runs on every line
         ("an address that may be empty", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n}s/$/ y/\" f"), "blocked"),
         ("...but `${n:?}` stops on an empty one", cmd("n=$(grep -n x f | cut -d: -f1); sed -i \"${n:?}s/$/ y/\" f"), "ok"),

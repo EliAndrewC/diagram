@@ -1,19 +1,26 @@
-// The heredoc-body rule's readings: the commands it refuses, and what it must pass.
+// The `$$(` rule's readings: the commands it refuses, and what it must pass.
 
 use super::harness_prompt;
 
+// Would catch the rule reading one place alone, as it read a quoted heredoc's body alone until S2007.
 // Asserts SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt.
 #[test]
-fn a_quoted_heredoc_body_holding_a_recipe_substitution_is_refused() {
-    // a comment beside the body, a variable in the body, a program's text, and an escaped delimiter
+fn a_recipe_substitution_is_refused_wherever_it_stands() {
     for cmd in [
+        // a quoted heredoc's body: a comment beside it, a program's text, an escaped delimiter, one that is no plain word
         "cat > /dev/null <<'E'\na=$$(git rev-parse --show-toplevel)\nE\necho x  # a comment",
-        "cd /t && cat >> r.rs <<'E'\n    r#\"@c=$$(git rev-parse --git-common-dir); rm \"$$c/next\"\"#,\nE\ngrep -n x r.rs",
         "python3 - <<\"PY\"\ns='\\t@\"$$(git rev-parse --show-toplevel)/x\"'\nPY",
         "cat <<-\\EOF > f\n\tb=$$(basename $$h)\n\tEOF",
-        // a delimiter that is no plain word
         "cat > f <<'END-PY'\na=$$(true)\nEND-PY",
-        "cat > f <<\\EOF.1\na=$$(true)\nEOF.1",
+        // an unquoted one's
+        "S=/tmp; cat <<E\n$S $$(true)\nE",
+        // single quotes: the trial agent's search, and a task's title
+        "cd /t; grep -rnF '$$(' docs/process CLAUDE.md 2>/dev/null | grep -v 'claims-' | cut -c1-300",
+        "make task-add TITLE='a command that holds `$$(` in single quotes' 2>&1 | tail -c 900",
+        // double quotes, a literal dollar before a real substitution, and a comment
+        "S=/tmp; echo \"a $$(x)\" $S",
+        "S=/tmp; echo \"a \\$$(echo b)\" $S",
+        "S=/tmp; echo $S  # writes $$(x)",
     ] {
         let said = harness_prompt(cmd).unwrap_or_default();
         assert!(said.contains("Write tool"), "{cmd}");
@@ -27,13 +34,13 @@ fn what_runs_without_a_prompt_passes() {
         // `$(` and a bare `$$` in a body, each with a comment beside it: Claude Code runs both
         "cat > /dev/null <<'E'\na=$(git rev-parse --show-toplevel)\nE\necho x  # a comment",
         "cat > /dev/null <<'E'\na=$$x\nE\necho x  # a comment",
-        // `$$(` outside any heredoc, and on the opener's own line
-        "echo '$$(git rev-parse)' | head -1",
-        "cat <<'E' > /dev/null; echo $$(true)\nplain\nE",
-        // an unquoted heredoc expands its body: no quoted body to judge
-        "cat <<E\n$$(true)\nE",
-        // a body that never closes is no heredoc
-        "cat <<'E'\n$$(true)",
+        // the ways out the message names, each run beside an assignment, a `cut` and a comment
+        "S=/tmp; grep -c '\\$\\$(' Makefile | cut -c1-30; echo $S  # a comment",
+        "S=/tmp; grep -cE '\\$\\$\\(' Makefile | cut -c1-30; echo $S  # a comment",
+        "S=/tmp; echo \"a \\$\\$(x) b\" $S | cut -c1-30  # a comment",
+        "S=/tmp; echo '$$''(x)' $S | cut -c1-30  # a comment",
+        // apart, they are no substitution
+        "echo '$$ (x)' 'a$$' '(b)'; S=/tmp; echo $S  # a comment",
     ] {
         assert_eq!(harness_prompt(cmd), None, "{cmd}");
     }
