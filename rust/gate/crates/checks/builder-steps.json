@@ -1281,7 +1281,13 @@
         "repair-moot",
         "task-add"
       ],
-      "bytes": 6527
+      "bytes": 6527,
+      "judged": {
+        "verdict": "refuse",
+        "by": "builder-step-check-2026-12-28T162403Z",
+        "on": "2026-12-28",
+        "key": "3d18d663d3f6d5c8"
+      }
     },
     {
       "step": "read: docs/instructions/builder/fix.md",
