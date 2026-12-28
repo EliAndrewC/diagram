@@ -86,3 +86,12 @@
 - **Taken**: `one_decision_in_scope`: the ident's directory, the files citing it, their tests and the
   conversion's own records.
 - **Reopens**: a conversion refused for a file it must change that none of these reaches.
+
+## A standalone task's file is a feature conversion's record too (2026-12-28, S2052)
+
+- **Weighed**: whose conversion may write a standalone task's file: a standalone conversion alone, as S1505 left it, or a feature's too.
+- **Rejected**: a standalone one's alone: since S21 the refusal to file in a full or closed feature prints the command that files the
+  finding as a standalone task, and the hand-in then refused the file that command wrote.
+- **Rejected**: only a file the conversion itself adds: the scope is told by path alone, and a standalone conversion's is not held to it.
+- **Taken**: `one_decision_in_scope`, its words unchanged: the file of any standalone task, open or closed, and nothing else in their home.
+- **Reopens**: a feature's conversion that changed a standalone task it neither filed nor finished.

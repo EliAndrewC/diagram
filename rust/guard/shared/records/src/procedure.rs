@@ -266,8 +266,9 @@ pub fn file_in<'a>(feature: &str, path: &'a str) -> Option<&'a str> {
 }
 
 // Whether `path` (from the tree's root, a closing `/` ignored) is one of the [`conversion_records`] of the feature named
-// `feature`, in either layout: a record itself, a records directory, or a file under one. Of the standalone tasks' home, a standalone
-// task's file is one too, open or closed, as a file of a feature's `tasks/` is.
+// `feature`, in either layout: a record itself, a records directory, or a file under one. A standalone task's file, open or closed,
+// is a record of every conversion's: `make task-add` files a finding there where the feature is full or closed.
+// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope
 #[must_use]
 pub fn is_conversion_record(feature: &str, path: &str) -> bool {
     let path = path.trim_end_matches('/');
@@ -275,7 +276,7 @@ pub fn is_conversion_record(feature: &str, path: &str) -> bool {
         return true;
     }
     let task = |r: lookup::PathRead| matches!(r.unit, lookup::Unit::Standalone(_));
-    if lookup::is_home(feature) && lookup::read(path).is_some_and(task) {
+    if lookup::read(path).is_some_and(task) {
         return true;
     }
     let Some(file) = file_in(feature, path) else {

@@ -143,6 +143,8 @@ fn the_filing_s_rolled_parts_and_archive_are_in_scope_by_path() {
         "specs/open/features/485-f/plan-done.md",
         "specs/open/features/485-f/tasks-done.md",
         "specs/open/features/485-f/archive/plan/01-t1.md",
+        // a finding filed as a standalone task, as the refusal of a full feature says to
+        "specs/open/standalone-tasks/S12.md",
     ] {
         assert!(scope.by_path(r), "{r}");
     }

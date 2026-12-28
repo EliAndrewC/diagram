@@ -32,6 +32,7 @@ decision's files, a plan review judges a plan that holds no choice, and what sho
   path once in the scope is let through for the same reason, and the brief names it; one never in it was listed for a wider task. Where
   the search of the history gives no answer the brief is refused, never let through.
   - The conversion's own records are those that `make` targets write for it, and no other file of its feature.
+    A finding filed as a standalone task, as a full feature's refusal says to, is one.
 - `ident_held_at_filing`: the brief would refuse a bad line long after whoever filed it has gone. A bare ident is put in backticks only
   where one alone has a directory, since between two only the filer knows which is meant; words inside a code span are a command's, and
   are not searched.

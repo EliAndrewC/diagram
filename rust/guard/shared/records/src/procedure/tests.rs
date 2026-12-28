@@ -91,10 +91,25 @@ fn the_standalone_tasks_records_are_a_standalone_conversion_s() {
     ] {
         assert!(!of(p), "{p}");
     }
-    assert!(!is_conversion_record(
-        "9001-x",
-        "specs/open/standalone-tasks/S12.md"
-    ));
+}
+
+// Catches a feature's conversion refused for a finding it filed as a standalone task, by the command `make task-add` prints where the
+// feature is full; and the home's other files let in with it.
+// Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
+#[test]
+fn a_standalone_task_s_file_is_a_feature_conversion_s_record_too() {
+    for p in [
+        "specs/open/standalone-tasks/S12.md",
+        "specs/closed/standalone-tasks/S7.md",
+    ] {
+        assert!(is_conversion_record("9001-x", p), "{p}");
+    }
+    for p in [
+        "specs/open/standalone-tasks/arbiter.jsonl",
+        "specs/open/standalone-tasks/notes.md",
+    ] {
+        assert!(!is_conversion_record("9001-x", p), "{p}");
+    }
 }
 
 // A file in the shape of `process-decision-conversion.md`: prose and a PROCESS comment before the first part, and pitfall lines nested
