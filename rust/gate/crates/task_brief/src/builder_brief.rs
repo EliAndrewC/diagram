@@ -746,11 +746,13 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     // A task, no repair, whose tree would start at a `develop` lacking its line is refused, its wait named, as the ranking passes
     // it over. So is one whose line names a target only staging holds, its wait that hand-in's promotion (a target handed in is no
     // new mechanism).
+    // Neither is asked of a task whose tree, held for it, holds its line: that tree does not start again.
+    let starting = lines_to_start(&common, &key, &lines);
     if !main && repair.is_none() && !at_staging {
         let staged = || {
-            unpromoted::Staged::read(&clone).first(&clone, &key, &bundle, &lines).map(|(t, w)| format!("builder-brief: refused - {t}: {w}. A tree starts at develop's tip, so a task is briefed once develop holds the targets its line names; make builder-next offers the work it holds\n"))
+            unpromoted::Staged::read(&clone).first(&clone, &key, &bundle, &starting).map(|(t, w)| format!("builder-brief: refused - {t}: {w}. A tree starts at develop's tip, so a task is briefed once develop holds the targets its line names; make builder-next offers the work it holds\n"))
         };
-        if let Some(why) = unpromoted_wait(&clone, &key, &lines).or_else(staged) {
+        if let Some(why) = unpromoted_wait(&clone, &key, &starting).or_else(staged) {
             return refused(why);
         }
     }
@@ -763,7 +765,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
         }
     }
     if env.staged && !main && !at_staging {
-        tools.push_str(&unpromoted(&clone, &key, &name, &lines));
+        tools.push_str(&unpromoted(&clone, &key, &name, &starting));
     }
     // a batch's fix-up names each procedure its tasks run
     if a.kind == repairs::FIXUP {
@@ -932,4 +934,4 @@ use procedure::Procedure;
 use repair_lines::{repair_line, FIXUP_STOP};
 use repair_of::{one_builder, repair_of, unbriefed, RUNNER};
 use taking::take;
-use waits::{ticked, unlanded, unlined, unpromoted, unpromoted_wait, untimely};
+use waits::{lines_to_start, ticked, unlanded, unlined, unpromoted, unpromoted_wait, untimely};

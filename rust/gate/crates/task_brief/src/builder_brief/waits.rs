@@ -1,6 +1,6 @@
 // The brief's refusals for a task's line: a ticked task ([`ticked`]), one whose own wait has not landed ([`unlanded`]), one with no
 // line ([`unlined`]) and one whose tree would start at a `develop` that lacks its line ([`unpromoted_wait`]); and where the builder
-// reads a line its tree lacks ([`unpromoted`]).
+// reads a line its tree lacks ([`unpromoted`]). The last two are asked of the lines [`lines_to_start`] leaves.
 
 use std::path::{Path, PathBuf};
 
@@ -188,4 +188,21 @@ pub(super) fn unpromoted_wait(
             format!("builder-brief: refused - {t}: {wait}. A tree starts at develop's tip, so a task is briefed once develop holds its line (468 T186); make builder-next offers the work it holds\n")
         })
     })
+}
+
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start
+// Those of `lines` (feature `key`) whose tree is still to start, or lacks the task's line: all but a task whose own tree, held for it
+// (`common`'s registry), holds its line at its HEAD. Where a new tree would start says nothing of that one: its builder goes on in it,
+// even where the task has left the first of the priority since and `develop` lacks its line still (S1987).
+pub(super) fn lines_to_start<'a>(
+    common: &Path,
+    key: &str,
+    lines: &[(&'a String, String)],
+) -> Vec<(&'a String, String)> {
+    let stands = |t: &str| {
+        let (f, id) = l7r_text::names::own(key, t);
+        l7r_text::builder_pool::holding(common, f, id)
+            .is_some_and(|tree| task_line(&tasks::all_text_at(&tree, "HEAD", f), id).is_some())
+    };
+    lines.iter().filter(|(t, _)| !stands(t)).cloned().collect()
 }

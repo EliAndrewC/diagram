@@ -46,6 +46,10 @@
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/base.rs",
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start"
     },
@@ -136,6 +140,8 @@
     "rust/gate/crates/lane_flow/src/flow/tests/old_base_row.rs",
     "rust/gate/crates/task_add/src/task_add/quick.rs",
     "rust/gate/crates/task_add/src/task_add/quick/tests/e2e.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
     "rust/gate/crates/task_tree/src/builder_tree/base.rs",
     "rust/gate/crates/task_tree/src/builder_tree/start.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/develop.rs",
@@ -223,6 +229,18 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
       "name": "S1881"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "S1946"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "S1948"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "S1987"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
@@ -387,6 +405,18 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "S1776"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "S1946"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "S1948"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "S1987"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
@@ -605,6 +635,14 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/quick/tests/e2e.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/base.rs",

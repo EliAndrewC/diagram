@@ -187,3 +187,15 @@
 - **Taken**: `starts_at_develop`, its words unchanged. A comment says "where the repository has `staging`" where the code tests it, and nothing where it
   does not. "The hand-in's base", the commit a hand-in is laid on, stays, and so do the words for a base that an old log line names.
 - **Reopens**: as the start itself does (2026-11-28, above).
+
+## A task briefed again in the tree it holds (2026-12-28, S1987)
+
+- **Weighed**: a brief refused because `develop` lacks the task's line, asked of every brief, or not of a task whose own tree holds that line.
+  S1946 and S1948 were started at `staging` on 2026-12-26 as first names of the priority, had left the first by the time their builders stopped
+  at the context cap (16:10Z, 16:12Z), and were refused in the trees that held their work until the desk named a commit in their lines.
+- **Rejected**: the first names kept as they stood at the start: only one of the rule's cases can end so, and a `[blocking]` mark taken off or a
+  `WAITS=` left out of the second brief ends another.
+- **Rejected**: every held tree passed: one that lacks the line sends its builder to work it cannot read there.
+- **Rejected**: the wait on the tools' build (`light_waits_for_build`) passed too: a light tree runs the shared build wherever it started.
+- **Taken**: `staging_start`, with the held tree said. The refusal for a make target that `staging` alone holds is passed by the same tree.
+- **Reopens**: a stopped builder's task refused in its own tree for where a new tree would start.

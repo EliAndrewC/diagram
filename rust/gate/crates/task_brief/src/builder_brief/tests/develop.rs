@@ -118,6 +118,66 @@ fn a_task_whose_line_develop_lacks_is_refused_with_its_wait() {
     assert!(pool_of(&root).is_empty());
 }
 
+// Catches a stopped builder's task refused in the tree it holds, its uncommitted work left standing there, because the task has left the
+// first of the priority since and `develop` lacks its line still. The tree started at `staging`'s tip and holds the line; one that
+// lacks it is refused as a new tree is.
+// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
+#[test]
+fn a_task_is_briefed_again_in_the_held_tree_that_holds_its_line() {
+    let (dir, root) = world("brief-develop-held");
+    let mut e = env(&dir);
+    e.staged = true;
+    let doors = dir.join("land-doors");
+    l7r_gate_core::write_executable(&doors, "#!/bin/sh\nexit 2\n");
+    e.land = vec![doors.to_string_lossy().into_owned(), "land".to_owned()];
+    git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    let old = git(&root, &["rev-parse", "HEAD"]);
+    let filed = |mark: &str| {
+        let text =
+            format!("{TASKS}- [ ] T50 {mark}make lane-eject's words\n      research: rendering\n");
+        task_files(&root.join("specs/open/features/9001-x"), &text);
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "file-staged: T50 filed"]);
+        git(&root, &["update-ref", STAGING, "HEAD"]);
+    };
+    // the reason it started at staging, gone once its builder has stopped
+    filed("[blocking] ");
+    let ask = || {
+        run(
+            &words(&["T50", "9001", "fix"]),
+            &root,
+            &e,
+            "the target is there",
+        )
+    };
+    let first = ask();
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    let tree = pool_of(&root)[0].tree.clone();
+    put(&tree, "work.txt", "half done\n");
+    filed("");
+    let again = ask();
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    assert!(again.stdout.contains("GO ON FROM IT"), "{}", again.stdout);
+    assert!(!again.stdout.contains("not yet in your tree"));
+    assert!(tree.join("work.txt").is_file());
+    assert_eq!(pool_of(&root).iter().filter(|t| !t.free()).count(), 1);
+    // nor is it refused for a target that only staging holds, handed in while it was worked
+    git(&root, &["checkout", "-q", "--detach"]);
+    let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap();
+    put(&root, "Makefile", &format!("{makefile}lane-eject:\n"));
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "477 T146: make lane-eject"]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    git(&root, &["checkout", "-q", "main"]);
+    let again = ask();
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    // the held tree lacks the line: refused, as a new one is
+    git(&tree, &["checkout", "-q", "--detach", &old]);
+    let said = ask();
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert!(said.stderr.contains("468 T186"), "{}", said.stderr);
+}
+
 // A task whose line `develop` holds is briefed, and with no `develop` at all nothing is refused for its
 // line (the handout refuses that on its own).
 #[test]
