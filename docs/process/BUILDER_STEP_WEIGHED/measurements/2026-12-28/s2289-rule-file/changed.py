@@ -6,7 +6,7 @@ for f in glob.glob(os.path.expanduser('~/.claude/projects/-diagram*/**/*.jsonl')
   if os.path.getmtime(f)<1798243200: continue
   for i,l in enumerate(open(f,errors='replace')):
     if i>150: break
-    if 'CHANGED SINCE THE TASK WAS FILED (' not in l or 'its process rule' not in l: continue
+    if not re.search(r'CHANGED SINCE (THE TASK WAS FILED|ITS RULE WAS LAST CONFIRMED) \(',l) or 'its process rule' not in l: continue
     try:
       v=json.loads(l); v['timestamp']
     except:continue
@@ -15,7 +15,7 @@ for f in glob.glob(os.path.expanduser('~/.claude/projects/-diagram*/**/*.jsonl')
       if x.get('type')!='tool_result':continue
       t=x['content'] if isinstance(x['content'],str) else ''.join(y.get('text','') for y in x['content'])
       for m in re.finditer(r'^\W*## (\S+) (\S+): its process rule\n(.*?)(?=^\W*## \S+ \S+: its process rule|\Z)',t,re.S|re.M):
-        if re.search(r'CHANGED SINCE THE TASK WAS FILED \(\w{10}\)',m[3]) and m[2] not in('T01',) : seen[(m[1],m[2])]=m[3]; day[(m[1],m[2])]=v['timestamp'][:10]
+        if re.search(r'CHANGED SINCE (?:THE TASK WAS FILED|ITS RULE WAS LAST CONFIRMED) \(\w{10}\)',m[3]) and m[2] not in('T01',) : seen[(m[1],m[2])]=m[3]; day[(m[1],m[2])]=v['timestamp'][:10]
 def file(k,t):
   n=t if k=='standalone' else f'F{k}.{t}'
   g=glob.glob(f'/diagram/specs/**/{n}.md',recursive=True); return open(g[0]).read() if g else ''

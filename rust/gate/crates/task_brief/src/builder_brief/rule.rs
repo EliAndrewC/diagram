@@ -12,8 +12,10 @@
 // left in it would be lost.
 //
 // WHAT STOOD AT THE FILING is the tree of the commit that first held the task: its file, or its line of a list before tasks were files,
-// under the first id it had where it was moved ([`filing`]). One that no commit holds yet is compared with nothing. NEAR are the other
-// rules of the decision, and the rules cited in the files the task names.
+// under the first id it had where it was moved ([`filing`]). One that no commit holds yet is compared with nothing. A task briefed
+// again whose file says `rule-confirmed: <commit> <why>` is compared with that commit instead, the one its builder was told of: the line
+// may stand uncommitted in a kept tree, so git cannot say when it was written (S2310). NEAR are the other rules of the decision, and the
+// rules cited in the files the task names.
 //
 // It names no command to run: one named here would be a step of every builder's (`docs/process/builder-step-checklist.md`).
 //
@@ -109,7 +111,7 @@ fn changes(tree: &Path, at: &str, named: &[Named]) -> Vec<String> {
                 found.map(|(_, words)| words.clone())
             };
             let what = match (text(&then), text(&now)) {
-                (Some(a), Some(b)) if a != b => format!("has other words; at the filing: {a}"),
+                (Some(a), Some(b)) if a != b => format!("has other words; before: {a}"),
                 (Some(_), None) => "is on the card no longer".to_owned(),
                 (None, Some(_)) => "stands on the card, and did not".to_owned(),
                 _ => continue,
@@ -147,11 +149,29 @@ fn near_in_files(tree: &Path, at: &str, touches: &str, named: &[Named]) -> Vec<S
     out
 }
 
-// The rules `named` in the task's file at `rel`, each as its card has it, and what has changed since the filing; none where nothing has, or
-// where no commit holds the task yet.
+// The commit that the task `line` says its rule was last confirmed at, where `tree` holds it, and why it fitted then.
+fn confirmed(tree: &Path, line: &str) -> Option<(String, String)> {
+    let (_, rest) = line.split_once(&format!("[{CONFIRMED}: "))?;
+    let (at, why) = rest.split_once(']')?.0.split_once(' ')?;
+    let hex = at.len() >= 10 && at.chars().all(|c| c.is_ascii_hexdigit());
+    let known = hex
+        && !git(
+            tree,
+            &["rev-parse", "-q", "--verify", &format!("{at}^{{commit}}")],
+        )
+        .is_empty();
+    known.then(|| (at.to_owned(), why.to_owned()))
+}
+
+// The rules `named` in the task's file at `rel`, each as its card has it, and what has changed since it was last confirmed, or else since
+// the filing; none where nothing has, or where no commit holds the task yet.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start, BUILDER_STEP_WEIGHED.row_judged
 fn of_named(tree: &Path, rel: &str, line: &str, named: &[Named]) -> Option<String> {
-    let at = filing(tree, rel)?;
+    let last = confirmed(tree, line);
+    let (at, since) = match &last {
+        Some((at, _)) => (at.clone(), "ITS RULE WAS LAST CONFIRMED"),
+        None => (filing(tree, rel)?, "THE TASK WAS FILED"),
+    };
     let mut told = changes(tree, &at, named);
     let near = near_in_files(tree, &at, touches_of(line).unwrap_or_default(), named);
     if !near.is_empty() {
@@ -174,20 +194,16 @@ fn of_named(tree: &Path, rel: &str, line: &str, named: &[Named]) -> Option<Strin
         };
         let _ = writeln!(md, "- {} `{}`: {words}", n.way.word(), n.cited());
     }
-    let short: String = at.chars().take(10).collect();
-    let _ = write!(md, "\nCHANGED SINCE THE TASK WAS FILED ({short}):\n");
+    let short = |at: &str| at.chars().take(10).collect::<String>();
+    let _ = write!(md, "\nCHANGED SINCE {since} ({}):\n", short(&at));
     for what in told {
         let _ = writeln!(md, "- {what}");
     }
-    let confirmed = line.split_once(&format!("[{CONFIRMED}: "));
-    if let Some((why, _)) = confirmed.and_then(|(_, rest)| rest.split_once(']')) {
-        let _ = writeln!(
-            md,
-            "\nConfirmed already: {why}. Confirm it again only for what is newer."
-        );
-    } else {
-        let _ = writeln!(md, "\nBefore any other edit, write in the header of {rel}: `{CONFIRMED}: <why the rule still fits>`, or in `{FIELD}` the rule that fits now.");
+    if let Some((_, why)) = &last {
+        let _ = writeln!(md, "\nIt was confirmed then: {why}.");
     }
+    let now = short(&git(tree, &["rev-parse", "HEAD"]));
+    let _ = writeln!(md, "\nBefore any other edit, write in the header of {rel}: `{CONFIRMED}: {now} <why the rule fits>`, with `{FIELD}` changed first where another fits now.");
     Some(md)
 }
 

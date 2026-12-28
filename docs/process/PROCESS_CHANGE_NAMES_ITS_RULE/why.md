@@ -13,7 +13,8 @@ A task can wait days for its builder, and the rule it names may be reworded, tak
 changes" (`F529/request.md`, 2026-12-25). It is quiet where the rule stands with nothing new near it, with no file to open, so that a builder
 stops only when there is something to decide. A new entry in the history was told there too at first; it records how a rule was weighed and
 leaves the rule as it fits. "At the filing" is the first commit that held the task, under whatever name and in whatever list it then stood: a
-task that has been moved has waited the longest, and most may have changed. The rule stands in a file beside the brief, for the brief itself
+task that has been moved has waited the longest, and most may have changed. The confirmation holds the commit it was made at, because the line
+stands uncommitted in the tree kept for the next builder, and enters git only at the hand-in, on a later commit. The rule stands in a file beside the brief, for the brief itself
 has to stay under the 2,000 characters past which a repeated block is refused.
 
 A task that names no rule is not asked for one there. Most open tasks were filed before anyone was asked, so nearly every builder would

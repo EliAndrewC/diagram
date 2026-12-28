@@ -49,6 +49,11 @@ fn filed(root: &Path, fields: &str) {
     put(root, TASK, &text);
 }
 
+// The commit checked out, as the file gives it.
+fn head(root: &Path) -> String {
+    super::git(root, &["rev-parse", "HEAD"])[..10].to_owned()
+}
+
 // What the brief of T01 names, read; "" where it names nothing.
 fn told(dir: &Path, root: &Path) -> String {
     let d = root.join("specs/open/features/9001-x");
@@ -93,12 +98,43 @@ fn a_rule_that_changed_since_the_filing_is_told_and_asked_to_be_confirmed() {
     assert!(said.starts_with(rules), "{said}");
     // no command stands in it: one would be a step every builder pays for
     assert!(!said.contains("`make "), "{said}");
-    let what = "\n- `A.one` has other words; at the filing: the first rule.\n- `A.two` is on the card no longer\n- `A.six` stands on the card, and did not\n- rules added to A: seven\n- rules added to B: new\n\nBefore any other edit, write in the header of specs/open/features/9001-x/tasks/F9001.T01.md: `rule-confirmed: <why the rule still fits>`";
+    let what = "\n- `A.one` has other words; before: the first rule.\n- `A.two` is on the card no longer\n- `A.six` stands on the card, and did not\n- rules added to A: seven\n- rules added to B: new\n\nBefore any other edit, write in the header of specs/open/features/9001-x/tasks/F9001.T01.md: `rule-confirmed: ";
     assert!(said.contains(what), "{said}");
-    filed(&root, &format!("{fields}rule-confirmed: it fits still\n"));
+    let asks = format!(
+        "{} <why the rule fits>`, with `rule` changed first where another fits now.",
+        head(&root)
+    );
+    assert!(said.contains(&asks), "{said}");
+}
+
+// Would catch a task briefed again told once more of what its builder has confirmed already, or not told of what is newer; and a line whose
+// commit is missing or unknown taken for a confirmation of all that has changed.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start.
+#[test]
+fn a_task_briefed_again_is_told_only_what_is_newer_than_its_confirmation() {
+    let fields = "touches: src/a.rs\nrule: serves A.one\n";
+    let (dir, root) = world("brief-rule-confirmed", fields);
+    card(&root, "A", "- `one`: second words.\n");
+    card(&root, "B", "- `old`: o.\n- `new`: n.\n");
+    landed(&root);
+    let at = head(&root);
+    let confirmed = |said: &str| filed(&root, &format!("{fields}rule-confirmed: {said}\n"));
+    // the line stands uncommitted, as in a tree kept for the next builder
+    confirmed(&format!("{at} it fits still"));
+    assert_eq!(told(&dir, &root), "");
+    card(&root, "A", "- `one`: third words.\n");
+    landed(&root);
     let said = told(&dir, &root);
-    assert!(said.contains("Confirmed already: it fits still. "),);
-    assert!(!said.contains("Before any other edit"), "{said}");
+    let newer = format!("CHANGED SINCE ITS RULE WAS LAST CONFIRMED ({at}):\n- `A.one` has other words; before: second words.\n\nIt was confirmed then: it fits still.\n\nBefore any other edit");
+    assert!(said.contains(&newer), "{said}");
+    for unread in ["it fits still", "0123456789 it fits", "deed it fits", "it"] {
+        confirmed(unread);
+        let said = told(&dir, &root);
+        let all = "CHANGED SINCE THE TASK WAS FILED";
+        assert!(said.contains(all), "{unread}: {said}");
+        let first = "has other words; before: the first rule.";
+        assert!(said.contains(first), "{unread}: {said}");
+    }
 }
 
 // Would catch a new rule that the task's own files cite left out, where its decision is not the task's.
@@ -190,7 +226,7 @@ fn a_moved_task_is_compared_with_what_stood_when_it_was_first_filed() {
         );
         landed(&root);
         let said = told(&dir, &root);
-        let changed = "`A.one` has other words; at the filing: the first rule.";
+        let changed = "`A.one` has other words; before: the first rule.";
         assert!(said.contains(changed), "{at_first}: {said}");
     }
 }

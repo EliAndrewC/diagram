@@ -152,3 +152,15 @@
 - **Taken**: an unsettled or unreadable rule is left to `make decide`, whose refusal now names the placement checklist, as only the file did.
 - **Reopens**: a task handed in with its rule unsettled, or the GM's word on the recheck.
 - **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md`.
+
+## A task briefed again is told what is newer than its last confirmation (2026-12-28, S2310, `confirmed_at_the_start`)
+
+- **Weighed**: a further attempt after S2289, not enough because the rule was too loose: it compared every brief with the filing, so a task
+  briefed again was sent to the file for a change its builder had confirmed already. **The cause**: a confirmation did not say what it was made against.
+- **Weighed**: S1907 and S1919 (the file's folder) and 529 T12 (tasks that name no rule): other troubles.
+- **Weighed**: the commit found by git from the line, or written in the line. **Taken**: written, as the file gives it. In a tree kept for the
+  next builder the line is not committed, and at the hand-in it enters git on a later commit than the one it was made at.
+- **Taken**: a line with no commit, or one git does not know, confirms nothing: the filing is compared with, as before.
+- **Taken**: the recheck stays at the start, settled 2026-12-28 by escalation-check without the GM: his words name the start, 529 FR-005 says
+  before anything is built, and `make decide` first runs after the first code edit.
+- **Reopens**: a task briefed again that is told of a change older than its confirmation.

@@ -128,3 +128,15 @@
   every promotion, and this step asks less than it did.
 - **Reopens**: the GM's word on the recheck, or a week in which no builder names another rule by the file.
 - **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md`.
+
+## 2026-12-28: the brief's row, refused twice over its rule file, is adopted by the round arbiter (S2310)
+
+- **Weighed**: a further attempt after S2289, not enough because other: it left the row refused, and its minutes at the old guess, for the
+  GM's word. escalation-check settled without him that the recheck stays at the start.
+- **Weighed**: a second reader refused the file: chances counted and no fault, `make decide` could tell it, and rules added near the named one
+  take 14.0 of its 24.0 minutes. The arbiter was asked to choose between the row as it stands, the named rule's own change alone, or no file.
+- **Taken**: the row as it stands, at the 26 minutes a day measured: 529 FR-005 names both kinds of change and puts the recheck before
+  anything is built. S1918 moved to a rule added near its own, so that does happen, though the file did not show it.
+- **Taken**: a confirmed change is not told again: `PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start`.
+- **Reopens**: a week in which no builder names another rule by the file, by S2289's look. Weigh first then telling of the named rule's own
+  change alone, with FR-005 amended to match.

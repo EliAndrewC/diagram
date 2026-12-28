@@ -42,7 +42,7 @@ for f in glob.glob(os.path.expanduser('~/.claude/projects/-diagram*/**/*.jsonl')
         if x.get('type')=='tool_result':
           t=json.dumps(x.get('content'))
           if 'its process rule' in t and kind=='unread':
-            kind=('its own rule changed' if re.search(r'has other words; at the filing|is on the card no longer|stands on the card, and did not',t) else 'a rule added near' if re.search(r'rules added to|its files cite, added since',t) else 'history alone') if 'CHANGED SINCE THE TASK' in t else 'nothing changed' if 'Nothing of it has changed' in t else 'asks unsettled or unread' if re.search('is unsettled|cannot be read',t) else 'rule alone'
+            kind=('its own rule changed' if re.search(r'has other words; |is on the card no longer|stands on the card, and did not',t) else 'a rule added near' if re.search(r'rules added to|its files cite, added since',t) else 'history alone') if re.search('CHANGED SINCE (THE TASK|ITS RULE)',t) else 'nothing changed' if 'Nothing of it has changed' in t else 'asks unsettled or unread' if re.search('is unsettled|cannot be read',t) else 'rule alone'
           if x['tool_use_id'] in ids:
             secs+=ts(r['timestamp'])-ids[x['tool_use_id']]; calls+=1
             # the turn that reads the reply

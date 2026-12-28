@@ -10,7 +10,8 @@ A process change is any change to how our process behaves or what it asks: a rul
 - `confirmed_at_the_start`: where the rule a task names was reworded, taken off its card or put on it since the filing, or a rule was
   added near it (one of the same decision, or one cited in the files the task names), the builder's
   brief points to a file, in a folder that holds no handoff (`l7r-task-rules/`), that gives the rule as its card has it and as it stood. The
-  builder then writes `rule-confirmed: <why it still fits>` in the task's file, or names another in `rule`, before anything is built. A moved
+  builder then writes `rule-confirmed: <commit> <why it fits>` in the task's file, the commit being the one the file gives, and first names
+  another in `rule` where that fits now, before anything is built. A task briefed again is compared with that commit, not its filing. A moved
   task's filing is its first, under the name it had then. Otherwise there is no file and no line in the brief: a new history
   entry is left to `block_asked`, and a rule that is `unsettled`, cannot be read or is not named to `unnamed_refused`.
 - `earlier_attempts_printed`: `make rule-history RULE=<IDENT>.<rule> [FILES="<paths>"]` prints the heading and `Reopens` line of each
