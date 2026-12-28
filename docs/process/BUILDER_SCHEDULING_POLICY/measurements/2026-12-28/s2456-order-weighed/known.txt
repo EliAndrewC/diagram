@@ -1,0 +1,10 @@
+within 2x of what it took: one median for all 0.54, the kind's median 0.62, of 976
+cost band: readers agree 16 mine right 14 theirs right 13 of 20
+saving band agree 9 of 12; severity agree 8 of 8
+said band vs readers [('S2215', 3, 3, '3', ''), ('S2299', 2, 2, '2', ''), ('S2212', 2, 3, '2', ''), ('S1524', 2, 2, '2', ''), ('S1749', 2, 2, '2', ''), ('S1606', 1, 1, '1', ''), ('S2286', 2, 3, '2', 2), ('S1768', 2, 1, '1', 2), ('S2309', 2, 2, '3', ''), ('S1795', 1, 0, '0', 1), ('S1608', 1, 1, '1', ''), ('S2083', 2, 2, '2', 1)]
+2026-12-25T22:00:00Z 2026-12-26T14:00:00Z filed 216 finished 196
+2026-12-26T14:00:00Z 2026-12-27T14:00:00Z filed 179 finished 309
+2026-12-27T14:00:00Z 2026-12-28T00:00:00Z filed 73 finished 33
+2026-12-28T00:00:00Z 2026-12-28T14:34:00Z filed 254 finished 247
+filed in the window 722 started in it 498 never 196
+median cost of all 20.7 {None: 4, 'local/tooling': 21, 'docs/tooling': 11, 'structural/tooling': 51, 'mechanism/tooling': 39, 'speed/tooling': 41}

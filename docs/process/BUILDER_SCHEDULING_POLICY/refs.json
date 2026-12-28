@@ -249,6 +249,7 @@
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_PRE_REVIEW/history.md",
     "docs/process/BUILDER_PRE_REVIEW/ident.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
@@ -263,12 +264,15 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",
+    "docs/process/GM_MESSAGE_ACKNOWLEDGED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/LANE_HOLD_RELEASED/history.md",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
@@ -466,6 +470,14 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S2451"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S2456"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "461 T222"
     },
     {
@@ -478,15 +490,7 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "477 T633"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "477 T649"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "477 T686"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -495,10 +499,6 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "491 T01"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "494 T25"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -754,6 +754,18 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/02.md",
+      "name": "477 T633"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/02.md",
+      "name": "477 T649"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/02.md",
+      "name": "477 T686"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/02.md",
       "name": "481 T09"
     },
     {
@@ -779,6 +791,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/02.md",
       "name": "491 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history/02.md",
+      "name": "494 T25"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -3315,6 +3331,1278 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-23/511-t22-priority-scripts/results.md",
       "name": "516 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/final.py",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/final.py",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/final.txt",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/final.txt",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S149"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S1442"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S1482"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S1524"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S1606"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S1608"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S1766"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S1768"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S1795"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S1814"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S1902"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S2028"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S2083"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S2212"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S2215"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S2216"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S2286"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S2299"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.py",
+      "name": "S2309"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.txt",
+      "name": "S1524"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.txt",
+      "name": "S1606"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.txt",
+      "name": "S1608"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.txt",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.txt",
+      "name": "S1768"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.txt",
+      "name": "S1795"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.txt",
+      "name": "S2083"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.txt",
+      "name": "S2212"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.txt",
+      "name": "S2215"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.txt",
+      "name": "S2286"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.txt",
+      "name": "S2299"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/known.txt",
+      "name": "S2309"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S111"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S115"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S128"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S149"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S163"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1058"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1124"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1177"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1217"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1218"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1250"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1325"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1333"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1339"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1363"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1389"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1413"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1423"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1442"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1455"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1482"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1524"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1575"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1586"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1587"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1606"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1608"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1628"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1630"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1676"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1715"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1765"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1766"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1768"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1795"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1801"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1814"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1826"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1874"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1889"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1892"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1895"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1902"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1927"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1930"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1958"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1970"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S1999"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2028"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2034"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2075"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2083"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2087"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2089"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2092"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2106"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2160"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2186"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2196"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2198"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2212"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2215"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2216"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2234"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2270"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2286"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2299"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2309"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2341"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2438"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/mine.json",
+      "name": "S2446"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/replay.py",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/replay.py",
+      "name": "S2275"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/replay.py",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/replay.py",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/replay.py",
+      "name": "S2409"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/replay.py",
+      "name": "S2417"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/replay.txt",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/replay.txt",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S972"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S1820"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S2226"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S2261"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S2275"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S2373"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S2409"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S2417"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/results.md",
+      "name": "S2456"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S157"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1519"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1605"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1716"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1736"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1747"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1753"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1757"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1768"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1781"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1782"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1790"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1795"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1810"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1812"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1818"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1835"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1840"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1906"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S1943"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2083"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2101"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2225"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2286"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2298"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2301"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2304"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2307"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2320"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2345"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2363"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2366"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/said_came.tsv",
+      "name": "S2373"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S111"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S115"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S128"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S149"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S163"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1058"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1124"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1177"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1217"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1218"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1250"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1325"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1333"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1339"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1363"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1389"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1413"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1423"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1442"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1455"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1482"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1524"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1575"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1586"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1587"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1606"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1608"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1628"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1630"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1676"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1715"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1765"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1766"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1768"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1795"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1801"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1814"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1826"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1874"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1889"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1892"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1895"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1902"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1927"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1930"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1958"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1970"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S1999"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2028"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2034"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2075"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2083"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2087"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2089"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2092"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2106"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2160"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2186"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2196"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2198"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2212"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2215"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2216"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2234"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2270"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2286"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2299"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2309"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2341"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2438"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/sample.json",
+      "name": "S2446"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": ".claude/own-wakeup-guard"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-27/s2221-check-reds/reds.py"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/asked.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/gate/crates/plan/src/plan/bundle/cited.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/gate/crates/rustc/src/rustc/fmtfile.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/gate/crates/rustc/src/rustc/fmtfile/known.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/gate/crates/rustc/src/rustc/shared.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/gate/crates/task_brief/src/builder_done.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/guard/questions/src/guards/escalation_hooks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/guard/shared/hooks/src/protocol.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/guard/tree_rules/src/guards/wakeup_hooks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "scripts/git-hooks/pre-commit"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "tests/hooks/test-clone-sync-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S136"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S149"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S167"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1193"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1442"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1443"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1482"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1507"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1524"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1573"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1590"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1606"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1608"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1711"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1751"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1752"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1753"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1766"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1768"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1783"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1795"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1811"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1814"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S1902"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2028"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2083"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2212"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2215"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2216"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2221"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2225"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2227"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2268"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2286"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2288"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2299"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "S2309"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "468 T186"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "491 T54"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "491 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "494 T41"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "498 T22"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "499 T65"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "516 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "525 T05"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "name": "526 T59"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.py",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.py",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S972"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S1354"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S1419"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S1475"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S1594"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S1820"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S2202"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S2226"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S2261"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S2286"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/truth.txt",
+      "name": "S2288"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/looks.jsonl",

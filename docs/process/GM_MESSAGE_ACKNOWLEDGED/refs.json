@@ -12,6 +12,8 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
@@ -65,6 +67,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+      "rule": "GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told"
+    },
     {
       "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
       "rule": "GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told"

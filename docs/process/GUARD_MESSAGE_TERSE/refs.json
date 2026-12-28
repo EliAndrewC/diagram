@@ -157,6 +157,8 @@
     "docs/instructions/builder/fixup.md",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/why.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-28/s2456-order-weighed/to-band.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",

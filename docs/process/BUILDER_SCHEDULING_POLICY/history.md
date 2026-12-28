@@ -1,34 +1,3 @@
-## A pass with no Stop to record it (2026-12-16, 477 T633)
-
-- **Weighed**: with the pool-idle Stop's per-turn demand retired (`POOL_TREES_KEPT_BUSY`'s history, 477 T633), its
-  final-message `SCHED_OK:` line, the one writer of a kept pass, kept as an escape no turn needs, or dropped from the card.
-- **Taken**: dropped; `one_ranking` names the watchdog's pick wake in the Stop's place, and `pass_kept` reads a recorded pass
-  only, one already kept standing to its end. Answers RN-198 with `pass_kept`.
-- **Rejected**: retiring the pass record (`sched_pass`, its skip, `pass_kept`) in the same task: a change to the ranking's
-  reading beyond the Stop's own, filed as 477 T686, now 494 T25.
-- **Reopens**: a writer of a pass again, which makes `pass_kept` a live rule.
-
-## Measurement right after the showstoppers: a class line or a tag (2026-12-17, 477 T649)
-
-- **Weighed**: the GM's words of 2026-12-16 in 489's request (477 T649's line), measurement next after the showstoppers, ahead
-  of other bugfix, tooling and process work, read by a tag outside the record, as
-  `[blocking]` and `[detection]` are, or by a record line, `class measurement`.
-- **Taken**: a record line, as 477 T649's task line asks (only his words set it), in `rank_order` for the reasons why.md
-  gives.
-- **Rejected**: a tag outside the record: the record would not say the class stands, and `class none` could not drop it.
-- **Weighed**: the line refused anywhere but first among the class lines, against a line ranked by its place as the other
-  classes' are (D-T649-1 in
-  `specs/477-lane-builder-followups/archive/plan-done/489-T649-T649.md`).
-- **Taken**: refused elsewhere, in `rank_order`.
-- **Rejected**: ranked by its place: the class ranks ahead of the `first` form, which ranks ahead of the other class lines, so
-  a class ranked by its line's place could not stand there.
-- **Weighed**: the default order, read where the file is absent, malformed or has no class line, with measurement first, against
-  perf then bugfix alone (D-T649-2, the same file).
-- **Taken**: measurement first, in `policy_record` and `rank_order`.
-- **Rejected**: perf then bugfix alone, the first draft, which the plan review of 2026-12-17 blocked: a broken file would offer
-  a performance task or a bugfix while a measurement waits.
-- **Reopens**: the GM's word that measurement no longer ranks there, which removes the line.
-
 ## The handout's bundle retired (2026-12-18, 494 T43)
 
 - **Weighed**: the standing bundle of up to three small unlisted tasks of one feature that share a crate, script or suite
@@ -238,3 +207,14 @@
 - **Rejected**: every citation of his with a date (`the GM, 2026-12-25`): it mostly names a ruling the work rests on. A place given by the
   tool without asking: it cannot tell what he put off. `[detection]` before the names too: he excepted showstoppers alone.
 - **Reopens**: a task he called out found behind other work with no word of his that puts it off.
+
+## The queue's order weighed on past filings (2026-12-28, S2456, before S2451 builds one)
+
+- **Weighed**: the queue of 2026-12-25 to 28 replayed in the order that stands, by number, by saving over cost, and with each idea of the GM's of that morning
+  taken off or added (`measurements/2026-12-28/s2456-order-weighed/results.md`). No rule changes here.
+- **Taken**: for S2451 to build, five classes, each by number: blocking work and the GM's names; bugs that happened and did harm unseen; every task that
+  says it saves time, whatever its size; other bugs that happened; the rest. A filing that names a cost in minutes is asked whether it saves them.
+- **Rejected**: a part for the size of a saving, for age, for type, for tokens or for the task's own cost. None lowered the minutes lost by 10%, and age raised
+  them. The size said at filing hardly follows what came (rank correlation 0.27).
+- **Reopens**: over 40 tasks that save time standing unstarted (a GUESS), when their size begins to matter; or, 700 tasks finished under it, more than 1 in 20 of them
+  waiting over 50 tasks, or serious bugs waiting over 10 at the middle.
