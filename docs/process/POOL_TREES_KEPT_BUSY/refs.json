@@ -1464,6 +1464,14 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "S1815"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "S2641"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
       "name": "468 T140"
     },
     {
@@ -1936,6 +1944,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S2641"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "489 T78"
     },
     {
@@ -2209,6 +2221,46 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-27/sweep-starts/results.md",
       "name": "S2222"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-28/s2641-empty-places/places.py",
+      "name": "S2641"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-28/s2641-empty-places/results.md",
+      "name": "S863"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-28/s2641-empty-places/results.md",
+      "name": "S1635"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-28/s2641-empty-places/results.md",
+      "name": "S2592"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-28/s2641-empty-places/results.md",
+      "name": "S2605"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-28/s2641-empty-places/results.md",
+      "name": "S2616"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-28/s2641-empty-places/results.md",
+      "name": "S2621"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-28/s2641-empty-places/results.md",
+      "name": "S2635"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-28/s2641-empty-places/results.md",
+      "name": "S2641"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/CLAUDE.md",
+      "name": "S2641"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/CLAUDE.md",
@@ -3091,6 +3143,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/dry.rs",
       "rule": "POOL_TREES_KEPT_BUSY.dry_list_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/dry.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.empty_place_logged"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/early.rs",

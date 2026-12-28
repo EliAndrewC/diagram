@@ -124,7 +124,7 @@ pub fn fill(
         made: Vec::new(),
         refused: None,
     };
-    // every place is filled from the one ranking the first pick makes
+    // every place is filled from the one ranking the first pick makes, the pass's own where it stands ([`super::handouts_until`])
     let _one = l7r_queue::builder_queue::policy::sweep::Sweep::begin();
     std::thread::scope(|s| {
         let (ended, ends) = channel::<End>();

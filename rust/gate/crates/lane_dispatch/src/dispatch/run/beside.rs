@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{ends_until, handouts_until, WHY};
+use super::{ends_until, handouts_until, tells, WHY};
 use crate::dispatch::builder::tier;
 use crate::supervised::Which;
 use crate::{log, moves};
@@ -41,6 +41,10 @@ impl Drop for Stops<'_> {
 // GUESS knob: the least seconds between two of a sweep's runs, whatever the runner's poll: a poll of 0 would run it without a pause.
 // PROCESS: GUESS
 const POLL_MIN_S: f64 = 0.1;
+
+// GUESS knob: the seconds between two runs of the tells ([`tells`]), whatever the runner's poll: one takes some 20 s of processor time.
+// PROCESS: GUESS
+const TELL_S: f64 = 60.0;
 
 // [`with_beside`] with its environment `env` given (a test's knobs and stand-in programs). The ends have a thread of their own
 // because a sweep's briefs take a minute or more, and an end read on the same thread would wait for them all.
@@ -82,6 +86,14 @@ pub fn with_beside_as<T>(
             });
         });
         sweeps.push(handouts.thread().clone());
+        let telling = s.spawn(|| {
+            beside((common, "tells"), poll_s.max(TELL_S), &stop, &|now| {
+                if starts() {
+                    let _ = tells(common, env, now, &stopping);
+                }
+            });
+        });
+        sweeps.push(telling.thread().clone());
         let disk = s.spawn(|| {
             beside(
                 (common, "disk-sweep"),

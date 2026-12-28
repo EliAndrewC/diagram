@@ -97,21 +97,29 @@ impl Asked {
     }
 }
 
-// A sweep's length: its ranking is dropped with it.
+// A sweep's length: its ranking is dropped with it. One begun while another stands on the thread is part of that one, whose ranking it
+// shares and leaves standing.
 #[must_use = "the ranking is kept only while the sweep is held"]
-pub struct Sweep(());
+pub struct Sweep {
+    outer: bool,
+}
 
 impl Sweep {
     // A sweep begun on this thread.
     pub fn begin() -> Self {
-        SWEEP.set(Some(None));
-        Self(())
+        let outer = SWEEP.with_borrow(Option::is_none);
+        if outer {
+            SWEEP.set(Some(None));
+        }
+        Self { outer }
     }
 }
 
 impl Drop for Sweep {
     fn drop(&mut self) {
-        SWEEP.set(None);
+        if self.outer {
+            SWEEP.set(None);
+        }
     }
 }
 

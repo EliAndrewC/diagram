@@ -51,6 +51,30 @@ fn a_sweep_fills_every_place_from_one_ranking_less_what_it_took() {
     assert_eq!(made.get(), 4);
 }
 
+// Would catch: the starts of a pass ending the ranking its notices are still to read, each of which then made its own.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_sweep_inside_another_shares_its_ranking_and_leaves_it_standing() {
+    let (_dir, clone) = sweep_world();
+    let common = clone.join(".git");
+    let made = std::cell::Cell::new(0);
+    let ask = || {
+        let logs = Reading::new(common.clone());
+        let _ = ranked(&clone, &logs, || {
+            made.set(made.get() + 1);
+            super::super::ranked_in(&clone, "", &logs)
+        });
+        made.get()
+    };
+    let pass = Sweep::begin();
+    let starts = Sweep::begin();
+    assert_eq!(ask(), 1);
+    drop(starts);
+    assert_eq!(ask(), 1);
+    drop(pass);
+    assert_eq!(ask(), 2);
+}
+
 // Would catch: work filed, landed, held or put first, or a repair owed, while a sweep fills its trees, passed over for the picks of a ranking
 // made before it; or a ranking made again only because a tree took the repair.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

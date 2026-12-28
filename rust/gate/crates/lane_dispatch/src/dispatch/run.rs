@@ -848,12 +848,26 @@ pub fn ends_until(
 }
 
 // The handouts ([`with_beside`]'s second thread) at `now`. First, whatever `run-dispatch` says, the correctness tier's repairs that
-// memory held back are briefed (`super::builder::tier::unheld`), ahead of any pick. Then, where that knob is `runner`, the landing is
-// said and the listed tasks dispatched ([`dispatch_all`]). One whose builder's end is not read yet ([`open`]) is left to the [`ends`], which
-// may brief it again.
+// memory held back are briefed (`super::builder::tier::unheld`), ahead of any pick. Then, where that knob is `runner`,
+// the listed tasks are dispatched ([`dispatch_all`]). One whose builder's end is not read yet ([`open`]) is left to the [`ends`], which
+// may brief it again. The [`tells`] are made first, as a test asks them one after the other.
 #[must_use]
 pub fn handouts(common: &Path, env: Env<'_>, now: &str) -> Vec<Value> {
-    handouts_until(common, env, now, &|| false)
+    let mut made = tells(common, env, now, &|| false);
+    made.extend(handouts_until(common, env, now, &|| false));
+    made
+}
+
+// What no builder's start waits for, on a thread of its own ([`with_beside`]): the landing said, and a session started in each free
+// research place. Ahead of the picks these two held every free builder's place for 21 s a pass, research switched off (S2641, 2026-12-28).
+#[must_use]
+pub fn tells(common: &Path, env: Env<'_>, now: &str, stopping: &dyn Fn() -> bool) -> Vec<Value> {
+    if !l7r_lane::tiers::run_dispatches(common) {
+        return Vec::new();
+    }
+    let mut made = landed(common, now);
+    made.extend(crate::research::start::sweep(common, env, now, stopping));
+    made
 }
 
 // [`handouts`] until `stopping`, asked before each brief: the runner goes on as a moved tool only once its sweeps end ([`beside`]).
@@ -871,8 +885,8 @@ pub fn handouts_until(
     if !l7r_lane::tiers::run_dispatches(common) {
         return made;
     }
-    made.extend(landed(common, now));
-    made.extend(crate::research::start::sweep(common, env, now, stopping));
+    // the picks and the notices after them read one ranking: each notice that made its own held the next pass back by seconds
+    let _one = policy::sweep::Sweep::begin();
     let retry_s = crate::locks::knob(env, "LANE_RUN_RETRY_S", RETRY_S).unwrap_or(RETRY_S);
     made.extend(soft_cap::at_cap(common, env, now));
     // a soft cap's pause holds none of the runner's builders on an API key with budget left

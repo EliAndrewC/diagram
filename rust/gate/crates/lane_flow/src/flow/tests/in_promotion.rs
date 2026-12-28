@@ -332,13 +332,34 @@ fn a_raised_count_is_filled_with_every_tree_held_and_a_place_left_says_why() {
     );
 }
 
+// Catches a landing or a research start asked on the thread that picks, which held every free place for some 20 s a pass (S2641).
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_pass_starts_builders_and_leaves_the_landing_to_a_thread_of_its_own() {
+    use crate::dispatch::run::LISTED;
+    let p = Promoting::new("flow-promo-tells");
+    let since = "2026-12-26T02:00:00Z";
+    let registry = p.w.common.join(builder_pool::FILE);
+    p.trees(&[("T01", since), ("T07", since)]);
+    std::fs::copy(&registry, p.w.root.join("held-T01")).unwrap();
+    p.trees(&[("", ""), ("T07", since)]);
+    let listed = [("900 T01".to_owned(), None)];
+    l7r_lane::pool_hold::run::set(&p.w.common, &listed, ("the flow", since), (false, 2, 10))
+        .unwrap();
+    let said = || log::read(&p.w.common).iter().any(|l| l["move"] == LISTED);
+    let _ = handouts_until(&p.w.common, &|k: &str| p.env(k), &utc_now(), &|| false);
+    assert_eq!(p.moved(DISPATCHED), ["900 T01"]);
+    assert!(!said());
+    assert!(p.beside(Which::Check, 60, said));
+}
+
 // Catches a runner that fills every free tree before it can go on as its new build, promotion waiting the while.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_sweep_told_to_stop_begins_no_further_brief() {
     let p = Promoting::new("flow-promo-stopping");
     let sweep = |stopping: &dyn Fn() -> bool| {
-        let _ = handouts_until(&p.w.common, &|k| p.env(k), &utc_now(), stopping);
+        let _ = handouts_until(&p.w.common, &|k: &str| p.env(k), &utc_now(), stopping);
     };
     sweep(&|| true);
     assert!(p.moved(DISPATCHED).is_empty());

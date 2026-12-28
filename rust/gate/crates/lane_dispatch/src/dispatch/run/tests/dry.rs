@@ -173,3 +173,63 @@ fn designated_work_that_leaves_trees_empty_is_not_said_to_run_dry() {
     change(&common, |was| *was = None).unwrap();
     assert!(line_of(&said(&common, NOW, 0, false)).contains("set u is running dry"));
 }
+
+// Would catch: a pass whose notices each rank every open task again, holding the next pass back; a landing or a research start asked
+// ahead of the picks once more; and a place left empty for an overlap whose task and path the log does not name.
+// Asserts POOL_TREES_KEPT_BUSY.empty_place_logged.
+#[test]
+fn a_pass_ranks_once_and_names_the_tasks_an_overlap_holds_back() {
+    use super::super::{handouts_until, tells, LISTED};
+    let (t, common) = world("s2641-pass", 0);
+    set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
+    set(t.path(), l7r_lane::tiers::BUILDER_COUNT, "3", BY).unwrap();
+    // b1 is at T1, whose file T2 to T5 touch too
+    let all = ["T1", "T2", "T3", "T4", "T5"];
+    let all = all.map(|n| format!("- [ ] {n} [touches: docs/f1.md] one\n"));
+    let home = t.path().join("specs/open/features/451-x");
+    std::fs::remove_dir_all(home.join("tasks")).unwrap();
+    l7r_os::testkit::tasks::put(&home, &all.concat());
+    git(t.path(), &["add", "-A"]);
+    git(t.path(), &["commit", "-qm", "one file"]);
+    git(t.path(), &["branch", "-f", "staging"]);
+    let mut trees = builder_pool::read(&common);
+    trees[0].feature = "451".to_owned();
+    trees[0].tasks = vec!["T1".to_owned()];
+    builder_pool::write(&common, &trees).unwrap();
+    run_list(&common, &["451 T1", "451 T2", "451 T3"], "u1");
+    let ranked = l7r_queue::builder_queue::policy::kept::made;
+    let before = ranked();
+    let pass = || handouts_until(&common, &|_| None, NOW, &|| false);
+    let _ = pass();
+    assert_eq!(ranked() - before, 1);
+    assert!(moves_named(&common, LISTED).is_empty());
+    let places = || moves_named(&common, super::super::empty::PLACES);
+    let held = places()[0]["held"].clone();
+    let first = "451 T2 overlaps 451 T1's held tree at docs/f1.md";
+    assert_eq!(
+        (held[0].as_str(), held.as_array().unwrap().len()),
+        (Some(first), 4)
+    );
+    // the same again is not said twice; under a designation its own tasks alone are named
+    let _ = pass();
+    assert_eq!(places().len(), 1);
+    pool_hold::run::clear(&common).unwrap();
+    l7r_lane::pool_hold::designated::change(&common, |d| {
+        *d = Some(l7r_lane::pool_hold::designated::Designated {
+            names: vec!["451 T1".to_owned(), "451 T3".to_owned()],
+            ..Default::default()
+        });
+    })
+    .unwrap();
+    let _ = pass();
+    let last = places().pop().unwrap()["held"].clone();
+    let only = "451 T3 overlaps 451 T1's held tree at docs/f1.md";
+    assert_eq!(last, serde_json::json!([only]));
+    // the tells say the lists, where the runner starts the builders
+    l7r_lane::pool_hold::designated::change(&common, |d| *d = None).unwrap();
+    run_list(&common, &["451 T2"], "u2");
+    let _ = tells(&common, &|_| None, NOW, &|| false);
+    assert_eq!(moves_named(&common, LISTED).len(), 1);
+    set(t.path(), RUN_DISPATCH, "session", BY).unwrap();
+    assert!(tells(&common, &|_| None, NOW, &|| false).is_empty());
+}
