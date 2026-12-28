@@ -1,0 +1,306 @@
+// What ties the factory to the map project, line by line: a tie is one name of the other side on one line, counted once however often the
+// line says it. The six kinds are those of F532's FR-006. Which side a file is on comes from [`crate::sides`], the map project's words from
+// `words.json` beside those lists, and both are read from the tree judged, so that the count and a check of new code never disagree.
+//
+// A path is taken first ([`paths`]) and its words are not counted again; what is left of the line is looked through for the words
+// ([`words`]). A dependency's own line in a `Cargo.toml` is that tie and no other.
+
+pub mod paths;
+pub mod place;
+pub mod words;
+
+use std::collections::BTreeSet;
+use std::path::Path;
+
+use crate::sides::{Lists, Matter, Side, DECISIONS, DIR};
+use paths::Paths;
+use place::{Line, Place, Places};
+use words::Words;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Kind {
+    Dependencies,
+    Paths,
+    Words,
+    Documents,
+    Candidates,
+    Needs,
+    // no tie: the repository's own names, told so that nobody forgets what is left out
+    Names,
+}
+
+impl Kind {
+    pub const ALL: &'static [Self] = &[
+        Self::Dependencies,
+        Self::Paths,
+        Self::Words,
+        Self::Documents,
+        Self::Candidates,
+        Self::Needs,
+        Self::Names,
+    ];
+
+    // The word that asks for the kind's own lines.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Dependencies => "dependencies",
+            Self::Paths => "paths",
+            Self::Words => "words",
+            Self::Documents => "documents",
+            Self::Candidates => "candidates",
+            Self::Needs => "needs",
+            Self::Names => "names",
+        }
+    }
+
+    #[must_use]
+    pub const fn what(self) -> &'static str {
+        match self {
+            Self::Dependencies => "factory code built on the map project's code",
+            Self::Paths => "factory code naming the map project's folders and files",
+            Self::Words => "factory code naming maps, research or the setting otherwise",
+            Self::Documents => "factory decisions and documents naming any of these",
+            Self::Candidates => {
+                "the map project's files naming the factory's, which may hold its rules or code"
+            }
+            Self::Needs => "the map project's code built on factory code, not to be removed",
+            Self::Names => "left out of the ties: this repository's own names in the factory's files, for one renaming",
+        }
+    }
+
+    // The side whose files hold it.
+    #[must_use]
+    pub const fn of(self) -> Side {
+        match self {
+            Self::Candidates | Self::Needs => Side::MapProject,
+            _ => Side::Factory,
+        }
+    }
+
+    // Whether the file at `path`, on that side, can hold a tie of the kind.
+    #[must_use]
+    pub fn may_hold(self, path: &str) -> bool {
+        match self {
+            Self::Dependencies | Self::Needs => path.ends_with("Cargo.toml"),
+            Self::Documents => place::document(path),
+            Self::Paths | Self::Words => !place::document(path),
+            Self::Candidates | Self::Names => true,
+        }
+    }
+
+    #[must_use]
+    pub fn named(name: &str) -> Option<Self> {
+        Self::ALL.iter().copied().find(|k| k.name() == name)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tie {
+    pub kind: Kind,
+    pub line: usize,
+    pub name: String,
+    pub place: Place,
+}
+
+pub struct Reader<'t> {
+    lists: &'t Lists,
+    words: Words,
+    paths: Paths<'t>,
+    // the factory's process decisions, and the make targets of its make files
+    decisions: BTreeSet<&'t str>,
+    targets: BTreeSet<String>,
+}
+
+impl<'t> Reader<'t> {
+    // The reader of `root`, whose tracked files are `tracked` and whose sides are `lists`.
+    //
+    // # Errors
+    // The list of words could not be read, or is not of its form.
+    pub fn of(root: &Path, tracked: &'t [String], lists: &'t Lists) -> Result<Self, String> {
+        let at = root.join(DIR).join(words::FILE);
+        let text = std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))?;
+        let factory = |path: &&String| lists.side(path) == Some(Side::Factory);
+        let make = tracked
+            .iter()
+            .filter(|p| p.ends_with(".mk") || *p == "Makefile")
+            .filter(factory)
+            .filter_map(|p| std::fs::read_to_string(root.join(p)).ok());
+        let decisions = tracked.iter().filter(factory).filter_map(|p| {
+            let name = p.strip_prefix(DECISIONS)?.strip_prefix('/')?;
+            name.strip_suffix("/ident.json")
+        });
+        Ok(Self {
+            lists,
+            words: Words::of(&text)?,
+            paths: Paths::of(tracked, lists),
+            decisions: decisions.collect(),
+            targets: make.flat_map(|text| targets(&text)).collect(),
+        })
+    }
+
+    // How many words of the map project `text` holds, each once a line: a help to whoever places a file by hand.
+    #[must_use]
+    pub fn map_words(&self, text: &str) -> usize {
+        let on = |line| {
+            self.words
+                .found(line, &[])
+                .iter()
+                .filter(|f| !f.own)
+                .count()
+        };
+        text.lines().map(on).sum()
+    }
+
+    // The ties of the file at `path`, whose text is `text`, in the order of its lines. A file that is on neither side ties nothing.
+    pub fn ties(&mut self, path: &str, text: &str) -> Vec<Tie> {
+        let side = self.lists.side(path);
+        let (depends, names) = match side {
+            Some(Side::Factory) if place::document(path) => (Kind::Dependencies, Kind::Documents),
+            Some(Side::Factory) => (Kind::Dependencies, Kind::Paths),
+            Some(Side::MapProject) => (Kind::Needs, Kind::Candidates),
+            _ => return Vec::new(),
+        };
+        // a file marked as only using the factory still shows what its code is built on
+        let read = names != Kind::Candidates || self.lists.matter(path) != Some(Matter::Used);
+        let mut places = Places::of(path, text);
+        let mut manifest = path.ends_with("Cargo.toml").then(Manifest::default);
+        let mut out = Vec::new();
+        for (n, line) in (1..).zip(text.lines()) {
+            let at = places.next(line);
+            let found = match manifest.as_mut().and_then(|m| m.package(path, line)) {
+                Some((package, place)) => {
+                    let other = self.lists.side(&format!("{package}/Cargo.toml"));
+                    let tied = other.is_some() && other != side;
+                    tied.then_some((depends, package, place))
+                        .into_iter()
+                        .collect()
+                }
+                None if !read => Vec::new(),
+                None if names == Kind::Candidates => self.of_factory(line, &at),
+                None => self.of_map_project(line, &at, names),
+            };
+            out.extend(found.into_iter().map(|(kind, name, place)| Tie {
+                kind,
+                line: n,
+                name,
+                place,
+            }));
+        }
+        out
+    }
+
+    // The map project's folders and files that `line` names, as ties of the kind `paths`, then its other words.
+    fn of_map_project(&mut self, line: &str, at: &Line, paths: Kind) -> Vec<(Kind, String, Place)> {
+        let spans = self.named(line, Side::MapProject);
+        let words = match paths {
+            Kind::Paths => Kind::Words,
+            other => other,
+        };
+        let mut out = once(line, at, paths, &spans);
+        let found = self.words.found(line, &spans);
+        let tie = |f: words::Found| {
+            let kind = if f.own { Kind::Names } else { words };
+            (kind, f.name.to_owned(), at.at(f.at))
+        };
+        out.extend(found.into_iter().map(tie));
+        out
+    }
+
+    // Where `line` names a folder or a file on `side`.
+    fn named(&mut self, line: &str, side: Side) -> Vec<(usize, usize)> {
+        let mut spans = paths::tokens(line);
+        spans.retain(|(from, to)| {
+            let name = &line[*from..*to];
+            let on = self.paths.side(name) == Some(side);
+            match side {
+                Side::MapProject => {
+                    self.words.from_root(name) || (on && !self.words.not_file(name))
+                }
+                _ => on,
+            }
+        });
+        spans
+    }
+
+    // The factory's folders, files, decisions and make targets that `line` names.
+    fn of_factory(&mut self, line: &str, at: &Line) -> Vec<(Kind, String, Place)> {
+        let mut spans = self.named(line, Side::Factory);
+        let mut make = None;
+        for (from, word) in named_words(line) {
+            let to = from + word.len();
+            if self.decisions.contains(word) {
+                spans.push((from, to));
+            }
+            if let Some(from) = make.filter(|_| self.targets.contains(word)) {
+                spans.push((from, to));
+            }
+            make = (word == "make").then_some(from);
+        }
+        once(line, at, Kind::Candidates, &spans)
+    }
+}
+
+// What stands at `spans` of `line`, each name once.
+fn once(line: &str, at: &Line, kind: Kind, spans: &[(usize, usize)]) -> Vec<(Kind, String, Place)> {
+    let mut seen = BTreeSet::new();
+    let new = spans.iter().filter(|s| seen.insert(&line[s.0..s.1]));
+    new.map(|s| (kind, line[s.0..s.1].to_owned(), at.at(s.0)))
+        .collect()
+}
+
+// The words of `line` as a decision's or a target's name is written, each with its place.
+fn named_words(line: &str) -> impl Iterator<Item = (usize, &str)> {
+    let start = line.as_ptr() as usize;
+    line.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '-'))
+        .filter(|w| !w.is_empty())
+        .map(move |w| (w.as_ptr() as usize - start, w))
+}
+
+// The targets that a make file's `text` has a rule for.
+fn targets(text: &str) -> Vec<String> {
+    let named = |line: &str| {
+        let (names, rest) = line.split_once(':')?;
+        let name = |c: char| c.is_ascii_alphanumeric() || " _-".contains(c);
+        let rule = !rest.starts_with('=') && !names.starts_with(' ') && names.chars().all(name);
+        rule.then(|| names.split(' ').map(str::to_owned).collect::<Vec<_>>())
+    };
+    text.lines().filter_map(named).flatten().collect()
+}
+
+// Where in a `Cargo.toml` the reading stands: whether in a table of dependencies, and in one for tests alone.
+#[derive(Default)]
+struct Manifest {
+    dependencies: bool,
+    dev: bool,
+}
+
+impl Manifest {
+    // The folder of the package that `line` depends on by its path, in a test's place where tests alone need it. A crate that names itself, to turn its own
+    // features on in its tests, is on its own side and so ties nothing.
+    fn package(&mut self, manifest: &str, line: &str) -> Option<(String, Place)> {
+        if line.starts_with('[') {
+            self.dependencies = line.contains("dependencies");
+            self.dev = line.contains("dev-dependencies");
+        }
+        if !self.dependencies || line.trim_start().starts_with('#') {
+            return None;
+        }
+        let (_, rest) = line.split_once("path = \"")?;
+        let (to, _) = rest.split_once('"')?;
+        let mut at: Vec<&str> = manifest.split('/').collect();
+        at.pop();
+        for part in to.split('/') {
+            match part {
+                "." => {}
+                ".." => drop(at.pop()),
+                name => at.push(name),
+            }
+        }
+        let place = if self.dev { Place::Test } else { Place::Code };
+        Some((at.join("/"), place))
+    }
+}
+
+#[cfg(test)]
+mod tests;

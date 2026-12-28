@@ -3,7 +3,8 @@
 // that tree's own lists:
 //
 // - `sides.json`: under each side's name, its path patterns;
-// - `by-hand.json`: what no pattern places rightly, a row a placing, each with its reason. These come first;
+// - `by-hand.json`: what no pattern places rightly, a row a placing, each with its reason. These come first. A row says besides, or
+//   says alone, whether a file of the map project holds the factory's rules or code ([`Matter`]);
 // - the mark `"about": "maps"` in a process decision's own `ident.json`, which alone says that the decision is the map project's: its folder
 //   is taken as a pattern, and neither list may place one.
 //
@@ -49,18 +50,48 @@ impl Side {
     }
 }
 
-// One list's patterns, each with its side. There are hundreds of patterns to tens of thousands of files, so a pattern without a `*` is
+// What a file of the map project that names the factory's things has to do with them, which a program cannot tell: it holds the factory's
+// own rules or code, or it only uses the factory, as a guide that says to run a command does.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Matter {
+    Held,
+    Used,
+}
+
+impl Matter {
+    pub const ALL: &'static [Self] = &[Self::Held, Self::Used];
+
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Held => "held",
+            Self::Used => "used",
+        }
+    }
+}
+
+// One list's patterns, each with what it says of a file, its side as a rule. There are hundreds of patterns to tens of thousands of files, so a pattern without a `*` is
 // looked up by the file's own folders, and only those with one are tried one by one.
-#[derive(Debug, Clone, Default)]
-struct Patterns {
-    plain: BTreeMap<String, Side>,
-    starred: BTreeMap<String, Side>,
+#[derive(Debug, Clone)]
+struct Patterns<T = Side> {
+    plain: BTreeMap<String, T>,
+    starred: BTreeMap<String, T>,
+}
+
+impl<T> Default for Patterns<T> {
+    fn default() -> Self {
+        Self {
+            plain: BTreeMap::new(),
+            starred: BTreeMap::new(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default)]
 pub struct Lists {
     patterns: Patterns,
     by_hand: Patterns,
+    matter: Patterns<Matter>,
 }
 
 impl Lists {
@@ -110,9 +141,11 @@ impl Lists {
     // # Errors
     // A text is no JSON of its form, names a side there is not, lists a pattern twice, or places by hand without a reason.
     pub fn of(sides: &str, by_hand: &str) -> Result<Self, String> {
+        let (by_hand, matter) = placings(by_hand)?;
         Ok(Self {
             patterns: patterns(sides)?,
-            by_hand: placings(by_hand)?,
+            by_hand,
+            matter,
         })
     }
 
@@ -125,6 +158,12 @@ impl Lists {
             .flatten()
     }
 
+    // What a session has marked the file at `path` as; none where it has not.
+    #[must_use]
+    pub fn matter(&self, path: &str) -> Option<Matter> {
+        self.matter.longest(path).flatten()
+    }
+
     // The one file at `path` placed on `side`, over any pattern.
     pub(crate) fn place(&mut self, path: String, side: Side) {
         self.patterns.plain.insert(path, side);
@@ -133,15 +172,9 @@ impl Lists {
     // The patterns of both lists that fit none of `paths`: what they placed has moved or gone.
     #[must_use]
     pub fn idle(&self, paths: &[String]) -> Vec<&str> {
-        let mut out = Vec::new();
-        for list in [&self.by_hand, &self.patterns] {
-            let used: BTreeSet<&str> = paths
-                .iter()
-                .flat_map(|path| list.fitting(path).map(|(pattern, _)| pattern))
-                .collect();
-            let all = list.plain.keys().chain(list.starred.keys());
-            out.extend(all.map(String::as_str).filter(|p| !used.contains(p)));
-        }
+        let mut out = self.by_hand.idle(paths);
+        out.extend(self.matter.idle(paths));
+        out.extend(self.patterns.idle(paths));
         out
     }
 }
@@ -160,26 +193,37 @@ fn idents(tree: &Path) -> Vec<(String, String)> {
     out
 }
 
-impl Patterns {
+impl<T: Copy + PartialEq> Patterns<T> {
+    fn idle(&self, paths: &[String]) -> Vec<&str> {
+        let used: BTreeSet<&str> = paths
+            .iter()
+            .flat_map(|path| self.fitting(path).map(|(pattern, _)| pattern))
+            .collect();
+        let all = self.plain.keys().chain(self.starred.keys());
+        all.map(String::as_str)
+            .filter(|p| !used.contains(p))
+            .collect()
+    }
+
     fn names(&self, pattern: &str) -> bool {
         self.plain.contains_key(pattern) || self.starred.contains_key(pattern)
     }
 
     // A pattern added; refused where `file` lists it already.
-    fn add(&mut self, file: &str, pattern: &str, side: Side) -> Result<(), String> {
+    fn add(&mut self, file: &str, pattern: &str, says: T) -> Result<(), String> {
         let list = if pattern.contains('*') {
             &mut self.starred
         } else {
             &mut self.plain
         };
-        match list.insert(pattern.to_owned(), side) {
+        match list.insert(pattern.to_owned(), says) {
             Some(_) => Err(format!("{DIR}/{file}: `{pattern}` is listed twice")),
             None => Ok(()),
         }
     }
 
     // Every pattern that fits `path`: the path itself, each folder above it, and the starred ones.
-    fn fitting<'a>(&'a self, path: &'a str) -> impl Iterator<Item = (&'a str, Side)> {
+    fn fitting<'a>(&'a self, path: &'a str) -> impl Iterator<Item = (&'a str, T)> {
         let folders = path.match_indices('/').map(|(at, _)| &path[..=at]);
         let plain = folders
             .chain([path])
@@ -189,8 +233,8 @@ impl Patterns {
     }
 
     // What the longest patterns that fit `path` say: none where none fits, `Some(None)` where they disagree.
-    fn longest(&self, path: &str) -> Option<Option<Side>> {
-        let mut best: Option<(usize, Option<Side>)> = None;
+    fn longest(&self, path: &str) -> Option<Option<T>> {
+        let mut best: Option<(usize, Option<T>)> = None;
         for (pattern, side) in self.fitting(path) {
             best = match best {
                 Some((length, _)) if length > pattern.len() => best,
@@ -244,21 +288,29 @@ fn patterns(text: &str) -> Result<Patterns, String> {
     Ok(out)
 }
 
-fn placings(text: &str) -> Result<Patterns, String> {
+fn placings(text: &str) -> Result<(Patterns, Patterns<Matter>), String> {
     let file = "by-hand.json";
     let v = json(file, text)?;
-    let form =
-        || format!("{DIR}/{file}: a list of rows, each with a `path`, a `side` and a `reason`");
-    let mut out = Patterns::default();
+    let form = || {
+        format!("{DIR}/{file}: a list of rows, each with a `path`, a `reason`, and a `side`, a `factory` of `held` or `used`, or both")
+    };
+    let (mut sides, mut matters) = (Patterns::default(), Patterns::default());
     for row in v.as_array().ok_or_else(form)? {
+        let bad = || format!("{}: {row}", form());
         let field = |key: &str| row[key].as_str().filter(|s| !s.trim().is_empty());
-        let (Some(path), Some(side), Some(_)) = (field("path"), field("side"), field("reason"))
-        else {
-            return Err(format!("{}: {row}", form()));
-        };
-        out.add(file, path, side_named(file, side)?)?;
+        let (side, matter) = (field("side"), field("factory"));
+        let says = field("reason").and(side.or(matter));
+        let path = field("path").and_then(|p| says.map(|_| p));
+        let path = path.ok_or_else(bad)?;
+        if let Some(side) = side {
+            sides.add(file, path, side_named(file, side)?)?;
+        }
+        if let Some(matter) = matter {
+            let said = Matter::ALL.iter().find(|m| m.name() == matter);
+            matters.add(file, path, *said.ok_or_else(bad)?)?;
+        }
     }
-    Ok(out)
+    Ok((sides, matters))
 }
 
 #[cfg(test)]

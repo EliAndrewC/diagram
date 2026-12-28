@@ -1,12 +1,19 @@
-# `.settings/split/` - which files are the factory's and which the map project's
+# `.settings/split/` - which files are the factory's and which the map project's, and the words that tie them
 
-Open it when `make split-count` shows a file unplaced or on the wrong side (F532). The factory is the tooling that files, builds, checks,
+Open it when `make split-count` shows a file unplaced or on the wrong side, or a tie that is none (F532). The factory is the tooling that files, builds, checks,
 reviews and lands work. The project settings are what it reads to learn about the project it works on. All else is the map project's, the
 research tools too.
 
 - `sides.json` - each side's path patterns. One that ends in `/` fits all below that folder, any other a single file, and `*` stands for any
   characters inside one name. The longest pattern that fits a file places it; two as long that disagree leave it unplaced.
 - `by-hand.json` - what no pattern should place, rows of `path` (a pattern too), `side` and `reason`. These come before the patterns.
+  A row with `"factory": "held"` or `"used"`, beside a `side` or in place of one, marks a file of the map project that names the factory's
+  things (`TIES=candidates`): it holds the factory's own rules or code, or it only uses the factory and is no tie.
+- `words.json` - the words that mean the map project's own, in small letters, under any heading. A phrase takes in a name in code too: `map data` is
+  `map-data` and `MapData`. A word that programs use in their own sense, `map` or `pool`, stands only in phrases that can mean nothing else. Under
+  `not` are phrases that hold a listed word in another sense, under `not files` the ends of paths that only look like the map project's.
+  Under `own names` are `l7r` and `diagram`, the names of this repository: every crate bears the one, so they are no ties, and `TIES=names` tells
+  them apart. Under `root` is the folder it stands in, `/diagram`: any path written out from there is a tie of the kind `paths`.
 
 A process decision is in neither list: the mark `"about": "maps"` in its own `ident.json` puts its folder on the map project's side, and one
 without it is the factory's (`MAP_DECISIONS_MARKED_APART`). A row that places a decision's folder is refused.

@@ -2097,6 +2097,7 @@ dependencies = [
 name = "l7r_gate_split"
 version = "0.1.0"
 dependencies = [
+ "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_tree",
  "l7r_os",

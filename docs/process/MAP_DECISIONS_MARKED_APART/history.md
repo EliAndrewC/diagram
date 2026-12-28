@@ -55,3 +55,14 @@
   F532's plan D3, which no rule here covers.
 - **Measurements**: 199 decisions the factory's and 98 the map project's, 297 in all, by `make split-count`, 2026-12-28.
 - **Reopens**: a decision found on the wrong side, or one of use to both projects.
+
+## The ties read by the side of each decision (2026-12-28, F532.T03)
+
+- **Weighed**: a further attempt after 477 T651, 503 T28 and T44, F532.T01 and F532.T02, not enough because nothing enforced the rule
+  until T01, and T01 and T02 say which side a decision is on but not what still ties the two sides, so nobody could tell how far off the move is.
+- **Rejected**: every decision of the map project that names the factory's tools counted as holding the factory's rules: a program cannot tell a
+  guide that says to run a command from a rule of the factory. They are candidates, which a session marks in `.settings/split/by-hand.json`.
+- **Taken**: `mark_alone_places` as it stands. An unmarked decision's files are read for the map project's names, a marked one's for the factory's.
+- **Measurements**: 75,424 ties in the factory's files, 50,925 of them in records of work done, and 7,744 names in the 1,402 candidate files, by
+  `make split-count`, 2026-12-28. Of 50 ties in code drawn at random and read, none was false and one doubtful.
+- **Reopens**: a word of `.settings/split/words.json` found to mean something else, or a tie found by hand that the count passed over.

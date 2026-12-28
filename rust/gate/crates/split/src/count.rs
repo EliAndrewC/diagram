@@ -1,7 +1,9 @@
 // `make split-count`: every file git tracks, counted by its side ([`crate::sides`]), and the unplaced with the folders that hold them;
 // below them the process decisions and the open tasks, each by the side of its own file. `LIST=<side>` or `LIST=unplaced` prints that list's
-// files instead. It counts files, not lines, as the index of the tree names them, so a new file counts once git tracks it. Each file is
-// counted once, so the counts add up to the total, which is `git ls-files`'s.
+// files instead, an unplaced one after its number of map words. Files are counted as the index of the tree names them, so a new file
+// counts once git tracks it. Each is counted once, so the counts add up to the total, which is `git ls-files`'s.
+//
+// Last come the ties between the two sides, by their kind ([`tied`]); `TIES=<kind>` prints that kind's, each with its file and line.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -12,10 +14,14 @@ use l7r_gate_tree::checks::git_z;
 
 use crate::sides::{Lists, Side, DECISIONS};
 use crate::tasks;
+use crate::ties::{Kind, Reader};
+
+mod tied;
+use tied::Ties;
 
 const UNPLACED: &str = "unplaced";
-const USAGE: &str =
-    "usage: make split-count [LIST=\"factory|map project|project settings|unplaced\"]\n";
+const USAGE: &str = "usage: make split-count [LIST=\"factory|map project|project settings|unplaced\" | TIES=\"dependencies|paths|words|documents|candidates|needs|names\"]\n";
+const TIES: &str = "--ties";
 // How many folders deep the unplaced are grouped: `specs/closed/features/` is one line, and no feature is a line of its own.
 // PROCESS: NONE
 const DEPTH: usize = 3;
@@ -26,21 +32,54 @@ pub fn cli(args: &[String], root: &Path) -> Reply {
     answer(args, root, git_z(root, &["ls-files", "-z"]))
 }
 
-fn answer(args: &[String], root: &Path, tracked: Option<Vec<String>>) -> Reply {
-    let wanted = args.first().map_or("", String::as_str);
-    let side = Side::named(wanted);
-    if args.len() > 1 || (side.is_none() && !["", UNPLACED].contains(&wanted)) {
-        return refused(USAGE.to_owned(), 2);
+// What is to be printed.
+#[derive(Clone, Copy)]
+enum Wanted {
+    Counts,
+    Files(Side),
+    Unplaced,
+    Ties(Kind),
+}
+
+fn wanted(args: &[String]) -> Option<Wanted> {
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    match words[..] {
+        [] | [""] => Some(Wanted::Counts),
+        [UNPLACED] => Some(Wanted::Unplaced),
+        [side] => Side::named(side).map(Wanted::Files),
+        [TIES, kind] => Kind::named(kind).map(Wanted::Ties),
+        _ => None,
     }
+}
+
+fn answer(args: &[String], root: &Path, tracked: Option<Vec<String>>) -> Reply {
+    let Some(wanted) = wanted(args) else {
+        return refused(USAGE.to_owned(), 2);
+    };
     let Some(paths) = tracked else {
         let why = format!("split-count: git lists no files of {}\n", root.display());
         return refused(why, 1);
     };
-    match placed(root, &paths) {
+    match printed(wanted, root, &paths) {
         Err(e) => refused(format!("split-count: {e}\n"), 1),
-        Ok((lists, open)) if wanted.is_empty() => said(counts(&lists, &paths, &open)),
-        Ok((lists, _)) => said(listed(&lists, &paths, side)),
+        Ok(text) => said(text),
     }
+}
+
+fn printed(wanted: Wanted, root: &Path, paths: &[String]) -> Result<String, String> {
+    let (lists, open) = placed(root, paths)?;
+    if let Wanted::Files(side) = wanted {
+        return Ok(listed(&lists, paths, side));
+    }
+    let mut reader = Reader::of(root, paths, &lists)?;
+    Ok(match wanted {
+        Wanted::Unplaced => unplaced(&reader, &lists, paths, root),
+        Wanted::Ties(kind) => Ties::of(&mut reader, root, paths, &lists, Some(kind)).lines(kind),
+        _ => {
+            let ties = Ties::of(&mut reader, root, paths, &lists, None);
+            counts(&lists, paths, &open) + &ties.table(&lists)
+        }
+    })
 }
 
 // The lists of `root` with its task files placed too, and the open ones among these.
@@ -66,10 +105,21 @@ const fn refused(stderr: String, code: i32) -> Reply {
     }
 }
 
-// The files on `side`, one a line; the unplaced for none.
-fn listed(lists: &Lists, paths: &[String], side: Option<Side>) -> String {
-    let on = paths.iter().filter(|p| lists.side(p) == side);
+// The files on `side`, one a line.
+fn listed(lists: &Lists, paths: &[String], side: Side) -> String {
+    let on = paths.iter().filter(|p| lists.side(p) == Some(side));
     on.map(|p| format!("{p}\n")).collect()
+}
+
+// The unplaced files, one a line, each after its number of map words. The number helps whoever places the file, and never places it: it
+// measures ties, not use.
+fn unplaced(reader: &Reader, lists: &Lists, paths: &[String], root: &Path) -> String {
+    let on = paths.iter().filter(|p| lists.side(p).is_none());
+    let row = |path: &String| {
+        let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
+        format!("{:>7}  {path}\n", reader.map_words(&text))
+    };
+    on.map(row).collect()
 }
 
 fn counts(lists: &Lists, paths: &[String], open: &[String]) -> String {

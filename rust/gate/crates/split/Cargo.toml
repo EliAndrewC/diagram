@@ -12,6 +12,7 @@ reads = [".settings/split/", "docs/process/"]
 readers = ["sides::tests::the_committed_lists_are_read"]
 
 [dependencies]
+l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_tree = { path = "../tree" }
 l7r_os = { path = "../../../guard/shared/os" }

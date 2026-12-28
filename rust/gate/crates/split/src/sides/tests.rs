@@ -1,4 +1,4 @@
-use super::{Lists, Side};
+use super::{Lists, Matter, Side};
 
 const SIDES: &str = r#"{
   "factory": ["tools/", "tools/bakery/oven/", "notes/*/plan.md", "even/a*"],
@@ -72,6 +72,16 @@ fn a_list_of_the_wrong_form_is_refused_with_what_is_wrong() {
             "{}",
             r#"[{"path": "a", "side": "oven", "reason": "r"}]"#,
             "by-hand.json: no side `oven`",
+        ),
+        (
+            "{}",
+            r#"[{"path": "a", "reason": "r"}]"#,
+            "a `factory` of `held` or `used`",
+        ),
+        (
+            "{}",
+            r#"[{"path": "a", "factory": "baked", "reason": "r"}]"#,
+            "a `factory` of `held` or `used`",
         ),
     ];
     for (sides, by_hand, says) in cases {
@@ -148,4 +158,25 @@ fn a_decision_placed_by_a_list_or_marked_with_another_word_is_refused() {
         let refused = refused.unwrap_err();
         assert!(refused.contains(says), "{refused}");
     }
+}
+
+// Would catch a mark that moves its file to another side, and one that outlived its files and is not named.
+#[test]
+fn a_mark_says_what_a_file_holds_and_leaves_its_side_alone() {
+    let hand = r#"[{"path": "cakes/", "factory": "used", "reason": "r"},
+        {"path": "tools/a.md", "side": "map project", "factory": "held", "reason": "r"}]"#;
+    let sides = r#"{"map project": ["cakes/"], "factory": ["tools/", "cakes/tin.rs"]}"#;
+    let lists = Lists::of(sides, hand).unwrap();
+    let (side, matter) = (|p| lists.side(p), |p| lists.matter(p));
+    assert_eq!(side("cakes/tin.rs"), Some(Side::Factory));
+    assert_eq!(matter("cakes/plum.md"), Some(Matter::Used));
+    assert_eq!(side("tools/a.md"), Some(Side::MapProject));
+    assert_eq!(matter("tools/a.md"), Some(Matter::Held));
+    assert_eq!(matter("tools/b.md"), None);
+    let files = ["tools/a.md", "tools/b.md", "cakes/tin.rs"].map(str::to_owned);
+    assert_eq!(lists.idle(&files), Vec::<&str>::new());
+    assert_eq!(
+        lists.idle(&files[..2]),
+        ["cakes/", "cakes/", "cakes/tin.rs"]
+    );
 }

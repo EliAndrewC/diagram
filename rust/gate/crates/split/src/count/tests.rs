@@ -16,6 +16,7 @@ fn tree(by_hand: &str) -> TempDir {
     let sides = r#"{"factory": ["tools/", "gone/"], "map project": ["cakes/"]}"#;
     std::fs::write(at.join("sides.json"), sides).unwrap();
     std::fs::write(at.join("by-hand.json"), by_hand).unwrap();
+    std::fs::write(at.join("words.json"), r#"{"cakes": ["icing"]}"#).unwrap();
     tree
 }
 
@@ -57,7 +58,8 @@ the unplaced, by folder (each file: LIST=unplaced):
       2  x/1/2/
 fits no file: gone/
 ";
-    assert_eq!(said(&[], tree.path(), &files), counts);
+    let out = said(&[], tree.path(), &files);
+    assert_eq!(out.split_once("the ties").unwrap().0, counts);
     assert!(!said(&[], tree.path(), &files[..3]).contains("by folder"));
 }
 
@@ -69,7 +71,10 @@ fn one_list_is_printed_a_file_a_line() {
         said(&["factory"], tree.path(), &files),
         "tools/a\ntools/b\n"
     );
-    assert_eq!(said(&["unplaced"], tree.path(), &files), "LICENSE\n");
+    std::fs::write(tree.path().join("LICENSE"), "icing\n\nof icing\n").unwrap();
+    let files = ["tools/a", "LICENSE", "x"];
+    let unplaced = "      2  LICENSE\n      0  x\n";
+    assert_eq!(said(&["unplaced"], tree.path(), &files), unplaced);
 }
 
 #[test]
@@ -82,6 +87,7 @@ fn what_cannot_be_counted_is_refused() {
     };
     assert_eq!(refused(&["bakery"]), (2, USAGE.to_owned()));
     assert_eq!(refused(&["factory", "unplaced"]), (2, USAGE.to_owned()));
+    assert_eq!(refused(&["--ties", "icing"]), (2, USAGE.to_owned()));
     let (code, why) = refused(&[]);
     assert_eq!(code, 1);
     let at = "split-count: .settings/split/by-hand.json: ";
@@ -126,4 +132,56 @@ fn the_decisions_and_the_open_tasks_are_counted_apart_from_the_files() {
 ";
     let out = said(&[], tree.path(), &files);
     assert!(out.contains(tables), "{out}");
+}
+
+// Would catch a kind left out of the table, a tie put in another's row or column, a file that holds no text counted as read, and a marked
+// file counted among those not marked.
+#[test]
+fn the_ties_are_counted_by_kind_and_printed_with_their_lines() {
+    let marks = r#"[{"path": "cakes/held.md", "factory": "held", "reason": "rules"}]"#;
+    let tree = tree(marks);
+    let write = |path: &str, text: &[u8]| {
+        let at = tree.path().join(path);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    };
+    write("tools/a.rs", b"icing cakes/held.md\n// icing\n");
+    write("tools/tests.rs", b"icing\n");
+    write("tools/logs/b.txt", b"icing\n");
+    write("tools/packed", &[0xff, 0xfe]);
+    write("cakes/held.md", b"tools/a.rs\n");
+    write("cakes/more.md", b"a.rs, a.rs\n");
+    let files = [
+        "tools/a.rs",
+        "tools/tests.rs",
+        "tools/logs/b.txt",
+        "tools/packed",
+        "cakes/held.md",
+        "cakes/more.md",
+    ];
+    let table = "the ties, one a name on a line (each: TIES=<kind>); in comments, in tests and in records of work done apart:
+   ties  files  plain comment   test record
+      0      0      0       0      0      0  dependencies: factory code built on the map project's code
+      1      1      1       0      0      0  paths: factory code naming the map project's folders and files
+      3      2      1       1      1      0  words: factory code naming maps, research or the setting otherwise
+      1      1      0       0      0      1  documents: factory decisions and documents naming any of these
+      2      2      2       0      0      0  candidates: the map project's files naming the factory's, which may hold its rules or code
+      0      0      0       0      0      0  needs: the map project's code built on factory code, not to be removed
+      0      0      0       0      0      0  names: left out of the ties: this repository's own names in the factory's files, for one renaming
+the candidates' files marked as holding factory matter: 1; not marked: 1
+files of either side that hold no text, not read for ties: 1
+";
+    let out = said(&[], tree.path(), &files);
+    assert!(out.ends_with(table), "{out}");
+    let words =
+        "tools/a.rs:1: icing\ntools/a.rs:2: icing (comment)\ntools/tests.rs:1: icing (test)\n";
+    assert_eq!(said(&["--ties", "words"], tree.path(), &files), words);
+    let record = "tools/logs/b.txt:1: icing (record)\n";
+    assert_eq!(said(&["--ties", "documents"], tree.path(), &files), record);
+    let candidates = "cakes/held.md:1: tools/a.rs\ncakes/more.md:1: a.rs\n";
+    assert_eq!(
+        said(&["--ties", "candidates"], tree.path(), &files),
+        candidates
+    );
+    assert_eq!(said(&["--ties", "needs"], tree.path(), &files), "");
 }

@@ -48,6 +48,27 @@
           "below": 1
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T03",
+      "rule": "mark_alone_places",
+      "figures": {
+        "works": {
+          "by_hand": "the session: of 50 ties drawn at random (make split-count TIES=paths and TIES=words, 25 of each through shuf -n 25), each read at its file and line; 0 of 50 false and 1 doubtful on 2026-12-28, more than 2 of 50 false is a miss, minor; and five factory files drawn at random and read whole for a name of the map project that the count passed over, any found is a miss, minor",
+          "no_command": "whether a word means the map project's own is settled by reading it"
+        },
+        "unbroken": {
+          "target": "split-count",
+          "figure": "([0-9]+)  files git tracks",
+          "below": 1
+        },
+        "used": {
+          "target": "split-count",
+          "figure": "([0-9]+) .*  needs: ",
+          "below": 1
+        }
+      }
     }
   ],
   "enforcement": [
@@ -86,6 +107,14 @@
     {
       "tests": "rust/gate/crates/split/src/count/tests.rs::what_cannot_be_counted_is_refused",
       "why": "a bad argument and an unreadable tree, before any mark is read"
+    },
+    {
+      "tests": "rust/gate/crates/split/src/count/tests.rs::the_ties_are_counted_by_kind_and_printed_with_their_lines",
+      "why": "how ties are counted and printed, in a tree with no decision"
+    },
+    {
+      "tests": "rust/gate/crates/split/src/sides/tests.rs::a_mark_says_what_a_file_holds_and_leaves_its_side_alone",
+      "why": "the mark of a file that names the factory's things, beside the mark that places a decision"
     }
   ]
 }
