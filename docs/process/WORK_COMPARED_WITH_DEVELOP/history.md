@@ -158,3 +158,13 @@
   tree is put on its batch's base before its landing runs.
 - **Taken**: `starts_at_develop`, its words unchanged: the row goes from `switches.json` and `knobs.json`, and with it the test that kept it there.
 - **Reopens**: as the start itself does (2026-11-28, above).
+
+## Why a tree starts at `staging` is kept (2026-12-27, S2215)
+
+- **Weighed**: a further attempt after S2034 and S2048, not enough because each closed one case and the others were never counted: from S2048's landing to
+  2026-12-27T17:43Z, 66 of 183 trees started at `staging`, 54 minutes of compiling. The brief a runner sends leaves out the line that says why.
+- **Rejected**: the case of a line that names a task narrowed now: 7 of its 17 starts changed a file of the hand-in named and 10 did not, and 37 of 61 starts
+  show no case at all, so the one that costs most is not known.
+- **Taken**: `staging_start` stands as it is; the pool's log keeps each start's reason, `staging-start` with `why`. S2226 narrows the rule by a day of it.
+- **Measurements**: `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2215-fill-short/results.md`.
+- **Reopens**: a day of those lines, by S2226.

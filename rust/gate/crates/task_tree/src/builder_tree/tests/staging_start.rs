@@ -79,6 +79,16 @@ fn a_blocking_task_or_one_naming_a_staging_only_commit_starts_at_staging_s_tip_a
             base: staging.clone()
         })
     );
+    // and why, in the pool's log, by which the cases are counted
+    let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
+    let starts: Vec<serde_json::Value> = log
+        .lines()
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .filter(|e: &serde_json::Value| e["event"] == "staging-start")
+        .collect();
+    assert_eq!(starts.len(), 1, "{log}");
+    assert_eq!(starts[0]["why"], "T01's line is [blocking]");
+    assert_eq!(starts[0]["detail"], "9001 T01");
     assert_eq!(git(&root, &["rev-parse", BASE]), staging);
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), develop);
     assert_eq!(git(&root, &["rev-parse", STAGING]), staging);

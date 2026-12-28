@@ -43,6 +43,10 @@
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/base.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/base.rs",
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
     {
@@ -108,6 +112,8 @@
     "docs/process/REVIEWER_CALIBRATION/history.md",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2033-cache-misses/results.md",
+    "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2215-fill-short/results.md",
+    "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2215-fill-short/why_staging.py",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
@@ -156,6 +162,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
       "name": "docs/process/POOL_TREES_KEPT_BUSY/history.md"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2215-fill-short/results.md"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
@@ -228,6 +238,14 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
       "name": "S2158"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "S2215"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "S2226"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
@@ -464,6 +482,14 @@
       "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2215-fill-short/results.md",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2215-fill-short/why_staging.py",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
+    {
       "file": "docs/process/audits/hand-in-base.md",
       "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
@@ -522,6 +548,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/quick/tests/e2e.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.handed_in_from_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/base.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/base.rs",

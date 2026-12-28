@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 use super::phases::phases;
 use super::{answer, fakes, own, scratch, World};
 use crate::rustc::fill::{self, BOOK};
-use crate::rustc::given_back;
+use crate::rustc::given_back::{self, ASKED};
 use crate::rustc::kept::alone;
 use crate::rustc::run::cargo_call;
 use crate::rustc::shared::{own_crates, tool, version, Shared, FILE, ONE_PATH, STEP, WRAPPER};
@@ -454,6 +454,22 @@ fn a_task_s_own_crates_are_those_it_changed_and_those_built_on_them() {
     assert_eq!(own("rust/a/src/tests.rs"), "");
 }
 
+// The library `krate` of `target`'s test builds made at `time`, over a unit begun then; the cache was asked for it where `asked`.
+fn library(target: &Path, krate: &str, time: SystemTime, asked: bool) -> PathBuf {
+    let debug = target.join("debug");
+    let print = debug.join(format!(".fingerprint/{krate}-12"));
+    std::fs::create_dir_all(&print).unwrap();
+    std::fs::create_dir_all(debug.join("deps")).unwrap();
+    entry(&print.join("invoked.timestamp"), time, time);
+    let _ = std::fs::remove_file(print.join(ASKED));
+    if asked {
+        entry(&print.join(ASKED), time, time);
+    }
+    let at = debug.join(format!("deps/lib{krate}-12.rlib"));
+    entry(&at, time, time);
+    at
+}
+
 // Promotion's tree over `four`, its cargo answering a library build with each crate of `named` built `fresh` or not, and exiting `code`.
 fn promotion(place: &Place, code: i32) -> Held<World> {
     four(place);
@@ -464,11 +480,16 @@ fn promotion(place: &Place, code: i32) -> Held<World> {
         }
         let named = c.words.iter().skip_while(|w| *w != "-p").nth(1);
         let krate = named.unwrap();
-        let at = c.beside.join(format!("lib{krate}-12.rlib"));
+        let at = c.beside.join(format!("debug/deps/lib{krate}-12.rlib"));
         if !at.exists() {
-            std::fs::write(&at, "").unwrap();
+            library(&c.beside, krate, SystemTime::now(), true);
         }
-        let unit = |id: &str, kind: &str| json!({"reason": "compiler-artifact", "package_id": id, "target": {"kind": [kind]}, "filenames": [at], "fresh": true});
+        // as cargo names them: its link to the library, which has no hash, and the metadata
+        let files = [
+            c.beside.join(format!("debug/lib{krate}.rlib")),
+            at.with_extension("rmeta"),
+        ];
+        let unit = |id: &str, kind: &str| json!({"reason": "compiler-artifact", "package_id": id, "target": {"kind": [kind]}, "filenames": files, "fresh": true});
         let all = [
             unit("path+file:///d#x@0.1.0", "lib"),
             unit("path+file:///d#x@0.1.0", "custom-build"),
@@ -544,20 +565,19 @@ fn a_library_the_cache_may_have_dropped_is_asked_for_again() {
             .iter()
             .zip(ages)
             .map(|(name, age)| {
-                let file = world.target.join(format!("lib{name}-12.rlib"));
-                entry(&file, hours(age), hours(age));
+                let file = library(&world.target, name, hours(age), true);
                 let nanos = (1_000_000 + u128::from(age) * 3600) * 1_000_000_000;
                 (file.display().to_string(), format!("{nanos:020}"))
             })
             .collect();
         std::fs::write(world.target.join(BOOK), json!(book).to_string()).unwrap();
         // one made again since the book was written has asked already
-        entry(&world.target.join("libd-12.rlib"), hours(90), hours(90));
+        library(&world.target, "d", hours(90), true);
     };
     let filled = |world: &World| {
         let said = fill::filled(world);
         let line = place.lines(fill::STEP).pop().unwrap();
-        let kept = std::fs::metadata(world.target.join("libb-12.rlib")).unwrap();
+        let kept = std::fs::metadata(world.target.join("debug/deps/libb-12.rlib")).unwrap();
         (said, line["asked"].clone(), kept.modified().unwrap())
     };
     // the oldest entry was read at hour 10: the library of hour 9 may be gone, and the one of hour 11 is not
@@ -566,7 +586,7 @@ fn a_library_the_cache_may_have_dropped_is_asked_for_again() {
     write(&world, [9, 11, 30, 5]);
     let (said, asked, b) = filled(&world);
     assert_eq!((asked, b), (json!(1), hours(11)));
-    assert!(said.contains("3 of the 4 libraries stand"), "{said}");
+    assert!(said.contains("4 of the 4 libraries stand"), "{said}");
     // a full cache drops next what is just past its oldest, so that is asked for before it goes
     let big = std::fs::File::create(shelf.join("big")).unwrap();
     big.set_len(18 << 30).unwrap();
@@ -583,16 +603,15 @@ fn a_library_the_cache_may_have_dropped_is_asked_for_again() {
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 // Catches a crate no test of the batch asked for left out of the cache; one built with other features than a test build's, which no builder
-// would be served; and a library compiled past the cache counted as standing in it.
+// would be served; a library compiled past the cache counted as standing in it, or never asked of it after; and one a red run compiled into
+// the cache counted as not standing, with no note left of it (S2215).
 #[test]
 fn promotion_s_green_run_compiles_every_library_into_the_cache_and_counts_those_that_stand() {
     let place = Place::new(0, SERVED);
     let world = promotion(&place, 0);
-    // a library compiled before the cache was there
-    let old = world.target.join("libd-12.rlib");
-    std::fs::write(&old, "").unwrap();
-    let file = std::fs::File::options().write(true).open(&old).unwrap();
-    file.set_modified(std::time::UNIX_EPOCH).unwrap();
+    // a library compiled before the cache was there, and one of a run that was red, so that no book tells of it
+    library(&world.target, "d", at(5), false);
+    library(&world.target, "c", at(5), true);
     let reply = answer(&world, "test", &[], false);
     assert_eq!(reply.code, 0, "{}", reply.stderr);
     assert!(reply.stdout.contains("3 of the 4 libraries stand in"));
@@ -604,15 +623,7 @@ fn promotion_s_green_run_compiles_every_library_into_the_cache_and_counts_those_
     // a note of each of the three, by which a task's tree gives up its own copy of `b`, and promotion's gives up none
     let notes = place.home.join(".cache/l7r-sccache/stands");
     assert_eq!(std::fs::read_dir(&notes).unwrap().count(), 3);
-    let print = world.target.join("debug/.fingerprint/b-12");
-    let copy = world.target.join("debug/deps/libb-12.rlib");
-    for (made, name) in [
-        (&print, "invoked.timestamp"),
-        (&world.target.join("debug/deps"), "libb-12.rlib"),
-    ] {
-        std::fs::create_dir_all(made).unwrap();
-        std::fs::write(made.join(name), "").unwrap();
-    }
+    let copy = library(&world.target, "b", at(5), false);
     std::fs::write(world.target.join(ONE_PATH), "").unwrap();
     place.shared().began(&world);
     assert!(copy.exists());
@@ -620,7 +631,7 @@ fn promotion_s_green_run_compiles_every_library_into_the_cache_and_counts_those_
     place.shared().began(&world);
     assert!(!copy.exists());
     place.held(&["check"], "t1");
-    // the next run compiles none again, and the kept book still has the three
+    // the next run asks the cache for the one it was never asked for, and for no other
     entry(&place.shelf().join("oldest"), at(1), at(1));
     let later = world.map(|w| World {
         shared: place.shared(),
@@ -628,12 +639,12 @@ fn promotion_s_green_run_compiles_every_library_into_the_cache_and_counts_those_
     });
     std::thread::sleep(std::time::Duration::from_millis(20));
     let said = fill::filled(&later);
-    assert!(said.contains("3 of the 4 libraries"), "{said}");
+    assert!(said.contains("4 of the 4 libraries"), "{said}");
     let lines = place.lines(fill::STEP);
     assert_eq!(lines.len(), 2);
     let counts = (&lines[1]["libraries"], &lines[1]["standing"]);
-    assert_eq!(counts, (&json!(4), &json!(3)));
-    assert_eq!(lines[1]["asked"], json!(0));
+    assert_eq!(counts, (&json!(4), &json!(4)));
+    assert_eq!(lines[1]["asked"], json!(1));
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.

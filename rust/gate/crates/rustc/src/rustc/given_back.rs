@@ -117,25 +117,24 @@ pub(super) fn noted<'a>(
     }
 }
 
-// The workspace's libraries of `target`'s test builds that were compiled past the cache: neither mark was left since cargo began the unit.
-fn past_the_cache(target: &Path) -> Vec<PathBuf> {
-    let debug = target.join("debug");
+// Whether the cache was asked for the library's file `at`: a mark was left since cargo began its unit. None for a file of no unit there.
+pub(super) fn asked(at: &Path) -> Option<bool> {
     let time = |at: PathBuf| std::fs::metadata(at).and_then(|m| m.modified()).ok();
-    let libraries = std::fs::read_dir(debug.join("deps"));
+    let (name, hash) = unit(at)?;
+    let print = at.parent()?.with_file_name(".fingerprint");
+    let print = print.join(format!("{name}-{hash}"));
+    let begun = time(print.join("invoked.timestamp"))?;
+    let marks = [ASKED, SERVED].map(|mark| time(print.join(mark)));
+    Some(marks.into_iter().flatten().any(|mark| mark >= begun))
+}
+
+// The workspace's libraries of `target`'s test builds that were compiled past the cache.
+fn past_the_cache(target: &Path) -> Vec<PathBuf> {
+    let libraries = std::fs::read_dir(target.join("debug/deps"));
     let found = libraries.into_iter().flatten().flatten().map(|e| e.path());
     found
         .filter(|at| at.extension().is_some_and(|e| e == "rlib"))
-        .filter(|at| {
-            let Some((name, hash)) = unit(at) else {
-                return false;
-            };
-            let print = debug.join(".fingerprint").join(format!("{name}-{hash}"));
-            let Some(begun) = time(print.join("invoked.timestamp")) else {
-                return false;
-            };
-            let marks = [ASKED, SERVED].map(|mark| time(print.join(mark)));
-            !marks.into_iter().flatten().any(|mark| mark >= begun)
-        })
+        .filter(|at| asked(at) == Some(false))
         .collect()
 }
 

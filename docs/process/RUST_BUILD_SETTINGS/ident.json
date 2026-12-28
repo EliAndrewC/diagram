@@ -5,6 +5,23 @@
   "triggers": [
     {
       "kind": "looks",
+      "task": "S2215",
+      "rule": "unchanged_from_cache",
+      "figures": {
+        "works": {
+          "by_hand": "the session: own copies of a library never noted, by copies.py of measurements/2026-12-27/standalone-s2215-fill-short, 505 on 2026-12-27, to be under 50"
+        },
+        "unbroken": {
+          "by_hand": "the session: the slowest tenth of promotion's runs, by promotion.py of measurements/2026-12-27/standalone-s1811-share-served, no longer by a half than 10.5 minutes",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: the event logs' Phase lines with step shared-fill and standing equal to libraries, one or more a day"
+        }
+      }
+    },
+    {
+      "kind": "looks",
       "task": "S2118",
       "rule": "unchanged_from_cache",
       "figures": {

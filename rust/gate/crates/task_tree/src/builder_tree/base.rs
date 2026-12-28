@@ -118,6 +118,12 @@ pub fn develop(
             said,
             "builder-tree: the tree stands at staging's tip {short} ({why}, 468 T49)"
         );
+        // PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start
+        // kept in the pool's log too: the brief a runner sends leaves the line out, so which case began a tree could not be counted (S2215)
+        super::log_line(
+            p,
+            &serde_json::json!({"utc": env.now, "event": "staging-start", "tree": tree, "detail": format!("{feature} {}", tasks.join(",")), "why": why}),
+        );
     }
     let at = builder_pool::base_ref(feature, tasks);
     git(&p.clone, &["update-ref", &at, &base]);

@@ -12,15 +12,19 @@
 // passed, and the builder who needs it compiles it.
 //
 // ITS COUNT, on its `Phase` line ([`STEP`]): `libraries`, the commit's own, and `standing`, those of them that went into the cache as they
-// were compiled, now or before. [`BOOK`] keeps each one's file and time in the target directory; a library compiled again past the cache
-// has another time and so stands no longer.
+// were compiled, by the mark the wrapper left (`given_back.rs`), whichever run compiled them. Until S2215 only a run that filled wrote down
+// what it had compiled, so what a red run compiled was counted as not standing, up to 73 of 108, and no note was left of it.
+//
+// A LIBRARY IS NAMED BY ITS OWN FILE, `deps/lib<name>-<hash>.rlib`, never by the link cargo makes to it one directory up, which 93 of 106
+// were (S2215): the link has no hash, so no note was left of it, and cargo makes it again without asking for a compile.
 //
 // A NOTE OF EACH THAT STANDS, for the builders' trees (`given_back.rs`): by it a tree gives up a copy of its own of a library the cache has.
 //
 // ONE THE CACHE MAY HAVE DROPPED IS ASKED FOR AGAIN (S2045; `asked` on the line). The book says what went in and not what is still there, and a
 // library nobody asked for since is dropped in time (42 h at 20 GiB, by the mean hour). The cache cannot be asked for a crate by name; a compile is the
 // question. So the file of each library as old as the cache's oldest entry is taken away, and cargo makes it again: served where it
-// stands, which counts as a read and keeps it, or compiled and stored where it is gone.
+// stands, which counts as a read and keeps it, or compiled and stored where it is gone. So is one the cache was never asked for. [`BOOK`]
+// keeps each library's file and time in the target directory, by which one made again since is left alone.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -29,7 +33,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde_json::{json, Value};
 
 use super::run::{cargo_call, run_in};
-use super::{cover, crates, family, map_work, phase, slot, World};
+use super::{cover, crates, family, given_back, map_work, phase, slot, World};
 
 pub(super) const STEP: &str = "shared-fill";
 pub(super) const BOOK: &str = "shared-fill.json";
@@ -60,9 +64,8 @@ pub(super) fn filled(world: &World) -> String {
         libraries.extend(built);
     }
     let count = libraries.len();
-    let since_then = stamp(since);
-    libraries.retain(|at, time| had.get(at) == Some(time) || *time >= since_then);
     let _ = std::fs::write(&book, json!(libraries).to_string());
+    libraries.retain(|at, _| given_back::asked(Path::new(at)) == Some(true));
     if let Some(edge) = edge {
         world.shared.noted(world, libraries.keys(), edge);
     }
@@ -82,11 +85,13 @@ pub(super) fn filled(world: &World) -> String {
     format!("rust-checks: {standing} of the {count} libraries stand in the compiler cache{short}\n")
 }
 
-// The libraries of the book `had` made before `edge` and not again since taken away, so that cargo makes them again: how many.
+// The libraries of the book `had` made before `edge`, or never asked of the cache, and not made again since taken away, so that cargo makes
+// them again: how many.
 fn asked_again(had: &BTreeMap<String, String>, edge: SystemTime) -> usize {
     let edge = stamp(edge);
     let old = had.iter().filter(|(at, time)| {
-        **time < edge && made(at).as_ref() == Some(time) && std::fs::remove_file(at).is_ok()
+        let due = **time < edge || given_back::asked(Path::new(at)) == Some(false);
+        due && made(at).as_ref() == Some(time) && std::fs::remove_file(at).is_ok()
     });
     old.count()
 }
@@ -124,11 +129,23 @@ fn libraries(stdout: &str) -> BTreeMap<String, String> {
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(|v| v["target"]["kind"][0] == "lib" && ours(&v["package_id"]))
         .filter_map(|v| {
-            let at = v["filenames"][0].as_str()?.to_owned();
+            let at = own_file(&v["filenames"])?;
             let time = made(&at)?;
             Some((at, time))
         })
         .collect()
+}
+
+// The library's own file among `files`, those of its unit cargo names: of one it links to one directory up, only the metadata beside it.
+fn own_file(files: &Value) -> Option<String> {
+    let mut files = files.as_array()?.iter().filter_map(Value::as_str);
+    let within = files.find(|f| Path::new(f).parent().is_some_and(|d| d.ends_with("deps")))?;
+    Some(
+        Path::new(within)
+            .with_extension("rlib")
+            .display()
+            .to_string(),
+    )
 }
 
 // Whether cargo's id of a package names one of this tree.

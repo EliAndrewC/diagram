@@ -203,3 +203,13 @@
   minutes with the fill, 10.7 before it.
 - **Measurements**: `measurements/2026-12-27/standalone-s1811-share-served/results.md`.
 - **Reopens**: 19% or less served over a day, by its `served.py`.
+
+## Promotion notes every library that stands, by its own file (2026-12-27, S2215)
+
+- **Weighed**: a further attempt after S1947, S1259, S2045 and S2118, not enough because their tests' cargo named a library otherwise than the real one, and
+  only a filling run kept the book: 35 to 66 of 108 libraries stood for hours.
+- **Taken**: `unchanged_from_cache`: a library stands by the wrapper's mark, not by a book only a filling run wrote, and is named by its file in `deps`, not by
+  cargo's link: 13 of 108 were noted, and 505 of 555 own copies in builders' trees never given up.
+- **Rejected**: a build of `staging` for the cache, which S2034 found to cost four times its gain.
+- **Measurements**: `measurements/2026-12-27/standalone-s2215-fill-short/results.md`.
+- **Reopens**: 50 own copies or more never noted, by its `copies.py`.
