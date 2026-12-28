@@ -25,9 +25,11 @@ use l7r_text::regex::Lazy;
 use l7r_text::shape::{blank, blank_heredocs, quoted_spans, strip_heredocs, strip_quotes};
 use l7r_tree_walk::tree::{uncommented, walk_scripts, Target, Walk};
 
+mod foreign;
 mod own_build;
 mod wrapped;
 mod writes;
+use interp::Body;
 pub use wrapped::wrapped;
 use wrapped::{group, makefile_for};
 use writes::{
@@ -270,6 +272,11 @@ fn beside_guards(cmd: &str, here: &str) -> bool {
             .any(|w| matches!(w[0], "cd" | "pushd") && to_guard(w[1]))
 }
 
+// Whether the command names an interpreter whose program is read by its joins alone.
+fn runs_foreign(cmd: &str) -> bool {
+    interp::OTHERS.iter().any(|lang| cmd.contains(lang))
+}
+
 // Whether the command writes a guard file from the shell: by the walk's writes, by the patterns over the text, or through an
 // interpreter - a shell's body judged as a command of its own, another's by the files it names - with a `for` loop's variable read once
 // for each word. `depth` counts the bodies and loops already entered.
@@ -287,6 +294,20 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
     // one walk is read for both questions, since it is the dearest reading of the command. A program that writes can join a guard file's
     // path from pieces that hold none of the names, so its joins are read as the paths they make
     let named_here = names(cmd) || beside_guards(cmd, here);
+    let inner =
+        |body: &str| guard_write(body, &strip_quotes(&strip_heredocs(body)), here, depth + 1);
+    let in_bodies = || {
+        depth < interp::DEPTH
+            && interp::bodies(cmd).iter().any(|body| match body {
+                Body::Shell(text) => inner(text),
+                Body::Program { lang, text } => interp::foreign_names_guard(lang, text, here),
+            })
+    };
+    // so can a Perl, Ruby or Node program, which the walk does not carry. No `for` loop is expanded for one: each word of each loop would
+    // be a reading of the whole command, for a command that names no guard file
+    if !named_here && runs_foreign(cmd) && in_bodies() {
+        return true;
+    }
     if !named_here && !cmd.contains("python") {
         return false;
     }
@@ -325,19 +346,9 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
             }
         });
     let raw = replace_suites(&raw);
-    let inner =
-        |body: &str| guard_write(body, &strip_quotes(&strip_heredocs(body)), here, depth + 1);
-    let deeper = || {
-        depth < interp::DEPTH
-            && (interp::bodies(cmd).iter().any(|(shell, body)| {
-                if *shell {
-                    inner(body)
-                } else {
-                    interp::program_names_guard(body, Some(here), false)
-                }
-            }) || interp::loop_expansions(cmd).iter().any(|e| inner(e)))
-    };
-    PY_WRITES.iter().any(|p| p.is_match(&raw)) || write_via_name(&raw) || deeper()
+    let in_loops =
+        || depth < interp::DEPTH && interp::loop_expansions(cmd).iter().any(|e| inner(e));
+    PY_WRITES.iter().any(|p| p.is_match(&raw)) || write_via_name(&raw) || in_bodies() || in_loops()
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
@@ -345,13 +356,23 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
 // Python program that names it and writes, or either inside a shell's body or a `for` loop. Only a write placed on that very file
 // counts: one the walk cannot place (`$F/Makefile`, a `find -exec`) keeps the comment, since the refusal it answers may be a fault.
 fn writes_project_makefile(cmd: &str, here: &str, depth: usize) -> bool {
+    let root = |p: &str| held(p) && project_makefile(p);
+    let inner = |body: &str| writes_project_makefile(body, here, depth + 1);
+    let in_bodies = || {
+        depth < interp::DEPTH
+            && interp::bodies(cmd).iter().any(|body| match body {
+                Body::Shell(text) => inner(text),
+                Body::Program { lang, text } => {
+                    interp::foreign_names(lang, text, here, &root).is_some()
+                }
+            })
+    };
     if !["Makefile", ".mk", "python"]
         .iter()
         .any(|w| cmd.contains(w))
     {
-        return false;
+        return runs_foreign(cmd) && in_bodies();
     }
-    let root = |p: &str| held(p) && project_makefile(p);
     let home = std::env::var("HOME").unwrap_or_default();
     let Walk { targets, .. } = walk_scripts(cmd, Some(here), "", &home);
     let placed = targets.iter().filter(|t| t.how != "read").any(|t| {
@@ -361,16 +382,9 @@ fn writes_project_makefile(cmd: &str, here: &str, depth: usize) -> bool {
             |b| interp::program_names(&interp::code(b), at, true, false, &root).is_some(),
         )
     });
-    let inner = |body: &str| writes_project_makefile(body, here, depth + 1);
     placed
-        || (depth < interp::DEPTH
-            && (interp::bodies(cmd).iter().any(|(shell, body)| {
-                if *shell {
-                    inner(body)
-                } else {
-                    interp::program_names(body, Some(here), false, false, &root).is_some()
-                }
-            }) || interp::loop_expansions(cmd).iter().any(|e| inner(e))))
+        || in_bodies()
+        || (depth < interp::DEPTH && interp::loop_expansions(cmd).iter().any(|e| inner(e)))
 }
 
 // `cmd` with heredoc bodies and quoted strings replaced by spaces of the same length, so a match in it sits at the same offset in the raw text.

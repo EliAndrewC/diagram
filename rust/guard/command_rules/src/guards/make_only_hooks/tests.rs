@@ -460,6 +460,7 @@ fn no_comment_passes_a_shell_write_of_the_root_makefile() {
         "python3 w.py".to_owned(),
         "bash -c 'sed -i s/a/b/ Makefile'".to_owned(),
         "perl -e 'open(F, \">\", \"Makefile\")'".to_owned(),
+        "perl -e 'open(F, \">\", \"Make\" . \"file\")'".to_owned(),
         "for f in a.py Makefile; do sed -i s/a/b/ $f; done".to_owned(),
         "sed -i s/a/b/ scripts/make/gate.mk".to_owned(),
         "cd scripts/make && printf x >> gate.mk".to_owned(),

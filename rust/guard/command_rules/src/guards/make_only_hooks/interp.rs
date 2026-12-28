@@ -6,8 +6,8 @@
 //   `l7r_tree_walk::tree::program` and re-exported here for the README and gate-write guards. A guard directory named counts
 //   (`Path('rust/guard/src/guards') / name`).
 // - a shell's body (`bash -c '...'`, `bash <<EOF`, `cat <<EOF | bash`): judged as a command of its own.
-// - a Perl, Ruby or Node body (`-e '...'` or a heredoc): it has no reader of its own, so its literals are read as Python's are, and none
-//   is exempted as a read.
+// - a Perl, Ruby or Node body (`-e '...'` or a heredoc): its literals are read as Python's are, none exempted as a read, and then the
+//   paths it joins from pieces, by the program written in Python's spelling (`foreign`).
 //
 // A `for` loop's variable is read once for each of its first 20 words, so `for f in Makefile; do tee $f` writes the Makefile.
 
@@ -16,6 +16,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 
+use super::foreign;
 use crate::guards::guard_file_hooks::{held, named};
 use l7r_text::shape::{DELIMITER, DELIMITER_END};
 pub(crate) use l7r_tree_walk::tree::program::{code, joined, program_names};
@@ -33,9 +34,11 @@ static SHELL_C: LazyLock<Regex> = LazyLock::new(|| {
 // A Perl, Ruby or Node `-e` program.
 static OTHER_E: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r#"(?:^|[\s;&|(])(?:\S*/)?(?:perl|ruby|node)\s+(?:-[a-zA-Z0-9]+\s+)*-[a-zA-Z]*e\s+(?:'([^']*)'|"((?:\\.|[^"\\])*)")"#,
+        r#"(?:^|[\s;&|(])(?:\S*/)?(perl|ruby|node)\s+(?:-[a-zA-Z0-9]+\s+)*-[a-zA-Z]*e\s+(?:'([^']*)'|"((?:\\.|[^"\\])*)")"#,
     )
 });
+// What a backslash keeps as written inside a shell's double quotes.
+static ESCAPED: LazyLock<Regex> = LazyLock::new(|| re(r#"\\([$`"\\])"#));
 // A heredoc, its groups 1 the delimiter, 2 the opener's words after it, 3 the body (`l7r_tree_walk::tree::python`'s shape).
 static HEREDOC: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
@@ -49,7 +52,7 @@ static PIPED_TO: LazyLock<Regex> =
 static FOR_LOOP: LazyLock<Regex> =
     LazyLock::new(|| re(r"\bfor\s+([A-Za-z_]\w*)\s+in\s+([^;\n]*?)\s*(?:;|\n)\s*do\b"));
 const SHELLS: [&str; 4] = ["bash", "sh", "dash", "zsh"];
-const OTHERS: [&str; 3] = ["perl", "ruby", "node"];
+pub(super) const OTHERS: [&str; 3] = ["perl", "ruby", "node"];
 // How deep a body inside a body is read (`bash -c "bash -c ..."`): a guess, chosen to lie past any command seen.
 pub(super) const DEPTH: usize = 3;
 
@@ -96,6 +99,24 @@ fn spells_a_file(p: &str) -> bool {
 pub(super) fn program_names_guard(body: &str, dir: Option<&str>, reads: bool) -> bool {
     let dir = dir.filter(|_| !moves(body));
     program_names(body, dir, reads, false, &but_words(dir, guard_path)).is_some()
+}
+
+// The first path a Perl, Ruby or Node program names, spelled whole or joined from pieces, that `wanted` takes.
+pub(super) fn foreign_names(
+    lang: &str,
+    body: &str,
+    dir: &str,
+    wanted: &dyn Fn(&str) -> bool,
+) -> Option<String> {
+    let dir = Some(dir).filter(|_| !moves(body));
+    let named = |text: &str| program_names(text, dir, false, false, wanted);
+    named(body).or_else(|| named(&foreign::python(lang, body)))
+}
+
+// Whether a Perl, Ruby or Node program names a guard file.
+pub(super) fn foreign_names_guard(lang: &str, body: &str, dir: &str) -> bool {
+    let within = Some(dir).filter(|_| !moves(body));
+    foreign_names(lang, body, dir, &but_words(within, guard_path)).is_some()
 }
 
 // A program with the paths it joins from pieces written whole, a guard file's among them; None where it joins none.
@@ -147,29 +168,38 @@ fn fed(cmd: &str, start: usize, rest: &str) -> Option<String> {
         })
 }
 
-// The bodies a command hands an interpreter that is not Python: (a shell's, the body).
-pub(super) fn bodies(cmd: &str) -> Vec<(bool, String)> {
-    let text = |c: &Captures, a: usize, b: usize| {
-        c.get(a)
-            .or_else(|| c.get(b))
-            .map_or("", |m| m.as_str())
-            .to_owned()
-    };
-    let mut out: Vec<(bool, String)> = SHELL_C
+// What an interpreter's body is written in: a shell's words, or the language of a program.
+pub(super) enum Body {
+    Shell(String),
+    Program { lang: String, text: String },
+}
+
+// The bodies a command hands an interpreter that is not Python.
+pub(super) fn bodies(cmd: &str) -> Vec<Body> {
+    let text = |c: &Captures, n: usize| c.get(n).map_or("", |m| m.as_str()).to_owned();
+    let mut out: Vec<Body> = SHELL_C
         .captures_iter(cmd)
         .map_while(Result::ok)
-        .map(|c| (true, text(&c, 1, 2)))
+        .map(|c| Body::Shell(text(&c, 1) + &text(&c, 2)))
         .collect();
     out.extend(
         OTHER_E
             .captures_iter(cmd)
             .map_while(Result::ok)
-            .map(|c| (false, text(&c, 1, 2))),
+            .map(|c| Body::Program {
+                lang: text(&c, 1),
+                text: text(&c, 2) + &ESCAPED.replace_all(&text(&c, 3), "$1"),
+            }),
     );
     for c in HEREDOC.captures_iter(cmd).map_while(Result::ok) {
-        let (start, rest) = (c.get(0).map_or(0, |m| m.start()), text(&c, 2, 2));
-        if let Some(head) = fed(cmd, start, &rest) {
-            out.push((SHELLS.contains(&head.as_str()), text(&c, 3, 3)));
+        let start = c.get(0).map_or(0, |m| m.start());
+        if let Some(lang) = fed(cmd, start, &text(&c, 2)) {
+            let text = text(&c, 3);
+            out.push(if SHELLS.contains(&lang.as_str()) {
+                Body::Shell(text)
+            } else {
+                Body::Program { lang, text }
+            });
         }
     }
     out

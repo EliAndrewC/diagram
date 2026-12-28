@@ -184,3 +184,13 @@
 - **Rejected**: the directory alone: it also refused programs that only move a test, or list files.
 - **Reopens**: a guard file written from inside `rust/guard` that this reading let through, a path the program takes from its arguments
   apart; or, of its refusals there, more than 1 in 10 of commands that write no guard file.
+
+## 2026-12-27: a path joined from pieces in Perl, Ruby or Node (S2114)
+
+- **Weighed**: a further attempt after 449 T227, 451 T87, S1399, S2173 and S2099, not enough because the rule was too loose: S2099 taught the
+  reading Python's joins alone, and left these three languages said and filed. A reader of joins for each language; the program written in Python's spelling
+  and given to the one reader there is; or S1399's look after the command alone.
+- **Taken**: the second, `shell_route`: Perl's `.` and `"$G/x"`, Ruby's `"#{G}/x"`, Node's template strings, `+` and the calls that join a path. Of
+  3,552 commands of a week that run one of the three, none is newly refused, and no verdict changed.
+- **Rejected**: a reader for each: three more copies of one rule to keep alike. S1399's look alone: it tells of a write already made.
+- **Reopens**: a guard file written by such a program through a join that this reading let through; or a refusal of one that writes none.

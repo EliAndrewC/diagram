@@ -50,7 +50,7 @@ holds a shell, so this one does not try: it makes such an edit deliberate, with 
   comment too, wherever the guard can place the write on that file. One it cannot place still passes on the comment, since the
   refusal there may be a fault. A marker inside the text written does not count, since a guard file may hold one
   already. A path is read from where the shell stands, so one that names only its end is found too, but not one a program takes from its
-  arguments. A path that a Python program joins from pieces is read as the path they make; one it makes by `%` or `format`, or keeps in a list
+  arguments. A path that a Python, Perl, Ruby or Node program joins from pieces is read as the path they make; one it makes by `%` or `format`, or keeps in a list
   that it builds in a loop, is not. A name fed through `xargs`, or a target in a variable the command does not set, is not seen, because the command is
   read before it runs. A command naming `CDPATH` or `worktree add` is judged by the names alone, scratch included, since either can
   make a path that looks like scratch a tree's and the walk cannot yet see where its writes land: a fixture `Makefile` written in

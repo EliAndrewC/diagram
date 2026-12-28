@@ -531,6 +531,42 @@ fn a_guard_files_path_in_pieces_is_a_guard_write() {
     assert_eq!(classify_at(cmd, "/x/rust/guard/shared/os/src"), "ok");
 }
 
+// Would catch: a guard file written by a Perl, Ruby or Node program that joins its path from pieces, which passed with no reason until
+// S2114; or a program refused that writes elsewhere, or only reads by a piece it computes.
+#[test]
+fn a_guard_files_path_in_pieces_of_another_language_is_a_guard_write() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    for cmd in [
+        "perl -e 'my $G = \"rust/guard/\"; open(F, \">\", $G . \"os/src/a.rs\"); print F 1'",
+        "perl -e '$G = \"rust/guard\"; open F, \">$G/os/src/a.rs\"'",
+        "perl -e \"\\$G = 'rust/guard'; open(F, '>', \\\"\\$G/os/src/a.rs\\\")\"",
+        "perl - <<'E'\nmy $G = '.settings/';\nfor my $n (@ARGV, 'switches.toml') { open(my $f, '>', \"$G$n\"); }\nE",
+        "ruby -e 'G = \"rust/guard\"; File.write(\"#{G}/os/src/a.rs\", \"x\")'",
+        "ruby - <<'E'\nG = 'rust/guard'\n%w[a b].each do |n|\n  File.open(\"#{G}/#{n}/src/a.rs\", 'w') { |f| f }\nend\nE",
+        "node -e 'const g = \"rust/guard\"; fs.writeFileSync(`${g}/os/src/a.rs`, t)'",
+        "node <<'E'\nconst g = 'rust/guard'\nfor (const n of names) {\n  const p = path.join(g, `os/src/${n}.rs`)\n  fs.writeFileSync(p, t)\n}\nE",
+        "bash -c 'node -e \"fs.writeFileSync(\\\"Make\\\" + \\\"file\\\", t)\"'",
+    ] {
+        assert_eq!(v(cmd), "guard-write", "{cmd}");
+    }
+    for cmd in [
+        "perl -e '$G = \"rust/gate/\"; open(F, \">\", $G . \"os/src/a.rs\")'",
+        "perl -e '$G = \"rust/guard/\"; open(F, \"<\", \"$G$n/src/a.rs\"); print <F>'",
+        "ruby -e 'G = \"rust/guard\"; ns.each { |n| puts File.read(\"#{G}/#{n}/src/a.rs\") }'",
+        "node -e 'const g = \"rust/guard\"; names.map(n => fs.readFileSync(`${g}/${n}/src/a.rs`))'",
+        "node -e 'process.chdir(\"/tmp\"); console.log(\"a\" + \"b\")'",
+    ] {
+        assert_eq!(v(cmd), "ok", "{cmd}");
+    }
+    // standing among the sources, a word it joins is no file there, and a file it joins is one
+    let there = |cmd: &str| classify_at(cmd, "/x/rust/guard/shared/os/src");
+    assert_eq!(there("perl -e 'print \"a\" . \"b\", \",\"'"), "ok");
+    assert_eq!(
+        there("perl -e 'open(F, \">\", \"a\" . \".rs\")'"),
+        "guard-write"
+    );
+}
+
 // Would catch: a joined path's refusal that its reason does not clear, however the join is spelled, or that a marker among the pieces
 // clears.
 #[test]
