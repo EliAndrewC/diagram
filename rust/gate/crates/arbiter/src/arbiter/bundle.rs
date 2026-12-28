@@ -360,6 +360,29 @@ fn plan_gaps(d: &Path, trigger: &str) -> Vec<String> {
     gaps
 }
 
+// The count behind a plan or spec review's round trigger, or None for any other: the trigger's own number, and for a plan review the
+// record's rounds listed above it, more where the review-round guard left some out. The pair guard's count ([`round_counter`]) keeps
+// neither review, so it would say 0 beside any trigger.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
+fn fidelity_counter(d: Option<&Path>, trigger: &str) -> Option<String> {
+    let (unit, n) = trigger
+        .strip_prefix("round:spec-fidelity|")?
+        .rsplit_once('@')?;
+    let before = n.parse::<u64>().ok()?.saturating_sub(1);
+    let head = format!("## The round counter\n\nThe trigger is round {n}: the review-round guard counted {before} before it");
+    let Some((task, _)) = plan_round_of(trigger) else {
+        let pass = unit.rsplit_once('#')?.1;
+        return Some(format!("{head} in pass {pass} of the spec review. The list above holds every pass, so it may run longer.\n"));
+    };
+    let had = reviews::task_rounds(d?, task).len() as u64;
+    let more = if had > before {
+        "; the guard leaves out those before an arbiter's accept, those that judged another task's section too, and a CLEAR that no review gave"
+    } else {
+        ""
+    };
+    Some(format!("{head}. {task}'s record, listed above, holds {had}{more}. A round of the task's unfilled stub is in neither count.\n"))
+}
+
 // The MANIFEST's line naming the tree a plan review's trigger was read in, or None for any other trigger.
 fn tree_line(root: &Rooted, trigger: &str, owed: &Value) -> Option<String> {
     let plan = trigger.starts_with("round:spec-fidelity|plan:") || text(owed, "review") == "plan";
@@ -591,7 +614,8 @@ pub fn bundle(
         )?;
     }
     if trigger.starts_with("round:") && !unit.is_empty() {
-        parts.extend(round_counter(root, &unit));
+        let own = fidelity_counter(d.as_deref(), trigger);
+        parts.extend(own.map_or_else(|| round_counter(root, &unit), |c| vec![c]));
     }
     if trigger.starts_with("red-gate@") {
         parts.extend(red_gate_runs(root));

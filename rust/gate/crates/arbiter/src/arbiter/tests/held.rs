@@ -110,6 +110,43 @@ fn a_plan_round_is_bundled_from_the_builder_s_tree_that_holds_its_task() {
     assert!(!edits.contains("<why:"), "{edits}");
 }
 
+// The bundle counts the rounds its trigger counted. It would else say 0 of 0 beside a round 3, read from the pair guard's file, which
+// keeps no plan or spec review; a stub's round is in neither count, and a record longer than the guard's count says why.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
+#[test]
+fn a_plan_round_s_bundle_counts_what_its_trigger_counted() {
+    let (_held, m, coord, b1) = t78("s999-count");
+    std::fs::write(m.join(".git/review-rounds.json"), "{}").unwrap();
+    let pointer = l7r_os::tooling_home::pointer(&b1);
+    std::fs::create_dir_all(pointer.parent().unwrap()).unwrap();
+    std::fs::write(
+        &pointer,
+        r#"{"feature_directory": "specs/open/features/489-next"}"#,
+    )
+    .unwrap();
+    let stub = format!("### T78 {}", l7r_os::plan_text::STUB_TITLE);
+    let own = "### T78 the runner's wake";
+    let rounds = |rows: &[(&str, &str)]| {
+        l7r_records::features::testkit::review(
+            &b1.join("specs/open/features/489-next"),
+            review(rows),
+        );
+        bundled(&coord, ROUND, &[]).1
+    };
+    let two = rounds(&[(&stub, "CLEAR"), (own, "BLOCKED"), (own, "BLOCKED")]);
+    let said = "The trigger is round 3: the review-round guard counted 2 before it. T78's record, listed above, holds 2. ";
+    assert!(two.contains(said), "{two}");
+    assert!(!two.contains("of the 0 kept"), "{two}");
+    let three = rounds(&[(own, "CLEAR"), (own, "BLOCKED"), (own, "BLOCKED")]);
+    assert!(three.contains("holds 3; the guard leaves out"), "{three}");
+    let spec = bundled(&coord, "round:spec-fidelity|489-next#1@6", &[]).1;
+    let said = "The trigger is round 6: the review-round guard counted 5 before it in pass 1 of the spec review.";
+    assert!(
+        spec.contains(said) && !spec.contains("of the 0 kept"),
+        "{spec}"
+    );
+}
+
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds.
 #[test]

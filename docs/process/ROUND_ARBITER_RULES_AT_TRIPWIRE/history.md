@@ -148,3 +148,13 @@
 - **Taken**: S132's four stays for rounds with a CLEAR between them, each of which is a first look at a section changed since, and its look at a text
   put back. A CLEAR that `make decide` wrote is no round.
 - **Reopens**: the arbiter accepting more than half of the plans that reach it so.
+
+## The count a plan or spec round's bundle states: the pair guard's file, or the trigger's (2026-12-28, S999, `round_capped`)
+
+- **Weighed**: a further attempt after 451 T462, 467 T15 and 494 T63, not enough because other: they mended which rounds count and which tree is
+  read, and the bundle's counter section still read the pair guard's file, which keeps no plan or spec review. Eight rulings from 2026-10-18 to
+  2026-12-18 met a count of 0 beside a round 3 to 6 (385 T17 to 489 T61).
+- **Rejected**: the section left out of such a bundle: the record can hold more rounds than the guard counts, and the arbiter would meet the two
+  numbers with no word on why.
+- **Taken**: the trigger's own number, beside what a plan review's record holds.
+- **Reopens**: a ruling whose `why` says that the bundle's count and its trigger's disagree.
