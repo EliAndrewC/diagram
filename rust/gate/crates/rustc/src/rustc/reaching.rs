@@ -148,10 +148,11 @@ fn beyond(
 // The changed names and each crate's pick.
 type Picks = (Vec<String>, Vec<Pick>);
 
-// What the run read of the tree, and the changed names with each of `found`'s pick; `Err` says why every one runs whole.
+// What the run read of the tree, and the changed names with each of `found`'s pick; `Err` says why every one runs whole. The tree is looked
+// at once for them all: the delta, the ids of its files and the changed lines each asked git of every file for themselves.
 fn picked(world: &World, found: &[PathBuf]) -> (Option<Kept>, Result<Picks, String>) {
     let mut read = None;
-    let picks = picked_by(world, found, &mut read);
+    let picks = l7r_base::untracked::held(|| picked_by(world, found, &mut read));
     (read, picks)
 }
 

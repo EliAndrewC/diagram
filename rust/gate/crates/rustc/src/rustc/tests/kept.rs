@@ -837,8 +837,51 @@ fn a_rebuilt_binary_keeps_its_views_and_a_moved_views_code_does_not() {
     );
     assert_eq!(stamp(), before);
     // the views code moved: nothing kept answers, and the cache is written again under the new stamp
-    let moved =
-        super::super::kept::code_ids_kept_by(&root, &ids, Some(&cache), "l7r-rust views other");
+    let moved = super::super::kept::code_ids_kept_by(
+        &root,
+        &ids,
+        (Some(&cache), None),
+        "l7r-rust views other",
+    );
     assert!(moved.0.is_empty());
     assert_eq!(stamp(), "l7r-rust views other");
+}
+
+// Each tree computed the views of every file its new commit had moved, though another tree had them. A second tree reads none of the
+// files the first has read, a list that has grown far past one tree's files starts again from one tree's, and an edit of a file or two
+// neither reads the list nor writes it.
+#[test]
+fn a_tree_takes_the_views_another_has_computed_and_the_shared_list_stays_bounded() {
+    const FILES: usize = super::super::kept::MOVED;
+    let (root, _, _) = two_crates();
+    let shared = root.join("shared");
+    let path = |n: usize| format!("rust/a/src/m{n}.rs");
+    // `edited` files stand under another id than the rest
+    let views = |own: &str, id: &str, edited: usize| {
+        let named = |n| if n < edited { "edited" } else { id };
+        let ids: BTreeMap<_, _> = (0..FILES).map(|n| (path(n), named(n).to_owned())).collect();
+        let files = (Some(root.join(own)), Some(shared.as_path()));
+        super::super::kept::code_ids_kept_by(&root, &ids, (files.0.as_deref(), files.1), "stamp")
+    };
+    let put =
+        || (0..FILES).for_each(|n| std::fs::write(root.join(path(n)), "fn f() {}\n").unwrap());
+    let held = || std::fs::read_to_string(&shared).unwrap().lines().count() - 1;
+    put();
+    let first = views("one", "id1", 0);
+    // the files gone, only what the first tree kept for all can answer
+    (0..FILES).for_each(|n| std::fs::remove_file(root.join(path(n))).unwrap());
+    assert_eq!(views("two", "id1", 0), first);
+    assert!(views("two", "id2", 0).0.is_empty());
+    put();
+    let grown: Vec<usize> = ["id2", "id3", "id4", "id5"]
+        .iter()
+        .map(|id| {
+            views("two", id, 0);
+            held() / FILES
+        })
+        .collect();
+    assert_eq!(grown, [2, 3, 4, 1]);
+    // one file edited: computed, and the shared list left as it is
+    assert_eq!(views("two", "id5", 1).0.len(), FILES);
+    assert_eq!(held(), FILES);
 }

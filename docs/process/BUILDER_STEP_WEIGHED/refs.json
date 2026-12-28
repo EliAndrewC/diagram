@@ -42,6 +42,10 @@
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.own_page_told"
     },
@@ -192,27 +196,7 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "docs/process/reviewer-notes/part-10.md"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "docs/process/reviewer-notes/part-20.md"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S120"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S862"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S1303"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S1904"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -224,27 +208,7 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S1958"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2208"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2228"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2256"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2274"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2279"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -284,34 +248,106 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "464 T123"
+      "name": "S2361"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "464 T153"
+      "name": "S2366"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "501 T91"
+      "name": "S2373"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "503 T58"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "516 T01"
+      "name": "S2374"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "516 T08"
     },
     {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "docs/process/reviewer-notes/part-10.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "docs/process/reviewer-notes/part-20.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "S120"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "S1303"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "S1904"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "S1913"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "S1958"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "S2208"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "S2228"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "S2279"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "464 T123"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "464 T153"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "501 T91"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "503 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
+      "name": "516 T08"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
       "name": "525 T02"
     },
     {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
       "name": "529 T01"
     },
     {

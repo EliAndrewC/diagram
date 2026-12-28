@@ -20,6 +20,11 @@ pub(in crate::checks) const MAKES: [&str; 2] = ["builder-checks", "builder-done"
 // a builder, though they stand under its command and with a step's name.
 // PROCESS: BUILDER_STEP_WEIGHED.day_told
 const RECORDS: &str = "overlap";
+// How long the compiler cache's server lived, no step: it runs beside the others. And the checks a hand-in runs, each inside the step that
+// asked for it, whose time holds it already. The walk of the four-hourly look leaves out the same two (`rust/gate/crates/pace/src/pace/walk.rs`).
+// PROCESS: BUILDER_STEP_WEIGHED.day_told
+const SERVER: &str = "builder-checks:shared-build";
+const INSIDE: &str = "builder-done:check:";
 // A step is told of past this many times its stated minutes a day.
 // PROCESS: BUILDER_STEP_WEIGHED.day_told
 const PAST: f64 = 2.0;
@@ -125,7 +130,7 @@ fn whole(s: f64) -> i64 {
 }
 
 // Each step's time in `day` over every builder: a `Phase` line of the two commands keyed `<make target>:<step>`, a call of another
-// command of `told` keyed `make <target>`. A line of [`RECORDS`] is none. A span ending in the day is the day's.
+// command of `told` keyed `make <target>`. A line of [`RECORDS`], [`SERVER`] or [`INSIDE`] is none. A span ending in the day is the day's.
 pub(super) fn day(common: &Path, day: &str, told: &BTreeSet<String>) -> BTreeMap<String, Took> {
     let held = memory(common, day);
     let ends = [format!("\"t1\":\"{day}"), format!("\"t\":\"{day}")];
@@ -148,12 +153,15 @@ pub(super) fn day(common: &Path, day: &str, told: &BTreeSet<String>) -> BTreeMap
         if v["ev"] != "Phase" || !MAKES.contains(&text(v, "make")) || v["src"] == RECORDS {
             continue;
         }
+        let step = format!("{}:{}", text(v, "make"), text(v, "step"));
+        if step == SERVER || step.starts_with(INSIDE) {
+            continue;
+        }
         let tree = format!(
             "{} {}",
             file.split('-').next().unwrap_or_default(),
             text(v, "task")
         );
-        let step = format!("{}:{}", text(v, "make"), text(v, "step"));
         let (from, to) = (at(text(v, "t0")), at(text(v, "t1")));
         out.entry(step)
             .or_default()

@@ -194,3 +194,18 @@
 - **Rejected**: the index. No gain was seen on an ordinary change, where it spares some 90 to 560 small files and has itself to be opened, and a kept row
   can be wrong where a reader it leans on changes.
 - **Reopens**: a check that reads every setting in more than one builder's run in ten.
+
+## The pick looks once, and takes what another tree has read (2026-12-28, S2366)
+
+- **Weighed**: a further attempt after S156, S2225, S2286 and S2320, not enough because other: S156 moved the pick, S2225 cut what one run does again, S2286 took
+  the run's ends, S2320 made each look cheap; none counted the pick's three looks or saw that each tree read what another had read.
+- **Taken**: `builder_checks_cheap_first` served and unchanged. The pick looks at the tree once. A file's kept views are taken from one list for all trees where
+  the tree's own lacks 20 files or more (a GUESS), as after a new commit; an edit's few are computed, since the list costs more to read and write.
+- **Weighed**: S2225 turned down a kept reading, for want of a key and a place, at under two seconds. The key was there (path, content id, the stamp of
+  the code), and the reading was most of the pick where a tree had moved.
+- **Measurements**: 2.93 of the pick's 3.40 G instructions were views computed, where many files had moved (callgrind, the optimized build, 2026-12-28). By a
+  tree's own unoptimized build, one run each at a load of 44 to 58: 95.6 processor seconds with no list, 1.55 with the shared one alone. The build that
+  builders run was not timed after it: S2374.
+- **Rejected**: the shared list read at any file lacked: each edit would read and write it whole (found by the reader of the pick's row).
+- **Reopens**: the pick at 1.5 processor seconds or above at the median of a day's lines (a GUESS), or a promotion red on a test that a wrong line of the
+  shared list kept from being picked.

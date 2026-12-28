@@ -152,6 +152,7 @@
     "docs/process/process-decisions/part-9.md",
     "docs/process/question-lists/checks.md",
     "rust/gate/crates/checks/Cargo.toml",
+    "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/lane_batch/src/run/fixup/across.rs",
     "rust/gate/crates/lane_batch/src/run/fixup/across/tests.rs",
     "rust/gate/crates/rustc/src/rustc/across.rs",

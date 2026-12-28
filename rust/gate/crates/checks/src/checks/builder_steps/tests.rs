@@ -684,6 +684,30 @@ fn the_record_of_an_apply_is_no_carry_of_the_day() {
     assert_eq!((carry.times, carry.min), (1, 2.0));
 }
 
+// The session was told each day of the compiler cache's server and of a check inside a hand-in's step, as steps that no row names.
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn the_server_and_what_runs_inside_another_step_are_no_steps_of_the_day() {
+    let w = World::new("steps-inside");
+    let day = "2026-12-22";
+    let log = [
+        phase(day, "builder-checks", "shared-build", 20),
+        phase(day, "builder-done", "check:process-idents", 4),
+        phase(day, "builder-checks", "check:process-idents", 3),
+        phase(day, "builder-done", "write:lists", 5),
+    ];
+    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    let took = cost::day(&w.root().join(".git"), day, &BTreeSet::new());
+    let named: Vec<&str> = took.keys().map(String::as_str).collect();
+    assert_eq!(
+        named,
+        [
+            "builder-checks:check:process-idents",
+            "builder-done:write:lists"
+        ]
+    );
+}
+
 // Asserts BUILDER_STEP_WEIGHED.day_told
 #[test]
 fn a_day_s_steps_past_twice_their_stated_minutes_are_told_once_to_the_session() {

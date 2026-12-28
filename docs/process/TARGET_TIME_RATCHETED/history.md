@@ -171,3 +171,13 @@
   (measured 2026-12-28, the event log's last 1,694 runs). The rows above were written before this, the 3.3 after it.
 - **Rejected**: the older rows of the usage log written again. A look over hours before this landing has the old lump in `tests-min`.
 - **Reopens**: a look whose reader finds in `tests-min` time that ran no test, or `no-step-min` the largest part of three looks running (a GUESS).
+
+## 2026-12-28: what is no step is not walked (S2366)
+
+- **Weighed**: a further attempt after S2296 and S2341, not enough because of a plain bug: the walk's own comment called the compiler cache's server no step, and
+  the walk asked of it all the same, and of a check whose seconds the hand-in's step that ran it holds already. S2341 left out one kind of line
+  and not these. Both left out by name, against a mark in the log's lines.
+- **Taken**: `steps_walked` leaves out the cache's server and the checks a hand-in runs inside its own step, from the steps and from the time held. All 154 such
+  checks in the event log ran inside `write:lists` (measured 2026-12-28); one that ran in no other step would show as time no step names.
+- **Rejected**: a mark in each line of the log: the lines written so far would still be asked of.
+- **Reopens**: another line of the log that is no step, asked of at a look.

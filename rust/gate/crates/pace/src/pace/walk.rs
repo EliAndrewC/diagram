@@ -47,6 +47,8 @@ const MAKES: [&str; 2] = ["builder-checks", "builder-done"];
 const RECORDS: &str = "overlap";
 // How long the compiler cache's server lived, no step: it runs beside the others, and would hide the time none names.
 const SERVER: &str = "builder-checks:shared-build";
+// The checks a hand-in runs, each inside the step that asked for it (its part `lists`), whose seconds hold it already.
+const INSIDE: &str = "builder-done:check:";
 
 // A finished task that may be walked: its minutes at work, its sessions, and when its first line began.
 pub struct Walked<'a> {
@@ -151,8 +153,10 @@ fn took(read: &[Value], of: &Walked<'_>) -> BTreeMap<String, Took> {
         let Some(span) = span.filter(|s| within(*s)) else {
             continue;
         };
-        if MAKES.contains(&text(v, "make")) && v["src"] != RECORDS {
-            let step = format!("{}:{}", text(v, "make"), text(v, "step"));
+        let step = format!("{}:{}", text(v, "make"), text(v, "step"));
+        // left out of the time held too: one that ran in no other step after all would show as time none names
+        let none = v["src"] == RECORDS || step == SERVER || step.starts_with(INSIDE);
+        if MAKES.contains(&text(v, "make")) && !none {
             let run = v["run"].to_string();
             out.entry(step)
                 .or_default()
@@ -228,8 +232,11 @@ fn steps(
     rows: &[Value],
     (before, closed): (&[Value], &str),
 ) -> Vec<Value> {
-    let held = took.iter().filter(|(k, _)| *k != SERVER);
-    let held = minutes::held(held.flat_map(|(_, t)| t.spans.iter().copied()).collect());
+    let held = minutes::held(
+        took.values()
+            .flat_map(|t| t.spans.iter().copied())
+            .collect(),
+    );
     let mut each: Vec<(String, Option<&Value>, Took)> = Vec::new();
     for r in rows {
         let mut all = Took::default();

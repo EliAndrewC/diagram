@@ -445,6 +445,19 @@ fn the_first_pick_is_of_the_tree_handed_on_and_a_second_of_the_disk() {
     assert_eq!(exes, ["a-lib tests::holds tests::others"]);
 }
 
+// Three readings of the pick each had git look at every file of the tree (S2366).
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_pick_looks_at_the_tree_once() {
+    let (root, world) = shape();
+    edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
+    let answer = world.target.join("answer");
+    std::fs::write(&answer, "red\n").unwrap();
+    l7r_base::untracked::scans();
+    let (said, _, _) = after(&root, &world, "rust/a", Some(&answer));
+    assert_eq!((said.code, l7r_base::untracked::scans()), (1, 1));
+}
+
 // The binaries run where `a` is edited a second time between the run's first pick and the `go again` of the checks beside it, which name
 // `wrote` as the files they wrote. The answer is a pipe, so only a second reading can pick the test of that edit.
 fn again(wrote: Option<&str>) -> Vec<String> {

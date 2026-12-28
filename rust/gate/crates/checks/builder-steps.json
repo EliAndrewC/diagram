@@ -330,16 +330,47 @@
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-checks:test",
-        "builder-checks:build"
+        "builder-checks:build",
+        "builder-checks:shared-began",
+        "builder-checks:shared-back",
+        "builder-checks:times-back",
+        "builder-checks:times-kept",
+        "builder-checks:cache-stop"
       ],
-      "should": 4.6,
-      "should_sum": "one build of a crate's tests 3.5, the tests that reach the change 1, the pick of them 0.1 (GUESS from measured parts, S2311, 2026-12-28; takes: S2227 taken apart)",
+      "should": 4.5,
+      "should_sum": "one build of a crate's tests 3.5, the tests that reach the change 1 (GUESS from measured parts, S2311, 2026-12-28; takes: S2227 taken apart). Not in the sum: the run's two ends (shared-began, shared-back, times-back, times-kept, cache-stop), which should take 0.21 and take 3.1. A row of their own was refused by its reader (aa4eff7b62364b290, 2026-12-28), and S2373 acts on it",
       "takes": 30,
       "judged": {
         "verdict": "adopt",
         "by": "a2b0e2c5c4d0cbd24",
         "on": "2026-12-28",
         "key": "7d2ed17057e855d1"
+      }
+    },
+    {
+      "step": "builder-checks: the pick of the tests",
+      "does": "reads which tests of the changed crates reach the change, for rust test --reaching to run those alone",
+      "catches": "every test of each changed crate run for a change that a part of them reaches",
+      "seen": "27 minutes a day of test time in changed crates spent on tests the change does not reach: 1,219 of 4,193 s by a replay of 275 changes over 18.3 hours of 2026-12-17 and 18, 4.4 s a change. Of the 29 red runs whose failing tests were found, among 45, it missed no real one (docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/results.md)",
+      "minutes_day": 298.9,
+      "gb_min_day": 62.7,
+      "waited": "not measured",
+      "measured": "2026-12-26, the busier of two days: 1,805 lines of the event log, 9.9 s each; 47.1 min in 465 lines on 2026-12-27, one written while the machine slept left out (make builder-steps-cost); 6.0 s each from 08:35Z on 2026-12-28 (the reader's count). That is more clock than the 4.4 s of tests it spares a change. Part of it is the tree's reading, which a run of whole crates does too: 4.2 s a run (docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md). 51 of 254 runs since 07:51Z on 2026-12-28 picked twice. All before S2366, which cuts its looks at the tree from three to one and its reading of files that another tree has read; S2374 times it on the build that builders run once that has landed, and says whether it stays",
+      "later": "Promotion runs each changed crate whole already, so nothing is left to it but the reds that builders now mend themselves. Without the pick a builder runs every test of each crate it changed, at every run.",
+      "approved": "it stood in rust test --reaching before this list, and S2256's reader adopted it there (verdicts-checks.md, as above); S2366 gives it a row of its own, and S2374 acts on what its reader finds",
+      "logged": [
+        "builder-checks:reach-pick"
+      ],
+      "logged_only": true,
+      "should": 0.36,
+      "should_sum": "three starts of git at 0.007 0.02, the ids of the index's 44,700 files 0.06, one look at the change (their times against the index) 0.04, the tree's list of views, 1.75 MB, read 0.03 and written again after an edit 0.01, the changed crates' sources, 0.2 to 1.8 MB, read and followed at some 20 MB a second 0.09, one start of cargo for its version 0.03, 15 patterns compiled at 0.005 0.08 (GUESS, S2366, 2026-12-28: git's parts timed, the others judged from callgrind's instruction counts). Where a new commit moved 20 files or more, the list of all trees too, up to 7 MB read and written: 0.2, once a commit; takes: the median of 152 lines of the event log on 2026-12-28, 07:51Z to 10:30Z, before S2366",
+      "takes": 3.1,
+      "task": "S2374",
+      "judged": {
+        "verdict": "adopt",
+        "by": "aa4eff7b62364b290",
+        "on": "2026-12-28",
+        "key": "49a279e960ccebd0"
       }
     },
     {
@@ -387,7 +418,9 @@
         "builder-checks:slot-small",
         "builder-checks:tool-build",
         "builder-checks:link-heal",
-        "builder-checks:tool-wait"
+        "builder-checks:tool-wait",
+        "builder-checks:lock-wait",
+        "builder-checks:tool-start"
       ],
       "logged_only": true,
       "should": 0.05,

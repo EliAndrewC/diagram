@@ -130,14 +130,7 @@ fn the_median_task_s_every_step_is_set_beside_what_it_should_take() {
     // a small command that no list names is the task's own; one that took a fifth of it is asked of
     assert_eq!(
         asked(&look),
-        [
-            walk::UNNAMED,
-            "builder-checks:shared-build",
-            "make pace",
-            IDENTS,
-            "make decide",
-            PICK
-        ]
+        [walk::UNNAMED, "make pace", IDENTS, "make decide", PICK]
     );
     let page = w.page(T0);
     for says in [
@@ -152,7 +145,7 @@ fn the_median_task_s_every_step_is_set_beside_what_it_should_take() {
         assert!(page.contains(says), "{says}\n{page}");
     }
     let (report, _) = w.cli(&["report"]);
-    let said = "steps-walked 10 of standalone S2  steps-asked 6  steps-asked-no-task 6  steps-no-should 1  look-processor-s ";
+    let said = "steps-walked 9 of standalone S2  steps-asked 5  steps-asked-no-task 5  steps-no-should 1  look-processor-s ";
     assert!(report.contains(said), "{report}");
 }
 
@@ -170,6 +163,25 @@ fn the_record_of_an_apply_is_no_carry_of_the_task() {
     let look = w.look(T0);
     let carry = of(&look, "builder-done:carry");
     assert_eq!((&carry["runs"], &carry["clock"]), (&json!(1), &json!(2.0)));
+}
+
+// A reader was asked how long the compiler cache's server lived, and of a check whose seconds the step that ran it holds already.
+// Asserts TARGET_TIME_RATCHETED.steps_walked
+#[test]
+fn the_server_and_what_runs_inside_another_step_are_no_steps() {
+    let w = world("walk-inside");
+    let done = |name: &str, at| step(&w, "S2", ("builder-done", name), at, &json!({"run": 7}));
+    done("write:lists", (300, 315));
+    done("check:process-idents", (301, 313));
+    let look = w.look(T0);
+    let steps = look["walk"]["steps"].as_array().unwrap();
+    let named = |n: &str| steps.iter().any(|s| s["step"] == n);
+    assert!(named("builder-done:write:lists"));
+    assert!(!named("builder-done:check:process-idents") && !named("builder-checks:shared-build"));
+    // the fifteen seconds of the step that ran the check, once
+    assert_eq!(of(&look, walk::UNNAMED)["clock"], json!(305.0));
+    let page = w.page(T0);
+    assert!(!page.contains("shared-build") && !page.contains("builder-done:check:"));
 }
 
 // Asked again while its task is open, a step would be filed at every look.

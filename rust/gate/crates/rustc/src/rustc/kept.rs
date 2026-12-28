@@ -34,6 +34,7 @@ pub(super) mod specs;
 pub(super) mod stood;
 mod test_files;
 pub(super) mod twice;
+mod views;
 use crate::Reply;
 pub(super) use alone::Told;
 pub(super) use forget::after_red;
@@ -48,6 +49,8 @@ use run_key::{keyed, run_key};
 pub(super) use said::bare;
 use stood::{keep_line, kept_lines, line_of, now, time_of};
 pub(super) use test_files::test_only;
+#[cfg(test)]
+pub(super) use views::MOVED;
 
 // What rustfmt reads beside a crate's own files: its configuration, wherever rustfmt finds it, though none need be there.
 const RUSTFMT: [&str; 4] = [
@@ -343,31 +346,31 @@ pub(super) fn code_ids(root: &Path, ids: &BTreeMap<String, String>) -> AllViews 
 // kept in `cache` under `<path> <blob id>` and a run reads only the files whose content moved. The cache's first line is the hash of
 // the code that computes a view (`code::stamp`), so a change to how a view is read starts it again and no other rebuild of the checks
 // does; it holds only the tree's current files, and is replaced whole by a rename, so two checks running at once each leave a whole
-// one.
+// one. What it lacks is looked for in the list every tree shares (`views.rs`).
 pub(super) fn code_ids_kept(
     root: &Path,
     ids: &BTreeMap<String, String>,
     cache: Option<&Path>,
 ) -> AllViews {
-    code_ids_kept_by(root, ids, cache, &code::stamp())
+    code_ids_kept_by(root, ids, (cache, None), &code::stamp())
 }
 
-// `code_ids_kept`, its cache stamped `stamp`: a kept cache is read only where its first line is that stamp.
+// `code_ids_kept`, its cache and the list every tree shares stamped `stamp`: either is read only where its first line is that stamp.
 pub(super) fn code_ids_kept_by(
     root: &Path,
     ids: &BTreeMap<String, String>,
-    cache: Option<&Path>,
+    (cache, shared): (Option<&Path>, Option<&Path>),
     stamp: &str,
 ) -> AllViews {
-    let text = cache
-        .and_then(|c| std::fs::read_to_string(c).ok())
-        .unwrap_or_default();
-    let same = text.lines().next() == Some(stamp);
-    let kept: BTreeMap<String, code::View> = if same {
-        text.lines().skip(1).filter_map(code::View::parse).collect()
-    } else {
-        BTreeMap::new()
-    };
+    let read = cache.and_then(|c| views::read(c, stamp));
+    let same = read.is_some();
+    let kept = read.unwrap_or_default();
+    let rust = |p: &str, id: &str| !id.is_empty() && crate::checks::has_ext(p, "rs");
+    let lacked = ids
+        .iter()
+        .filter(|(p, id)| rust(p, id) && !kept.contains_key(&format!("{p} {id}")));
+    let shared = shared.filter(|_| lacked.count() >= views::MOVED);
+    let mut shared = views::Shared::at(shared, stamp);
     let mut now: BTreeMap<String, code::View> = BTreeMap::new();
     let mut lints = BTreeSet::new();
     let (mut code, mut interface, mut includes, mut modules) = (
@@ -376,15 +379,14 @@ pub(super) fn code_ids_kept_by(
         Includes::new(),
         BTreeMap::new(),
     );
-    for (p, id) in ids
-        .iter()
-        .filter(|(p, id)| !id.is_empty() && crate::checks::has_ext(p, "rs"))
-    {
+    for (p, id) in ids.iter().filter(|(p, id)| rust(p, id)) {
         let at = format!("{p} {id}");
-        let views = kept.get(&at).cloned().or_else(|| {
+        let made = || {
             let t = std::fs::read_to_string(root.join(p)).ok()?;
             Some(code::View::of(p, &t))
-        });
+        };
+        let views = kept.get(&at).cloned();
+        let views = views.or_else(|| shared.or_made(&at, made));
         let Some(views) = views else { continue };
         code.insert(p.clone(), views.code().to_owned());
         interface.insert(p.clone(), views.interface().to_owned());
@@ -412,13 +414,9 @@ pub(super) fn code_ids_kept_by(
         }
     }
     if let Some(c) = cache.filter(|_| !same || now != kept) {
-        let body: String = now.iter().map(|(at, v)| v.line(at)).collect();
-        let tmp = c.with_extension(format!("{}.tmp", std::process::id()));
-        let _ = std::fs::create_dir_all(c.parent().unwrap_or(Path::new(".")));
-        if std::fs::write(&tmp, format!("{stamp}\n{body}")).is_ok() {
-            let _ = std::fs::rename(&tmp, c);
-        }
+        views::write(c, stamp, &now);
     }
+    shared.keep(&now);
     let tests = test_only(&modules, ids);
     (code, interface, includes, tests, lints)
 }
@@ -616,7 +614,10 @@ impl Kept {
         let (code, interface, includes, tests, lints) = if by_code {
             let cache =
                 (!git_dir.is_empty()).then(|| Path::new(&git_dir).join("rust-checks/code-views"));
-            code_ids_kept(&world.root, &ids, cache.as_deref())
+            let shared = l7r_text::layout::common_dir(&world.root)
+                .map(|c| c.join("rust-checks/code-views-shared"));
+            let files = (cache.as_deref(), shared.as_deref());
+            code_ids_kept_by(&world.root, &ids, files, &code::stamp())
         } else {
             (
                 BTreeMap::new(),
