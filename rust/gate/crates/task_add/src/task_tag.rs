@@ -1,5 +1,5 @@
 // `l7r-gate task-tag <feature> <task> <blocking|bugfix>` - `make task-tag F= T= TAG=blocking|bugfix`: the scheduling policy's class
-// mark written into an EXISTING open task, as `make task-add`'s `BLOCKING=1` and `BUGFIX=1` write it into a new one. The ranking
+// mark written into an EXISTING open task, as `make task-add`'s `BLOCKING=1` and `BUGFIX=` write it into a new one. The ranking
 // takes a task's class from its header, so without this one filed untagged could be raised only by editing the file by hand.
 //
 // WHAT IT WRITES: the class's field in the header of the task's file, `blocking: yes`. The rest of the file is kept, and nothing is staged or
@@ -115,7 +115,7 @@ fn tag(
     let flag = if mark == BLOCKING_TAG {
         "BLOCKING=1"
     } else {
-        "BUGFIX=1"
+        "BUGFIX=\"<severity> <day it happened>\""
     };
     let tagged = match own {
         Some((_, open)) => with_tag(&read_strict(path)?, task, mark, open),

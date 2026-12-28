@@ -367,13 +367,17 @@ fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
         env.push((format!("TASK_{}", name.trim()), value.to_owned()));
         rest = left;
     }
-    // the recipe hands these two on as words of the command
-    let flag = |k: &str| env.iter().any(|(name, v)| name == k && v == "1");
-    assert!(flag("TASK_BUGFIX") && !flag("TASK_BLOCKING"));
+    // the place left open is filled in by who runs it
+    let bug = env
+        .iter_mut()
+        .find(|(name, _)| name == "TASK_BUGFIX")
+        .unwrap();
+    assert!(bug.1.starts_with('<') && bug.1.ends_with('>'), "{}", bug.1);
+    bug.1 = "major 2026-12-25".to_owned();
     let title = "the runner starts no builder for 10 minutes, seen in lane.jsonl; not the memory";
     let handed: Vec<(&str, &str)> = env
         .iter()
-        .filter(|(k, _)| k != "TASK_TITLE" && k != "TASK_BUGFIX")
+        .filter(|(k, _)| k != "TASK_TITLE")
         .map(|(k, v)| (k.as_str(), v.as_str()))
         .collect();
     // it may be told of a second type its words show, which refuses nothing

@@ -173,7 +173,7 @@ fn the_line_holds_all_that_was_given() {
     let said = by_hand(&root, &args, "a hook's $HOME\n`x` \"y\"", &env);
     assert_eq!(
         last(&said),
-        r#"make task-add F='9001' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' TYPE='<what the work is on>' SORT='<the sort of work>' RULE='<serves, changes or adds IDENT.rule, or none: why>' BENEFIT_OK='nobody has counted it' PERF='1' BUGFIX='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
+        r#"make task-add F='9001' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' BUGFIX='<severity> <day it happened>' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' TYPE='<what the work is on>' SORT='<the sort of work>' RULE='<serves, changes or adds IDENT.rule, or none: why>' BENEFIT_OK='nobody has counted it' PERF='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
     );
 }
 
@@ -356,7 +356,7 @@ fn a_mark_given_as_any_other_value_is_refused() {
     let args = [&["9001"][..], &MARKS.map(|(_, flag, _)| flag)].concat();
     let said = by_hand(&root, &args, "a page", &env);
     assert_eq!(said.code, 2);
-    let why = "- PERF=no, BUGFIX=no, DETECTION=no, BLOCKING=no: give 1 for yes, 0 for no\n";
+    let why = "- PERF=no, DETECTION=no, BLOCKING=no: give 1 for yes, 0 for no\n";
     assert!(said.stderr.contains(why), "{}", said.stderr);
     for given in ["PERF='no'", "DETECTION='no'", "BLOCKING='no'"] {
         assert!(last(&said).contains(given), "{}", said.stderr);

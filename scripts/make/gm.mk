@@ -90,7 +90,7 @@ complaint-tick:  ## [project] {internal} the lane's runner, each hour: the numbe
 complaints:  ## [project] the GM's complaints: their words each time, whose turn each is and why, its numbers, the wrong ones, and its sources (S1842)
 	$(COMPLAINT_ASK)
 
-promise-ruled:  ## [project] record escalation-check's ruling (MODE PROMISE) on a standing change in how the session works, counted by make audit (461 T143); a FILE ruling names `<feature> T<n>` and tags its open box [bugfix], the policy's class, a title or a task with no open box refused naming make task-add BUGFIX=1 (461 T224)   RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE="<its words>" NAMED="<the guard, or the task filed>"
+promise-ruled:  ## [project] record escalation-check's ruling (MODE PROMISE) on a standing change in how the session works, counted by make audit (461 T143); a FILE ruling names `<feature> T<n>` and tags its open box [bugfix], the policy's class, a title or a task with no open box refused naming make task-add BUGFIX= (461 T224)   RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE="<its words>" NAMED="<the guard, or the task filed>"
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation promise-ruled "$$root" "$(RULING)" "$$PROMISE" "$$NAMED"
 
 # PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded

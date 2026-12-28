@@ -231,10 +231,17 @@ fn a_feature_that_takes_no_task_prints_the_standalone_filing_and_it_files() {
     landed(&root);
     let before = changed(&root);
     let title = "(waits: T07 lands) mend the hook's refusal";
-    let env = [&ANSWERS[..], &[("TASK_WAITS", "F9002.T01")]].concat();
+    let env = [
+        &ANSWERS[..],
+        &[
+            ("TASK_WAITS", "F9002.T01"),
+            ("TASK_BUGFIX", "minor 2026-12-01"),
+        ],
+    ]
+    .concat();
     let said = by_hand(&root, &["9003", "--bugfix"], title, &env);
     assert_eq!(said.code, 2);
-    let whole = "make task-add FORM='file' KIND='local/tooling' PRIORITY='no' BLOCKING='0' RESEARCH='rendering' LANDS_CODE='the hook'\\''s code' DOCS_MINUTES='0' TYPE='Hook' SORT='changed' SPEEDUP='no: it tells what a fault cost' RULE='none: a test'\\''s own task' WAITS='F9003.T07 F9002.T01' BUGFIX='1' TITLE='mend the hook'\\''s refusal'";
+    let whole = "make task-add FORM='file' KIND='local/tooling' PRIORITY='no' BLOCKING='0' BUGFIX='minor 2026-12-01' RESEARCH='rendering' LANDS_CODE='the hook'\\''s code' DOCS_MINUTES='0' TYPE='Hook' SORT='changed' SPEEDUP='no: it tells what a fault cost' RULE='none: a test'\\''s own task' WAITS='F9003.T07 F9002.T01' TITLE='mend the hook'\\''s refusal'";
     assert_eq!(last(&said), whole);
     let tail = format!("Or file it as a standalone task, which no cap counts:\n{whole}\n");
     assert!(said.stderr.contains("claim one first") && said.stderr.ends_with(&tail));
@@ -257,7 +264,10 @@ fn a_feature_that_takes_no_task_prints_the_standalone_filing_and_it_files() {
     put(&root, "specs/open/features/9003-z/spec.md", spec);
     assert_eq!(changed(&root), before);
     // the line as it was printed, run
-    let waits = [("TASK_WAITS", "F9003.T07 F9002.T01")];
+    let waits = [
+        ("TASK_WAITS", "F9003.T07 F9002.T01"),
+        ("TASK_BUGFIX", "minor 2026-12-01"),
+    ];
     let env = [&ANSWERS[..], &waits].concat();
     let title = "mend the hook's refusal";
     let filed = by_hand(&root, &["--form", "file", "--bugfix"], title, &env);

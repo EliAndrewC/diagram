@@ -35,7 +35,7 @@ fn world(root: &Path) -> (String, String) {
     let lines = [
         "- [ ] T1 one, restated".to_owned(),
         "- [x] T0 old".to_owned(),
-        format!("- [ ] T2 [bugfix] [regresses: {i}] a slip"),
+        format!("- [ ] T2 [bugfix] [severity: major 2026-12-01] [regresses: {i}] a slip"),
         format!("- [ ] T3 [bugfix] the gate after {i} refuses"),
         "- [ ] T4 [regresses: 468 T63] reopened".to_owned(),
         "- [ ] T5 [regresses: T0] old work".to_owned(),
@@ -70,6 +70,7 @@ fn ids(lines: &[String]) -> Vec<&str> {
 // Asserts NEW_TASKS_COUNTED_BY_KIND.regression_tagged.
 // Asserts NEW_TASKS_COUNTED_BY_KIND.undertagging_shown.
 // Asserts NEW_TASKS_COUNTED_BY_KIND.nothing_dropped.
+// Asserts TASK_IS_ITS_OWN_FILE.severity_said.
 #[test]
 fn the_window_classes_each_filing_and_drops_none() {
     let dir = tempfile_dir();
@@ -106,6 +107,7 @@ fn the_window_classes_each_filing_and_drops_none() {
         "the change landed in the window: 2 of 2 (1.000, about 1 in 1.0)",
         "naming a commit of the window: 1 - both together: 3 of 2",
         "resolves to nothing): 3 - with them counted as regressions too, the rate is at most 6 of 2",
+        "- bugs filed by severity: showstopper 0, critical 0, major 1, minor 0, theoretical 0; with none said 3\n",
         "Unclassified:\n- 471 T4: [regresses: 468 T63] reopened\n",
     ] {
         assert!(text.contains(want), "{want} in {text}");
@@ -118,6 +120,7 @@ fn the_window_classes_each_filing_and_drops_none() {
     l7r_gate_core::ci::fixtures::task_files(&home, list);
     let line = feature(root, &home, 4).unwrap();
     assert!(line.contains(": 2 of 4 (0.500, about 1 in 2.0) tagged of 4 tasks ticked; untagged `[bugfix]` lines naming a commit: 2; unclassified: 4 (all three counted: 8 of 4"), "{line}");
+    assert!(line.ends_with("; with none said 3"), "{line}");
 }
 
 fn window_text(root: &Path, w: (f64, f64), landed: &[(String, String)]) -> String {

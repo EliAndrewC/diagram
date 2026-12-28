@@ -10,7 +10,7 @@
 #   note = "<his words, dated>"
 #
 #   perf      performance work of any feature, the larger expected benefit first
-#   bugfix    a process bugfix, a task tagged [bugfix] (make task-add BUGFIX=1)
+#   bugfix    a process bugfix, a task tagged [bugfix] (make task-add BUGFIX=)
 #   none      alone: no class ranks
 #
 # A feature's rank is no rule, so this file refuses one: `make feature-rank F= FORM= WORDS=` writes it beside the pool, in

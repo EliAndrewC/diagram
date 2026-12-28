@@ -5,8 +5,8 @@
 //
 // - KIND=speed/... says whether it is `[blocking]` (BLOCKING=1) or not (BLOCKING=0). It is performance work by its kind, so its box is
 //   tagged `[perf]`, and the benefit step after this one asks for its `BENEFIT=`.
-// - A fix, KIND=local/... or a `[bugfix]` box (BUGFIX=1), says whether it is `[blocking]` (BLOCKING=1), `[perf]` (PERF=1) or neither
-//   (BLOCKING=0).
+// - A fix, KIND=local/..., says whether it is `[blocking]` (BLOCKING=1), `[perf]` (PERF=1) or neither
+//   (BLOCKING=0). A `[bugfix]` box is not asked: its severity says it (`severity.rs`).
 //
 // Any filing that gives PERF=1 is tagged `[perf]` too ([`tagged`]).
 //
@@ -30,11 +30,12 @@ pub(super) fn asked(title: &str, perf: bool, env: Env, need: bool) -> Result<Str
     let elsewhere = ["TASK_FOLD_INTO", "TASK_CLOSE_OUT"]
         .iter()
         .any(|name| !given(name).is_empty());
-    let answered = blocking(title) || detection(title) || given("TASK_BLOCKING") == "0";
+    let answered =
+        [blocking, detection, bugfix].iter().any(|is| is(title)) || given("TASK_BLOCKING") == "0";
     let perf = perf || performance("", title, "");
     let kind = of(title).and_then(Result::ok).map(|t| t.kind.word);
     let speed = kind == Some("speed");
-    let fix = kind == Some("local") || bugfix(title);
+    let fix = kind == Some("local");
     if !need || elsewhere || !(speed || fix) {
         return Ok(title.to_owned());
     }

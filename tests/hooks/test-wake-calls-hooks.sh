@@ -51,7 +51,7 @@ expect_quiet "" u6
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over.
 transcript 9
 run "" PreToolUse u9
-if [ "$RC" -eq 2 ] && grep -qF 'make task-add FORM=file BUGFIX=1' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the ninth command refused, got rc=$RC: $OUT"; fi
+if [ "$RC" -eq 2 ] && grep -qF 'make task-add FORM=file BUGFIX="<showstopper' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the ninth command refused, got rc=$RC: $OUT"; fi
 transcript 8
 expect_quiet "" u8
 transcript 5

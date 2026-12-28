@@ -98,7 +98,7 @@ One task for one cause, with the figures and the commits in it:
 
 - An open task holds it: add what this look found to it,
   `make task-add FOLD_INTO=<id> TITLE="<the look, the figures, what is new>"`. Answer `NOTE <id>`.
-- None does: file it, `make task-add FORM=file BUGFIX=1 PRIORITY=first FIGURE=<the figure> TITLE="<the cause, the figure now and what it needs, the tasks, the paths>"` with
+- None does: file it, `make task-add FORM=file BUGFIX="<severity> <day it happened>" PRIORITY=first FIGURE=<the figure> TITLE="<the cause, the figure now and what it needs, the tasks, the paths>"` with
   the other fields it asks for. Answer `TASK <id>`.
 - One landing did it, no mend is at hand and what it brought is worth less than it costs: file a task that takes it out, naming the commit and whether
   `git merge-tree --write-tree --merge-base=<commit> staging <commit>^` meets no conflict. Answer `OUT <id>`. You take nothing out yourself: a revert goes

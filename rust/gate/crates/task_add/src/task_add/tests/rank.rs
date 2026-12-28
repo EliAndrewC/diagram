@@ -1,6 +1,6 @@
 // `make task-add` asks a filing where the scheduling policy ranks it, since one that says nothing would be ranked as plain work. A
 // KIND=speed/ box is written `[perf]`, so its benefit is asked, and is asked whether it is [blocking] (BLOCKING=1 or 0). A fix -
-// KIND=local/ or BUGFIX=1 - is asked whether it is [blocking], [perf] or neither (BLOCKING=0). One that says none is refused,
+// KIND=local/ - is asked whether it is [blocking], [perf] or neither (BLOCKING=0). One that says none is refused,
 // nothing written.
 
 use l7r_gate_core::ci::fixtures::put;
@@ -40,15 +40,10 @@ fn world(
 fn a_speed_or_fix_filing_that_says_no_rank_is_refused() {
     let (_dir, add, tasks) = world("task-add-rank-refused");
     let ask = ASK;
-    // a local fix, a [bugfix] and a speed filing answering nothing, and a speed filing whose PERF=1 answers no blocking: refused,
+    // a local fix and a speed filing answering nothing, and a speed filing whose PERF=1 answers no blocking: refused,
     // nothing written, the answers named
     for (w, title, kind) in [
         (&["9001"][..], "the gate refuses", "local/tooling"),
-        (
-            &["9001"][..],
-            "[bugfix] the gate refuses",
-            "mechanism/tooling",
-        ),
         (&["9001"][..], "a faster loop", "speed/tooling"),
         (
             &["9001", "--performance"][..],

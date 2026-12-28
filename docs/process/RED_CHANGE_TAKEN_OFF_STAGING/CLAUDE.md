@@ -25,6 +25,6 @@ out (`built_on_leaves_too`).
   touches a path it added or a path under a directory it made. The batch's own fix-up stays, without its changes on those paths.
 - `unverified_moves_nothing`: a revert whose end does not verify, something left unfinished or its parent not the tip, moves no branch, and
   the tree is put back. Instead: nothing, since the runner's next step makes it again (`make lane-start` where the runner stopped); where it
-  ends so twice, file the fault with its words (`make task-add BUGFIX=1 BLOCKING=1`).
+  ends so twice, file the fault with its words (`make task-add BUGFIX="showstopper <day>"`).
 
 Nothing else is refused, and there is no escape.

@@ -49,7 +49,7 @@ type Merged = Result<(String, Vec<String>), Vec<String>>;
 // both are a step of a runner, which makes them again: that is enough where another writer was in the tree. The same end twice is a fault
 // of the tool's own, which no command of the reader's gets past.
 // PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.unverified_moves_nothing
-pub(super) const AGAIN: &str = " - where another writer was in the tree, nothing is owed: the runner's next step makes it again (make lane-start, where the runner stopped); where it ends so again, the tool is at fault: file it with these words (make task-add BUGFIX=1 BLOCKING=1)";
+pub(super) const AGAIN: &str = " - where another writer was in the tree, nothing is owed: the runner's next step makes it again (make lane-start, where the runner stopped); where it ends so again, the tool is at fault: file it with these words (make task-add BUGFIX=\"showstopper <day>\")";
 
 // What the taking came to.
 #[derive(Debug, Clone, PartialEq, Eq)]

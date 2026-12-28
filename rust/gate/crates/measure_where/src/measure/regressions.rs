@@ -18,7 +18,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::regresses::{self, Target};
-use l7r_lane::class_tags::bugfix;
+use l7r_lane::class_tags::{bugfix, severity};
 use l7r_records::features::lookup::{dir_named, is_home};
 use l7r_records::features::task_diff;
 use l7r_text::names::key_for;
@@ -49,6 +49,9 @@ pub struct Rate {
     pub outside: Vec<String>,
     pub named: Vec<String>,
     pub unclassified: Vec<String>,
+    // the bugs of each severity, in the order of `severity::ALL`, and those that say none
+    pub bugs: [usize; 5],
+    pub unsaid: usize,
 }
 
 // The number of a feature directory: `451` of `451-x`.
@@ -82,6 +85,13 @@ pub fn classify(
         ..Rate::default()
     };
     for f in filed {
+        if bugfix(&f.title) {
+            let said = severity::of(&f.title);
+            match severity::ALL.iter().position(|(s, ..)| Some(*s) == said) {
+                Some(i) => r.bugs[i] += 1,
+                None => r.unsaid += 1,
+            }
+        }
         let at = match regresses::of(&f.title) {
             Some(Ok(Target::Commit(sha))) => commit(&sha),
             Some(Ok(Target::Task(feature, id))) => {
@@ -125,6 +135,20 @@ fn per(n: usize, landed: usize) -> String {
     format!("{n} of {landed} ({:.3}, about 1 in {:.1})", x / y, y / x)
 }
 
+// The bugs filed, a count for each severity and no sum of them, in which those that never happened would hide one that stopped everyone.
+// PROCESS: TASK_IS_ITS_OWN_FILE.severity_said
+fn bugs(r: &Rate) -> String {
+    let each = severity::ALL.iter().zip(r.bugs);
+    let each: Vec<String> = each
+        .map(|((_, word, _), n)| format!("{word} {n}"))
+        .collect();
+    format!(
+        "bugs filed by severity: {}; with none said {}",
+        each.join(", "),
+        r.unsaid
+    )
+}
+
 fn listed(out: &mut String, head: &str, lines: &[String]) {
     if lines.is_empty() {
         return;
@@ -146,14 +170,15 @@ pub fn section(r: &Rate, landed: usize) -> String {
          - regressions, tagged `REGRESSES=` (make task-add), the change landed in the window: {}\n\
          - cross-check, untagged `[bugfix]` lines naming a commit of the window: {} - both together: {}\n\
          - unclassified (a tag or sha that resolves to nothing): {} - with them counted as regressions too, the rate is at most {}\n\
-         - tagged, the change landed outside the window (not in the rate): {}\n",
+         - tagged, the change landed outside the window (not in the rate): {}\n- {}\n",
         r.filed,
         per(r.tagged.len(), landed),
         r.named.len(),
         per(r.tagged.len() + r.named.len(), landed),
         r.unclassified.len(),
         per(r.tagged.len() + r.named.len() + r.unclassified.len(), landed),
-        r.outside.len()
+        r.outside.len(),
+        bugs(r)
     );
     listed(&mut out, "Tagged", &r.tagged);
     listed(&mut out, "Sha-named, untagged", &r.named);
@@ -166,11 +191,12 @@ pub fn section(r: &Rate, landed: usize) -> String {
 #[must_use]
 pub fn signal(r: &Rate, done: usize) -> String {
     format!(
-        "- regressions (471 T18, `make task-add REGRESSES=`): {} tagged of {done} tasks ticked; untagged `[bugfix]` lines naming a commit: {}; unclassified: {} (all three counted: {})",
+        "- regressions (471 T18, `make task-add REGRESSES=`): {} tagged of {done} tasks ticked; untagged `[bugfix]` lines naming a commit: {}; unclassified: {} (all three counted: {})\n- {}",
         per(r.tagged.len(), done),
         r.named.len(),
         r.unclassified.len(),
-        per(r.tagged.len() + r.named.len() + r.unclassified.len(), done)
+        per(r.tagged.len() + r.named.len() + r.unclassified.len(), done),
+        bugs(r)
     )
 }
 

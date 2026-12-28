@@ -32,6 +32,8 @@
   ],
   "named_by": [
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
     "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
     "docs/process/question-lists/task-handling.md",

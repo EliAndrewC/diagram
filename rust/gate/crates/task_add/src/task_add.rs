@@ -42,7 +42,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] RESEARCH=sources|physical|rendering [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a docs task, never of TYPE=Measurement] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [FIGURE=<a name in .settings/pace.json, or none:why>, asked of a Speed-up] [RULE=\"serves|changes <IDENT>.<rule>\"] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=\n";
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] RESEARCH=sources|physical|rendering [PERF=1] [BUGFIX=\"<severity> <day it happened>\"] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a docs task, never of TYPE=Measurement] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [FIGURE=<a name in .settings/pace.json, or none:why>, asked of a Speed-up] [RULE=\"serves|changes <IDENT>.<rule>\"] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=\n";
 
 // Whether a section's approach block routes a red result (its item 6) through neither `make arbiter-ask` nor `make budget-change`. It
 // asks the plan lint's own rule, so that no section is warned of here which `make decide` and `make plan-delta` would pass.
@@ -305,7 +305,9 @@ fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
 // refused is left out, and the next ones are asked of the line without it.
 fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (String, String) {
     let (env, need_kind) = asks.who();
-    let m = asks.or(regresses(title, env), &[], || title.to_owned());
+    // before the rank, which a bug's severity answers
+    let title = severity::written(title, asks);
+    let m = asks.or(regresses(&title, env), &[], || title.clone());
     // a title that carries a kind tag, malformed, is mended there
     let own = l7r_os::change_kind::carried(&m);
     let fields: &[&str] = if own { &[] } else { &["KIND"] };
@@ -614,6 +616,7 @@ mod rank;
 mod released;
 mod research;
 mod rule;
+mod severity;
 mod speed_up;
 mod subject;
 pub mod task_move;

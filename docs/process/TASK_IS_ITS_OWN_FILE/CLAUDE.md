@@ -36,8 +36,14 @@ A new task is a file of its own, named by its id alone, with a header that tools
   task is. A type refused lists the sorts of each type it may be and
   says which types do not stand alone, and a sort is asked for by its type, what was given kept:
   `TYPE='Move, <...>' SORT='split, <its type>: <...>'`. Told apart: a fault of the tree, a full feature, a malformed file and a red `make quick`.
-- `mark_yes_or_no`: `PERF=`, `BUGFIX=`, `BLOCKING=` and `DETECTION=` take 1 for yes, and 0 or nothing for no. Any other value is
+- `mark_yes_or_no`: `PERF=`, `BLOCKING=` and `DETECTION=` take 1 for yes, and 0 or nothing for no. Any other value is
   refused: give 1 or 0.
+- `severity_said`: a bug's task says how bad the bug is, by what happened, in `BUGFIX=` itself: `BUGFIX="major 2026-12-28 by S2100"`, the
+  day it last happened and, where known, the task or commit that brought it in. The word is the first that is true: showstopper (everyone is
+  stopped or much slowed), critical (work was lost, or a wrong result passed unseen), major (it costs time or tokens again and again, or
+  needs working round), minor (it cost little), theoretical (it never happened to us, so no day). A filing by hand with none is refused:
+  give it one. A showstopper is `blocking` by itself. It is a fact of the bug, and no priority. A count of bugs gives each
+  word its own number and never their sum. Bugs filed before it, or tagged by `make task-tag`, are not gone through.
 - `malformed_reported`: a file that breaks the header's form stays in every list, tagged malformed with each fault. Mend the file. The
   filing writes none: one that would be malformed is refused.
 - `line_not_read`: no tool reads an open task's line in a `tasks.md`, nor its section in a `plan.md` or a part of it: an open task is its file. A
@@ -47,4 +53,4 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `no_list_in_open`: an open feature has no `tasks.md` and no `tasks-done.md`, and no command makes one. `make spec-lint` names one in a
   feature that a change touches: file its open tasks, move a note that still serves to `plan.md`, delete it. A closed feature keeps its own.
 
-The refusals have no escape: give the filing its `F=` or `FORM=file`, its whole `TYPE=`, its `SPEEDUP=`, its `TOKENS=`, a Speed-up's `FIGURE=`, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.
+The refusals have no escape: give the filing its `F=` or `FORM=file`, its whole `TYPE=`, its `SPEEDUP=`, its `TOKENS=`, a Speed-up's `FIGURE=`, a bug's severity, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.

@@ -264,7 +264,8 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
         "a restart rule",
     ]);
     assert_eq!(code, 2);
-    let filing = "make task-add F=461 BUGFIX=1 TITLE=\"a restart rule\"";
+    let filing =
+        "make task-add F=461 BUGFIX=\"<severity> <day it happened>\" TITLE=\"a restart rule\"";
     assert!(err.contains(filing), "{err}");
     let rerun = "RULING=FILE PROMISE=\"restart, never kill\" NAMED=\"461 T<n>\"";
     assert!(err.contains(rerun), "{err}");

@@ -38,6 +38,10 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit, BUILDER_SCHEDULING_POLICY.ruled_priority_given_unasked"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/severity.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.severity_said, BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
     },
@@ -335,9 +339,11 @@
     "rust/gate/crates/task_add/src/task_add.rs",
     "rust/gate/crates/task_add/src/task_add/priority.rs",
     "rust/gate/crates/task_add/src/task_add/rank.rs",
+    "rust/gate/crates/task_add/src/task_add/severity.rs",
     "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
     "rust/gate/crates/task_add/src/task_add/tests/priority.rs",
     "rust/gate/crates/task_add/src/task_add/tests/rank.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/severity.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/close_out.rs",
     "rust/gate/crates/task_brief/src/builder_brief/departure.rs",
@@ -480,11 +486,19 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S2665"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "461 T222"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "461 T225"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "461 T228"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -4713,6 +4727,10 @@
       "rule": "BUILDER_SCHEDULING_POLICY.category_held"
     },
     {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
       "rule": "BUILDER_SCHEDULING_POLICY.first_at_every_wait"
     },
@@ -4813,6 +4831,10 @@
       "rule": "BUILDER_SCHEDULING_POLICY.ruled_priority_given_unasked"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/severity.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/tests/close_out_filings.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
@@ -4822,6 +4844,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/rank.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/severity.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.perf_by_benefit"
     },
     {

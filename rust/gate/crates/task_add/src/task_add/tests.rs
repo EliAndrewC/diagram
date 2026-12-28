@@ -393,7 +393,7 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
     assert_eq!(plan.matches("Questions: Speed-up").count(), 2);
 }
 
-// BUGFIX=1 tags the box `[bugfix]`, which the scheduling policy's one reader calls a process bugfix; a title that carries the tag
+// BUGFIX= tags the box `[bugfix]`, which the scheduling policy's one reader calls a process bugfix; a title that carries the tag
 // already is not tagged twice, and a plain filing is no bugfix.
 #[test]
 fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
@@ -423,10 +423,10 @@ fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
     assert!(bugfix(titles[0]) && bugfix(titles[1]) && !bugfix(titles[2]));
     // the usage names it
     let usage = cli(&words(&["9001", "--bugfix"]), &root, "").stderr;
-    assert!(usage.contains("[BUGFIX=1]"));
+    assert!(usage.contains("[BUGFIX=\"<severity>"));
 }
 
-// BLOCKING=1 tags the box `[blocking]`, the class the scheduling policy ranks above every other but `[detection]`. Beside BUGFIX=1
+// BLOCKING=1 tags the box `[blocking]`, the class the scheduling policy ranks above every other but `[detection]`. Beside BUGFIX=
 // both tags are written, blocking first; a title that carries the tag already is not tagged twice.
 #[test]
 fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
@@ -596,6 +596,7 @@ mod regresses;
 mod released;
 mod research;
 mod rule;
+mod severity;
 mod speed_up;
 mod waits;
 mod wrote;

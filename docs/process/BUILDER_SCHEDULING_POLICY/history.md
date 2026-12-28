@@ -218,3 +218,12 @@
   them. The size said at filing hardly follows what came (rank correlation 0.27).
 - **Reopens**: over 40 tasks that save time standing unstarted (a GUESS), when their size begins to matter; or, 700 tasks finished under it, more than 1 in 20 of them
   waiting over 50 tasks, or serious bugs waiting over 10 at the middle.
+
+## A bug's severity answers whether it is blocking (2026-12-28, S2665, `perf_by_benefit`)
+
+- **Weighed**: a further attempt after 501 T23, not enough because other: its question asked a bug's filer for a place in the order, and the
+  GM on 2026-12-28 wants what happened told, with no question added. `BLOCKING=` kept beside the severity, or answered by it.
+- **Taken**: `perf_by_benefit` as it now reads. A showstopper is written `[blocking]`; `BLOCKING=1` and `PERF=1` are taken of any bug that gives
+  them, and `stopped_bugfix_blocking` still lifts one that names a stopped lane, runner or landing (461 T228, T248).
+- **Rejected**: both asked: two answers to one question, which could disagree.
+- **Reopens**: a bug that stopped the lane or a runner found filed as less than a showstopper and ranked behind other work.

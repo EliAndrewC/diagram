@@ -123,3 +123,15 @@
   tasks that wait on others. The words taken ask 52 beside the 88 asked before; of the 16 of those that are open, 9 save tokens.
 - **Reopens**: of the filings asked by the new words and answered, fewer than 1 in 10 given the type (a GUESS); or an open task found that takes a step or a wait
   off builders or agents and neither has the type nor was asked.
+
+## A bug's task says how bad the bug is (2026-12-28, S2665, `severity_said`)
+
+- **Weighed**: a further attempt after 501 T23, S86, 471 T18 and 529 T14, not enough because a question was missing: they asked where a bug ranks, whether it
+  is one and what brought it in, and none how bad it was. A bug said `bugfix: yes` and no more. The GM, 2026-12-28: "an edge case that has not actually come up but could
+  ... is itself categorically different than something that causes real headaches for us", and "I do not want to just cargo cult those
+  things, especially if severity as its own field ends up being more overhead than what we actually need".
+- **Taken**: `severity_said`, the word in place of the 1, so that no question is added; `BLOCKING=`, asked of every bug until now, is
+  asked of none. What caused it is written as `REGRESSES=` writes it. `make task-time` counts each word apart.
+- **Rejected**: `bugfix: major` in place of `bugfix: yes`: every reader of the class, those of old measurements too, asks for `yes`.
+- **Rejected**: a severity asked of a `KIND=local/` filing with no `BUGFIX=`: a question added.
+- **Reopens**: once 50 bugs are filed with it, of twenty read by another more than 4 would be given another word (a GUESS), or nothing reads the field.

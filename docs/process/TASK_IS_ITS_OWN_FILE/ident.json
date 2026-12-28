@@ -7,6 +7,7 @@
     {"name": "filing-look-sample", "value": 100, "date": "2026-12-25", "measurement": null, "at": ".settings/knobs.json:filing-look-sample"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S2665", "rule": "severity_said", "past_cases": "caught 623 of 623, stopped 0 of 1798", "figures": {"works": {"by_hand": "the session: once 50 bugs are filed with a severity (nothing to count before; at the third look whatever stands), of the last twenty of them (git grep -l '^severity: ' develop -- specs, by the commit that added each), how many the reader, who filed none of them, would give another word, by their titles and the five on the card; above 4 is a miss; and of the last twenty tasks of kind local with no bugfix, how many are bugs, above 4 a miss", "no_command": "whether a word is the right one is a reading of what the bug did"}, "unbroken": {"by_hand": "the session: filings of the last 7 days refused for BUGFIX= again after a first refusal for it ('BUGFIX= is the first of these' twice for one title in the sessions' and builders' transcripts); above 2 is a miss", "no_command": "the count is asked at three looks only"}, "used": {"by_hand": "the session: places in rust/, tests and the filing's own crate aside, that read the severity (git grep -n 'severity::of' -- rust); 1 on 2026-12-28, the count by severity of make task-time, and S2451 is to add the queue's; at the third look 1 or fewer is a miss", "no_command": "git grep alone counts them, and no make target does"}}},
     {"kind": "looks", "task": "S2638", "rule": "tokens_asked", "past_cases": "caught 5 of 5, stopped 7 of 731", "figures": {"works": {"by_hand": "the session: standalone tasks filed in the last 7 days that take a step, a wait or a turn off builders or agents, read by their titles, and that neither have the type Token-efficiency nor stand with a tokens:no in make guard-log GUARD=task-add; 9 open ones on 2026-12-28, above 2 is a miss", "no_command": "whether a task takes a step off anyone is a reading of its title"}, "unbroken": {"by_hand": "the session: filings of the last 7 days by promotion's runner refused for TOKENS= (unfiled lines of the lane's log that hold TOKENS=); 4 from 2026-12-26 to 28 (S1997), above 0 is a miss, each a wake of the desk", "no_command": "the count is asked at three looks only"}, "used": {"by_hand": "the session: tokens:asked, tokens:yes and tokens:no rows of the last 7 days in make guard-log GUARD=task-add; 21, 11 and 24 from 2026-12-25 to 28, none at all is a miss, and fewer than 1 yes in 10 answers", "no_command": "the count is asked at three looks only"}}},
     {"kind": "looks", "task": "S1850", "rule": "refused_in_one", "figures": {"works": {"by_hand": "the session: filings of the week refused for a sort ('go by the sort of work it is' in the sessions' transcripts) after a refusal for their type; 8 on 2026-12-26 alone, above 2 is a miss"}, "unbroken": {"by_hand": "the session: filings of the week refused again although each place of the printed line was filled in with a sort it lists; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: refusals of the week that hold 'one for each type given that is listed here' in the sessions' transcripts; 0 is a miss"}}},
     {"kind": "looks", "task": "S2111", "rule": "no_list_in_open", "figures": {"works": {"by_hand": "the session: eject commits since S2111 landed that write a tasks.md or tasks-done.md under specs/open (`git log --grep='^eject: revert' --name-only develop -- 'specs/open/**/tasks.md' 'specs/open/**/tasks-done.md'`); 0 on 2026-12-27, above 0 is a miss"}, "unbroken": {"by_hand": "the session: eject lines of the week in the lane's log with a revert, whose `ticked` names a task its `unticked` does not though the tick is in the change or after it; 0 since 2026-12-25 17:00Z on 2026-12-27, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: eject lines of the week in the lane's log that name a task as `unticked`; 37 from 2026-12-20 to 2026-12-27, 0 is a miss"}}},
@@ -26,6 +27,10 @@
     }
   ],
   "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_add/src/task_add/severity.rs refuses a bug's filing that does not say its severity"
+    },
     {
       "kind": "tool",
       "what": "rust/gate/crates/task_add/src/task_add/subject.rs refuses a filing whose types say what is done and not on what"
@@ -82,6 +87,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/measure_where/src/measure/regressions/tests.rs::a_prefix_two_commits_share_is_nowhere_and_none_landed_is_said", "why": "how a commit is found for the regression rate, NEW_TASKS_COUNTED_BY_KIND's; the count by severity is asserted in the test beside it"},
     {"tests": "rust/gate/crates/plan/src/plan/once/tests.rs", "why": "that each file is read and made once a call, a cost and no card rule; the one test of a feature with no plan.md asserts line_not_read"},
     {"tests": "rust/gate/crates/task_add/src/task_withdraw/tests.rs", "why": "the withdrawal's other refusals and what it writes, which no card rule states; the tests of a task's own section assert line_not_read"},
     {"tests": "rust/gate/crates/task_add/src/task_withdraw/tests/e2e.rs", "why": "the withdrawal's event where git fails, which no card rule states"},

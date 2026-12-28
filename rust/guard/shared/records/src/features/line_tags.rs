@@ -8,6 +8,21 @@
 // the task's classes (`l7r_lane::class_tags`) ask too: with a second one, a moved task kept its class by one and lost it by the other.
 #[must_use]
 pub fn tagged(title: &str, tag: &str) -> bool {
+    found(title, |own| own == tag).is_some()
+}
+
+// What the tag `[<name>: <value>]` among them says, read as [`tagged`] reads.
+#[must_use]
+pub fn value<'t>(title: &'t str, name: &str) -> Option<&'t str> {
+    let of = |own: &'t str| {
+        let (key, value) = own.strip_prefix('[')?.strip_suffix(']')?.split_once(':')?;
+        (key == name).then(|| value.trim())
+    };
+    of(found(title, |own| of(own).is_some())?)
+}
+
+// The first of the tags `title` opens with that `is` takes.
+fn found<'t>(title: &'t str, is: impl Fn(&'t str) -> bool) -> Option<&'t str> {
     let mut rest = title;
     loop {
         let bracket = rest.strip_prefix('[').and_then(|r| r.split_once(']'));
@@ -15,14 +30,13 @@ pub fn tagged(title: &str, tag: &str) -> bool {
             .strip_prefix('(')
             .and_then(|r| r.split_once(')'))
             .filter(|(inside, _)| super::moved::is_old_reference(inside));
-        let Some((_, after)) = bracket.or(old) else {
-            return false;
-        };
+        let (_, after) = bracket.or(old)?;
         if !(after.is_empty() || after.starts_with(' ')) {
-            return false;
+            return None;
         }
-        if rest.strip_suffix(after) == Some(tag) {
-            return true;
+        let tag = rest.strip_suffix(after).filter(|tag| is(tag));
+        if tag.is_some() {
+            return tag;
         }
         rest = after.trim_start_matches(' ');
     }
@@ -59,6 +73,26 @@ mod tests {
             "[perf-ish] x",
         ] {
             assert!(!tagged(title, "[perf]"), "{title}");
+        }
+    }
+
+    // Would catch a value read from the title's prose, or from a tag whose name only opens like the one asked.
+    // Asserts TASK_IS_ITS_OWN_FILE.severity_said.
+    #[test]
+    fn a_tag_s_value_is_read_among_the_leading_tags_alone() {
+        let of = |title| value(title, "severity");
+        assert_eq!(
+            of("[bugfix] [severity: major 2026-12-28] x"),
+            Some("major 2026-12-28")
+        );
+        assert_eq!(of("(451 T509) [severity: minor] x"), Some("minor"));
+        for title in [
+            "x [severity: major]",
+            "[severity] x",
+            "[severity-x: major] x",
+            "",
+        ] {
+            assert_eq!(of(title), None, "{title}");
         }
     }
 }

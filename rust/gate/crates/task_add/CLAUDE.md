@@ -10,7 +10,7 @@ joins the run list or is held from it.
 In `src/task_add/`:
 
 - What a task gets: `id.rs` (the next free id, over every tree and branch), `kind.rs`, `procedure.rs` (also what a conversion touches),
-  `rank.rs`, `priority.rs` (its place on the priority's list), `waits.rs`, `checklist.rs` (what a measurement or a documents task answers).
+  `rank.rs`, `severity.rs` (how bad a bug is), `priority.rs` (its place on the priority's list), `waits.rs`, `checklist.rs` (what a measurement or a documents task answers).
 - What refuses a filing: `cap.rs` and `closed.rs` (a full or closed feature), `trivial.rs`, `carried.rs` (a batch's finding already filed),
   `held.rs` (a tree whose hand-in would not carry the task).
 - After it is written: `checked.rs` and `quick.rs` run `make quick`'s checks over it and take it out again on a new red.

@@ -10,6 +10,7 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_lane::class_tags::severity::PLACE;
 use l7r_records::features::waits;
 use l7r_text::py_text::strip;
 
@@ -23,6 +24,7 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
     ("KIND", "TASK_KIND", "<kind>/<domain>"),
     ("PRIORITY", "TASK_PRIORITY", "<first, last: reason, or no>"),
     ("BLOCKING", "TASK_BLOCKING", "<1 or 0>"),
+    ("BUGFIX", "TASK_BUGFIX", PLACE),
     (
         "RESEARCH",
         "TASK_RESEARCH",
@@ -80,11 +82,12 @@ const MARKS: [(&str, &str, &str); 4] = [
     ("BLOCKING", "TASK_BLOCKING", "--blocking"),
 ];
 
-// Refuses a class mark whose value is neither 1 nor 0, naming every one.
+// Refuses a class mark whose value is neither 1 nor 0, naming every one; `BUGFIX=` says a severity (`severity.rs`).
 // PROCESS: TASK_IS_ITS_OWN_FILE.mark_yes_or_no
 pub(super) fn marks_read(env: Env) -> Result<(), Reply> {
     let wrong: Vec<String> = MARKS
         .iter()
+        .filter(|(name, ..)| *name != "BUGFIX")
         .filter_map(|(name, var, _)| Some((name, env(var)?)))
         .filter(|(_, value)| !["", "0", "1"].contains(&strip(value)))
         .map(|(name, value)| format!("{name}={}", one_line(strip(&value))))
@@ -120,14 +123,15 @@ pub(super) fn given(env: Env, name: &str) -> Option<String> {
     Some(left.join(",")).filter(|left| !left.is_empty())
 }
 
-// `words` less what the Makefile made of a place left unfilled, a feature, a class mark's flag and `--physical`, and of a mark given as 0.
+// `words` less what the Makefile made of a place left unfilled, a feature, a class mark's flag and `--physical`, and of a mark given as 0. A `BUGFIX=`
+// left unfilled is a bug all the same, and is asked its severity.
 pub(super) fn filled(words: &[String], env: Env) -> Vec<String> {
     let open = |name: &str| env(name).is_some_and(|value| unfilled(&value));
     let no = |name: &str| open(name) || env(name).is_some_and(|value| strip(&value) == "0");
     let research = open("TASK_RESEARCH");
     let unmarked: Vec<&str> = MARKS
         .iter()
-        .filter(|(_, var, _)| no(var))
+        .filter(|(name, var, _)| no(var) && !(*name == "BUGFIX" && open(var)))
         .map(|(.., flag)| *flag)
         .collect();
     let out = |w: &str| w == HOME || unmarked.contains(&w) || (research && w == "--physical");
@@ -282,9 +286,8 @@ impl<'a> Asks<'a> {
                 put(name, place);
             }
         }
-        // `BLOCKING` is one of the fields above
-        for (name, var, flag) in &MARKS[..3] {
-            if has(flag) {
+        for (name, var, flag) in &MARKS {
+            if has(flag) && !FIELDS.iter().any(|(own, ..)| own == name) {
                 let value = (self.env)(var).filter(|v| !strip(v).is_empty());
                 put(name, value.as_deref().unwrap_or("1"));
             }

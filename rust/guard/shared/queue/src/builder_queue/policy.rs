@@ -20,7 +20,7 @@
 // ```text
 // class measurement note=<his words> a measurement, right after a feature `first` - the first class line or none
 // class perf note=<his words>        performance work first, of any feature (its [perf] tag or its PERF=1 checklist)
-// class bugfix note=<his words>      a process bugfix - a box tagged [bugfix] (make task-add BUGFIX=1), a defect's fix
+// class bugfix note=<his words>      a process bugfix - a box tagged [bugfix] (make task-add BUGFIX=), a defect's fix
 // <key> first note=<his words>       its every task after the showstoppers, ahead of every class and form
 // <key> all note=<his words>         the feature gets every builder it can use; others get what is left
 // <key> floor <n> note=<his words>   the feature always holds <n>; past them it fills only uncontended trees

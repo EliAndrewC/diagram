@@ -68,14 +68,13 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
         &[
             ("TASK_KIND", "local/tooling"),
             ("TASK_PROCEDURE", "conversion"),
-            // a fix says its rank, here neither blocking nor perf
-            ("TASK_BLOCKING", "0"),
+            ("TASK_BUGFIX", "theoretical"),
         ],
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         tasks().contains(
-            "- [ ] T02 [bugfix] [kind: local/tooling] [procedure: conversion] [rule: none: a test's own task] the gate refuses\n"
+            "- [ ] T02 [bugfix] [severity: theoretical] [kind: local/tooling] [procedure: conversion] [rule: none: a test's own task] the gate refuses\n"
         ),
         "{}",
         tasks()
