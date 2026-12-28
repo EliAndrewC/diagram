@@ -124,7 +124,15 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "S2607"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
       "name": "S2622"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "S2706"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
@@ -213,6 +221,10 @@
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
       "name": "S2300"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
+      "name": "S2706"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/2026-12-28/s2300-processor-speed/results.md",

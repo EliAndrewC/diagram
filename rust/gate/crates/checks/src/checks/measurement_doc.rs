@@ -79,12 +79,16 @@ pub(super) const NAMED: &[Entry] = &[
     Entry::Subcommand("lane watchdog screen-turns"),
     // everything drawn on the GM's screen that they did not ask for
     Entry::Subcommand("lane watchdog screen-drawn"),
+    // the share of the starts that passed over a weightier free task
+    Entry::Subcommand("lane watchdog passed-over"),
     // a slow run's figures, one for each question asked of it
     Entry::Subcommand("lane watchdog slow-run"),
     // the open tasks counted, by category on hold
     Entry::Subcommand("open-tasks"),
     // the GM's complaints with their numbers, asked of the guard by a recipe that names no verb
     Entry::Name("complaints"),
+    // the finished tasks held to their limits, its recipe running the gate from a shell variable
+    Entry::Name("pace"),
     // the figures of a process change's looks, its recipe's flag chosen by `COUNT=`
     Entry::Name("process-looks"),
     // a setting's trial judged by its figures, its recipe running the gate from a shell variable

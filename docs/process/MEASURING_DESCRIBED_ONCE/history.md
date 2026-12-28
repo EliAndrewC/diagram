@@ -105,3 +105,11 @@
   in place of the reasons it held.
 - **Rejected**: the reasons kept in both places: they would drift apart.
 - **Reopens**: he weighs them otherwise again.
+
+## Five more targets that landed without a line (2026-12-28, S2706, S2607)
+
+- **Weighed**: a further attempt after S162, S72 and S2018, not enough because nothing enforced the rule: each cleared the targets of its day, and the
+  hand-in does not ask the check, which S1493 is to mend. `settled`, `week-usage`, `passed-over`, `pace` and `spec-cycle` had come or changed since.
+- **Taken**: `report_named` as it stands: `passed-over` and `pace` entered in `NAMED`, and `settled`, `week-usage` and `passed-over` given a line.
+- **Taken**: `others_ruled_out` for `spec-cycle`: it has an amendment written and judged, and prints no figure.
+- **Reopens**: S1493 landed and a target still reaching `develop` unnamed.

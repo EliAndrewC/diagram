@@ -88,8 +88,8 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
 }
 
 // What each crate of the task gate may declare that its tests read. None declares a read under `specs/`, so a tick or `make task-add`
-// leaves their kept test results standing. `task_brief`'s tests read the make files and what a light tree is told to run, and `task_add`'s
-// the close-out workflow, whose tasks it files, and the questions it writes into a task.
+// leaves their kept test results standing. `task_brief`'s tests read the make files and what a light tree is told to run, `task_add`'s the
+// close-out workflow, whose tasks it files, and the questions it writes into a task, and `task_tree`'s the recipe of `procedure-take`.
 const TASK_READS: [(&str, &str); 6] = [
     (
         "task_brief",
@@ -101,7 +101,7 @@ const TASK_READS: [(&str, &str); 6] = [
     ),
     ("task", ""),
     ("task_base", ""),
-    ("task_tree", ""),
+    ("task_tree", r#"reads = ["Makefile", "scripts/make/"]"#),
     ("task_tick", ""),
 ];
 
