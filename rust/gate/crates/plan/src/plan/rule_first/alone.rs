@@ -62,7 +62,7 @@ pub fn shapes_process(path: &str) -> bool {
 }
 
 // Is `line`'s work, with `section` and the files `changed`, a change of our process, as far as its own words and files show?
-pub(in crate::plan) fn changes_process(line: &str, section: &str, changed: &[String]) -> bool {
+fn changes_process(line: &str, section: &str, changed: &[String]) -> bool {
     let named = matches!(
         rule::of_line(line).map(rule::read),
         Some(Ok(Said::Rules(_)))

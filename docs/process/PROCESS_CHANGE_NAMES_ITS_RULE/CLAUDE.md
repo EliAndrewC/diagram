@@ -58,7 +58,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   Those are searched in the bundle, by a second search, and `make rule-history HISTORIES=` reads both so. The card's
   new words are in `open-last.md`. A rule that stood on a card before the change may be the one the reviewer found.
 - `small_change_judged_at_first_look`: a small process change (`PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`), or one of documents alone with its
-  filing checklist answered, waits for no reviewer. Its hand-in asks that its rule is named and its questions are answered; once on `develop` for its first look its rule is judged with the hand fixes'.
+  filing checklist answered, waits for no reviewer. Its hand-in asks that its rule is named and its questions are answered. One that changes or
+  adds a process rule, by its field `rule` or by a card its commit touches, is judged with the hand fixes once on `develop` for its first look; one that does neither is judged by nobody.
   Of either, a block for left-out names that ask nothing more of the work files no task; the other blocks of these two share one open task.
 - `judged_without_a_plan_review`: a process change whose procedure or wording-only line lets it skip the
   plan review has its process rule judged alone: `make decide` prints the dispatch, and the hand-in and the tick refuse the work until the

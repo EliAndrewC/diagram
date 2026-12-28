@@ -14,7 +14,7 @@ omitClaudeMd: true
 
 Judges a DRAFT writeup the session is about to send the GM, item by item, and says which items deserve their attention and which should be cut. Use after a review agent returns findings and before any of them reach the GM, and before any message that puts a question or a decision to them. (A question about how the PROCESS goes - a cap, a waiver, a stuck choice of route - is not one of these: it goes to the round arbiter first, `make arbiter-ask`; feature 379.) The session that did the work is not a reliable judge of what is worth the GM's attention - it has just spent an hour inside the problem, so everything looks significant (`docs/process/reviews/part-1.md`).
 
-<!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
+<!-- The frontmatter description stays one sentence: each session is shown it every turn (feature 250). -->
 
 # Escalation check - is this actually worth the GM's attention?
 
@@ -118,6 +118,9 @@ Apply these in order. An item that fails any one of them is a CUT, and you say w
    comments, a past decision: CUT it, naming where the answer stands, and the session does as it says. Where the draft gives a specific reason to
    depart from that answer (it is stale, wrong, or older than a constraint), REWRITE: the departure and its reason are the
    item, never the question already answered, and it meets the other tests as any item does.
+<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds -->
+   **Whether to end or narrow a review or check agent** is answered so, its finds counted: serious faults in 5% of its runs keep it, or
+   edge cases in 20%. CUT: the session does so and tells him, quoting any words of his that asked for that check.
 3. **Does the GM's answer change what ships?** If the work lands the same either way, it is a line in
    a notes file, not a question. "Worth knowing" is not an escalation.
 <!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.question_cut -->

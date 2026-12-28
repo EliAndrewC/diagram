@@ -21,6 +21,9 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/results.md`). The finished diff is counted because nobody knows the size
   before the work. Do instead, at the setting: take the line out and send the section to review.
   - Its limit: one or two serious faults a day, by those figures (13 in 8 days), are now found later or not at all.
+- **`review_kept_by_its_finds`: a bar he has set answers the question.** Asked whether a look with 3 finds in 115 should end, the GM wrote that he should not have
+  been asked, "because don't we already have a process decision rule about this" (2026-12-28). It stood in the history alone, of plan reviews by size.
+  - Its limit: a count of what was found does not show what was missed, and a few dozen runs cannot tell 3% from 6%.
 - **`push_held`: a box can be ticked by a hand edit of `tasks.md`, which no tick refuses.** It is asked where the spec's
   review gate is, by the push to `main` (`sync-with-main`), the moment work becomes everyone's, and by each first pass, a
   landing's and a hand-in's, over its delta. It reads, at HEAD, each feature whose `specs/` directory the delta touches, its

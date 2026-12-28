@@ -3,7 +3,7 @@
 // <task>.**`. The question answered in the list does as well.
 //
 // WHAT CAN BE TOLD HERE is that the line holds the figures of a sum at all. Whether they are one is ruled by somebody other than its author:
-// the plan's reviewer, or for a change that owes no review the daily run on landed changes. Both are given [`JUDGED`].
+// the plan's reviewer, or for a small change of a process rule the run on landed changes. Both are given [`JUDGED`].
 //
 // PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another
 

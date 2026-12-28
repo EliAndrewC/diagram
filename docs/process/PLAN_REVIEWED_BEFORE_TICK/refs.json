@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/escalation-check.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds -->"
+    },
+    {
       "file": ".claude/agents/spec-cycle.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->"
     },
@@ -48,6 +52,10 @@
     {
       "file": "docs/process/feature-work/part-4.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->"
+    },
+    {
+      "file": "docs/process/question-lists/reviews.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds -->"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
@@ -387,6 +395,7 @@
     }
   ],
   "named_by": [
+    ".claude/agents/escalation-check.md",
     ".claude/agents/spec-cycle.md",
     ".claude/agents/spec-fidelity.md",
     ".claude/agents/tier-cycle.md",
@@ -424,6 +433,7 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
@@ -441,12 +451,15 @@
     "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/why.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -476,6 +489,7 @@
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-11.md",
     "docs/process/process-decisions/part-3.md",
+    "docs/process/question-lists/reviews.md",
     "docs/process/reviewer-notes/part-17.md",
     "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
@@ -558,6 +572,10 @@
   "names": [
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": ".claude/agents/escalation-check.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": ".claude/agents/spec-fidelity.md"
     },
     {
@@ -567,6 +585,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "docs/process/question-lists/measurements.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "docs/process/question-lists/reviews.md"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -618,11 +640,19 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1899"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1902"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1972"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -3991,6 +4021,10 @@
   ],
   "rules": [
     {
+      "file": ".claude/agents/escalation-check.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds"
+    },
+    {
       "file": ".claude/agents/spec-cycle.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
@@ -4075,6 +4109,10 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
     },
     {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/why.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds"
+    },
+    {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
     },
@@ -4137,6 +4175,10 @@
     {
       "file": "docs/process/feature-work/part-4.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.start_not_held"
+    },
+    {
+      "file": "docs/process/question-lists/reviews.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",

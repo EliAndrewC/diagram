@@ -6,7 +6,7 @@
 //
 // WHAT IS KEPT of its own is one file of rows in the git common directory ([`KEPT`]): each refusal over the line, with the line as it stood,
 // so that the same command run again is one refusal; and each second reading. A verdict is read where it was recorded: the plan review's
-// record, or the kept row of a landed change.
+// record, or the kept row of a landed change. A small speed-up that changes no process rule is owed no judge and is counted apart.
 // PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -19,8 +19,10 @@ use l7r_records::features::task_file::listed;
 use l7r_text::layout::common_dir;
 use serde_json::{json, Value};
 
+use super::checklist::judged_landed;
 use super::hand_fix::{self, rules_on_sum, SUM};
 use super::questions::{is_speed_up, should};
+use super::rule::{alters, FIELD};
 
 const KEPT: &str = "l7r-speed-aims.jsonl";
 // The day after the rule was written: a speed-up filed before it was asked for no such line.
@@ -38,6 +40,8 @@ struct Aim {
     passed: Option<bool>,
     // whether it landed unreviewed and its judge has not come yet
     waits: bool,
+    // whether it is owed no judge: a small change that changes no process rule
+    let_off: bool,
 }
 
 fn rows(common: &Path) -> Vec<Value> {
@@ -107,7 +111,9 @@ fn aims(root: &Path, common: &Path, filed: &BTreeSet<String>) -> Vec<Aim> {
             let short = task.id.rsplit('.').next().unwrap_or_default();
             let passed = ruling(&review["tasks"][short]);
             let passed = passed.or_else(|| kept.and_then(|r| ruling(&r["verdict"])));
+            let small = kept.is_none() && judged_landed(&task.text);
             out.push(Aim {
+                let_off: passed.is_none() && small && !task.other(FIELD).is_some_and(alters),
                 sum: should::sum_of(&task.text).to_owned(),
                 waits: passed.is_none() && kept.is_some_and(|r| r["verdict"].is_null()),
                 passed,
@@ -149,7 +155,8 @@ fn count(common: &Path, all: &[Aim]) -> String {
     }
     let of = |asked: fn(&Aim) -> bool| all.iter().filter(|a| asked(a)).count();
     let (waits, judged) = (of(|a| a.waits), of(|a| a.passed.is_some()));
-    let due = all.len() - waits;
+    let let_off = of(|a| a.let_off);
+    let due = all.len() - waits - let_off;
     let twice = |a: &&Aim| stops.get(a.task.as_str()).is_some_and(|n| *n > 1);
     let stopped = all.iter().filter(twice).count();
     let unsound = again.values().filter(|s| !**s).count();
@@ -162,7 +169,7 @@ fn count(common: &Path, all: &[Aim]) -> String {
         )
     };
     format!(
-        "speed-aims: {} finished speed-up(s) filed since {SINCE}\nUNJUDGED {}% ({} of {due}; {waits} more landed and wait for their judge)\n{second}\nSTOPPED {}% ({stopped} of {}) refused for the line more than once\nJUDGED {judged}\n",
+        "speed-aims: {} finished speed-up(s) filed since {SINCE}\nUNJUDGED {}% ({} of {due}; {waits} more landed and wait for their judge, {let_off} small ones owe none)\n{second}\nSTOPPED {}% ({stopped} of {}) refused for the line more than once\nJUDGED {judged}\n",
         all.len(), percent(due - judged, due), due - judged, percent(stopped, all.len()), all.len()
     )
 }

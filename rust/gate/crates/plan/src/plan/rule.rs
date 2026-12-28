@@ -218,6 +218,24 @@ pub fn card(text: &str) -> Vec<(String, String)> {
     rules
 }
 
+// Whether the field `said` has its task change a rule or add one. Words that do not read, and `unsettled`, cannot say that none is.
+#[must_use]
+pub fn alters(said: &str) -> bool {
+    match read(said) {
+        Ok(Said::Rules(named)) => named.iter().any(|n| n.way != Way::Serves),
+        Ok(Said::None(_)) => false,
+        Ok(Said::Unsettled) | Err(_) => true,
+    }
+}
+
+// Whether `path` is a decision's card, where its rules stand.
+#[must_use]
+pub fn is_card(path: &str) -> bool {
+    let under = path.strip_prefix(HOME).and_then(|p| p.strip_prefix('/'));
+    let ident = under.and_then(|p| p.strip_suffix("/CLAUDE.md"));
+    ident.is_some_and(|i| !i.contains('/'))
+}
+
 // The path of `ident`'s card from the root.
 #[must_use]
 pub fn card_path(ident: &str) -> String {

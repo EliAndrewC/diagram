@@ -1,5 +1,6 @@
 // A SMALL SPEED-UP THROUGH THE FLOW, WITH THE SUM OF WHAT ITS WORK SHOULD TAKE: its hand-in is refused without the line and the refusal
-// counted, and once it is on `develop` its sum is kept for the judge of what landed unreviewed, whose refusal is filed as the task that goes on.
+// counted. Once it is on `develop`, one that changes a process rule has its sum kept for the judge of what landed unreviewed, whose refusal is
+// filed as the task that goes on; one that changes none is kept for nobody.
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_process_checks::checks::process_idents::looks::asking;
@@ -9,11 +10,18 @@ use super::standalone::{filed, files, hand_in_as, CLOSED, OPEN, OWN};
 use super::{handed, World, STAGING};
 
 // Would catch: a small speed-up handed in with no sum, its refusal not counted, the same one counted twice, its landed sum given to no judge,
-// and a sum the judge refused left with no task.
+// a sum the judge refused left with no task, and a change of no rule sent to a judge.
 // Asserts TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
 #[test]
-fn a_small_speed_up_is_handed_in_with_its_sum_and_judged_once_landed() {
-    let w = World::new("flow-speed-sum");
+fn a_small_speed_up_is_handed_in_with_its_sum_and_judged_once_landed_where_it_changes_a_rule() {
+    landed("flow-speed-sum", "changes");
+    landed("flow-speed-sum-none", "serves");
+}
+
+// A small speed-up whose field names a rule by `way`, through the hand-in, the landing and the look after it.
+fn landed(world: &str, way: &str) {
+    let w = World::new(world);
     let was = filed(&w);
     let looks = Looks {
         tree: &w.coordinator,
@@ -25,10 +33,13 @@ fn a_small_speed_up_is_handed_in_with_its_sum_and_judged_once_landed() {
     };
     asking::step(&looks).unwrap();
     let own = OWN.replace("type: Lane", "type: Speed-up");
+    let own = own.replace("kind:", &format!("rule: {way} A.one\nkind:"));
+    let six = "### S2 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. **q**\n   - **Answer**: changes A.one\n7. **q**\n   - **Answer**: none on record: `make rule-history`\n";
     let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone.";
     let section = |line: &str| {
-        let text =
-            format!("{own}\n### S2 (it)\n\n**Small change.** Fewer starts.\n\n{aims}\n\n{line}\n");
+        let text = format!(
+            "{own}\n### S2 (it)\n\n**Small change.** Fewer starts.\n\n{aims}\n\n{line}\n\n{six}"
+        );
         put(&w.tree, OPEN, &text);
     };
     put(&w.tree, "scripts/x.mk", "# the word\n");
@@ -60,6 +71,10 @@ fn a_small_speed_up_is_handed_in_with_its_sum_and_judged_once_landed() {
     assert!(w.promote());
     asking::step(&looks).unwrap();
     let kept = l7r_gate_plan::plan::hand_fix::all(&w.common);
+    if way == "serves" {
+        assert!(kept.is_empty());
+        return;
+    }
     assert_eq!(kept.len(), 1);
     assert_eq!(kept[0]["sum"], format!("S2: {sum}"));
     let mut row = kept[0].clone();

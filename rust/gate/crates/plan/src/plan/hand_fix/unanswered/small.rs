@@ -1,6 +1,7 @@
-// THE SMALL CHANGES THAT LANDED, and those whose filing checklist stood in place of the plan review, kept beside the fixes made by hand so that the same run judges their process rule at the first look. No
-// builder waits for that verdict: the GM's limit let a small change off its review, and the rule's review had
-// put the wait back.
+// THE SMALL CHANGES THAT LANDED AND CHANGE A PROCESS RULE, and those whose filing checklist stood in place of the plan review, kept beside the
+// fixes made by hand so that the same run judges their rule at the first look. No builder waits for that verdict: the GM's limit let a small
+// change off its review, and the rule's review had put the wait back. One that changes no rule is judged by nobody, at the GM's word: its
+// field changes and adds none, and its commit touches no card, since a field that says `serves` stood over a changed card in 25 of 137.
 //
 // What is read is the hand-in's own commit once it is on `develop`, its task's file in it: a commit read sooner may be put onto another tip
 // and get a new id.
@@ -13,7 +14,8 @@ use serde_json::json;
 
 use super::super::super::checklist::{judged_landed, says_small_change};
 use super::super::super::questions::{is_speed_up, should::sum_of};
-use super::super::super::rule_first::{alone::changes_process, split};
+use super::super::super::rule::{alters, is_card};
+use super::super::super::rule_first::split;
 use super::{all, answers_for, commits, kept_at, put, Commit};
 
 // Where the closed task file `path` may have stood closed before a commit: there, and for a feature's task under the other of `specs/open/`
@@ -30,7 +32,7 @@ fn closed_at(path: &str) -> Option<Vec<String>> {
 
 // What is judged of a task that a commit closed with no reviewer.
 struct Closed {
-    // its process rule and the answers on it, both "" where it is no change to our process
+    // its process rule and the answers on it
     rule: String,
     answers: String,
     // whether it was a filing checklist that let it off
@@ -39,7 +41,8 @@ struct Closed {
     sum: String,
 }
 
-// What is judged of the task whose file is `path`, where `c` closed it and no reviewer read it first: its process rule, a speed-up's sum.
+// What is judged of the task whose file is `path`, where `c` closed it, no reviewer read it first and it changes a process rule: that rule,
+// and a speed-up's sum.
 fn closed_by(root: &Path, c: &Commit, path: &str) -> Option<Closed> {
     let places = closed_at(path)?;
     let text = git_line(root, &["show", &format!("{}:{path}", c.id)]);
@@ -50,8 +53,10 @@ fn closed_by(root: &Path, c: &Commit, path: &str) -> Option<Closed> {
     let field = |key: &str| header.iter().find(|(k, _)| *k == key).map(|(_, v)| *v);
     let rule = field("rule").unwrap_or_default();
     let mapped = field("kind").is_none_or(|k| k.contains("/map"));
-    let ours =
-        !mapped && !rule.is_empty() && changes_process(&format!("[rule: {rule}]"), &text, &c.files);
+    let ours = !mapped && !rule.is_empty() && (alters(rule) || c.files.iter().any(|p| is_card(p)));
+    if !closed || !ours {
+        return None;
+    }
     let sum = if field("type").is_some_and(is_speed_up) {
         let said = sum_of(&text);
         format!(
@@ -62,21 +67,16 @@ fn closed_by(root: &Path, c: &Commit, path: &str) -> Option<Closed> {
     } else {
         String::new()
     };
-    let (rule, answers) = if ours {
-        (rule.to_owned(), split(&text).1)
-    } else {
-        Default::default()
-    };
-    (closed && (ours || !sum.is_empty())).then(|| Closed {
-        rule,
-        answers,
+    Some(Closed {
+        rule: rule.to_owned(),
+        answers: split(&text).1,
         listed: !says_small_change(&text),
         sum,
     })
 }
 
-// Keep the answers of each such process change, and the sum of each such speed-up, that the commits `from..to` handed in, to be judged as a hand fix's are. One kept already
-// stays, with its verdict.
+// Keep the answers of each such change, with its sum where it is a speed-up, that the commits `from..to` handed in, to be judged as a hand
+// fix's are. One kept already stays, with its verdict.
 //
 // # Errors
 // A row that could not be written.

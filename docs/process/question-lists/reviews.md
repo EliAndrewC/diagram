@@ -60,6 +60,9 @@ and what became of it, and `make reviewer-calibration`, how often each passes wo
 
 ## 3. Is it asked for at the right time, and only for what the change could affect?
 
+<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds -->
+- **THE GM'S BARS**: where its finds are counted, they settle whether it stays, and he is told and not asked: serious faults in 5% of its runs keep it for that
+  sort of work, or edge cases in 20%; under both it goes.
 - **SETTLED BY**: one sentence on what harm is done if the next stage finds the fault instead; and three recent times it was asked for,
   each with the part of the change that it could have judged differently. For a new review, three recent changes that would have
   asked for it.

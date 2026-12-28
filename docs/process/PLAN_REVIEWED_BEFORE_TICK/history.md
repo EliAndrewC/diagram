@@ -1,3 +1,14 @@
+## The GM's bars for a review: of plan reviews by size, or of every reviewer (2026-12-28, S2587, `review_kept_by_its_finds`)
+
+- **Weighed**: a further attempt after S1836 and S1972, not enough because the rule was too loose: they wrote the bars in this history, of one
+  review, so neither S2583's study nor `escalation-check` met them, and he was asked what they settle.
+- **Taken**: `review_kept_by_its_finds`, here: `small_change_unreviewed` rests on the same bars, and changing one means weighing the other. The filter on what
+  reaches him cuts such a question (`.claude/agents/escalation-check.md`), and question 3 of `docs/process/question-lists/reviews.md` puts it to a study.
+- **Taken**: a check he asked for in his own words ends by the bars too, and he is told with those words beside it.
+- **Rejected**: `REVIEWER_CALIBRATION`: it reads whether a reviewer is too harsh or too lenient, on guessed lines, and ends none.
+  `REVIEW_OWED_ON_OCCASION`: when a map's review is due. `GM_ESCALATIONS_FILTERED`: its `answered_question_cut` cuts any answered question, and needs no second rule.
+- **Reopens**: a review ended by the bars whose sort of work then shows a serious fault in 5% of what landed.
+
 ## What each type of task should get in reviews: put to the GM as four changes (2026-12-28, S2583)
 
 - **Weighed**: the reviews that each type and sort of task gets, by their price beside the building's and by what 80 of them, read by hand, changed.

@@ -8,6 +8,8 @@ use super::*;
 
 const SMALL: &str = "\n**Small change.** a word goes.\n\n### S7 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. **q**\n   - **Answer**: changes A.one\n";
 
+const BY: &str = "\n\nLedger-rows: written by the hand-in (486 T09)";
+
 // A commit that closes the task `id` with `rule` and `kind` beside a change of a script; `by` is its trailer.
 fn close(root: &Path, id: &str, rule: &str, kind: &str, by: &str) {
     let text = format!("---\nid: {id}\nkind: {kind}\nrule: {rule}\n---\n{SMALL}");
@@ -27,7 +29,7 @@ fn each_small_process_change_that_landed_is_kept_once() {
     let common = root.join(".git");
     let head = || git_line(&root, &["rev-parse", "HEAD"]);
     let from = head();
-    let by = "\n\nLedger-rows: written by the hand-in (486 T09)";
+    let by = BY;
     close(&root, "S7", "changes A.one", "local/tooling", by);
     let id = head();
     close(&root, "S8", "changes A.one", "local/map", by);
@@ -48,6 +50,40 @@ fn each_small_process_change_that_landed_is_kept_once() {
     std::fs::remove_dir_all(common.join("l7r-hand-fixes")).unwrap();
     std::fs::write(common.join("l7r-hand-fixes"), "a file").unwrap();
     assert!(keep().unwrap_err().contains("was not kept"));
+}
+
+// Would catch: a small change that changes no process rule sent to a reviewer after it has landed, and one let off by a field that says
+// `serves` or `none` while its commit changes a card.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
+#[test]
+fn a_small_change_of_no_rule_is_kept_only_where_it_touches_a_card() {
+    let (root, _dir) = world();
+    let common = root.join(".git");
+    let from = git_line(&root, &["rev-parse", "HEAD"]);
+    close(&root, "S7", "serves A.one", "local/tooling", BY);
+    close(
+        &root,
+        "S8",
+        "none: a word alone is mended",
+        "local/tooling",
+        BY,
+    );
+    keep_landed(&root, &common, &from, "HEAD").unwrap();
+    assert!(all(&common).is_empty());
+    for (id, rule) in [
+        ("S10", "serves A.one"),
+        ("S11", "none: a word alone is mended"),
+    ] {
+        write(&root, "docs/process/A/CLAUDE.md", id);
+        close(&root, id, rule, "local/tooling", BY);
+    }
+    keep_landed(&root, &common, &from, "HEAD").unwrap();
+    let mut rules: Vec<_> = all(&common).iter().map(|r| r["rule"].to_string()).collect();
+    rules.sort();
+    assert_eq!(
+        rules,
+        ["\"none: a word alone is mended\"", "\"serves A.one\""]
+    );
 }
 
 // The file of T7 of the feature 900, done, with `form` in place of its plan review.
@@ -92,8 +128,8 @@ fn a_feature_s_checklist_is_kept_when_done_and_not_when_its_feature_closes() {
     assert!(rows.iter().all(|r| r["rule"] == "changes A.one"));
 }
 
-// Would catch: a small speed-up that changes no process landing with its sum judged by nobody, one with no sum passed over, a verdict that
-// says nothing of the sum taken, and its judge asked for a process rule.
+// Would catch: a small speed-up that changes a process rule landing with its sum judged by nobody, one with no sum passed over, one that
+// changes none kept, and a verdict that says nothing of the sum taken.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
 #[test]
 fn a_small_speed_up_is_kept_for_the_judge_of_its_sum() {
@@ -101,11 +137,13 @@ fn a_small_speed_up_is_kept_for_the_judge_of_its_sum() {
     let common = root.join(".git");
     let from = git_line(&root, &["rev-parse", "HEAD"]);
     let closed = root.join("specs/closed/standalone-tasks");
-    for (id, line) in [
-        ("S7", "**Should take.** 3 reads of 1 MB, 0.03 s"),
-        ("S8", ""),
+    let sum = "**Should take.** 3 reads of 1 MB, 0.03 s";
+    for (id, way, line) in [
+        ("S7", "changes", sum),
+        ("S8", "changes", ""),
+        ("S9", "serves", sum),
     ] {
-        let text = format!("---\nid: {id}\ntype: Speed-up\nkind: speed/map\nrule: none: a map\n---\n\n**Small change.** x.\n\n{line}\n");
+        let text = format!("---\nid: {id}\ntype: Speed-up\nkind: speed/tooling\nrule: {way} A.one\n---\n\n**Small change.** x.\n\n{line}\n");
         write(&closed, &format!("{id}.md"), &text);
     }
     git(&root, &["add", "-A"]);
@@ -123,15 +161,19 @@ fn a_small_speed_up_is_kept_for_the_judge_of_its_sum() {
         row()["sum"],
         "S7: 3 reads of 1 MB, 0.03 s\n\nS8: none given"
     );
-    assert_eq!(row()["rule"], "");
+    assert_eq!(row()["rule"], "changes A.one; changes A.one");
     let run = |words: &[&str]| super::super::super::super::tests::run(&root, words);
     let prompt = run(&["hand-fix", "bundle", "HEAD"]).stdout;
     let manifest = prompt.split("read ").nth(1).unwrap();
     let manifest = std::fs::read_to_string(manifest.split(" and the").next().unwrap()).unwrap();
-    assert!(manifest.contains("Judge the sum of its speed-up and nothing else"));
-    assert!(manifest.contains("sum.md") && !manifest.contains("THE PROCESS RULE"));
+    assert!(
+        manifest.contains("Judge its process rule and the sum of its speed-up and nothing else")
+    );
+    assert!(manifest.contains("sum.md"));
+    let task = git_line(&root, &["rev-parse", "HEAD"])[..12].to_owned();
     let record = |id: &str| {
-        let v = json!({"decisions": [{"id": id, "summary": "s", "class": "within"}]});
+        let found = json!([{"task": task, "rule": "A.one", "searched": ["read"], "attempts": []}]);
+        let v = json!({"decisions": [{"id": id, "summary": "s", "class": "within"}], "process_rule": found});
         std::fs::write(root.join("v.json"), v.to_string()).unwrap();
         let file = root.join("v.json").display().to_string();
         run(&["hand-fix", "record", "HEAD", &file, "--as", "spec-fidelity"])

@@ -2,7 +2,9 @@
 
 use l7r_gate_core::ci::fixtures::put;
 
-use super::{card, cited, of_line, read, split, unknown, Named, Said, Way, UNSETTLED};
+use super::{
+    alters, card, cited, is_card, of_line, read, split, unknown, Named, Said, Way, UNSETTLED,
+};
 
 fn named(way: Way, ident: &str, rule: &str, sentence: &str) -> Named {
     Named {
@@ -150,4 +152,23 @@ fn the_builder_of_a_process_change_is_told_what_the_hand_in_will_ask() {
     let said = super::hand_in_owes(tasks, &all);
     assert!(said.starts_with("decide: the hand-in will ask of T01, for each rule"));
     assert_eq!(super::hand_in_owes(tasks, &all[1..]), "");
+}
+
+// Would catch a landed small change that alters a rule let off as one that alters none, by its field or by the card it touches.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
+#[test]
+fn a_change_of_a_rule_is_told_by_its_field_or_its_card() {
+    for said in ["serves A.one; changes B.two", "adds A.b: x", UNSETTLED, "?"] {
+        assert!(alters(said), "{said}");
+    }
+    assert!(!alters("serves A.one") && !alters("none: a map alone"));
+    assert!(is_card(&super::card_path("A_B")));
+    for other in [
+        "docs/process/CLAUDE.md",
+        "docs/process/A/why.md",
+        "docs/process/A/history/CLAUDE.md",
+        "rust/CLAUDE.md",
+    ] {
+        assert!(!is_card(other), "{other}");
+    }
 }

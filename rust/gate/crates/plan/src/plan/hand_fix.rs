@@ -225,13 +225,8 @@ fn bundle(root: &Path, out_root: &Path, commit: &str) -> Result<String, Stop> {
         later: false,
         own: Own::of_commit(root, &id),
     };
-    // a landed speed-up that changes no process has its sum judged and no rule
-    let (ruled, summed) = (!said_of(&row, "rule").is_empty(), said_of(&row, SUM));
-    let mut order = if ruled {
-        write(&out, &subject)
-    } else {
-        String::new()
-    };
+    let summed = said_of(&row, SUM);
+    let mut order = write(&out, &subject);
     if !summed.is_empty() {
         let _ = std::fs::write(out.join("sum.md"), format!("{summed}\n"));
         order += &format!(
@@ -239,16 +234,12 @@ fn bundle(root: &Path, out_root: &Path, commit: &str) -> Result<String, Stop> {
             should::JUDGED
         );
     }
-    let what = match (ruled, summed.is_empty()) {
-        (true, true) => "its process rule",
-        (true, false) => "its process rule and the sum of its speed-up",
-        _ => "the sum of its speed-up",
-    };
-    let form = if ruled {
-        format!("{{\"decisions\": [...], \"{FOUND}\": [...]}}")
+    let what = if summed.is_empty() {
+        "its process rule"
     } else {
-        "{\"decisions\": [...]}".to_owned()
+        "its process rule and the sum of its speed-up"
     };
+    let form = format!("{{\"decisions\": [...], \"{FOUND}\": [...]}}");
     let manifest = out.join("MANIFEST.md");
     let _ = std::fs::write(&manifest, format!("# What is judged of a landed change - {id}\n\nA fix made by hand, or a small change, has landed with no plan review. Judge {what} and nothing else. `change.md` is its message and the files it\nchanged, `change.diff` the change itself. Read these and nothing in the repository but what step 2 opens.\n\n{order}Record it: the JSON is `{form}`, written under /tmp, then `make -C {} plan-verdict HANDFIX={id} FILE=<it> AS={REVIEWER}`.\n", tree.display()));
     Ok(format!("MODE 4: PLAN REVIEW of a fix made by hand or a small change, commit {id} ({what} alone, 529 FR-010), on its bundle: read {} and the files beside it, and nothing in the repository but the process rules' histories, as its MANIFEST says.\n", manifest.display()))
@@ -268,11 +259,7 @@ fn record(root: &Path, commit: &str, review: &Value, declared: &str) -> Result<S
             should::DECISION
         ));
     }
-    let found = if said_of(&row, "rule").is_empty() {
-        Value::Null
-    } else {
-        json!(findings(root, &format!("{id}^"), review, &[as_task(&row)])?)
-    };
+    let found = json!(findings(root, &format!("{id}^"), review, &[as_task(&row)])?);
     row["verdict"] = json!({"reviewed": super::today(), "verdict": verdict, FOUND: found, "decisions": decisions});
     put(&kept_at(root, &id), &row)?;
     Ok(format!(

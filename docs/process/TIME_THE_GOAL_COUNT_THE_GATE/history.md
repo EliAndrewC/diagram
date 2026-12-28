@@ -187,3 +187,10 @@
 - **Rejected**: `make settled` calling a time owed once its step's files moved: a day on, each step's crate had 9 to 46 commits, so all would be owed.
 - **Rejected**: a refusal in the tooling: which gap a saving draws on is a judgment.
 - **Reopens**: a speed-up whose estimate named its gap and still took load for the step's, or a quiet time relied on after its step had changed.
+
+## A small speed-up's sum with no judge (2026-12-28, S2587)
+
+- **Weighed**: a further attempt after S2303, not enough because other: its judge of a small change was the look after landing.
+- **Taken**: `sum_judged_by_another` leaves out a small change of no process rule, whose look after landing the GM ended; 5 of its 20 sums judged were
+  refused. What was weighed is in `docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md`.
+- **Reopens**: a small speed-up whose unjudged sum was later found to be no sum.

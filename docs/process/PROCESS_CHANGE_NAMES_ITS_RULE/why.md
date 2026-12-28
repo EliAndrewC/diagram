@@ -45,8 +45,11 @@ answer in another place. Nothing else is cut, so an attempt that landed since is
 file, since a reviewer who had their headings alone opened the histories for them, and a page opened early is paid for in every later call.
 
 `small_change_judged_at_first_look`: the GM let changes under 100 code lines off their review, and this rule's own had put a wait of about two
-minutes back on each. A fix made by hand was already judged after it lands, so a small change is too: every one is still judged. A
-change of documents alone, let off by its filing checklist, waited for the same reviewer and is judged with them.
+minutes back on each. A fix made by hand was already judged after it lands, so a small change of a rule is too. A
+change of documents alone, let off by its filing checklist, waited for the same reviewer and is judged with them. One that changes no rule is not
+judged at all: 3 of 105 such looks found an attempt that asks more of the work, under the GM's bar (`PLAN_REVIEWED_BEFORE_TICK.review_kept_by_its_finds`).
+The card is read beside the field, since a field that says `serves` stood over a changed card in 25 of 137. Its limit: a rule changed in code
+alone, under a field that says `serves`, is seen by nobody.
 
 `judged_without_a_plan_review`: those forms were made for work that decides nothing, and a change to our process decides something however small
 it is. "No rule" is judged there as in a plan, for a false one is the easiest way round the search. Only work that changes records alone,

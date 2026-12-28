@@ -6,6 +6,9 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
   changed to fit the verdict. The spec's own review still comes before any code.
 - `reviewed_beside_work`: a `fix` or `closing-half` builder sends its plan section to review as soon as it knows the approach and
   builds on without waiting; it waits once, with nothing left but the hand-in. A decision changed in the section owes that block again.
+- `review_kept_by_its_finds`: any review or check agent, of a plan or of anything else, stays for a sort of work while a serious fault is found in
+  5% or more of its runs there, or an edge case in 20% or more. Under both it ends for that sort, or is narrowed to where it finds them. Whoever has
+  counted it does as the bars say and tells the GM, and does not ask. Where he asked for that check in his own words, he is told with them beside it.
 
 **Refused:**
 

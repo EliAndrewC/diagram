@@ -1,3 +1,18 @@
+## A small change that changes no process rule: judged once it has landed, or by nobody (2026-12-28, S2587, `small_change_judged_at_first_look`)
+
+- **Weighed**: a further attempt after S2212 and S2228, not enough because other: both took the wait off a small change and kept the look for every
+  one. **The cause**: the look was owed by a change's form, and nobody had held what it finds against the GM's bars.
+- **Weighed**: S1836 and S1972 set those bars and used them for the plan review alone; S2117 counted 4 of 19 blocks as asking more of the work,
+  2 of them on S2535's, which changed a card.
+- **Weighed**: 105 looks at such changes, kept 2026-12-28 02:31Z to 18:10Z: 36 blocked, 3 for an attempt that asks more of the work (S2308, S2030, S1175),
+  2.9% (`measurements/2026-12-28/s2587-looks-let-off/results.md`). S2583 counted 3 of 115, cards not told apart.
+- **Taken**: no look, at the GM's word, 2026-12-28 1:10 PM ET: "yes, I agree with your recommendations in those two choices".
+- **Taken**: a commit that touches a card is a change of a rule whatever its field says: 25 of 137 whose field changed none did, S2535's two blocks among them.
+- **Taken**: with the look goes the judging of a small speed-up's sum where no rule changes: 5 of 20 were refused, and the hand-in still asks for the sum.
+- **Rejected**: fixes made by hand let off too: S2583's proposal was of tasks that say `**Small change.**`, and no tool counts a hand fix's lines.
+- **Rejected**: one in five judged (S2561): for these the GM took this in its place.
+- **Reopens**: S2260's reading, or a later one, that finds a serious fault in 5% of such changes or an edge case in 20%.
+
 ## Judging one process change in five is put to the GM with what it gives up (2026-12-28, S2565, `judged_without_a_plan_review`)
 
 - **Weighed**: S2561 withdrawn, or put to him. Of 20 blocks for the rule, a reason or "no rule", drawn from 55 that the lot passes over, 4 changed what

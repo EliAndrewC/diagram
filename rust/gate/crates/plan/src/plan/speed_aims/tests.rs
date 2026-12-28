@@ -11,16 +11,17 @@ fn aim(task: &str, passed: Option<bool>, waits: bool) -> Aim {
         sum,
         passed,
         waits,
+        let_off: false,
     }
 }
 
-// Would catch: a speed-up awaiting its judge counted as unjudged, the same refusal counted twice, and a second reader's word lost.
+// Would catch: a speed-up awaiting its judge, or a small one owed none, counted as unjudged, the same refusal counted twice, and a second reader's word lost.
 // Asserts TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another.
 #[test]
 fn the_figures_tell_judged_from_unjudged_and_waiting() {
     let (root, _dir) = world();
     let common = root.join(".git");
-    let all = [
+    let mut all = vec![
         aim("S1", Some(true), false),
         aim("S2", Some(false), false),
         aim("S3", None, true),
@@ -30,11 +31,14 @@ fn the_figures_tell_judged_from_unjudged_and_waiting() {
         add(&common, &json!({"stopped": "S1", "line": line})).unwrap();
     }
     add(&common, &json!({"stopped": "S2", "line": ""})).unwrap();
+    let mut small = aim("S7", None, false);
+    small.let_off = true;
+    all.push(small);
     let said = count(&common, &all);
     for part in [
-        "\nUNJUDGED 33% (1 of 3; 1 more",
+        "\nUNJUDGED 33% (1 of 3; 1 more landed and wait for their judge, 1 small ones owe none)",
         "\nUNSOUND not read",
-        "\nSTOPPED 25% (1 of 4)",
+        "\nSTOPPED 20% (1 of 5)",
         "\nJUDGED 2\n",
     ] {
         assert!(said.contains(part), "{said}");
@@ -57,7 +61,8 @@ fn the_figures_tell_judged_from_unjudged_and_waiting() {
     assert_eq!(door(&["speed-aims", "keep", "S1", ""]).code, 2);
 }
 
-// Would catch: a finished speed-up passed over, another type or an open one counted, and a verdict of either judge not found.
+// Would catch: a finished speed-up passed over, another type or an open one counted, a verdict of either judge not found, and a small one that
+// changes a process rule held to owe no judge.
 // Asserts TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another.
 #[test]
 fn a_verdict_is_found_where_either_judge_wrote_it() {
@@ -76,6 +81,13 @@ fn a_verdict_is_found_where_either_judge_wrote_it() {
     }
     task("S4", "Speed-up", "");
     task("S5", "Hook", "verify: DONE. x\n");
+    for (id, way) in [("S6", "serves"), ("S7", "changes")] {
+        let small = format!("rule: {way} A.one\nverify: DONE. x\n");
+        task(id, "Speed-up", &small);
+        let at = root.join(format!("{STANDALONE}/{id}.md"));
+        let text = std::fs::read_to_string(&at).unwrap();
+        std::fs::write(at, text + "\n**Small change.** x.\n").unwrap();
+    }
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "filed"]);
     let filed = filed_since(&root, "2000-01-01");
@@ -94,14 +106,16 @@ fn a_verdict_is_found_where_either_judge_wrote_it() {
     let found = aims(&root, &common, &filed);
     let told: Vec<_> = found
         .iter()
-        .map(|a| (a.task.as_str(), a.passed, a.waits))
+        .map(|a| (a.task.as_str(), a.passed, a.waits, a.let_off))
         .collect();
     assert_eq!(
         told,
         [
-            ("S1", Some(false), false),
-            ("S2", None, true),
-            ("S3", None, false)
+            ("S1", Some(false), false, false),
+            ("S2", None, true, false),
+            ("S3", None, false, false),
+            ("S6", None, false, true),
+            ("S7", None, false, false)
         ]
     );
     assert_eq!(found[0].sum, "3 reads");
