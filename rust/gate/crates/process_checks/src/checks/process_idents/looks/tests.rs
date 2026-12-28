@@ -254,6 +254,30 @@ fn a_change_goes_through_its_three_looks() {
     assert!(count.starts_with("TAKEN 3 LATE 3 SLOWEST "), "{count}");
 }
 
+// Would catch a look on record under its rule's full name taken again (17 were, on 2026-12-26), and a look taken twice that the count
+// does not show.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+#[test]
+fn a_record_that_names_its_decision_already_is_that_look() {
+    let dir = world("looks-full-name", &[trigger("T1")]);
+    at(&dir, 3.0, "N 1").unwrap();
+    let bare = records(&dir)[0].to_string();
+    let named = bare.replace(r#""rule":"one""#, r#""rule":"SOME_RULE.one""#);
+    assert_ne!(bare, named);
+    let hold = |text: &str| {
+        put(&dir, RECORDS, text);
+        git(&dir, &["add", "-A"]);
+        git(&dir, &["commit", "-qm", "its records"]);
+        git(&dir, &["update-ref", STAGING, "HEAD"]);
+    };
+    hold(&format!("{named}\n"));
+    assert!(at(&dir, 4.0, "N 1").unwrap().contains("0 look(s) taken"));
+    assert!(counted(&dir).stdout.contains(" TWICE 0 "));
+    hold(&format!("{named}\n{bare}\n"));
+    let count = counted(&dir).stdout;
+    assert!(count.starts_with("TAKEN 2 ") && count.contains(" TWICE 1 "));
+}
+
 // Would catch a run cut short that loses its look or its miss, and damage said again by the run that does it over.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
 #[test]

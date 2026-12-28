@@ -464,9 +464,13 @@ pub(super) fn ident_of(path: &str) -> &str {
     own.split('/').nth(1).unwrap_or_default()
 }
 
-// `v`, a trigger or a record of `ident`'s, with the decision before its rule, as every other file names it.
+// `v`, a trigger or a record of `ident`'s, with the decision before its rule, as every other file names it. One that names it already is left
+// as it is: the looks on record before S2019 did, and with the name twice each counted as never taken (17 were taken again, S2039).
 fn full(ident: &str, mut v: Value) -> Value {
-    v["rule"] = Value::from(format!("{ident}.{}", words(&v, "rule")));
+    let rule = words(&v, "rule");
+    if !rule.starts_with(&format!("{ident}.")) {
+        v["rule"] = Value::from(format!("{ident}.{rule}"));
+    }
     v
 }
 
@@ -557,17 +561,34 @@ pub fn take(w: &World) -> Result<String, String> {
     Ok(out)
 }
 
-// `make process-looks COUNT=1`: the looks on record on `staging`, those that may have waited past an hour, the longest run, and what was asked
-// of an agent after them ([`asking::counted`]).
-#[must_use]
-pub fn counted(root: &Path) -> Outcome {
+// The looks on record on `staging`, each rule in full.
+fn on_record(root: &Path) -> Vec<Value> {
     let staging = l7r_os::work_base::handed_in(root);
     let files = format!("{}/*/{RECORDS}", super::super::DIR);
-    let all = git_text(
-        root,
-        &["grep", "-h", "-F", "\"look\"", staging, "--", &files],
-    );
-    let all: Vec<Value> = rows(&all).collect();
+    let found = git_text(root, &["grep", "-F", "\"look\"", staging, "--", &files]);
+    let row = |line: &str| {
+        let own = line.strip_prefix(staging)?.strip_prefix(':')?;
+        let (path, row) = own.split_once(':')?;
+        let record = serde_json::from_str(row).ok()?;
+        Some(full(ident_of(path), record))
+    };
+    found.lines().filter_map(row).collect()
+}
+
+// How many of `all` are of a look that another of them holds already.
+fn twice(all: &[Value]) -> usize {
+    let looks: std::collections::BTreeSet<_> = all
+        .iter()
+        .map(|r| (words(r, "rule"), words(r, "task"), r["look"].as_u64()))
+        .collect();
+    all.len() - looks.len()
+}
+
+// `make process-looks COUNT=1`: the looks on record on `staging`, those that may have waited past an hour, the longest run, those taken
+// twice, and what was asked of an agent after them ([`asking::counted`]).
+#[must_use]
+pub fn counted(root: &Path) -> Outcome {
+    let all = on_record(root);
     let late = all
         .iter()
         .filter(|r| r["late_s"].as_f64().is_some_and(|s| s > 3_600.0))
@@ -588,8 +609,9 @@ pub fn counted(root: &Path) -> Outcome {
         .filter_map(|r| r["run_s"].as_f64())
         .fold(0.0, f64::max);
     Outcome::out(format!(
-        "TAKEN {} LATE {late} SLOWEST {slowest} CLOCKED {} UNTOLD {untold} LOADLESS {bare} SPEEDLESS {speedless} {}\n",
+        "TAKEN {} LATE {late} SLOWEST {slowest} TWICE {} CLOCKED {} UNTOLD {untold} LOADLESS {bare} SPEEDLESS {speedless} {}\n",
         all.len(),
+        twice(&all),
         timed.len(),
         asking::counted(root)
     ))

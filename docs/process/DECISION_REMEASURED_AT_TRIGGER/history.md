@@ -163,3 +163,12 @@
 - **Reopens**: S2330's test met on a day of samples.
 - **Measurements**:
   - `measurements/2026-12-28/speed-beside-load/` - the four steps' times against stall and speed: `speed.py` and what it printed, `speed.txt`
+
+## A record that names its decision already is read as it stands (2026-12-28, S2039, `process_change_looked_at`)
+
+- **Weighed**: a first attempt at a trouble S2019 brought: it put the decision before the rule of every record it read, and the records of
+  the first hours held it already. None was known as its own, so 17 looks were taken a second time on 2026-12-26.
+- **Taken**: such a rule is left alone when read. The old records were written again bare by S1436, S1450, S2092 and S1577, each for its
+  own files. `make process-looks COUNT=1` counts as TWICE the looks on record more than once.
+- **Rejected**: the second record of each of the 17 taken out: each is a true reading at its own time.
+- **Reopens**: `TWICE` above 17.
