@@ -465,7 +465,7 @@ fn block(
         // the hand-in makes the ONE commit on the batch's base and moves the ref onto it (`land/hand_in/fixup.rs`)
         let _ = writeln!(out, "HAND IN last, every check clean: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit and moves {} onto it. A refusal: answer, rerun.", named.hand_in, r.at);
     } else {
-        // a measurement's landing ticks every task of T=, so its MSG accounts for each (`land/hand_in/completes.rs`)
+        // a measurement's landing ticks every task of T=, so its MSG accounts for each (`policy::completes::ticked`)
         let account = if a.kind == "measurement" {
             " MSG: each task on `Completes: T<n>` or `Leaves open: T<n> -> T<filed>`."
         } else {

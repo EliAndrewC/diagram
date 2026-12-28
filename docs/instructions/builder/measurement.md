@@ -4,10 +4,9 @@ Load this file when: your brief's marker says `KIND=measurement`; read `common.m
 
 <!-- PROCESS: TASK_TICK_BRANCH.hand_in_accounts_for_tasks -->
 `measurement` - changes no source, writes the record, files the levers it priced, then its own plan section (the record's figures
-its Approach) with its Measurement questions answered (below), and its report is the next builder's brief; its hand-in's MSG accounts for every task of `T=` on a
-`Completes: T<n>` or `Leaves open: T<n> -> T<m>` line, T<m> its rest filed open by `make task-add` (464 T69,
-`land/hand_in/completes.rs`: the landing ticks every task of a done line, and on 2026-11-29 461 T83 and T148 were ticked by
-measurements that completed neither). (Past review-tier `builder`, the `Decisions:` list of `common.md`'s REVIEW TIER takes the
+its Approach) with its Measurement questions answered (below), and its report is the next builder's brief; its hand-in ticks every task of `T=`, so
+one it does not finish stands in MSG on a `Leaves open: T<n> -> T<m>` line, T<m> its rest filed open by `make task-add`, and the
+others on `Completes: T<n>` (464 T69: on 2026-11-29 461 T83 and T148 were ticked by measurements that completed neither). (Past review-tier `builder`, the `Decisions:` list of `common.md`'s REVIEW TIER takes the
 plan section's and checklist's place, as the block's STOP POINT says.)
 
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->

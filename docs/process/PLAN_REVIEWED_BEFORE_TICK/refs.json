@@ -50,14 +50,6 @@
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/decisions.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/review_again.rs",
-      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`"
     },
@@ -96,10 +88,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
@@ -415,6 +403,7 @@
     "docs/process/BUILDER_PRE_REVIEW/why.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_STEP_WEIGHED/history.md",
     "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/CLAUDE.md",
@@ -481,10 +470,6 @@
     "docs/process/process-decisions/part-11.md",
     "docs/process/process-decisions/part-3.md",
     "docs/process/reviewer-notes/part-17.md",
-    "rust/gate/crates/land_hand_in/src/hand_in/decisions.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/decisions/tests.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/review_again.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/review_again/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
@@ -639,6 +624,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2276"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2278"
     },
     {
@@ -652,6 +641,14 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "451 T84"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "461 T136"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "461 T171"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1079,19 +1076,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/decisions/tests.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/wording.rs"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -3402,22 +3387,6 @@
     {
       "file": "docs/process/feature-work/part-4.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.start_not_held"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/decisions.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/decisions/tests.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/review_again.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/review_again/tests.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",

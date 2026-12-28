@@ -88,3 +88,13 @@
   refusal names where.
 - **Rejected**: the sweep moved to a disk sweep. Four stray files stood in all the pool's trees, and a tree's next build writes over its own.
 - **Reopens**: a hand-in whose commit lacks a file its builder left in the tree, or stray profile files that take a tree's disk.
+
+## 2026-12-28: four asks of the hand-in that a reader refused (S2276)
+
+- **Weighed**: a further attempt after S2256, not enough because it only judged: it left each refused step's mend to a task of its own. After 516 T01 too,
+  which took second asks out of the hand-in and left `wording`, asked twice in one run.
+- **Taken**: `wording`, `completes`, `review_again` and `decisions` are `out`, by `row_judged` unchanged. What each lost, and why it may go:
+  `TASK_TICK_BRANCH/history.md` and `PLAN_REVIEWED_BEFORE_TICK/history.md`, under S2276.
+- **Taken**: one part of `completes` moved into the tick: a `Leaves open:` line whose rest is no open task. Nothing later could tell it.
+- **Rejected**: `completes` narrowed to measurements, which would be a new row to judge for what their question 10 asks.
+- **Reopens**: a task ticked with its rest unbuilt, or a repair landed under a review that did not fit it.

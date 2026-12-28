@@ -2549,23 +2549,7 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/completes.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/completes/tests.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/copied.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/decisions.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/decisions/tests.rs"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
@@ -2662,14 +2646,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/reverted/tests.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/review_again.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/review_again/tests.rs"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
@@ -2822,10 +2798,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/waived.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/wording.rs"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",

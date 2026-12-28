@@ -887,15 +887,6 @@ fn answer(
     }
 }
 
-// The close-out a task of `spec_dir` owes: a hold's reason where its procedure replaces the plan review and its close-out is unrecorded,
-// else None. A repair's hand-in asks it, to tell whether a close-out given to the ejected code still stands; the tick asks the same hold
-// through [`procedure_gate_in`].
-// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
-#[must_use]
-pub fn procedure_owed(spec_dir: &Path, task: &str) -> Option<String> {
-    procedure::held(spec_dir, task)
-}
-
 // Whether `task` of `spec_dir` runs a procedure that replaces the plan review, its close-out recorded or not: the hand-in, the tick and the
 // tier's batched review leave such a task out (the builder-stop guard reads the same for itself, in `builder_stop_hooks.rs`).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`

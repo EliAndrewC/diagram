@@ -1,72 +1,3 @@
-## Which branch a task's box ticks on: `main` or `develop` (2026-12-08, 477 T198)
-
-- **Weighed**: the box ticked by the develop-to-main batch's landing (`land/ticks.rs`), as it was, against ticked when the work
-  reaches `develop`, from the GM's question of 2026-12-08 on finding a task ticked only once it landed on `main` (477
-  `request.md`, "2026-12-08 - a task's box ticks when it reaches develop"). A search of every
-  `docs/process/*/decision.md` for "tick" that day found idents on what a tick checks, none on which branch it happens on, so no
-  decision was reversed.
-- **Taken**: `develop`, the GM's interim ruling, pending the process review he named, for the reason why.md's
-  `done_on_develop` gives; 477 T198's mechanism ticked each promoted hand-in's tasks on `develop` in a commit of the
-  promotion's own (`snapshot/promoted.rs`).
-- **Reopens**: the process review the GM named rules on it.
-
-## The readers of a tick as a landing on `main` (2026-12-08, 477 T203)
-
-- **Weighed**: leaving the readers that took a tick for a landing on `main` as they were, against rewording or recounting each
-  against the tick on `develop` (477 T203's line: `builder_queue/policy/on_main.rs` listed a task on `develop` with its box
-  open as owed its landing, and `measure` task_time counted a tick on `main` as a landing).
-- **Taken**: each recounted: the owed list says a task on `develop` with its box open is owed its tick, and task_time lands a
-  task at its earliest tick on `develop`'s first parent or `main`'s (why.md's `done_on_develop`).
-- **Reopens**: a reader found dating a task's landing by `main` rather than by its tick on `develop`: any of the last 50 task
-  hand-ins on `develop` that the owed list or task-time counts at `main` (1 of the last 50, the window a GUESS).
-
-## A task its hand-in leaves open: offered again, or owed its tick once its rests close (2026-12-09, 477 T261, T298)
-
-- **Weighed**: a task a hand-in's `Leaves open: X -> Y` line leaves open read as any open box, offered again and ticked by
-  hand, against it waiting on its rest Y as a `waits=` would and owed its tick once every rest is closed (ticked or
-  withdrawn), from two cases of 2026-12-09: de0f03fcbc said `Leaves open: T250 -> T254` and the pool offered 477 T250 as
-  READY (477 T261's line); 33f5675903 said `Leaves open: T01 -> T270`, T270 was withdrawn as moot, and 477 T01 stayed open,
-  offered by the pool and refused by `task-withdraw` and `make land` (477 T298's line).
-- **Rejected**: offered again: a brief for T250 would have built T254's work twice, and T01's box had no step to close it
-  once its rest was gone.
-- **Taken**: the left-open line read as an implied wait (477 T261), and the task owed its tick once every rest is closed
-  (477 T298, c82702e088), for the reason why.md's `done_on_develop` gives.
-- **Reopens**: any of the last 50 task hand-ins on `develop` leaving a task open whose task the queue offered before its
-  rests closed, or that stands open on `develop` with every rest closed and is not on the owed list (1 of the last 50, the
-  window a GUESS).
-
-## An ejected task's box: left ticked, or unticked with its work (2026-12-10, 477 T354)
-
-- **Weighed**: the box left ticked, as it was, against unticked in the ejection's revert - by a text revert of the tick
-  commit, or by its block and the archive's take-out - from 477 T354's finding: lane-382 ejected 477 T151's change
-  034e01d555, opening repair r443, and T151 stayed ticked and `ask:t151-hold-three-occurrences` recorded done.
-- **Rejected**: the box left ticked: T151's work was reverted under a ticked box, the task read done and the round arbiter's
-  fix its tick settled still recorded done, so nothing offered the repair the work it reopened.
-- **Rejected**: a text revert of the tick commit: `tasks.md` moves between the tick and the eject, and fe913f3c0f's hunk did not
-  apply at the eject's tip 27ff9e48f4 (`eject_revert/untick.rs`).
-- **Taken**: the box reopened by its block and the archive's take-out in the one revert commit, for the reason why.md's
-  `eject_unticks` gives.
-- **Reopens**: any ejection, of those in the span of the last 50 task hand-ins on `develop`, whose revert's tip leaves its
-  task ticked (each ejection taken as a task, so a bound; the window a GUESS).
-
-## Who writes the tick: the promotion, or the hand-in that carries the work (2026-12-13, 486 T05, T08, T15)
-
-- **Weighed**: 477 T198's promotion tick, a commit of its own on `develop`, against the tick, its archive move and a closing
-  tick's feature report written into the hand-in's one commit (486 plan D2), from the root-cause analysis of 477's follow-up
-  defects and the proposal the GM approved (486 `request.md`, "The proposal the GM approved (477#5)" and "The GM's words,
-  2026-12-13").
-- **Rejected**: the promotion's tick: a second writer of the task's state, apart from the work; an ejection reverted the work
-  and left the box ticked, and the lane's routes ticked on `main`, where a landing's tick and the merge of `main` back left a
-  task's line twice: in 8d1f7e9c28 (2026-12-13), lane-448's landing archived T472 on `main`
-  (`archive/tasks-done/284-T472-T472.md`), and the merge of `main` back kept its open line in `tasks/05`, so check-2565
-  refused T472's second line (486 `spec.md`; 486 T07's plan section).
-- **Taken**: the hand-in's tick (486 T05), a refused tick refusing the hand-in and the landed check alone left out (486 plan D2, spec
-  FR-002), for the reasons
-  why.md's `tick_in_hand_in` gives; the ejection's untick widened to a tick inside the ejected commit, built first (486 T08,
-  plan D11), for the reason why.md's `eject_unticks` gives.
-- **Reopens**: a hand-in completing its task whose commit does not tick it, in the last 50 task hand-ins on `develop`
-  (1 of the last 50, the window a GUESS).
-
 ## Where a wait reads its task's box: `staging` or `develop` (2026-12-13, 486 T04)
 
 - **Weighed**: `waits=` read at `staging` against at `develop` (486 plan D6).
@@ -227,3 +158,15 @@
   are unchanged.
 - **Reopens**: a builder briefed for a task whose repair stands on `staging` alone, or a task still passed over for a repair that `develop`
   holds; once.
+
+## The account of a hand-in's tasks: asked of every message that filed something, of measurements, or of none (2026-12-28, S2276)
+
+- **Weighed**: a further attempt after 464 T69, 477 T217 and 500 T47, not enough because other: the ask was too wide, and 500 T47 freed one kind of task. Of 68
+  refusals since 2026-12-18, 53 were answered by a bare `Completes:` line, 2 by `Leaves open:` and 13 by neither (S2256).
+- **Rejected**: measurements alone, as 464 T69 had it. Question 10 of their list has asked it at the hand-in since S1104 (2026-12-26), naming
+  461 T83 and T148.
+- **Weighed**: what 477 T217 rejected, a fix ticked with its rest filed (484 T05). It is let go, 2 of the 68: such a rest is an open task and is built, so
+  a box is ticked early and no work is lost. A fix's section says what it leaves, to its reviewer; a small change has none.
+- **Rejected**: nothing asked at all. A mistyped rest reads as one closed since, and its task would be owed a tick.
+- **Taken**: no line demanded, and the hand-in's tick refuses a `Leaves open:` line whose rest is no open task, in `hand_in_accounts_for_tasks`.
+- **Reopens**: more than 4 tasks in two weeks ticked by their hand-in with their own rest filed and open.

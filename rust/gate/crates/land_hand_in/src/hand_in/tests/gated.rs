@@ -1,5 +1,5 @@
-// The hand-in's first pass asked by the hand-in itself, end to end: what refuses a hand-in - a plan review, a ledger row, a
-// Decisions list owed - and what each kind of builder still owes when it hands in.
+// The hand-in's first pass asked by the hand-in itself, end to end: what refuses a hand-in - a plan review, a ledger
+// row - and what each kind of builder still owes when it hands in.
 
 use super::*;
 use l7r_gate_core::ci::fixtures::plan_files;
@@ -210,7 +210,7 @@ fn tick_refuses(tree: &Path, msg: &str) -> String {
     let f = super::super::builder_done::found(&args, tree, words).unwrap();
     let pairs = super::super::own_tick::closed(&f, msg);
     assert_eq!(pairs, [("449".to_owned(), "T1".to_owned())]);
-    let changed = super::super::wording::against(tree, "HEAD");
+    let changed = super::super::changed::against(tree, "HEAD");
     let write = |_: &Path, feature: &str| panic!("{feature}'s report written");
     super::super::own_tick::ticked(tree, &pairs, &changed, None, &write, &|_, _| ())
         .err()
@@ -321,28 +321,28 @@ fn a_decisions_only_hand_in_is_refused_at_builder() {
     has(&tick_refuses(&tree, LISTED), UNREVIEWED);
 }
 
-// Past that tier it is accepted, and a message with no list is refused for the list.
+// Past that tier it is accepted with no plan review, and so is one with no list: the tier's review sees that a list is missing.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
-fn a_decisions_only_hand_in_is_accepted_at_develop_to_main() {
-    let (fx, tree) = briefed_as("hand-in-tier-main", "fix");
+fn a_hand_in_with_or_without_a_list_is_accepted_at_develop_to_main() {
+    for (tag, msg) in [("list", LISTED), ("none", "449 T1: the work")] {
+        accepted_past_builder(tag, msg);
+    }
+}
+
+// The work of a fix briefed at develop-to-main handed in under `msg` and landed with its message whole.
+fn accepted_past_builder(tag: &str, msg: &str) {
+    let (fx, tree) = briefed_as(&format!("hand-in-tier-main-{tag}"), "fix");
     l7r_os::testkit::knobs::write(
         &fx.root,
         "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
     );
     // briefed at develop-to-main: the tier its hand-in is judged by
     brief(&fx, &tree, "fix");
-    let said = hand(&fx, &tree, "449 T1: the work");
-    refused_by_the_first_pass(&fx, &said, "review-tier is develop-to-main (the task's brief line): the commit's message carries no Decisions: list");
-    assert!(
-        !said.stderr.contains(UNREVIEWED) && !said.stderr.contains(NO_APPROACH),
-        "{}",
-        said.stderr
-    );
-    landed(&hand(&fx, &tree, LISTED));
+    landed(&hand(&fx, &tree, msg));
     let body = git(
         &fx.root,
         &["log", "-1", "--format=%B", &format!("{REFS_DONE}449-T1")],
     );
-    has(&body, "Decisions:\n- the knob's default: the GM's words");
+    has(&body, msg.trim());
 }

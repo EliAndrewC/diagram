@@ -65,7 +65,7 @@ pub fn rests(message: &str, feature: &str) -> Vec<(Vec<Task>, Vec<Task>)> {
 // THE RESTS OF `task` THAT `message` LEAVES IT OPEN TO, EVERY ONE CLOSED: where each `Leaves open:` line naming `task` names a
 // rest with `->` ([`rests`], a bare id `feature`'s) and none of those rests is open by `is_open` (ticked, or withdrawn - `make
 // task-withdraw` ticks its box), the rests, in order; none where no line leaves it open, a line names it with no rest (prose:
-// nothing filed carries it), or a rest is open still. The hand-in's own check (`l7r_gate_land_hand_in`'s `hand_in/completes.rs`)
+// nothing filed carries it), or a rest is open still. The hand-in's own tick (`l7r_gate_land_hand_in`'s `hand_in/own_tick.rs`)
 // refuses a rest that names no open task when it is handed in, so a rest not open here was closed since, never a typo. Without
 // this reading a task whose rest was withdrawn would stay open until someone ticked it by hand.
 #[must_use]

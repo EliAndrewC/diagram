@@ -14,6 +14,6 @@ fn a_changed_name_that_is_not_ascii_is_read_unquoted() {
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "base"]);
     put(&dir, entry, "{\"a\": 1}\n");
-    let paths = super::super::super::wording::against(&dir, "HEAD");
+    let paths = super::super::super::changed::against(&dir, "HEAD");
     assert_eq!(paths, [entry.to_owned()]);
 }

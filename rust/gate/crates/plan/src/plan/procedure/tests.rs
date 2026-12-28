@@ -165,19 +165,19 @@ fn only_a_procedure_replacing_the_review_is_read_as_one() {
     assert!(!closed(&json!({}), "T01"));
 }
 
-// The crate's own asks (`plan::procedure_owed`, `plan::replaces_plan_review`): a tagged task owed its close-out until its row
+// The hold and the crate's own ask (`held`, `plan::replaces_plan_review`): a tagged task owed its close-out until its row
 // stands and replacing the review either way, an untagged one neither; a bare directory name stands in the working tree.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn the_crate_s_asks_name_a_procedure_task_and_its_close_out() {
     let (_root, dir) = reviewed(TAGGED);
-    let owed = super::super::procedure_owed(&dir, "T06").unwrap_or_default();
+    let owed = super::held(&dir, "T06").unwrap_or_default();
     assert!(owed.contains("T06 runs procedure conv"), "{owed}");
     assert!(super::super::replaces_plan_review(&dir, "T06"));
     assert!(!super::super::replaces_plan_review(&dir, "T05"));
-    assert_eq!(super::super::procedure_owed(&dir, "T05"), None);
+    assert_eq!(super::held(&dir, "T05"), None);
     close_out(&dir, "T06");
-    assert_eq!(super::super::procedure_owed(&dir, "T06"), None);
+    assert_eq!(super::held(&dir, "T06"), None);
     assert!(super::super::replaces_plan_review(&dir, "T06"));
     assert_eq!(super::root_of(Path::new("x")), Path::new("."));
     for d in [

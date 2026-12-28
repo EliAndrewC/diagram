@@ -4,9 +4,9 @@ A task is done when its box stands ticked on `develop`, ticked inside the hand-i
   rests close; one open under the ticked task it was built inside is owed it at once.
 - `tick_in_hand_in`: a hand-in ticks, in its one commit, each task it completes, builds inside (`ALSO=`, or a `Built here:` line of its
   plan section, CLEAR or owing no review) or closes out, every tick check asked but the landed check. A refused tick refuses the hand-in.
-- `hand_in_accounts_for_tasks`: a measurement's hand-in, or one whose message says work was "filed as" a task, is refused until its
-  message names each of its tasks: on a `Completes:` line, or on a `Leaves open: T<n> -> T<m>` line, T<m> the open task that
-  carries the rest. A task its procedure closes out is not asked.
+- `hand_in_accounts_for_tasks`: a hand-in completes each task it names, but where its message has a `Completes:` or `Leaves open:` line:
+  then those a `Completes:` line names and no `Leaves open:` line does. No hand-in is refused for want of a line. A
+  `Leaves open: T<n> -> T<m>` line is refused where no T<m> is an open task.
 - `tick_filed_to_staging`: `make tick` commits the tick's own writes and files them onto `staging`. It is
   refused in a pool tree, on `main`, or where the filing would file nothing.
 - `promotion_ticks_nothing`: the promotion and the direct route onto `main` write no tick.

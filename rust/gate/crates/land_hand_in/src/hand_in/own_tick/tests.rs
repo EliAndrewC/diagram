@@ -40,6 +40,36 @@ fn a_measurement_ticks_what_it_completes_alone_and_a_repair_s_id_is_no_task() {
     );
 }
 
+// Would catch: a mistyped rest, which every later reader takes for one closed since, ticking its task with the work unbuilt; and a line
+// that is right, or a message with none, held up. A rest filed in another feature is looked for there.
+// Asserts TASK_TICK_BRANCH.hand_in_accounts_for_tasks.
+#[test]
+fn a_rest_that_is_no_open_task_is_refused_and_a_message_with_no_line_is_asked_nothing() {
+    let t = l7r_os::tempdir::TempDir::new("own-tick-rest");
+    let tasks = l7r_gate_core::ci::fixtures::tasks;
+    tasks(
+        &t,
+        "specs/open/features/497-x",
+        &["T51 the measure", "T47 other"],
+    );
+    tasks(&t, "specs/open/features/499-y", &["T46 the rest"]);
+    let refused = |said: &str| super::unfiled_rest(&t, "497", &format!("497 T51: s\n\n{said}"));
+    for fine in [
+        "the rest filed as T47",
+        "Completes: T51",
+        "Leaves open: T51",
+        "Leaves open: T51 -> T47",
+        "Leaves open: T51 -> 499 T46",
+        "Leaves open: T51 -> T9, T47",
+    ] {
+        assert_eq!(refused(fine), None, "{fine}");
+    }
+    for dead in ["T9", "T46", "499 T47", "777:T1"] {
+        let why = refused(&format!("Leaves open: T51 -> {dead}")).unwrap_or_default();
+        assert!(why.contains("line for T51 names no open"), "{dead}: {why}");
+    }
+}
+
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_task_named_twice_is_ticked_once() {
@@ -113,7 +143,6 @@ fn a_report_the_closing_ticks_cannot_write_refuses_them() {
 #[test]
 fn a_tick_refused_refuses_them_with_its_words() {
     let dir = l7r_os::tempdir::TempDir::new("own-tick-refused");
-    let d = dir.path().join("specs/open/features/9001-x");
     l7r_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/9001-x", &["T01 one"]);
     let write =
         &|t: &std::path::Path, f: &str| super::super::super::closing_report::write(t, f, "");

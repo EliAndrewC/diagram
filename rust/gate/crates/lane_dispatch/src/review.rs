@@ -94,7 +94,7 @@ pub struct Shown {
     pub cites: BTreeSet<String>,
 }
 
-// The `Decisions:` list of a commit's `message` (the hand-in's form, `land`'s `hand_in::decisions`): its opening line and the
+// The `Decisions:` list of a commit's `message` (the form the brief asks): its opening line and the
 // items under it.
 #[must_use]
 pub fn decisions(message: &str) -> Option<String> {

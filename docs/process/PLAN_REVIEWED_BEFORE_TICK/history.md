@@ -126,3 +126,14 @@
   the same command under `timeout 5`.
 - **Taken**: both, in `reviewed_beside_work`: the brief names the review first, and it is waited on once, with nothing left but the hand-in.
 - **Reopens**: `plan-review-min` no lower a week on, the briefs saying this.
+
+## An ejected change's section handed in again unchanged, and a message with no Decisions list: refused, or passed (2026-12-28, S2276)
+
+- **Weighed**: a further attempt after 461 T136, 490 T45 and 461 T171, not enough because other: they refused nobody that was found. No refusal of either
+  stands in the transcripts since 2026-12-18, over 96 ejections (S2256).
+- **Weighed**: what 490 T45 rejected, the reverted code's verdict passing the repair's. It can happen again: promotion runs tests and reviews nothing. It is
+  accepted at 0 in 96, and `make decide` still tells the builder to rewrite the section.
+- **Rejected**: both kept for the day `review-tier` moves. The tier's bundle says of each change whether it has a list, once a batch.
+- **Taken**: both go. `blocks_judged` loses "given to the code handed in with it"; `builder_tier` is unchanged.
+- **Reopens**: a repair landed on its ejected change's verdict whose review would have found its fault, or a tier review that could not judge
+  a change for want of its list.

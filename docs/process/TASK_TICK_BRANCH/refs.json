@@ -38,7 +38,7 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/completes.rs",
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.hand_in_accounts_for_tasks"
     },
     {
@@ -142,6 +142,7 @@
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_STEP_WEIGHED/history.md",
     "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
@@ -204,8 +205,6 @@
     "rust/gate/crates/land_filing/src/file_staged/tick.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/also_elsewhere.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/completes.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/completes/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/section_built.rs",
@@ -263,10 +262,6 @@
   "names": [
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
-      "name": "docs/process"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "S58"
     },
     {
@@ -276,6 +271,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "S152"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S1104"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
@@ -315,6 +314,14 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S2276"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "461 T83"
     },
     {
@@ -323,19 +330,7 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
-      "name": "477 T01"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "477 T61"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/history.md",
-      "name": "477 T151"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/history.md",
-      "name": "477 T198"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
@@ -347,19 +342,7 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
-      "name": "477 T250"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "477 T261"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/history.md",
-      "name": "477 T298"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/history.md",
-      "name": "477 T354"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
@@ -388,10 +371,6 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "486 T07"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/history.md",
-      "name": "486 T08"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
@@ -442,6 +421,54 @@
       "name": "529 T03"
     },
     {
+      "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
+      "name": "477 T01"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
+      "name": "477 T151"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
+      "name": "477 T198"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
+      "name": "477 T203"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
+      "name": "477 T250"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
+      "name": "477 T261"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
+      "name": "477 T298"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
+      "name": "477 T354"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
+      "name": "486 T05"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
+      "name": "486 T07"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history/01.md",
+      "name": "486 T08"
+    },
+    {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/land/src/verbs/tests.rs"
     },
@@ -460,10 +487,6 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/land_filing/src/file_staged/tick.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/completes.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -943,6 +966,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "S2276"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "461 T200"
     },
     {
@@ -1320,16 +1347,16 @@
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/completes.rs",
-      "rule": "TASK_TICK_BRANCH.hand_in_accounts_for_tasks"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/completes/tests.rs",
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
       "rule": "TASK_TICK_BRANCH.hand_in_accounts_for_tasks"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",
+      "rule": "TASK_TICK_BRANCH.hand_in_accounts_for_tasks"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",

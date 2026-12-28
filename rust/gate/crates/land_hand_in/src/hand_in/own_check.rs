@@ -111,8 +111,8 @@ mod tests {
     use l7r_gate_core::ci::fixtures::{git, put};
 
     use super::super::super::Land;
+    use super::super::changed::against;
     use super::super::tests::pool;
-    use super::super::wording::against;
 
     fn writer(tree: &Path, base: &str, cache: Option<&Path>) -> Option<Land> {
         super::writer(tree, base, &against(tree, base), cache)

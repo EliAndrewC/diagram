@@ -32,10 +32,6 @@
   ],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=plan-gate counts each event since 2026-11-28, recorded under measurements/results/"}],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs::the_first_pass_lists_the_tree_once", "why": "how often the first pass asks git, which no card rule states"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs::a_measurement_s_record_that_cannot_be_looked_for_is_a_reason", "why": "a measurement's saved record looked for in a tree git cannot compare, no plan review's rule"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/wording.rs::a_base_git_cannot_diff_against_leaves_the_untracked_paths_alone", "why": "how the changed paths are read where git gives no diff, plumbing under blocks_judged"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/decisions/tests.rs::a_list_is_a_decisions_line_and_an_item_or_words_on_its_own_line", "why": "a parser's corner: the Decisions list's form"},
     {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs", "why": "the Approach block's checklist and its owing; other_holds names it no rule of this decision's"},
     {"tests": "rust/gate/crates/plan/src/plan/history/index/tests.rs", "why": "the plan history's digest index, plumbing under blocks_judged"},
     {"tests": "rust/gate/crates/plan/src/plan/lint/tests.rs", "why": "make decide's lint, which other_holds names no rule of this decision's"},

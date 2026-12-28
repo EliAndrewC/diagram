@@ -21,10 +21,8 @@
 // 3. The tree's own refusals are asked (`Found::unfit`: an unmerged path, a conflict's markers, nothing to commit, a guard file
 //    with no `GUARD=`) and a green over each crate the repair's own code changes (`confirmed.rs`), but not `Found::unready`'s last ask, a done commit of the tasks not yet carried: a `revert` entry is held
 //    under the failing change's task, whose done commit stands uncarried because its own repair builds on it.
-// 4. No first pass is asked: [`super::pass`] needs a spec directory, which a `main` entry has none of, and its rule for a repair's
-//    review would read a revert's record, put back unchanged, as a section owing its review. What is asked is the commit message's
-//    Decisions list (`decisions::refusal`), which the promotion of develop to main reviews, and the rule a changed exit owes
-//    (`process_exits.rs`).
+// 4. No first pass is asked: [`super::pass`] needs a spec directory, which a `main` entry has none of. What is asked is the rule a
+//    changed exit owes (`process_exits.rs`).
 // 5. The work is committed (`git commit-tree`, the parents named) and `staging` moved by the swap. A lost swap carries the commit
 //    onto the tip that stands, at most `HAND_IN_TRIES` times: a merge by merging it in uncommitted (`keep::merge`), a plain commit
 //    by the no-commit carry (`carry::apply`). A carry that stops is left in the tree for the builder, the commit kept at the
@@ -46,8 +44,7 @@ use super::super::keep;
 use super::super::unfinished::{git, git_dir, lines};
 use super::staged::{between, HAND_IN_TRIES};
 use super::{
-    confirmed, decisions, io, lined, must, process_exits, said, scratch_ref, staging, stepped,
-    Asked,
+    confirmed, io, lined, must, process_exits, said, scratch_ref, staging, stepped, Asked,
 };
 
 // The file of the tree's own git directory the commit's message is written to.
@@ -150,10 +147,9 @@ pub fn handed(f: &Found) -> Result<Reply, String> {
             message: &text,
             kind: &kind,
         };
-        let mut whys: Vec<String> = decisions::refusal(&asked).into_iter().collect();
-        // and which rule of a process decision the repair's own work changes; for a merge, what neither parent holds
+        // which rule of a process decision the repair's own work changes; for a merge, what neither parent holds
         let main = Some(r.main.as_str()).filter(|m| !m.is_empty());
-        whys.extend(process_exits::merged(&asked, main));
+        let whys = process_exits::merged(&asked, main);
         if whys.is_empty() {
             return Ok(Ok(()));
         }

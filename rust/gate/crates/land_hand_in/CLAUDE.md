@@ -26,12 +26,15 @@ In `src/hand_in/`:
 
 **What it refuses**
 
+<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->
+Each ask holds up every builder, so it has a row in `checks/builder-steps.json`; four were taken out by S2276.
+
 - `confirmed.rs`: work with no green `make builder-checks` over it. The hand-in tests, builds and checks nothing itself.
 - `light.rs`: code from a documentation tree.
 - `also_elsewhere.rs`: an `ALSO=` task of another feature that no tick could close.
 - `process_exits.rs`: a changed refusal or setting with no answer for its process decision.
-- `decisions.rs`, `completes.rs`, `record.rs`: what a commit message or a measurement lacks.
-- `procedure.rs`, `review_again.rs`, `wording.rs`: what a procedure's task, a repair or a wording-only section owes.
+- `record.rs`: a measurement with no record.
+- `procedure.rs`: a procedure's task with questions unanswered.
 
 **What it writes into the commit**
 

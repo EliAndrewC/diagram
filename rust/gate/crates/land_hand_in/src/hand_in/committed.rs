@@ -11,9 +11,9 @@ use l7r_text::logs_dir;
 
 use super::super::unfinished::lines;
 use super::{
-    claims_owed, copied, decisions, generated, late, must, others, own_tick, page, past_filing,
-    plan, relocated, rerun, rows, said, settled, staged, staging, stepped, trial, unclosed,
-    unreviewed, Asked, FirstPass, Hand,
+    claims_owed, copied, formatted::formatted, generated, git, io, late, must, others, own_tick,
+    page, past_filing, plan, relocated, rerun, rows, said, settled, staged, staging, stepped,
+    trial, unclosed, unreviewed, Asked, FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -230,7 +230,7 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
         Err(refused) => return Ok(Err(refused)),
     };
     let began = l7r_os::cpu::began();
-    let (rc, out) = decisions::commit(hand, message)?;
+    let (rc, out) = commit(hand, message)?;
     stepped(hand.f, "commit", began, rc);
     if rc != 0 {
         return Ok(Err(said(format!("hand-in: git commit failed in {tree} - nothing committed; the work stands applied, uncommitted; run it again: {again}\n{}\n", out.trim()), 1)));
@@ -296,4 +296,34 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written) -> Result<Reply, String> {
         kept.stdout
     );
     Ok(kept)
+}
+
+// The hand-in's commit, with the message the first pass was asked of. Where that is the scratch commit's own it is taken with its
+// author and time (`git commit -C`), which the carried rule keys on; else `message` is written under the same author and time. A
+// resume keeps the scratch commit the first run made, so a builder who ran again with a corrected `MSG=` would otherwise have the
+// new message judged and the old one committed.
+fn commit(hand: &Hand, message: &str) -> Result<(i32, String), String> {
+    let mut args = vec!["commit", "-q"];
+    if formatted(hand)? {
+        args.push("--no-verify");
+    }
+    let scratch = must(&hand.tree, &["log", "-1", "--format=%B", &hand.sha])?;
+    if scratch.trim() == message.trim() {
+        args.extend(["-C", &hand.sha]);
+        return git(&hand.tree, &args);
+    }
+    let author = must(
+        &hand.tree,
+        &["log", "-1", "--format=%an <%ae>%n%aI", &hand.sha],
+    )?;
+    let (who, when) = author
+        .trim()
+        .split_once('\n')
+        .unwrap_or((author.trim(), ""));
+    let file = hand.file("message");
+    io(std::fs::write(&file, message))?;
+    let (who, when) = (format!("--author={who}"), format!("--date={when}"));
+    let file = file.to_string_lossy();
+    args.extend([who.as_str(), &when, "-F", &file]);
+    git(&hand.tree, &args)
 }

@@ -88,7 +88,7 @@ pub struct Asked<'a> {
     pub feature: &'a str,
     pub tasks: &'a [String],
     pub note: &'a str,
-    // The commit's whole message, whose `Decisions:` list a review tier past the builder's asks for ([`decisions`]).
+    // The commit's whole message, whose `Decisions:` list a review tier past the builder's reads.
     pub message: &'a str,
     // The kind the tree's builder was briefed as (`Found::kind`), "" where no brief names one.
     pub kind: &'a str,
@@ -274,16 +274,13 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     // entry gates are asked once, for main, by the promotion of develop to main, and a task's own tick checks by the hand-in's tick
     // (`own_tick.rs`). What stays here is what the commit itself must answer and `make builder-checks` cannot know: its message, its
     // tasks and its plan section.
-    // First, a section that claims a change of wording alone, which the tick would refuse over the tree's changed paths.
+    // A section that claims a change of wording alone is asked by that tick too, over the tree's changed paths.
     // nothing asked here writes in the tree, so git lists what changed once for them all
     l7r_base::untracked::held(|| {
-        let mut reasons = l7r_os::held::held(|| {
+        l7r_os::held::held(|| {
             own_held(asked, &d);
-            reasons_of(asked, &d)
-        });
-        // the message accounts for each task it names, completed or left open to a filed task, which may be any task: asked past the hold
-        reasons.extend(completes::refusal(asked));
-        reasons
+            reasons_of(asked)
+        })
     })
 }
 
@@ -298,9 +295,10 @@ fn own_held(asked: &Asked, d: &Path) {
     }
 }
 
-// The reasons of [`pass`] about the hand-in's own tasks and what their files name, the feature's directory `d` found.
-fn reasons_of(asked: &Asked, d: &Path) -> Vec<String> {
-    let mut reasons = wording::refusals(asked, d);
+// The reasons of [`pass`] about the hand-in's own tasks and what their files name, the feature's directory found. Each ask
+// here holds up every builder, so it has its row in `checks/builder-steps.json`.
+fn reasons_of(asked: &Asked) -> Vec<String> {
+    let mut reasons = Vec::new();
     // the questions of a procedure task, whose box waits for its close-out: no other tick would ask its builder
     reasons.extend(procedure::unanswered(
         asked.tree,
@@ -310,11 +308,6 @@ fn reasons_of(asked: &Asked, d: &Path) -> Vec<String> {
     // which rule of its process decision a changed refusal or setting adds or changes
     reasons.extend(process_exits::refusals(asked));
     reasons.extend(record_refusal(asked));
-    // a repair's hand-in owes its review again where its section is the ejected change's, at the review tier its brief carried
-    let at_builder = decisions::tier(asked).at_builder();
-    reasons.extend(review_again::refusal(asked, d, at_builder));
-    // past the builder's review tier the commit's Decisions list stands in place of the plan section and its review
-    reasons.extend(decisions::refusal(asked));
     reasons
 }
 
@@ -930,16 +923,16 @@ mod already_built;
 mod also_elsewhere;
 use already_built::{built, Close};
 mod based;
+mod changed;
 mod claims_owed;
 mod closing;
 use based::base_now;
 mod committed;
 use committed::committed;
-mod completes;
 mod confirmed;
-pub use completes::ticked as completed;
+// the one reading of what a message completes, which `make builder-next`'s owed tick uses too, so that the two never disagree
+pub use l7r_queue::builder_queue::policy::completes::ticked as completed;
 mod copied;
-mod decisions;
 mod fixup;
 mod formatted;
 pub use fixup::lane_pass;
@@ -966,7 +959,6 @@ mod relocated;
 mod rerun;
 mod reverted;
 use rerun::rerun;
-mod review_again;
 mod rows;
 mod scratch;
 mod section_built;
@@ -979,7 +971,6 @@ mod unreviewed;
 mod used;
 mod waiting;
 mod waived;
-mod wording;
 
 #[cfg(test)]
 pub mod tests;

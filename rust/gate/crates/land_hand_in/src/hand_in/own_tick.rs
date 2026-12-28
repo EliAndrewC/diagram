@@ -33,11 +33,10 @@ use l7r_gate_core::Reply;
 use l7r_gate_task_add::task_add::lookups;
 use l7r_gate_task_tick::tick;
 use l7r_queue::builder_queue::policy::{completes, on_main};
-use l7r_records::features::{lookup, shelf};
+use l7r_records::features::{lookup, shelf, task_view};
 use l7r_text::names::own;
 
 use super::super::closing_report;
-use super::super::unfinished::lines;
 use super::{must, rerun, said, staged, staging, stepped, Hand};
 
 // What times a part of the tick: its name and when it began, the hand-in's `Found::part`.
@@ -67,6 +66,8 @@ pub(super) fn in_commit(
     hand.f.part("index", began_index);
     let ticks = if staged::build_half(hand.f) {
         Ok(String::new())
+    } else if let Some(why) = unfiled_rest(&hand.tree, hand.f.feature(), message) {
+        Err(why)
     } else {
         let pairs = closed(hand.f, message);
         let filed = unresearched(hand, staged);
@@ -98,6 +99,24 @@ pub(super) fn in_commit(
     };
     staging::all(&hand.tree)?;
     Ok(Ok(said_ticks))
+}
+
+// The refusal of a `Leaves open: T<n> -> T<m>` line of `message` none of whose rests is an open task in `tree`, each rest read in its own
+// feature. The readers of the line take a rest that is not open for one closed since (`policy::completes::closed_rests`), so a mistyped
+// one would have its task ticked with that work unbuilt.
+// PROCESS: TASK_TICK_BRANCH.hand_in_accounts_for_tasks
+pub(super) fn unfiled_rest(tree: &Path, feature: &str, message: &str) -> Option<String> {
+    let open = |(f, t): &completes::Task| {
+        let text = tick::spec_dir(tree, f)
+            .map(|d| task_view::open_tasks(&d))
+            .unwrap_or_default();
+        text.lines().any(|l| l.starts_with(&format!("- [ ] {t} ")))
+    };
+    let rests = completes::rests(message, feature);
+    let (left, _) = rests.iter().find(|(_, filed)| !filed.iter().any(open))?;
+    let task = &left[0].1;
+    let line = completes::LEAVES;
+    Some(format!("the message's `{line}` line for {task} names no open task its rest was filed as - make task-add F=<feature> TITLE=\"<the rest of {task}>\", then write `{line} {task} -> T<the id it printed>`"))
 }
 
 // The decisions the work draws `UNRESEARCHED` in the files of `staged`, each held by a standalone Research task filed in the hand-in's one

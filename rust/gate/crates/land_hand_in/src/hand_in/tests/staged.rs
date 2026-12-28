@@ -254,7 +254,7 @@ fn a_build_half_s_hand_in_goes_onto_staging_its_task_left_open() {
         "9001 T01: the work\n\nLeaves open: T01\n\nA find filed as T02",
     );
     let tasks = ["T01".to_owned()];
-    assert!(super::super::completes::ticked("9001", &tasks, &message).is_empty());
+    assert!(super::super::completed("9001", &tasks, &message).is_empty());
 }
 
 // A build half whose message says that it built its whole task hands in as a fix does: its message stands as given, its task completed. Left

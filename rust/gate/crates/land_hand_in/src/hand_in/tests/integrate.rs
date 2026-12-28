@@ -99,7 +99,7 @@ fn said_as(tree: &Path, task: &str, feature: &str, msg: &str) -> Reply {
     run(&args, tree, (msg, "", ""), &clear)
 }
 
-// [`said_as`] with a Decisions list, which the default review tier asks.
+// [`said_as`] with a Decisions list.
 fn handed(tree: &Path, task: &str, feature: &str) -> Reply {
     said_as(tree, task, feature, "the repair\n\nDecisions: none")
 }
@@ -501,11 +501,6 @@ fn an_integrate_hand_in_refuses_with_nothing_done() {
     let said = handed(&tree, "r1", "main");
     has(&said.stderr, "refs/heads/staging does not exist");
     git(&root, &["update-ref", STAGING, &staging]);
-    // the review tier past the builder's (the default): a message with no Decisions list
-    let said = said_as(&tree, "r1", "main", "the repair");
-    assert_eq!(said.code, 2);
-    has(&said.stderr, "carries no Decisions: list");
-    assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
     // the entry no longer open: staging holds that tip of main
     git(&root, &["update-ref", STAGING, &main]);
     let said = handed(&tree, "r1", "main");
@@ -823,6 +818,7 @@ fn a_repair_that_changes_a_refusal_answers_for_its_decision() {
     assert_eq!(said.code, 2, "{}", said.stdout);
     has(&said.stderr, "rust/gate/fix.rs:3 (`f`)");
     assert_eq!(tip(&root), staging);
+    assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
     let msg = "the repair\n\nDecisions: none\nRule unchanged: NEW_RULE - the red's own mend alone";
     let said = said_as(&tree, "r1", "main", msg);
     assert_eq!(said.code, 0, "{}", said.stderr);

@@ -22,7 +22,7 @@ pub(crate) fn tier(root: &Path, dir: &Path, task: &str) -> ReviewTier {
 }
 
 // The tier of the last brief naming any of `tasks` of `feature` (its number, or its spec directory's name), read as [`tier`] reads one
-// task's. The hand-in's ask for a Decisions list (`land`'s `hand_in/decisions.rs`) takes it, since one brief may hold several tasks.
+// task's. The hand-in takes it for an `ALSO=` task of another feature (`hand_in/also_elsewhere.rs`), and one brief may hold several tasks.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
 #[must_use]
 pub fn of(root: &Path, feature: &str, tasks: &[String]) -> ReviewTier {

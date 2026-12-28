@@ -28,13 +28,12 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   builder can leave it out; a close-out run elsewhere ticks by `make tick`. Where the ticks close their feature, its report is written into
   the same commit (`FEATURE_CLOSES_WITH_REPORT`'s). Two hand-ins ticking one `tasks.md` meet at the carry's rules as two edits
   of one file do, the pointer line a feature's first tick writes laid on each side so they differ in their boxes alone.
-- **`hand_in_accounts_for_tasks`: a tick must not close work that was only filed.** A hand-in ticks every task it carries, so a task
-  whose rest was filed as another would be ticked with that rest unbuilt. The message is asked because the builder alone knows
-  which it is; whether a `Completes:` is true is the tier review's to judge. A measurement is always asked, since its record often
-  finds only that something must be built. Another kind is asked only where its message says "filed as" and a task id, since it
-  otherwise completes its task. A fix that filed only a defect it found answers with one `Completes:` line. A task whose procedure replaces
-  the plan review is left out, since its recorded close-out completes it. There is no escape: on a refusal nothing is committed, so
-  file the rest with `make task-add`, add the line the refusal prints and run `make builder-done` again.
+- **`hand_in_accounts_for_tasks`: a tick must not close work that was only filed.** The builder alone knows whether a hand-in finishes
+  its task, so its message may say so, and a message with no such line finishes all it names, as nearly every hand-in does. The lines
+  are not demanded: what a measurement leaves is asked by question 10 of its list, written from the two tasks that began this rule. A
+  rest that is no open task is refused, since every later reader of the line takes such a rest for one closed since, and would have the task
+  ticked with the work unbuilt. On that refusal nothing is committed: file the rest with `make task-add`, mend the line and run `make
+  builder-done` again.
 - **`tick_filed_to_staging`: a tick with no hand-in takes the hand-ins' route.** A session's own task or a research box has no
   hand-in to ride, so the tick's writes are one commit filed by the filing's own by-ref door, which merges as every filing does.
   Only the tick's own writes (`tasks.md`, `plan.md`, their parts, the archive) go in the commit; any other tracked change in the
