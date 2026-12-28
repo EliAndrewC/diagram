@@ -21,9 +21,20 @@ move alone: lower beside something plainly worse is a trade, written with both f
 
    | of | must not get worse | from |
    |---|---|---|
-   | a builder | second builders; bugs filed against its tasks within three days | `trouble.py <side> <side>` (below) |
+   | a builder | bugs filed against its tasks within three days, reds, second builders: each by itself (below) | `trouble.py <side> <side>` (below) |
    | a check | serious faults missed, under 5%; edge cases missed, under 20%; false blocks, held to the same two bars by what they stop | the same cases on the old tier: `scripts/gates/l7r-gate.sh measure model-trial`, or live runs read by both |
    | a check | the price of the work it judged, repeat rounds and all, not of one run | the task's lines of `/diagram/.git/l7r-events/usage/usage.jsonl` |
+
+   A builder's trouble is of kinds that weigh differently, the worst first. Each has its own count and its own bar; one percentage of them
+   all is never the verdict (the GM, 2026-12-28). The bars are GUESSES, the rates those of 776 tasks before low effort.
+
+   | kind | before | worse when | why |
+   |---|---|---|---|
+   | a bug that broke what others rely on, found after landing | not told apart in the 175 below | 1 more of a hundred tasks; every case is read | nothing caught it |
+   | any other bug filed after | 175 with the kind above, 23% | 5 more of a hundred | it costs a task |
+   | a red that found broken behavior | 13 with the kind below, 1.7% | 2 more of a hundred | caught in time, but others waited |
+   | a red mended in the test or the paperwork | in the 13 above | 5 more of a hundred | a short repair |
+   | a second builder | 122, 16% | by itself never: its cost is in the price and the minutes | the work still came out right |
 
    Give both sides the same three days to be filed against, and count beside a check's misses what two runs of the old tier disagree on.
 2. **What causes the trouble?** Set it out by lines changed (each size read by itself, never by ranges), by type and by crate or folder, each
