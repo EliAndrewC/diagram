@@ -39,6 +39,7 @@
 // - `plan.rs`: it reads its plan by `make plan-section`, the escape `PLAN_READ_OK`.
 // - `sleep.rs`: it waits on its plan review by the reply and not by a sleep, the escape `REVIEW_SLEEP_OK`.
 // - `whole.rs`: its reads of files together stay under the knob `builder-read-bar`, the escape `WHOLE_READ_OK`.
+// - `trial.rs`: a speed-up's timed trials take 10 minutes in all, the escape `TRIAL_OK`.
 // - `light.rs`: in a light tree (`light<N>`) it runs nothing that compiles.
 // - `background.rs`: its long make runs in the foreground.
 
@@ -72,6 +73,7 @@ mod light;
 mod plan;
 mod sleep;
 mod stray;
+mod trial;
 mod whole;
 
 // The escape's token, in a Bash command or opening a line of the brief.
@@ -297,6 +299,11 @@ pub(crate) fn judge(event: &Event, session: &Session, open: &[String], home: &st
             return refused;
         }
     }
+    if said.is_empty() && event.tool() == "Bash" {
+        if let Some(refused) = trial_verdict(event, session, field(input, "command")) {
+            return refused;
+        }
+    }
     // a call the confinement lets through, a builder's long make in the background, runs in the foreground
     match background::long(input).filter(|_| said.is_empty() && event.tool() == "Bash") {
         Some(target) if builder(&event.input).is_some() => {
@@ -334,6 +341,38 @@ fn light_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answ
 fn sleep_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answer>> {
     let b = builder(&event.input)?;
     let review = crate::guards::builder_stop_hooks::review_in_flight(&b.own)?;
+    let who = format!("{} {}", b.feature, b.task);
+    let text = sleep::refusal(&who, review.output.as_deref());
+    let rules = [
+        "review-sleep-ok",
+        "REVIEW_SLEEP_OK-no-reason",
+        "review-sleep",
+    ];
+    unless_escaped(event, session, (cmd, sleep::TOKEN), rules, text)
+}
+
+// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out
+// The refusal of a speed-up's builder's timed trial `cmd` once its trials have taken their minutes; None passes it.
+fn trial_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answer>> {
+    let b = caller(&event.input)?;
+    let spent = trial::minutes(&b.own, cmd).filter(|m| *m > trial::MOST_MIN)?;
+    if !trial::on_speed_up(&b.home, &b.feature, &b.task) {
+        return None;
+    }
+    let text = trial::refusal(&format!("{} {}", b.feature, b.task), spent);
+    let rules = ["trial-ok", "TRIAL_OK-no-reason", "trial-minutes"];
+    unless_escaped(event, session, (cmd, trial::TOKEN), rules, text)
+}
+
+// The refusal `text` of the call `cmd`, unless its escape `token` passes it, recorded under `rules`: the escape's, a bare token's and the
+// refusal's own.
+fn unless_escaped(
+    event: &Event,
+    session: &Session,
+    (cmd, token): (&str, &str),
+    [passed, bare, rule]: [&str; 3],
+    text: String,
+) -> Option<Vec<Answer>> {
     let record = |what: &str, detail: &str, rule: &str| {
         let detail: String = detail.chars().take(400).collect();
         log::fire(
@@ -345,22 +384,18 @@ fn sleep_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answ
             session,
         );
     };
-    match escape_or_refuse(cmd, sleep::TOKEN) {
+    match escape_or_refuse(cmd, token) {
         Escape::Escaped(why) => {
-            record("escaped", &why, "review-sleep-ok");
+            record("escaped", &why, passed);
             None
         }
         Escape::Refused(text) => {
-            record("blocked", cmd, "REVIEW_SLEEP_OK-no-reason");
+            record("blocked", cmd, bare);
             Some(vec![Answer::Refuse(text)])
         }
         Escape::None => {
-            record("blocked", cmd, "review-sleep");
-            let who = format!("{} {}", b.feature, b.task);
-            Some(vec![Answer::Refuse(sleep::refusal(
-                &who,
-                review.output.as_deref(),
-            ))])
+            record("blocked", cmd, rule);
+            Some(vec![Answer::Refuse(text)])
         }
     }
 }

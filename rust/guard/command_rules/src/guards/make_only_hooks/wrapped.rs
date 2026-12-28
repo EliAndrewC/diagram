@@ -116,6 +116,7 @@ pub(super) fn wrapped_modules(text: &str) -> Table {
         let [only] = &lines[..] else {
             continue;
         };
+        // a recipe that asks for no fresh build of its tool opens with that setting
         let line = only.trim_start_matches('@');
         let line = line
             .strip_prefix("$(UNBUILT)")

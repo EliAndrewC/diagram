@@ -8,6 +8,7 @@
       "due": "2027-01-08"
     },
     {"kind": "looks", "task": "S2307", "rule": "trial_not_waited_out", "figures": {"works": {"by_hand": "the session: builder sessions begun since the landing that waited over 10 minutes on a timed trial, by docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2307-trial-waits/trial-waits.py <from> <to>, each one's waits read; 2 of 222 in the day to 2026-12-28T06:20Z and 7 of 2,555 in the week, above 1 is a miss"}, "unbroken": {"by_hand": "the session: speed-ups handed in since with 'not timed:' in their section or report whose own look then found them slower; 0 on 2026-12-28, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: task files of specs/closed/standalone-tasks closed since that say 'not timed:', by git grep -l; below 1 at the third look is a miss"}}},
+    {"kind": "looks", "task": "S2365", "rule": "trial_not_waited_out", "figures": {"works": {"by_hand": "the session: speed-ups' builder sessions begun since the landing with over 20 minutes on trials, by docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/trial-minutes.py <from> <to>; 1 of 76 from 2026-12-27T06:20Z to 12-28T10:40Z, above 0 is a miss", "clock": true, "no_command": "the script reads the transcripts, which no make target gives by a trial"}, "unbroken": {"by_hand": "the session: rows trial-ok of make guard-log GUARD=builder-confine since the landing beside its rows trial-minutes; 0 on 2026-12-28, more than half as many is a miss: it refuses correct work", "no_command": "guard-log prints rows, and the figure is one count held against another", "ongoing": true, "clock": false}, "used": {"by_hand": "the session: rows trial-minutes of make guard-log GUARD=builder-confine since the landing; 0 on 2026-12-28, below 1 at the third look is a miss", "no_command": "guard-log prints rows, and gives no count of one rule", "clock": false}}},
     {
       "kind": "event",
       "case": "a speed-up closed after 2026-12-25 reopened for the same slowness"
@@ -23,6 +24,7 @@
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/questions/answers/should.rs refuses a speed-up with no sum at make decide and the hand-in, and tells the reviewer the three reasons; hand_fix/unanswered/small.rs keeps a landed small one's sum for the daily run"},
+    {"kind": "tool", "what": "rust/guard/builders/src/guards/builder_confine_hooks/trial.rs refuses a builder's timed trial once its trials have taken 10 minutes"},
     {
       "kind": "tool",
       "what": "make work-budget-review refuses a push past a stage's accepted count"
@@ -45,5 +47,9 @@
       "kind": "tool",
       "what": "the hamlet stages held to a count, counted by the search in a run's commands.txt"
     }
+  ],
+  "untested_by_design": [
+    {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs", "why": "the same guard's other operations (the tree's confinement, the plan reads, the read bar, the light tree, the foreground runs, the sleeps), which no rule of this card holds; trial_not_waited_out is tests/trial.rs's"},
+    {"tests": "tests/hooks/test-builder-confine-hooks.sh", "why": "the same guard's other operations (the tree's confinement, the plan reads, the read bar, the light tree, the foreground runs, the sleeps), which no rule of this card holds; trial_not_waited_out is its S2365 section's"}
   ]
 }

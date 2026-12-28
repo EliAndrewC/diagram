@@ -108,3 +108,21 @@
 - **Rejected**: a refusal or a notice by `make`: the trials are the builders' own scripts, which no target sees, and `/proc/loadavg` says the load.
 - **Rejected**: a higher line for the small changes that are only counted: S2237 and S2265 have 142 and 168 lines, far above any such line.
 - **Reopens**: a speed-up handed in `not timed` and found slower by its look; or trials of over 10 minutes in more than 1 of 100 speed tasks (a GUESS).
+
+## The minutes of a task's trials, counted by its builder or by a guard (2026-12-28, S2365)
+
+- **Weighed**: a further attempt after S2307, not enough because nothing enforced the rule, and its words could be read as leaving processor
+  seconds out of the 10 minutes. S1111's builder was shown question 8 at 08:08Z, two minutes before its first timed build. It then waited 62 minutes on trials, builds
+  made for them among these, under twice as much load as cores. Its section, a small change, answered no question 8, and its report does not name the rule.
+- **Taken**: `trial_not_waited_out` counts all of a task's trials together, builds and processor seconds too, and a guard adds them up from the
+  builder's transcript and refuses the next one.
+- **Taken**: only where the task's type is a speed-up and no measurement. Judged by the calls alone, the replay refused two measurements, S2326 and
+  S2296, for runs of `make pace` that take minutes themselves.
+- **Taken**: a refusal in the tooling, which S1837 turned down: its reason was that a check of trials made or left out would cost each small
+  change an answer. This one is asked only of a builder 10 minutes into its trials.
+- **Rejected**: `make how-sure` telling the load and the rule: S1111 asked it once the runs were done.
+- **Rejected**: a notice where a tree builds its own tool (`L7R_GATE_OWN_BUILD`): 187 calls typed one in the 15 hours to 10:40Z, 124 of them timing nothing.
+- **Rejected**: a refusal of any trial while the load is above the cores: processor seconds still tell then, and a trial under 10 minutes costs little.
+- **Rejected**: the load and the rule said at a trial's start and nothing refused: S1111's builder had read the one and printed the other.
+- **Measurements**: `measurements/2026-12-28/s2365-trial-minutes/results.md`: 2 of the 76 speed-ups would have been refused, S1111 with 50 of its 62 minutes still to come and S2348 with 3 of 15.
+- **Reopens**: `TRIAL_OK` taken in more than half of the refusals, or a builder found past 10 minutes on trials that the guard did not see.

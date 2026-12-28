@@ -30,6 +30,7 @@ key	verdict	chars	guard	kind	by	over	head
 0c6ea0bb2196a4ca	BASELINE	347	static-runs-hooks	refuse	unreviewed - static-runs, its refusals reworded by S96 alone, a family of 5 keys: 30 shown in its busiest 7 days, 26,640 characters at most, under 5 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (static-runs): `make closing-checks` with no `T=` of its own. Without `T=`
 0c8a046522163c6c	BASELINE	207	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new registry file takes a RESERVED prefix, so parallel queues
 0ced0744c1b1263f	BASELINE	292	gate-write-hooks	refuse	unreviewed - gate-write, its refusals reworded by S96 alone, a family of 12 keys: 7 shown in its busiest 7 days, 2,688 characters at most, under 12 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (gate-write): an Edit of <path> while this tree's `make done` runs.
+0d1118ede7d8af59	PASS	155	builder-confine-hooks	refuse	ae3ec8ab14abe5d40		BLOCKED: TRIAL_OK with no reason given. Give one where the token is,
 0d3c2265fd98804b	BASELINE	1312	spec-commit-hooks	refuse	unreviewed - spec-commit, its refusals reworded by S96 alone, a family of 12 keys: 6 shown in its busiest 7 days, 7,872 characters at most, under 12 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: a spec-cycle commit carries only its own feature's files. Outside feature
 0d49423d98ed4e1f	PASS	362	finished-run-hooks	refuse	message-check a22b8a318149086fa		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 0e48d05b68280d32	FAIL	1045	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: a -m message assembled from several quoted pieces ("N: the pond's
@@ -38,6 +39,7 @@ key	verdict	chars	guard	kind	by	over	head
 0e945bc2441b0107	BASELINE	204	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new question file takes a RESERVED prefix, so parallel queues
 0ebfccf0a7f1a1ac	BASELINE	539	coordinator-hooks	refuse	unreviewed - coordinator, its refusals reworded by S96 alone, a family of 25 keys: 312 shown in its busiest 7 days, 246,480 characters at most, under 25 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: a script over the lane's logs (<path>, <path>, <path>) - a
 0ec4004005039d01	PASS	285	ledger-hooks	refuse	ad6c3082a5ed13a83		BLOCKED: a file of the review ledger could not be read, so
+0ef008f2999a2d1b	PASS	521	builder-confine-hooks	refuse	ae3ec8ab14abe5d40		BLOCKED (builder-confine): N TN has waited N minutes on timed trials, and
 0f5c2cb6fba5d2f9	PASS	366	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
 0fd1028f8fe7b61d	PASS	367	builder-pool-hooks	refuse	message-check aebf4916374fd3220		BLOCKED (builder-pool): this kill's target can be N or -N. That signals
 0fda81b89222cb7e	PASS	1002	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a backtick span that bash will EXECUTE: `make quick`. Inside double

@@ -123,6 +123,22 @@ expect_allow "" Bash "$(b 'sleep 150')"
 jq -nc '{type:"user",message:{content:"<task-notification>\n<task-id>abc123</task-id>\n"}}' >> "$W/s/subagents/agent-a1.jsonl"
 expect_allow a1 Bash "$(b 'sleep 150')"
 
+# --- S2365: a speed-up's timed trial past 10 minutes of them is refused with the load; the escape, a call that times nothing and a task
+# that is no speed-up pass
+# Asserts TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out.
+expect_allow a1 Bash "$(b 'time ./new')"
+jq -nc '{type:"assistant",timestamp:"2026-12-28T08:00:00Z",message:{content:[{type:"tool_use",id:"tt1",name:"Bash",input:{command:"time ./old"}}]}}' >> "$W/s/subagents/agent-a1.jsonl"
+jq -nc '{type:"user",timestamp:"2026-12-28T08:12:00Z",message:{content:[{type:"tool_result",tool_use_id:"tt1",content:"ok"}]}}' >> "$W/s/subagents/agent-a1.jsonl"
+expect_allow a1 Bash "$(b 'time ./new')"
+mkdir -p "$T/specs/open/features/470-x/tasks"
+printf -- '---\nid: F470.T06\ntitle: t\ntype: Speed-up\n---\n' > "$T/specs/open/features/470-x/tasks/F470.T06.md"
+expect_block a1 Bash "$(b 'time ./new')" 'waited 12 minutes on timed trials'
+expect_block a1 Bash "$(b 'time ./new  # TRIAL_OK')" 'with no reason'
+expect_allow a1 Bash "$(b 'time ./new  # TRIAL_OK: the two forms differ in kind')"
+expect_allow a1 Bash "$(b './new')"
+expect_allow "" Bash "$(b 'time ./new')"
+rm -r "$T/specs"
+
 # --- 499 T20, 501 T84: a call's reads over the bar together (builder-read-bar, 8,000 bytes) name each file's bytes and the ranged
 # read; a part under it passes
 # Asserts BUILDER_CONTEXT_CAP.call_reads_barred.

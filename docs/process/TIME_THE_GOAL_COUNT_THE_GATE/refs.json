@@ -84,6 +84,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/speed_aims.rs",
       "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     }
   ],
   "named_by": [
@@ -107,6 +111,8 @@
     "docs/process/STOP_HOOKS_TIME_BUDGET/history/02.md",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/hand-edit-checklist.md",
     "docs/process/performance-checklist.md",
     "docs/process/question-lists/checks.md",
@@ -122,7 +128,10 @@
     "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/unfinished/tests.rs",
     "rust/gate/crates/plan/src/plan/speed_aims.rs",
-    "rust/gate/crates/plan/src/plan/speed_aims/tests.rs"
+    "rust/gate/crates/plan/src/plan/speed_aims/tests.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks.rs",
+    "rust/guard/builders/src/guards/builder_confine_hooks/tests/trial.rs",
+    "tests/hooks/test-builder-confine-hooks.sh"
   ],
   "names": [
     {
@@ -160,6 +169,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S1100"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S1111"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -219,11 +232,27 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2296"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S2303"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S2307"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2326"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2348"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2365"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -243,6 +272,14 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/trial.rs"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "specs/closed"
     },
     {
@@ -251,11 +288,19 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "tests/hooks/test-builder-confine-hooks.sh"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "S2303"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "S2307"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "S2365"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2307-trial-waits/day.txt",
@@ -530,6 +575,130 @@
       "name": "529 T17"
     },
     {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S1111"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S1418"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2202"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2213"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2215"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2227"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2288"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2299"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2301"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2304"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2308"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2312"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2313"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2314"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2320"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2321"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2324"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2336"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2344"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2345"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2347"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2348"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/day.txt",
+      "name": "S2352"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/results.md",
+      "name": "S1111"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/results.md",
+      "name": "S2296"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/results.md",
+      "name": "S2307"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/results.md",
+      "name": "S2313"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/results.md",
+      "name": "S2326"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/results.md",
+      "name": "S2348"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/results.md",
+      "name": "S2365"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2365-trial-minutes/trial-minutes.py",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/trial.rs"
+    },
+    {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/looks.jsonl",
       "name": "specs/closed/standalone-tasks"
     },
@@ -566,6 +735,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     },
     {
       "file": "docs/process/hand-edit-checklist.md",
@@ -678,6 +851,18 @@
     {
       "file": "rust/gate/crates/plan/src/plan/speed_aims/tests.rs",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests/trial.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
+    },
+    {
+      "file": "tests/hooks/test-builder-confine-hooks.sh",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     }
   ]
 }

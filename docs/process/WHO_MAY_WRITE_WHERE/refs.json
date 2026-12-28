@@ -181,6 +181,7 @@
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-3.md",
@@ -383,6 +384,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests/sleep.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests/trial.rs"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",

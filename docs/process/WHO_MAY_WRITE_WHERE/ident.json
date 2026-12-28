@@ -168,6 +168,7 @@
       "tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests/sleep.rs",
       "why": "the same guard's sleep refusal (sleep.rs), a builder's wait on its plan review, NO_POLLING.review_waited_by_reply's"
     },
+    {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests/trial.rs", "why": "the same guard's refusal of a timed trial (trial.rs), TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out's"},
     {"tests": "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs", "why": "the same guard's whole-read refusal (whole.rs, 499 T20), a builder's large file read by its part, which no rule of this card holds"},
     {"tests": "tests/hooks/test-builder-pool-hooks.sh::kill -9 -100", "why": "a kill of the lane's runner or its gate, LANE_STOPPED_BY_COMMAND's"},
     {"tests": "tests/hooks/test-builder-pool-hooks.sh::pkill -f 'lane --work' -u root", "why": "a kill of the lane's runner or its gate, LANE_STOPPED_BY_COMMAND's"},

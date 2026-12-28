@@ -29,7 +29,8 @@ count (40 households, the old engine and the new by turns, 2026-10-27; `F435/req
 - **`trial_not_waited_out`: a full pool is when a trial costs most and shows least.** The builds take turns with everyone's, the times scatter by
   more than the gain, and the trial slows the other builders. A replay over past changes reads the same on any load. Ten minutes is
   a GUESS: few trials pass it, and those few held half of all the minutes waited. The figure is put off and not dropped, so a change
-  that made things slower is found by its look, some hours later than a trial would have found it.
+  that made things slower is found by its look, some hours later than a trial would have found it. The minutes are added up by a guard, since
+  nobody adds them while working: one who had read the rule waited 62 minutes on trials of which each seemed short.
 - **`shortfall_told_apart`: a gain that pays can still hide a part never built.** The GM, 2026-12-26: a shortfall is sometimes only a
   wrong estimate, "and that is fine, and we should accept that", and at other times means "that there is a bug or that we, on reflection,
   did not actually do the thing". The estimate comes last because it is the one answer that ends the search. A bar such as a
