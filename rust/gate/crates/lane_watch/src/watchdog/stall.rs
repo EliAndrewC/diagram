@@ -202,7 +202,7 @@ pub fn stalls(lane: &Lane, log: &[Value], now: f64, b: &Bounds) -> Vec<Finding> 
     {
         let text = format!(
             "watchdog: the correctness tier has stood red {:.0} minutes (since {}, {}) with no change ejected and no repair filed - \
-             make lane shows its state and {} its red; place it and file its repair (make task-add F=<feature> TITLE=\"<the red>\"), \
+             make lane shows its state and {} its red; place it and file its repair (make task-add F=<feature> KIND=<kind>/<domain> TITLE=\"<the red>\"), \
              or ask the round arbiter (make arbiter-ask)",
             minutes(r.since, now),
             super::stamp(r.since),

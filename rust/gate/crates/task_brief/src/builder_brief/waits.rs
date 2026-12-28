@@ -21,7 +21,7 @@ pub(super) fn ticked(key: &str, lines: &[(&String, String)]) -> Option<String> {
         })
         .map(|(t, _)| t.as_str())
         .collect();
-    (!done.is_empty()).then(|| format!("builder-brief: refused - {} {TICKED}, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F={key} TITLE=\"...\", then brief that task\n", done.join(", ")))
+    (!done.is_empty()).then(|| format!("builder-brief: refused - {} {TICKED}, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F={key} KIND=<kind>/<domain> TITLE=\"...\", then brief that task\n", done.join(", ")))
 }
 
 // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
@@ -151,7 +151,7 @@ pub(super) fn unlined(
     } else {
         format!("{home}/tasks.md")
     };
-    format!("builder-brief: refused - {list} has no task {task} (make task-add F={key} TITLE=\"...\" files one)\n")
+    format!("builder-brief: refused - {list} has no task {task} (make task-add F={key} KIND=<kind>/<domain> TITLE=\"...\" files one)\n")
 }
 
 // The block's line for the tasks of `lines` (the brief's feature `key`, directory `name`) whose line `staging` holds and `develop`

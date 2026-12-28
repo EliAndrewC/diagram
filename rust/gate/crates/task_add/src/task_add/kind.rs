@@ -2,6 +2,7 @@
 // pre-review-figures` counts by it the follow-ups that each kind of change shakes out, and a line without it could not be counted, so
 // `make task-add` asks it of every filing. Two are not asked: a note under another box (`FOLD_INTO=`), which has no line of its own, and
 // the tier review's carry (`cli_wrote`), whose finding names the change it came from and counts under that change's kind.
+// A message that prints a filing's line names `KIND=<kind>/<domain>` in it, a note's line excepted.
 
 use l7r_gate_core::change_kind::{of, parse, tagged, FORM, OPEN};
 use l7r_os::change_kind::carried;

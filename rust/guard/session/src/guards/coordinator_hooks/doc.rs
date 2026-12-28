@@ -241,7 +241,7 @@ pub(super) fn refusal(rel: &str, bar: &Bar, escape: &str) -> String {
     format!(
         "BLOCKED: {rel} - {why}, so not the session's small doc edit.\n\
          {route}\n\
-         Brief a builder:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> \
+         Brief a builder:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> KIND=<kind>/<domain> \
          TITLE=\"<title>\")\n\
          {escape}\n"
     )

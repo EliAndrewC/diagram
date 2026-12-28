@@ -63,7 +63,8 @@
     {
       "kind": "event",
       "case": "validation, held since 2026-12-22, resumes, so that the landing tier's batch could ask the review again"
-    }
+    },
+    {"kind": "looks", "task": "S904", "rule": "kind_tagged", "figures": {"works": {"by_hand": "the session: messages in rust/, tests aside, that print a make task-add line with a TITLE= and no KIND= (git grep -n 'make task-add' -- rust), the builder brief's FILE line and lines with FOLD_INTO= apart; 0 on 2026-12-28, above 0 is a miss", "no_command": "git grep alone lists them, and no make target does"}, "unbroken": {"by_hand": "the session: filings of the week refused with 'KIND= given, and the title carries its own' in the sessions' transcripts; above 0 is a miss", "no_command": "no make target counts a refusal of make task-add by its words", "ongoing": true}, "used": {"by_hand": "the session: filings of the week that give KIND= at their first try, in the sessions' transcripts; 0 is a miss", "no_command": "whether a filing is a first try is read from the calls around it"}}}
   ],
   "enforcement": [
     {

@@ -34,7 +34,7 @@ fn filed(tasks: (&str, &str), t: &str) -> bool {
 fn unfiled(p: &Pool, key: &str, tasks: (&str, &str), at: &str, w: &str) -> Option<String> {
     let Some((f, t)) = w.split_once(':') else {
         return (!filed(tasks, w)).then(|| format!(
-            "WAITS={w}: {w} has no box in {} or tasks-done.md - a bare id is the task's own feature's: file it first (make task-add F={key}), or name the task meant, where another feature's is <feature>:{w}",
+            "WAITS={w}: {w} has no box in {} or tasks-done.md - a bare id is the task's own feature's: file it first (make task-add F={key} KIND=<kind>/<domain> TITLE=\"...\"), or name the task meant, where another feature's is <feature>:{w}",
             at
         ));
     };
@@ -52,7 +52,7 @@ fn unfiled(p: &Pool, key: &str, tasks: (&str, &str), at: &str, w: &str) -> Optio
     };
     (!found).then(|| {
         format!(
-            "WAITS={w}: {t} has no box in {} or tasks-done.md - file it first (make task-add F={f}), or name the task meant",
+            "WAITS={w}: {t} has no box in {} or tasks-done.md - file it first (make task-add F={f} KIND=<kind>/<domain> TITLE=\"...\"), or name the task meant",
             at
         )
     })

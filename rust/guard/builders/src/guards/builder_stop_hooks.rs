@@ -556,7 +556,7 @@ const NO_CLEAR_TAIL: &str =
 // it a builder may poll or end its turn. A why without that tail (a deferral alone, which names its own `make task-add`) owes no review, so
 // it is said as the gate gave it.
 fn refusal(why: &str, feature: &str, _task: &str) -> String {
-    let review = format!(", then dispatch the MODE 4 review it prints (subagent_type as its AGENT line says, in the background; its notification wakes you), fix its findings, and file each deferral with `make task-add F={feature} TITLE=\"...\"`");
+    let review = format!(", then dispatch the MODE 4 review it prints (subagent_type as its AGENT line says, in the background; its notification wakes you), fix its findings, and file each deferral with `make task-add F={feature} KIND=<kind>/<domain> TITLE=\"...\"`");
     let said = why.replacen(NO_CLEAR_TAIL, &review, 1);
     format!(
         "builder-stop: {said}\nA builder that cannot finish ends its final message with {TOKEN}=\"<reason: 2+ words, 8+ characters>\"; past the context cap it needs none - write the handoff and stop.\n"

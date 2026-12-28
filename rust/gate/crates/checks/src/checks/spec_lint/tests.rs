@@ -319,7 +319,8 @@ fn check_7_a_task_id_taken_twice() {
     .unwrap();
     let got = check_duplicate_tasks(&texts(&[dir.join("tasks.md")]));
     assert!(
-        got[0].contains(":4: task id T93 is taken (line 1)") && got[0].contains("make task-add")
+        got[0].contains(":4: task id T93 is taken (line 1)")
+            && got[0].contains("make task-add F=<n> KIND=<kind>/<domain> TITLE=")
     );
     // an id archived in tasks-done.md and filed again is taken too, each file named
     std::fs::write(dir.join("tasks-done.md"), "# h\n\n- [x] T94 a page\n").unwrap();

@@ -317,7 +317,7 @@ fn check_stale_tasks(
 
 // Check 7's fix for a second task under a taken id.
 const FILE_ANOTHER: &str =
-    "-file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
+    "-file a task with `make task-add F=<n> KIND=<kind>/<domain> TITLE=...`, which takes the next free id";
 // Check 7's fix for one box laid twice, its words the same. A carry did that, and filing a new task would not mend it.
 const CARRIED: &str = "- the same box twice: a carry (a pick or merge) laid it again, not a second filing - remove the later copy with the lines under it, and mend the carry that laid it";
 

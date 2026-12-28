@@ -118,7 +118,7 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
         (&["T01", "9001", "measurement", "", "15"], "MEASURES=15: a measurement brief measures at most 6 things (a GUESS knob"),
         (&["T01", "9001", "measurement", "", "15"], "  make builder-brief T=T01 F=9001 KIND=measurement MEASURES=6\n  make builder-brief T=T01 F=9001 KIND=measurement MEASURES=9   (the rest"),
         (&["T01", "9999", "fix"], "no feature 9999 in this tree ("),
-        (&["T07", "9001", "fix"], "specs/open/features/9001-x/tasks.md has no task T07 (make task-add F=9001 TITLE=\"...\" files one)\n"),
+        (&["T07", "9001", "fix"], "specs/open/features/9001-x/tasks.md has no task T07 (make task-add F=9001 KIND=<kind>/<domain> TITLE=\"...\" files one)\n"),
         // a bundle is sized as one brief: each task's line read, a mechanism among them still two builders
         (&["T01,T07", "9001", "fix"], "tasks.md has no task T07 ("),
         (&["T01 T02", "9001-x", "fix"], "T02's line names a new mechanism (\"a guard refuses\"), which is TWO builders from the start"),
@@ -514,7 +514,7 @@ fn a_ticked_task_is_refused_before_any_tree_is_taken_naming_the_repair_route() {
     let mut e = env(&dir);
     e.cap = 2;
     let said = |t: &str| {
-        format!("builder-brief: refused - {t} is ticked: its work has landed, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F=9001 TITLE=\"...\", then brief that task\n")
+        format!("builder-brief: refused - {t} is ticked: its work has landed, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F=9001 KIND=<kind>/<domain> TITLE=\"...\", then brief that task\n")
     };
     for (t, ticked) in [
         ("T09", "T09"),

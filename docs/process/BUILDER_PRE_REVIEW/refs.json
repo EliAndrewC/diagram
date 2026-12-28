@@ -68,6 +68,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t82-task-reviews/results.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/audits/review-tier.md",
     "docs/process/claims-blocks.json",
     "docs/process/reviewer-notes/part-8.md",
@@ -94,6 +95,10 @@
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
       "name": "S898"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "name": "S904"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
@@ -190,6 +195,10 @@
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
       "name": "rust/guard/shared/os/src/change_kind/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "S904"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",

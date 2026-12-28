@@ -146,7 +146,7 @@ const STALE: &str =
 const PART: &str = "specs/open/features/461-x/archive/refuse.md";
 
 // A row on [`PART`], as the push checks print it.
-const TAKEN: &str = "push-checks: /specs/open/features/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
+const TAKEN: &str = "push-checks: /specs/open/features/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> KIND=<kind>/<domain> TITLE=...`, which takes the next free id";
 
 // The record gate's row of `owed` unit(s), `m` of them answered only at `develop`'s content, in the words of `owed`'s
 // `at_develop::said`.

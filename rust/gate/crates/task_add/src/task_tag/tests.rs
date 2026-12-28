@@ -56,7 +56,7 @@ fn the_command_tags_the_task_in_its_file() {
         (vec!["9001", "T09", "blocking"], "is finished"),
         (
             vec!["9001", "T44", "blocking"],
-            "make task-add F=9001 BLOCKING=1",
+            "make task-add F=9001 KIND=<kind>/<domain> BLOCKING=1",
         ),
         (vec!["9001", "T02", "perf"], "TAG=blocking|bugfix"),
         (vec!["9001", "T02"], "usage"),

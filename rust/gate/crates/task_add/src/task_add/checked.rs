@@ -66,5 +66,5 @@ pub(super) fn checked(
     );
     put.release();
     let (what, again) = (put.withdrawn(), put.again());
-    Ok(reply(String::new(), format!("{err}task-add: refused - {tid} withdrawn, {what}: make quick's checks fail on what it wrote and not without it (feature 451 FR-011):\n{listed}Fix the title or the section and file it again: make task-add {again} TITLE=\"...\" - or file it anyway: make task-add {again} TITLE=\"...\" QUICK_OK=\"<reason>\" (recorded)\n"), 2))
+    Ok(reply(String::new(), format!("{err}task-add: refused - {tid} withdrawn, {what}: make quick's checks fail on what it wrote and not without it (feature 451 FR-011):\n{listed}Fix the title or the section and file it again: make task-add {again} KIND=<kind>/<domain> TITLE=\"...\" - or file it anyway: make task-add {again} KIND=<kind>/<domain> TITLE=\"...\" QUICK_OK=\"<reason>\" (recorded)\n"), 2))
 }

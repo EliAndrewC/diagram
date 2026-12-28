@@ -181,6 +181,8 @@
   "named_by": [
     ".claude/workflows/close-out.js",
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/process/BUILDER_PRE_REVIEW/history.md",
+    "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -2571,6 +2573,10 @@
     {
       "file": ".claude/workflows/close-out.js",
       "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
+      "rule": "TASK_IS_ITS_OWN_FILE.refused_in_one"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",

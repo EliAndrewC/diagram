@@ -162,6 +162,13 @@ fn a_generated_doc_and_one_the_engine_or_a_test_reads_stay_refused() {
             refused(&got, "Brief a builder:  make builder-brief"),
             "{doc}"
         );
+        assert!(
+            refused(
+                &got,
+                "make task-add F=<feature> KIND=<kind>/<domain> TITLE="
+            ),
+            "{doc}"
+        );
     }
     // what is no .md doc keeps its own refusal, naming no direct route
     for (file, words) in [

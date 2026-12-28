@@ -469,7 +469,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     assert_eq!(code, 1, "{said}");
     assert!(said.contains("answered: f1 - the review green"), "{said}");
     assert!(said.contains("  carried: f2 filed as 461 T9\n"), "{said}");
-    let by_hand = "  carried: f3 NOT filed (task-add: refused) - file it by hand: make task-add F=461 TITLE=\"";
+    let by_hand = "  carried: f3 NOT filed (task-add: refused) - file it by hand: make task-add F=461 KIND=<kind>/<domain> TITLE=\"";
     let named = said.contains(by_hand) && said.contains("a 'stale' box");
     assert!(named, "{said}");
     let asked = asked.into_inner();

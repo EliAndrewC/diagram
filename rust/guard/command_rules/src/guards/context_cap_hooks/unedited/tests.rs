@@ -60,6 +60,7 @@ fn a_builder_far_in_with_no_edit_is_told_once() {
         panic!("{said:?}");
     };
     assert_eq!(*text, notice(200_001, CONTEXT_CAP_TOKENS, &f.tree()));
+    assert!(text.contains("make task-add F=<feature> KIND=<kind>/<domain> TITLE="));
     assert!(text.contains("200001 tokens") && text.contains("cap of 300000"));
     assert_eq!(ask(f.bash("builder", "ls")).len(), 2);
     (write.apply)(&write.with);

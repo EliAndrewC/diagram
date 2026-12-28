@@ -117,7 +117,7 @@ pub(super) fn unfiled_rest(tree: &Path, feature: &str, message: &str) -> Option<
     let (left, _) = rests.iter().find(|(_, filed)| !filed.iter().any(open))?;
     let task = &left[0].1;
     let line = completes::LEAVES;
-    Some(format!("the message's `{line}` line for {task} names no open task its rest was filed as - make task-add F=<feature> TITLE=\"<the rest of {task}>\", then write `{line} {task} -> T<the id it printed>`"))
+    Some(format!("the message's `{line}` line for {task} names no open task its rest was filed as - make task-add F=<feature> KIND=<kind>/<domain> TITLE=\"<the rest of {task}>\", then write `{line} {task} -> T<the id it printed>`"))
 }
 
 // The decisions the work draws `UNRESEARCHED` in the files of `staged`, each held by a standalone Research task filed in the hand-in's one

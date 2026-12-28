@@ -22,7 +22,7 @@ use super::{resume, step};
 pub(super) const PART: &str = "specs/open/features/461-x/archive/refuse.md";
 
 // A row on [`PART`], a file the session filed, as a first pass prints it.
-const TAKEN: &str = "push-checks: /specs/open/features/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
+const TAKEN: &str = "push-checks: /specs/open/features/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> KIND=<kind>/<domain> TITLE=...`, which takes the next free id";
 
 // A record gate's row: it names no change and no file of the batch.
 const PATHLESS: &str = "entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed";

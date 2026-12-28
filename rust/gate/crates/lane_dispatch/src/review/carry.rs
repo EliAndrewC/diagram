@@ -356,7 +356,7 @@ fn file_one(
             for m in moved {
                 wrote.moved(tree, m);
             }
-            let _ = writeln!(said, "  carried: {id} NOT filed ({why}) - file it by hand: make task-add F={feature} TITLE=\"{}\"", title.replace('"', "'"));
+            let _ = writeln!(said, "  carried: {id} NOT filed ({why}) - file it by hand: make task-add F={feature} KIND=<kind>/<domain> TITLE=\"{}\"", title.replace('"', "'"));
             uncarry((common, now), batch, &id, said);
             (None, 1)
         }

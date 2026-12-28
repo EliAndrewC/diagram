@@ -607,13 +607,13 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
              docs/process/reviewer-notes.md, docs/process/coverage.jsonl, \
              .tooling/logs/review-ledger/, .settings/status-line.jinja, a conversion's citation-trials figures and a small \
              Edit of a .md doc; any other file goes to a builder.\n\
-             Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
+             Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> KIND=<kind>/<domain> TITLE=\"<title>\")\n\
              {HAND_FIXES}\n\
              {escape}\n"
         ),
         Rule::Code => format!(
             "BLOCKED: {rel} - the coordinating session's own code changes go to a builder.\n\
-             Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
+             Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> KIND=<kind>/<domain> TITLE=\"<title>\")\n\
              {escape}\n"
         ),
     }

@@ -36,7 +36,7 @@ pub(super) fn refusal(root: &Path, number: &str, title: &str) -> Option<Reply> {
     Some(reply(
         String::new(),
         format!(
-            "task-add: refused - nothing written, no id taken: {} is held by {}, briefed as {kind}: {why}, so an id filed here reaches no other tree (464 T173). Put it in your report's CANDIDATES as `NOT filed: <this line>`, then its title; the session files it from the coordinator's tree {}: make task-add F={number} TITLE=\"{}\"\n",
+            "task-add: refused - nothing written, no id taken: {} is held by {}, briefed as {kind}: {why}, so an id filed here reaches no other tree (464 T173). Put it in your report's CANDIDATES as `NOT filed: <this line>`, then its title; the session files it from the coordinator's tree {}: make task-add F={number} KIND=<kind>/<domain> TITLE=\"{}\"\n",
             root.display(),
             t.holder(),
             Layout::from_common(&p.common).coordinator().display(),

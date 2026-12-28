@@ -175,7 +175,7 @@ fn an_edge_finding_alone_is_green_at_once_and_a_refused_filing_stays_red() {
     assert_eq!(code, 1, "{said}");
     assert!(
         said.contains(
-            "  carried: f3 NOT filed (task-add: refused) - file it by hand: make task-add F=standalone"
+            "  carried: f3 NOT filed (task-add: refused) - file it by hand: make task-add F=standalone KIND=<kind>/<domain> TITLE="
         ),
         "{said}"
     );

@@ -943,7 +943,7 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     let deferred = format!("{plan}\n**Found and left?**\n- a leak in the drain, which floods the bath. Not fixed here: it needs a new pipe.\n");
     plan_files(&dir, &deferred);
     let held = run(&root, &["decided", &top, "375", "T06"]);
-    assert!(held.stdout.contains("; and a found-and-left deferral names no filed open task - file it (`make task-add F=375"), "{}", held.stdout);
+    assert!(held.stdout.contains("; and a found-and-left deferral names no filed open task - file it (`make task-add F=375 KIND=<kind>/<domain> TITLE="), "{}", held.stdout);
     plan_files(&dir, &plan);
     // T06's own tick still owes its review
     let (ok, why) = ask("T06");

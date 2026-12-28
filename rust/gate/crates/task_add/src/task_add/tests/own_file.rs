@@ -339,7 +339,7 @@ fn a_filing_with_no_feature_for_it_or_red_in_quick_leaves_nothing() {
     let red = "t cites FR-444";
     let gone = "S1 withdrawn, its file removed: make quick's checks fail";
     refused(&root, &[], red, &[KIND], gone);
-    let again = "file it again: make task-add F=9001 TITLE=";
+    let again = "file it again: make task-add F=9001 KIND=<kind>/<domain> TITLE=";
     refused(&root, &["9001"], red, &[KIND], again);
     assert_eq!(changed(&root), before);
     // no folder left for a file withdrawn, and its id the next one's

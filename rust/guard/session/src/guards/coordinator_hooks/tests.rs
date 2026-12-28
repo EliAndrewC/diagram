@@ -132,6 +132,10 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
     assert!(refused(&code, "BLOCKED: rust/guard/src/lib.rs - the coordinating session's own code changes go to a builder"));
     assert!(refused(
         &code,
+        "make task-add F=<feature> KIND=<kind>/<domain> TITLE="
+    ));
+    assert!(refused(
+        &code,
         "make builder-brief T=<task> F=<feature> KIND=fix"
     ));
     assert!(refused(

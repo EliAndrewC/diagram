@@ -108,3 +108,13 @@
     2026-12-21T07:06:00Z, the review's share, the missing changes and the reviews by verdict. The sample holds 504 of
     the 618 changes that reached main in the window, 104 of the 114 missing committed 2026-12-13 to 12-15, likely for want of
     transcripts (S1553); with all of them (3) reads 3.68, still under the baseline.
+
+## The filing lines that messages print name `KIND=` (2026-12-28, S904)
+
+- **Weighed**: a further attempt after 477 T343, not enough because it asked the field and left the messages that say how to file
+  a task as they were. `KIND=` put in each, against every asked field put in each, and against no change, the refusal printing the
+  whole line to run (`TASK_IS_ITS_OWN_FILE.refused_in_one`).
+- **Taken**: `KIND=<kind>/<domain>` in each message that prints a filing line; `kind_tagged` unchanged. It saves no refusal: run on
+  2026-12-28 with `KIND=` and a title alone, `make task-add` still asked for eight other fields.
+- **Rejected**: every field in each message, which would copy into some twenty places a list the refusal keeps in one.
+- **Reopens**: a filing refused because a printed line gave a kind its title already had.

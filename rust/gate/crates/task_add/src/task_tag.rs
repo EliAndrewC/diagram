@@ -124,7 +124,7 @@ fn tag(
     match tagged {
         Err(why) => Ok(Err(reply(
             String::new(),
-            format!("task-tag: refused, nothing written - {why} in {shown}. A defect with no box is filed in the class: make task-add F={feature} {flag} TITLE=\"<title, paths, figures>\"\n"),
+            format!("task-tag: refused, nothing written - {why} in {shown}. A defect with no box is filed in the class: make task-add F={feature} KIND=<kind>/<domain> {flag} TITLE=\"<title, paths, figures>\"\n"),
             2,
         ))),
         Ok(None) => Ok(Ok(format!("task-tag: {feature} {task} is already tagged {mark}: nothing written\n"))),

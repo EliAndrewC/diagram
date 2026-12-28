@@ -672,11 +672,11 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
             return Err(format!("make promise-ruled: RULING=FILE names its task with its feature, so the box can be ranked: {}", rerun(&format!("{feature} {id}"))));
         }
         _ => {
-            return Err(format!("make promise-ruled: RULING=FILE names a task to rank, and NAMED=\"{named}\" is no `<feature> T<n>`. File it in the bugfix class, then record the ruling on its id:\n  make task-add F={feature} BUGFIX=\"<severity> <day it happened>\" TITLE=\"{named}\"\n  {}", rerun(&format!("{feature} T<n>"))));
+            return Err(format!("make promise-ruled: RULING=FILE names a task to rank, and NAMED=\"{named}\" is no `<feature> T<n>`. File it in the bugfix class, then record the ruling on its id:\n  make task-add F={feature} KIND=<kind>/<domain> BUGFIX=\"<severity> <day it happened>\" TITLE=\"{named}\"\n  {}", rerun(&format!("{feature} T<n>"))));
         }
     };
     let filing = || {
-        format!("make promise-ruled: RULING=FILE NAMED=\"{f} {id}\" names no open task (no open box in feature {f}): file one in the bugfix class, then record the ruling on its id:\n  make task-add F={f} BUGFIX=\"<severity> <day it happened>\" TITLE=\"<what enforces: {promise}>\"\n  {}", rerun(&format!("{f} T<n>")))
+        format!("make promise-ruled: RULING=FILE NAMED=\"{f} {id}\" names no open task (no open box in feature {f}): file one in the bugfix class, then record the ruling on its id:\n  make task-add F={f} KIND=<kind>/<domain> BUGFIX=\"<severity> <day it happened>\" TITLE=\"<what enforces: {promise}>\"\n  {}", rerun(&format!("{f} T<n>")))
     };
     let found = l7r_records::features::spec_dir::matching(clone, f);
     let mut open = found

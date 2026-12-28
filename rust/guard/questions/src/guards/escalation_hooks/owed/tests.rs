@@ -252,7 +252,8 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
         let of = named.split(' ').next().unwrap();
         let said = format!("names no open task (no open box in feature {of})");
         assert!(err.contains(&said), "{err}");
-        assert!(err.contains("make task-add F="), "{err}");
+        let line = format!("make task-add F={of} KIND=<kind>/<domain> BUGFIX=");
+        assert!(err.contains(&line), "{err}");
     }
     // a title, or a bare id: refused with the filing and the re-run
     l7r_text::env::set("SPECIFY_FEATURE", "461-landing-lane");
@@ -265,7 +266,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     ]);
     assert_eq!(code, 2);
     let filing =
-        "make task-add F=461 BUGFIX=\"<severity> <day it happened>\" TITLE=\"a restart rule\"";
+        "make task-add F=461 KIND=<kind>/<domain> BUGFIX=\"<severity> <day it happened>\" TITLE=\"a restart rule\"";
     assert!(err.contains(filing), "{err}");
     let rerun = "RULING=FILE PROMISE=\"restart, never kill\" NAMED=\"461 T<n>\"";
     assert!(err.contains(rerun), "{err}");

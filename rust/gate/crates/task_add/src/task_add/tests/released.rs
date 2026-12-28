@@ -271,7 +271,7 @@ fn a_fix_up_s_tree_refuses_a_filing_its_hand_in_would_keep_off_staging() {
         said.stderr.contains("NOT filed: ")
             && said
                 .stderr
-                .contains("make task-add F=9001 TITLE=\"a late find\""),
+                .contains("make task-add F=9001 KIND=<kind>/<domain> TITLE=\"a late find\""),
         "{}",
         said.stderr
     );

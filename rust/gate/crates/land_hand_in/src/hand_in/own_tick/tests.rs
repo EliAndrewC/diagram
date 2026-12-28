@@ -67,6 +67,8 @@ fn a_rest_that_is_no_open_task_is_refused_and_a_message_with_no_line_is_asked_no
     for dead in ["T9", "T46", "499 T47", "777:T1"] {
         let why = refused(&format!("Leaves open: T51 -> {dead}")).unwrap_or_default();
         assert!(why.contains("line for T51 names no open"), "{dead}: {why}");
+        let line = "make task-add F=<feature> KIND=<kind>/<domain> TITLE=";
+        assert!(why.contains(line), "{why}");
     }
 }
 

@@ -135,7 +135,7 @@ fn the_tier_red_past_twenty_minutes_wakes_once_then_hourly() {
         "stood red 20 minutes (since 2026-12-16T11:31:27Z, check-2898)",
         "no change ejected and no repair filed",
         "/a/check-2898.log",
-        "make task-add F=",
+        "make task-add F=<feature> KIND=<kind>/<domain> TITLE=",
     ];
     assert_eq!(lacks(text, &parts), [""; 0]);
     assert_eq!(found[0].evidence["key"], "2026-12-16T11:31:27Z#0");

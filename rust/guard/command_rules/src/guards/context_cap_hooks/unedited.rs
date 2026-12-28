@@ -99,7 +99,7 @@ pub(super) fn notice(tokens: u64, cap: u64, tree: &Path) -> String {
         "context-cap: this builder's context is {tokens} tokens and it has edited nothing in {}. Most builders this far in at their \
 first edit pass the cap of {cap}, where only a handoff is let through, with code never compiled.\n\
 Stop reading. Build one part of the task that compiles with its tests, file each part left \
-(`make task-add F=<feature> TITLE=\"<the part, its paths>\"`), and hand in.",
+(`make task-add F=<feature> KIND=<kind>/<domain> TITLE=\"<the part, its paths>\"`), and hand in.",
         tree.display()
     )
 }
