@@ -124,3 +124,16 @@
 - **Rejected**: a hold of the session's own as an excuse: holding a task would then make the figure good.
 - **Measurements**: measured 2026-12-28 by `make passed-over`: 98.1% of 107 starts in the 6 hours before the complaint, 93.6% of 156 in the 9 hours.
 - **Reopens**: a way found to lower the figure with weighty tasks left behind, or the GM raising it again while it stands within its bar.
+
+## The complaint of the week's usage is counted by the points risen an hour (2026-12-28, S2584)
+
+- **Weighed**: a first attempt: S1877 and S2455 each gave another complaint its number. For the GM's complaint of 2026-12-28T17:41Z, 3 or 4% of the
+  week an hour: the rise of the percentage they read, or tokens weighted by price, which are no share of the week.
+- **Taken**: `complaint_proved` served: `make week-usage`, the points risen an hour over every account and week, at the moment each was read, with the tasks
+  finished beside it. A lower reading is an old figure where the next one, or one within half an hour, is back near the level; else the week was set back.
+- **Rejected**: the last reading less the first: it hides a week set back before its end, as on 2026-12-25 from 98 to 0. Every rise added up: two sessions'
+  figures, turn about for hours on 2026-12-22, gave 423 points for a week of 206.
+- **Rejected**: a stretch with no reading near its end read as no rise: it gives no number.
+- **Measurements**: measured 2026-12-28 by `make week-usage`: 3.00, 3.00 and 3.17 points an hour over the 2, 3 and 6 hours before the complaint, 3.00 over
+  the 2 hours before their message of 06:11Z; a week spread evenly is 0.60.
+- **Reopens**: a way found to lower the figure with the week used up as fast, or the GM raising it again while it stands within its bar.

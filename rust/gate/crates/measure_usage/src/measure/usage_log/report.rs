@@ -23,7 +23,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_gate_core::change_kind;
 use l7r_gate_core::record::args::{parse_with, Spec};
@@ -41,6 +41,7 @@ use crate::Reply;
 
 mod held;
 mod memory;
+pub mod rate;
 
 type Row = Map<String, Value>;
 
@@ -541,6 +542,16 @@ fn reading(row: &Row) -> Option<Reading<'_>> {
     })
 }
 
+// Every reading of `rows` with the moment it was read, each week given to its owner ([`owned`]); one with no such moment is left out.
+fn read_at(rows: &[Row]) -> Vec<(Reading<'_>, f64)> {
+    let each = rows
+        .iter()
+        .filter_map(|r| Some((reading(r)?, ts(text(r, "read")).ok()?)));
+    let (mut readings, moments): (Vec<Reading>, Vec<f64>) = each.unzip();
+    owned(&mut readings);
+    readings.into_iter().zip(moments).collect()
+}
+
 // The sources in the order the tables have them.
 const SOURCES: [&str; 5] = [
     sources::COORDINATOR,
@@ -825,6 +836,11 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
     out
 }
 
+fn common_of(root: &Path) -> Result<PathBuf, String> {
+    l7r_text::layout::common_dir(root)
+        .ok_or_else(|| format!("{} is in no repository", root.display()))
+}
+
 // The report of `root`'s repository over `since` to `until` (none: `now`).
 fn run(
     root: &Path,
@@ -832,8 +848,7 @@ fn run(
     task: Option<(String, String)>,
     now: u64,
 ) -> Result<String, String> {
-    let common = l7r_text::layout::common_dir(root)
-        .ok_or_else(|| format!("{} is in no repository", root.display()))?;
+    let common = common_of(root)?;
     let rows = log(&common);
     let mut lines: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
     let mut kind = |feature: &str, id: &str| {

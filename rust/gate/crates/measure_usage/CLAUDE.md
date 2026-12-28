@@ -8,6 +8,7 @@ Paths are under `src/measure/`.
 | `usage_log.rs` | the log of tokens and the weekly percentage, a line a finished task; its fields |
 | `usage_log/report.rs`, `report/held.rs`, `report/memory.rs` | `make task-time-turns-and-tokens`; its short table; its memory columns |
 | `usage_log/handed.rs` | the line of a task its hand-in ended, read from the pool's log |
+| `usage_log/report/rate.rs` | `make week-usage`: the week's points risen an hour, old figures and set-back weeks told apart |
 | `usage_log/after.rs` | the lines written later, and `make usage-fill` |
 | `usage_log/read.rs`, `activity.rs`, `parts.rs`, `phases.rs` | a task's transcripts; what a turn was for; the clock's parts; `parts/held.rs`, what held a task up and what ran beside it |
 | `usage_log/weeks.rs`, `sources.rs` | whose week a reading is; tokens by hour |

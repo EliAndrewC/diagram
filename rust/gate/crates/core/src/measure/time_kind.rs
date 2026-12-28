@@ -231,6 +231,7 @@ pub const NO_TIME: &[&str] = &[
     "trials",
     "how-sure",
     "tasks-landed",
+    "week-usage",
     "figures",
     "gatecost",
     "ratchet",
