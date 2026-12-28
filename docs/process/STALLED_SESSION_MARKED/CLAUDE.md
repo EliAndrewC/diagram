@@ -16,7 +16,8 @@ No rule here refuses anything, so none has an escape.
 - `host_tab_marked`: a session with no pane of its own is marked on its host's tab, never nudged; with no host it is only logged.
   The log line gives the command that resumes it.
 - `long_make_told`: a `make` running over 30 minutes (`STALL_LONG_RUN`) in a session's tree is told to that session, once a
-  make, whatever the session is doing. Kill it by its pid if stuck, else say why it is long.
+  make, whatever the session is doing. A builder's own check or hand-in (`builder-checks`, `builder-done`, `crate-checks`,
+  `rust-test`) is told only past 2 hours (`STALL_BUILDER_RUN`). Kill it by its pid if stuck, else say why it is long.
 - `leak_named`: a process over 6 hours old (`STALL_LEAK_AGE`, a GUESS) under a session's shell or the tests' scratch directory is
   named in the log, once. The line is a record only: no session is told, and nothing is killed.
 - `lane_watchdog_watched`: each pass asks whether the lane's watchdog runs, and acts when it has been down over 10 minutes while a

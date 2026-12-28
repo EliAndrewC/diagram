@@ -39,6 +39,14 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.long_make_told`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
+      "citation": "// PROCESS: `STALLED_SESSION_MARKED.long_make_told`"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
       "citation": "// PROCESS: `STALLED_SESSION_MARKED.nudged_in_own_pane`"
     },
     {
@@ -145,6 +153,10 @@
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/history.md",
+      "name": "S1432"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/history.md",
       "name": "449 T067"
     },
     {
@@ -226,6 +238,14 @@
     {
       "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
       "name": "S1177"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/ident.json",
+      "name": "S1432"
+    },
+    {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements.jsonl",
+      "name": "S1432"
     },
     {
       "file": "docs/process/STALLED_SESSION_MARKED/measurements.jsonl",

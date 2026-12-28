@@ -112,6 +112,22 @@
   `make wait-for` in the exemption: it is no wait on the lane, and wakes the session for its one condition alone.
 - **Reopens**: a session that waited on its watchdog and had in truth stopped.
 
+## 2026-12-28: a builder's own makes have a bound of their own (S1432)
+
+- **Weighed**: a further attempt after 461 T47, 468 T137, 477 T397, 477 T398 and S1177, not enough because the rule was too narrow: each passed over a wait,
+  and none asked whether a bound sized on gate runs fits a builder's runs. 293 of the log's tellings were of a builder's four makes. Of 40 drawn at
+  random, 38 needed nothing; one was a run of old code its builder then stopped, one a hand-in stopped by a signal, its work
+  already on staging, which its builder found by itself. None of the 292 with a transcript could reach its session, which was headless.
+- **Taken**: `long_make_told` waits 2 hours for those four makes (`STALL_BUILDER_RUN`); the longest of 15,827 recorded runs took 67 minutes.
+- **Rejected**:
+  A higher bound for every make: a stuck gate run or filing in the coordinating session would go untold for as long.
+  Passing the four over, as the waits are: a run stuck for good would leave no line anywhere outside its builder.
+  Passing over headless sessions: a stuck make of any kind there would go unlogged.
+- **Reopens**: a builder's make that hung for under 2 hours and was found by hand; or one told past 2 hours that needed nothing.
+- **Measurements**:
+  - `measurements/results/2026-12-28-s1432/`: the lengths of 15,827 runs of the four makes, 57 over 30 minutes and none over 67; and the ends of
+    the makes told, 38 of 40 drawn at random needing nothing.
+
 ## Where the code and the text disagreed at the close-out (526 T49, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `unfinished` in `pass.rs` (526 T61): decided: "a HEAD the mirror's `main` does not hold". `long_run` in `pass.rs` (527 T38): decided: "a `make` running over 30 minutes in a session's clone, whatever the session is doing, is told to that session the same way, once per make".

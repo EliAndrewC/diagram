@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::{
     asking_gm, clone_of, host_pane, human, in_retry_wait, input_empty, judge, lane_works,
-    live_sessions, now, resume_command, run_pass, unfinished, whole, Paths,
+    live_sessions, now, resume_command, run_pass, unfinished, whole, Paths, BUILDER_MAKES,
 };
 use l7r_os::testkit::{git::run, held_clone, program, says};
 
@@ -115,6 +115,7 @@ fn the_paths_come_from_the_environment() {
         "HOME" => Some("/h".to_owned()),
         "STALL_AFTER" => Some("5".to_owned()),
         "STALL_LONG_RUN" => Some("9".to_owned()),
+        "STALL_BUILDER_RUN" => Some("11".to_owned()),
         "STALL_DRYRUN" => Some("1".to_owned()),
         "STALL_MIRROR" => Some("/m".to_owned()),
         _ => None,
@@ -126,7 +127,7 @@ fn the_paths_come_from_the_environment() {
             && p.dry
     );
     assert!((p.stall_after - 5.0).abs() < 1e-9 && p.tmux == ["tmux"]);
-    assert!((p.long_run - 9.0).abs() < 1e-9);
+    assert!((p.long_run - 9.0).abs() < 1e-9 && (p.builder_run - 11.0).abs() < 1e-9);
     assert_eq!(human(7200), "2h00m");
     assert_eq!(human(600), "10m");
 }
@@ -578,6 +579,30 @@ fn only_a_make_inside_the_clone_past_the_limit_counts() {
     assert!(run_pass(&w.p, now()).is_empty());
     std::fs::write(w.root.join("proc/stat"), "cpu 1\n").unwrap();
     assert!(run_pass(&w.p, now()).is_empty());
+}
+
+// Catches a builder's slow check told as stuck at the bound sized on gate runs (S1432), and one that is stuck never told: each of the
+// four makes is passed over at 1h56m and told past two hours, and a make beside it keeps the gate's bound.
+// Asserts STALLED_SESSION_MARKED.long_make_told.
+#[test]
+fn a_builder_s_own_make_is_told_past_two_hours_alone() {
+    let mut w = world("long-builder");
+    w.session("s", &json!({}), 1);
+    let clone = w.clone.clone();
+    for (n, target) in BUILDER_MAKES.iter().enumerate() {
+        for (age, told) in [(7000, false), (7300, true)] {
+            // a pid of its own each time, as a make told once is not told again
+            let pid = format!("{}", 10 + 2 * n + usize::from(told));
+            process(&mut w, &pid, "make", &clone, age);
+            let dir = w.root.join("proc").join(&pid);
+            std::fs::write(dir.join("cmdline"), format!("make\0{target}\0CRATE=a b\0")).unwrap();
+            let said = run_pass(&w.p, now());
+            assert_eq!(said.len(), usize::from(told), "{target} {age}: {said:?}");
+            std::fs::remove_dir_all(&dir).unwrap();
+        }
+    }
+    process(&mut w, "7", "make", &clone, 2000);
+    assert!(run_pass(&w.p, now())[0].contains("make static (pid 7) 33m"));
 }
 
 // Asserts STALLED_SESSION_MARKED.long_make_told.

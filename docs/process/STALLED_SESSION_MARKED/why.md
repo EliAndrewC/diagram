@@ -38,7 +38,8 @@ Nothing inside a session can report that the session has stopped, so the watch s
   record names the pane it was started from, which is someone else's: it counts neither as its own pane nor as a host's.
 - **`long_make_told`: a session that answers is not silent, so a stuck check beside it is no stall.**
   The bound, 30 minutes, is a convention: of 1,052 recorded gate runs, 1,051 ended within 1,300 s
-  (`measurements.jsonl`). It is told by the tab, the bell and one nudge in the session's own pane; where that pane's input line
+  (`measurements.jsonl`). A builder's four makes have 2 hours: they wait their turn on a machine many builders share, and the
+  longest of 15,827 recorded runs took 67 minutes (measured 2026-12-28). It is told by the tab, the bell and one nudge in the session's own pane; where that pane's input line
   holds text, all of it waits for a later pass, and a session with no pane is marked as `host_tab_marked` says. It only tells;
   it never ends the make. `make lane-wait`, `make watchdog` and `make wait-for`
   are passed over: each runs until it has something to say. Any other long make beside them is told.

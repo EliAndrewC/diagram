@@ -47,6 +47,19 @@ static RETRY: LazyLock<Regex> = LazyLock::new(|| {
 // PROCESS: `STALLED_SESSION_MARKED.long_make_told`
 const LONG_RUN: f64 = 1800.0;
 
+// CONVENTION, a knob (`STALL_BUILDER_RUN`): two hours, well past the 67 minutes of the longest of 15,827 recorded runs of
+// [`BUILDER_MAKES`] (2026-12-23 to 12-28). Such a run waits its turn on a machine that many builders share, and a gate run does not.
+// PROCESS: `STALLED_SESSION_MARKED.long_make_told`
+const BUILDER_RUN: f64 = 7200.0;
+
+// The makes a builder checks and hands in its work by, each of which outlives its call and is followed to its end.
+const BUILDER_MAKES: [&str; 4] = [
+    "builder-checks",
+    "builder-done",
+    "crate-checks",
+    "rust-test",
+];
+
 // Every path and the tmux binary, from the environment when set, so a suite drives a pass against fixtures.
 pub(crate) struct Paths {
     pub sessions: PathBuf,
@@ -59,6 +72,8 @@ pub(crate) struct Paths {
     pub tmux: Vec<String>,
     pub stall_after: f64,
     pub long_run: f64,
+    // The same bound for one of [`BUILDER_MAKES`].
+    pub builder_run: f64,
     // Past it a process under a session's shell or the tests' scratch directory is named ([`leaked`]).
     pub leak_age: f64,
     // The gate a stand-in of the lane's watchdog is started by, the coordinator's tree's own where none (502 T36, [`lane_watch`]).
@@ -93,6 +108,9 @@ impl Paths {
             long_run: set("STALL_LONG_RUN")
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(LONG_RUN),
+            builder_run: set("STALL_BUILDER_RUN")
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(BUILDER_RUN),
             leak_age: set("STALL_LEAK_AGE")
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(leaked::LEAK_AGE),
@@ -767,8 +785,17 @@ fn make_in(dir: &Path, clone: &str, boot: u64, now: f64) -> Option<LongRun> {
     })
 }
 
-// The oldest `make` in the clone that has run past the limit. A `make lane-wait`, a `make watchdog` and the conditional waiter (`make
-// wait-for`) are passed over: each runs until it has something to say, long by design.
+// How long a make of this command line may run untold: a builder's own bound where its one target is one of [`BUILDER_MAKES`].
+// PROCESS: `STALLED_SESSION_MARKED.long_make_told`
+fn bound(p: &Paths, argv: &[String]) -> u64 {
+    match make_targets(argv.get(1..).unwrap_or_default())[..] {
+        [target] if BUILDER_MAKES.contains(&target) => whole(p.builder_run),
+        _ => whole(p.long_run),
+    }
+}
+
+// The oldest `make` in the clone that has run past its limit ([`bound`]). A `make lane-wait`, a `make watchdog` and the
+// conditional waiter (`make wait-for`) are passed over: each runs until it has something to say, long by design.
 // PROCESS: `STALLED_SESSION_MARKED.long_make_told`
 fn long_run(p: &Paths, clone: &str, now: f64) -> Option<LongRun> {
     let stat = std::fs::read_to_string(p.proc.join("stat")).ok()?;
@@ -781,7 +808,7 @@ fn long_run(p: &Paths, clone: &str, now: f64) -> Option<LongRun> {
     listed(&p.proc)
         .iter()
         .filter_map(|d| make_in(d, clone, boot, now))
-        .filter(|r| r.seconds >= whole(p.long_run))
+        .filter(|r| r.seconds >= bound(p, &r.argv))
         .filter(|r| !wait_make(&r.argv) && !waiter_make(&r.argv))
         .max_by_key(|r| r.seconds)
 }
