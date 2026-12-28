@@ -47,6 +47,8 @@ Looked at and left off: `research-trees`. Its sessions compile nothing too, but 
 
 ## Past trials
 
+Which still stand, asked before another trial: `make settled SET=builders-light TO=<value>` ([CLAUDE.md](CLAUDE.md), "Before a trial").
+
 Since 529 T11: `make trials SET=builders-light`. Before it, by hand:
 
 Rates are tasks an hour: all, compiled, documentation; then the middle minutes of a compiled task.

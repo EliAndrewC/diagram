@@ -255,6 +255,13 @@ fn open(place: &Place, moved: &Moved, first: &[String]) -> Result<String, String
         text(&new, "look_at")
     );
     out.push_str(&shown(tree, &rows, &new));
+    let to = text(&new, "to");
+    let to = to.parse::<f64>().map_or("", |_| to);
+    // PROCESS: SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near
+    let known = super::settled::list(place, setting, to, "", at(&new));
+    out.push_str(
+        &known.unwrap_or_else(|why| format!("What is settled of {setting} was not read: {why}\n")),
+    );
     // the look runs whatever these did not leave
     if !place.run(&apart(&format!("trial-figures SET='{setting}' AT='{utc}'"))) {
         out.push_str(

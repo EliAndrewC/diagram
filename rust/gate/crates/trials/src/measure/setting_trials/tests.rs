@@ -18,6 +18,8 @@ use crate::measure::how_sure::sums::Word;
 use crate::measure::how_sure::{Compared, Squeeze};
 use crate::{write_executable, Reply};
 
+mod settled;
+
 const RECORD: &str = l7r_text::settings_file::SWITCHES;
 const LIST: &str = ".settings/knobs.json";
 const SET: &str = "2026-12-20T12:00:00Z";

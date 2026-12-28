@@ -60,7 +60,8 @@ counted, and is the number measured or a guess?
 
 ## 2. Can something already tell us, and is it worth what it ties up?
 
-- **SETTLED BY**: the tools and records looked at first, by name, and what each could not say. Where the result is to choose a design, a
+- **SETTLED BY**: `make settled ASK="<words>"` first: is it settled, what has moved since, and would another answer change what we do? SETTLED, or
+  no change: it is not measured again. Then the tools and records looked at, by name, and what each could not say. Where the result is to choose a design, a
   size or a limit, also how the tool, the language or others settle it, with the source and its date. For anything that builds code, a
   guess at how long it will run and how many times.
   <!-- PROCESS: DECISION_RECORDED_WHERE_MADE.outside_practice_dated -->
@@ -168,7 +169,8 @@ counted, and is the number measured or a guess?
 - **SETTLED BY**: each part of the request, with where its answer is. Anything not answered, with its own task. What was decided,
   including what was turned down, with the deciding figure before and after. A setting is put back on that figure, or on a limit named
   before the start, and on no other.
-- **DEEPER WHEN**: something was turned down. Then its record also says what would change our mind.
+- **DEEPER WHEN**: something was turned down. Then its record also says what would change our mind. Or something will rest on the answer: then it
+  goes into `.settings/results.json` with the figures it held under (`SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near`).
 - **What happened**: two tasks were marked done by measurements that had finished neither. Three ideas were measured and
   dropped, with no record until the GM asked.
 - **It would have caught**: all five.

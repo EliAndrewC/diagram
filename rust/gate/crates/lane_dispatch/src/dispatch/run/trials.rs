@@ -31,14 +31,14 @@ fn wrote(at: At<'_>, mv: Value) -> Option<Value> {
     written.ok().map(|()| mv)
 }
 
-// The words of each trial looked at that the session has not been told.
+// The words of each trial looked at, and of the earlier answers that no longer hold (`measure trials moved`), that the session has not been told.
 fn untold<'a>(
     rows: &'a [Value],
     lines: &'a [Value],
 ) -> impl Iterator<Item = (String, String)> + 'a {
     let told = |trial: &Value| lines.iter().any(|l| is(l, TOLD) && l["trial"] == *trial);
     rows.iter()
-        .filter(|r| r["event"] == "look" && r["tell"].is_string())
+        .filter(|r| (r["event"] == "look" || r["event"] == "moved") && r["tell"].is_string())
         .filter(move |r| !told(&r["trial"]))
         .map(|r| (text(r, "trial"), text(r, "tell")))
 }

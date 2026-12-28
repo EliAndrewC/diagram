@@ -26,6 +26,17 @@ Under the table, in this order, each a heading of its own:
 3. **Past trials**: `make trials SET=<setting>` lists them, from `.tooling/logs/setting-trials.jsonl`. Those from before the tool (529 T11) stand on the sheet,
    a line each. A trial whose figures were not taken says so; they are never filled in afterwards.
 
+## Before a trial: is one owed?
+<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near -->
+
+Three questions, answered from `make settled SET=<setting> TO=<value>` in the reason of the set:
+
+1. **Is this settled?** SETTLED: set the value by that answer, with no trial of your own.
+2. **What has moved since?** OWED AGAIN names each figure, then and now. The old answer is not relied on.
+3. **Would another answer change what we do?** Each answer says what it decides. Where nothing would change, no trial is run.
+
+The look keeps the figures of a trial it judges. A trial by turns, or one judged by hand, is added to `.settings/results.json` by whoever ran it.
+
 ## What a set does by itself
 
 <!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at -->

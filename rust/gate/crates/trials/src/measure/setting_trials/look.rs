@@ -255,7 +255,7 @@ fn judged(place: &Place, rows: &[Value], set: &Value, now: f64) -> Result<Value,
     Ok(json!({
         "trial": set["trial"], "setting": set["setting"], "from": set["from"], "to": set["to"], "set": set["utc"], "looked": stamp(now),
         "why_set": set["why"], "first": first, "others": set["others"], "before": hours(before), "after": hours(after),
-        "figures": shown(&figures), "changes": changes, "steps": steps(&place.common, (before.0, after.1)), "lacks": lacks, "load": load, "word": word, "why": why, "tell": tell,
+        "figures": shown(&figures), "changes": changes, "steps": steps(&place.common, (before.0, after.1)), "lacks": lacks, "load": load, "rests_on": super::settled::rests_on(place, set, after), "word": word, "why": why, "tell": tell,
     }))
 }
 

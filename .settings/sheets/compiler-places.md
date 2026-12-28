@@ -40,6 +40,8 @@ same places and were never moved in a trial.
 
 ## Past trials
 
+Which still stand, asked before another trial: `make settled SET=compiler-places TO=<value>` ([CLAUDE.md](CLAUDE.md), "Before a trial").
+
 Since 529 T11: `make trials SET=compiler-places`. Before it, by hand:
 
 Rates are tasks an hour: all, compiled, documentation; then the middle minutes of a compiled task.

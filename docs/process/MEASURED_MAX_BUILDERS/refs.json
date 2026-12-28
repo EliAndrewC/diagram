@@ -131,6 +131,7 @@
     }
   ],
   "named_by": [
+    ".settings/results.json",
     ".settings/sheets/builders.md",
     ".tooling/logs/review-ledger/2026-12-118.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
@@ -180,6 +181,7 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/01.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/CLAUDE.md",
@@ -267,6 +269,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "S2244"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "S2518"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",

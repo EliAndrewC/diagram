@@ -48,5 +48,7 @@ sets the other one is shown the trial: say what that setting does, whether it co
 
 ## Past trials
 
+Which still stand, asked before another trial: `make settled SET=<setting> TO=<value>` ([CLAUDE.md](CLAUDE.md), "Before a trial").
+
 `make trials SET=<setting>`. What its moves before 529 T11 showed stands in the reasons of its commits:
 `git log --format='%ad %s' --grep='<setting>' -- .settings/switches.toml .settings/switches.json docs/settings/switches.json`.

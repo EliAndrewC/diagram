@@ -181,3 +181,12 @@
 - **Reopens**: S2242 or S2244 lands, or a fork fails on the limit.
 - **Measurements**:
   - `measurements/2026-12-27/s2151-steps-by-reading/`: each step down by its reading, 2026-11-30 to 2026-12-28.
+
+## A cheaper compile is seen by a tool, and the event for it goes (2026-12-28, S2518)
+
+- **Weighed**: a further attempt after 530 T13, not enough because nothing enforced the rule: its event waited for whoever landed the change, and no figure was
+  measured. The event kept beside the tool, or taken out.
+- **Taken**: out of `ident.json`. The answers that set the count are kept with the compile minutes they held under, and `make settled` calls them owed again
+  once those have doubled or halved (`SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near`). RN-224's ruling stands and is held there.
+- **Rejected**: both kept: each such landing would ask for a trial, whether or not compiles moved.
+- **Reopens**: a landing that made compiles much cheaper, by any count, with the answer still called SETTLED.

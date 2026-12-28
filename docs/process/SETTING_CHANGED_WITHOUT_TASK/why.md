@@ -18,6 +18,12 @@ session can turn it when asked.
   takes builders away over a reading of the whole machine.
 - `limit_read_at_each_value`: a limit read off ranges can only fall on the edge of one, so it says how the ranges were drawn and not where the
   thing changes. Many small cases under a limit also hide a bad stretch just below it, which is why it is read at the limit too.
+- `result_stands_while_near`: an answer is true of the machine it was taken on. That the disk's wait slows nobody was measured at 5 builders and relied
+  on at 12, and the GM noticed, not a tool. A trial costs hours of everyone's work, so one is asked for only when something moved.
+  - The 24 hours read, the ten minutes of samples needed and most of how far a figure may move are GUESSES; the bounds of the compile minutes and
+    the disk are the closest of three tried on nine days (`history.md`). Only samples with a compiler at work count.
+  - Where it falls short: a figure that no record held then (the speed before 2026-12-27, compile minutes before 2026-12-09) is named as not compared, and
+    so is one the sampler does not give now. A trial looked at before 2026-12-28 kept no figures and is no answer here.
 - `read_from_the_record`: a variable reaches the one process it was given to, so two readers of one count can hold different values
   with neither knowing. A pool tree's own copy of the file is as old as the commit the tree stands on.
   - The builds read `compiler-places` from a file that the set writes beside the compiler tokens, since a build knows where its tokens are and

@@ -159,7 +159,11 @@ session-turns:  ## [project] the coordinating session's turns, a row a day: what
 
 # PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 pace:          ## [project] {internal} the lane's runner, every four hours: one look at the tasks finished since the last - what each compiled, waited and turned beyond what its own change needed, the session's turns an hour and promotion's minutes and wait a change with them - each figure held to its limit in .settings/pace.json; it builds nothing, and what is past a limit goes to one reader. Only the runner's own call is kept, by KEEP=1; any other prints the page of the hours since the last look, or of those from SINCE= to UNTIL=, and keeps nothing (S2408)   [SINCE=<utc> UNTIL=<utc>] (S1927)
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace $(if $(KEEP),keep,look) "$(SINCE)" "$(UNTIL)"
+	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; "$$gate" measure pace $(if $(KEEP),keep,look) "$(SINCE)" "$(UNTIL)"; rc=$$?; \
+	  if [ -n "$(KEEP)" ]; then "$$gate" measure trials moved || rc=1; fi; exit $$rc
+# PROCESS: SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near
+settled:       ## [project] what trials and measurements have settled already, asked before another is run (S2518): each answer kept, by hand in .settings/results.json or by a trial's own look, with the figures it held under - SETTLED while each is near what it was, OWED AGAIN once one has moved further than it may, NEVER TRIED where none is kept - then `KEPT <n> OWED <n> TOLD <n>`; the four-hourly look (make pace KEEP=1) tells the session once of an answer that has moved   [SET=<setting> [TO=<value>]] [ASK="<words of the question>"]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure trials settled --set "$(SET)" --to "$(TO)" --ask "$(ASK)"
 pace-report:   ## [project] the last looks at finished tasks, a line each with what was answered to them, and each figure's limit (S1927)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace report
 split-count:   ## [project] how many of the files git tracks are the factory's, the map project's and the project settings, by the lists of .settings/split/, and how many are unplaced, with their folders (F532); LIST= prints one list's files instead   [LIST="factory|map project|project settings|unplaced"]

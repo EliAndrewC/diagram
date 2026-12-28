@@ -74,13 +74,14 @@ fn a_look_that_leaves_no_line_is_started_again_and_then_filed() {
 }
 
 // Catches a loss nobody hears of, one told at every sweep, and a harness taken for the runner.
-// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at, POOL_TREES_KEPT_BUSY.runner_dispatches.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at, SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near.
 #[test]
 fn what_a_look_found_is_told_once_and_a_quiet_look_is_not_told() {
     let w = World::new("trials-told");
     let look = json!({"event": "look", "trial": "builders@a", "tell": "the trial of builders 8 to 12: WORSE"});
     let quiet = json!({"event": "look", "trial": "places@a", "tell": null});
-    w.rows(&[set(), look, quiet]);
+    let moved = json!({"event": "moved", "trial": "answers@a", "tell": "answers no longer hold"});
+    w.rows(&[set(), look, quiet, moved]);
     let no = |_: &str| None;
     assert!(sweep(At {
         common: &w.common,
@@ -88,11 +89,12 @@ fn what_a_look_found_is_told_once_and_a_quiet_look_is_not_told() {
         now: "2026-12-26T17:00:00Z"
     })
     .is_empty());
-    assert_eq!(w.at("2026-12-26T17:00:00Z").len(), 1);
+    assert_eq!(w.at("2026-12-26T17:00:00Z").len(), 2);
     assert!(w.at("2026-12-26T17:01:00Z").is_empty());
     let lines = log::read(&w.common);
-    assert_eq!(moves_named(&w.common, TOLD).len(), 1);
+    assert_eq!(moves_named(&w.common, TOLD).len(), 2);
     let owed: Vec<&Value> = lines.iter().filter(|l| l["event"] == "owed").collect();
-    assert_eq!(owed.len(), 1);
+    assert_eq!(owed.len(), 2);
     assert_eq!(owed[0]["line"], "the trial of builders 8 to 12: WORSE");
+    assert_eq!(owed[1]["line"], "answers no longer hold");
 }

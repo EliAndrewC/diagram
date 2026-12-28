@@ -29,6 +29,12 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   other change of those hours, goes to `.tooling/logs/setting-trials.jsonl`. The session is told once, and only of a figure that judges
   called WORSE or of a squeeze nobody asked for. A spoiled trial is not judged. A set of a `never moved` setting makes its place
   `general`; a second set through the general sheet files the task for a sheet of its own. `make trials` lists them.
+- `result_stands_while_near`: a trial's answer, or a measurement's that something rests on, is kept with the figures it held under: the settings
+  beside it, the waits for processor, disk and memory, the memory in use, the processors' speed, the minutes of compiling a task. The look keeps them for a
+  setting's trial; any other answer is added to `.settings/results.json` by whoever took it. `make settled [SET=<setting> TO=<value>]
+  [ASK="<words>"]`, asked before a trial, says SETTLED while each is near what it was, OWED AGAIN once one has moved further than that file
+  allows, or NEVER TRIED. An answer owed again is not relied on, and is tried again only where another answer would change what is done. A
+  set prints this for its value; the four-hourly look tells the session once of an answer that has moved. Nothing else asks for a trial again.
 - `read_from_the_record`: every reader takes the value from the one record, `.settings/switches.toml` of the coordinator's tree, as
   it runs: never from its own tree's copy, nor from an environment variable. A setting's variable on a command
   is ignored where the record is read, and nothing says so. Two exceptions: a build reads

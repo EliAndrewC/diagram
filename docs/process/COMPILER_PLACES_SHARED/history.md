@@ -220,3 +220,12 @@
 - **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/results.md`.
 - **Reopens**: S2243's turns of 10 and 15, read by S2245 at about 40 hours each: 10 where the builders' seconds rise by more than
   promotion's fall.
+
+## A cheaper compile is seen by a tool, and the event for it goes (2026-12-28, S2518)
+
+- **Weighed**: a further attempt after 530 T13, not enough because nothing enforced the rule: its event waited for whoever landed the change, and no figure was
+  measured. The event kept beside the tool, or taken out.
+- **Taken**: out of `ident.json`. The answers that set the places are kept with the compile minutes they held under, and `make settled` calls them owed again
+  once those have doubled or halved (`SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near`). RN-224's ruling stands and is held there.
+- **Rejected**: both kept: each such landing would ask for a trial, whether or not compiles moved.
+- **Reopens**: a landing that made compiles much cheaper, by any count, with the answer still called SETTLED.

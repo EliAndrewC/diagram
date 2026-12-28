@@ -23,6 +23,11 @@ never taking the setting as unset.
   because today's figures stand above it.
 - `sheets/` - the figures a setting's value is judged by, a page a setting; its `CLAUDE.md` holds their form. What each trial showed is in
   `.tooling/logs/setting-trials.jsonl`, written by the tool alone (`make trials`).
+<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near -->
+- `results.json` - what trials and measurements have settled, each answer with the figures it held under and how far each may move, `40%`
+  meaning to 1.4 times or to 1.4 times less (`make settled`). Add yours when something will rest on it: `null` for a figure no record holds.
+  One taken again replaces the old, with its new date.
+  Its place - never moved: a record of what was found; how far a figure may move is a GUESS, changed where an answer proved false or was owed for nothing.
 - `split/` - which files are the factory's, the map project's and the project settings, for `make split-count`; its `CLAUDE.md` says how to
   place a file.
   Its place - never moved: a list of where files belong, corrected where a file is on the wrong side, and no figure judges it.

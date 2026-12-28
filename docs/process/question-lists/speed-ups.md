@@ -81,7 +81,7 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
 
 ## 4. Has this been done already, tried, or ruled on?
 
-- **SETTLED BY**: one search of the GM's rulings, the reviewer notes and `docs/process/audits/` (the options turned down are its
+- **SETTLED BY**: `make settled ASK="<words>"`: its word, what has moved since, and whether another answer would change what we do. Then one search of the GM's rulings, the reviewer notes and `docs/process/audits/` (the options turned down are its
   `declined-*.md` files): the words searched for and what they found. One sentence on whether something already produces this result,
   and one on how the tool or the language itself offers to do it.
 - **DEEPER WHEN**: the search finds the same idea, turned down or taken back. Then read that entry whole, its `falsifier` line first,
@@ -231,7 +231,3 @@ Its question 1 is 1, 2 and 3 here; its 2 is 6; its 3 is 5; its 4 is 10; its 5 is
 
 The rest of that page is no list of questions, and stayed: how time and counted work are weighed, the shapes of slow code to look for,
 and the commands.
-
-# Where the questions came from
-
-All 11 questions of the two collections under Speed-up are in the list, joined where two ask nearly the same.

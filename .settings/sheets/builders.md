@@ -42,6 +42,8 @@ Looked at and left off: `research-trees`, whose one move showed no more processo
 
 ## Past trials
 
+Which still stand, asked before another trial: `make settled SET=builders TO=<value>` ([CLAUDE.md](CLAUDE.md), "Before a trial").
+
 Since 529 T11: `make trials SET=builders`. Before it, by hand:
 
 No trial before 2026-12-25 said which kind was put first. Rates are tasks an hour: all, compiled, documentation; then the middle minutes of a compiled task.

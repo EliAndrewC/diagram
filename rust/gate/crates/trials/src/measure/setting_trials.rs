@@ -4,6 +4,7 @@
 // - `figures`, started by it apart: the sheet's commands over the hours before.
 // - `look`, started by the lane's runner once the span has passed (`dispatch/run/trials.rs` of the lane's dispatch crate): the trial judged.
 // - `answer` and `list`, by whoever sets a value.
+// - `settled` (`make settled`) and `moved`: which answers of earlier trials still stand ([`settled`]).
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -17,9 +18,11 @@ use serde_json::{json, Value};
 use super::reply;
 use crate::Reply;
 
+mod conditions;
 mod look;
 mod opened;
 mod record;
+mod settled;
 mod sheet;
 #[cfg(test)]
 mod tests;
@@ -274,7 +277,10 @@ fn figures_before(place: &Place, p: &Parsed) -> Result<String, String> {
 // `l7r-gate measure trials [began|figures|look|answer] [--set S] [--at UTC] [--change S] [--is W] [--why W] [--first K]`, at `now`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place, now: f64) -> Reply {
-    let specs = ["--set", "--at", "--change", "--is", "--why", "--first"].map(Spec::value);
+    let specs = [
+        "--set", "--at", "--change", "--is", "--why", "--first", "--to", "--ask",
+    ]
+    .map(Spec::value);
     let (step, rest) = match args.split_first() {
         Some((word, rest)) if !word.starts_with("--") => (word.as_str(), rest),
         _ => ("list", args),
@@ -301,6 +307,14 @@ pub fn cli(args: &[String], place: &Place, now: f64) -> Reply {
         )),
         "figures" => one(figures_before(place, &p)),
         "look" => several(look::look(place, now)),
+        "settled" => one(settled::list(
+            place,
+            p.text("--set", ""),
+            p.text("--to", ""),
+            p.text("--ask", ""),
+            now,
+        )),
+        "moved" => one(settled::moved(place, now)),
         _ => reply(String::new(), format!("{USAGE}\n"), 2),
     }
 }

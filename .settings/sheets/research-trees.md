@@ -39,6 +39,8 @@ hours.
 
 ## Past trials
 
+Which still stand, asked before another trial: `make settled SET=research-trees TO=<value>` ([CLAUDE.md](CLAUDE.md), "Before a trial").
+
 Since 529 T11: `make trials SET=research-trees`. Before it, by hand:
 
 9 since 2026-12-24, when it became a setting; no value has been tried to see how it goes. One move was made for another reason:

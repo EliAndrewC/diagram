@@ -113,7 +113,7 @@
     "docs/process/RUST_BUILD_SETTINGS/history.md",
     "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-22/501-t98-rustc-base/results.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
-    "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/history/01.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/audits/build-slot/part-8.md",
     "docs/process/audits/declined-rust-compile-levers.md",

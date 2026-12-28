@@ -62,7 +62,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a kill by the memory guard with no more compilers live than the pool has places; or a critical build left on one place for many minutes; or a landing that changes what a compile costs (a crate split, a build-speed fix), after which the count is judged again by the tasks landed"
+      "case": "a kill by the memory guard with no more compilers live than the pool has places; or a critical build left on one place for many minutes"
     },
     {"kind": "looks", "task": "S1680", "rule": "slots_hold_nothing_back", "figures": {"works": {"by_hand": "the session: calls whose own waiting line, 900 s or more into a build slot's wait, names no holder; none known on 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: 'the ceiling (L7R_BUILD_SLOT_CEILING seconds) - this cargo call runs without one' lines in the transcripts whose named holder was still compiling; none known on 2026-12-26, above 0 is a miss and ongoing damage", "ongoing": true}, "used": {"by_hand": "the session: slot-wait lines of the event logs of 900 s or more from t0 to t1; 4 begun on 2026-12-26, below 1 at the third look is a miss"}}}
   ],
