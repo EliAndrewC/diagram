@@ -10,10 +10,10 @@ who = "Eli Courtwright"
 utc = "2026-12-25T19:17:29Z"
 
 [builders]
-state = "12"
-why = "8 against 12 in two-hour blocks, told to the GM 2026-12-26; 12 stands after"
+state = "6"
+why = "S2505, the GM's experiment of 2026-12-28: builders halved first, the compiler places kept at 10 until six are left, then 5; 12 comes back for the next arm"
 who = "Eli Courtwright"
-utc = "2026-12-26T14:00:00Z"
+utc = "2026-12-28T15:54:11Z"
 
 [builders-light]
 state = "15"
