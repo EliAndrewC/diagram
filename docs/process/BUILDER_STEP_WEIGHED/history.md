@@ -62,3 +62,16 @@
   The dear part is the ejection, which S120 and S1303 spare where a mend already stands on `staging`.
 - **Reopens**: S120 and S1303 landed and such repairs still coming, with a step that keeps its green, holds nobody for a verdict and is
   shown to tell a builder only of its own change.
+
+## 2026-12-28: a page past its row told to the builder who grew it (S2208)
+
+- **Weighed**: a further attempt after S1904, not enough because nothing was changed there: promotion alone went on asking, and its reopening
+  case has come: S120 and S1303 landed, and repairs r738 and r740 were for a page past its row. The ways: the whole check in a builder;
+  promotion passing such a red on to a repair; the row's bytes raised by hand each time; or a note in the size check.
+- **Rejected**: the whole check in a builder, which S1904's reader refused. Promotion letting it through: every builder would read
+  the longer page until someone cut it, and `row_judged` says a page is weighed before that.
+- **Taken**: `own_page_told`, by S1904's three conditions: the green is kept, nobody waits for a verdict, and a change hears of its own
+  growth alone. It starts no program and adds no step; the size check reads the list only where such a page changed. A command named in the
+  brief and a new step of the hand-in are still met at promotion (S1958).
+- **Reopens**: a promotion red over a page whose builder was told and went on, twice in a week: the note is not read.
+- **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2208-promotion-reds/results.md`.

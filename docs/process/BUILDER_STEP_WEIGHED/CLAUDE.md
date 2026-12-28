@@ -9,8 +9,11 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
   another folder with its text is the same step, whichever folder its row names; a second file of the same name is refused.
 - `taken_out_stays_out`: a step whose row says `out` may not run again, nor its row be dropped or reopened, without the GM's words, dated,
   in the row's `returned`. A step run by a knob that is off by default does not count as running.
-- `asked_at_promotion`: the list is compared with the tree at each promotion of `staging` to `develop`, never in a builder. A red ejects
+- `asked_at_promotion`: the list is compared with the tree at each promotion of `staging` to `develop`, never in a builder but for the note of `own_page_told`. A red ejects
   the change that added the step, as any red there does.
+- `own_page_told`: a change that itself takes a page builders read past its row, by its bytes or by a command it names, is told so in its
+  builder's tree, with how much to cut, in the size check that reads the page there already. It is a note: nothing turns red and no verdict
+  is waited for. What another change added is not told, nor a new step of the two commands or a command named in the brief.
 - `waits_apart`: each row says whether the builder waits on the step (`blocking`), works beside it (`parallel`, with what in the
   logs shows it) or that nobody measured which (`not measured`). A row that says none of the three, or `parallel` with nothing
   shown, is refused: with no logs to show, its author writes `not measured`. Time is a reason against a step only where the builder

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::ran::Ran;
+use super::ran::{Ran, Told};
 use super::LIST;
 
 // How far a file a builder reads may grow past its row before the growth is weighed as a step is: a rule added in prose names no
@@ -118,6 +118,44 @@ fn key(row: &Value) -> String {
     l7r_gate_core::record::units::digest(&[&asked.to_string()])
 }
 
+// What a page tells past its row: the commands the row lacks, and the bytes it states where the page has outgrown them.
+fn past<'a>(r: &Value, told: &'a Told) -> (Vec<&'a str>, Option<u64>) {
+    let listed = words(r, "commands");
+    let all = told.commands.iter().map(String::as_str);
+    let stated = r["bytes"].as_u64().unwrap_or_default();
+    let outgrown = told.bytes.unwrap_or_default() > stated + GROWN;
+    (
+        all.filter(|c| !listed.contains(*c)).collect(),
+        outgrown.then_some(stated),
+    )
+}
+
+// What one change took a page every builder reads past its row by, `was` the page before it: none where it added neither a byte nor a
+// command, so that a builder is told of nothing another left.
+// PROCESS: BUILDER_STEP_WEIGHED.own_page_told
+pub(super) fn told_of(rows: &[Value], page: &str, was: &Told, now: &Told) -> Option<String> {
+    let r = row(rows, &format!("read: {page}"))?;
+    let (new, stated) = past(r, now);
+    let new: Vec<&str> = new
+        .into_iter()
+        .filter(|c| !was.commands.contains(*c))
+        .collect();
+    let mut said = Vec::new();
+    if let Some(stated) = stated.filter(|_| now.bytes > was.bytes) {
+        let over = now.bytes.unwrap_or_default() - stated - GROWN;
+        said.push(format!("cut {over} bytes"));
+    }
+    if !new.is_empty() {
+        said.push(format!("name no `make {}`", new.join("`, `make ")));
+    }
+    (!said.is_empty()).then(|| {
+        format!(
+            "md-size: note - {page} asks more of every builder than its row in {LIST} says, and promotion refuses it: {}, or have the row judged\n",
+            said.join(", and ")
+        )
+    })
+}
+
 // Every problem, each with what mends it.
 pub(super) fn problems(root: &Path, rows: &[Value], ran: &Ran) -> Vec<String> {
     let mut found: Vec<String> = rows.iter().filter_map(unwhole).collect();
@@ -141,24 +179,15 @@ pub(super) fn problems(root: &Path, rows: &[Value], ran: &Ran) -> Vec<String> {
     }));
     for (step, told) in &ran.told {
         let Some(r) = row(rows, step) else { continue };
-        let listed = words(r, "commands");
-        let new: Vec<&str> = told
-            .commands
-            .iter()
-            .filter(|c| !listed.contains(*c))
-            .map(String::as_str)
-            .collect();
+        let (new, stated) = past(r, told);
         if !new.is_empty() {
             found.push(format!(
                 "{step:?} tells every builder of make {}, which its row's commands lack",
                 new.join(", make ")
             ));
         }
-        let (bytes, stated) = (
-            told.bytes.unwrap_or_default(),
-            r["bytes"].as_u64().unwrap_or_default(),
-        );
-        if bytes > stated + GROWN {
+        if let Some(stated) = stated {
+            let bytes = told.bytes.unwrap_or_default();
             found.push(format!("{step:?} is {bytes} bytes, and its row says {stated}: every builder reads what was added"));
         }
     }

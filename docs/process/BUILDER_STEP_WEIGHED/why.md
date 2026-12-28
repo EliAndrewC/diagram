@@ -13,6 +13,9 @@ one at a time summed to hours a day.
 - **`asked_at_promotion`: a step reaches the other builders when `develop` moves.** No source states that reason: the
   task line asks for promotion and gives none. What the check cannot see: a new cost inside a step already listed, and a hand-in
   step that writes no line to the log and is no refusal of its first pass. `day_told` is what catches those that take time.
+- **`own_page_told`: the one who can mend it cheaply hears first.** From 2026-12-23 to 2026-12-27 a page past its row was the commonest single
+  reason a promotion went red, and each such page wanted a few lines cut by someone who still had it open. A new step for it was refused
+  (history.md), so it is said by a check that runs there already, and only as a note.
 - **`waits_apart`: only waiting holds work back.** A step beside the work costs memory, processor time and tokens, and may still be worth
   them; summing its minutes with waited ones would condemn it for time nobody lost. A claim of `parallel` is accepted on what the logs
   show. `not measured` is an honest answer and is read as waiting.
