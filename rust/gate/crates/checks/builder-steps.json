@@ -1323,22 +1323,20 @@
     {
       "step": "read: docs/instructions/builder/fix.md",
       "does": "read by each builder it is for, with the commands it names",
-      "catches": "a plan reviewed after the work, a small change sent to a review, a fix of the one case and not of its cause",
-      "seen": "of 561 plan reviews waited on, 233 had nothing left beside them (docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2278-review-waits/results.md)",
-      "minutes_day": 12.6,
+      "catches": "a plan reviewed after the work, a small change sent to a review, a fix of the one case and not of its cause, a test that signals a process it did not start",
+      "seen": "of 561 plan reviews waited on, 233 had nothing left beside them (docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2278-review-waits/results.md); of 242 standalone tasks under 100 code lines handed in from 2026-12-27 to 2026-12-28 16:00Z, with the rule on this page, 222 took the short form and 7 a review (measurements/2026-12-28/s2535-small-sent-to-review of BUILDER_STEP_WEIGHED); of 1,131 plan sections since the rule on causes, 357 name a cause and 134 its other sites (FAULT_FIXED_AT_ITS_CAUSE, results of 2026-12-25); a bad pid ended the container twice",
+      "minutes_day": 4.5,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 1.3 s, times 572 briefs of 2026-12-26 (builder-pool.log); no wait in it",
-      "later": "The order of a fix is chosen at its start. S2279 moved the three repair passages to repair.md and cut the passage on signals to one sentence, kept since a bad pid ended every process in the container twice; 6,362 bytes before.",
-      "approved": "the GM 2026-12-23 (RN-243) for the plan reviewed while the work goes on (516 T28); for the rest nobody: it stood before this list and was never weighed (516 T08); the first verdict on its cost was a refusal (S2256), which S2279 acted on",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its 1,631 bytes about 0.47 s, times 572 briefs of 2026-12-26 (builder-pool.log); no wait in it",
+      "later": "The order of a fix is chosen at its start, and a small change is known as one only before its review is sent. S2535 took out what common.md, common-end.md and the brief say already, and moved the form of a small change's section to what make builder-checks prints; 4,512 bytes before. The cause stays here: make decide's aims ask for it and not for its other sites.",
+      "approved": "the GM 2026-12-23 (RN-243) for the plan reviewed while the work goes on (516 T28) and 2026-12-21 (RN-229) for the cause; for the rest nobody: refused by two readers (S2256, and builder-step-check-2026-12-28T162403Z), whose cuts S2279 and S2535 made",
       "logged": [],
       "commands": [
-        "builder-done",
-        "decide",
-        "task-add",
-        "wait-reply"
+        "builder-checks",
+        "decide"
       ],
-      "bytes": 4512,
+      "bytes": 1631,
       "judged": {
         "verdict": "refuse",
         "by": "builder-step-check-2026-12-28T162403Z",

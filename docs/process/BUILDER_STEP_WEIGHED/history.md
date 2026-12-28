@@ -151,3 +151,17 @@
   correctness-tier repair mends small things too (468 T91, the GM 2026-12-03). The `CHECKS` line named `make crate-checks` for a coverage red already.
 - **Rejected**: a count of either fault, to have the page adopted. The lines cost less than the page and reach the builder at the moment they apply.
 - **Reopens**: a repair's builder that writes in an archived section, or files a small thing its red named, twice in a week.
+
+## 2026-12-28: the fix builder's page keeps only what no command and no other page says (S2535)
+
+- **Weighed**: a further attempt after S2256 and S2279, not enough because other: the first only judged, and the second took out the repairs' passages and
+  left three rules that `common.md`, `common-end.md` or the brief say too, and a form that some fixes alone need. **The cause**: a rule was written into the
+  page of a builder's kind each time, whether or not a command that the builder runs anyway could say it at the time.
+- **Taken**: by `row_judged`, unchanged: the page goes from 4,512 bytes to 1,631. Said once now: the unseen fault's failing test, the wait for the review, and a task built already.
+- **Taken**: the form of a small change's section is printed by `make builder-checks` beside the size, which such a builder runs before the section is
+  written. `make decide` prints it too.
+- **Taken**: what S2023 put in the page for a small change of our process goes too: `make builder-checks` names the entry, the citation and the trigger in one line.
+- **Rejected**: the form in `make decide` alone, as the reader named it. It would cost those builders a second run of it, which is dearer than the reading.
+- **Rejected**: the cause's three lines left to `make decide`. Its aims ask whether the cause goes, and not for the other sites that share it.
+- **Taken**: the two counts the reader missed stand in the row. 7 of 242 changes under 100 lines had a review (`measurements/2026-12-28/s2535-small-sent-to-review/`).
+- **Reopens**: over 1 in 12 of the changes under the bound sent to a review, or a reader's refusal of the row as it stands now.

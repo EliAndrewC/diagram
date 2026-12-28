@@ -53,6 +53,9 @@ fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
     ] {
         assert!(out.stdout.contains(wants), "{wants}: {}", out.stdout);
     }
+    // the form of a small change's section, until a section says it is one
+    let form = "`**Small change.** <what changed and why>`";
+    assert!(out.stdout.contains(form));
     assert!(!told("it is: `x.log`").stdout.contains("questions are not"));
     // a task built inside a small change is asked its aims there
     let small =
@@ -64,6 +67,7 @@ fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
         "{out}"
     );
     assert!(out.contains("this tree changes 12 code lines (") && !out.contains("only one under"));
+    assert!(!out.contains(form));
     // the same section over a change past the bound
     put(&root, CODE, &"fn f() {}\n".repeat(400));
     let out = super::run(&root, &["--delta"]).stdout;

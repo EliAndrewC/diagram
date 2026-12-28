@@ -6,14 +6,6 @@
       "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer -->"
     },
     {
-      "file": "docs/instructions/builder/fix.md",
-      "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked, PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look -->"
-    },
-    {
-      "file": "docs/instructions/builder/fix.md",
-      "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded -->"
-    },
-    {
       "file": "docs/process/hand-edit-checklist.md",
       "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept -->"
     },
@@ -328,7 +320,6 @@
   ],
   "named_by": [
     ".claude/agents/spec-fidelity.md",
-    "docs/instructions/builder/fix.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -2422,18 +2413,6 @@
     {
       "file": ".claude/agents/spec-fidelity.md",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer"
-    },
-    {
-      "file": "docs/instructions/builder/fix.md",
-      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
-    },
-    {
-      "file": "docs/instructions/builder/fix.md",
-      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
-    },
-    {
-      "file": "docs/instructions/builder/fix.md",
-      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
