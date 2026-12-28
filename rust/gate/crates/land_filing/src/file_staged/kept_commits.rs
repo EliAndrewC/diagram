@@ -58,7 +58,46 @@ pub(super) fn filing(tree: &Path, made: bool, between: Option<&dyn Fn()>) -> Res
             }
         }
     }
+    left(tree, &head, &mut reply)?;
     Ok(reply)
+}
+
+// PROCESS: GUESS - how many left commits one line names; the rest are counted. Unresearched.
+const NAMED: usize = 3;
+
+// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept
+// The commits a checkout took the tree off ([`clone_kept::LEFT`]), after the filing of `head`: one that `staging` now holds let go, the
+// others named in one line of `reply` with the command that takes each back and the one that drops it. None is filed: a hand may have
+// left it on purpose. One that `head` still holds is the filing's own to report.
+fn left(tree: &Path, head: &str, reply: &mut Reply) -> Result<(), String> {
+    let mut standing = Vec::new();
+    for sha in clone_kept::under(tree, clone_kept::LEFT) {
+        let on_head = git(tree, &["merge-base", "--is-ancestor", &sha, head])?.0 == 0;
+        let held = !replay::own(tree, &sha, STAGING)?.contains(&sha);
+        if held || (on_head && reply.code == 0) {
+            clone_kept::drop_ref(tree, clone_kept::LEFT, &sha);
+        } else if !on_head {
+            let subject = must(tree, &["log", "-1", "--format=%s", &sha])?;
+            standing.push(format!("{sha} ({subject})"));
+        }
+    }
+    if standing.is_empty() {
+        return Ok(());
+    }
+    let n = standing.len();
+    standing.truncate(NAMED);
+    let more = if n > NAMED {
+        format!("; and {} more", n - NAMED)
+    } else {
+        String::new()
+    };
+    let at = clone_kept::LEFT;
+    let _ = writeln!(
+        reply.stderr,
+        "file-staged: {n} commit(s) a checkout left that {STAGING} lacks, kept under {at} and NOT filed: {}{more} - wanted: git cherry-pick <id>, then make file-staged COMMITTED=1; not wanted: git update-ref -d {at}<id>",
+        standing.join("; ")
+    );
+    Ok(())
 }
 
 // The commit `sha` alone brought onto `staging`: the new tip, none where `staging` holds its change already; or why it stops.

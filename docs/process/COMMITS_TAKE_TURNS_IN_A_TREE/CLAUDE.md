@@ -14,3 +14,7 @@ The turn is a lock on the tree's commits, a file in its git directory.
   drop an unwanted commit by the `git update-ref -d` the filing prints.
 - `hand_commit_unheld`: a `git commit` made by hand, a session's or an agent's, takes no lock and is never refused for one. A filing
   that finds HEAD moved under it leaves the tree there and says so, and the next `make file-staged` files that commit.
+- `left_commit_kept`: a checkout that takes the coordinator's tree or a paperwork tree off a commit by hand that `staging` lacks, by change,
+  and no branch or other lasting ref holds, keeps it as a ref under `refs/l7r/left/` and names it. Each later filing from the
+  coordinator's tree or a paperwork tree names it again until `staging` holds it, and files none. Instead: `git cherry-pick` a wanted
+  one and file, or drop it by the `git update-ref -d` printed. A `git reset` is not covered.

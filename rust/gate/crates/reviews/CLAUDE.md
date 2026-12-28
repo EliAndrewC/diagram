@@ -11,4 +11,4 @@ built on this one, so a name both read goes here (`reviews.rs`). The command lin
 | `closing.rs`, `closing/landing.rs` | why a feature may not close; the state of an arbiter's tooling fix |
 | `closing/follow_ups.rs` | what a closing feature leaves to check later, held by a standalone task: the reader and the writer |
 | `clone_lock.rs` | the lock a commit made by a tool waits on |
-| `clone_kept.rs` | the refs that keep a tool's commit until `staging` holds it |
+| `clone_kept.rs` | the refs that keep a commit until `staging` holds it: a tool's, and one a checkout left |

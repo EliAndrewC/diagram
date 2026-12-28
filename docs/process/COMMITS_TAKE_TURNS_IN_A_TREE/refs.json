@@ -15,6 +15,10 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/kept_commits.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/kept_commits.rs",
       "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
     },
     {
@@ -35,6 +39,10 @@
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/clone_kept.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_kept.rs",
       "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
     },
     {
@@ -48,6 +56,10 @@
     {
       "file": "rust/gate/crates/reviews/src/reviews/clone_lock.rs",
       "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.wait_bounded"
+    },
+    {
+      "file": "scripts/git-hooks/post-checkout",
+      "citation": "# PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept"
     }
   ],
   "named_by": [
@@ -81,12 +93,19 @@
     "rust/gate/crates/reviews/src/reviews/clone_kept.rs",
     "rust/gate/crates/reviews/src/reviews/clone_kept/tests.rs",
     "rust/gate/crates/reviews/src/reviews/clone_lock.rs",
-    "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs"
+    "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs",
+    "scripts/CLAUDE.md",
+    "scripts/git-hooks/post-checkout",
+    "tests/hooks/test-post-checkout.sh"
   ],
   "names": [
     {
       "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
       "name": "S4"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
+      "name": "S1981"
     },
     {
       "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
@@ -151,6 +170,134 @@
     {
       "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
       "name": "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
+      "name": "scripts/git-hooks/post-checkout"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/ident.json",
+      "name": "S1981"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/results.md",
+      "name": "S1981"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S3"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S123"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S162"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S895"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1071"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1776"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1829"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1870"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1870a"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1923"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1940"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1950"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1970"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1973"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1976"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1977"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1978"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1979"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S1983"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S2047"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S2108"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S2147"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S2186"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "S2187"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "477 T542"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "503 T69"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "503 T70"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
+      "name": "503 T77"
     }
   ],
   "rules": [
@@ -172,6 +319,10 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/kept_commits.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/kept_commits.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
     },
     {
@@ -181,6 +332,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/kept_commits.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/kept_commits.rs",
@@ -212,6 +367,10 @@
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/kept.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/kept.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
     },
     {
@@ -221,6 +380,10 @@
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit/tests.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/clone_kept.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/clone_kept.rs",
@@ -249,6 +412,14 @@
     {
       "file": "rust/gate/crates/reviews/src/reviews/clone_lock/tests.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.wait_bounded"
+    },
+    {
+      "file": "scripts/git-hooks/post-checkout",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept"
+    },
+    {
+      "file": "tests/hooks/test-post-checkout.sh",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept"
     }
   ]
 }

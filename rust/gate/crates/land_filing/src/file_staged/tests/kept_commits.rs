@@ -1,7 +1,7 @@
 // The tools' commits a refused filing leaves, or a checkout takes the clone off: each filed alone, its ref dropped (526 T37).
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_reviews::reviews::clone_kept::{every, keep};
+use l7r_gate_reviews::reviews::clone_kept::{every, keep, under, LEFT};
 
 use super::super::super::branches::STAGING;
 use super::super::file_committed;
@@ -111,4 +111,58 @@ fn a_tool_s_commit_held_back_alone_stays_kept() {
     let said = file_committed(&w.root, None);
     assert!(said.stderr.contains("held back"), "{}", said.stderr);
     assert_eq!((w.rev(STAGING), every(&w.root)), (was, vec![sha]));
+}
+
+// A commit by hand that a checkout took the clone off, kept as `scripts/git-hooks/post-checkout` keeps it, `n` telling it from others.
+fn left_by_hand(w: &World, n: usize) -> String {
+    put(&w.root, &format!("rust/left-{n}.rs"), "fn left() {}\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", &format!("left {n}")]);
+    let sha = w.rev("HEAD");
+    git(&w.root, &["update-ref", &format!("{LEFT}{sha}"), &sha]);
+    git(&w.root, &["checkout", "-q", "--detach", STAGING]);
+    sha
+}
+
+// Would catch a left commit filed unasked, passed over in silence, or named still once `staging` holds its change.
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept.
+#[test]
+fn a_commit_a_checkout_left_is_named_by_each_filing_until_staging_holds_it() {
+    let w = World::new("left-named", UNSET);
+    let was = w.rev(STAGING);
+    let first = left_by_hand(&w, 0);
+    let said = file_committed(&w.root, None);
+    assert_eq!((said.code, w.rev(STAGING)), (0, was));
+    let named = format!("1 commit(s) a checkout left that refs/heads/staging lacks, kept under refs/l7r/left/ and NOT filed: {first} (left 0) - wanted:");
+    assert!(said.stderr.contains(&named), "{}", said.stderr);
+    for n in 1..4 {
+        left_by_hand(&w, n);
+    }
+    let said = file_committed(&w.root, None);
+    assert!(said.stderr.contains("; and 1 more - "), "{}", said.stderr);
+    for n in 0..4 {
+        w.hand_in(&[(&format!("rust/left-{n}.rs"), "fn left() {}\n")]);
+    }
+    let said = file_committed(&w.root, None);
+    assert!(!said.stderr.contains("a checkout left"), "{}", said.stderr);
+    assert!(under(&w.root, LEFT).is_empty());
+}
+
+// The tree put back on the commit: a filing that takes it lets it go; one that stops says so itself, the commit kept and not named twice.
+// Asserts COMMITS_TAKE_TURNS_IN_A_TREE.left_commit_kept.
+#[test]
+fn a_left_commit_the_tree_stands_on_again_is_the_filing_s_own() {
+    let w = World::new("left-again", UNSET);
+    let sha = by_tool(&w, "rust/lib.rs", "fn mine() {}\n");
+    git(&w.root, &["update-ref", &format!("{LEFT}{sha}"), &sha]);
+    w.hand_in(&[("rust/lib.rs", "fn theirs() {}\n")]);
+    let said = file_committed(&w.root, None);
+    assert!(said.stderr.contains("STOPPED"), "{}", said.stderr);
+    assert!(!said.stderr.contains("a checkout left"), "{}", said.stderr);
+    assert_eq!(under(&w.root, LEFT), [sha]);
+    let w = World::new("left-taken", UNSET);
+    let sha = by_tool(&w, ROWS, "{}\n");
+    git(&w.root, &["update-ref", &format!("{LEFT}{sha}"), &sha]);
+    assert_eq!(file_committed(&w.root, None).code, 0);
+    assert!(under(&w.root, LEFT).is_empty());
 }

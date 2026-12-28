@@ -10,7 +10,7 @@ publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): a change there runs them again.
 [package.metadata.l7r]
-reads = ["Makefile", "scripts/make/", "scripts/gates/last-run.sh", "scripts/gates/builder-green.sh", "docs/process/question-lists/"]
+reads = ["Makefile", "scripts/make/", "scripts/gates/last-run.sh", "scripts/gates/builder-green.sh", "scripts/git-hooks/post-checkout", "docs/process/question-lists/"]
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): a test that names the tree outside them is refused by `make rust-test`
 # until it is named here.
 readers = [
@@ -18,6 +18,7 @@ readers = [
   "flow::tests::hand_in::a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries",
   "flow::tests::hand_in_green::",
   "flow::tests::hand_in_red::",
+  "flow::tests::kept::a_hand_s_commit_a_checkout_leaves_is_kept_by_the_hook_and_named_by_the_next_filing",
   "flow::tests::last_check::",
   "flow::tests::standalone::a_standalone_task_s_restart_and_stop_reach_the_lane_with_its_key",
 ]

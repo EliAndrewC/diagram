@@ -58,3 +58,17 @@
 - **Rejected**: merged into the next filing: the commit that stopped the first filing would come back with it.
 - **Taken**: `tool_commit_kept`.
 - **Reopens**: a tool's commit found on no ref and not on `staging`.
+
+## A commit a checkout leaves is kept and named (2026-12-28, S1981)
+
+- **Weighed**: a further attempt after 526 T37, not enough because the rule was too loose: it kept a tool's commit and left a hand's to
+  the session's choice, which `-q` makes unseen. On 2026-12-26 the session's own filing script checked the tree out at `staging` twice
+  over another agent's commits, a reviewed plan's among them. What was weighed: a refusal of the checkout, the commits filed by the
+  next filing, or a ref and a name.
+- **Rejected**: a guard: it reads the command typed, and this one ran inside a script. A refusal by git itself would stop the 194 of 478
+  checkouts that leave a commit `staging` holds under another id.
+- **Rejected**: filed as a tool's is: a hand may have left it on purpose, a first draft say, and a filing would bring it back.
+- **Taken**: `left_commit_kept`, by git's `post-checkout` hook.
+- **Measurements**: `measurements/2026-12-28/standalone-s1981-left-commits/` - 7 checkouts by hand in two days left a commit `staging`
+  lacked, and the hook keeps for each.
+- **Reopens**: a commit by hand found on no ref and not on `staging`, or more than 5 left commits standing a day unanswered (a GUESS).
