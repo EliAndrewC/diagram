@@ -46,10 +46,10 @@ who = "Eli Courtwright"
 utc = "2026-12-20T20:37:30Z"
 
 [compiler-places]
-state = "7"
-why = "S2505, the GM's experiment: the arm of 6 builders and 7 compiler places"
+state = "9"
+why = "the GM, 2026-12-28 5:25 PM ET, at 6 builders: 'would going up to four or five, that sounds like something that we probably have space for if we only have six builders, right?' (five for a slow build's first, from three); the processor stood idle 26% of the time at 6 and 7"
 who = "Eli Courtwright"
-utc = "2026-12-28T16:10:46Z"
+utc = "2026-12-28T22:26:44Z"
 
 [research-trees]
 state = "9"
