@@ -152,7 +152,10 @@ fn due_as(root: &Path, name: &str, now: u64, wait: Option<f64>) -> Result<Option
     let (Some(at), Some(_)) = (tip(root, &full)?, tip(root, MAIN)?) else {
         return Ok(None);
     };
-    let (rc, out) = git(root, &["log", "--format=%ct", &format!("{MAIN}..{full}")])?;
+    // one commit past the count bound settles it whatever the rest are, and `staging` stands thousands ahead of main
+    let most = format!("-n{}", STAGE_BACKUP_COMMITS + 1);
+    let ahead = format!("{MAIN}..{full}");
+    let (rc, out) = git(root, &["log", &most, "--format=%ct", &ahead])?;
     if rc != 0 {
         return Ok(None);
     }

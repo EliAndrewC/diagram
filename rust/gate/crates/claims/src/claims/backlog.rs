@@ -8,14 +8,15 @@
 // guess never keeps its feature open (the GM, 2026-12-25). The list names it at the entry's end. A hand-in files the entries of the files
 // its work changed that no task holds ([`filed`]), one task a code file; `make research-backlog FILE=1` files every one.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
 use super::index;
-use super::item_labels::every_tag;
+use super::item_labels::{every_tag, tags_of};
+use super::own_units::units_in;
 use super::units::{rel, rglob, walked};
 use crate::record::args::{given_root, parse, Spec};
 use crate::reviews::closing::follow_ups::{self, Item, Kind};
@@ -159,6 +160,35 @@ fn within(key: &str) -> &str {
         .map_or(key, |(_, rest)| rest)
 }
 
+// The key of every entry the files `asked` could bring: the claims of their own units, the items those claims name, and the items of the
+// pages among them. It may name one that is another file's to bring, never leave one out, and it reads those files' crates and pages
+// alone, where [`entries`] reads every source and every page.
+fn keys_in(root: &Path, asked: &BTreeSet<String>) -> Result<BTreeSet<String>, String> {
+    let mut keys = BTreeSet::new();
+    let mut named: BTreeSet<String> = BTreeSet::new();
+    let mut pages = asked.clone();
+    for (unit, _) in units_in(root, asked)? {
+        for claim in &unit.claims {
+            if claim.backing == LABEL {
+                keys.insert(unit.key(claim));
+            }
+            for (page, id) in &claim.items {
+                named.insert(format!("{page}#{id}"));
+                pages.insert(page.clone());
+            }
+        }
+    }
+    for page in &pages {
+        for (_, it) in tags_of(root, page).iter().filter(|(_, i)| i.label == LABEL) {
+            let key = format!("{page}#{}", it.id);
+            if asked.contains(page) || named.contains(&key) {
+                keys.insert(key);
+            }
+        }
+    }
+    Ok(keys)
+}
+
 // Files the entries that no task holds, one task a file: those of the files `only` names, or with none every one. `from` says whose work
 // made the calls ("" where that is not known). A line for each task filed.
 //
@@ -166,16 +196,26 @@ fn within(key: &str) -> &str {
 // The claims, or the standalone tasks, cannot be read, or a task cannot be written.
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.follow_up_filed
 pub fn filed(root: &Path, only: Option<&[String]>, from: &str) -> Result<Vec<String>, String> {
+    // a split document's claims stand under its head, so a changed part asks for its head's
+    let asked: Option<BTreeSet<String>> = only.map(|files| {
+        let heads = files.iter().filter_map(|p| head_of(p));
+        files.iter().cloned().chain(heads).collect()
+    });
+    // most changes bring no decision that wants a task, and the whole walk is asked only of one that may
+    if let Some(asked) = &asked {
+        let keys = keys_in(root, asked)?;
+        if keys.is_empty() {
+            return Ok(Vec::new());
+        }
+        let held = follow_ups::held(root)?;
+        if keys.iter().all(|k| held.contains_key(k)) {
+            return Ok(Vec::new());
+        }
+    }
     let cur = index::current(root, &root.join(index::QUESTIONS))?;
     let entries = entries(root, &cur);
     let holders = holders(root, &entries)?;
-    // a split document's claims stand under its head, so a changed part asks for its head's
-    let heads: Vec<String> = only
-        .unwrap_or_default()
-        .iter()
-        .filter_map(|p| head_of(p))
-        .collect();
-    let named = |p: &String| only.is_none_or(|o| o.contains(p)) || heads.contains(p);
+    let named = |p: &String| asked.as_ref().is_none_or(|a| a.contains(p));
     let mut left: BTreeMap<String, Vec<Item>> = BTreeMap::new();
     for e in entries {
         // a page item is the change's where its page is, too

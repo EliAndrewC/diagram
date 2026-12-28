@@ -210,3 +210,50 @@ fn a_hand_in_adds_what_its_clear_section_names_and_nothing_where_its_own_tick_wa
         assert!(!ticked && !body.contains("Built here:"), "{tag}: {body}");
     }
 }
+
+// A standalone task's section naming another as built here has it ticked too: the first look, at the host's own file, lets it through. One
+// that names none adds none.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
+#[test]
+fn a_standalone_hand_in_adds_what_its_own_section_names() {
+    use l7r_gate_task_brief::builder_done::{found, Words};
+    let (_dir, root, tree) = super::pool("hand-in-section-standalone");
+    let held = l7r_text::builder_pool::Tree {
+        tree: tree.clone(),
+        feature: "standalone".to_owned(),
+        tasks: vec!["S1".to_owned()],
+        since: String::new(),
+    };
+    super::register(&root, held);
+    let home = tree.join("specs/open/standalone-tasks");
+    handed_out(&root, &tree);
+    let write = |id: &str, text: &str| {
+        let text = format!("---\nid: {id}\ntitle: one\ntype: Lane\n---\n\n{text}");
+        put(&home, &format!("{id}.md"), &text);
+    };
+    write("S2", "none\n");
+    let asked = |own: &str| {
+        write("S1", own);
+        let plan = l7r_records::features::task_view::with_sections(
+            String::new(),
+            &l7r_records::features::task_view::of_dir(&home),
+            true,
+        );
+        let text = l7r_os::plan_text::task_sections(&plan)["S1"].clone();
+        let sha = l7r_base::sha256::hex(text.as_bytes());
+        let review =
+            serde_json::json!({"tasks": {"S1": {"verdict": "CLEAR", "section_sha256": sha}}});
+        l7r_records::features::testkit::review(&home, review.to_string());
+        let args = ["S1".to_owned(), "standalone".to_owned()];
+        let words = Words {
+            msg: "S1: the work",
+            guard: "",
+            model: "",
+        };
+        let mut f = found(&args, &tree, words).unwrap();
+        super::super::section_built::named(&mut f);
+        f.message().contains("Built here: S2")
+    };
+    assert!(asked("### S1 (the host)\n\nBuilt here: S2 - its half\n"));
+    assert!(!asked("### S1 (the host)\n\nalone\n"));
+}

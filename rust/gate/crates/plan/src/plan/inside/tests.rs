@@ -403,3 +403,37 @@ fn a_host_s_also_tasks_are_read_back_from_its_done_lines() {
     // a directory with no name of its own (the filesystem's root) names no feature: none
     assert!(super::carried(std::path::Path::new("/"), "T68").is_empty());
 }
+
+// Whether a standalone task's own section names one built inside it, asked without the home's other files: a reader that listed them all
+// would make a hand-in of one task pay for thousands. A line in another task's section is not the host's.
+#[test]
+fn a_standalone_host_is_asked_of_its_own_file_alone() {
+    let dir = scratch("standalone-builds");
+    let home = dir.path().join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let put = |id: &str, text: &str| {
+        let text = format!("---\nid: {id}\ntitle: one\ntype: Lane\n---\n\n{text}\n");
+        std::fs::write(home.join(format!("{id}.md")), text).unwrap();
+    };
+    put("S1", "### S1 (the host)\n\nBuilt here: S2 - its half");
+    put("S2", "none");
+    put("S3", "### S3 (another)\n\nalone");
+    let asks = |hosts: &[&str]| super::standalone_builds(&home, hosts);
+    assert!(asks(&["S1"]) && asks(&["S3", "S1"]));
+    assert!(!asks(&["S3"]) && !asks(&["S2"]) && !asks(&["S9"]) && !asks(&[]));
+    // the short list is let go with the hold: the next reader has every file
+    assert_eq!(l7r_records::features::task_view::of_dir(&home).len(), 3);
+}
+
+// The archive is cut into sections only where a line of it names the task: read, and no host found, where none does.
+#[test]
+fn a_task_no_line_names_has_no_host_in_either_text() {
+    let dir = scratch("built-inside-none");
+    let d = dir.path();
+    plan_files(&d, HOST);
+    std::fs::write(d.join("plan-done.md"), HOST.replace("T1", "T3")).unwrap();
+    assert_eq!(built_inside(d, "T99"), None);
+    // named mid-line alone, in no form a tick reads
+    assert_eq!(built_inside(d, "T13"), None);
+    assert_eq!(built_inside(d, "T31").map(|h| h.archived), Some(true));
+}

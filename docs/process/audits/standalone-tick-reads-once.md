@@ -25,4 +25,12 @@ and 4.9 s of wall time, 6.4 s and 4.6 s of processor time, the new way less in 1
 single runs fourfold. The gate's part alone: 4.8 to 7.9 s before, 0.4 to 0.5 s after (four runs each, one program after the other). The count is
 sure: of some 2,000 blocks it judges those of the asked task and what it cites, and the answers were the same for the 80 tasks tried.
 
+**A reading is made only where its answer could matter** (S2344, 2026-12-28). By callgrind, 4.6 of a hand-in's 16.8 billion instructions went to
+three readings that nearly always find nothing: the claims of every source, for a decision drawn UNRESEARCHED (1.8); the open and archived
+plans cut into sections, for the host of a task built inside another (1.6); every standalone task's file, for what the hand-in's own section
+names (1.2). Each asks the changed files, the texts' own lines or the task's own file first. The log read at each move of `staging` stops at
+the 21st commit, one past its bound: 0.47 s of processor time before, 0.03 s after. Not timed whole: the load was 68 on 22 cores. At this
+entry's look run `make research-backlog`, which shows a decision that no task holds as `[no task]`. Taken back
+if it shows one a hand-in should have filed, or a task built inside another is left open by its host's hand-in.
+
 Not taken: a reading kept between runs, which would need a check that no file had changed.

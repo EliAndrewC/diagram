@@ -14,7 +14,7 @@
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tick::tick;
 use l7r_queue::builder_queue::policy::{completes, on_main};
-use l7r_text::names::own;
+use l7r_text::names::{own, STANDALONE};
 
 use super::{fixup, integrate, staged};
 
@@ -23,9 +23,25 @@ pub fn named(f: &mut Found) {
     if staged::build_half(f) || fixup::is(f) || integrate::is(f) {
         return;
     }
+    if !may_build(f) {
+        return;
+    }
     // the open tasks' files are listed once for all it asks: nothing here writes
     let built = l7r_base::held::held(|| built_in(f));
     f.builds(&built);
+}
+
+// Whether a section of `f`'s tasks may name a task built inside it. No only where every task is a standalone one and its own file names
+// none, which is most hand-ins: the thousands of standalone tasks are then not read.
+fn may_build(f: &Found) -> bool {
+    let hosts = completes::ticked(f.feature(), f.tasks(), &f.message());
+    let owned: Vec<(&str, &str)> = hosts.iter().map(|h| own(f.feature(), h)).collect();
+    if owned.iter().any(|(feature, _)| *feature != STANDALONE) {
+        return true;
+    }
+    let ids: Vec<&str> = owned.iter().map(|(_, id)| *id).collect();
+    tick::spec_dir(f.tree(), STANDALONE)
+        .is_some_and(|home| l7r_gate_plan::plan::standalone_builds(&home, &ids))
 }
 
 // The tasks the sections of the tasks of `f` name as built inside them and still open, each with its host.

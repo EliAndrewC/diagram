@@ -93,13 +93,15 @@ pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
             .flatten()
             .map(|(_, _, what)| what)
     };
-    if let Some(host) = hosted(dir, by_line) {
+    // most tasks no line names, and the texts are megabytes: cut into sections only where one does
+    let said = |text: &str| named(text).iter().any(|(_, t, _)| t == task);
+    if let Some(host) = hosted(dir, said, by_line) {
         return Some(host);
     }
     // no `Built here:` line: the hand-in that built it under `make builder-done ALSO=` names its carrier
     let carrier = carried_by(dir, task)?;
     let by_also = |host: &str, _: &str| (host == carrier).then(|| ALSO.to_owned());
-    Some(hosted(dir, by_also).unwrap_or(Host {
+    Some(hosted(dir, |_| true, by_also).unwrap_or(Host {
         task: carrier,
         what: ALSO.to_owned(),
         clear: false,
@@ -113,8 +115,12 @@ pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
 // `land_hand_in` crate's `hand_in/section_built.rs`), as it does those `make builder-done ALSO=` names.
 #[must_use]
 pub fn builds(dir: &Path, host: &str) -> Vec<String> {
-    let by_host = |h: &str, section: &str| (h == host).then(|| section.to_owned());
-    let found = hosted_in(dir, false, by_host).filter(|h| h.clear);
+    // a section that names none is passed over before its verdict is read
+    let by_host = |h: &str, section: &str| {
+        (h == host && !named(section).is_empty()).then(|| section.to_owned())
+    };
+    let found = hosted_in(dir, false, |text| !named(text).is_empty(), by_host);
+    let found = found.filter(|h| h.clear);
     let Some(Host { what: section, .. }) = found else {
         return Vec::new();
     };
@@ -122,15 +128,36 @@ pub fn builds(dir: &Path, host: &str) -> Vec<String> {
     tasks.filter(|t| t != host).collect()
 }
 
-// The first task section of `dir`'s plan.md, then of plan-done.md, that `pick` takes (what it says was built), with its verdict.
-fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Host> {
-    super::once::held(|| hosted_in(dir, false, &pick).or_else(|| hosted_in(dir, true, &pick)))
+// Whether the section of one of the standalone tasks `hosts`, `home` their home, names a task built inside it, whatever its review says.
+// It reads the files of those tasks and of the tasks they name, never the home's thousands, so a caller asks it before [`builds`], which
+// reads them all. The hold is its own: call it inside none, or the short list would be served to whoever asks next.
+#[must_use]
+pub fn standalone_builds(home: &Path, hosts: &[&str]) -> bool {
+    super::once::held(|| {
+        l7r_records::features::task_view::hold_named(home, hosts);
+        let sections = super::once::sections(home);
+        let mut own = hosts.iter().filter_map(|h| sections.get(*h));
+        own.any(|s| !named(s).is_empty())
+    })
+}
+
+// The first task section of `dir`'s plan.md, then of plan-done.md, that `pick` takes (what it says was built), with its verdict. A text
+// `said` is false of holds no such section, and is not cut into sections.
+fn hosted(
+    dir: &Path,
+    said: impl Fn(&str) -> bool,
+    pick: impl Fn(&str, &str) -> Option<String>,
+) -> Option<Host> {
+    super::once::held(|| {
+        hosted_in(dir, false, &said, &pick).or_else(|| hosted_in(dir, true, &said, &pick))
+    })
 }
 
 // [`hosted`] of plan-done.md where `archived`, else of plan.md, the other not read.
 fn hosted_in(
     dir: &Path,
     archived: bool,
+    said: impl Fn(&str) -> bool,
     pick: impl Fn(&str, &str) -> Option<String>,
 ) -> Option<Host> {
     let plan_path = dir.join("plan.md");
@@ -139,6 +166,9 @@ fn hosted_in(
     } else {
         super::once::text(&plan_path)
     };
+    if !said(&text) {
+        return None;
+    }
     let (host, section, what) = task_sections(&text)
         .into_iter()
         .find_map(|(host, section)| pick(&host, &section).map(|what| (host, section, what)))?;

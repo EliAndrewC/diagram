@@ -25,7 +25,9 @@ pub mod hand_fix;
 pub mod histories;
 mod history;
 mod inside;
-pub use inside::{box_suffix, builds, built_inside, built_inside_box, carried, Host};
+pub use inside::{
+    box_suffix, builds, built_inside, built_inside_box, carried, standalone_builds, Host,
+};
 mod lint;
 pub use lint::red_exit_unrouted;
 mod members;

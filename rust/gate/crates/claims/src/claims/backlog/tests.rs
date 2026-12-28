@@ -187,6 +187,24 @@ fn an_unresearched_decision_is_filed_as_one_research_task_a_file() {
         assert!(first.contains(line), "{line}: {first}");
     }
     assert_eq!(of(Some(&changed)), Vec::<String>::new());
+    // each of its decisions held, no other crate is read: this one cannot be
+    let other = root.join("rust/building_maps/src/bad.rs");
+    std::fs::write(&other, [0xffu8, 0xfe]).unwrap();
+    assert_eq!(of(Some(&changed)), Vec::<String>::new());
+    // nor is one that brings none, though it holds the word
+    put(
+        &root,
+        "rust/phases/src/plain.rs",
+        "pub const L: &str = \"UNRESEARCHED\";\n",
+    );
+    assert_eq!(
+        of(Some(&["rust/phases/src/plain.rs".to_owned()])),
+        Vec::<String>::new()
+    );
+    // one with a decision no task holds asks the whole walk, which says what it cannot read
+    let ford = ["rust/phases/src/seat/fords.rs".to_owned()];
+    assert!(super::filed(&root, Some(&ford), "").is_err());
+    std::fs::remove_file(&other).unwrap();
     // a page named by the change brings its own items
     let page = ["research/questions/0003-tree.drawing.html".to_owned()];
     assert_eq!(of(Some(&page)).len(), 1);

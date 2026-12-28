@@ -26,21 +26,31 @@ pub(super) fn every_tag(root: &Path) -> Vec<(String, Item)> {
         .flatten()
         .map_while(std::io::Result::ok)
         .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| {
-            n.ends_with(".drawing.html")
-                || (Path::new(n).extension().is_some_and(|e| e == "html")
-                    && !n.trim_end_matches(".html").contains('.'))
-        })
+        .filter(|n| tagged(n))
         .collect();
     names.sort();
     names
         .into_iter()
-        .flat_map(|n| {
-            let file = format!("{dir}/{n}");
-            items(&std::fs::read_to_string(root.join(&file)).unwrap_or_default())
-                .into_iter()
-                .map(move |i| (file.clone(), i))
-        })
+        .flat_map(|n| tags_of(root, &format!("{dir}/{n}")))
+        .collect()
+}
+
+// Whether the page named `n` is a research or a drawing page, whose tagged items count.
+fn tagged(n: &str) -> bool {
+    n.ends_with(".drawing.html")
+        || (Path::new(n).extension().is_some_and(|e| e == "html")
+            && !n.trim_end_matches(".html").contains('.'))
+}
+
+// The tagged items of the one page `file`, a path from `root`, as [`every_tag`] gives them; none of a file that is no such page.
+pub(super) fn tags_of(root: &Path, file: &str) -> Vec<(String, Item)> {
+    let page = file.strip_prefix("research/questions/");
+    if !page.is_some_and(|n| !n.contains('/') && tagged(n)) {
+        return Vec::new();
+    }
+    items(&std::fs::read_to_string(root.join(file)).unwrap_or_default())
+        .into_iter()
+        .map(|i| (file.to_owned(), i))
         .collect()
 }
 
