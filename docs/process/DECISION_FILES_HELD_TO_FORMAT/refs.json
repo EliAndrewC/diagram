@@ -414,6 +414,10 @@
       "name": "S1420"
     },
     {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
+      "name": "S2221"
+    },
+    {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/why.md",
       "name": "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl"
     }

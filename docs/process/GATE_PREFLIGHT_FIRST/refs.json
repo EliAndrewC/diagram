@@ -400,6 +400,10 @@
       "name": "S1218"
     },
     {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "S2202"
+    },
+    {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-13T11-42-01Z/answers-reader.md",
       "name": "405 T41"
     },
