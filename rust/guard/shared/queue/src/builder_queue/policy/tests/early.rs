@@ -197,3 +197,56 @@ fn a_later_brief_of_a_task_ends_its_hold() {
     hold("2026-12-26T01:35:08Z");
     assert_eq!((held(), offered()), (1, false));
 }
+
+// A hold on a task or a lane repair stands while only `staging` has it, and ends once `develop` does. Would catch: S1956, held for tools
+// built with S1924, briefed twice while S1924 was on `staging` alone; and 529 T03, whose tick waited for r735's commit on `develop`.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_hold_on_a_landing_stands_until_develop_holds_it() {
+    use crate::builder_queue::policy::early::standing;
+    use crate::testkit::git;
+    let (_dir, clone) = world("early-develop", "");
+    let common = clone.join(".git");
+    let home = clone.join("specs/open/features/462-efficiency-backlog");
+    let commit = |m: &str| {
+        git(&clone, &["add", "-A"]);
+        git(&clone, &["commit", "-q", "--allow-empty", "-m", m]);
+        git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    };
+    let promote = || {
+        git(
+            &clone,
+            &["update-ref", "refs/heads/develop", "refs/heads/staging"],
+        )
+    };
+    let hold = |after: &str| {
+        let mv = serde_json::json!({"move": crate::builder_queue::policy::early::EARLY, "task": "462 T533", "why": "waits", "after": after});
+        l7r_lane::lane_log::write::append(&common, "2026-12-26T15:33:59Z", "move", &mv).unwrap();
+    };
+    let held = || !standing(&common, &clone, l7r_os::iso::now()).is_empty();
+    commit("the tasks filed");
+    promote();
+    hold("462 T550, 461 T09");
+    assert!(held(), "T550 open");
+    l7r_os::testkit::tasks::put(
+        &home,
+        "- [ ] T533 disk\n- [ ] T301 disk\n- [x] T550 [perf] faster\n",
+    );
+    commit("462 T550: handed in");
+    assert!(held(), "T550 on staging alone");
+    promote();
+    assert!(!held());
+    // a repair: open, closed by a hand-in on staging, promoted
+    hold("r1");
+    assert!(held());
+    answered(&clone);
+    assert!(!held(), "closed with no commit, as a moot one is");
+    commit("462 T301: r1 mended");
+    let fix = git(&clone, &["rev-parse", "HEAD"]);
+    let pool = common.join(l7r_text::names::POOL_LOG);
+    let done = serde_json::json!({"utc": "2026-12-26T15:44:10Z", "event": "done", "tree": "/gone", "detail": "462 T301", "commit": fix.trim(), "repair_of": "r1"});
+    std::fs::write(&pool, format!("{done}\n")).unwrap();
+    assert!(held(), "r1's commit on staging alone");
+    promote();
+    assert!(!held());
+}

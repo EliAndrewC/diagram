@@ -1,3 +1,12 @@
+## A hold on a landing ended at the hand-in (2026-12-28, S1999, `too_early_held_off`)
+
+- **Weighed**: a further attempt after S1610, not enough because the rule was too loose: it did not say where a landing is read. Read on
+  `develop`, or where the held task's own tree would start, or a second form of words for `develop` beside the old one.
+- **Rejected**: where its tree would start: S1956's line names S1924, so its tree would start on `staging`, yet it waited for tools built from
+  `develop`. A second form: a builder writes `lands` and means it, and 2 of 6 such holds since 2026-12-25 ended before `develop` had the work.
+- **Taken**: `develop`, for tasks and for a repair's commit. A hold stands some 25 minutes longer, 103 at the ninth tenth.
+- **Reopens**: a task held on for a landing that `staging` alone would have served, on more than 1 in 3 of such holds (a GUESS).
+
 ## An answered question taken up by hand (2026-12-28, S1930)
 
 - **Weighed**: a further attempt after S1916, not enough because it settled which refused hand-ins are the session's and not what follows its

@@ -10,7 +10,8 @@
 // briefed again once the hold ends (the queue crate's `handout::idle::stopped`).
 //
 // The move names the task and the reason, and what the STATE says will lift the hold, where it says so: `not before <utc>`
-// (`until`), or `until <feature> T<n> lands` or `until r<n> lands`, a lane repair, several of them listed (`after`). It keeps how the
+// (`until`), or `until <feature> T<n> lands` or `until r<n> lands`, a lane repair, several of them listed (`after`), each landed once
+// `develop` holds it. It keeps how the
 // task itself reads then too (`reads`), so that a task changed since, its reason perhaps mended, is offered again at once.
 
 use std::path::Path;

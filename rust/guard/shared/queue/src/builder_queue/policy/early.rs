@@ -2,8 +2,8 @@
 // A TASK WHOSE BUILDER STOPPED BEFORE BUILDING, TOO EARLY: the lane's runner logs an [`EARLY`] move where a run-list builder's
 // report says `stopped before building` for any reason but `already built` (the lane crate's `dispatch::run::early`), and the
 // ranking passes that task over, said with the report's reason and what lifts it ([`held_back`]), until the reason can have
-// changed: the time its STATE names (`not before <utc>`) has passed, the task it names (`until <feature> T<n> lands`) is ticked,
-// the lane repair it names (`until r<n> lands`) is no longer open, or, where it names none of these, [`EARLY_S`] since the move.
+// changed: the time its STATE names (`not before <utc>`) has passed, the task it names (`until <feature> T<n> lands`) is ticked on
+// `develop`, the lane repair it names (`until r<n> lands`) is no longer open and its commit on `develop` ([`Landings`]), or, where it names none of these, [`EARLY_S`] since the move.
 // The hold ends before that once the task itself reads differently than it did at the move ([`READS`]: its line, and its own file's
 // text), since whoever changed it may have mended the reason, once a later builder of it is briefed, by hand or by the runner
 // ([`briefed_since`]), whose own end says what holds it then, and once `make pool-hold CLEAR=1` lifts it ([`clear`]).
@@ -12,12 +12,15 @@
 // The last move of a task stands. A lane repair is never held so. Without this the runner briefs the same task again within
 // minutes, and each builder stops for the same reason.
 
+use std::cell::{OnceCell, RefCell};
 use std::path::Path;
 
+use l7r_records::features::tasks::{all_ticked, TextsAt};
 use serde_json::{json, Value};
 
 use super::passed::Passed;
 use super::run::{mark, said_of, Mark};
+use crate::builder_queue::branches::DEVELOP;
 
 // The `move` the lane's runner logs for a run-list builder that stopped before building (the module's doc).
 pub const EARLY: &str = "run-early";
@@ -69,25 +72,66 @@ fn moves(lines: &[Value]) -> Vec<&Value> {
     last
 }
 
-// The tasks held off at `now` (epoch seconds) by the lane log's `lines`, the clone at `clone` reading a named task's box and the
-// lane's open repairs (read once, and only where a hold names a repair); each with the time it lapses by the clock, where a time
-// bounds it.
-fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<(Early, Option<f64>)> {
-    let open = std::cell::OnceCell::new();
-    let landed = |t: &str| {
-        if !is_repair(t) {
-            return mark(clone, t) == Mark::Ticked;
+// WHAT A HOLD NAMES HAS LANDED once `develop` holds it, where a builder's tree starts and the shared tools are built from. A hand-in
+// ticks its task's box, and answers its repair, on `staging` already, so a box or an open repair alone would end the hold before the work
+// can be used (S1956, briefed for tools that lacked S1924). Each thing is read once and only where a hold asks it.
+struct Landings<'a> {
+    clone: &'a Path,
+    open: OnceCell<Vec<String>>,
+    pool: OnceCell<Vec<Value>>,
+    develop: RefCell<TextsAt>,
+}
+
+impl<'a> Landings<'a> {
+    fn new(clone: &'a Path) -> Self {
+        Self {
+            clone,
+            open: OnceCell::new(),
+            pool: OnceCell::new(),
+            develop: RefCell::new(TextsAt::new(clone, DEVELOP)),
         }
-        let ids: &Vec<String> = open.get_or_init(|| {
-            super::super::repairs::open(&super::super::common_of(clone))
-                .into_iter()
-                .map(|r| r.id)
-                .collect()
+    }
+
+    // Whether the task or lane repair `name` has landed.
+    fn holds(&self, name: &str) -> bool {
+        if is_repair(name) {
+            return self.repair(name);
+        }
+        // an open box here is open on `develop` too, and asks no git
+        mark(self.clone, name) == Mark::Ticked
+            && name.split_once(' ').is_some_and(|(key, id)| {
+                all_ticked(&mut self.develop.borrow_mut(), &[id.to_owned()], key)
+            })
+    }
+
+    // Whether the lane repair `id` is closed, and `develop` holds the last commit handed in for it; one closed with none, as moot, has
+    // nothing to land.
+    fn repair(&self, id: &str) -> bool {
+        let common = super::super::common_of(self.clone);
+        let open = self.open.get_or_init(|| {
+            let open = super::super::repairs::open(&common).into_iter();
+            open.map(|r| r.id).collect()
         });
-        !ids.iter().any(|id| id == t)
-    };
-    // the pool's briefs, read once and only where a hold stands
-    let briefs = std::cell::OnceCell::new();
+        if open.iter().any(|o| o == id) {
+            return false;
+        }
+        let read = || l7r_lane::lane_log::kept::pool_lines(&common, &["\"repair_of\""]);
+        let answers = l7r_lane::lane_log::answers(self.pool.get_or_init(read));
+        let last = answers.get(id).and_then(|commits| commits.last());
+        last.is_none_or(|c| {
+            let asked = ["merge-base", "--is-ancestor", c, DEVELOP];
+            crate::builder_queue::facts::git_ok(self.clone, &asked).is_some()
+        })
+    }
+}
+
+// The tasks held off at `now` (epoch seconds) by the lane log's `lines`, `clone` reading what a hold names ([`Landings`]); each with the
+// time it lapses by the clock, where a time bounds it.
+fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<(Early, Option<f64>)> {
+    let landings = Landings::new(clone);
+    let landed = |t: &str| landings.holds(t);
+    // the pool's briefs, read once and only where the log holds a move
+    let briefs = OnceCell::new();
     let briefed = |m: &Value, name: &str| {
         let common = super::super::common_of(clone);
         let read = || l7r_lane::lane_log::kept::pool_lines(&common, &["\"brief\""]);
@@ -95,10 +139,9 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<(Early, Option<f6
     };
     moves(lines)
         .into_iter()
-        .filter_map(|m| {
-            held(m, now, &landed)
-                .filter(|(e, _)| !changed(m, clone, &e.name) && !briefed(m, &e.name))
-        })
+        // asked first: a move of long ago is over so, and `develop` is not asked for what it named
+        .filter(|m| !briefed(m, m["task"].as_str().unwrap_or_default()))
+        .filter_map(|m| held(m, now, &landed).filter(|(e, _)| !changed(m, clone, &e.name)))
         .collect()
 }
 
@@ -176,8 +219,7 @@ pub fn clear(common: &Path, clone: &Path, names: &[String], utc: &str) -> Vec<St
         .collect()
 }
 
-// The hold move `m` makes at `now`, `landed` saying whether a task it names is ticked, or a lane repair it names no longer
-// open; with the time it lapses by the clock (none where only a task or a repair bounds it); none once lifted.
+// The hold move `m` makes at `now`, `landed` saying whether a task or a lane repair it names has landed; with the time it lapses by the clock (none where only a task or a repair bounds it); none once lifted.
 fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Option<f64>)> {
     let text = |k: &str| m[k].as_str().filter(|s| !s.is_empty());
     let name = text("task")?;

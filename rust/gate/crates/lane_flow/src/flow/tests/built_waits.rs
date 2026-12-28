@@ -1,5 +1,5 @@
 // A run-list builder that built its task and waits on others is not followed by another at once: the task is held off in its tree, its end
-// wakes no one, and once the last of the others is ticked on `staging` a fresh builder goes on there. Otherwise each builder sent
+// wakes no one, and once the last of the others is on `develop`, not when it is handed in to `staging`, a fresh builder goes on there. Otherwise each builder sent
 // meanwhile waits in a builder's place (S1518, 2026-12-25), or the work stands in its tree for good.
 
 use l7r_gate_core::ci::fixtures::put;
@@ -87,6 +87,12 @@ fn a_built_task_that_waits_is_held_in_its_tree_and_briefed_again_once_the_others
         let files = task_view::of_dir(&d);
         task_view::close(&d, task_view::holding(&files, "T02").unwrap(), &[]).unwrap();
     });
+    // handed in, its box ticked on `staging` alone: held still, till promotion takes it to `develop`
+    assert_eq!(sent(), Vec::<serde_json::Value>::new());
+    l7r_gate_core::ci::fixtures::git(
+        &w.root,
+        &["update-ref", "refs/heads/develop", "refs/heads/staging"],
+    );
     let made = sent();
     assert_eq!(made.len(), 1, "{made:?}");
     assert_eq!(made[0]["task"], "900 T01");
