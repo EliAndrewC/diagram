@@ -125,20 +125,24 @@ fn names(text: &str, subject: &str) -> bool {
     })
 }
 
-// `(old line, new line, the old line's words the change touched)` for each line the change REPLACED; pure insertions and deletions
-// pair with nothing.
+// `(old line, new line, the old line's words the change touched)` for each line the change wrote in the place of others and each old
+// line it came from ([`origins`]), whether the passage came back longer or shorter. A pure insertion or deletion pairs with nothing,
+// nor does a line that came from none.
+//
+// A new line's old lines are paired with it one by one and never joined: joined, a term of one and a word dropped from another made
+// a candidate of every line holding both, 462 more over 535 past changes (2026-12-28).
+// PROCESS: STALE_TERMS_SEARCHED.old_value_beside_subject
 fn changed_pairs(old: &str, new: &str) -> Vec<(String, String, String)> {
     let (a, b) = (py_lines(old), py_lines(new));
     let mut out = Vec::new();
     for (tag, i1, i2, j1, j2) in opcodes(&a, &b) {
         if tag == Tag::Replace {
-            out.extend(
-                a[i1..i2]
-                    .iter()
-                    .zip(&b[j1..j2])
-                    .zip(touched(&a[i1..i2], &b[j1..j2]))
-                    .map(|((x, y), t)| ((*x).to_owned(), (*y).to_owned(), t)),
-            );
+            let (was, is) = (&a[i1..i2], &b[j1..j2]);
+            let words = touched(was, is);
+            for (from, line) in origins(was, is).into_iter().zip(is) {
+                let pair = |i: usize| (was[i].to_owned(), (*line).to_owned(), words[i].clone());
+                out.extend(from.into_iter().map(pair));
+            }
         }
     }
     out
@@ -198,14 +202,17 @@ fn rewritten_from(old: Option<&String>, new: &str) -> HashMap<usize, String> {
     let mut out = HashMap::new();
     for (tag, i1, i2, j1, j2) in opcodes(&a, &b) {
         if tag == Tag::Replace {
-            let from = origins(&a[i1..i2], &b[j1..j2]);
-            out.extend((j1 + 1..=j2).zip(from));
+            let was = &a[i1..i2];
+            for (line, from) in (j1 + 1..).zip(origins(was, &b[j1..j2])) {
+                let lines: Vec<&str> = from.into_iter().map(|i| was[i]).collect();
+                out.insert(line, lines.join("\n"));
+            }
         }
     }
     out
 }
 
-// For each line of a replaced passage's `new`, the lines of `old` it came from, joined: a passage may come back with more lines
+// For each line of a replaced passage's `new`, the lines of `old` it came from, by index: a passage may come back with more lines
 // or fewer, so the two are read word by word and not paired by their places.
 //
 // A line came from every old line that a word kept in it stood on. Where it keeps none, it came from the old lines written
@@ -214,7 +221,7 @@ fn rewritten_from(old: Option<&String>, new: &str) -> HashMap<usize, String> {
 //
 // By convention a kept word is one [`tokens`] reads: "the" or a dash stands in any two lines by chance.
 // PROCESS: STALE_TERMS_SEARCHED.rewritten_line_spared
-fn origins(old: &[&str], new: &[&str]) -> Vec<String> {
+fn origins(old: &[&str], new: &[&str]) -> Vec<BTreeSet<usize>> {
     let (a, b) = (passage_words(old), passage_words(new));
     let kept = kept_words(&a, &b);
     let claimed: BTreeSet<usize> = kept.iter().map(|&(i, _)| a[i].0).collect();
@@ -231,8 +238,7 @@ fn origins(old: &[&str], new: &[&str]) -> Vec<String> {
                     from = from.difference(&claimed).copied().collect();
                 }
             }
-            let lines: Vec<&str> = from.into_iter().map(|i| old[i]).collect();
-            lines.join("\n")
+            from
         })
         .collect()
 }

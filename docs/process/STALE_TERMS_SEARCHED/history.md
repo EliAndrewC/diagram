@@ -120,3 +120,17 @@
   reopen this. Taken all the same, at one false line in 168 commits.
 - **Rejected**: old line n for new line n: a passage may come back with more lines or fewer.
 - **Reopens**: lines named after a rewrite whose own old line named the subject, more than the one in 168 commits.
+
+## A changed line is paired with the old lines it came from (2026-12-28, S2086)
+
+- **Weighed**: old line n of a passage was paired with new line n, so a changed value was not searched for where the passage came back with a
+  line more or fewer. Three ways to pair, replayed on the 535 changes to a `spec.md` since 2026-11-20, each with its directory, beside the 1,837
+  lines named before, in 208 of the changes.
+- **Taken**: each new line with each old line it came from, one by one, as `rewritten_line_spared` reads them. It names 2,840 lines in 224 changes:
+  1,040 more, 448 of them from one edit, and 37 fewer. They come from 115 edits; one line of each was read, and most hold the dropped word
+  by chance. They are no worse than those named before: at most four lines an edit, 32 of 153 (21%) were gone from their file three
+  commits later, against 101 of 535 (19%). The guard shows two and refuses once however many there are, so the cost is 16 more refusals
+  in 535 changes. That most candidates are false, before this and after, is S1430's to rule on.
+- **Rejected**: the old lines joined into one: 462 lines more, a term of one beside a word dropped from another. Only the old line that
+  shares most words: 112 lines lost. Only a term itself kept in place: 412 lost.
+- **Reopens**: refusals whose every candidate comes from a passage of another length, all false.

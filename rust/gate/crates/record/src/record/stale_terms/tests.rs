@@ -1,5 +1,6 @@
 // The cases of the stale-value search, and every way of asking.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_core::record::testkit;
@@ -103,8 +104,46 @@ fn a_stale_line_rewritten_beside_one_naming_the_subject_is_listed() {
     assert_eq!(beside("about nothing first", "about nothing now"), [2]);
 }
 
+// The two trees of 2026-12-26: a new line put before the rewritten one hid the value the change dropped.
+// Asserts STALE_TERMS_SEARCHED.old_value_beside_subject.
+#[test]
+fn a_changed_line_is_found_where_its_passage_comes_back_longer_or_shorter() {
+    let named = |was: &str, is: &str| {
+        let stale = ("p.md", "keep `tier` on Sonnet\n");
+        let found = stale_candidates(
+            &files(&[("s.md", was), stale]),
+            &files(&[("s.md", is), stale]),
+        );
+        found
+            .into_iter()
+            .map(|c| (c.file, c.old_values))
+            .collect::<Vec<_>>()
+    };
+    let stale = [("p.md".to_owned(), words(&["sonnet"]))];
+    assert_eq!(named(OLD, NEW), stale);
+    // longer
+    assert_eq!(named(OLD, &format!("a wholly fresh line\n{NEW}")), stale);
+    // shorter: the line before it is gone, or joined to it
+    let first = "every night it goes round\n";
+    assert_eq!(named(&format!("{first}{OLD}"), NEW), stale);
+    let joined = "every night the `tier` runs on Opus here\n";
+    assert_eq!(named(&format!("{first}{OLD}"), joined), stale);
+    // a term of one old line and a word dropped from another are no pair
+    assert!(named(
+        "every night `tier`\non Sonnet here\n",
+        "every night `tier` on Opus here\n"
+    )
+    .is_empty());
+    // the fresh line alone in the place of the other says nothing of it
+    assert!(named(OLD, "a wholly fresh line\n").is_empty());
+}
+
 const TIER: &str = "the `tier` runs daily";
 const NIGHT: &str = "checks go out at night";
+
+fn set(lines: &[usize]) -> BTreeSet<usize> {
+    lines.iter().copied().collect()
+}
 
 // The lines of a passage that comes back with more lines or fewer are each judged by the lines their kept words stood on.
 // Asserts STALE_TERMS_SEARCHED.rewritten_line_spared.
@@ -116,17 +155,17 @@ fn a_passage_come_back_longer_or_shorter_gives_each_line_its_own_old_lines() {
             &[TIER, NIGHT],
             &["the `tier`", "runs daily", "checks go out"]
         ),
-        [TIER, TIER, NIGHT]
+        [set(&[0]), set(&[0]), set(&[1])]
     );
     // shorter: a line joined from two came from both
     assert_eq!(
         origins(&[TIER, NIGHT], &["`tier` runs daily, checks go out"]),
-        [format!("{TIER}\n{NIGHT}")]
+        [set(&[0, 1])]
     );
     // a line put in between kept words that stood together came from no line
     assert_eq!(
         origins(&[TIER, NIGHT], &[TIER, "wholly fresh", "checks go early"]),
-        [TIER, "", NIGHT]
+        [set(&[0]), set(&[]), set(&[1])]
     );
 }
 
@@ -136,16 +175,16 @@ fn a_line_keeping_no_word_came_from_what_was_written_over_in_its_place() {
     // the line no other line kept a word of, "the" being no kept word
     assert_eq!(
         origins(&[TIER, NIGHT], &["the `tier` rests", "the lane sleeps"]),
-        [TIER, NIGHT]
+        [set(&[0]), set(&[1])]
     );
     assert_eq!(
         origins(&[TIER, NIGHT], &["the lane sleeps", "checks go early"]),
-        [TIER, NIGHT]
+        [set(&[0]), set(&[1])]
     );
     // where every old line there kept a word elsewhere, that line
     assert_eq!(
         origins(&[TIER], &["the `tier` rests", "lane sleeps"]),
-        [TIER, TIER]
+        [set(&[0]), set(&[0])]
     );
 }
 

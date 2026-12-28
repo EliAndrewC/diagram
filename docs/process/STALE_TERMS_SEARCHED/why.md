@@ -16,6 +16,8 @@ search finds that text for no model tokens. So it runs before the round is spent
   three letters, and a list of common words is left out. No source explains those three bounds. The rule's reach is narrow: it sees a value
   left beside its subject, never a sentence made false in other words, nor something left out. A round that would find one of those is
   spent all the same.
+  - Each changed line is paired with every old line it came from, one by one, read as `rewritten_line_spared` reads them. Paired by their places, a
+    passage that came back with a line more or fewer hid its change. Joined, a term of one old line met a word dropped from another.
 - `subject_in_its_sense`: a backticked `end` matched every "end" in prose, and the inside of longer words. A plain word is letters alone,
   capitalized at most at its start: a convention. A phrase, a path, a number or a label such as `GUESS` is a name wherever it is written.
   A letter, a digit, `_` or `-` carries a word on; a `.` or a `/` does not, since a sentence
