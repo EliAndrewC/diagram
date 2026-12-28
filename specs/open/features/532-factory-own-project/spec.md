@@ -104,3 +104,4 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 
 - 2026-12-28, round 1: CHANGES REQUIRED, 4 items (research tools in both build kinds; factory matter in map files; programming terms and
   wrong words; unplaced new code files alone), applied, with the name `karo`.
+- 2026-12-28, round 2: FAITHFUL.
