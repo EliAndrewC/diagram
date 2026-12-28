@@ -9,6 +9,7 @@ A builder reports in fixed fields to a file, and its final message is that file'
   filed, and what the session must do.
 - `written_with_hand_in`: the text goes to a scratch file in a call of its own, in the same message as the hand-in's, whose command copies it
   into place after `&&`: a refusal leaves the text standing, and the report stands only where the work was handed in.
+  Where a document was written or a task filed since the last green, that call opens with `make builder-checks &&`.
   Nothing is added to it afterwards: the commit is in the final message alone.
 - `headline_only`: the final message is three lines - the state, the one thing the session must do or `nothing owed`, and the
   file's path. The session opens the file only where the headline flags a need.

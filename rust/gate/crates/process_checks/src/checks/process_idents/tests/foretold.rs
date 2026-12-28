@@ -131,6 +131,30 @@ fn a_standalone_task_is_told_from_its_own_file_and_those_it_names() {
     }
 }
 
+// Would catch a builder whose hand-in is refused for a guard file with no `GUARD=` that the checks had not named, or one told of it whose
+// change holds none: a guard's tests are free.
+// Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
+#[test]
+fn a_guard_file_is_named_before_the_hand_in_asks_its_reason() {
+    let root = world("foretold-guard", "none: a plain fault");
+    based(&root);
+    let tree = l7r_text::builder_pool::Tree {
+        tree: root.to_path_buf(),
+        feature: "901".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        since: String::new(),
+    };
+    let common = l7r_text::layout::common_dir(&root).unwrap();
+    l7r_text::builder_pool::write(&common, &[tree]).unwrap();
+    put(&root, "rust/guard/shared/os/src/tests.rs", "fn t() {}\n");
+    let told = || super::run(&root, &["--delta"]).stdout;
+    assert!(!told().contains("GUARD="));
+    let guard = "rust/guard/shared/os/src/signal.rs";
+    put(&root, guard, "fn f() {}\n");
+    let line = format!("beside `MSG=`, for {guard}\n");
+    assert!(told().contains(&line), "{}", told());
+}
+
 // Would catch a builder who changed a step of the lane told nothing of the flow test, or one told of it whose change has its case, touches
 // tests or documents alone, or is of no step.
 // Asserts FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow.

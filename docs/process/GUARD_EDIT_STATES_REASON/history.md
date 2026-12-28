@@ -146,3 +146,11 @@
   name whatever lies there, and miss a directory above it (`rm -r scripts`).
 - **Reopens**: a guard file taken or put in place through a directory that this reading let through; or a refusal of a command that
   reaches none.
+
+## 2026-12-28: the reason a hand-in asks is told by the builder's checks (S2473)
+
+- **Weighed**: a further attempt after S2220, not enough because it moved the asking to the hand-in, and nothing before
+  that says a file is a guard's. 21 hand-ins of 2026-12-28 were refused for it (`docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-28/s2473-refused-hand-ins/results.md`).
+- **Taken**: `builders_source_at_hand_in`: a green or red `make builder-checks` names the guard files the work changes and the `GUARD=` owed.
+- **Rejected**: a more general word in the brief: its hand-in line shows `[GUARD="<why>"]` already, and does not say which files are meant.
+- **Reopens**: the files named and the hand-in still refused for want of the reason.

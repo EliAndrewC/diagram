@@ -104,3 +104,13 @@
   every other guard.
 - **Reopens**: a hand-in sent before its text's file stands, or a report's text sent again after a refusal.
 - **Measurements**: `docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-28/s2543-after-the-hand-in/results.md`.
+
+## A document written after the green is checked in the hand-in's own call (2026-12-28, S2473)
+
+- **Weighed**: a further attempt after S2219 and S2230, not enough because the first told only the questions and the record beforehand, and
+  the second freed a standalone task's own text alone, since the checks read every other document. From 02:45Z to 23:40Z 37 of 247 refused hand-ins had a green that documents written since had ended, 14 of the last 36: the largest cause left.
+- **Taken**: `written_with_hand_in`: the form printed on each green says to open the hand-in's call with `make builder-checks &&` in that case.
+- **Rejected**: the hand-in running those checks itself: the GM ruled on 2026-12-23 that it only confirms (516 T01).
+- **Rejected**: the checks opening every hand-in's call: most have nothing written since, and would read the tree and the form again for nothing.
+- **Reopens**: the form read and the hand-in still refused for documents that moved.
+- **Measurements**: `docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-28/s2473-refused-hand-ins/results.md`.

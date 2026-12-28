@@ -80,6 +80,17 @@ pub(super) fn flow_note(changed: &[String]) -> String {
     format!("check-process-idents: not refused: a step of the lane changed and no case of the flow test: extend or add the one it alters in this commit ({FLOW}CLAUDE.md says which); a change no case could show owes none\n")
 }
 
+// The line that names the guard files among `changed`, whose reason the hand-in asks as `GUARD=`; "" where there is none.
+// PROCESS: GUARD_EDIT_STATES_REASON.builders_source_at_hand_in
+fn guard_note(changed: &[String]) -> String {
+    let named = |f: &&String| l7r_paths::guard_files::named(&format!("/{f}"));
+    let guards: Vec<&str> = changed.iter().filter(named).map(String::as_str).collect();
+    if guards.is_empty() {
+        return String::new();
+    }
+    format!("check-process-idents: the hand-in will ask `GUARD=\"<what the edit does, and why it is legitimate>\"` beside `MSG=`, for {}\n", guards.join(", "))
+}
+
 // [`notice`]'s lines for the tree `hold` says is held.
 fn told_of(root: &Path, changed: &[String], hold: &builder_pool::Tree) -> String {
     let dirs = capture::features(root);
@@ -119,5 +130,6 @@ fn told_of(root: &Path, changed: &[String], hold: &builder_pool::Tree) -> String
     let size = Some(size_note(root, said)).filter(|s| planned && !s.is_empty());
     size.map_or_else(String::new, |s| format!("check-process-idents: {s}\n"))
         + &told
+        + &guard_note(changed)
         + &flow_note(changed)
 }
