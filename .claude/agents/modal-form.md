@@ -55,7 +55,7 @@ leave them. In particular:
   figure the map draws, newly labeled on a drawing page this pop-up's `Drawing:` names. For one that draws THIS pop-up's thing: a
   GUESS or UNRESEARCHED item the Guesses tab does not hold is a FIX M11 whose EDIT adds the bullet as the line the file names it,
   `- {NNNN#<id>}` (filled from the tag at build), or, where the item shows no bullet, the bullet written out (M11's form); About stating a figure the item says the map does not draw, unremarked, is a FIX M8;
-  a DEVIATION About does not tell is a FIX M13. A CONVENTION is the Depiction tab's (`modal-depiction`): leave it. An item about
+  a DEVIATION About does not tell is a FIX M13. An item about
   another kind on the same page is no finding.
 
 ## Your report: counts first, then only what to act on

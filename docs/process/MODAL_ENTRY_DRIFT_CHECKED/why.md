@@ -27,7 +27,8 @@ and the pointer to leave. A reworded quotation is a changed statement and is
 never cleared as markup is.
 
 **`new_label_owes_form`** - A figure the map draws as a guess belongs on the Guesses tab, and `modal-form` is the check that reads that
-tab. The rule was asked for GUESS and DEVIATION items; its reach to UNRESEARCHED and CONVENTION is unexplained. A label put on words
+tab. The rule was asked for GUESS and DEVIATION items; its reach to UNRESEARCHED is unexplained. A CONVENTION is outside it: it belongs on the
+Depiction tab, which `modal-form` leaves to `modal-depiction`, and the page's move owes that check already. A label put on words
 already there owes nothing, for the reader is told nothing new, and neither does an item the Guesses tab references, because that bullet
 is filled from the item. An attested item is outside it: it is no guess.
 

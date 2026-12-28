@@ -14,7 +14,7 @@ update the pigsty write-up, asked *"if I hadn't said that ... then would you hav
 <!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep -->
 **What is owed.** `make record-owed` names it (`rust/gate/crates/owed/src/record/modals.rs`). A modal whose `Entry:` page changed
 its words owes the three `modal-research` answers, once `make modal-triage` sends it on. A modal whose own About, Guesses or
-`Entry:` text changed owes them outright, and `modal-form` too. A labeled item new or relabeled (GUESS, UNRESEARCHED, DEVIATION or CONVENTION), in new words, on a
+`Entry:` text changed owes them outright, and `modal-form` too. A labeled item new or relabeled (GUESS, UNRESEARCHED or DEVIATION), in new words, on a
 drawing page a modal's `Drawing:` names, that its Guesses tab does not reference as `{NNNN#<id>}`, owes its `modal-form` too, triaged
 first (`make modal-triage`, rule (D)); the form bundle shows the item in `drawing-items.md` (`modals/labeled.rs`, 451 T226: a moved
 drawing page otherwise owes only `modal-depiction`, whose contract is the Depiction tab, so a new guess the map draws reached no

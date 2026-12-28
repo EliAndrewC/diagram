@@ -21,10 +21,10 @@ use super::super::repo::read_universal;
 use super::super::units::digest;
 use super::{followed, refs, Modal};
 
-// The labels a new or relabeled item owes on: every label but ATTESTED. A GUESS or UNRESEARCHED item is a bullet on the Guesses tab; a
-// DEVIATION is told in About and a CONVENTION on the Depiction tab (`map-data/interactive/modals.md`, M11 and M13). `modal-form` judges all
-// of that, so all four owe its look.
-pub const LABELS: [&str; 4] = ["GUESS", "UNRESEARCHED", "DEVIATION", "CONVENTION"];
+// The labels a new or relabeled item owes on: those `modal-form` judges. A GUESS or UNRESEARCHED item is a bullet on the Guesses tab and a
+// DEVIATION is told in About (`map-data/interactive/modals.md`, M11 and M13). A CONVENTION is the Depiction tab's, which that check leaves
+// to `modal-depiction`, owed by the page's move itself; an ATTESTED item is no guess.
+pub const LABELS: [&str; 3] = ["GUESS", "UNRESEARCHED", "DEVIATION"];
 
 // The items each drawing page gained since the base: a tag new on it, or a label changed, to one of [`LABELS`].
 pub type Gained = BTreeMap<String, Vec<Item>>;

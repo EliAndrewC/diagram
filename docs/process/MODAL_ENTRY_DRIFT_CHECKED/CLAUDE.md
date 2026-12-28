@@ -8,7 +8,7 @@ A map pop-up (modal) whose research moved is checked before the push, and its `E
   answered, a named one goes on to its checks. Bundled without it only by `REASON="<why>"` on `make modal-bundle`.
 - `tool_clears_first`: before the triage's agent is asked, the tool clears a change that cannot alter what the modal states; a move or a
   merge of research text owes a modal nothing.
-- `new_label_owes_form`: a GUESS, UNRESEARCHED, DEVIATION or CONVENTION item new or relabeled, in new words, on a drawing page the modal
+- `new_label_owes_form`: a GUESS, UNRESEARCHED or DEVIATION item new or relabeled, in new words, on a drawing page the modal
   names, owes it `modal-form`, after the triage, unless its Guesses tab references the item.
 - `other_checks_no_answer`: a green `record-format` or `quote-check` answers for no modal.
 

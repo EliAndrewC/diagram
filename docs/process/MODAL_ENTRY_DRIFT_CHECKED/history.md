@@ -141,3 +141,11 @@
 - **Taken**: `tool_clears_first` as written. A block standing whole on a page the modal does not reach is moved, its cited note with it
   where the new page carries the mark; `make modal-triage` prints each such move and the pointer to leave.
 - **Reopens**: a modal cleared on such a move and found wrong on the same change, or its reader cut off from the text it rests on.
+
+## A new CONVENTION item owes no form check (2026-12-28, S1679)
+
+- **Weighed**: `modal-form` was owed for a new CONVENTION item and its contract told it to leave the item, so a look
+  for that item could find nothing. 8 of the 55 owed lines in the session transcripts (2026-12-28) name one, each beside another label.
+- **Rejected**: `modal-form` told to judge the item: the Depiction tab is `modal-depiction`'s, which the page's move owes already.
+- **Taken**: `new_label_owes_form` covers GUESS, UNRESEARCHED and DEVIATION alone.
+- **Reopens**: a CONVENTION item whose gap only `modal-form` would have found.

@@ -47,7 +47,7 @@ pop-up only when it:
   removal (the tool has cleared those).
 - **(D) adds a labeled figure of the pop-up's own thing that its Guesses tab does not hold** - only where the page's section lists
   "Labeled items new on this page" and the pop-up's `modal-form` is owed for one (feature 451 T226): the item says how the map draws
-  the thing this pop-up describes (its size, count, form or place) as a GUESS, UNRESEARCHED, DEVIATION or CONVENTION, and nothing
+  the thing this pop-up describes (its size, count, form or place) as a GUESS, UNRESEARCHED or DEVIATION, and nothing
   on its Guesses tab or, for a deviation, in its About says so. An item about another kind on the same page is not (D). (D) is the
   one rule that counts a thing the pop-up does NOT state: the map draws it, so its reader is owed the label (`map-data/interactive/modals/about.md` M8, `map-data/interactive/modals.md` M11).
 

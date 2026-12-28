@@ -1,5 +1,5 @@
 // A drawing page's new labeled item owes `modal-form` of each pop-up whose `Drawing:` names the page, triaged first; a referenced item, an
-// ATTESTED one, and a tag added to standing words owe nothing.
+// ATTESTED or CONVENTION one, and a tag added to standing words owe nothing.
 
 use super::{fingerprint, of_modal, LABELS};
 use crate::record::modals::{fingerprints, modals_now, owed};
@@ -106,8 +106,34 @@ fn attested_referenced_and_mere_tagging_owe_nothing() {
     assert_eq!(fingerprint("fp", &[]), "fp");
     assert!(
         LABELS.contains(&"DEVIATION")
-            && LABELS.contains(&"CONVENTION")
+            && !LABELS.contains(&"CONVENTION")
             && !LABELS.contains(&"ATTESTED")
+    );
+}
+
+// A CONVENTION item new on the page is the Depiction tab's: the page's move owes `modal-depiction`, and `modal-form`, which is told to leave
+// it, is not asked. Beside a GUESS, the form check is owed for the GUESS alone.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form.
+#[test]
+fn a_new_convention_owes_the_depiction_check_and_no_form_check() {
+    let root = held("modals-labeled-convention");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let bold = item(
+        "bold",
+        "CONVENTION",
+        "The line is drawn bold, a CONVENTION.",
+    );
+    put(&root, DRAWING, &page(&bold));
+    assert_eq!(form_rows(&root, &base, "hamlet/well"), []);
+    assert!(owed(&root, &base, "hamlet/well")
+        .unwrap()
+        .iter()
+        .any(|r| r.0 == "modal-depiction:hamlet/well"));
+    let deep = item("deep", "GUESS", "No shaft is drawn past 30 ft, a GUESS.");
+    put(&root, DRAWING, &page(&format!("{bold}{deep}")));
+    assert_eq!(
+        form_rows(&root, &base, "hamlet/well")[0].1,
+        "a page its Drawing: names gained a labeled item (0094-trade.drawing.html#deep GUESS)"
     );
 }
 
