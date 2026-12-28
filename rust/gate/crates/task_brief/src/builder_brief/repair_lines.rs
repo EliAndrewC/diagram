@@ -59,6 +59,12 @@ fn staged_line(r: &Repair) -> Option<String> {
             "staging's tip, which holds the change".to_owned(),
             "fix its red on top, green; your hand-in is ONE commit there",
         ),
+        // the ruling on a change nothing reverted, carried out on top of it
+        _ if r.ruled_on_top() => (
+            "ruled by the round arbiter, nothing reverted",
+            "staging's tip, which holds the change".to_owned(),
+            "do what the ruling asks on top, green; your hand-in is ONE commit there",
+        ),
         // an ended batch's fix-up whose carry onto `staging` stopped, picked onto it in the tree
         staged::WHY_ENDED => (
             "an ended batch's fix-up not carried",

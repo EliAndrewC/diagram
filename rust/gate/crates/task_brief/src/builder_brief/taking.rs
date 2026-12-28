@@ -59,8 +59,10 @@ fn staged_keep(r: &Repair) -> Option<Vec<String>> {
         // - develop's own red, or a spent fix-up's findings: at develop's tip with main merged as its base, the handout would be
         //   refused while main does not merge onto develop, and develop cannot move until this repair is made;
         // - the hand-ins' red behind a red merge of main: the code it mends is on `staging` alone;
-        // - an eject whose stacked revert reached past its files: nothing is reverted.
+        // - an eject whose stacked revert reached past its files: nothing is reverted;
+        // - the round arbiter's ruling on a change nothing reverted: `staging` holds the change.
         _ if r.alone()
+            || r.ruled_on_top()
             || [
                 staged::WHY_DEVELOP,
                 staged::WHY_SPENT,

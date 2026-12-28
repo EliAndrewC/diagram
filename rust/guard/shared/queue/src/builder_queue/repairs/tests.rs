@@ -832,6 +832,15 @@ fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moo
     assert!(why.contains("its handout's apply is empty"), "{why}");
     assert!(why.contains(&change[..10]), "{why}");
     assert!(why.contains("make repair-moot R=r9 REASON="), "{why}");
+    // the ruling's repair of a change nothing reverted, of the kind `integrate`, is passed over alike
+    let on_top = entry.replace(r#""kind": "fix""#, r#""kind": "integrate""#);
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!("{on_top}\n"),
+    );
+    let o = offer(&common, &[]);
+    assert!(o.ready.is_empty(), "{o:?}");
+    assert!(o.passed[0].1.contains("make repair-moot R=r9 REASON="));
 }
 
 // Only an entry `make repair-moot` can close is passed over for an empty apply. An arbiter's repair whose ruling asks work of the

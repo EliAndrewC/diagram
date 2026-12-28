@@ -66,6 +66,10 @@
       "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert, RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back"
     },
     {
+      "file": "rust/gate/crates/lane_batch/src/run/eject.rs",
+      "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
+    },
+    {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/rests.rs",
       "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too"
     },
@@ -119,6 +123,8 @@
     "rust/gate/crates/land_carry/src/eject_revert/tests/swapped.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/task_branch.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick_line.rs",
+    "rust/gate/crates/lane_batch/src/run/eject.rs",
+    "rust/gate/crates/lane_batch/src/run/eject/tests.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/eject.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/eject_lists.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/out/rests.rs",
@@ -126,7 +132,8 @@
     "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/chain.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/candidate.rs",
-    "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs"
+    "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs"
   ],
   "names": [
     {
@@ -152,6 +159,10 @@
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
       "name": "S1982"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
+      "name": "S2053"
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
@@ -243,6 +254,10 @@
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/run/eject/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/rests.rs"
     },
     {
@@ -256,6 +271,10 @@
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
       "name": "S1964"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
+      "name": "S2053"
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
@@ -436,6 +455,14 @@
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
     },
     {
+      "file": "rust/gate/crates/lane_batch/src/run/eject.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/eject/tests.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
+    },
+    {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/eject.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert"
     },
@@ -470,6 +497,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.come_apart_no_stop"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
     }
   ]
 }

@@ -61,11 +61,15 @@ const OPS: [(&str, &str); 3] = [
 ];
 
 // Whether `r` is an entry this hand-in serves: an integrate repair whose `why` is `main`, `revert` or `on-top`, or the repair of a
-// batch red by itself, which is handed in as a red merge's is; and a repair that names no task, which the queue holds under `main`
-// too, its change and its fix one ordinary commit on `staging`.
+// batch red by itself, which is handed in as a red merge's is, or the round arbiter's ruling on a change nothing reverted; and a
+// repair that names no task, which the queue holds under `main` too, its change and its fix one ordinary commit on `staging`.
 fn serves(r: &Repair) -> bool {
     (r.kind == repairs::INTEGRATE
-        && (r.why == "main" || r.why == "revert" || r.why == WHY_ON_TOP || r.alone()))
+        && (r.why == "main"
+            || r.why == "revert"
+            || r.why == WHY_ON_TOP
+            || r.alone()
+            || r.ruled_on_top()))
         || r.key == MAIN_KEY
 }
 

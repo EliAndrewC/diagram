@@ -12,8 +12,9 @@ out (`built_on_leaves_too`).
 - `later_work_carried_back`: where the revert stops on lines a later hand-in changed, that hand-in is reverted with it, newest first,
   then carried back onto the new tip. One that does not come back clean is ejected under the same repair.
 - `fixed_on_top_instead`: an ejection from `staging` reverts nothing where `develop` holds the change, and none reverts where it would touch
-  a file the change never touched. One integrate repair is filed, and it fixes the red on top of `staging`. Only an ejection asked of
-  `develop` itself reverts a change that `develop` holds.
+  a file the change never touched. One integrate repair is filed, and it fixes the red on top of `staging`. For a change held for the round
+  arbiter the ruling files it, and its builder starts at `staging`'s tip with nothing applied. Only an ejection asked of `develop` itself
+  reverts a change that `develop` holds.
 - `stopped_revert_repaired`: a revert that stops where no later hand-in explains it moves nothing, and one integrate repair is filed, or
   none where the change is held for the round arbiter, whose ruling files it.
 - `come_apart_no_stop`: four kinds of file do not stop a revert, whichever step of the lane makes it, where the two changes in them come apart: a file a tool writes (a

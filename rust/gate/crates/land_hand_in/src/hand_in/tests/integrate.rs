@@ -737,10 +737,17 @@ fn a_taking_s_tree_on_its_lane_made_base_merges_main_in_with_its_work() {
 }
 
 // An eject whose stacked revert would reach past its change's files files a fix on top instead: nothing is reverted, and its handout at
-// `staging`'s tip keeps nothing. It is handed in as one plain commit there, as a red merge's repair is.
+// `staging`'s tip keeps nothing. It is handed in as one plain commit there, as a red merge's repair is. So is the repair that the round
+// arbiter's ruling files for such a change.
 #[test]
 fn an_on_top_repair_is_one_plain_commit_on_staging_s_tip() {
-    let (_dir, root, tree) = pool("integrate-on-top");
+    for why in ["on-top", "arbiter"] {
+        one_plain_commit(why);
+    }
+}
+
+fn one_plain_commit(why: &str) {
+    let (_dir, root, tree) = pool(&format!("integrate-{why}"));
     let base = git(&root, &["rev-parse", "HEAD"]);
     let c = on(
         &root,
@@ -749,7 +756,7 @@ fn an_on_top_repair_is_one_plain_commit_on_staging_s_tip() {
         &[("rust/lib.rs", "fn c() {}\n")],
     );
     git(&root, &["update-ref", STAGING, &c]);
-    put(&root, ".git/l7r-lane/repairs.jsonl", "{\"utc\": \"2026-12-15T01:00:00Z\", \"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"check-4\", \"why\": \"on-top\", \"units\": [\"rust/lib.rs test\"], \"attempt\": \"a\"}\n");
+    put(&root, ".git/l7r-lane/repairs.jsonl", &format!("{{\"utc\": \"2026-12-15T01:00:00Z\", \"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"check-4\", \"why\": \"{why}\", \"units\": [\"rust/lib.rs test\"], \"attempt\": \"a\"}}\n"));
     put(&root, ".git/l7r-lane/lane.jsonl", &format!("{{\"utc\": \"2026-12-15T01:00:00Z\", \"event\": \"eject\", \"batch\": \"check-4\", \"change\": \"{c}\", \"repair\": \"r2\", \"why\": \"revert\"}}\n"));
     hold(&root, &tree, "9001", "T01", "r2");
     git(&tree, &["checkout", "-q", "-f", "--detach", &c]);
@@ -763,7 +770,7 @@ fn an_on_top_repair_is_one_plain_commit_on_staging_s_tip() {
     );
     has(
         &said.stdout,
-        "hand-in: repair r2 (on-top) committed as the commit ",
+        &format!("hand-in: repair r2 ({why}) committed as the commit "),
     );
     let now = tip(&root);
     assert_eq!(parents(&root, &now), [c]);

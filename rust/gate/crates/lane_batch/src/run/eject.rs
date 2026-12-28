@@ -4,7 +4,8 @@
 
 use std::path::Path;
 
-use serde_json::json;
+use l7r_lane::repair_type::{INTEGRATE, ON_TOP};
+use serde_json::{json, Value};
 
 use super::{all_hand_ins, short, spec_of, stopped, HandIn, Lane, Redden, ATTEMPTS};
 use crate::ask::ask_in;
@@ -95,9 +96,15 @@ fn whole(
 // change naming it (`of_batch`, `crate::tripwire`'s doc) and one `owed` line. True where one was filed. A kill between the entry
 // and its lines files it again under the same id (`repairs::file`). The clone is the coordinator's tree
 // ([`Lane::coordinator_tree`]), never the common directory's parent, which may be the main checkout.
+//
+// A held change that nothing reverted still stands on `staging` ([`stands`]). Its entry is of kind `integrate`, whose builder works on
+// top of it (`Repair::ruled_on_top`): one of kind `fix` would have the change applied a second time, which stops in conflict where
+// later work moved its lines.
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead
 pub fn file_ruled(l: &Lane) -> Result<bool, String> {
     let mut filed = false;
-    for h in crate::tripwire::awaiting(&log::read(l.common)) {
+    let lane = log::read(l.common);
+    for h in crate::tripwire::awaiting(&lane) {
         let dir = l7r_gate_core::spec_dir::dir(&l.coordinator_tree(), &h.spec);
         let rulings = l7r_check_rounds::checks::arbiter::rulings_of(&dir);
         let Some(ruling) = rulings.get(&h.trigger) else {
@@ -107,7 +114,7 @@ pub fn file_ruled(l: &Lane) -> Result<bool, String> {
         let entry = repairs::Entry {
             feature: h.spec.clone(),
             tasks: h.tasks.clone(),
-            kind: "fix".to_owned(),
+            kind: if stands(&lane, &h) { INTEGRATE } else { "fix" }.to_owned(),
             ejected: h.changes.clone(),
             batch: h.batch.clone(),
             why: "arbiter".to_owned(),
@@ -134,6 +141,16 @@ pub fn file_ruled(l: &Lane) -> Result<bool, String> {
         filed = true;
     }
     Ok(filed)
+}
+
+// Whether the hold `h` left its change standing on `staging`: its batch's `eject` line of the change has the mark [`ON_TOP`].
+fn stands(lane: &[Value], h: &tripwire::Held) -> bool {
+    lane.iter().any(|x| {
+        x["event"] == "eject"
+            && x["batch"] == h.batch.as_str()
+            && x[ON_TOP] == true
+            && h.changes.iter().any(|c| x["change"] == c.as_str())
+    })
 }
 
 // A placed red's ejection: the `attribute` line, then each placed change as a repair entry of its own (`why` `red`, with its

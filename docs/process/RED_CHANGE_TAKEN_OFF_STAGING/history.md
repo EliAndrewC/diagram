@@ -147,3 +147,15 @@
   took 0.04 s at a load of 97 (2026-12-28). Of the 43 reverts since 2026-12-21, each set against the next commit on `staging`, 35 can be laid as
   they are, and each gave the tree `staging` then had.
 - **Reopens**: an ejection stopped by lost swaps, or a revert that takes out a file neither its change nor one reverted with it had touched.
+
+## The ruling's repair of a change left standing starts on top of it (2026-12-28, S2053)
+
+- **Weighed**: a first attempt at a trouble S1245 named and left: the ruling's repair kept a plain fix with a note in its brief that the
+  change still stands, or filed as an integrate repair as the other reds fixed on top are.
+- **Rejected**: the note alone: the handout would still apply the change onto a `staging` that holds it. That applies nothing, or stops in
+  conflict where later work moved its lines.
+- **Taken**: `fixed_on_top_instead`, for the ruling's repair too. It keeps its `why`, `arbiter`, so its builder reads the ruling and
+  `make repair-moot` asks of it what it asks of any ruling's.
+- **Measurements**: the fault shown by tests on the old code (2026-12-28): the entry was a plain fix. It had not happened live: no `eject`
+  line of the lane's log had both the mark `on_top` and an arbiter's trigger.
+- **Reopens**: a ruling's repair handed out with its change applied onto a `staging` that holds it.

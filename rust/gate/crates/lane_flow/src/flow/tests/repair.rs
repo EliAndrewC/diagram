@@ -512,12 +512,28 @@ fn a_held_change_whose_revert_cannot_be_made_is_promoted_with_its_ruling_s_repai
     onto_staging(&w, "notes/behind.txt");
     w.promote();
     assert_eq!(w.tip(DEVELOP), before);
-    // the ruling's repair filed, as the lane's step does, and handed in
-    let ruled = json!({"of_batch": "check-2", "change": change, "repair": "r9", "why": "arbiter"});
-    l7r_lane::lane_log::write::append(&w.common, "2026-12-24T16:45:00Z", "eject", &ruled).unwrap();
+    // the ruling recorded, its repair filed by the lane's step as one on top, and handed in
+    let stop = json!({"batch": "check-2", "why": "arbiter", "trigger": "ask:lane-900-T01", "spec": "900-flow", "tasks": ["T01"], "held": [change]});
+    l7r_lane::lane_log::write::append(&w.common, "2026-12-24T16:44:00Z", "stop", &stop).unwrap();
+    let ruling = json!({"trigger": "ask:lane-900-T01", "kind": "ask", "unit": "", "asked": "q", "ruling": "continue", "why": "w", "what": "fix it"});
+    let rulings = format!("{}/arbiter.jsonl", super::SPEC);
+    put(&w.coordinator, &rulings, &format!("{ruling}\n"));
+    let l = l7r_gate_lane_batch::run::Lane {
+        common: &w.common,
+        now: &|| 0.0,
+        env: &|_| None,
+        moved: &std::cell::RefCell::default(),
+    };
+    assert_eq!(l7r_gate_lane_batch::run::file_ruled(&l), Ok(true));
+    let entry = l7r_lane::lane_log::write::repairs(&w.common).remove(0);
+    assert_eq!(
+        (&entry["kind"], &entry["why"]),
+        (&json!("integrate"), &json!("arbiter"))
+    );
+    let repair = &entry["repair"];
     onto_staging(&w, "notes/mend.txt");
     let mend = w.tip(STAGING);
-    let done = json!({"utc": "2026-12-24T16:50:00Z", "event": "done", "base": "staged", "detail": "main r9", "repair_of": "r9",
+    let done = json!({"utc": "2026-12-24T16:50:00Z", "event": "done", "base": "staged", "detail": "main r9", "repair_of": repair,
         "commit": mend});
     pool_line(&w, &done);
     assert!(w.promote());

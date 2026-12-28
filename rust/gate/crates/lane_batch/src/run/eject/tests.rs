@@ -137,6 +137,39 @@ fn a_task_pinned_twice_files_no_second_repair_and_its_ruling_s_repair_is_filed_o
     assert_eq!(b.entries().len(), 3);
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
+// Catches a ruling's repair filed as a plain fix for a change nothing reverted, whose handout applies the change onto a `staging` that
+// holds it; and one filed as a fix on top because another batch left the change standing.
+#[test]
+fn the_ruling_on_a_change_left_standing_files_a_repair_on_top_and_on_one_reverted_a_fix() {
+    let b = bare("lane-eject-ruled-stands");
+    let l = b.lane();
+    rule(&b, "ask:lane-461-T02", "fix the test");
+    let hold = |batch: &str, change: &str, on_top: bool| {
+        let mut out = json!({"batch": batch, "change": change, "repair": null, "why": "red", "arbiter": "ask:lane-461-T02"});
+        if on_top {
+            out["on_top"] = json!(true);
+        }
+        l.append("eject", &out).unwrap();
+    };
+    let stop = |batch: &str, change: &str| {
+        let line = json!({"batch": batch, "why": "arbiter", "trigger": "ask:lane-461-T02", "spec": "461-x", "tasks": ["T02"], "held": [change]});
+        l.append("stop", &line).unwrap();
+    };
+    hold("check-1", "aaaa", true);
+    stop("check-1", "aaaa");
+    hold("check-2", "aaaa", false);
+    stop("check-2", "aaaa");
+    assert_eq!(file_ruled(&l), Ok(true));
+    let kinds: Vec<_> = b
+        .entries()
+        .iter()
+        .map(|e| (e["batch"].clone(), e["kind"].clone(), e["why"].clone()))
+        .collect();
+    let of = |batch: &str, kind: &str| (json!(batch), json!(kind), json!("arbiter"));
+    assert_eq!(kinds, [of("check-1", "integrate"), of("check-2", "fix")]);
+}
+
 // A batch whose held changes are of two features asks once for each, under its own spec, and stops once.
 #[test]
 fn second_pins_of_two_features_ask_the_arbiter_under_each_and_stop_the_batch_once() {

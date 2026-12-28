@@ -206,11 +206,19 @@ impl Repair {
         out
     }
 
+    // Whether it is the repair that the round arbiter's ruling asks of a change nothing reverted (`file_ruled` in
+    // `rust/gate/crates/lane_batch/src/run/eject.rs`): the change stands on `staging`, so its handout applies nothing and the ruling is
+    // carried out on top, as a [`WHY_ON_TOP`] entry's red is.
+    #[must_use]
+    pub fn ruled_on_top(&self) -> bool {
+        self.kind == INTEGRATE && self.why == "arbiter"
+    }
+
     // What its fresh builder reads first, as the brief and the offer name it: the gate's output, or for an arbiter's repair the
     // ruling's row and the two red attempts (its `attempt` is the trigger, no file).
     #[must_use]
     pub fn read(&self) -> String {
-        if self.kind == INTEGRATE {
+        if self.kind == INTEGRATE && !self.ruled_on_top() {
             return self.integrate_read();
         }
         if self.why != "arbiter" {

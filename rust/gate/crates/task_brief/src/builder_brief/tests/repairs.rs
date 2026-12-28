@@ -522,6 +522,26 @@ fn a_revert_too_wide_is_lined_as_a_fix_on_top_and_taken_at_staging() {
     );
 }
 
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
+// Catches the ruling's repair of a change nothing reverted briefed as one ejected, and its change applied onto a `staging` that holds it.
+#[test]
+fn a_ruling_s_repair_of_a_change_left_standing_is_lined_as_on_top_and_applies_nothing() {
+    let ruled = Repair {
+        why: "arbiter".to_owned(),
+        units: vec!["continue: fix the test".to_owned()],
+        attempt: "ask:lane-9001-T01".to_owned(),
+        ruling: "a.jsonl line 1".to_owned(),
+        attempts: vec!["/c/1.log".to_owned()],
+        clone: "/c".to_owned(),
+        ..revert_repair()
+    };
+    assert_eq!(super::super::repair_line(&ruled, std::path::Path::new("/nowhere")), "REPAIR r3 (batch 9001-4, integrate: ruled by the round arbiter, nothing reverted): your tree stands at staging's tip, which holds the change - do what the ruling asks on top, green; your hand-in is ONE commit there. Read first: the ruling of ask:lane-9001-T01 and the red attempts, in /c: a.jsonl line 1, 1.log");
+    assert_eq!(
+        super::super::take(&ask_of("T01"), "9001", Some(&ruled), true),
+        words(&["take", "T01", "9001", "at=refs/heads/staging"])
+    );
+}
+
 // Catches a batch's red suites left past the four reds the line names, behind its many lint and cover ones.
 #[test]
 fn a_fix_up_s_line_names_its_red_suites_and_unread_phases_first() {

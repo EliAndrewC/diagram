@@ -99,6 +99,26 @@
     {
       "kind": "event",
       "case": "a snapshot held red for a lane's revert of what develop holds, or a batch cargo refuses for a directory only a held change made"
+    },
+    {
+      "kind": "looks",
+      "task": "S2053",
+      "rule": "fixed_on_top_instead",
+      "figures": {
+        "works": {
+          "by_hand": "the session: in repairs.jsonl, entries of why arbiter and kind fix whose change has an eject line of the same batch marked on_top in lane.jsonl, none since S2053 reached develop",
+          "no_command": "it joins two logs for a case that has not happened yet, so a command would have nothing to be tried on"
+        },
+        "unbroken": {
+          "by_hand": "the session: in lane.jsonl, stop lines of why arbiter whose trigger is ruled on and whose batch has no eject line of why arbiter an hour later, none",
+          "no_command": "whether a trigger is ruled on stands in the feature's arbiter.jsonl, which no lane report reads",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: in repairs.jsonl, entries of why arbiter and kind integrate, one or more",
+          "no_command": "a count of one log's lines, of a case that has not happened yet"
+        }
+      }
     }
   ],
   "enforcement": [
@@ -189,6 +209,34 @@
     {
       "tests": "rust/gate/crates/land_carry/src/eject_revert/tests/comment_form.rs::a_stop_on_a_file_that_is_not_rust_or_lacks_a_side_still_stops",
       "why": "the corners of the comment-form merge, where it does not apply"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/eject/tests.rs::a_task_pinned_twice_files_no_second_repair_and_its_ruling_s_repair_is_filed_once_a_third_pin_asked_anew",
+      "why": "when the tripwire holds a task and how the round arbiter is asked, ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/eject/tests.rs::second_pins_of_two_features_ask_the_arbiter_under_each_and_stop_the_batch_once",
+      "why": "when the tripwire holds a task and how the round arbiter is asked, ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/eject/tests.rs::a_refusal_met_again_is_a_second_repair_never_a_trip",
+      "why": "when the tripwire holds a task and how the round arbiter is asked, ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/eject/tests.rs::a_placed_red_s_second_pin_is_asked_by_the_lane_s_own_make",
+      "why": "when the tripwire holds a task and how the round arbiter is asked, ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/eject/tests.rs::two_held_changes_of_one_feature_are_asked_of_the_arbiter_once",
+      "why": "when the tripwire holds a task and how the round arbiter is asked, ROUND_ARBITER_RULES_AT_TRIPWIRE's"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/eject/tests.rs::a_group_whose_units_the_record_does_not_name_says_so",
+      "why": "the words of an owed line and of a carry's stop, plumbing no card rule states"
+    },
+    {
+      "tests": "rust/gate/crates/lane_batch/src/run/eject/tests.rs::a_carry_s_stop_lines_are_its_own_and_the_landing_s_alone",
+      "why": "the words of an owed line and of a carry's stop, plumbing no card rule states"
     }
   ]
 }

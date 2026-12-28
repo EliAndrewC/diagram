@@ -369,10 +369,12 @@ pub(super) fn waits(known: &Ancestry, r: &Repair, open: &[Repair]) -> Option<Str
 //
 // The line names `make repair-moot`, so only an entry that command can close is passed over. It refuses an arbiter's repair whose ruling
 // asks work of the change ([`asks_no_process`]) and a change that only deletes lines of code ([`deletions_only`]), so both stay
-// offered: otherwise each command would name the other and the repair would never close. None too for an integrate entry or a fix-up,
-// which have their own base, for an entry that ejects nothing, and for a git read that fails, a conflict being one.
+// offered: otherwise each command would name the other and the repair would never close. None too for a fix-up or an integrate entry,
+// which have their own base (but for the ruling's on a change nothing reverted, asked as any arbiter's is), for an entry that ejects
+// nothing, and for a git read that fails, a conflict being one.
 pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
-    if r.kind == super::INTEGRATE || r.kind == super::FIXUP || r.changes.is_empty() {
+    let own_base = r.kind == super::INTEGRATE && !r.ruled_on_top();
+    if own_base || r.kind == super::FIXUP || r.changes.is_empty() {
         return None;
     }
     if r.why == "arbiter" && !asks_no_process(&r.units) {
