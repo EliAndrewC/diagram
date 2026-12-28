@@ -173,7 +173,7 @@ fn its_own_tasks_scratch_in_tmp_passes_and_another_s_is_refused_naming_its_own()
         let text = refusal(&said).expect(other);
         assert!(text.contains("`/tmp/470-t06-*`"), "{text}");
         // the escape's reason rule, or a one-word reason is refused a second time
-        assert!(text.contains("two words or more"), "{text}");
+        assert!(text.contains("2+ words, 8+ characters"), "{text}");
     }
     let link = PathBuf::from(format!("/tmp/470-t06-link-{}", std::process::id()));
     std::os::unix::fs::symlink(&w.clone, &link).unwrap();
@@ -311,7 +311,7 @@ fn a_write_whose_path_is_known_in_part_is_judged_by_its_start() {
         let said = w.bash(&cmd);
         let text = refusal(&said).expect(&cmd);
         assert!(text.contains(&start), "{cmd}: {text}");
-        assert!(!text.contains("A git write lands"), "{text}");
+        assert!(!text.contains("For git, `git -C"), "{text}");
     }
     // after a `cd` that may fail a relative one is judged where the shell stood too, as a plain one is
     let said = w.bash(&format!("cd {tree}; echo x > notes-$1.md"));
@@ -416,7 +416,7 @@ fn a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section() {
     assert!(text.contains("make plan-section T=T06 F=470"), "{text}");
     assert!(text.contains(&plan.display().to_string()), "{text}");
     // the escape states its reason rule, as the escape's own refusal does
-    let rule = "<reason>`, the reason two words or more and eight characters.";
+    let rule = "=\"<reason: 2+ words, 8+ characters>\" in the command, or `PLAN_READ_OK: <reason>` in the brief.";
     assert!(text.contains(rule), "{text}");
     let grep = json!({"pattern": "T06", "path": plan, "output_mode": "content"});
     assert!(refusal(&w.ask("a1", "Grep", &grep, &w.tree)).is_some());

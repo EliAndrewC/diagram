@@ -74,9 +74,9 @@ fn a_busy_wait_and_a_disguised_sleep_are_refused() {
     // the fix names the Bash parameter and the escape its form, and neither refusal explains itself beyond its first line
     let busy = refused(&run("while true; do echo; sleep 5; done"));
     for kept in [
-        "BLOCKED (no-poll): this is a busy-wait loop (a loop containing `sleep`).\n\nDo this instead: ",
-        "run the work as a Bash call with run_in_background: true and act on its completion notification.",
-        "put POLL_OK=\"<what you are waiting for: 2+ words, 8+ characters>\" in the command.",
+        "BLOCKED (no-poll): this is a busy-wait loop (a loop containing `sleep`).\n",
+        "Run the work with run_in_background: true; its completion notice wakes you.",
+        "POLL_OK=\"<what you wait for: 2+ words, 8+ characters>\" in the command.",
     ] {
         assert!(busy.contains(kept), "{kept}: {busy}");
     }
@@ -84,7 +84,7 @@ fn a_busy_wait_and_a_disguised_sleep_are_refused() {
     let cut = why.iter().all(|w| !busy.contains(w));
     assert!(cut, "{busy}");
     let disguised = refused(&run("command sleep 5"));
-    let head = "BLOCKED (no-poll): `sleep` was invoked in a form that evades the harness's foreground-sleep block.\n\nDo this instead: ";
+    let head = "BLOCKED (no-poll): `sleep` was invoked in a form that evades the harness's foreground-sleep block.\nRun the work ";
     let why_cut = !disguised.contains("wearing a hat") && !disguised.contains("better signal");
     assert!(disguised.starts_with(head) && why_cut, "{disguised}");
 }

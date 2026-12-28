@@ -580,8 +580,8 @@ pub fn run_said(pid: u32, target: &str, detail: &str) -> String {
 #[must_use]
 pub fn refusal_of(runs: &[String], git_dir: &Path) -> String {
     format!(
-        "A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE THIS SESSION FOR IT. Wait on it in the background:\n{}\n\
-Then REPORT WHAT IT SAID. Ending the turn on purpose: end it again.",
+        "A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; nothing will wake you for it. Wait in the background:\n{}\n\
+Then report what it said. Ending on purpose: end the turn again.",
         l7r_base::listed::capped_kept(runs, "  ", git_dir)
     )
 }

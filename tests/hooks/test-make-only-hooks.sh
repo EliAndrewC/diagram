@@ -158,7 +158,7 @@ check "...but not on the root Makefile (522 T22)" blocked "printf 'x' >> Makefil
 check "...nor on a file it includes (S1813)" blocked "printf 'x' >> scripts/make/tasks.mk  # GUARD_EDIT_OK: a measurement probe line"
 if grep -q "a shell write of the Makefile or a scripts/make/ file" "$HOOK_ERR"; then echo "  ok      ...and the refusal says the comment does not pass it"; PASS=$((PASS+1)); else echo "  FAIL    ...the refusal does not say the comment does not pass it"; FAIL=$((FAIL+1)); fi
 check "an append marked in the text it writes"  blocked "printf '# GUARD_EDIT_OK: a measurement probe line' >> Makefile"
-if grep -q "a marker INSIDE the text written does not count" "$HOOK_ERR"; then echo "  ok      ...and the refusal names the trailing-comment form"; PASS=$((PASS+1)); else echo "  FAIL    ...the refusal does not name the trailing-comment form"; FAIL=$((FAIL+1)); fi  # GUARD_EDIT_OK: hour:383@4
+if grep -q "not inside the text written" "$HOOK_ERR"; then echo "  ok      ...and the refusal names the trailing-comment form"; PASS=$((PASS+1)); else echo "  FAIL    ...the refusal does not name the trailing-comment form"; FAIL=$((FAIL+1)); fi  # GUARD_EDIT_OK: hour:383@4
 check "...and the bare append"                  blocked "printf 'x' >> Makefile"
 check "READING a guard file is not writing"   ok      "grep -n done Makefile"
 # GUARD_EDIT_OK: feature 375 - a hook's SUITE is not a guard (guard-file-hooks.sh exempts it on the Edit route)

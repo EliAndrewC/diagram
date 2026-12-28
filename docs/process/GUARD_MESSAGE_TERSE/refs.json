@@ -30,6 +30,10 @@
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
+      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
@@ -201,6 +205,7 @@
     "rust/gate/crates/record/src/record/stale_terms.rs",
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
+    "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
     "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs",
@@ -246,6 +251,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "S109"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "S137"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
@@ -318,6 +327,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "485 T113"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "494 T15"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
@@ -446,6 +459,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "tests/hooks/test-review-round-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "S137"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -692,6 +709,10 @@
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
+      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     },
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks.rs",

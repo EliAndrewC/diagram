@@ -713,7 +713,7 @@ fn refuse_stop(event: &Event, session: &Session, rule: &str, text: String) -> Ve
 }
 
 // The way past a restatement of what an earlier escalation-check kept: its kept id named on the line.
-const KEPT_BEFORE: &str = "An escalation-check kept it earlier? Name its id (`Q7`) on the line; one kept ad hoc takes an id from\n`make gm-question Q=\"<the question>\" SOURCE=\"<what raised it>\" LEVEL=urgent|normal|know`, then `make gm-escalated ID=<id> VERDICT=KEEP REASON=\"<the check's reason>\"`.";
+const KEPT_BEFORE: &str = "Kept earlier: name its id (`Q7`) on the line. Kept ad hoc:\n`make gm-question Q=\"<the question>\" SOURCE=\"<what raised it>\" LEVEL=urgent|normal|know`, then `make gm-escalated ID=<id> VERDICT=KEEP REASON=\"<the check's reason>\"`.";
 
 // A question with no review behind it is filtered too, refused once per message.
 // PROCESS: GM_ESCALATIONS_FILTERED.question_filtered
@@ -730,7 +730,7 @@ fn ask_unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer>
     if what == "offer" {
         return refuse_stop(event, session, "offer-unfiltered", format!("OFFER UNFILTERED: your final message offers a decision back to the GM and no escalation-check has read it:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps.\n{KEPT_BEFORE}\nIf the line offers him nothing, go on and say nothing of this to him."));
     }
-    refuse_stop(event, session, "question-unfiltered", format!("QUESTION UNFILTERED: your final message puts something to the GM and no escalation-check has read it:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps.\n{KEPT_BEFORE}\nIf the line puts nothing to him, go on and say nothing of this to him."))
+    refuse_stop(event, session, "question-unfiltered", format!("QUESTION UNFILTERED: no escalation-check has read what your final message puts to the GM:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps.\n{KEPT_BEFORE}\nNothing put to him: go on and say nothing of this to him."))
 }
 
 // PROCESS: GM_ESCALATIONS_FILTERED.review_filtered

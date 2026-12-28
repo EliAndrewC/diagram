@@ -115,11 +115,11 @@ pub(super) fn script(cmd: &str) -> bool {
 // The refusal, naming the two dispatches and the escape in the command.
 pub(super) fn refusal(token: &str) -> String {
     format!(
-        "BLOCKED: a script over the lane's logs (.git/l7r-events, .git/builder-pool.log, .git/l7r-lane) - a figure computed from \
-         them is a measurement's, not the coordinating session's.\n\
-         Brief one:  make builder-brief T=<task> F=<feature> KIND=measurement   or read it with an agent:  Agent(model: \"sonnet\", \
+        "BLOCKED: a script over the lane's logs (.git/l7r-events, .git/builder-pool.log, .git/l7r-lane) is a \
+         measurement's (COORDINATOR_ONLY_ORCHESTRATES.log_scripts).\n\
+         Brief one:  make builder-brief T=<task> F=<feature> KIND=measurement   or   Agent(model: \"sonnet\", \
          run_in_background: true, prompt: \"<the log, what to report>\")\n\
-         A one-line read stays free:  tail -n 50 <log>   or   grep <word> <log> | tail -5\n\
-         Truly the coordinator's:  {token}=\"<why: 2+ words, 8+ characters>\" before the command\n"
+         Free:  tail -n 50 <log>   or   grep <word> <log> | tail -5\n\
+         Truly yours:  {token}=\"<why: 2+ words, 8+ characters>\" before the command\n"
     )
 }

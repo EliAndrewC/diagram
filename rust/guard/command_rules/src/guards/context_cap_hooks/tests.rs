@@ -486,7 +486,7 @@ fn a_cap_set_on_the_record_is_the_one_the_next_call_is_held_to() {
     for (cap, words) in [
         (
             "290000",
-            "past the cap of 290000: in its wrap-up band, up to 330000",
+            "past the cap of 290000: up to 330000 it only finishes its stop point",
         ),
         ("250000", "past the cap of 250000."),
     ] {
@@ -520,10 +520,10 @@ fn the_bands_answers_and_records() {
         vec![Answer::Refuse(text.clone())]
     );
     let kept = [
-        "BLOCKED: this builder's context is 320000 tokens, past the cap of 300000: in its wrap-up band, up to 340000",
+        "BLOCKED: this builder's context is 320000 tokens, past the cap of 300000: up to 340000 it only finishes its stop point",
         "Refused: make quick.\nStill allowed:",
         "make decide, plan-delta, wait-reply, plan-verdict, task-add, task-withdraw, builder-checks, builder-done",
-        "git status or git diff",
+        "git status, git diff",
         "MODE 4: PLAN REVIEW",
         &handoff.display().to_string(),
         "for a fresh builder",

@@ -416,12 +416,9 @@ pub fn refusal(found: &[String]) -> String {
         "git status --short",
     );
     format!(
-        "BLOCKED (discard): this command would throw away UNCOMMITTED work in:\n{listed}\n\n\
-A checkout or restore of a modified file cannot be undone - git keeps no copy of what it\n\
-overwrites.\n\n\
-If you mean it: commit first (mid-task commits inside your clone are always fine), or put\n\
-DISCARD_OK in the command with a note saying why. If you did not mean it, the command was carrying\n\
-text the shell read as an instruction - rewrite it without the checkout."
+        "BLOCKED (discard): this command would throw away UNCOMMITTED work, of which git keeps no copy, in:\n{listed}\n\
+Meant: commit first, or DISCARD_OK=\"<reason: 2+ words, 8+ characters>\" in the command. Not meant: the shell read text as an\n\
+instruction; rewrite the command without the checkout."
     )
 }
 
