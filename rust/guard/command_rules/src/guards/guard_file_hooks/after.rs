@@ -12,7 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use super::{budget, held, permit_reason, project_makefile, re, real_path, TOKEN};
+use super::{budget, held, hit, permit_reason, project_makefile, re, real_path, TOKEN};
 use l7r_base::escape::{enough, reasons_used};
 use l7r_base::make::{invoked, POS};
 use l7r_base::state::field;
@@ -21,19 +21,17 @@ use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::ask;
 use l7r_paths::guard_files::PLACES;
-use l7r_text::regex::Lazy;
 use l7r_tree_walk::tree::realpath;
 
-// A command that starts a script: an interpreter, `source`, or a script file by its own path. Both patterns are asked of every Bash
-// call, so neither holds a `\b` (GUARD_EDIT_OK: S2299 the same commands matched, built as one engine and not over a hundred).
-static STARTS: Lazy = Lazy::new(could_start, || {
+// A command that starts a script: an interpreter, `source`, or a script file by its own path.
+static STARTS: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r#"{POS}(?:["']?(?:[^\s;&|()'"]*/)?(?:python[\d.]*|perl|ruby|node|bash|sh|dash|zsh)["']?\s|(?:source|\.)\s|["']?[^\s;&|()'"]+\.(?:sh|py|pl|rb|js)(?:\W|$)|["']?(?:\./|/tmp/))"#
+        r#"{POS}(?:["']?(?:[^\s;&|()'"]*/)?(?:python[\d.]*|perl|ruby|node|bash|sh|dash|zsh)["']?\s|(?:source|\.)\s|["']?[^\s;&|()'"]+\.(?:sh|py|pl|rb|js)\b|["']?(?:\./|/tmp/))"#
     ))
 });
 // A command that can write files it does not name: `sed -i` over any, since what lists them stands anywhere in the command; another
 // writer whose words hold a variable or a `$(..)`, or that `xargs` or `find -exec` runs; a redirection into a variable; `find -delete`.
-static UNNAMED: Lazy = Lazy::new(could_write, || {
+static UNNAMED: LazyLock<Regex> = LazyLock::new(|| {
     let tools = "(?:rm|mv|cp|tee|truncate|patch)";
     re(&format!(
         r#"(?:^|[\s;&|(/'"`])(?:sed\s(?:(?:'[^']*'|"[^"]*"|\\\n|[^\n;|&'"])*\s)?(?:-[a-zA-Z]*i|--in-place)|{tools}\s[^\n;|&]*[$`]|(?:xargs|-exec|-execdir)\s(?:[^\n;|&]*\s)?{tools}\s|-delete)|>\s*["']?\$"#
@@ -49,27 +47,6 @@ static WHOLE_PATH: LazyLock<Regex> = LazyLock::new(|| re(r"/[\w.@+/-]+"));
 // The largest script read for the trees it names: CONVENTION, past any real one, as the tree walk's own bound is.
 // PROCESS: NONE - a read's bound, no process decision lies behind it.
 const SCRIPT_BYTES: u64 = 1 << 20;
-
-// What [`STARTS`] needs in its text: an interpreter's name, a script's extension or place, or a `.` before a blank.
-fn could_start(cmd: &str) -> bool {
-    let words = [
-        "python", "perl", "ruby", "node", "sh", "source", ".py", ".pl", ".rb", ".js", "./", "/tmp/",
-    ];
-    let sourced = |cmd: &str| {
-        cmd.split('.')
-            .skip(1)
-            .any(|r| r.starts_with(char::is_whitespace))
-    };
-    words.iter().any(|w| cmd.contains(w)) || sourced(cmd)
-}
-
-// What [`UNNAMED`] needs in its text: a writer's name, `-delete`, or a redirection beside a variable.
-fn could_write(cmd: &str) -> bool {
-    let words = [
-        "sed", "rm", "mv", "cp", "tee", "truncate", "patch", "-delete",
-    ];
-    words.iter().any(|w| cmd.contains(w)) || (cmd.contains('>') && cmd.contains('$'))
-}
 
 // The mark of one call, by its id.
 fn mark(event: &Event) -> Option<PathBuf> {
@@ -214,7 +191,7 @@ pub(super) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
         return Vec::new();
     };
     if event.name == "PreToolUse" {
-        if !STARTS.is_match(cmd) && !UNNAMED.is_match(cmd) {
+        if !hit(&STARTS, cmd) && !hit(&UNNAMED, cmd) {
             return Vec::new();
         }
         let trees = trees(cmd, Path::new(field(&event.input, "cwd")));

@@ -237,7 +237,7 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
 fn a_pgrep_f_after_many_pgreps_is_seen_in_linear_time() {
     let command = format!("{}; pgrep -f foo", "pgrep x ".repeat(30_000));
     assert_eq!(
-        within(move || Some(super::PGREP_F.is_match(&command))),
+        within(move || super::PGREP_F.is_match(&command).ok()),
         Some(true)
     );
 }

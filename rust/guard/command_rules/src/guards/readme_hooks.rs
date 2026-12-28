@@ -17,7 +17,6 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::regex::Lazy;
 
 use crate::guards::make_only_hooks::interp;
 use l7r_base::escape::{escape_or_refuse, Escape};
@@ -42,13 +41,7 @@ fn re(pattern: &str) -> Regex {
 
 static FILE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(^|/)README(\.[A-Za-z0-9]+)?$"));
 // A command that can take a directory's files with it, naming none of them.
-static TAKES: Lazy = Lazy::new(
-    |t| {
-        let words = ["rm", "mv", "clean", "checkout", "restore"];
-        words.iter().any(|w| t.contains(w))
-    },
-    || re(r"\b(?:rm|mv|clean|checkout|restore)\b"),
-);
+static TAKES: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:rm|mv|clean|checkout|restore)\b"));
 // The places in a command where a README would be written (a redirect, `sed -i`, `tee`, a copy's or move's second word), a variable's
 // characters allowed in the path: what judges a destination the walk cannot resolve.
 static UNRESOLVED: LazyLock<Regex> = LazyLock::new(|| {
@@ -299,7 +292,7 @@ fn tool_file(input: &serde_json::Value) -> &str {
 pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     let input = event.input.get("tool_input")?;
     // a README is named in the input, or lies in a directory that a command takes; with neither there the walk is spared
-    let takes = || TAKES.is_match(field(input, "command"));
+    let takes = || TAKES.is_match(field(input, "command")).unwrap_or(false);
     if !input.to_string().to_ascii_lowercase().contains("readme") && !takes() {
         return None;
     }

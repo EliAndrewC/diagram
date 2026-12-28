@@ -101,13 +101,11 @@ macro_rules! lazy {
 }
 
 const STORED_WORD: &str = r"(?:[\w./~+,:@%=-]|\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\})+";
-static STORED_HEREDOC: Lazy = Lazy::new(
-    |t| t.contains("<<"),
-    || {
-        re(&format!(
-            r#"(?s)^\s*(?:(?:[A-Za-z]|[a-z_][a-z0-9_]*)=[\w./~:@%+,=-]*\s*;\s*)*(?:cat(?:[ \t]*>>?[ \t]*{STORED_WORD})?|tee(?:[ \t]+-a)?(?:[ \t]+{STORED_WORD})+)[ \t]*<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\\\n]+)"|\\([^\s'"\\;&|<>()`]+))[ \t]*(?:>>?[ \t]*{STORED_WORD})?[ \t]*\n(.*?)\n(\t*)(?:\2|\3|\4)\n*$"#
-        ))
-    },
+lazy!(
+    STORED_HEREDOC,
+    format!(
+        r#"(?s)^\s*(?:(?:[A-Za-z]|[a-z_][a-z0-9_]*)=[\w./~:@%+,=-]*\s*;\s*)*(?:cat(?:[ \t]*>>?[ \t]*{STORED_WORD})?|tee(?:[ \t]+-a)?(?:[ \t]+{STORED_WORD})+)[ \t]*<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\\\n]+)"|\\([^\s'"\\;&|<>()`]+))[ \t]*(?:>>?[ \t]*{STORED_WORD})?[ \t]*\n(.*?)\n(\t*)(?:\2|\3|\4)\n*$"#
+    )
 );
 lazy!(
     ENTRY_MODULE,
@@ -161,10 +159,7 @@ lazy!(ASSIGN, r"(?<!\S)([A-Za-z_][A-Za-z0-9_]*)=");
 lazy!(OVERRIDE, r"\b(?:REF_WHY|REF_OK|GATE_OK)=");
 lazy!(AT_MAKE, format!(r"{POS}make(?:\W|$)"));
 lazy!(AT_OVERRIDE, format!(r"{POS}(?:REF_WHY|REF_OK|GATE_OK)="));
-static SUITE: Lazy = Lazy::new(
-    |t| t.contains("tests/hooks/test-"),
-    || re(r"[\w./-]*tests/hooks/test-[\w-]*-hooks\.sh"),
-);
+lazy!(SUITE, r"[\w./-]*tests/hooks/test-[\w-]*-hooks\.sh");
 lazy!(REDIR, r"^(?:\d?>>?&?\S+|\d?<\S+)$");
 lazy!(
     ENTRY_RUN,

@@ -115,25 +115,6 @@ fn refused(got: &[Answer], words: &str) -> bool {
 }
 
 // Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
-// Would catch a running `make done` whose goal the first look passes over, and a brief's or another goal's word taken for one.
-#[test]
-fn the_goal_is_a_word_of_its_own() {
-    for line in ["make\0done\0", "make\0T=x\0done", "done", "x-done done"] {
-        assert!(super::holds_done(line), "{line:?}");
-    }
-    for line in [
-        "",
-        "make\0builder-done\0",
-        "make\0done-x",
-        "undone",
-        "donee",
-        "done_x",
-    ] {
-        assert!(!super::holds_done(line), "{line:?}");
-    }
-}
-
-// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
 fn nothing_is_refused_with_no_gate_running_here() {
     let w = world("idle");

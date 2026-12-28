@@ -6,14 +6,13 @@ use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
 use fancy_regex::Regex;
-use l7r_text::regex::Lazy;
 use serde_json::{Map, Value};
 
 use l7r_lane_facts::{context::call_of, context::Call};
 
 use super::{
-    digest, first_group, first_of, heading_only, make_target, or_empty, re, text_of, truthy,
-    EDIT_TOOLS, MANIFEST, TASK, UNIT,
+    digest, first_group, heading_only, make_target, or_empty, re, text_of, truthy, EDIT_TOOLS,
+    MANIFEST, TASK, UNIT,
 };
 
 pattern!(TOOL_USE, r"<tool-use-id>([^<]+)</tool-use-id>");
@@ -35,17 +34,13 @@ pub fn review_bundle(prompt: &str) -> Option<String> {
     first_group(&REVIEW_BUNDLE, prompt)
 }
 
-gated!(
-    BLOCKS_ENV,
-    |t| t.contains("L7R_BLOCKS="),
-    r#"\bL7R_BLOCKS=(?:"([^"]*)"|'([^']*)'|(\S+))"#
-);
+pattern!(BLOCKS_ENV, r#"\bL7R_BLOCKS=(?:"([^"]*)"|'([^']*)'|(\S+))"#);
 
 // The task that a command's own `T=` names. A heredoc's body is left out, since it is text written to a file. The line's `own_t`
 // and the static-runs guard's refusal of a bare `make closing-checks` share this one reading.
 #[must_use]
 pub fn own_task(command: &str) -> Option<String> {
-    first_of(&TASK, &l7r_text::shape::strip_heredocs(command))
+    first_group(&TASK, &l7r_text::shape::strip_heredocs(command))
 }
 
 // The task that a dispatch's or a page's brief says is waiting on this work, from its line `Blocks: <feature> T<n>`, `Blocks: T<n>`
@@ -57,21 +52,16 @@ pub fn blocks_line(text: &str) -> Option<String> {
 
 // The same said by a command, `L7R_BLOCKS=<feature>:T<n>` (or quoted, `"451 T5"`, or `none`), its `:` read as a space.
 fn blocks_env(command: &str) -> Option<String> {
-    let c = BLOCKS_ENV.captures(command)?;
+    let c = BLOCKS_ENV.captures(command).ok().flatten()?;
     let v = (1..=3).find_map(|i| c.get(i))?.as_str();
     Some(v.replace(':', " ").trim().to_owned())
 }
 
-gated!(
-    T_ARGS,
-    |t| t.contains("T="),
-    r#"\bT=(?:"([^"]*)"|'([^']*)'|(\S+))"#
-);
+pattern!(T_ARGS, r#"\bT=(?:"([^"]*)"|'([^']*)'|(\S+))"#);
 // the first group is the name of a done ref, the second that of a task branch (`task/<feature>-<T1>[+<T2>...]`, bare or under
 // `refs/heads/`); a `task/` directory inside a path does not match. `l7r_lane_facts::ref_names::names` reads the tasks from each
-gated!(
+pattern!(
     HAND_IN_REF,
-    |t| t.contains("refs/l7r/done/") || t.contains("task/"),
     r"\brefs/l7r/done/(\d+[\w-]*)|(?:\brefs/heads/|(?<![\w/.-]))task/(\d+[\w+-]*)"
 );
 pattern!(A_TASK, r"^[ST]\d+[a-z]?$");

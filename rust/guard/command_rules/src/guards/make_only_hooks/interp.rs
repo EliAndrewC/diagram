@@ -15,7 +15,6 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_text::regex::Lazy;
 
 use super::foreign;
 use crate::guards::guard_file_hooks::{held, named};
@@ -27,42 +26,31 @@ fn re(pattern: &str) -> Regex {
 }
 
 // A shell's `-c` program, single- or double-quoted.
-static SHELL_C: Lazy = Lazy::new(
-    |t| t.contains("sh"),
-    || {
-        re(
-            r#"(?:^|[\s;&|(])(?:\S*/)?(?:ba|da|z)?sh\s+(?:-[a-zA-Z]+\s+)*-[a-zA-Z]*c\s+(?:'([^']*)'|"((?:\\.|[^"\\])*)")"#,
-        )
-    },
-);
+static SHELL_C: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r#"(?:^|[\s;&|(])(?:\S*/)?(?:ba|da|z)?sh\s+(?:-[a-zA-Z]+\s+)*-[a-zA-Z]*c\s+(?:'([^']*)'|"((?:\\.|[^"\\])*)")"#,
+    )
+});
 // A Perl, Ruby or Node `-e` program.
-static OTHER_E: Lazy = Lazy::new(
-    |t| OTHERS.iter().any(|lang| t.contains(lang)),
-    || {
-        re(
-            r#"(?:^|[\s;&|(])(?:\S*/)?(perl|ruby|node)\s+(?:-[a-zA-Z0-9]+\s+)*-[a-zA-Z]*e\s+(?:'([^']*)'|"((?:\\.|[^"\\])*)")"#,
-        )
-    },
-);
+static OTHER_E: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r#"(?:^|[\s;&|(])(?:\S*/)?(perl|ruby|node)\s+(?:-[a-zA-Z0-9]+\s+)*-[a-zA-Z]*e\s+(?:'([^']*)'|"((?:\\.|[^"\\])*)")"#,
+    )
+});
 // What a backslash keeps as written inside a shell's double quotes.
 static ESCAPED: LazyLock<Regex> = LazyLock::new(|| re(r#"\\([$`"\\])"#));
 // A heredoc, its groups 1 the delimiter, 2 the opener's words after it, 3 the body (`l7r_tree_walk::tree::python`'s shape).
-static HEREDOC: Lazy = Lazy::new(
-    |t| t.contains("<<"),
-    || {
-        re(&format!(
-            r#"(?sm)<<-?[ \t]*['"\\]?({DELIMITER})['"]?([^\n]*)\n(.*?)^[ \t]*\1{DELIMITER_END}"#
-        ))
-    },
-);
+static HEREDOC: LazyLock<Regex> = LazyLock::new(|| {
+    re(&format!(
+        r#"(?sm)<<-?[ \t]*['"\\]?({DELIMITER})['"]?([^\n]*)\n(.*?)^[ \t]*\1{DELIMITER_END}"#
+    ))
+});
 // An interpreter a heredoc's text is piped to (`cat <<EOF | bash`).
 static PIPED_TO: LazyLock<Regex> =
     LazyLock::new(|| re(r"\|\s*(?:\S*/)?(bash|sh|dash|zsh|perl|ruby|node)\b"));
 // A `for` loop's variable and its words.
-static FOR_LOOP: Lazy = Lazy::new(
-    |t| t.contains("for"),
-    || re(r"\bfor\s+([A-Za-z_]\w*)\s+in\s+([^;\n]*?)\s*(?:;|\n)\s*do\b"),
-);
+static FOR_LOOP: LazyLock<Regex> =
+    LazyLock::new(|| re(r"\bfor\s+([A-Za-z_]\w*)\s+in\s+([^;\n]*?)\s*(?:;|\n)\s*do\b"));
 const SHELLS: [&str; 4] = ["bash", "sh", "dash", "zsh"];
 pub(super) const OTHERS: [&str; 3] = ["perl", "ruby", "node"];
 // How deep a body inside a body is read (`bash -c "bash -c ..."`): a guess, chosen to lie past any command seen.

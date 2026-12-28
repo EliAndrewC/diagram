@@ -1,3 +1,41 @@
+## An ident of its own (2026-12-25, 528 T30)
+
+- **Weighed**: `GUARD_FIRINGS_LOGGED`, `HOOK_EVENTS_LOGGED`, `TARGET_TIME_RATCHETED`, `TIME_THE_GOAL_COUNT_THE_GATE`, or an ident of its own.
+- **Rejected**: `GUARD_FIRINGS_LOGGED`: it records what a guard did, and most of these rows are of guards that did nothing.
+- **Rejected**: `HOOK_EVENTS_LOGGED`: it is a feature's record of its events, and holds no guard's time.
+- **Rejected**: `TARGET_TIME_RATCHETED`: its ceilings are of `make` targets, come from their own past times, and refuse.
+- **Rejected**: `TIME_THE_GOAL_COUNT_THE_GATE`: it says how a speed change is judged, not how long anything may take.
+- **Taken**: this ident, the rows among its rules, since the total is what the second is read against. No behavior changed.
+- **Measurements**: the first run of its self-assessment.
+  - `measurements/results/2026-12-25T06-07-26Z/` - 879 of 1,831 Stops at or past one second in 27.8 hours, the median 0.856 s, at a load
+    average of 55; `escalation-hooks` had the most seconds of them. The two faults it shows are filed as 527 T69 and 527 T70.
+- **Reopens**: a rule of how long a hook may take found in the code that this card does not hold.
+
+## The prompt waits for no reading of what is owed (2026-12-25, S1549)
+
+- **Weighed**: each reading made faster in place, the lines dropped from the prompt, or the readings made beside the session and kept.
+- **Rejected**: faster in place: 494 T93 and 501 T08 each cut one reading, and the prompt was slow again within days, since on a loaded
+  machine every git run waits its turn.
+- **Rejected**: the lines dropped: a trigger stood unruled for hours before the prompt named it (`ROUND_ARBITER_RULES_AT_TRIPWIRE`).
+- **Taken**: `prompt_reads_after`.
+- **Measurements**: 899 prompts of the coordinating session, to 2026-12-25: a median of 1.85 s, a tenth past 3.74, the longest 17.5. In
+  the 608 whose `escalation-hooks` passed a second, it took 1.75 s on the median and every other guard together 0.21; what is outside the
+  guards took 0.13 of all 899. One quiet run of it made 29 git runs in 0.6 to 0.9 s (S1549's plan section says how each was read).
+- **Reopens**: a prompt's `(all)` row past one second in more than 5 of the last 50 landed tasks (10%, a GUESS).
+
+## The watchdog says a slow hook (2026-12-25, S1549)
+
+- **Weighed**: a wake for every slow run, one an hour while it lasts, as the lane's stalls are said, or one for each cause.
+- **Rejected**: every run: a tenth of the prompts were past 3.7 s.
+- **Rejected**: hourly: the task asks for once a cause, and a cause under repair for days would be said all that time.
+- **Rejected**: a cause at its first slow run: 63 causes in 27 hours, and fifteen of the last 20 were of guards slow four times or fewer
+  on that event in all that time.
+- **Taken**: `slow_hook_said`, the cause named by its event and slowest step, once its slow runs took 30 s together: 33 causes in the same
+  27 hours, 25 of them in the first 6, as every standing cause was new then, and 8 in the 21 after.
+  One prompt of 10 s is said at its first run (`PROMPT_S`), the wait the GM reported; it added no cause to the 33.
+  Answers RN-196 with `slow_hook_said`.
+- **Reopens**: the GM saying himself that a hook is slow where no wake had said it.
+
 ## The tool events' slow guards asked why (2026-12-25, S1476)
 
 - **Weighed**: for the check state's write under its lock, the disk space allocated before the rename, an exchange of the two files, or the
@@ -150,19 +188,3 @@
   marker and the new path. By hand on a 379 MB transcript: 2.30 and 1.64 s without the marker, 0.05 s with it alone.
   - `measurements/results/2026-12-27T01-45-00Z/` - the runs by day, and the runs by hand.
 - **Reopens**: the shared hook past a second in more than 5% of a day's runs here (a GUESS).
-
-## What a guard does at an ordinary call (2026-12-28, S2299)
-
-- **Weighed**: a further attempt after S1476, S1737, 451 T392, 451 T387 and 502 T44, not enough because the first two went by the rows of
-  guards past a second, where a cost that every call pays leaves none, and the others each mended one guard's reading of one file. Either the transcript's facts kept, as the task asked, or what the calls' processor time was found
-  to be: patterns built anew in each process, and the log of task starts read whole.
-- **Rejected**: the transcript's facts kept: a call costs the same over an empty transcript and one of 2.4 MB.
-- **Rejected**: each pattern made cheaper by the engine's own settings: 114 to 108 million instructions, where not building them saves nearly all.
-- **Rejected**: the log of starts parsed only where a line names an undone task: slower than it was, as nearly every line does.
-- **Taken**: under `other_hook_asked_why`, with no rule changed: some 20 patterns built only for a text that holds what a match needs
-  (`l7r_text::regex::Lazy`); the one that names a started script written without its `\b`; and each tree's own starts kept with the
-  offset read to (`l7r-kept-starts` in its git directory). The test `call_cost` holds four ordinary calls to no pattern built.
-- **Measurements**: before a call 246 to 252 million instructions fell to 37 to 52, by what else ran, after it 62 to 22; its processor time about 203 to 66 ms and 62 to 36.
-  The new guard was unoptimized, so the gain is a floor. 1,000 real commands through both guards: no answer and no logged line differed.
-  - `measurements/results/2026-12-28T07-10-00Z/` - the counts, the times by turns, and how the replay was made.
-- **Reopens**: `measurements/call-instructions.sh` past 60 million before a Bash call with the shipped guard (a GUESS).

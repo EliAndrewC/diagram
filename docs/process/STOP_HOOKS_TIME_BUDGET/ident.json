@@ -131,30 +131,6 @@
           "by_hand": "the session: runs of the shared wakeup-guard.py stop in the same hookInfos, each of which looks for the marker first; 962 on 2026-12-26, below 1 a day is a miss: the hook is gone and the marker with it"
         }
       }
-    },
-    {
-      "kind": "looks",
-      "task": "S2299",
-      "rule": "other_hook_asked_why",
-      "figures": {
-        "works": {
-          "target": "call-cost",
-          "figure": "[\\s\\S]*PreToolUse Bash ([0-9.]+)",
-          "above": 60,
-          "before": 246
-        },
-        "unbroken": {
-          "by_hand": "the session: make guard-log SINCE=<date> EVENT=blocked, the guards with 25 refusals or more on 2026-12-27 (builder-confine 433, make-only 82, context-cap 38, shell-check 34, no-poll 28): how many fell below half of that a day with no change to them and as many calls; above 0 is a miss",
-          "ongoing": true,
-          "no_command": "whether fewer refusals are a guard gone blind is read from its calls and from what changed it since, which no command weighs"
-        },
-        "used": {
-          "target": "call-cost",
-          "figure": "KEPT ([0-9.]+)",
-          "below": 0.9,
-          "before": 0
-        }
-      }
     }
   ],
   "enforcement": [

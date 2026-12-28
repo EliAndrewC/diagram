@@ -43,10 +43,6 @@ context-ok:     ## [project] let one builder past the context cap for an hour, a
 	@[ -n "$(AID)" ] && [ -n "$$CONTEXT_WHY" ] || { echo 'Usage: make context-ok AID=<agent id> WHY="<why this builder goes on past the cap>"' >&2; exit 2; }
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" permit grant "$$(git rev-parse --show-toplevel)/context-cap:$(AID)" "$$CONTEXT_WHY"
 
-# PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why
-call-cost:      ## [project] what the shipped guard spends on one ordinary tool call, in millions of instructions, counted by callgrind so that load does not move it; and KEPT, the share of the last two hours' calls that read no task start again (S2299)   [GUARD=<another built guard>]
-	@d="$$(git rev-parse --show-toplevel)/docs/process/STOP_HOOKS_TIME_BUDGET/measurements"; bash "$$d/kept-share.sh" && bash "$$d/call-instructions.sh" $(GUARD)
-
 guard-log:      ## [project] the guard firings, listed - GUARD=<name> SINCE=YYYY-MM-DD EVENT=blocked|rewrote|escaped|reminded|passed FULL=1
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure guard-log $(if $(GUARD),--guard $(GUARD)) $(if $(SINCE),--since $(SINCE)) $(if $(EVENT),--event $(EVENT)) $(if $(FULL),--full)
 
