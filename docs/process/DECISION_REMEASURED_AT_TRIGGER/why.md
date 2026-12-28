@@ -29,3 +29,6 @@ the measurement old lets a tool say so, where before someone had to remember.
   change was not enough, not that the state before it was better. The watchdog starts the looks because it runs on a quiet day too.
 - `unmeasured_asked_daily`: a figure shows only what it counts, and its author chose it. One count left out the very turns that failed, and
   the GM found them by eye. One run a day keeps the cost small, and a tool takes the number, so that nobody judges a figure of their own.
+- `standing_things_looked_at`: the question lists are asked of new work, so what was built before them is asked nothing. The first look
+  found builders being ended for the time the machine slept, which no task had led anyone to. It is a date and not an audit entry because
+  the audit register is itself 178 entries behind, and a date is printed by `make quick`.

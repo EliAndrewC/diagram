@@ -11,6 +11,7 @@ cost: one Opus session a finding, in place of a turn of the coordinating session
 last-audited: 2026-12-27
 cadence-days: 3
 covers: .claude/agents/desk-read.md
+covers: .claude/agents/session-desk.md
 ---
 
 `COORDINATOR_KEPT_AWAKE.desk_answers_first` (S1844).

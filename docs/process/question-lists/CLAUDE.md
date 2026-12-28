@@ -10,6 +10,9 @@ A list written since then (`speed-ups.md`) says so at its head.
 On a question's **From** line, `RN-<number>` says where the question came from, and `Answers RN-<number>.` that it answers that note. Write the second
 only where it does.
 
+<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.standing_things_looked_at -->
+These lists are asked of new work. What stood before them is looked at every 30 days, by that rule.
+
 `make question-misses` prints what the GM had to correct himself, and the question of these lists that should have caught it: read a
 question's rows before you reword it.
 

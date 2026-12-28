@@ -88,6 +88,8 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/results/2026-12-28T04-30-00Z/results.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/REVIEWED_TREE_FROZEN/refs.json",
     "docs/process/REVIEWED_TREE_FROZEN/why.md",

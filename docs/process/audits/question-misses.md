@@ -10,6 +10,7 @@ threshold: over 5 of the first 20 rows answered NONE=, or any row filed by its t
 cost: a background read of about 6 s at each message of the GM's, some 125 a day at $0.011, and one of 3.7 s at most, about $0.02, at each miss; one Opus helper a day (S1791), not yet timed, and one line to the session
 last-audited: 2026-12-25
 cadence-days: 14
+covers: .claude/agents/question-miss.md
 ---
 
 `GM_ESCALATIONS_FILTERED.correction_names_question` (S1784, S1791). The figures are the trial's,

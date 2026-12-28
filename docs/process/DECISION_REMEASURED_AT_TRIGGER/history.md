@@ -98,3 +98,15 @@
 - **Taken**: kept for every caller, in the Makefile. `tests/hooks/test-makefile-layout.sh` runs a target in a bare environment.
 - **Rejected**: a `SHELL` given to the watchdog: two other processes beside it hold none, and any caller may lack it.
 - **Reopens**: a make target that runs from a session's shell and fails from the watchdog's.
+
+## What already stands is looked at every 30 days (2026-12-27, S2166)
+
+- **Weighed**: a first attempt at this trouble (RN-025, RN-027, RN-054, RN-136, RN-160, RN-222, RN-242, RN-259): the questions reach new
+  work alone. Where the look is held: a question in each list, an entry of the audit register, or a `date` here. This decision takes it,
+  since what makes something due to be looked at again is its rule; `MECHANISM_ARRIVES_WITH_AUDIT` holds one of the seven kinds alone.
+- **Taken**: `standing_things_looked_at`, next due 2027-01-27, 30 days being a GUESS.
+- **Rejected**: a question in the lists: each is answered once a task, about that task. An audit entry: 178 of 246 stand overdue.
+- **Measurements**: the first look.
+  - `measurements/results/2026-12-28T04-30-00Z/` - the seven lists, each made whole; S2247, S2249, S2251, S2253, S2254, S2255 and S2256
+    filed, ten structural decisions and most GUESS figures declined. The look is worth taking again.
+- **Reopens**: a look whose tasks all end with nothing changed, or a standing fault found by hand that one of the seven lists held.

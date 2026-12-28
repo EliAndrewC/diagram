@@ -29,6 +29,11 @@ Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`
 - `unmeasured_asked_daily`: once a UTC day at most, one agent (`spec-fidelity`) is given the changes looked at since the last time, with
   their rules and figures, and names at most one thing a change that nobody thought to measure, with a command that would show it. It
   measures nothing itself. `make process-looks` runs the command, one that only reads, and files a task only where the number is past its line.
+- `standing_things_looked_at`: what already stands is looked at again every 30 days (GUESS), by the `date` trigger here: settings that
+  work against each other, structural decisions with no priced alternative, mechanisms with no audit entry, paths left behind by a switch,
+  figures that are a GUESS, builders' steps never asked whether a later stage could do them once, and agreed rules not carried to every
+  place. Each list is made whole by the last look's `commands.txt`, its worst few are filed or declined with the reason, and the date is
+  moved on. A look that files nothing worth doing ends them: the trigger is taken out.
 - `landing_is_a_ticked_box`: a task has landed when its box is ticked on `develop` (`origin/main` where there is no `develop`), or its own
   file moves to the closed folder, whatever the commit's subject says. A withdrawn task, an amended line and a tick taken back count nothing.
 

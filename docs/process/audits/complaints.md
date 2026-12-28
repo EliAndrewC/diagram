@@ -10,6 +10,8 @@ threshold: 1 of the first 5 closed raised again, or none closed by the first loo
 cost: at each message of the GM's one background read, two where it holds (1.4 s at the median, about $0.01 each); some four Opus agents a complaint, not yet timed
 last-audited: 2026-12-26
 cadence-days: 13
+covers: .claude/agents/complaint-count.md
+covers: .claude/agents/complaint-read.md
 ---
 
 `GM_ESCALATIONS_FILTERED.complaint_proved` (S1842). The figures are the trial's,
