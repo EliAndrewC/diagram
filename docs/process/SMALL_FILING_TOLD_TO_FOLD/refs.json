@@ -108,7 +108,19 @@
     },
     {
       "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/measurements/looks.jsonl",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/measurements/looks.jsonl",
       "name": "S1878"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/measurements/looks.jsonl",
+      "name": "S1991a"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/measurements/looks.jsonl",
+      "name": "S2442a"
     },
     {
       "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/measurements/results/2026-12-25T07-30-00Z/commands.txt",
