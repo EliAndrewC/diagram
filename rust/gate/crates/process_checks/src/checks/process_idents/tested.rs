@@ -3,7 +3,7 @@
 // comment, a guard suite's case (`tested/suite.rs`) in a `#` comment of its section or, under no heading, directly above it. Or the
 // test names a rule of another decision so, the one it does assert: a file often cites several, and a test of it seldom holds a rule of
 // each (S2309: of 153 older tests refused in four hours, 99 named another decision's rule already). Else the test must be listed in the ident's `untested_by_design` in `ident.json` (`{"tests": "<file>", "<file>::<test>" or "<directory>/",
-// "why": ...}`, which covers every test under it: `untested.rs`), or be counted by the baseline. The check refuses a file with any
+// "why": ...}`, which covers every test under it: `untested.rs`; one covering no test that owes a rule is refused), or be counted by the baseline. The check refuses a file with any
 // other test, naming each. A program checks this, and not the `process-format` agent, because the tests' text would be most of the
 // bundle the agent reads, for this one rule.
 //
@@ -204,6 +204,33 @@ fn bare(name: &str, card: &[(String, usize)], tests: &[Listed], problems: &mut V
     }
 }
 
+// An entry of the ident's `untested_by_design`: the tests it names, whether it gives a why, whether it covers a test found, and
+// whether one it covers stands in a file that owes the ident a rule ([`owing`]).
+struct Entry {
+    tests: String,
+    why: bool,
+    found: bool,
+    owed: bool,
+}
+
+// The refusal of each entry of `design`, the list in `json`, that nothing asks for: it covers no test found, or tests only of files
+// that owe the ident `name` no rule. Left in silence, the second kind had grown to 193 of 2,208 entries (S2322, S2353).
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule
+fn unasked(json: &str, name: &str, design: &[Entry], problems: &mut Vec<String>) {
+    for e in design.iter().filter(|e| !e.owed) {
+        let why = if e.found {
+            format!("covers only tests that owe {name} no rule, their files naming it on `Asserts` lines alone")
+        } else {
+            format!("names no test of the code citing {name}")
+        };
+        problems.push(format!(
+            "{json}: the {DESIGN} entry {} {why} - take it out {}",
+            e.tests,
+            rule("tested_behaviors_stated")
+        ));
+    }
+}
+
 // PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule
 // `tested_behaviors_stated` of the new-layout ident `name`, cited by the files `code`, its `ident.json` `v`.
 pub(super) fn check(
@@ -219,9 +246,9 @@ pub(super) fn check(
     let tests = listed(root, code);
     let owing = owing(root, name, code);
     bare(name, &card, &tests, problems);
-    // the entries listed untested by design, each with whether it gives a why and whether it names a test found
+    // the entries listed untested by design
     let json = format!("{}ident.json", place(name));
-    let mut design: Vec<(String, bool, bool)> = Vec::new();
+    let mut design: Vec<Entry> = Vec::new();
     for entry in v
         .get(DESIGN)
         .and_then(Value::as_array)
@@ -239,7 +266,12 @@ pub(super) fn check(
         if !why {
             problems.push(format!("{json}: the {DESIGN} entry {tests} gives no why - say why its tests state no rule of the card (a seam, a parser's corner, plumbing) {}", rule("tested_behaviors_stated")));
         }
-        design.push((tests.to_owned(), why, false));
+        design.push(Entry {
+            tests: tests.to_owned(),
+            why,
+            found: false,
+            owed: false,
+        });
     }
     // the unstated tests, by file
     let mut unstated: BTreeMap<String, Vec<String>> = BTreeMap::new();
@@ -248,26 +280,23 @@ pub(super) fn check(
         if named(name, &card, &t.text).is_some() {
             continue;
         }
+        let owes = owing.contains(&t.file);
         let mut covered = false;
-        for (entry, why, used) in &mut design {
-            if super::untested::covers(entry, &t.file, &t.name) {
-                *used = true;
-                covered |= *why;
+        for e in &mut design {
+            if super::untested::covers(&e.tests, &t.file, &t.name) {
+                e.found = true;
+                e.owed |= owes;
+                covered |= e.why;
             }
         }
-        // an entry of a file that owes none passes unsaid; S2322 took out those there were, and S2353 is to refuse them
-        if !covered && owing.contains(&t.file) && !states_another(root, t) {
+        if !covered && owes && !states_another(root, t) {
             unstated
                 .entry(t.file.clone())
                 .or_default()
                 .push(t.name.clone());
         }
     }
-    for (entry, _, used) in &design {
-        if !used {
-            problems.push(format!("{json}: the {DESIGN} entry {entry} names no test of the code citing {name} - take it out {}", rule("tested_behaviors_stated")));
-        }
-    }
+    unasked(&json, name, &design, problems);
     let admitted = baseline(root, name);
     let cite = |file: &str| {
         rules.first().map_or_else(

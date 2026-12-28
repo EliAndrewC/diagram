@@ -129,7 +129,9 @@ fn a_suite_case_is_stated_by_its_section_s_comment_and_a_case_of_another_section
 
 // A test beside code that cites no decision may state a decision's rule, and the tests beside it owe none; the same file citing
 // the decision, or naming its rule on any other line, is code citing it, and they do.
-// Would catch one `Asserts` line making every other test of its file owe a rule.
+// An `untested_by_design` entry for them is refused as one nothing asks for, whether it names the test, the file or its
+// directory, and passes once a test it covers owes a rule.
+// Would catch one `Asserts` line making every other test of its file owe a rule, or an entry nobody needs passing in silence.
 // Asserts DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule.
 #[test]
 fn a_file_naming_a_rule_on_asserts_lines_alone_owes_none_from_its_other_tests() {
@@ -142,9 +144,24 @@ fn a_file_naming_a_rule_on_asserts_lines_alone_owes_none_from_its_other_tests() 
     put(&root, file, &own);
     refs(&root);
     assert_eq!(tested_problems(&root), Vec::<String>::new());
-    // an entry written while the check still asked it stands
-    let entry = format!(r#"[{{"tests": "{file}", "why": "its own code's"}}]"#);
-    json_with(&root, "untested_by_design", &entry);
+    let list = |tests: &str| format!(r#"[{{"tests": "{tests}", "why": "its own code's"}}]"#);
+    let dir = "rust/gate/crates/y/src/";
+    for tests in [file, &format!("{file}::of_its_own_code"), dir] {
+        json_with(&root, "untested_by_design", &list(tests));
+        let got = tested_problems(&root);
+        assert_eq!(got.len(), 1, "{tests}: {got:?}");
+        let want = format!("{DIR}/{ID}/ident.json: the untested_by_design entry {tests} covers only tests that owe {ID} no rule, their files naming it on `Asserts` lines alone - take it out ");
+        assert!(got[0].starts_with(&want), "{}", got[0]);
+    }
+    // the directory's entry is asked for by one test there of code citing the decision
+    let citing = "rust/gate/crates/y/src/q/tests.rs";
+    put(&root, citing, "#[test]\nfn a_seam() {}\n");
+    assert_eq!(tested_problems(&root), Vec::<String>::new());
+    put(&root, citing, "");
+    // and the file's own, once the file cites the decision
+    json_with(&root, "untested_by_design", &list(file));
+    put(&root, file, &format!("{own}{}", cite("//", ID)));
+    refs(&root);
     assert_eq!(tested_problems(&root), Vec::<String>::new());
     json_with(&root, "untested_by_design", "[]");
     for more in [cite("//", ID), format!("// as {ID}.bites has it\n")] {

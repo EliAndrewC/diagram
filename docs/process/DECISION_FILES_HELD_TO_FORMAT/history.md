@@ -105,3 +105,13 @@
 - **Reopens**: over 10 such entries found again (the bar is a GUESS).
 - **Measurements**: which entries no citing code calls for.
   - `measurements/2026-12-28/s2322-unasked/` - 193 of 2,208 entries before, 0 of 2,015 after.
+
+## An entry nothing asks for is refused (2026-12-28, S2353)
+
+- **Weighed**: a further attempt after S2322, which took out 193 such entries. Not enough, because nothing enforced the rule: the check
+  counted an entry as used where it covered any test found, one that owes no rule too, so they could come back in silence.
+- **Taken**: `tests_name_their_rule` refuses an entry of `untested_by_design` whose tests all stand in files that only state the decision's
+  rule, as it refuses one that names no test. S2312 had left it for the trees handed out before it, which wrote such entries; none is held now.
+  Tried on 2026-12-28 by the new check: the 193 put back were all refused, and none of the 2,017 entries that stand.
+- **Rejected**: the check taking the entry out itself: a citation dropped by mistake makes an entry look unasked, and the refusal shows it.
+- **Reopens**: `staging` or a promotion turned red by such an entry that no builder's own check had named.

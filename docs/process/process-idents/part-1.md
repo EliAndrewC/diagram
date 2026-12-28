@@ -153,7 +153,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
 - `untested_by_design`, optional (485 T131): `[{"tests": "<file>" | "<file>::<test>" | "<directory>/", "why": "..."}]`, the tests of the code
   citing the ident that name no card rule on purpose. `check process-idents` holds each such test to name a rule as
   `<IDENT>.<rule>` in its comments (`tested_behaviors_stated`), be listed here, or be counted by
-  `rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl`; it refuses an entry with no why or naming no test it finds.
+  `rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl`; it refuses an entry with no why, naming no test it finds, or covering only tests that owe no rule.
   An entry covers every test under the file or directory it names. `make process-untested-fold IDENT=<IDENT>` folds two
   or more entries of one why into one naming their file, where it is the reason of every test there that cites no rule, or their
   `tests/` directory, where no test cites one (495 T29). Where two branches

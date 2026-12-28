@@ -60,7 +60,7 @@ fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
     plan_files(&root.join(HOME), format!("# Plan\n\n{small}"));
     let out = super::run(&root, &["--delta"]).stdout;
     assert!(
-        out.contains("T02's section says small change, so no plan review"),
+        out.contains("T02 is built in T01's section, which says small change, so no plan review"),
         "{out}"
     );
     assert!(out.contains("this tree changes 12 code lines (") && !out.contains("only one under"));

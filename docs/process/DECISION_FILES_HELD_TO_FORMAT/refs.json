@@ -98,6 +98,10 @@
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
+      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.format_before_citations"
     }
@@ -368,6 +372,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
       "name": "S2322"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "S2353"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",

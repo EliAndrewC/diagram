@@ -185,9 +185,9 @@ each says what breaks it.
   test as `// Asserts <IDENT>.<rule>.` in its doc comment or a body comment, a suite case as `# Asserts <IDENT>.<rule>.` in its section (opened by `echo "<n>. ..."` or `# --- ...`). A suite's cases are the calls of the
   helpers it defines to count a pass (`ok`, `check`, `expect_block`) and the passes it counts in place. A test that states no
   rule (a seam, a parser's corner, plumbing) is listed in `ident.json`'s `untested_by_design`, `{"tests": "<file>",
-  "<file>::<test>" or "<directory>/", "why": "<why>"}`, a file's or a directory's entry covering each test under it, so one reason is said
-  once (495 T29; `make process-untested-fold IDENT=` folds a list so); an entry with no why, or naming no test
-  found, is refused. A file naming the ident on `Asserts` lines alone is no citing code. A rule named on no such line is refused too, entry or not: a test that only mentions a rule names the decision without it (495 T80). The tests standing unstated when the rule was made checked, or when its reading first reached them, are counted by file in
+  "<file>::<test>" or "<directory>/", "why": "<why>"}`, a file's or a directory's entry covering each test under it
+  (495 T29; `make process-untested-fold IDENT=` folds a list so); an entry with no why, or covering no test
+  that owes a rule, is refused. A file naming the ident on `Asserts` lines alone is no citing code. A rule named on no such line is refused too, entry or not: a test that only mentions a rule names the decision without it (495 T80). The tests standing unstated when the rule was made checked, or when its reading first reached them, are counted by file in
   `rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl`, which only shrinks: a file past its row is refused, and a row above what
   is found is refused until lowered. Scenario: the guard's tests refuse a `replace_all` Edit, pass a rewrap, judge a diff
   then an apply by the diff's paths and pass a subagent's report under the git directory, and neither file says so (483
