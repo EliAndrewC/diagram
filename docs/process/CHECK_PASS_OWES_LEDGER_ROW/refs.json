@@ -596,6 +596,10 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/looks.jsonl",
+      "name": "S1926"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/looks.jsonl",
       "name": "S2096"
     },
     {

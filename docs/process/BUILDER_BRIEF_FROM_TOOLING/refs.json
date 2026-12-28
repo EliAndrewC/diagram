@@ -2814,6 +2814,10 @@
       "name": "S1220"
     },
     {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/looks.jsonl",
+      "name": "S1884"
+    },
+    {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/results/2026-12-22T23-06-08Z/commands.txt",
       "name": "502 T63"
     },
