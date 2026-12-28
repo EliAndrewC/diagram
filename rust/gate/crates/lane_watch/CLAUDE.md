@@ -25,7 +25,7 @@
 |  | `watchdog/hooks.rs`: a hook slow past 3 seconds in a real share of its runs, with its slowest step |  |
 |  | `watchdog/hooks/runs.rs`: how often each hook ran in the last day, from the event logs |  |
 |  | `watchdog/hooks/stall.rs`: a moment the machine stood still, told by the sampler's pressure: its record and its count |  |
-|  | `watchdog/guard.rs`: the watchdog's guard gone (the guard itself is `l7r_lane::lane_wake::watchdog::guard`); `restart.rs` `make watchdog-restart` |  |
+|  | `watchdog/guard.rs`: the watchdog's guard gone (the guard itself is `l7r_lane::lane_wake::watchdog::guard`); `restart.rs` `make watchdog-restart`, and a new build taken unasked |  |
 |  | `watchdog/desk.rs`: what goes to a helper in place of waking the session, and what of its report wakes it; `make desk`; `desk/settle.rs` what is asked again before a helper starts |  |
 |  | `watchdog/looks.rs`: the looks at process changes asked for; `looks/asked.rs` the agent they ask for, started and ended |  |
 |  | `watchdog/judge.rs`: `make watchdog-report` |  |

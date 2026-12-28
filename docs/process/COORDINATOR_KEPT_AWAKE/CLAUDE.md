@@ -104,7 +104,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   minutes, whatever the reason, then every 10, till one runs. A stop is quiet for its `FOR=<minutes>` alone: 10 by default (GUESS),
   120 at most (GUESS). One made while the GM has the scheduler off, their words in `WORDS=`, stays quiet past it until the scheduler is on, an
   owed item is due or work has stood an hour short of `develop`. The harness ends a hook at 24 hours, so past 6 (GUESS) the waiter gives way to the next Stop's, and at 23 (GUESS)
-  wakes the session for a new one. New code is taken up by `make watchdog-restart`, never by a stop. No escape: a new stop names a new time.
+  wakes the session for a new one. New code is taken up by the watchdog itself once it has stood 30 minutes (GUESS),
+  or at once by `make watchdog-restart`, never by a stop. No escape: a new stop names a new time.
 - `one_wake_up`: a `make lane-wait` is refused while one or the watchdog runs; the command's `LANE_WAIT_OK="<why>"` passes. A hand
   start of `make watchdog` while one runs is refused too, with no escape.
 - `pause_holds_wake`: the pool's pause silences none of this decision's Stop rules, nor the watchdog; a soft cap's pause

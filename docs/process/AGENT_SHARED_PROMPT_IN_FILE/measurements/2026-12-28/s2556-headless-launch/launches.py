@@ -1,6 +1,7 @@
 # What the lane's headless agents opened with and how long their cache was kept. usage: launches.py <SINCE> [UNTIL], both YYYY-MM-DDTHH:MM:SS
 # in UTC. A row a kind of agent: its runs; the tokens it wrote for an hour and for 5 minutes, and those that calls after a gap of over
 # 270 s wrote; the middle characters of its agent list; the starts of agents it was refused as denied; and the agents it started.
+# An agent but a builder that ran outside the coordinator's tree was no launch of the lane's (a trial, a script's): its row says so (S2705).
 import sys, json, glob, os, statistics as S, collections as C
 from datetime import datetime as D, timezone as Z
 since, until = sys.argv[1], (sys.argv[2:] or ['9'])[0]
@@ -8,7 +9,7 @@ start = D.fromisoformat(since).replace(tzinfo=Z.utc).timestamp()
 new = lambda: dict(runs=0, hour=0, five=0, gaps=0, after=0, chars=[], denied=0, started=C.Counter())
 rows = C.defaultdict(new)
 for f in glob.glob(os.path.expanduser('~/.claude/projects/*/*.jsonl')):
-    if os.path.getmtime(f) < start: continue
+    if not os.path.exists(f) or os.path.getmtime(f) < start: continue
     who, first, seen, last, one = None, None, set(), None, new()
     for l in open(f, errors='replace'):
         try: d = json.loads(l)
@@ -31,6 +32,7 @@ for f in glob.glob(os.path.expanduser('~/.claude/projects/*/*.jsonl')):
                 one['gaps'] += 1; one['after'] += u.get('cache_creation_input_tokens', 0)
             last = t
     if not who or not first or not since <= first < until: continue
+    if who != 'builder' and not f.split('/')[-2].endswith('-worktrees-coordinator'): who += " (not the lane's)"
     r = rows[who]; r['runs'] += 1
     for k in ('hour', 'five', 'gaps', 'after', 'denied'): r[k] += one[k]
     r['chars'] += one['chars'][:1]; r['started'].update(one['started'])

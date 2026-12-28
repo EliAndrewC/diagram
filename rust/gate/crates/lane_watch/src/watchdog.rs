@@ -34,6 +34,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
+use l7r_gate_lane_base::program::RUNNING;
 use l7r_lane::lane_wake::watchdog as state;
 use serde_json::{json, Value};
 
@@ -111,6 +112,8 @@ pub struct Watch<'a> {
     pub heal: &'a dyn Fn() -> Vec<Value>,
     // One step of the desk ([`desk::step`]) at this time on these findings: what wakes the session. The stand-in asks none.
     pub desk: &'a dyn Fn(f64, Vec<Finding>) -> Result<Vec<Finding>, String>,
+    // Whether the kept tools' program is another than the one this process runs ([`restart::outrun`]).
+    pub outrun: &'a dyn Fn() -> bool,
     // Whether this is the stall watchdog's stand-in, which wakes no session.
     pub unattended: bool,
 }
@@ -174,6 +177,7 @@ fn said(found: &[Finding]) -> Vec<Value> {
 //
 // - a stop was recorded since it started;
 // - a restart was ([`restart`]), its line then [`restart::TAKEN`];
+// - it has stood [`restart::STANDS_S`] and the kept tools' program is a new one, with that same line;
 // - the wait's step wakes, its lines given at once ([`find::LANE`]), or the desk does with what its helper reports ([`desk`]);
 // - a session's own watchdog asks the stand-in for its lock; or
 // - a finding holds and the session has been inactive for `idle_s`, or the finding is a standstill of `develop`, idle or not. The
@@ -222,6 +226,11 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
             continue;
         }
         checked = now;
+        // right after the wait's step, whose state a new watch starts afresh: what falls between the two is said by neither
+        if now - started >= restart::STANDS_S && (w.outrun)() {
+            restart::took(w.common, now)?;
+            return Ok(vec![restart::TAKEN.to_owned()]);
+        }
         // what can be freed is freed and recorded, and the watch goes on
         for freed in (w.heal)() {
             let mut line = json!({"utc": stamp(now), "t": now, "event": heal::EVENT});
@@ -694,6 +703,7 @@ fn watched(
                 };
                 desk::step(&desk, at, found)
             },
+            outrun: &|| restart::outrun(env, Path::new(RUNNING)),
             unattended,
         };
         watch(&w)

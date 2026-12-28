@@ -406,6 +406,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/restart.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/stall.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.lane_stall_said"
     },
@@ -875,6 +879,8 @@
     ".tooling/logs/review-ledger/2026-12-150.md",
     ".tooling/logs/review-ledger/2026-12-33.md",
     "CLAUDE.md",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
@@ -1296,7 +1302,15 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2556"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2566"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2705"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1916,6 +1930,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2556-headless-launch/launches.py"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "docs/process/question-lists/types.md"
     },
     {
@@ -2101,6 +2119,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S2566"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S2705"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -2583,6 +2605,10 @@
     {
       "file": "CLAUDE.md",
       "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_guarded"
     },
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",

@@ -168,24 +168,6 @@ fn validation_s_query_still_waits_for_the_refresh_and_promotion_s_goes_on_with_w
 }
 
 #[test]
-fn two_files_are_one_program_by_inode_else_by_size_and_bytes() {
-    let dir = scratch("lane-built-bytes");
-    let at = |name: &str| dir.path().join(name);
-    let long = "x".repeat(70_000);
-    put(dir.path(), "a", &long);
-    put(dir.path(), "copy", &long);
-    put(dir.path(), "shorter", "x");
-    put(dir.path(), "other", &format!("{}y", &long[1..]));
-    std::fs::hard_link(at("a"), at("link")).unwrap();
-    let same = |b: &str| same_program(&at("a"), &at(b));
-    assert!(same("link"));
-    assert!(same("copy"));
-    assert!(!same("shorter"));
-    assert!(!same("other"));
-    assert!(!same("none"));
-}
-
-#[test]
 fn make_lane_s_line_names_the_live_runner_s_build_where_the_tip_is_another() {
     let dir = scratch("lane-built-line-own");
     let common = dir.path();

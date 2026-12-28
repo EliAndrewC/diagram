@@ -156,6 +156,16 @@
 - **Reopens**: builders with a gap over 4.5 minutes past one in four (it was one in three in the slow hours), as after a rise in their count.
 - **Measurements**: `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/builders-cache-life/results.md`.
 
+## S2556's launches that still kept an hour (2026-12-28, S2705)
+
+- **Weighed**: a further attempt after S2556, not enough because a plain bug: its look read 9,575 k tokens still written for an hour, as the
+  watchdog, which starts the desk's helpers and the readers, ran on its old build for 3.2 hours (5,210 k); the figure also counted trials
+  and scripts, no launches of the lane's (4,365 k). After the watchdog's next start, 0 k.
+- **Taken**: `cache_kept_as_needed`, unchanged; the watchdog takes a new build by itself (`COORDINATOR_KEPT_AWAKE.watchdog_guarded`), and
+  `launches.py` names the rows that are not the lane's.
+- **Rejected**: 5 minutes for a trial too: it stands for the launch it replays (S1635).
+- **Reopens**: an hour's write by an agent of the lane's but a tier-cycle, started over 40 minutes after a landing that changed its launch.
+
 ## The first of several launches goes alone (2026-12-28, S2676)
 
 - **Weighed**: a first attempt at launches made at once, on the GM's word of 2026-12-28 ("you start one and then wait five seconds and then start

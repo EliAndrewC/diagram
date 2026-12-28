@@ -7,6 +7,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
+use l7r_gate_lane_base::program::{same_program, RUNNING};
+
 use crate::left::same;
 use crate::locks::{holder, LAUNCHER};
 use crate::{ask, log};
@@ -126,9 +128,6 @@ pub struct Moved {
     pub why: String,
 }
 
-// The file this process runs, by the kernel's link: it opens even once the path it was started from is gone.
-const RUNNING: &str = "/proc/self/exe";
-
 // The ids this process took as its own since it started, by the id it was handed: see [`own_id`].
 static TAKEN: Mutex<BTreeMap<String, String>> = Mutex::new(BTreeMap::new());
 
@@ -143,34 +142,6 @@ pub fn own_id(handed: &str) -> String {
     taken
         .get(handed)
         .map_or_else(|| handed.to_owned(), Clone::clone)
-}
-
-// Whether the files `a` and `b` hold the same program: one inode, else one size and the same bytes. A file that cannot be read is
-// not the same.
-fn same_program(a: &Path, b: &Path) -> bool {
-    use std::os::unix::fs::MetadataExt as _;
-    let (Ok(x), Ok(y)) = (std::fs::metadata(a), std::fs::metadata(b)) else {
-        return false;
-    };
-    (x.dev(), x.ino()) == (y.dev(), y.ino())
-        || (x.len() == y.len() && same_bytes(a, b).unwrap_or(false))
-}
-
-// Whether two files of one size hold the same bytes, read a piece at a time: a build is 75 MB.
-fn same_bytes(a: &Path, b: &Path) -> std::io::Result<bool> {
-    use std::io::Read as _;
-    let (mut a, mut b) = (std::fs::File::open(a)?, std::fs::File::open(b)?);
-    let (mut x, mut y) = (vec![0; 1 << 16], vec![0; 1 << 16]);
-    loop {
-        let n = a.read(&mut x)?;
-        if n == 0 {
-            return Ok(true);
-        }
-        b.read_exact(&mut y[..n])?;
-        if x[..n] != y[..n] {
-            return Ok(false);
-        }
-    }
 }
 
 // The runner's build against its tree's. `tree`'s launcher is run to build the tree's tool where stale, and waited for. The id it

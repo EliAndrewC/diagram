@@ -16,6 +16,7 @@ pub mod locks;
 pub mod log;
 pub mod place;
 pub mod probe;
+pub mod program;
 pub mod repairs;
 pub mod ruling;
 pub mod supervised;

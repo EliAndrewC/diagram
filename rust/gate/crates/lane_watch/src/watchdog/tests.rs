@@ -71,6 +71,7 @@ fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
         lane: &|| Ok(None),
         heal: &Vec::new,
         desk: &|_, f| Ok(f),
+        outrun: &|| false,
         unattended: false,
     };
     let said = watch(&w).unwrap();
@@ -136,6 +137,7 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
         lane: &|| Ok(None),
         heal: &Vec::new,
         desk: &|_, f| Ok(f),
+        outrun: &|| false,
         unattended: false,
     };
     assert_eq!(
@@ -267,6 +269,7 @@ fn a_finding_to_file_goes_to_the_runner_and_wakes_nobody() {
         lane: &|| Ok(None),
         heal: &Vec::new,
         desk: &|_, f| Ok(f),
+        outrun: &|| false,
         unattended: false,
     };
     assert_eq!(watch(&w).unwrap(), ["watchdog: pick holds", RESTART]);
@@ -554,6 +557,7 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
         lane: &step,
         heal: &Vec::new,
         desk: &|_, f| Ok(f),
+        outrun: &|| false,
         unattended: false,
     };
     let said = watch(&w).unwrap();
@@ -652,6 +656,7 @@ fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
         lane: &|| Ok(None),
         heal: &heal,
         desk: &|_, f| Ok(f),
+        outrun: &|| false,
         unattended: false,
     };
     assert_eq!(watch(&w).unwrap(), ["watchdog: pick holds", RESTART]);
@@ -794,6 +799,7 @@ fn a_runner_stop_restating_a_line_a_wake_said_wakes_no_one() {
         lane: &step,
         heal: &Vec::new,
         desk: &|_, f| Ok(f),
+        outrun: &|| false,
         unattended: false,
     };
     let said = watch(&w).unwrap();
@@ -844,6 +850,7 @@ fn a_step_left_with_nothing_to_say_wakes_no_one() {
         lane: &step,
         heal: &Vec::new,
         desk: &|_, f| Ok(f),
+        outrun: &|| false,
         unattended: false,
     };
     let said = watch(&w).unwrap();
@@ -981,6 +988,7 @@ fn a_stand_in_writes_what_it_finds_and_ends_when_a_session_s_own_asks() {
         lane: &|| Ok(None),
         heal: &Vec::new,
         desk: &|_, f| Ok(f),
+        outrun: &|| false,
         unattended: true,
     };
     let said = watch(&w).unwrap();

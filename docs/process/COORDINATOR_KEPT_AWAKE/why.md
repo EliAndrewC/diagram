@@ -138,8 +138,8 @@ rule here is either one or a check that one runs. No one layer sees every case.
   session. The 3 minutes and the 10 are the coordinator's, unmeasured. After a wake the watchdog is off by design until the turn ends, so
   the 3 minutes count from the session's last write, and from 10 minutes past the wake at the latest (unmeasured), so a turn at work is not
   interrupted. A stop has a time, the GM's own till they
-  end it; then the waiter speaks. `make watchdog-restart` leaves no step to forget: the running
-  watchdog runs the current build in its own place, so what started it is still woken by it. Its limit: both go with the session, seen then by the stall watchdog alone. Do instead: `make watchdog`, run in the background.
+  end it; then the waiter speaks. The watchdog takes a new build itself, as nobody runs a
+  command for a change not known to be its own, and in its own place, so its starter is still woken. Its limit: both go with the session, seen then by the stall watchdog alone. Do instead: `make watchdog`, run in the background.
 - **`one_wake_up`: two wake-ups for one line wake the session twice.** A second lane-wait, or one beside the watchdog, adds no wake source.
   No source names a case for `LANE_WAIT_OK` here, so a session never uses it. Do instead: leave the running one, or where it is wrong stop
   it and start one.

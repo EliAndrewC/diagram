@@ -8,7 +8,10 @@ use l7r_lane::lane_wake::WATCHDOG_LOCK;
 use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
-use super::{again, asked, cli, cli_by, live, state, EVENT, GATE_VAR, TAKEN};
+use super::{
+    again, asked, cli, cli_by, live, outrun, state, EVENT, GATE_VAR, STANDS_S, TAKEN, TOOK,
+};
+use crate::watchdog::{watch, Watch};
 
 fn hold(common: &Path) -> std::fs::File {
     let lock = l7r_text::names::lane_dir(common).join(WATCHDOG_LOCK);
@@ -111,4 +114,60 @@ fn the_command_waits_for_the_new_one_s_start_and_its_lock_and_says_where_none_ca
     std::os::unix::fs::symlink("/dev/full", state::log_path(&full)).unwrap();
     let _held = hold(&full);
     assert_eq!(cli_by(&full, &now, &idle).code, 1);
+}
+
+// Catches a watch that goes on for hours by the rules of a build the kept tools have left (S2556's cache life, 2026-12-28), one that
+// restarts for the same program under a new commit, and one that takes a tree's own build for the kept tools.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
+#[test]
+fn a_new_program_among_the_kept_tools_is_seen_whichever_name_started_the_watch() {
+    let t = TempDir::new("lane-watchdog-outrun");
+    let at = |p: &str| t.path().join(p);
+    for d in ["good", "good.aaaa", "tool"] {
+        std::fs::create_dir_all(at(d)).unwrap();
+    }
+    std::fs::write(at("running"), "one program").unwrap();
+    let new = |started: &str| {
+        let started = at(started).display().to_string();
+        let env = |n: &str| (n == "L7R_GATE_STARTED").then(|| started.clone());
+        outrun(&env, &at("running"))
+    };
+    // none laid yet
+    assert!(!new("good/l7r-gate"));
+    std::fs::write(at("good/l7r-gate"), "one program").unwrap();
+    assert!(!new("good/l7r-gate") && !new("good.aaaa/l7r-gate"));
+    std::fs::write(at("good/l7r-gate"), "two program").unwrap();
+    assert!(new("good/l7r-gate") && new("good.aaaa/l7r-gate"));
+    assert!(!new("tool/l7r-gate"));
+    assert!(!outrun(&|_| None, &at("running")));
+}
+
+// Catches a watch that restarts at each of the day's builds, and one that never does.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
+#[test]
+fn a_watch_takes_a_new_build_once_it_has_stood_its_time_and_logs_it() {
+    let t = l7r_gate_task_tree::told::dir("lane-watchdog-took");
+    let common = t.path();
+    std::fs::create_dir_all(l7r_text::names::lane_dir(common)).unwrap();
+    let clock = Cell::new(1000.0);
+    let w = Watch {
+        common,
+        poll_s: 60.0,
+        every_s: 60.0,
+        idle_s: 60.0,
+        now: &|| clock.get(),
+        sleep: &|s| clock.set(clock.get() + s),
+        find: &Vec::new,
+        active: &Option::default,
+        lane: &|| Ok(None),
+        heal: &Vec::new,
+        desk: &|_, f| Ok(f),
+        outrun: &|| true,
+        unattended: false,
+    };
+    assert_eq!(watch(&w).unwrap(), [TAKEN]);
+    assert_eq!(clock.get(), 1000.0 + STANDS_S);
+    let log = state::lines(common);
+    assert_eq!(log.last().unwrap()["event"], TOOK);
+    assert!(!log.iter().any(|l| l["event"] == "wake"));
 }

@@ -1,3 +1,15 @@
+## The watchdog takes a new build by itself (2026-12-28, S2705)
+
+- **Measurements**: S2556 landed at 17:15Z and the lane's runner served it from 17:17Z, but the watchdog of 16:31:54Z ran on its old build until
+  it ended at 20:30Z: 57 session-desks, measure-readers and spec-fidelity runs, 5,210 k tokens, kept their cache an hour, and none after.
+- **Weighed**: a further attempt after the entry of 2026-12-24 (`history/08.md`, `make watchdog-restart`), not enough because nothing enforced
+  the rule: the command waits for someone who knows that a landed change is served by the watchdog. The cause: a process that outlives its build.
+- **Weighed**: the new build taken at every move of it, or once the watch has stood 30 minutes (GUESS).
+- **Rejected**: at every move: the kept tools change up to ten times an hour, and a start forgets what the watch holds in memory alone.
+- **Rejected**: a line that tells the session to run the command: a wake for what a program does.
+- **Taken**: `watchdog_guarded` as it now reads. `make watchdog-restart` stays, for a change wanted at once.
+- **Reopens**: a watch over 40 minutes behind the kept tools' program, or something it should have said lost at a `took-build` line.
+
 ## A stop on the GM's word, made again every two hours (2026-12-28, S2126)
 
 - **Measurements**: on 2026-12-27 the GM had the scheduler off from 06:43:58Z; the waiter woke the session at 08:44:49Z, 10:44:59Z and

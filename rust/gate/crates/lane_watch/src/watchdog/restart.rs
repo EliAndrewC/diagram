@@ -3,6 +3,9 @@
 // `make watchdog-restart`: the running watchdog taken onto the kept tools' current build in one step. A stop and a start were two, and
 // the second was forgotten: on 2026-12-24 the watchdog stood off until the GM asked.
 //
+// And with nobody asking ([`outrun`]): a watch that nothing woke went on for hours starting the desk's helpers and the readers by the rules
+// of its old build, 57 launches in the 3.2 hours after S2556 landed. The lane's runner does the same for itself (`lane_batch`'s `built.rs`).
+//
 // The watch itself makes the change: at its next step it lets its lock go and runs `l7r-gate.sh lane watchdog` in its own place
 // (`exec`), as the lane's runner does. Its process, and so the hook entry or background command that waits on it, stays, and is still
 // woken by its exit; one started from here would wake no session. The command waits until the new one's start is on the log.
@@ -13,6 +16,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use l7r_gate_core::Reply;
+use l7r_gate_lane_base::program::same_program;
 use l7r_lane::lane_wake::WATCHDOG_LOCK;
 use l7r_lane_facts::runner::lock_held;
 use serde_json::json;
@@ -31,6 +35,37 @@ pub const GATE_VAR: &str = "L7R_WATCHDOG_GATE";
 const WAIT_S: f64 = 90.0;
 // PROCESS: NONE - How often it reads the log again: a polling interval, in seconds.
 const POLL_S: f64 = 1.0;
+
+// GUESS knob: how long a watch stands before it takes a new build unasked. The kept tools change some ten times an hour, and what a
+// watch holds in memory alone starts afresh with each start: a grace begun, and what its wait has told of (`crate::wake::step::Waiter`).
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`
+pub const STANDS_S: f64 = 1800.0;
+// The line of the watchdog's log that says a watch took a new build unasked.
+pub const TOOK: &str = "took-build";
+
+// The kept tools' current `l7r-gate`, for a process that their launcher started from them (`L7R_GATE_STARTED`, `good/l7r-gate` or
+// `good.<commit>/l7r-gate`). None for a tree's own build or a test, which follow no kept tools.
+fn kept(env: &dyn Fn(&str) -> Option<String>) -> Option<PathBuf> {
+    let started = PathBuf::from(env("L7R_GATE_STARTED")?);
+    let dir = started.parent()?;
+    let name = dir.file_name()?.to_str()?;
+    (name == "good" || name.starts_with("good."))
+        .then(|| dir.with_file_name("good").join("l7r-gate"))
+}
+
+// Whether the kept tools' program is another than `running`. One that is not there, as while a new build is laid, is no new one.
+#[must_use]
+pub fn outrun(env: &dyn Fn(&str) -> Option<String>, running: &Path) -> bool {
+    kept(env).is_some_and(|k| k.is_file() && !same_program(running, &k))
+}
+
+// Records at `now` that the watch takes the new build.
+//
+// # Errors
+// The line cannot be written.
+pub fn took(common: &Path, now: f64) -> Result<(), String> {
+    super::record(common, &json!({"utc": stamp(now), "t": now, "event": TOOK}))
+}
 
 // Whether the watch started at `since` was asked to restart.
 #[must_use]
