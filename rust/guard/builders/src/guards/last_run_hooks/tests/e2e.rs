@@ -27,6 +27,9 @@ fn gated(tag: &str, goals: &str, first: &str, then: &str) -> World {
         write_executable(&to, &text);
     }
     let (base, stands) = (w.base.display(), poll::stands(&w.base));
+    // the event log's writer, which keeps the words it was given
+    let gate = format!("#!/bin/sh\necho \"$*\" >> {base}/logged\n");
+    write_executable(&w.tree.join("scripts/gates/l7r-gate.sh"), &gate);
     let recipe = format!(
         "{goals}:\n\t@echo ran >> {base}/count; {first}; echo one; until [ -e {base}/gate ] || ! {stands}; do sleep 0.05; done; {then}\n"
     );
@@ -145,6 +148,27 @@ fn a_cut_call_s_check_goes_on_is_followed_to_its_end_and_answers_the_next_ask() 
     let words: Vec<&str> = last.trim_end().split('\t').collect();
     assert_eq!([words[0], words[1]], ["builder-checks", "2"]);
     assert_eq!([words[3], words[5]], ["stands", CHECK]);
+    // the one run of the four calls logged its own time around make, each span with its start first
+    // Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+    let log = || std::fs::read_to_string(w.base.join("logged")).unwrap_or_default();
+    assert!(within(|| log().ends_with('\n')));
+    let line = log();
+    let words: Vec<&str> = line.split_whitespace().collect();
+    let whose = ["--src", "gate", "--make", "builder-checks"];
+    assert_eq!(
+        (line.lines().count(), &words[5..9]),
+        (1, &whose[..]),
+        "{line}"
+    );
+    let spans: Vec<Vec<&str>> = words[9..].iter().map(|s| s.split(':').collect()).collect();
+    assert_eq!(
+        [spans[0][0], spans[1][0]],
+        ["run-start", "run-keep"],
+        "{line}"
+    );
+    let at =
+        [spans[0][1], spans[0][2], spans[1][1], spans[1][2]].map(|t| t.parse::<f64>().unwrap());
+    assert!(at.is_sorted(), "{line}");
 }
 
 // Kept: the watch, its locks and its signal are the kernel's. A run no call follows ends itself once its code moved, and leaves no process.

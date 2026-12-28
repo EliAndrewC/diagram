@@ -94,6 +94,10 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.research_waiter_named"
     },
     {
+      "file": "scripts/gates/last-run.sh",
+      "citation": "# PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
       "file": "scripts/hooks/lib/build-slot.sh",
       "citation": "# PROCESS: GATE_TIME_ATTRIBUTED.units_named"
     }
@@ -103,10 +107,12 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/page-session-rules.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/03.md",
@@ -149,9 +155,11 @@
     "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
     "rust/gate/crates/rustc_base/src/why.rs",
     "rust/gate/crates/rustc_base/src/why/tests.rs",
+    "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
     "rust/guard/shared/event_log/src/waiter.rs",
     "rust/guard/shared/event_log/src/waiter/tests.rs",
     "scripts/gates/callgrind.sh",
+    "scripts/gates/last-run.sh",
     "scripts/hooks/lib/build-slot.sh",
     "tests/hooks/test-l7r-gate.5.sh"
   ],
@@ -219,6 +227,14 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S2285"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S2286"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S2293"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -370,6 +386,14 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "tests/hooks/test-last-run-hooks.sh"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S1259"
     },
     {
@@ -383,6 +407,14 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S2285"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S2286"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S2293"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
@@ -607,12 +639,20 @@
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
     },
     {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
       "file": "rust/guard/shared/event_log/src/waiter.rs",
       "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
     },
     {
       "file": "rust/guard/shared/event_log/src/waiter/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
+    },
+    {
+      "file": "scripts/gates/last-run.sh",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",

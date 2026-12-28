@@ -14,6 +14,7 @@
     {"kind": "looks", "task": "S1452", "rule": "clock_read", "figures": {"works": {"by_hand": "the session: trial lines written since the landing (docs/process/audits/citation-trials/<feature>-T<n>.md) whose working min is not what make spent TASK= prints for the task, or that give no elapsed minutes beside it; 76 of 80 gave the elapsed time as working on 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: close-outs since the landing stopped at their figures step (step 7 of .claude/workflows/close-out.js); above 0 is a miss"}, "used": {"by_hand": "the session: trial lines written since the landing that hold working minutes; 0 beside a close-out of a conversion is a miss"}}},
     {"kind": "looks", "task": "S1259", "rule": "compile_by_crate", "figures": {"works": {"by_hand": "the session: slot-wait lines of the event logs (.git/l7r-events/*.jsonl) holding both ticket and scratch true, by grep and jq; 0 on 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: slot-wait lines holding scratch true and no ticket where a measurement has held scratch slots since; 0 beside such a run is a miss"}, "used": {"by_hand": "the session: slot-wait lines holding ticket, a compiler token's waits; 223 on 2026-12-26, 0 a day is a miss"}}},
     {"kind": "looks", "task": "S2204", "rule": "suspend_told", "figures": {"works": {"by_hand": "the session: Phase lines of <git common dir>/l7r-events/*.jsonl since the landing, over 300 s, whose span holds a gap over 300 s in the utc of l7r-events/samples/mem-samples*.jsonl, and that have no asleep; 1 on 2026-12-27 before the change, above 0 is a miss"}, "unbroken": {"by_hand": "the session: Phase lines holding asleep whose span the samples cover with no gap over 60 s; 0 before the change, above 0 is a miss"}, "used": {"by_hand": "the session: Phase lines holding asleep, by grep; 0 before the change, 0 beside a gap over 300 s that a step ran across is a miss"}}},
+    {"kind": "looks", "task": "S2293", "rule": "parts_with_total", "figures": {"works": {"by_hand": "the session: over the lines of <git common dir>/l7r-events/usage/usage.jsonl since S2286 landed, the held minutes (first figures) of the rows `make builder-checks: no step recorded` and `make rust-test: no step recorded`, as a share of all held minutes of rows opening checks:, compiling, running tests or make; 180 of 565 min (32%) on 2026-12-28 before, above 10% is a miss (a GUESS)"}, "unbroken": {"by_hand": "the session: runs of a held check since the landing whose live/<run>/rc was never written though no call or edit stopped them, told as `was stopped before its end`; 0 is right, above 0 is a miss"}, "used": {"by_hand": "the session: lines of the event logs (.git/l7r-events/*.jsonl) with step run-start, by grep; 0 before the change, 0 a day is a miss"}}},
     {"kind": "looks", "task": "S2285", "rule": "blocking_told_apart", "figures": {"works": {"by_hand": "the session: lines of <git common dir>/l7r-events/usage/usage.jsonl since the landing that name tasks and hold a held field, whose first figures do not add up to minutes.wall less minutes.unattributed and the idle category within 0.2 min, or whose largest first figure is a row naming two make targets or no step recorded; more than 1 in 10 is a miss (a GUESS)"}, "unbroken": {"by_hand": "the session: hand-in lines of usage.jsonl since the landing whose parts are unknown; 0 of the last 139 on 2026-12-28T05:50Z, above 0 is a miss"}, "used": {"by_hand": "the session: lines of the event logs (.git/l7r-events/*.jsonl) whose makes hold task-time-turns-and-tokens; 0 at the third look is a miss"}}},
     {
       "kind": "event",
@@ -49,6 +50,14 @@
     }
   ],
   "untested_by_design": [
+    {
+      "tests": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
+      "why": "how a check outlives its call and answers the next ask, the rules of CHECK_OUTLIVES_ITS_CALL; the one test of a rule here names it"
+    },
+    {
+      "tests": "tests/hooks/test-last-run-hooks.sh",
+      "why": "when a kept output answers, a rule of EXPENSIVE_RUN_NOT_REPEATED; its runs log no step"
+    },
     {
       "tests": "rust/gate/crates/measure_time/src/measure/spent/tests.rs::a_streamed_message_counts_once_and_transcripts_fold_together",
       "why": "how a transcript's tokens are summed, which no rule of the card states"

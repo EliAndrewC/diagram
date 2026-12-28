@@ -64,9 +64,14 @@
 # WHAT IT DECIDES IS SPLIT FROM WHAT IT READS AND STARTS (491 T25): each decision is a function of this file, and [main] alone runs them,
 # so a test sources the file, which starts nothing, and hands a decision its readings - the code, the locks, the pauses - as functions
 # of its own (`last_run_hooks/tests/decisions.rs`). A whole run of it, some 0.5 s on a loaded host, is what a test need not pay.
+# PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total
+# ITS OWN TIME IS LOGGED (S2293): the event log gets a run's `run-start`, from the call to make, and its `run-keep`, from make's end to the
+# answer. No step held them: 2 to 15 s a call before make on 2026-12-28, 04:00Z to 06:20Z. The worker writes both once the answer is given, so no
+# call waits for it. A hand-in logs its own steps; a run ended early logs neither.
 # MAKE ITSELF: FRESH= (a new run asked for by name); a goal beside GOALS, which may write; a flag but for -C, -j and those that change
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
+BEGAN=${EPOCHREALTIME/,/.}
 GOALS=' builder-checks crate-checks rust-test builder-done decide plan-delta process-refs guard-messages '
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
@@ -439,22 +444,31 @@ other_hand_in() {
   done
 }
 
+# The spans given, in the event log, as steps of the check: by the gate as it is built, and none where the tree has no gate.
+logged() {
+  local top
+  top=$(git -C "$at" rev-parse --show-toplevel) && [ -x "$top/scripts/gates/l7r-gate.sh" ] || return 0
+  L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1 "$top/scripts/gates/l7r-gate.sh" measure event-log phase --root "$top" --src gate --make "${goals%% *}" "$@"
+}
+
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted
 # THE WORKER: make to its end. Its lock is fd 9, taken by the call that started it and closed in everything it starts.
 work() {
-  local store=${worker%/live/*} printed=$worker/part watch whole k
+  local store=${worker%/live/*} printed=$worker/part watch whole k made ended
   echo $$ > "$worker/pid"
   # a hand-in's own checks write no state of it: it would read as moved; nor do a suite's, whose fixtures are not this tree
   [ -n "$hand$unkept" ] || export L7R_LAST_RUN_STATE=$worker/state L7R_LAST_RUN_BESIDE=$set_apart
   # its wait is the shell's own read of a pipe nothing writes: a `sleep` would outlive the watch
   { exec 5<> <(:); while :; do read -rt "$WATCH" -u 5; looked "$worker"; done; } 9>&- &
   watch=$!
+  made=${EPOCHREALTIME/,/.}
   if [ -z "$apart" ]; then
     make "$@" > "$printed" 2>&1 9>&-
     rc=$?
   else
     { { make "$@" | tee -a "$printed" > "$worker/out"; exit "${PIPESTATUS[0]}"; } 2>&1 >&3 | tee -a "$printed" > "$worker/err"; rc=${PIPESTATUS[0]}; } 3>&1 9>&-
   fi
+  ended=${EPOCHREALTIME/,/.}
   kill "$watch" 2>/dev/null
   wait "$watch" 2>/dev/null
   whole=$(BESIDE=("${TEXTS[@]}") CODE=("${ALL[@]}") own=''; code && side)  # no crate set apart, no revision named: what --last compares
@@ -465,6 +479,7 @@ work() {
     find "$store" -maxdepth 1 -name '*.log' -printf '%T@ %p\n' | sort -rn | tail -n +$((KEEP + 1)) | while read -r _ old; do rm -f "$old" "${old%.log}.rc" "${old%.log}.ran"; done
   fi
   printf '%s\n' "$rc" > "$worker/rc"
+  [ -n "$hand" ] || (logged "run-start:$BEGAN:$made:0" "run-keep:$ended:${EPOCHREALTIME/,/.}:0" &) < /dev/null > /dev/null 2>&1 9>&-
   exit 0
 }
 
@@ -533,7 +548,7 @@ taken() {
   if [ -z "$joined" ]; then
     exec 9> "$d/run" && flock 9
     # started by a shell that ends, so no child of this call: the harness ends a call's whole tree of processes
-    (L7R_LAST_RUN_WORKER=$d L7R_LAST_RUN_APART=$apart L7R_LAST_RUN_WATCH_S=$WATCH L7R_LAST_RUN_LOOK_S=$LOOK setsid bash "${BASH_SOURCE[0]}" "$@" < /dev/null > /dev/null 2>&1 7>&- 8>&- &)
+    (L7R_LAST_RUN_WORKER=$d L7R_LAST_RUN_BEGAN=$BEGAN L7R_LAST_RUN_APART=$apart L7R_LAST_RUN_WATCH_S=$WATCH L7R_LAST_RUN_LOOK_S=$LOOK setsid bash "${BASH_SOURCE[0]}" "$@" < /dev/null > /dev/null 2>&1 7>&- 8>&- &)
     exec 9>&-
     printf '%s\n' "${d##*/}" > "$store/live/$name"
   fi
@@ -552,7 +567,8 @@ main() {
   fi
   PATH=$(bare_path); export PATH
   id=${L7R_LAST_RUN:-} again=${L7R_LAST_RUN_AGAIN:-} worker=${L7R_LAST_RUN_WORKER:-} apart=${L7R_LAST_RUN_APART:-}
-  unset L7R_LAST_RUN L7R_LAST_RUN_AGAIN L7R_LAST_RUN_WORKER L7R_LAST_RUN_APART L7R_LAST_RUN_WATCH_S L7R_LAST_RUN_LOOK_S L7R_LAST_RUN_BESIDE
+  BEGAN=${L7R_LAST_RUN_BEGAN:-$BEGAN}
+  unset L7R_LAST_RUN L7R_LAST_RUN_AGAIN L7R_LAST_RUN_WORKER L7R_LAST_RUN_BEGAN L7R_LAST_RUN_APART L7R_LAST_RUN_WATCH_S L7R_LAST_RUN_LOOK_S L7R_LAST_RUN_BESIDE
   read_words "$@"
   [ -z "$hand" ] || export L7R_HAND_IN_HELD=1
   if [ "$how" = refused ]; then

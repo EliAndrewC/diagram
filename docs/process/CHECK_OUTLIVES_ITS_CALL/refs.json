@@ -82,6 +82,8 @@
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-28/s2165-coverage-reruns/results.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
+    "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+    "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/NO_POLLING/history.md",
     "docs/process/NO_POLLING/refs.json",

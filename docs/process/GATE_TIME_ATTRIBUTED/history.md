@@ -222,3 +222,14 @@
   again: that report reads the log alone (`TASK_USAGE_LOGGED.reported_from_log_alone`), and transcripts are deleted.
 - **Rejected**: the older lines written again, as in S2209: a task logged before this says so in its table.
 - **Reopens**: a task's table whose largest row does not say what was waited for: two make targets in one row, or no step recorded.
+
+## A check's time around make has its steps (2026-12-28, S2293)
+
+- **Weighed**: a further attempt after S2285, not enough because it had a check's time told by its steps and `last-run.sh`, which holds a builder's
+  check, wrote none. So: steps of its own; or its time left under `no step recorded`.
+- **Taken**: `parts_with_total`: a run's `run-start`, from the call to make, and `run-keep`, from make's end to the answer. Of the 14 calls from
+  04:00Z to 06:21Z on 2026-12-28 that began with `make builder-checks` and had a step, each had 2 to 15 s before the first.
+- **Rejected**: the lines written by the call: each builder would wait for a launcher's start. The run's own process writes them once it has
+  answered.
+- **Rejected**: steps for what `l7r-rust` does at its two ends: S2286 names those, in the same files.
+- **Reopens**: a finished task's table whose largest row is a check's `no step recorded`, once S2286 has landed.
