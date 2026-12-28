@@ -144,6 +144,18 @@
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S2096"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S2146"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "S2174"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
       "name": "477 T96"
     },
     {
@@ -193,6 +205,10 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/history.md",
       "name": "528 T65"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/history.md",
+      "name": "530 T23"
     },
     {
       "file": "docs/process/REVIEWER_CALIBRATION/ident.json",
@@ -325,6 +341,46 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-26T19-49-58Z/calibration.txt",
       "name": "483 T26"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-28T03-48-57Z/calibration.txt",
+      "name": "S2016"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-28T03-48-57Z/calibration.txt",
+      "name": "S2073"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-28T03-48-57Z/calibration.txt",
+      "name": "S2088"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-28T03-48-57Z/calibration.txt",
+      "name": "S2174"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-28T03-48-57Z/calibration.txt",
+      "name": "S2192"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-28T03-48-57Z/calibration.txt",
+      "name": "477 T358"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-28T03-48-57Z/calibration.txt",
+      "name": "479 T14"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-28T03-48-57Z/calibration.txt",
+      "name": "479 T29"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-28T03-48-57Z/calibration.txt",
+      "name": "483 T26"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-28T03-48-57Z/calibration.txt",
+      "name": "530 T23"
     }
   ],
   "rules": [

@@ -142,3 +142,19 @@
   - `measurements/results/2026-12-26T19-49-58Z/` (`measurements.jsonl` line 6, base `fabd0b5993`): 24 reviewers, none too harsh or
     too lenient, four under 20 runs; 2 marks, both untied; 3 of 349 capped-round rulings that say read `overturned`, all
     `spec-fidelity`'s; 194 accepts silent, 696 `ask` rulings unread.
+
+## The trigger fallen due again: the first mark tied to a reviewer (2026-12-27, S2146)
+
+- **Weighed**: the lines left as they are, against moving `LENIENT_PASS` on the first mark `too_lenient` could read, which the entry above
+  named as what reopens it; owed at 280 landed tasks to the 100.
+- **Taken**: all left: every reviewer over 20 runs reads within. The tied mark is S2174's, of 530 T23, whose change stopped every
+  make target where the environment holds no `SHELL`. The `spec-fidelity` run it is tied to judged that small change's process rule alone,
+  never the Makefile line at fault, so it shows no leniency; and `spec-fidelity` passes 0.658 of its runs, far under the 0.9.
+- **Rejected**: reading `translation-check`'s pass rate, 0.985 to 0.495 on the same 912 runs, as a reviewer grown harsher: S2096
+  (`060da4e51e`) put right 456 of its old ledger rows, which had called a reply with findings clean. The 0.985 was the wrong one, and
+  above the 0.9: a mark tied to it then would have read it too lenient falsely.
+- **Reopens**: a mark tied to a run that judged the very change at fault.
+- **Measurements**:
+  - `measurements/results/2026-12-28T03-48-57Z/` (`measurements.jsonl` line 7, base `6898a8d7c7`): 24 reviewers, none too harsh or
+    too lenient, four under 20 runs; 6 marks, 5 untied; 3 of 363 capped-round rulings that say read `overturned`, all
+    `spec-fidelity`'s; 194 accepts silent, 699 `ask` rulings unread.
