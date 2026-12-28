@@ -1,4 +1,4 @@
-# Feature 532: the software factory becomes a project of its own, and the maps stay here
+# Feature 532: the software factory becomes a project of its own, `karo`, and the maps stay here
 
 **Created**: 2026-12-28
 
@@ -10,13 +10,14 @@
 
 **Approved**: the GM, 2026-12-28, "I'd like to pull the software factory stuff we're working on now out into its own separate project and keep the map stuff here"
 
-**Input**: `request.md`, "2026-12-28, 9:42 AM ET: the split proposed", approved in the section after it
+**Input**: `request.md`, "2026-12-28, 9:42 AM ET: the split proposed", approved in the section after it; its name in the last section
 
 ## Why
 
 The GM, 2026-12-28: "I'd like to pull the software factory stuff we're working on now out into its own separate project and keep the map
 stuff here", and "Something I'd like to prioitize this week, ideally starting today". The session answered with five stages, and the GM
-approved them. "The factory" here is the tooling that files, builds, checks, reviews and lands work; its name is not chosen yet.
+approved them. The factory is the tooling that files, builds, checks, reviews and lands work. As a project its name is `karo`
+(the GM, 2026-12-28: "I like `karo` a lot so let's go with that"); its side of the sort is still called "factory", as in the proposal.
 
 ## Scope
 
@@ -26,7 +27,6 @@ in; this spec and its plan are then amended with their requirements and tasks.
 Out:
 
 - The research tools: they stay with the maps, since they serve the research record.
-- The factory's name.
 - An estimate of stage 3 before stage 1 is done.
 
 ## Stage 1: draw the line
@@ -37,17 +37,20 @@ decisions naming maps, research or the setting (`request.md`). The program's cou
 
 - **FR-001**: A program lists every file git tracks, every process decision and every open task, those of open features and the standalone
   ones alike, and gives each exactly one of three sides: factory, map project or project settings.
-- **FR-002**: Project settings are what the factory reads to learn about the project it works on: its folders, names, words and limits.
+- **FR-002**: Project settings are what `karo` reads to learn about the project it works on: its folders, names, words and limits.
 - **FR-003**: The research tools are on the map project's side.
 - **FR-004**: What the program cannot place it lists as unplaced, never guessing. A session places each by hand, in a committed file the
   program reads, with a reason. Stage 1 is done when nothing is unplaced.
 - **FR-005**: An item that serves both sides is placed by its main use, and what it holds of the other side is counted as ties.
 - **FR-006**: The program counts the ties, each with its place, by kind:
-  - factory code built on map code;
+  - factory code built on code of the map project's side, the research tools included;
   - factory code that names a folder or file of the map project;
-  - factory code that names maps, research or the setting in any other way;
+  - factory code that names maps, research or the setting in any other way. A word counts only where it means the map project's own, never as
+    a programming term such as `.map(` or `HashMap`;
   - a factory process decision or document that names any of these;
-  - map code built on factory code. This kind is not to be removed: it shows what the map project will need from the factory's fixed version.
+  - a file, decision or task on the map project's side that holds factory rules or code;
+  - code of the map project's side built on factory code. This kind is not to be removed: it shows what the map project will need from the
+    fixed version of `karo`.
 - **FR-007**: The program can be run again at any time on the tree as it then stands, so stage 3's progress is read from the same counts.
 - **FR-008**: From the counts, stage 1 ends with an estimate of stage 3, given to the GM with them: for each kind of tie, how many there are,
   how they would be removed, the tasks that takes, and what the estimate rests on.
@@ -60,11 +63,12 @@ decisions naming maps, research or the setting (`request.md`). The program's cou
   file, the line and the word, and says that the name belongs in the project's settings.
 - **FR-010**: A tie that stood before the change is not refused, so work on a file that holds one is not held up.
 - **FR-011**: The check reads the sides and the words from the lists stage 1 commits, in the tree it judges, so the two never disagree.
-- **FR-012**: A new file the program cannot place is refused until it is placed.
-- **FR-013**: The check has no escape. Where the side is wrong, the placing is corrected in stage 1's file, with its reason, in the same
-  change.
-- **FR-014**: The check is shown to refuse a planted tie of each of the three kinds, and to pass a clean factory change and a map change
-  that names maps.
+- **FR-012**: A new code file the program cannot place is refused until it is placed; any other is listed as unplaced at the next count.
+- **FR-013**: The check has no escape. Where a side or a word is wrong, it is corrected in stage 1's committed lists, with its reason, in the
+  same change.
+- **FR-014**: The check is shown to refuse a planted tie of each of the three kinds, and to pass a clean factory change, a factory change that
+  uses a programming term such as `.map(`, and a map change that names maps. The planted text stands in a small made-up project in the
+  check's tests, with lists and words of its own and none of the map project's, so the check does not refuse its own tests.
 
 ## Builders during the split
 
@@ -78,10 +82,10 @@ decisions naming maps, research or the setting (`request.md`). The program's cou
 - **SC-003** (stage 2): from the day the check lands, a second run of the count shows no tie of the first three kinds that a later change
   added.
 - **SC-004** (stage 3, the ties removed): names and folders stand in each project's settings, and the program counts no tie of the first
-  four kinds.
-- **SC-005** (stage 4, proved): on a small sample project that has nothing to do with maps, the factory takes a task from filing to landing,
-  with only that project's settings written for it and no change to the factory's code.
-- **SC-006** (stage 5, moved): the factory is in a repository of its own with its history. The map project uses a fixed version of it, and
+  five kinds.
+- **SC-005** (stage 4, proved): on a small sample project that has nothing to do with maps, `karo` takes a task from filing to landing,
+  with only that project's settings written for it and no change to `karo`'s code.
+- **SC-006** (stage 5, moved): `karo` is in a repository of its own with its history. The map project uses a fixed version of it, and
   moves to a newer one only when we choose. A map task is built and landed on that version.
 
 ## Choices
@@ -92,8 +96,11 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - An item has one side, by its main use, rather than a fourth side for mixed ones (FR-005).
 - The check reads code alone, tests included: programs, scripts and make files. Process decisions and documents are counted in stage 1 and
   mended in stage 3, but a new tie in one is not refused, since the proposal says "code".
-- The check has no escape (FR-013); a wrong placing is corrected instead.
+- The check has no escape (FR-013); a wrong side or word is corrected instead.
 - How the history goes along is left to stage 5's plan. This repository's own history is not rewritten either way
   (`HISTORY_NEVER_REWRITTEN`).
 
 ## Review history
+
+- 2026-12-28, round 1: CHANGES REQUIRED, 4 items (research tools in both build kinds; factory matter in map files; programming terms and
+  wrong words; unplaced new code files alone), applied, with the name `karo`.
