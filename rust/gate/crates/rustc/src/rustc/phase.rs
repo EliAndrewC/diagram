@@ -32,6 +32,10 @@
 // reader goes by the span for those. WHY JSON and not the `Checking` lines: every pass runs `--quiet`, which prints none. The JSON
 // build leaves the run after it fresh, and a red pass's diagnostics stay rendered on stderr.
 //
+// WHAT A STEP USED: the line of a step that ran programs - `build`, `check`, `cover-build`, `cover-run`, `test`, a joined call's
+// `lint-joined` - says their processor seconds, `cpu` (`spent.rs`), so that a slow one is told from a waiting one. A `lint` line has none,
+// since its passes may have run on other threads, nor has `format`. `shared-build` says its server's own.
+//
 // WHICH CRATES, AND WHY EACH: the same lines carry `units` (`rustc_base`'s `why.rs`), a red build's too.
 //
 // PROCESS: GATE_TIME_ATTRIBUTED.suspend_told
@@ -52,15 +56,11 @@ use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
 use l7r_gate_rustc_base::line::Line;
 use serde_json::{json, Value};
 
-use super::{shown, slot, Ran, World};
+use super::{shown, slot, spent, Ran, World};
 
 // The span under which a run's own reading or lock wait ([`stretch`]) writes no line: each check of a run reads, most in well under it.
 // PROCESS: GUESS - a second, the bar under which a compile's span is read as nothing compiled too
 pub(super) const UNSAID: Duration = Duration::from_secs(1);
-
-// The clock ticks a second in which `/proc` counts processor time, the same on every Linux this runs on.
-// PROCESS: NONE
-const TICKS: f64 = 100.0;
 
 // The message format a counted compile asks for: cargo's messages as JSON on stdout, its diagnostics rendered on stderr as ever.
 pub(super) const JSON: &str = "--message-format=json-render-diagnostics";
@@ -209,11 +209,7 @@ pub(super) fn wrote<P: AsRef<Path>>(
 
 // The processor seconds this process and the children it has waited for have used so far; none where the system does not say.
 fn used() -> Option<f64> {
-    let said = std::fs::read_to_string("/proc/self/stat").ok()?;
-    // the name in brackets may hold a space; after it the state is the first word, and the four times the twelfth to the fifteenth
-    let words = said.rsplit_once(')')?.1.split_whitespace();
-    let ticks: Vec<u32> = words.skip(11).take(4).flat_map(str::parse).collect();
-    (ticks.len() == 4).then(|| f64::from(ticks.iter().sum::<u32>()) / TICKS)
+    spent::of(Path::new("/proc/self/stat"))
 }
 
 // `go`, a stretch of a run over `manifests` that compiles and tests nothing, as the step `step`: a line only where it took as long as the
@@ -233,7 +229,7 @@ pub(super) fn stretch<T>(
         let crates: Vec<String> = manifests.iter().map(|m| shown(world, m)).collect();
         let mut fields = serde_json::Map::from_iter([("crates".to_owned(), json!(crates))]);
         if let Some((a, b)) = before.zip(used()) {
-            fields.insert("cpu".into(), json!(((b - a) * 100.0).round() / 100.0));
+            fields.insert("cpu".into(), json!(spent::rounded(b - a)));
         }
         wrote_with(world, step, (began, 0), fields);
     }
@@ -379,5 +375,8 @@ fn write<P: AsRef<Path>>(
         row.insert("git_starts".into(), json!(git));
     }
     compiled.write(&mut row);
+    if let Some(cpu) = spent::since(began) {
+        row.insert("cpu".into(), json!(cpu));
+    }
     put(world, step, row);
 }

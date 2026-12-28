@@ -78,6 +78,7 @@ mod shared;
 mod side;
 mod slot;
 mod specs;
+mod spent;
 mod stale;
 mod standing;
 mod start;

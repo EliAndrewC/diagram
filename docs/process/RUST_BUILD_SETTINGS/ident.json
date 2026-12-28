@@ -131,6 +131,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/shared.rs::a_run_s_line_says_what_its_own_server_used", "why": "the processor seconds on the run's line in the event log, a figure no card rule states"},
     {"tests": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs::a_dev_dependency_a_weak_feature_a_host_build_and_the_platform_are_followed_as_cargo_does", "why": "how the scan follows cargo's own feature resolver over its metadata, plumbing no card rule states"},
     {"tests": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs::an_unlisted_edge_is_passed_over_and_an_optional_dependencys_own_feature_turned_on", "why": "how the scan follows cargo's own feature resolver over its metadata, plumbing no card rule states"},
     {"tests": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs::a_graph_too_small_to_be_the_gate_s_is_named", "why": "the scan's own refusal where the graph it read is not the gate's or could not be read, plumbing no card rule states"},

@@ -25,6 +25,10 @@
   ],
   "untested_by_design": [
     {
+      "tests": "rust/gate/crates/rustc/src/rustc/tests/spent.rs",
+      "why": "the processor seconds on a step's line in the event log, a figure no card rule states"
+    },
+    {
       "tests": "rust/gate/crates/rustc/src/rustc/tests/operations.rs",
       "why": "which commands ask whether make started them, which EVERYTHING_RUNS_THROUGH_MAKE holds"
     },

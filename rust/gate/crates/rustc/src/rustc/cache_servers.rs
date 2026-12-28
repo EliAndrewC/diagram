@@ -47,6 +47,13 @@ fn servers(proc: &Path, socket: &str) -> Vec<(u32, PathBuf)> {
     alive::entries(proc).into_iter().filter_map(of).collect()
 }
 
+// Those on the socket `at`.
+pub(super) fn serving(proc: &Path, socket: &str, at: &Path) -> Vec<u32> {
+    let all = servers(proc, socket).into_iter();
+    all.filter_map(|(pid, its)| (its == at).then_some(pid))
+        .collect()
+}
+
 // Those whose socket has no directory.
 pub(super) fn stranded(proc: &Path, socket: &str) -> Vec<u32> {
     let left = |(pid, at): (u32, PathBuf)| {
@@ -75,9 +82,8 @@ pub(super) fn started(
     let exe = exe.display().to_string();
     let words = own(&[on, cores, &exe, "--start-server"]);
     let ran = run(taskset, &words, settings);
-    let at = settings.get(socket).map(PathBuf::from);
-    let all = servers(proc, socket).into_iter();
-    for (pid, _) in all.filter(|(_, its)| Some(its) == at.as_ref()) {
+    let at = settings.get(socket).map(PathBuf::from).unwrap_or_default();
+    for pid in serving(proc, socket, &at) {
         let mut words = own(&ALL_CORES);
         words.push(pid.to_string());
         run(taskset, &words, &BTreeMap::new());

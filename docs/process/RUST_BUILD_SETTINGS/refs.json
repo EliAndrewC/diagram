@@ -415,6 +415,10 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/shared.rs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S1572"
     },
     {

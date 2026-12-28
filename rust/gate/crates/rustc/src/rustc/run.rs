@@ -12,7 +12,8 @@ use l7r_os::tempdir::TempDir;
 
 use super::tmpfs::{self, Tmpfs};
 use super::{
-    again, alive, drain, git_starts, left, only, own, own_writes, shown, slot, test_args, World,
+    again, alive, drain, git_starts, left, only, own, own_writes, shown, slot, spent, test_args,
+    World,
 };
 
 pub(super) struct Ran {
@@ -84,6 +85,7 @@ pub(super) fn run_seen(
             let err =
                 drain::Reader::start(child.stderr.take().unwrap_or_else(|| unreachable!("piped")));
             let watch = bound.map(|b| b.watch(child.id(), program, out.seen()));
+            spent::ended(child.id());
             let status = child.wait();
             let caught = watch.map(alive::Watch::ended).unwrap_or_default();
             let (mut stdout, mut stderr) = drain::ended(program, &out, &err);

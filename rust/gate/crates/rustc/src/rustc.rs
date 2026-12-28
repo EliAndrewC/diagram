@@ -53,6 +53,7 @@ mod runlock;
 mod shared;
 mod side;
 mod slot;
+mod spent;
 mod stale;
 mod standing;
 mod start;

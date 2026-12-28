@@ -197,7 +197,30 @@ fn every_run_of_a_task_has_the_cache_and_writes_its_own_counts() {
         assert_eq!(lines.len(), run);
         let said = &lines[run - 1];
         assert_eq!((&said["hits"], &said["misses"]), (&json!(7), &json!(2)));
+        assert!(said["cpu"].is_null(), "no server was found: {said}");
     }
+}
+
+// Catches a server's processor time lost, or another run's server read for it.
+#[test]
+fn a_run_s_line_says_what_its_own_server_used() {
+    let place = Place::new(0, SERVED);
+    // promotion's run, whose tree has no crates of a task's own to ask git for
+    place.held(&["check"], "t1");
+    let world = place.world();
+    let env = place.told(&world, &world.shared, &["check"]);
+    let own = env["SCCACHE_SERVER_UDS"].as_str();
+    for (pid, socket, ticks) in [(11, own, 150), (12, "/elsewhere/socket", 900)] {
+        let at = place.proc().join(pid.to_string());
+        std::fs::create_dir_all(&at).unwrap();
+        std::fs::write(at.join("comm"), "sccache\n").unwrap();
+        let told = format!("SCCACHE_START_SERVER=1\0SCCACHE_SERVER_UDS={socket}");
+        std::fs::write(at.join("environ"), told).unwrap();
+        let stat = format!("{pid} (sccache) S 1 2 3 4 5 6 7 8 9 10 {ticks} 25 0 0 20\n");
+        std::fs::write(at.join("stat"), stat).unwrap();
+    }
+    world.shared.ended(&world);
+    assert_eq!(place.lines(STEP)[0]["cpu"], json!(1.75));
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.

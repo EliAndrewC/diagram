@@ -31,7 +31,7 @@
 // token cargo took for it, names the build's fifo and ends with the build. The server only reads and writes the cache.
 //
 // ONE SERVER A RUN, on a socket of its own, started by the first build that asks once it holds its place (0.04 s) and stopped as the
-// run ends: so its counts are the run's alone, written as one `Phase` line ([`STEP`], `hits` and `misses`). A task's are of the crates it did
+// run ends: so its counts are the run's alone, written as one `Phase` line ([`STEP`], `hits` and `misses`, and `cpu`, what the server used). A task's are of the crates it did
 // not change, so `hits` of the two is the share of them served. Where the cache is not installed or does not start, a build is a plain one.
 // A run stopped by a signal stops no server: the next to start one ends it (`cache_servers.rs`).
 //
@@ -333,19 +333,21 @@ impl Shared {
         let Some(Some(server)) = cache.server.get() else {
             return;
         };
-        let said = super::phase::stretch(world, "cache-stop", &[], || {
+        let (said, cpu) = super::phase::stretch(world, "cache-stop", &[], || {
             let said = cache.ask(server, &["--show-stats", "--stats-format", "json"]);
+            let cpu = cache.used(server);
             cache.ask(server, &["--stop-server"]);
             if cache.promotion {
                 used(&cache.dir);
             }
-            said
+            (said, cpu)
         });
         let (hits, misses) = counts(&said.stdout);
         let fields = [("hits", hits), ("misses", misses)];
         let fields = fields.map(|(k, n)| (k.to_owned(), json!(n)));
+        let cpu = cpu.map(|s| ("cpu".to_owned(), json!(s)));
         let ran = (server.began, said.code);
-        super::phase::wrote_with(world, STEP, ran, fields.into_iter().collect());
+        super::phase::wrote_with(world, STEP, ran, fields.into_iter().chain(cpu).collect());
     }
 }
 
@@ -519,6 +521,13 @@ impl Cache {
     fn ask(&self, server: &Server, words: &[&str]) -> Ran {
         let exe = self.exe.display().to_string();
         run(&exe, &super::own(words), &self.settings(server))
+    }
+
+    // The processor seconds the server has used, reading and writing the cache: the compiles are not its own. None where it is not found.
+    fn used(&self, server: &Server) -> Option<f64> {
+        let at = server.dir.join("socket");
+        let pid = cache_servers::serving(&self.proc, SOCKET, &at).pop()?;
+        super::spent::of(&self.proc.join(pid.to_string()).join("stat"))
     }
 
     fn start(&self) -> Option<Server> {
