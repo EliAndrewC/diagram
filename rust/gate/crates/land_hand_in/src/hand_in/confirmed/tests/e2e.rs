@@ -89,6 +89,15 @@ fn a_green_over_files_that_moved_while_it_ran_is_not_kept() {
         ok && said.contains(" NOT BUILT: ") && said.contains(" FOR THE SESSION: "),
         "{said}"
     );
+    // the text in a call of its own, which a guard's refusal of the hand-in's call leaves standing.
+    // Asserts BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in.
+    has(
+        &said,
+        "Two Bash calls in ONE message, its text in the first alone",
+    );
+    has(&said, "&& cp <scratch> <the REPORT path>`");
+    // would catch the turn 145 of 325 builders spent on writing the commit into a report already in place (S2539)
+    has(&said, "no commit id is added and it is not read again");
     let greens = || {
         let at = git(&t01, &["rev-parse", "--absolute-git-dir"]);
         std::fs::read_to_string(Path::new(&at).join("builder-green")).unwrap()

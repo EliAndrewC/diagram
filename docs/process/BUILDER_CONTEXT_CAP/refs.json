@@ -3170,6 +3170,10 @@
       "rule": "BUILDER_CONTEXT_CAP.stop_point_split"
     },
     {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
+    },
+    {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
       "rule": "BUILDER_CONTEXT_CAP.builders_only"
     },

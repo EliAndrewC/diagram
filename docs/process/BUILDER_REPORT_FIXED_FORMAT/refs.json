@@ -86,6 +86,14 @@
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "S2539"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "S2543"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
       "name": "S2577"
     },
     {
@@ -135,6 +143,14 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
       "name": "S2233"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
+      "name": "S2539"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
+      "name": "S2543"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
@@ -273,6 +289,14 @@
       "name": "523 T33"
     },
     {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-28/s2543-after-the-hand-in/results.md",
+      "name": "S2539"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-28/s2543-after-the-hand-in/results.md",
+      "name": "S2543"
+    },
+    {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
       "name": ".claude/agents/builder.md"
     },
@@ -313,6 +337,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.fields_fixed"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in"
     },
     {
       "file": "scripts/gates/builder-green.sh",

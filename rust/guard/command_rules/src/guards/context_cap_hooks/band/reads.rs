@@ -9,9 +9,11 @@
 use l7r_text::shape::shlex;
 use l7r_text::spelled::{command_at, name_of};
 
-// The programs that read whatever their words; `cd`, `pushd` and `export` open most commands a brief gives.
+// The programs that read whatever their words; `cd`, `pushd` and `export` open most commands a brief gives, and
+// `[` asks whether the check before a hand-in was green.
 pub(super) const PLAIN: &[&str] = &[
-    "cd", "pushd", "export", "head", "tail", "grep", "cut", "cat", "echo", "ls", "wc", "tr",
+    "cd", "pushd", "export", "head", "tail", "grep", "cut", "cat", "echo", "ls", "wc", "tr", "[",
+    "test",
 ];
 
 // Whether the simple command `shown` (as its command wrote it, quotes and all) only reads.

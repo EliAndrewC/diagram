@@ -75,7 +75,7 @@ same() {
 # PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named
 form() {
   cat <<'FORM'
-builder-green: the report's form. Write it in the hand-in's own command, never before: `cat > <scratch> <<'E'`, then `timeout 170 make builder-done ... && cp <scratch> <the REPORT path>`.
+builder-green: the report's form. Two Bash calls in ONE message, its text in the first alone: `cat > <scratch> <<'E'`; then `timeout 170 make builder-done ... && cp <scratch> <the REPORT path>`. A refusal leaves the text standing: answer it and send the second call again, never the text; a line that changed is a `sed` of it. After the hand-in the file is done: no commit id is added and it is not read again, the final message alone gives the commit.
 UNDER 10 CODE LINES, these three fields and nothing else: STATE, NOT BUILT, FOR THE SESSION. Else every field, in this order, `none` where empty, and no other section:
  STATE: <task, what it now does>; `STOP POINT met` | `NOT met: <open>` | `stopped before building: <why>`; the tree; `handed in: task/<feature>-<task>` | `refused: <each reason verbatim>` | `conflict: <paths>` | "nothing staged or committed"
  BUILT: at most 8 bullets of 400 characters - cause as proved, rule as built, each deviation and why, each defect fixed in passing

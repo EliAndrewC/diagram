@@ -7,8 +7,9 @@
 //
 // - a Read or Grep;
 // - a Bash command whose every simple command is `make` of a stop point's target ([`MAKE`]), `git status`, `git diff`,
-//   or a program that only reads ([`reads`]). Each redirect must land under `/tmp` or in a file the cap's exit allows,
-//   the handoff or the report: a redirect can write a source file as well as a Write can;
+//   `git log`, `cp`, or a program that only reads ([`reads`]). Each redirect and copy must land under `/tmp` or in a file the
+//   cap's exit allows, the handoff or the report: either can write a source file as well as a Write can. The hand-in's own
+//   command ends in the copy that puts the report in place (S2543);
 // - the one plan review's dispatch, as `make decide` and `make plan-delta` print it;
 // - an Edit of the builder's own plan section ([`plan`]).
 //
@@ -51,7 +52,7 @@ pub(super) struct At<'a> {
     pub own: Option<&'a plan::Own>,
 }
 
-// Where a redirect may land in the band beside the files the cap's exit allows. The session's scratchpad is under it.
+// Where a redirect or a copy may land in the band beside the files the cap's exit allows. The session's scratchpad is under it.
 const SCRATCH: &str = "/tmp/";
 
 // What the band says of one call.
@@ -87,7 +88,7 @@ pub(super) fn judge(tool: &str, ti: &Value, at: &At) -> Band {
 }
 
 // A Bash command passes where the band runs each of its simple commands, each make target is a stop point's, and each
-// redirect lands under `/tmp` or in a file the cap's exit allows.
+// redirect or copy lands under `/tmp` or in a file the cap's exit allows.
 fn bash(cmd: &str, at: &At) -> Band {
     let cmds = commands(cmd);
     if cmds.is_empty() {
@@ -98,10 +99,10 @@ fn bash(cmd: &str, at: &At) -> Band {
         let words: Vec<&str> = head.split_whitespace().collect();
         let at = command_at(&words);
         let program = words.get(at).map_or("", |w| name_of(w));
-        // Where a redirect lands is judged below, once for the whole command.
+        // Where a redirect or a copy lands is judged below, once for the whole command.
         let ok = match program {
             // `make`'s targets are judged below; the empty name is a command of `VAR=value` words alone.
-            "make" | "" => true,
+            "make" | "cp" | "" => true,
             "git" => git_reads(&words[at + 1..]),
             // The words are read as the command wrote them, quotes and all: the reader needs to see what was quoted.
             _ => reads::reads(&shown(&head)),
@@ -114,7 +115,7 @@ fn bash(cmd: &str, at: &At) -> Band {
     if let Some(goal) = goals.iter().find(|g| !MAKE.contains(&g.as_str())) {
         return Band::Refused(format!("make {goal}"));
     }
-    if let Some(what) = redirect(cmd, at) {
+    if let Some(what) = misplaced(cmd, at) {
         return Band::Refused(what);
     }
     // Cut to 120 characters for the log.
@@ -122,24 +123,36 @@ fn bash(cmd: &str, at: &At) -> Band {
     Band::Allowed(shown(&head))
 }
 
-// The first redirect of `cmd` landing neither under `/tmp` nor in a file the cap's exit allows, named for the refusal.
-// The walk reports `2>&1` and `> /dev/null` as no write.
-fn redirect(cmd: &str, at: &At) -> Option<String> {
+// The first redirect or copy of `cmd` landing neither under `/tmp` nor in a file the cap's exit allows, named for the refusal.
+// The walk reports `2>&1` and `> /dev/null` as no write; `make`'s own write is no redirect and is the stop point's.
+fn misplaced(cmd: &str, at: &At) -> Option<String> {
     let found = walk(cmd, at.cwd, "", at.home).targets;
-    let t = found.into_iter().filter(|t| t.redirect).find(|t| {
-        !t.path
-            .as_deref()
-            .is_some_and(|p| p.starts_with(SCRATCH) || (at.handoff)(p))
-    })?;
+    let t = found
+        .into_iter()
+        .filter(|t| t.redirect || copies(&t.head))
+        .find(|t| {
+            !t.path
+                .as_deref()
+                .is_some_and(|p| p.starts_with(SCRATCH) || (at.handoff)(p))
+        })?;
+    let what = if t.redirect { "redirect" } else { "copy" };
     let place = t
         .path
         .unwrap_or_else(|| "a place the guard cannot resolve".to_owned());
     Some(format!(
-        "a redirect writing {place} (in the band a redirect lands only under /tmp or in the handoff)"
+        "a {what} writing {place} (in the band a {what} lands only under /tmp, in the handoff or in the report)"
     ))
 }
 
-// `git`'s words after it: `-C <path>`, `-c <k=v>` and `--no-pager` read past, then `status` or `diff`, no `--output`.
+// Whether the simple command `head` is a `cp`.
+fn copies(head: &str) -> bool {
+    let words: Vec<&str> = head.split_whitespace().collect();
+    words
+        .get(command_at(&words))
+        .is_some_and(|w| name_of(w) == "cp")
+}
+
+// `git`'s words after it: `-C <path>`, `-c <k=v>` and `--no-pager` read past, then `status`, `diff` or `log`, no `--output`.
 fn git_reads(rest: &[&str]) -> bool {
     let mut at = 0;
     while let Some(w) = rest.get(at) {
@@ -150,7 +163,7 @@ fn git_reads(rest: &[&str]) -> bool {
         }
     }
     rest.get(at)
-        .is_some_and(|sub| ["status", "diff"].contains(sub))
+        .is_some_and(|sub| ["status", "diff", "log"].contains(sub))
         && !rest.iter().any(|w| w.starts_with("--output"))
 }
 

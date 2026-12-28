@@ -421,7 +421,7 @@ fn a_builder_in_its_wrap_up_band_finishes_its_stop_point() {
         ] {
             assert!(matches!(verdict(&input), Some(Said::Band(_))), "{input}");
         }
-        let outside = "a redirect writing /t/a.rs (in the band a redirect lands only under /tmp or in the handoff)";
+        let outside = "a redirect writing /t/a.rs (in the band a redirect lands only under /tmp, in the handoff or in the report)";
         for (input, what) in [
             (f.bash("builder", "make quick"), "make quick"),
             (f.bash("builder", "grep x a > /t/a.rs"), outside),
@@ -523,7 +523,8 @@ fn the_bands_answers_and_records() {
         "BLOCKED: this builder's context is 320000 tokens, past the cap of 300000: up to 340000 it only finishes its stop point",
         "Refused: make quick.\nStill allowed:",
         "make decide, plan-delta, wait-reply, plan-verdict, task-add, task-withdraw, builder-checks, builder-done, dispatch-dropped",
-        "git status, git diff",
+        "git status, git diff, git log",
+        "cp to /tmp or the report",
         "MODE 4: PLAN REVIEW",
         &handoff.display().to_string(),
         "for a fresh builder",

@@ -51,7 +51,7 @@ fn a_redirect_lands_only_under_tmp_or_in_the_handoff() {
     ] {
         assert!(allowed(&bash(cmd)), "{cmd}");
     }
-    let why = "(in the band a redirect lands only under /tmp or in the handoff)";
+    let why = "(in the band a redirect lands only under /tmp, in the handoff or in the report)";
     for (cmd, place) in [
         (
             "tail -n 0 x > /t/rust/guard/src/a.rs",
@@ -77,6 +77,37 @@ fn a_redirect_lands_only_under_tmp_or_in_the_handoff() {
         ("pushd /t >> /c/a.rs", "/c/a.rs"),
     ] {
         let (got, want) = (bash(cmd), no(&format!("a redirect writing {place} {why}")));
+        assert_eq!(got, want, "{cmd}");
+    }
+}
+
+// The hand-in's own command, whose last step copies the report into place, passes whole; a copy anywhere else is refused by its
+// place. Would catch the refusal nine builders met on 2026-12-28, each sending its report's text again, and a copy over source.
+#[test]
+fn a_copy_lands_only_where_a_redirect_may() {
+    // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
+    for cmd in [
+        &format!("cd /t && timeout 170 make builder-done T=S1 F=standalone MSG=\"x\" && cp /tmp/s1-report.md {HANDOFF}"),
+        "cp -f /t/a.rs /tmp/a.rs",
+        "make builder-checks > /tmp/c.log 2>&1; rc=$?; [ $rc = 0 ] && test -s /tmp/c.log && git log --oneline -1",
+    ] {
+        assert!(allowed(&bash(cmd)), "{cmd}");
+    }
+    let why = "(in the band a copy lands only under /tmp, in the handoff or in the report)";
+    for (cmd, place) in [
+        ("cp /tmp/a.rs /t/rust/a.rs", "/t/rust/a.rs"),
+        (
+            "make builder-done && timeout 9 cp /tmp/a.rs rust/a.rs",
+            "/t/rust/a.rs",
+        ),
+        ("cp -t /t/rust /tmp/a.rs", "/t/rust"),
+        ("X=1 cp /tmp/a /tmp/../t/a.rs", "/t/a.rs"),
+        (
+            "cp /tmp/a $(head -1 p)/b.rs",
+            "a place the guard cannot resolve",
+        ),
+    ] {
+        let (got, want) = (bash(cmd), no(&format!("a copy writing {place} {why}")));
         assert_eq!(got, want, "{cmd}");
     }
 }
@@ -146,6 +177,7 @@ fn every_other_kind_is_refused_naming_it() {
         ("xargs 'make decide'", "`xargs 'make decide'`"),
         ("git commit -m x", "`git commit -m x`"),
         ("git -C /t", "`git -C /t`"),
+        ("git log --output=/t/x.rs", "`git log --output=/t/x.rs`"),
         ("git diff --output=/t/x.rs", "`git diff --output=/t/x.rs`"),
         ("popd", "`popd`"),
         ("", "an empty command"),
@@ -237,7 +269,6 @@ fn a_program_that_only_reads_passes_and_one_that_writes_is_refused() {
         "sort --compress-program=sh /t/a",
         "date -s 12:00",
         "date --set=12:00",
-        "cp /t/a /t/b",
     ] {
         // refused naming the command, as `shown` gives it back
         let (what, head) = (format!("{:?}", bash(cmd)), &cmd[..3]);
@@ -245,7 +276,7 @@ fn a_program_that_only_reads_passes_and_one_that_writes_is_refused() {
         assert!(named, "{cmd}: {what}");
     }
     // a read's redirect is judged by place, as every command's
-    let why = "(in the band a redirect lands only under /tmp or in the handoff)";
+    let why = "(in the band a redirect lands only under /tmp, in the handoff or in the report)";
     assert_eq!(
         bash("cat /tmp/t82-a > /t/rust/a.rs"),
         no(&format!("a redirect writing /t/rust/a.rs {why}"))

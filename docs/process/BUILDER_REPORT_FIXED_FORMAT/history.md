@@ -90,3 +90,17 @@
 - **Rejected**: the hand-in filing what the report lists, since a filing asks for fields that a report does not hold; a scratch tree for the
   late filing, since no tree is handed out while its launched builder lives.
 - **Reopens**: a late filing found in another builder's work.
+
+## The report's text in a call of its own beside the hand-in's (2026-12-28, S2543, S2539)
+
+- **Weighed**: a further attempt after S2220, S2232 and S2233, not enough because of other reasons: S2233 mended a refusal by `make
+  builder-done` alone, and a guard refuses the whole call before any of it runs, so the scratch file was never written. In nine hand-ins what
+  the context cap's band refused was the very `cp` of the report that the form asks for.
+- **Taken**: `written_with_hand_in` changed: the text in a call of its own, sent in the same message as the hand-in's, so it costs no turn.
+  `BUILDER_CONTEXT_CAP.wrap_up_band` lets that `cp` through, and the `[` and `git log` that four more hand-ins held.
+  For S2220's figure, 3.19 turns from the last hand-in on: 145 of 325 builders whose hand-in went through wrote its commit into the report
+  afterwards, a turn the form had never said was not wanted. It says so now.
+- **Rejected**: the text in a message of its own before the hand-in, the turn S2220 took out; the band's `cp` alone, which leaves the text lost to
+  every other guard.
+- **Reopens**: a hand-in sent before its text's file stands, or a report's text sent again after a refusal.
+- **Measurements**: `docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-28/s2543-after-the-hand-in/results.md`.

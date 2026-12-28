@@ -708,8 +708,8 @@ fn band_refusal((tokens, cap): (u64, u64), handoff: &Path, what: &str) -> String
     format!(
         "\nBLOCKED: {PAST_CAP}{tokens} tokens, past the cap of {cap}: up to {ceiling} it only finishes its stop point (BUILDER_CONTEXT_CAP.wrap_up_band).\n\n\
 Refused: {what}.\n\
-Still allowed: make {make}; git status, git diff; Read, Grep; head, tail, grep, cut, cat, echo, ls, wc, sort, tr, date, and\n\
-sed or awk that write no file; cd, export; an Edit of its own plan section; the one plan review `make decide` or\n\
+Still allowed: make {make}; git status, git diff, git log; Read, Grep; head, tail, grep, cut, cat, echo, ls, wc, sort, tr, date,\n\
+test, and sed or awk that write no file; cp to /tmp or the report; cd, export; an Edit of its own plan section; the one plan review `make decide` or\n\
 `make plan-delta` prints (its prompt opening MODE 4: PLAN REVIEW).\n\
 Code still owed goes in the handoff's Write, for a fresh builder, the one call let through past {ceiling}:\n\n       {path}\n\n\
 {HOLDS}\n\n\

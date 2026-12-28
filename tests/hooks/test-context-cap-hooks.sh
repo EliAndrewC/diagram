@@ -246,14 +246,14 @@ done
 run builder Write "$(jq -nc --arg f "$N/.git/l7r-handoffs/T05-other.md" '{file_path: $f, content: "x"}')"
 [ "$RC" -eq 2 ] && ok "a handoff-directory file the brief does not name stays refused" || no "an unnamed file passed" "(rc=$RC)"
 
-echo "12. a redirect in the band (451 T427) lands only under /tmp or in the handoff; a source file's is refused; a \`>& FILE\` and a \`cd\`'s redirect judged by place (451 T460)"
+echo "12. a redirect in the band (451 T427) lands only under /tmp, in the handoff or in the report; a source file's is refused; a \`>& FILE\` and a \`cd\`'s redirect judged by place (451 T460)"
 # Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
 brief "$BRIEFED" 300001
 # the fixture lives under /tmp, so a refused target is an absolute path outside it
 for cmd in 'tail -n 0 x > /diagram/.worktrees/t427-x/rust/guard/src/a.rs' "grep '' a >> /diagram/.worktrees/t427-x/b.rs" \
     'tail -n 0 x >& /diagram/.worktrees/t427-x/rust/a.rs' 'cd /tmp > /diagram/.worktrees/t427-x/c.rs && make decide F=451 T=T05'; do
   run builder Bash "$(bash_in "$cmd")"
-  [ "$RC" -eq 2 ] && seen OUT -q 'Refused: a redirect writing /diagram/.worktrees/t427-x/' && seen OUT -q 'only under /tmp or in the handoff' \
+  [ "$RC" -eq 2 ] && seen OUT -q 'Refused: a redirect writing /diagram/.worktrees/t427-x/' && seen OUT -q 'only under /tmp, in the handoff or in the report' \
     && ok "$cmd refused, naming where it writes" || no "$cmd" "(rc=$RC: $OUT)"
 done
 for cmd in 'make decide F=451 T=T05 > /tmp/t427-decide.log 2>&1' 'make builder-checks >/dev/null 2>&1' 'make plan-delta F=451 2>&1 | tail -5' \
