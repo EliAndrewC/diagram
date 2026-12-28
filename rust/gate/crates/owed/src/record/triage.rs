@@ -240,8 +240,12 @@ fn manifest_parts(
             parts.push(format!("- UID `{uid}` ({})", checks.join(", ")));
             shown.insert(uid.as_str());
         }
-        if let Some(lines) = gained.get(path) {
+        if let Some(lines) = gained.form.get(path) {
             parts.push("\nLabeled items new on this page that a pop-up's Guesses tab does not reference - its `modal-form` is owed for them, judged by rule (D):\n".to_owned());
+            parts.extend(lines.iter().cloned());
+        }
+        if let Some(lines) = gained.depiction.get(path) {
+            parts.push("\nConvention items new on this page - a pop-up's `modal-depiction` is owed for them, judged by rule (E):\n".to_owned());
             parts.extend(lines.iter().cloned());
         }
         parts.push(String::new());
@@ -603,7 +607,7 @@ pub fn bundle_in(
     let mut kept_ids: HashMap<String, String> = HashMap::new();
     let mut elsewhere: Option<PageWords> = None;
     let (mut sent, mut cleared) = (Vec::new(), 0usize);
-    let mut gained = Gained::new();
+    let mut gained = Gained::default();
     for (slug, _why, fp) in &units {
         let (check, uid) = slug.split_once(':').unwrap_or((slug, ""));
         let m = find(uid).cloned().unwrap_or_default();
@@ -670,11 +674,15 @@ pub fn bundle_in(
     Ok((Some((manifest, sent.len())), cleared))
 }
 
-// Each page's lines naming the labeled items a form unit is owed for, one a pop-up and item.
-type Gained = std::collections::BTreeMap<String, Vec<String>>;
+// Each page's lines naming the labeled items a unit is owed for, one a pop-up and item: a form unit's and a depiction unit's.
+#[derive(Default)]
+struct Gained {
+    form: std::collections::BTreeMap<String, Vec<String>>,
+    depiction: std::collections::BTreeMap<String, Vec<String>>,
+}
 
-// A form unit's drawing pages that gained a labeled item its Guesses tab does not reference, each item's line added to `gained`; none
-// for another check.
+// The drawing pages the tool may not clear for a unit: those that gained a labeled item a form unit's Guesses tab does not reference, or
+// a convention item for a depiction unit, each item's line added to `gained`; none for another check.
 fn held_pages(
     root: &Path,
     base: &str,
@@ -682,13 +690,17 @@ fn held_pages(
     m: &Modal,
     gained: &mut Gained,
 ) -> Result<HashSet<String>, Fail> {
-    if check != FORM_CHECK {
+    let (items, lines) = if check == FORM_CHECK {
+        (modals::labeled::of_modal(root, base, m)?, &mut gained.form)
+    } else if check == DEPICTION_CHECK {
+        let items = modals::labeled::conventions_of_modal(root, base, m)?;
+        (items, &mut gained.depiction)
+    } else {
         return Ok(HashSet::new());
-    }
-    let items = modals::labeled::of_modal(root, base, m)?;
+    };
     for (page, i) in &items {
         let says = Some(&i.guess).filter(|g| !g.is_empty()).unwrap_or(&i.block);
-        gained.entry(page.clone()).or_default().push(format!(
+        lines.entry(page.clone()).or_default().push(format!(
             "- UID `{}`: `{}` {} - {says}",
             m.uid(),
             i.id,
@@ -719,6 +731,17 @@ fn as_pages(v: Option<&Value>) -> Vec<String> {
         .flatten()
         .filter_map(|s| s.as_str().map(str::to_owned))
         .collect()
+}
+
+// Whether a reply line's rule, named by the letter `why` opens with, owes `check`.
+fn owes(why: &str, check: &str) -> bool {
+    if why.starts_with("D:") {
+        check == FORM_CHECK
+    } else if why.starts_with("E:") {
+        check == DEPICTION_CHECK
+    } else {
+        check != FORM_CHECK
+    }
 }
 
 // Apply a triage reply; the messages `make modal-triaged` prints.
@@ -756,12 +779,12 @@ pub fn record(
             .find(|(u, _)| u == uid)
             .map_or(&[][..], |(_, v)| v.as_slice());
         let unit_pages = pages.and_then(|p| p.get(slug));
-        // rule (D) - a labeled item new on a drawing page, on the pop-up's own subject, that its Guesses tab does not hold - owes its
-        // form check alone, and (A)-(C) every other check
-        let by_d = slug.starts_with(&format!("{FORM_CHECK}:"));
+        // rules (D) and (E) - a labeled item new on a drawing page, on the pop-up's own subject, that the tab it belongs on does not
+        // hold - owe one check each, (D) the form's and (E) the depiction's; (A)-(C) owe every check but the form's
+        let check = slug.split_once(':').map_or("", |p| p.0);
         let hit: Vec<&str> = lines
             .iter()
-            .filter(|(_, why)| why.trim_start().starts_with("D:") == by_d)
+            .filter(|(_, why)| owes(why.trim_start(), check))
             .filter(|(page, _)| {
                 page.is_empty()
                     || pages.is_none()

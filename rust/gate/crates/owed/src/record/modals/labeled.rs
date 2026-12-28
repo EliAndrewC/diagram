@@ -26,7 +26,10 @@ use super::{followed, refs, Modal};
 // to `modal-depiction`, owed by the page's move itself; an ATTESTED item is no guess.
 pub const LABELS: [&str; 3] = ["GUESS", "UNRESEARCHED", "DEVIATION"];
 
-// The items each drawing page gained since the base: a tag new on it, or a label changed, to one of [`LABELS`].
+// The label `modal-depiction` judges: its unit is owed by the page's move, and the triage is what such an item has to get through.
+pub const CONVENTION: &str = "CONVENTION";
+
+// The items each drawing page gained since the base: a tag new on it, or a label changed, to one of [`LABELS`] or [`CONVENTION`].
 pub type Gained = BTreeMap<String, Vec<Item>>;
 
 // The items each of `pages` gained against `base` (read through `delta`); none where there is no base.
@@ -49,7 +52,7 @@ pub fn gained(delta: &mut Delta, base: &str, pages: &[String]) -> Result<Gained,
         let new: Vec<Item> = items(&text)
             .into_iter()
             .filter(|i| {
-                LABELS.contains(&i.label.as_str())
+                (LABELS.contains(&i.label.as_str()) || i.label == CONVENTION)
                     && was.get(&i.id) != Some(&i.label)
                     && !standing.contains(&i.block)
             })
@@ -78,6 +81,19 @@ pub fn drawing_pages(root: &Path, modals: &[Modal]) -> Vec<String> {
 // PROCESS: MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form
 pub fn owed_items(root: &Path, m: &Modal, gained: &Gained) -> Vec<(String, Item)> {
     let referenced = refs::references(m.tag("Guesses"));
+    on_its_pages(root, m, gained, |number, i| {
+        LABELS.contains(&i.label.as_str())
+            && !referenced.contains(&(number.to_owned(), i.id.clone()))
+    })
+}
+
+// The items of `gained` on the pages `m`'s `Drawing:` names that `keep` takes, each with its page, in page order.
+fn on_its_pages(
+    root: &Path,
+    m: &Modal,
+    gained: &Gained,
+    keep: impl Fn(&str, &Item) -> bool,
+) -> Vec<(String, Item)> {
     followed(root, &m.drawing_files())
         .into_iter()
         .flat_map(|page| {
@@ -86,7 +102,7 @@ pub fn owed_items(root: &Path, m: &Modal, gained: &Gained) -> Vec<(String, Item)
                 .get(&page)
                 .into_iter()
                 .flatten()
-                .filter(|i| !referenced.contains(&(number.clone(), i.id.clone())))
+                .filter(|i| keep(&number, i))
                 .map(|i| (page.clone(), i.clone()))
                 .collect::<Vec<_>>()
         })
@@ -134,9 +150,27 @@ pub fn fingerprint(fp_form: &str, owed: &[(String, Item)]) -> String {
 //
 // Where a page cannot be read: the error says which and why.
 pub fn of_modal(root: &Path, base: &str, m: &Modal) -> Result<Vec<(String, Item)>, String> {
+    Ok(owed_items(root, m, &read_for(root, base, m)?))
+}
+
+// The [`CONVENTION`] items new on the pages `m`'s `Drawing:` names: what the triage weighs for its depiction unit.
+//
+// # Errors
+//
+// Where a page cannot be read: the error says which and why.
+pub fn conventions_of_modal(
+    root: &Path,
+    base: &str,
+    m: &Modal,
+) -> Result<Vec<(String, Item)>, String> {
+    let gained = read_for(root, base, m)?;
+    Ok(on_its_pages(root, m, &gained, |_, i| i.label == CONVENTION))
+}
+
+// What `m`'s drawing pages gained against `base`, read afresh.
+fn read_for(root: &Path, base: &str, m: &Modal) -> Result<Gained, String> {
     let pages = followed(root, &m.drawing_files());
-    let gained = gained(&mut Delta::new(root), base, &pages)?;
-    Ok(owed_items(root, m, &gained))
+    gained(&mut Delta::new(root), base, &pages)
 }
 
 #[cfg(test)]

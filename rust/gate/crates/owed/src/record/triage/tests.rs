@@ -566,3 +566,30 @@ fn a_new_labeled_item_s_form_unit_reaches_the_agent_with_the_item_named() {
     let joined = msgs.join("\n");
     assert!(!joined.contains("modal-form"));
 }
+
+// A convention item new on a drawing page holds the page for the depiction unit, though nothing on it repeats the pop-up's words, and
+// its `E:` line owes that check alone.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged.
+#[test]
+fn a_new_convention_item_reaches_the_agent_for_the_depiction_check() {
+    let root = fixture("triage-convention-item");
+    put(&root, DRAWING, "<h2>How drawn</h2>\n<p>Drawn as a line.<sup class=\"fn\" data-note=\"d\"></sup></p>\n<p>Every shaft wears one blue ring.<span class=\"item\" data-item=\"shaft-ring\" data-label=\"CONVENTION\"></span></p>\n");
+    let s = store(&root);
+    let (got, _) = super::bundle_in(&root, &root.join("tri"), "", &s, &mut Vec::new()).unwrap();
+    let manifest = std::fs::read_to_string(got.unwrap().0).unwrap();
+    assert!(manifest.contains(
+        "- UID `hamlet/well`: `shaft-ring` CONVENTION - Every shaft wears one blue ring."
+    ));
+    assert!(manifest.contains("judged by rule (E)"));
+    let data: Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join("tri/triage.json")).unwrap())
+            .unwrap();
+    let units = data["units"].as_object().unwrap().clone();
+    assert!(units.contains_key("modal-depiction:hamlet/well"));
+    let e = "TOUCHES hamlet/well @ 0094-trade.drawing.html - E: the shaft's ring\n";
+    let msgs = record(&s, &units, e, data.get("pages"), data.get("blobs")).unwrap();
+    assert_eq!(
+        msgs,
+        ["touched: modal-depiction:hamlet/well - E: the shaft's ring"]
+    );
+}

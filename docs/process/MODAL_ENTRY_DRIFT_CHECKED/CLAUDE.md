@@ -5,7 +5,8 @@ A map pop-up (modal) whose research moved is checked before the push, and its `E
 - `about_form_checks`: a modal whose `Entry:` page changed its words owes `modal-research`; an edit of its own text owes it `modal-form`
   too, and clears nothing.
 - `moved_page_triaged`: where only a page the modal names moved, `make modal-triage` comes first; a modal its reply does not name is
-  answered, a named one goes on to its checks. Bundled without it only by `REASON="<why>"` on `make modal-bundle`.
+  answered, a named one goes on to its checks. A CONVENTION item new or relabeled on a drawing page the modal names is put to it for
+  `modal-depiction`, past the tool's clearing. Bundled without it only by `REASON="<why>"` on `make modal-bundle`.
 - `tool_clears_first`: before the triage's agent is asked, the tool clears a change that cannot alter what the modal states; a move or a
   merge of research text owes a modal nothing.
 - `new_label_owes_form`: a GUESS, UNRESEARCHED or DEVIATION item new or relabeled, in new words, on a drawing page the modal

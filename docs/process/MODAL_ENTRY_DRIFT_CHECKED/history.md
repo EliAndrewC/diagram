@@ -160,3 +160,12 @@
 - **Measurements**:
   - `measurements/2026-12-28/s2692-triage-figures` - the shares, the tool's own clears, the misses looked for, and what cannot be seen.
 - **Reopens**: a cleared pair found drifted on the same change, or a triage that sends most pairs on.
+
+## A new convention reaches the depiction check (2026-12-28, S2699)
+
+- **Weighed**: who sees a convention newly put on a drawing page. The page's move owes `modal-depiction`, but the tool and the triage pass
+  over what a modal does not state, so such an item could be cleared before the check saw it (read from the code; no case seen).
+- **Rejected**: owing `modal-depiction` without the triage: a page holds items of several kinds, and every modal naming it would be judged.
+- **Rejected**: widening rule (D) to both tabs: one `D:` line could not say which check it owes.
+- **Taken**: `moved_page_triaged`: the tool holds the page for the depiction unit, and the triage's rule (E) judges the item.
+- **Reopens**: a convention new on a drawing page that the modal's Depiction tab leaves untold, cleared by the triage.

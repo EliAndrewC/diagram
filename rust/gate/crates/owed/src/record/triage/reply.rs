@@ -10,7 +10,7 @@ use super::{Fail, TOUCHES};
 pub(super) type Named = Vec<(String, Vec<(String, String)>)>;
 
 // The form of a reply line, as the refusal names it (the agent file's `## Your reply`).
-const FORM: &str = "`TOUCHES <uid> @ <page file name> - <A|B|C|D>: <which block>` (plain text: no bullet, no bold, an ASCII ` - `), or the one line `NONE`";
+const FORM: &str = "`TOUCHES <uid> @ <page file name> - <A|B|C|D|E>: <which block>` (plain text: no bullet, no bold, an ASCII ` - `), or the one line `NONE`";
 
 // [(uid, [(page, why)])] of a triage reply. A line that is not blank, not `NONE` and not read by [`TOUCHES`] (which lets the page and
 // the rule's letter be left out), a uid not of this triage, an empty reply, or `NONE` beside a TOUCHES line refuses the whole reply,

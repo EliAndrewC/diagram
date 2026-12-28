@@ -4,7 +4,7 @@
 // page is moved, not removed, whether or not the reader reaches that page, and the source page's pointer to it is no claim.
 //
 // [`page_change`] clears only what cannot state a fact or a label. [`fires`] then clears a change of fact too, where the reader
-// repeats none of its words. Whether what is left matters is the `modal-triage` agent's rule, (A)-(D), stated once, in its contract
+// repeats none of its words. Whether what is left matters is the `modal-triage` agent's rule, (A)-(E), stated once, in its contract
 // (`.claude/agents/modal-triage.md`); nothing here restates it.
 
 use std::collections::HashSet;

@@ -167,6 +167,10 @@
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
+      "name": "S2699"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
       "name": "311 T02"
     },
     {
@@ -288,6 +292,10 @@
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
       "name": "S2692"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
+      "name": "S2699"
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/2026-11-23/triage-echo-rule/reclassify.md",
