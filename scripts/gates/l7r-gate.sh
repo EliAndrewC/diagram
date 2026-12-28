@@ -152,6 +152,10 @@ started() {
 # asked it nine times for one answer. The program of the verb's area is the verb's too, as a builder's own build is; a hand-in names that
 # one, which it knows by its sources' content (S1852). A path to another program, or to none, asks as a plain 1 does, and so does whatever
 # the program starts, since that may be another tree's launcher.
+# `L7R_GATE_RUN_AS_BUILT` is the same ask for this program alone, nothing it starts told of it: make builder-checks' test run, whose tests
+# start launchers of their own (S2502).
+[ -z "${L7R_GATE_RUN_AS_BUILT:-}" ] || { export -n L7R_GATE_AS_BUILT; L7R_GATE_AS_BUILT=$L7R_GATE_RUN_AS_BUILT; }
+unset L7R_GATE_RUN_AS_BUILT
 case ${L7R_GATE_AS_BUILT:-} in */*)
   handed=$L7R_GATE_AS_BUILT; L7R_GATE_AS_BUILT=1 area=
   [ "$SHARED" != l7r-gate ] || { gate_program "${1:-}"; area=$GATE_AREA GATE_AREA=; }

@@ -39,7 +39,7 @@ echo "$sha" > "$TMP/tools/good.$sha/commit"; echo "$C" > "$TMP/tools/good.$sha/c
 # the tools stay on only where develop is there
 git -C "$M" branch -q develop
 is "the kept build runs" "kept l7r-gate --version" "$(gate --version)"
-is "and its l7r-rust" "kept l7r-rust comments" "$(gate rust comments)"
+is "and its l7r-rust" "kept l7r-rust base" "$(gate rust base)"
 # 519 T07: the record's places are named for the push checks too, which build the record in their own process, and for no other of the rest
 mv "$TMP/tools/good.$sha/l7r-gate" "$TMP/kept-gate"
 printf '#!/usr/bin/env bash\necho "places ${L7R_RECORD_PLACES_DIR:+named}"\n' > "$TMP/tools/good.$sha/l7r-gate"; chmod +x "$TMP/tools/good.$sha/l7r-gate"

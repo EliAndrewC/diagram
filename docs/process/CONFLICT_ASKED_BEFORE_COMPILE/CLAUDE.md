@@ -1,7 +1,6 @@
 A builder's work that conflicts with `staging`, or gets no answer whether it does, is refused before it compiles
 
-- `conflict_refused`: `make rust-test`, `make crate-checks`, and `make builder-checks` where it would compile (`CRATE=` given, code
-  changed), stop before compiling where the work would conflict with `staging`'s tip in a file of code (`documents_told` has the rest). Instead: the `make builder-done ... ONTO_STAGING=1`
+- `conflict_refused`: `make rust-test`, `make crate-checks`, and `make builder-checks` with `CRATE=` given, stop before compiling where the work would conflict with `staging`'s tip in a file of code (`documents_told` has the rest). Instead: the `make builder-done ... ONTO_STAGING=1`
   the refusal prints, the conflicts resolved, then the same make again.
 - `documents_told`: a conflict in documents alone, by the paths a hand-in asks no compile for (`docs/` but its settings, `specs/`, the logs, any
   `.md`), is told in one line and refuses nothing; the hand-in stops on it, and it is resolved there. One file of code among them refuses.

@@ -14,6 +14,9 @@
 // from, but another crate's file that a `#[path]` makes a module of it, which is read as its own; a declared read moved where it names no readers; a test outside its library (`library_tests_only`); a changed line of any crate
 // here that no rule names; or where every test is picked, so that its green is kept as the crate's.
 //
+// WHERE THE CHANGE IS OF COMMENTS ALONE NOTHING IS PICKED, BUILT OR TESTED (`comments.rs`), and the run ends before any lock or slot. In a
+// light tree any other change is refused, as every step that compiles is (`light.rs`).
+//
 // WHAT IT MISSES is `kept/reach.rs`'s list - a function passed by name uncalled, one called from a `static`, a trait's function the
 // language calls (`Display::fmt`, `Drop::drop`) - so a green here is no crate's green: the correctness tier runs each changed crate
 // whole (`make rust-changed`) before develop moves. `make rust-test CRATE=` is the whole run by hand.
@@ -25,7 +28,7 @@ use std::path::{Path, PathBuf};
 use super::kept::{self, declared_readers, depended, rel_dir, Kept};
 use super::only::first_three;
 use super::start::base_of;
-use super::{changed, crates, named, phase, shown, Ran, Told, World};
+use super::{changed, comments, crates, light, named, phase, shown, start, Ran, Told, World};
 use crate::Reply;
 
 // The flag: a `test` run's alone.
@@ -177,19 +180,42 @@ fn beyond(
 // The changed names and each crate's pick.
 type Picks = (Vec<String>, Vec<Pick>);
 
-// What the run read of the tree, and the changed names with each of `found`'s pick; `Err` says why every one runs whole. The tree is looked
+// Why there is no pick.
+enum Unpicked {
+    // Every crate runs whole, and why.
+    Whole(String),
+    // Nothing is built: the run's whole reply.
+    Unbuilt(Reply),
+}
+
+// The reply that ends the run before a pick: the change since `base` is of comments alone, or the tree is a light one. With no commit the
+// change is known to be from ([`start::of`]), it is never of comments alone.
+fn unbuilt(root: &Path, base: &str, files: &BTreeSet<String>) -> Option<Reply> {
+    let why = start::of(root).and_then(|_| comments::alone(root, base, files));
+    let ends = why.map(|why| Reply {
+        stdout: format!("{why}\n"),
+        stderr: String::new(),
+        code: 0,
+    });
+    ends.or_else(|| light::refusal(root, "test"))
+}
+
+// What the run read of the tree, and the changed names with each of `found`'s pick; `Err` says why there is none. The tree is looked
 // at once for them all: the delta, the ids of its files and the changed lines each asked git of every file for themselves.
-fn picked(world: &World, found: &[PathBuf]) -> (Option<Kept>, Result<Picks, String>) {
+fn picked(world: &World, found: &[PathBuf]) -> (Option<Kept>, Result<Picks, Unpicked>) {
     let mut read = None;
     let picks = l7r_base::untracked::held(|| picked_by(world, found, &mut read));
     (read, picks)
 }
 
-fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Result<Picks, String> {
+fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Result<Picks, Unpicked> {
     let root: &Path = &world.root;
     let base = base_of(root);
     let (files, shift) = changed::delta(root, "test", &base)
-        .map_err(|_| "no commit to take the change from".to_owned())?;
+        .map_err(|_| Unpicked::Whole("no commit to take the change from".to_owned()))?;
+    if let Some(said) = unbuilt(root, &base, &files) {
+        return Err(Unpicked::Unbuilt(said));
+    }
     let inputs = &*read.insert(Kept::read(world, "test", kept::Reads::Tests, found));
     // a crate a named one builds from that the delta changed, in its own files or in one it loads, starts the closure too, named or not
     let mut starts = found.to_vec();
@@ -212,7 +238,9 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
         beyond(root, inputs, m, (&files, &shift), (reads, &followed))
     };
     let (names, each) = kept::own_reached(root, &starts, &base).map_err(|at| {
-        format!("{at} changed outside every function and item, so what it reaches cannot be told")
+        Unpicked::Whole(format!(
+            "{at} changed outside every function and item, so what it reaches cannot be told"
+        ))
     })?;
     let picks = found
         .iter()
@@ -249,7 +277,11 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
 
 // Whether the pick `first` of the crates `found` holds though the checks beside it wrote files since: they are named, and none is an input
 // of one of the crates or of one it builds from, so that no key and no test of theirs reads it.
-fn stands(world: &World, found: &[PathBuf], first: &(Option<Kept>, Result<Picks, String>)) -> bool {
+fn stands(
+    world: &World,
+    found: &[PathBuf],
+    first: &(Option<Kept>, Result<Picks, Unpicked>),
+) -> bool {
     let root: &Path = &world.root;
     let said = std::fs::read_to_string(world.root.var(WROTE)).unwrap_or_default();
     let wrote: BTreeSet<String> = said.lines().map(str::to_owned).collect();
@@ -301,7 +333,8 @@ fn tested(
     };
     let (names, picks) = match got {
         Ok(got) => got,
-        Err(why) => {
+        Err(Unpicked::Unbuilt(said)) => return said,
+        Err(Unpicked::Whole(why)) => {
             let mut whole = run(&world, "test", &dirs);
             whole.stdout.insert_str(
                 0,

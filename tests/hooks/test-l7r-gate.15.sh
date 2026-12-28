@@ -120,6 +120,8 @@ cp "$TMP/handed/l7r-gate" "$TMP/handed/l7r-gate-checks"
 is "...the program of the verb's own area: that one" "handed check y 1 none" "$(handed17 "$TMP/handed/l7r-gate-checks" check y)"
 is "...of another area's verb: asked for" "develop v11 l7r-gate land" "$(handed17 "$TMP/handed/l7r-gate-checks" land)"
 is "...a path to none: the same, and each start logged" "develop v11 l7r-gate x 5" "$(handed17 "$TMP/gone/l7r-gate" x) $(wc -l < "$TMP/spans")"
+# S2502: would catch the ask of a test run handed on to the launchers its tests start
+is "...asked for this program alone: it runs, and is told nothing of it" "handed x  none" "$(L7R_GATE_RUN_AS_BUILT="$TMP/handed/l7r-gate" handed17 1 x)"
 mkdir "$TMP/hid"; mv "$TOOLS"/good* "$TMP/hid/"  # beside a kept build no call waits
 at9 "$TMP/b17" L7R_TOOL_PHASE_GATE="$TMP/phase-gate"; said "waiting for the shared build of develop's tools" "$TMP/b17.err" > /dev/null
 : > "$TMP/go.v17"

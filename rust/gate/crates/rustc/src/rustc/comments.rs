@@ -1,8 +1,7 @@
-// A change of comments alone compiles nothing in a builder's tree. `l7r-gate rust comments --base <rev>` reads the tree's delta against
-// `rev` (`changed::delta`: the diff, the work tree and the untracked files) and prints one line, which `make builder-checks` reads before
-// its build steps. For a held pool tree the delta is read from the tree's own start in place of `rev` ([`own_start`]).
+// A change of comments alone compiles nothing in a builder's tree. The run of the tests a change reaches (`reaching.rs`) asks it of the
+// delta it picks them from, before it takes a lock or a build slot, and ends there where [`alone`] says why nothing is owed:
 //
-// - `comments`: every change is a comment or a document. For each kind of file (`comment_form::only`, in the gate's core):
+// - every change is a comment or a document. For each kind of file (`comment_form::only`, in the gate's core):
 //   - a `.rs` file is the same once its comments are taken out, `//`, `/* */` and the doc forms alike, the white space between two tokens
 //     read as one space;
 //   - in a shell, Makefile, Python, TOML or YAML file, each changed line is blank or a `#` comment (core's `comment_form::opener`);
@@ -16,10 +15,10 @@
 //
 //   No build, test or lint runs here. The develop-to-main promotion runs them all, so a comment that clippy refuses is red
 //   there; the correctness tier tests no crate for its own comments (`changed::pick`).
-// - `comments` too, in a light tree alone, where every other change only deletes (`comment_form::deletes`), writes the
-//   research record or moves its data with the bytes unchanged: nothing compiles there, its hand-in asks why a deletion is safe, and promotion tests it.
-// - `code`: anything else, so every check runs. A file that cannot be read, or a base that cannot be found, is `code` too: the answer
-//   that skips the checks is given only where it is sure.
+// - in a light tree alone, every other change only deletes (`comment_form::deletes`), writes the research record or moves its data with
+//   the bytes unchanged: nothing compiles there, its hand-in asks why a deletion is safe, and promotion tests it.
+//
+// Anything else runs its tests. So does a file that cannot be read, or a base that cannot be found: the run ends only where it is sure.
 //
 // The `.rs` reading compares the file's two sides with the comments taken out, and never judges by how a line looks: a line that opens
 // with `//` inside a string literal is the string's, so a lexer (core's `comment_form::strip`) tells strings and char literals from
@@ -27,40 +26,22 @@
 // that ends in `\` continues a command, so it is code. What this cannot tell: a `#` line inside a shell heredoc, or in a string of
 // several lines in TOML, YAML or Python, is data and is read as a comment. The promotion's checks run over it all the same.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_comments::comment_form::deletes;
-use l7r_gate_comments::comment_form::only::{more_than, work_base};
+use l7r_gate_comments::comment_form::only::more_than;
 
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing
-// The verb.
-pub(super) const STEP: &str = "comments";
-
-// The line the verb prints for the tree at `root` against `base`, and why on a second line.
-pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
-    let files = match super::changed::delta(root, "test", base).map(|d| d.0) {
-        Ok(files) => files,
-        Err(why) => return ("code".to_owned(), why.trim_end().to_owned()),
-    };
+// Why nothing is built or tested for the tree at `root`, whose `files` changed since the revision `base`; none where a check is owed.
+pub(super) fn alone(root: &Path, base: &str, files: &BTreeSet<String>) -> Option<String> {
     let from = l7r_gate_core::plan::git_line(root, &["merge-base", base, "HEAD"]);
     let code = more_than(root, &from, files.iter().map(String::as_str));
-    let n = files.len();
     if code.is_empty() {
-        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, data files and pages under docs/ (not .settings/) or specs/, a saved measurement's scripts or the citation baseline's pruned rows - no build, test or lint runs here; the develop-to-main promotion runs them (485 T58)"));
+        let n = files.len();
+        return Some(format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, data files and pages under docs/ (not .settings/) or specs/, a saved measurement's scripts or the citation baseline's pruned rows - nothing is built or tested here; the develop-to-main promotion does it (485 T58)"));
     }
-    if let Some(why) = deleted(root, &from, &code) {
-        return ("comments".to_owned(), why);
-    }
-    let shown: Vec<&str> = code.iter().take(3).map(String::as_str).collect();
-    let more = if code.len() > 3 { " ..." } else { "" };
-    (
-        "code".to_owned(),
-        format!(
-            "rust-checks: comments: {} of {n} changed file(s) change more than comments ({}{more}) - every check runs",
-            code.len(),
-            shown.join(", ")
-        ),
-    )
+    deleted(root, &from, &code)
 }
 
 // Why no crate's tests are asked of the `code` changed in the light tree at `root`: it only deletes, writes the research record or
@@ -77,33 +58,4 @@ fn deleted(root: &Path, from: &str, code: &[String]) -> Option<String> {
         return Some(format!("rust-checks: comments: {} file(s) of the research record are written and {} moved, their bytes unchanged, and no crate compiles one in - no build, test or lint runs in a light tree; promotion tests them", read.record.len(), read.moved.len()));
     }
     Some(format!("rust-checks: comments: {} file(s) are gone or only lose code, and no build, test or lint runs in a light tree; the hand-in asks for a line of MSG's body, `{} <what goes> - <why it is safe>`, and promotion tests it", code.len() - read.record.len() - 2 * read.moved.len(), deletes::SAFE))
-}
-
-// The commit a held pool tree's work is read from, none for a tree the pool's registry records no start for (the coordinator's, or one
-// outside the pool), which is read from `--base`. A tree is often taken on `staging`'s tip, ahead of `develop`; read against develop's
-// merge base, it would count the staged work of other tasks as its own. While a hand-in of the tree stands stopped, the commit is its
-// HEAD, where that hand-in put it (`only::work_base`, shared with the hand-in).
-pub(super) fn own_start(root: &Path) -> Option<String> {
-    let common = l7r_gate_core::codeid::common_git_dir(root)?;
-    work_base(&common, root)
-}
-
-// `rust comments --base <rev>`: the verdict on stdout, why on stderr; a usage error exits 2.
-pub(super) fn run(root: &Path, args: &[String]) -> crate::Reply {
-    let base = match args {
-        [flag, rev] if flag == "--base" && !rev.trim().is_empty() => rev,
-        _ => {
-            return crate::Reply {
-                stdout: String::new(),
-                stderr: "usage: l7r-gate rust comments --base REV - prints comments or code for the tree's delta against REV's merge base (485 T58)\n".to_owned(),
-                code: 2,
-            }
-        }
-    };
-    let (line, why) = verdict(root, &own_start(root).unwrap_or_else(|| base.clone()));
-    crate::Reply {
-        stdout: format!("{line}\n"),
-        stderr: format!("{why}\n"),
-        code: 0,
-    }
 }

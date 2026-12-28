@@ -101,6 +101,7 @@
     "rust/gate/crates/lane_flow/src/flow/tests/light.rs",
     "rust/gate/crates/rustc/src/rustc/light.rs",
     "rust/gate/crates/rustc/src/rustc/tests/light.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
     "rust/gate/crates/task_tree/src/builder_tree/back.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/back.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/light.rs",
@@ -378,6 +379,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/light.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
     },
     {

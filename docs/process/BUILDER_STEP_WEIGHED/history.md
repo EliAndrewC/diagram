@@ -19,6 +19,16 @@
 - **Rejected**: the row argued again with a count. No fault stands behind it to be counted.
 - **Reopens**: a finished task with no line in the usage log, over 1 in 100 in a week.
 
+## 2026-12-28: whether a change is of comments alone is told by the test run, and asked by no step (S2502)
+
+- **Weighed**: a further attempt after S2256 and S2274, not enough because other: the first only judged the step, and the second asked it in fewer runs and kept it,
+  since a start of the test run might compile the tree's own l7r-rust. **The cause**: the answer was wanted before a program that already reads the change could be started.
+- **Taken**: by `row_judged`, unchanged: the step is `out`. `rust test --reaching` starts on the build there is, and ends before its pick, a lock or a slot where all
+  that changed is comments. `L7R_GATE_RUN_AS_BUILT` asks that of the launcher for this program alone, so that its tests' own launchers are told nothing.
+- **Taken**: the ask of `staging` goes without the answer. A change of comments that conflicts is refused before its checks, as its hand-in would refuse it.
+- **Rejected**: the answer handed from the test run to `BUILDER_LINT=1` and `BUILDER_COVER=1`. Each asks for a compile by name.
+- **Reopens**: a change of comments that compiled in a builder, or one of code that ended untested.
+
 ## 2026-12-28: a program weighs a step's figures, and a reader's refusal holds nobody (S2625)
 
 - **Weighed**: a further attempt after S2460, not enough because the rule was too loose: a refusal still held promotion, on one reading that does not

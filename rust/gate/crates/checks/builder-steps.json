@@ -82,27 +82,14 @@
       "does": "tells a change of comments alone from one of code, only where CRATE= is given",
       "catches": "a compile for a change that needs none",
       "seen": "it can have spared a compile in at most 6 of 1,178 runs on 2026-12-26, 0 of 306 on 2026-12-27 and 4 of 699 on 2026-12-28 to about 15:25Z (its second reader's count, S2507)",
-      "minutes_day": 4.0,
+      "minutes_day": 0,
       "gb_min_day": 0,
-      "gb_min_measured": 1.1,
-      "runs_day": 671,
       "waited": "not measured",
-      "measured": "2026-12-28 to 14:50Z, by the clock: 5.9 minutes over the 671 runs given CRATE=; the 517 runs given none, 4.4 minutes more, ask it no longer (S2274). minutes_day is 2026-12-27's 4.0, since a refused row that states more stops every promotion",
-      "later": "Promotion compiles anyway: what is spared is the builder's own compile, on the GM's words of 2026-12-15, so only the builder's run can ask it. The test run cannot ask it for itself: starting that run may compile the tree's own l7r-rust, which a change of comments is not to do.",
-      "approved": "refused by its first reader (S2256), and again on S2274's answers by a second (a7c23f8a4fce64514, 2026-12-28); S2502 takes the step out",
-      "logged": [
-        "builder-checks:comments"
-      ],
-      "should": 0.1,
-      "should_sum": "a start 0.05, the diff from the base 0.03, some 110 KB of changed files parted from their comments 0.02; what changed is asked once a run, on green-tree's row (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
-      "takes": 0.87,
-      "judged": {
-        "verdict": "refuse",
-        "by": "a7c23f8a4fce64514",
-        "on": "2026-12-28",
-        "key": "d2048d255d47b32b"
-      },
-      "task": "S2502"
+      "measured": "0: taken out",
+      "later": "rust test --reaching answers it from the change it reads to pick its tests, and builds nothing there",
+      "approved": "taken out by S2502, after two readers refused it (S2256, and a7c23f8a4fce64514 on 2026-12-28)",
+      "logged": [],
+      "state": "out"
     },
     {
       "step": "builder-checks: rust format",

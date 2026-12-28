@@ -120,3 +120,9 @@
   138 that day, would owe the quick checks again.
 - **Measurements**: `measurements/2026-12-26/standalone-s2034-staging-text/results.md`.
 - **Reopens**: a compile asked again after a conflict in documents, or a builder's documents resolved wrongly because it met them only at the hand-in.
+
+## A change of comments is asked too (2026-12-28, S2502)
+
+- **Weighed**: `make builder-checks` told by the test run whether code changed, which it learns only after this ask; or the ask made wherever `CRATE=` is given.
+- **Taken**: the second, `conflict_refused` changed. At most 10 of 2,183 runs in three days were of comments alone, and one that conflicts is stopped by its hand-in all the same.
+- **Reopens**: a builder whose change was of comments alone, refused here for a conflict its hand-in then resolved unasked.

@@ -9,7 +9,7 @@
 // count, a closure never (clippy leaves it to its outer function).
 //
 // Judged is each function that holds a line changed since the merge base, or every one of a file new to git
-// (`kept::changed_lines`), read from the held tree's own start where the pool records one (`comments::own_start`). Left alone are a
+// (`kept::changed_lines`), read from the held tree's own start where the pool records one (`start::own_start`). Left alone are a
 // function under `#[allow(clippy::too_many_lines` or `#[expect(...` in its attributes (alone or in a list, over lines), a file whose
 // inner attribute (`#![allow(` or `#![expect(`) names it, and a file of no crate (`in_crate`: `rust/parked/`, which nothing compiles).
 //
@@ -292,7 +292,7 @@ fn ask_of(root: &Path, args: &[String]) -> Result<Ask, crate::Reply> {
     }
     };
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
-    let own = super::comments::own_start(root);
+    let own = super::start::own_start(root);
     let from = match words[..] {
         ["--all"] => return Ok(Ask::All),
         ["--held"] => own.ok_or(crate::Reply {

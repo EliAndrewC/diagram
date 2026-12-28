@@ -28,8 +28,8 @@ fn a_light_tree_refuses_every_step_but_the_format() {
 #[test]
 fn the_delta_s_readers_answer_in_a_light_tree() {
     let light = || Path::new("/d/.worktrees/light1").to_path_buf();
-    let usage = unbuilt(&light, "comments", &[]).unwrap();
-    assert!(usage.stderr.starts_with("usage: l7r-gate rust comments"));
+    // the run of the tests a change reaches answers a change of comments, and refuses any other itself (`tests/reaching.rs`)
+    assert!(unbuilt(&light, "test", &["--reaching".to_owned()]).is_none());
     assert!(unbuilt(&light, "fn-length", &[]).is_some());
     assert!(unbuilt(&light, "test", &[])
         .unwrap()

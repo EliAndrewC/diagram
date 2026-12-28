@@ -1,12 +1,23 @@
-// THE COMMIT A BUILDER'S DELTA IS READ FROM: the tree's own start where the pool's registry records one (`comments::own_start`),
+// THE COMMIT A BUILDER'S DELTA IS READ FROM: the tree's own start where the pool's registry records one ([`own_start`]),
 // else develop's merge base with HEAD. A tree can be taken on staging's tip past develop, and read from develop's merge base other
 // tasks' staged work would count as its own. `l7r-gate rust base` prints the commit for `make builder-checks`, which hands it as
 // `L7R_DELTA_BASE` to its checks that read a delta, and `test --reaching` reads it here ([`base_of`]).
 
 use std::path::Path;
 
+use l7r_gate_comments::comment_form::only::work_base;
+
 // The step's name: `l7r-gate rust base`.
 pub(super) const STEP: &str = "base";
+
+// The commit a held pool tree's work is read from, none for a tree the pool's registry records no start for (the coordinator's, or one
+// outside the pool), which is read from develop's merge base. A tree is often taken on `staging`'s tip, ahead of `develop`; read against develop's
+// merge base, it would count the staged work of other tasks as its own. While a hand-in of the tree stands stopped, the commit is its
+// HEAD, where that hand-in put it (`only::work_base`, shared with the hand-in).
+pub(super) fn own_start(root: &Path) -> Option<String> {
+    let common = l7r_gate_core::codeid::common_git_dir(root)?;
+    work_base(&common, root)
+}
 
 // The commit the tree's delta is read from: its own start, else develop's merge base with HEAD; none where neither is.
 pub(super) fn of(root: &Path) -> Option<String> {
@@ -16,7 +27,7 @@ pub(super) fn of(root: &Path) -> Option<String> {
             &["merge-base", "develop", "HEAD"],
         ))
     };
-    super::comments::own_start(root)
+    own_start(root)
         .or_else(develop)
         .filter(|b| !b.trim().is_empty())
 }

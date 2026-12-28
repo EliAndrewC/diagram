@@ -223,19 +223,18 @@ ok "...and counted once a kept build holds that change" '[ "$RC" != 0 ] && [ "$A
 
 echo "case 9: make builder-checks compiles nothing past a quick check's red (497 T36: a red known after 20 min of builds)"
 # Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
-# a stub launcher logs each step to $T/steps, gives the delta's kind from $T/kind, and exits as $T/exits says, a `<code> <step>` a line
+# a stub launcher logs each step to $T/steps, and exits as $T/exits says, a `<code> <step>` a line
 Q="$T/q"; mkdir -p "$Q/scripts/gates"; makefile_copy "$SRC" "$Q"; cp "$SRC/scripts/gates/"{builder-green,meets-staging}.sh "$Q/scripts/gates/"
 cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
 [ -z "\${L7R_GATE_PRINT_FRESH:-}" ] || { echo "\$1" >> "$T/there"; cat "$T/ran" 2>/dev/null; exit 0; }
 [ "\$1 \${2:-}" != "measure event-log" ] || { echo "\$*" >> "$T/told"; exit 0; }
 [ "\$1" != check ] || echo "\${L7R_GATE_AS_BUILT:-}" >> "$T/handed"
-case "\$1 \${2:-}" in "check "* | "rust comments" | "rust format") echo "\${L7R_TREE_READ:-}" >> "$T/read" ;; "rust test") echo "\${L7R_TREE_READ:-none} \${L7R_PICK_TREE:-}" > "$T/picked" ;; esac
+case "\$1 \${2:-}" in "check "* | "rust format") echo "\${L7R_TREE_READ:-}" >> "$T/read" ;; "rust test") echo "\${L7R_TREE_READ:-none} \${L7R_PICK_TREE:-}" > "$T/picked"; echo "\${L7R_GATE_RUN_AS_BUILT:-none}" > "$T/runner" ;; esac
 [ "\$1" != meets-staging ] || { echo "\$*" >> "$T/met"; [ ! -e "\$L7R_MEETS_STEPS" ] || echo "\$EPOCHREALTIME a slow step" >> "\$L7R_MEETS_STEPS"; echo "the conflict"; exit "\$(cat "$T/meets" 2>/dev/null || echo 0)"; }
 [ "\$1" != escape ] || { grep -q ' '; exit; }
 case \$1 in rust | check) ;; *) exit 0 ;; esac
 step="\$1 \$2"; case "\$*" in *--refresh-work*) step="\$step --refresh-work" ;; esac
-[ "\$step" != "rust comments" ] || { cat "$T/kind"; exit 0; }
 # a test run waits for the word of the checks beside it, as the real one does (reaching.rs), and is a step only once it goes on
 case "\$*" in *" --after /dev/fd/4") cat /dev/fd/4 > "$T/word"; cat "\$L7R_CHECKS_WROTE" > "$T/wrote" 2>/dev/null; [ -s "$T/word" ] || exit 1 ;; esac
 [ "\$step" != "check process-idents" ] || cat "$T/lists" 2>/dev/null
@@ -246,98 +245,106 @@ while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&
 EOF
 chmod +x "$Q/scripts/gates/l7r-gate.sh"
 g init -q "$Q" && g -C "$Q" add -A && g -C "$Q" commit -qm base
-steps() { # <the delta's kind> <the exits> [a knob]
-  echo "$1" > "$T/kind"; printf '%s\n' "$2" > "$T/exits"; rm -f "$T/steps"
-  run "$Q" builder-checks CRATE=rust/gate ${3:+"$3"}
+steps() { # <the exits> [a knob]
+  printf '%s\n' "$1" > "$T/exits"; rm -f "$T/steps"
+  run "$Q" builder-checks CRATE=rust/gate ${2:+"$2"}
   ASKED=$(paste -sd, "$T/steps" 2>/dev/null)
 }
 # the delta's base is read first (`rust base`, 490 T43), a read and no check
 QUICK="rust base,rust format,check md-size,check process-idents"
 BUILT="rust test"
 stops() { case $OUT in *"stopped before compiling"*) true ;; *) false ;; esac; }
-steps code ''
+steps ''
 ok "all green: every quick check, then every step that compiles" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
-steps code $'1 check md-size\n1 check process-idents'
+steps $'1 check md-size\n1 check process-idents'
 ok "two quick reds: both printed, every quick check asked, nothing compiled" \
    '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && case $OUT in *"the check md-size red"*"the check process-idents red"*) true ;; *) false ;; esac'
 for red in "rust format" "check md-size"; do
-  steps code "1 $red"
+  steps "1 $red"
   ok "$red red alone: the same" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops'
 done
 # S2225: which build answers is asked once a program and handed on, and the time between the checks told to the event log in one call.
 # Would catch a check that asks again, and a step of the recipe that nothing logs.
-echo "$T/some/l7r-gate" > "$T/ran"; rm -f "$T/there" "$T/handed" "$T/told"; steps code ''; rm "$T/ran"
+echo "$T/some/l7r-gate" > "$T/ran"; rm -f "$T/there" "$T/handed" "$T/told"; steps ''; rm "$T/ran"
 ok "the build that answers is asked once, and handed to every check" \
    '[ "$RC" = 0 ] && [ "$(paste -sd, "$T/there")" = rust,check ] && [ "$(sort -u "$T/handed")" = "$T/some/l7r-gate" ]'
 ok "the steps between them are logged in one call" \
    '[ "$(wc -l < "$T/told")" = 1 ] && grep -q -- "--make builder-checks green-tree:.* meets-staging:" "$T/told"'
-rm -f "$T/told"; steps code '1 check md-size'
+rm -f "$T/told"; steps '1 check md-size'
 ok "...a red run's too, its exit kept" '[ "$RC" != 0 ] && [ "$(wc -l < "$T/told")" = 1 ]'
 # S2320: what the tree holds is read once and handed to each step, and read again where one wrote a file. Would catch a step that is handed
 # nothing, one handed what stood before the format, and a test run whose tests are handed what is the pick's alone.
 now() { echo "$(cd "$Q" && scripts/gates/builder-green.sh tree) $Q"; }
-rm -f "$T/read"; steps code ''
+rm -f "$T/read"; steps ''
 ok "one reading is handed to every step that asks what changed, and to the test run for its pick alone" \
-   '[ "$RC" = 0 ] && [ "$(wc -l < "$T/read")" = 4 ] && [ "$(sort -u "$T/read")" = "$(now)" ] && [ "$(cat "$T/picked")" = "none $(now)" ]'
+   '[ "$RC" = 0 ] && [ "$(wc -l < "$T/read")" = 3 ] && [ "$(sort -u "$T/read")" = "$(now)" ] && [ "$(cat "$T/picked")" = "none $(now)" ]'
 WAS=$(now); echo 'echo x > "'"$Q"'/formatted.rs"; echo "rust-checks: format --changed: rewrote formatted.rs"' > "$T/formats"
-rm -f "$T/read"; steps code ''; rm -f "$T/formats"
+rm -f "$T/read"; steps ''; rm -f "$T/formats"
 ok "a file the format rewrote: the steps after it are handed the tree as it then is, its line said" \
    '[ "$RC" = 0 ] && [ "$(uniq "$T/read")" = "$WAS"$'"'\n'"'"$(now)" ] && [ "$(cat "$T/picked")" = "none $(now)" ] && case $OUT in *"rewrote formatted.rs"*) true ;; *) false ;; esac'
 rm -f "$Q/formatted.rs"
 # S156: the test run reads the tree beside those checks, and afresh where they wrote a list
-steps code ''
+steps ''
 ok "green: the test run started beside them is told to go on" '[ "$RC" = 0 ] && [ "$(cat "$T/word")" = go ]'
-echo "check-process-idents: written: docs/process/X/refs.json" > "$T/lists"; steps code ''; rm -f "$T/lists"
+echo "check-process-idents: written: docs/process/X/refs.json" > "$T/lists"; steps ''; rm -f "$T/lists"
 # S2286: which list, by a file, so that a run whose crates do not read it keeps its pick
 ok "a list written: it is told to read the tree again and which list, the list said" '[ "$RC" = 0 ] && [ "$(cat "$T/wrote")" = docs/process/X/refs.json ] && [ "$(cat "$T/word")" = "go again" ] && case $OUT in *"written: docs/process/X/refs.json"*) true ;; *) false ;; esac'
-steps code '1 check md-size'
+steps '1 check md-size'
 ok "a red: it is told nothing, and no step after it runs" '[ "$RC" != 0 ] && [ ! -s "$T/word" ] && [ "$ASKED" = "$QUICK" ]'
-steps code '1 check audit-register' BUILDER_AUDIT_REGISTER=1
+steps '1 check audit-register' BUILDER_AUDIT_REGISTER=1
 ok "the audit register's, on its knob: the same" '[ "$RC" != 0 ] && [ "${ASKED%rust test*}" = "$ASKED" ] && stops'
-steps code '2 check process-idents'
+steps '2 check process-idents'
 ok "a usage exit of an older binary is skipped, and the builds run" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
 # S164: a kept build without the tree's own edit of the feature sets' list refuses falsely, so its red is shown and not counted there alone
 unasked() { case $OUT in *"feature-sets (above) does not count here"*) true ;; *) false ;; esac; }
 FS="$Q/rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs"; mkdir -p "${FS%/*}"; echo a > "$FS"; echo a > "$Q/rust/gate/Cargo.toml"
 g -C "$Q" add -A; g -C "$Q" commit -qm "a manifest and the list"; echo b > "$Q/rust/gate/Cargo.toml"
-steps code '1 check feature-sets'
+steps '1 check feature-sets'
 ok "feature-sets' red, the list unedited: it counts" '[ "$RC" != 0 ] && stops && ! unasked'
-echo b > "${FS%/*}/near.rs"; g -C "$Q" add -A; steps code '1 check feature-sets'; g -C "$Q" rm -qf "${FS%/*}/near.rs"
+echo b > "${FS%/*}/near.rs"; g -C "$Q" add -A; steps '1 check feature-sets'; g -C "$Q" rm -qf "${FS%/*}/near.rs"
 ok "...nor does an edit beside the list spare it" '[ "$RC" != 0 ] && stops && ! unasked'
-steps code '2 check feature-sets'
+steps '2 check feature-sets'
 ok "...a usage exit is skipped" '[ "$RC" = 0 ] && ! stops && ! unasked'
-echo b > "$FS"; steps code '1 check feature-sets'
+echo b > "$FS"; steps '1 check feature-sets'
 ok "the list edited: the red shown and not counted" '[ "$RC" = 0 ] && ! stops && unasked && case $OUT in *"the check feature-sets red"*) true ;; *) false ;; esac'
 mkdir -p "$T/kept"; g -C "$Q" rev-parse HEAD > "$T/kept/commit"; echo "$T/kept/l7r-gate" > "$T/ran"
-g -C "$Q" commit -qm "a base that changed the list" -- "$FS"; steps code '1 check feature-sets'
+g -C "$Q" commit -qm "a base that changed the list" -- "$FS"; steps '1 check feature-sets'
 ok "a base that changed the list since the build that ran: the same (S1971)" '[ "$RC" = 0 ] && ! stops && unasked'
-g -C "$Q" rev-parse HEAD > "$T/kept/commit"; steps code '1 check feature-sets'; rm "$T/ran"
+g -C "$Q" rev-parse HEAD > "$T/kept/commit"; steps '1 check feature-sets'; rm "$T/ran"
 ok "...and counted where that build holds the change" '[ "$RC" != 0 ] && stops && ! unasked'
 g -C "$Q" reset -q --hard
 # S862: a make file's additions are held to their lists only where one moved, new to git or not
 # Asserts CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder.
 listed() { case ",$ASKED," in *",check make-lists,"*) true ;; *) false ;; esac; }
-steps code ''
+steps ''
 ok "no make file moved: its lists are not asked" '[ "$RC" = 0 ] && ! listed'
-echo "zz: ; true" > "$Q/scripts/make/zz-new.mk"; steps code '1 check make-lists'
+echo "zz: ; true" > "$Q/scripts/make/zz-new.mk"; steps '1 check make-lists'
 ok "a new make file: they are, and a red stops the run" '[ "$RC" != 0 ] && listed && stops'
-steps code '2 check make-lists'
+steps '2 check make-lists'
 ok "...a usage exit of an older binary is skipped" '[ "$RC" = 0 ] && listed && ! stops'
 rm "$Q/scripts/make/zz-new.mk"
 # S2352: would catch the disk asked again whether a make file moved, by a line put back to its two questions
 ok "...and the disk is not asked for one: the tree already read says" \
    '! grep "check make-lists --delta" "$Q/scripts/make/builder-checks.mk" | grep -q "ls-files"'
-steps code '1 rust test' BUILDER_LINT=1
+steps '1 rust test' BUILDER_LINT=1
 ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'
-steps comments ''
-ok "a comment-only delta: the quick checks, nothing compiled" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK" ]'
-steps comments '1 check md-size'
-ok "a comment-only delta's red: red, no build spoken of" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && ! stops'
+# S2502: the test run tells a change of comments itself, so it is started on the build there is, named to it alone. Would catch one that
+# compiles or waits for a tool first, the tree's own build refused to a builder who asks for it, and a red that hides which build judged.
+older() { case $OUT in *"is a build without what this tree"*) true ;; *) false ;; esac; }
+echo "$T/some/l7r-rust" > "$T/ran"; steps ''
+ok "the test run is handed the build that answers" '[ "$RC" = 0 ] && [ "$(cat "$T/runner")" = "$T/some/l7r-rust" ]'
+steps '' L7R_GATE_OWN_BUILD=1
+ok "...but where the tree's own is asked for" '[ "$RC" = 0 ] && [ "$(cat "$T/runner")" = none ]'
+steps '1 rust test'
+ok "a red of a program this tree has not changed says nothing of its build" '[ "$RC" != 0 ] && ! older'
+mkdir -p "$Q/rust/gate/crates/rustc"; echo a > "$Q/rust/gate/crates/rustc/new.rs"; g -C "$Q" add -A; steps '1 rust test'
+ok "...and of one it has changed, that the build lacks the change" '[ "$RC" != 0 ] && older'
+g -C "$Q" rm -qf rust/gate/crates/rustc/new.rs; rm "$T/ran"
 # 516 T01: each green is kept for the hand-in, which asks nothing again: the tree it read and its crates; a red keeps none
 GREEN=$(g -C "$Q" rev-parse --absolute-git-dir)/builder-green
-rm -f "$GREEN"; steps code '1 check md-size'
+rm -f "$GREEN"; steps '1 check md-size'
 ok "a red keeps no green" '[ "$RC" != 0 ] && [ ! -e "$GREEN" ]'
-steps code ''
+steps ''
 ok "a green is kept with its tree and its crates" '[ "$RC" = 0 ] && [ "$(cat "$GREEN")" = "$(cd "$Q" && scripts/gates/builder-green.sh tree) rust/gate" ]'
 # S1319: a second run records its green just as the first moves its own into place. Would catch one name for both, the first's mv finding none.
 MV="$T/mv-shim"; mkdir -p "$MV"
@@ -349,21 +356,20 @@ ok "two greens recorded at once: neither fails" '[ "$RC" = 0 ] && [ -z "$OUT" ] 
 # Asserts CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green.
 AGAIN="check md-size,check process-idents"; mkdir -p "$Q/specs"
 kept_now() { [ "$(tail -1 "$GREEN")" = "$(cd "$Q" && scripts/gates/builder-green.sh tree) rust/gate" ]; }
-rm -f "$GREEN"; echo '[ "$step" != "rust test" ] || echo a >> specs/plan.md' > "$T/during"; steps code ''
+rm -f "$GREEN"; echo '[ "$step" != "rust test" ] || echo a >> specs/plan.md' > "$T/during"; steps ''
 ok "a document moved while the tests ran: the quick checks asked again, the crate not, and the green is of what stands" \
    '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT,$AGAIN" ] && kept_now'
-rm -f "$GREEN"; echo 'case "$step" in "rust test") echo a >> specs/plan.md; echo "1 check md-size" > "'"$T"'/exits" ;; esac' > "$T/during"; steps code ''
+rm -f "$GREEN"; echo 'case "$step" in "rust test") echo a >> specs/plan.md; echo "1 check md-size" > "'"$T"'/exits" ;; esac' > "$T/during"; steps ''
 ok "a red in the document then: red, the crate keeping its own green" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,$AGAIN" ] && [ "$(sed "s/^[0-9a-f]* //" "$GREEN")" = "--tests rust/gate" ]'
-rm -f "$GREEN"; echo 'case "$step" in "rust test" | "check md-size") echo a >> specs/plan.md ;; esac' > "$T/during"; steps code ''
+rm -f "$GREEN"; echo 'case "$step" in "rust test" | "check md-size") echo a >> specs/plan.md ;; esac' > "$T/during"; steps ''
 ok "a document that never stands still: red after three more looks" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,$AGAIN,$AGAIN,$AGAIN" ] && case $OUT in *"once the files stand still"*) true ;; *) false ;; esac'
-rm -f "$GREEN"; echo '[ "$step" != "rust test" ] || echo a >> rust/new.rs' > "$T/during"; steps code ''
+rm -f "$GREEN"; echo '[ "$step" != "rust test" ] || echo a >> rust/new.rs' > "$T/during"; steps ''
 ok "code that moved: red, nothing asked again and no green" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && [ ! -e "$GREEN" ]'
 rm -f "$T/during" "$Q/rust/new.rs" "$Q/specs/plan.md"
-# S2274: would catch the kind of the change asked where nothing compiles whatever the answer
 rm -f "$T/steps" "$T/read"; run "$Q" builder-checks; ASKED=$(paste -sd, "$T/steps")
 ok "no crate named: the quick checks but the format, nothing compiled, said, and a green naming none" \
    '[ "$RC" = 0 ] && [ "$ASKED" = "${QUICK/rust format,/}" ] && case $OUT in *"nothing was compiled or tested"*) true ;; *) false ;; esac && [ "$(tail -1 "$GREEN" | wc -w)" = 1 ]'
-ok "...and what kind of change it is is not asked: the two checks alone read the tree" '[ "$(wc -l < "$T/read")" = 2 ]'
+ok "...the two checks alone reading the tree" '[ "$(wc -l < "$T/read")" = 2 ]'
 # S2230: a green that still stands is said and nothing runs. Would catch a run of every check for a task's own section, or one left out.
 # Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
 again() { rm -f "$T/steps"; run "$Q" builder-checks "$@"; }
@@ -395,21 +401,19 @@ echo "case 11: a conflict with staging is told before anything compiles (scripts
 # Asserts CONFLICT_ASKED_BEFORE_COMPILE.silence_refused.
 # Asserts CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on.
 told() { case $OUT in *"the conflict"*) true ;; *) false ;; esac; }
-echo 3 > "$T/meets"; steps code ''
+echo 3 > "$T/meets"; steps ''
 ok "make builder-checks refuses at once, no check asked" '[ "$RC" != 0 ] && [ "$ASKED" = "rust base" ] && told'
-steps comments ''
-ok "comments alone compile nothing, and are not asked" '[ "$RC" = 0 ] && ! told'
 rm -f "$T/met"; run "$Q" builder-checks
-ok "nor is a run with no CRATE=" '[ "$RC" = 0 ] && [ ! -e "$T/met" ]'
-steps code '' STAGING_CONFLICT_OK=one
+ok "a run with no CRATE= is not asked" '[ "$RC" = 0 ] && [ ! -e "$T/met" ]'
+steps '' STAGING_CONFLICT_OK=one
 ok "an escape of one word is no reason" '[ "$RC" != 0 ] && [ "$ASKED" = "rust base" ] && case $OUT in *"two words or more"*) true ;; *) false ;; esac'
-steps code '' STAGING_CONFLICT_OK="measuring it first"
+steps '' STAGING_CONFLICT_OK="measuring it first"
 ok "a stated reason goes on" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ]'
 for red in 1 2; do
-  echo "$red" > "$T/meets"; steps code ''
+  echo "$red" > "$T/meets"; steps ''
   ok "exit $red is no answer: one line, and the checks go on" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && [ "$(grep -c "not asked whether" <<< "$OUT")" = 1 ]'
 done
-echo 124 > "$T/meets"; steps code ''
+echo 124 > "$T/meets"; steps ''
 ok "no answer in its time is a refusal, which says what the time went to" '[ "$RC" != 0 ] && [ "$ASKED" = "rust base" ] && case $OUT in *"not answered in 10 s. The time went to: starting the program "*" s, a slow step "*" s"*"the coordinating session must look"*) true ;; *) false ;; esac'
 for target in rust-test crate-checks; do
   echo 3 > "$T/meets"; rm -f "$T/met" "$T/steps"; run "$Q" "$target" CRATE=rust/gate

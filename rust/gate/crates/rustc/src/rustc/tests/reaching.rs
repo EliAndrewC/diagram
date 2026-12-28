@@ -622,3 +622,55 @@ fn a_test_file_two_crates_load_runs_its_tests_alone_in_each() {
         done.stdout
     );
 }
+
+// Catches a crate compiled or a test run for a change of comments alone; one that passes though the checks beside
+// it were red; and code beside the comments let through.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing.
+#[test]
+fn a_change_of_comments_alone_builds_and_tests_nothing() {
+    let (root, world) = shape();
+    fakes::git(&root, &["branch", "-f", "develop"]);
+    edit(
+        &root,
+        "rust/a/src/lib.rs",
+        "pub fn held",
+        "// why\npub fn held",
+    );
+    write(&root, "notes.md", "words\n");
+    let answer = world.target.join("answer");
+    for (said, code) in [("go\n", 0), ("go again\n", 0), ("red\n", 1)] {
+        std::fs::write(&answer, said).unwrap();
+        let before = calls(&world).len();
+        let (done, _, _) = after(&root, &world, "rust/a", Some(&answer));
+        assert_eq!(done.code, code, "{said}{}", done.stderr);
+        assert_eq!(
+            done.stdout.contains("nothing is built or tested here"),
+            code == 0
+        );
+        let made = calls(&world).split_off(before);
+        assert!(
+            !made
+                .iter()
+                .any(|c| c.starts_with("check ") || c.starts_with("test ")),
+            "{made:?}"
+        );
+    }
+    edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
+    assert_eq!(on_a(&root, &world), ["a-lib tests::holds"]);
+}
+
+// Catches a light tree's change of code compiled there, since the run is let past the tree's own refusal to read the change first.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
+#[test]
+fn a_light_tree_s_change_of_code_is_refused_unbuilt() {
+    let (root, world) = shape();
+    let light = root.join("light1");
+    fakes::git(&root, &["clone", "-q", ".", "light1"]);
+    fakes::git(&light, &["branch", "-f", "develop"]);
+    edit(&light, "rust/a/src/lib.rs", "x > 1", "x > 0");
+    let before = calls(&world).len();
+    let (done, _, compiled) = reaching(&light, &world, "rust/a");
+    assert_eq!((done.code, compiled), (2, 0));
+    assert!(done.stderr.contains("is a light tree"), "{}", done.stderr);
+    assert_eq!(calls(&world).len(), before);
+}

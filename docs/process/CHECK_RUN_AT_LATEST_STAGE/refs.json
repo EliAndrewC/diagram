@@ -175,6 +175,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/changed.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
     "rust/gate/crates/task_brief/src/builder_brief/red_beside.rs",
     "scripts/gates/builder-green.sh",
     "scripts/make/builder-checks.mk",
@@ -413,10 +414,6 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/changed.rs"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/comments.rs"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
@@ -1170,6 +1167,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
     },
     {

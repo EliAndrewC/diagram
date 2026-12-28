@@ -287,7 +287,7 @@ fn the_run_s_target_is_its_make_s_first_goal_or_the_gate_s_own_form() {
 
 // The steps with no world write their time too, but only for a builder, who waits on them: a script asks them as well.
 #[test]
-fn a_builder_s_base_and_comment_test_are_timed() {
+fn a_builder_s_base_is_timed() {
     use super::super::phase::asked_under;
     let dir = l7r_os::tempdir::TempDir::new("516-t21-asked");
     let events = dir.join("events").display().to_string();
@@ -306,7 +306,7 @@ fn a_builder_s_base_and_comment_test_are_timed() {
     asked_under(&root, None, "base", go(0));
     asked_under(&root, Some("builder-checks"), "base", go(2));
     assert!(!dir.join("events").exists());
-    let said = asked_under(&root, Some("builder-checks"), "comments", go(1));
+    let said = asked_under(&root, Some("builder-checks"), "base", go(1));
     assert_eq!((said.code, said.stdout.as_str()), (1, "said"));
     let log = std::fs::read_dir(&events).unwrap().next().unwrap().unwrap();
     let row: Value =
@@ -314,7 +314,7 @@ fn a_builder_s_base_and_comment_test_are_timed() {
     assert_eq!(row["ev"], "Phase");
     assert_eq!(
         (&row["step"], &row["make"], &row["code"]),
-        (&"comments".into(), &"builder-checks".into(), &1.into())
+        (&"base".into(), &"builder-checks".into(), &1.into())
     );
 }
 
