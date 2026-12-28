@@ -101,7 +101,7 @@
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
-    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/02.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
@@ -337,7 +337,7 @@
       "rule": "REVIEWER_CALIBRATION.one_ident"
     },
     {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/02.md",
       "rule": "REVIEWER_CALIBRATION.one_ident"
     },
     {

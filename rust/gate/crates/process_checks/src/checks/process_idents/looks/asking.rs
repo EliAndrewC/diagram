@@ -1,7 +1,7 @@
 // WHAT IS ASKED OF AN AGENT ONCE CHANGES HAVE LANDED, beside the looks at their figures (`take.rs`). Two askings, each its own file on the way
 // to the agent and back (`kept.rs`), and each step of them a pass of `make process-looks`:
 //
-// - THE HAND FIXES (`hand.rs`): the process rule of each fix made by hand is judged at its first look.
+// - THE HAND FIXES (`hand.rs`): the process rule of each fix made by hand, and of each small change (`landed.rs`), is judged at its first look.
 // - THE DAY'S QUESTION ([`day`]). Once a UTC day at most, one agent is given the changes looked at since the last time, with their rules and
 //   figures (`page.rs`), and names at most one thing a change that nobody thought to measure, with the command that would show it. This runs
 //   the command (`reads.rs`) and files only what it shows to be a fault. Each answer is a row of [`ANSWERS`].
@@ -27,6 +27,7 @@ use super::{line, stands, words, Stands};
 use crate::checks::git_text;
 
 mod hand;
+mod landed;
 mod page;
 mod strays;
 

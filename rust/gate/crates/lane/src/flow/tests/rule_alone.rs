@@ -1,8 +1,9 @@
-// A PROCESS CHANGE THROUGH THE HAND-IN WITH NO PLAN REVIEW: a standalone small change that names a process rule, at review-tier `builder`.
+// A PROCESS CHANGE THROUGH THE HAND-IN WITH NO PLAN REVIEW, at review-tier `builder`: a standalone task of wording alone that names a
+// process rule, held for the verdict on it, and a small change, which waits for its answers alone.
 
 use l7r_gate_core::ci::fixtures::put;
 
-use super::standalone::{filed, hand_in_as, CLOSED, OPEN, OWN};
+use super::standalone::{filed, filed_beside, hand_in_as, CLOSED, OPEN, OWN};
 use super::{handed, World, STAGING};
 
 // What a small change says of its three aims, no reviewer ruling on them.
@@ -12,7 +13,7 @@ const AIMS: &str = "**Aims.** (1) the word was wrong in docs/process/A/CLAUDE.md
 // it was blocked for, which asks nothing more of the work, is named.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
 #[test]
-fn a_small_process_change_is_handed_in_once_its_rule_is_judged() {
+fn a_process_change_of_words_is_handed_in_once_its_rule_is_judged() {
     let fits = serde_json::json!([{"id": "Process rule", "summary": "it fits", "class": "within"}]);
     handed_in_after("flow-standalone-rule", &fits, false);
     let left = serde_json::json!([{"attempt": "S1", "asks_more": false}]);
@@ -20,10 +21,10 @@ fn a_small_process_change_is_handed_in_once_its_rule_is_judged() {
     handed_in_after("flow-standalone-named", &left, true);
 }
 
-// The work of a small change through the hand-in, its rule ruled on by `ruling`; `named`, the attempt left out named after it.
+// The work of such a change through the hand-in, its rule ruled on by `ruling`; `named`, the attempt left out named after it.
 fn handed_in_after(world: &str, ruling: &serde_json::Value, named_after: bool) {
     let w = World::new(world);
-    let was = filed(&w);
+    let was = filed_beside(&w, &[("docs/process/A/CLAUDE.md", "- `one`: a.\n")]);
     w.review_by_builder();
     let named = OWN.replace("kind:", "rule: changes A.one\nkind:");
     let one = |n: usize| format!("{n}. **q**\n   - **Answer**: `make rule-history` shows it\n");
@@ -32,11 +33,9 @@ fn handed_in_after(world: &str, ruling: &serde_json::Value, named_after: bool) {
     let changed = "**Changed what was done**: none";
     let answers: String = (1..7).map(one).collect();
     let own = format!(
-        "{named}\n### S2 (the flow's own task)\n\n**Small change.** a word is mended.\n\n{AIMS}\n\n### S2 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n{answers}\n{changed}\n"
+        "{named}\n### S2 (the flow's own task)\n\n#### S2 Decisions\n\n**Wording only.** a word is mended.\n\n### S2 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n{answers}\n{changed}\n"
     );
     put(&w.tree, OPEN, &own);
-    put(&w.tree, "docs/process/A/CLAUDE.md", "- `one`: a.\n");
-    put(&w.tree, "scripts/x.mk", "# the word\n");
     let done = || hand_in_as(&w, "S2: a word mended\n\nCompletes: S2");
     let said = done();
     assert_ne!(said.code, 0, "{}", said.stdout);
@@ -81,6 +80,28 @@ fn handed_in_after(world: &str, ruling: &serde_json::Value, named_after: bool) {
         let settled = run(&["decide", "standalone", "S2"]);
         assert_eq!(settled.code, 0, "{}", settled.stderr);
     }
+    handed(&done());
+    assert!(w.changed(&w.tip(STAGING)).iter().any(|p| p == CLOSED));
+}
+
+// Would catch: a small change held for a reviewer again, or let through with its six questions unanswered.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
+#[test]
+fn a_small_process_change_is_handed_in_with_its_rule_unjudged() {
+    let w = World::new("flow-standalone-small");
+    let was = filed(&w);
+    w.review_by_builder();
+    let named = OWN.replace("kind:", "rule: changes A.one\nkind:");
+    let own = format!("{named}\n### S2 (it)\n\n**Small change.** a word is mended.\n\n{AIMS}\n");
+    put(&w.tree, OPEN, &own);
+    put(&w.tree, "scripts/x.mk", "# the word\n");
+    let done = || hand_in_as(&w, "S2: a word mended\n\nCompletes: S2");
+    let said = done();
+    assert_ne!(said.code, 0, "{}", said.stdout);
+    assert!(said.stderr.contains("are not answered: make decide"));
+    assert_eq!(w.tip(STAGING), was);
+    let six = "### S2 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. **q**\n   - **Answer**: changes A.one\n";
+    put(&w.tree, OPEN, &format!("{own}\n{six}"));
     handed(&done());
     assert!(w.changed(&w.tip(STAGING)).iter().any(|p| p == CLOSED));
 }

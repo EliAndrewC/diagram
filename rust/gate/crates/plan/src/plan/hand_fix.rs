@@ -17,6 +17,7 @@ use serde_json::{json, Value};
 pub use super::checklist::lands_code;
 use super::record::{Stop, REVIEWER};
 use super::rule::{self, Said, Way};
+pub use super::rule_first::alone::named::names_alone;
 use super::rule_first::alone::ruled;
 pub use super::rule_first::alone::shapes_process;
 use super::rule_first::bundle::{write, Subject};
@@ -181,7 +182,11 @@ fn bundle(root: &Path, out_root: &Path, commit: &str) -> Result<String, Stop> {
     let files = git_line(root, &["show", "--format=", "--name-only", &id]);
     let shown = format!("{said}\n\n{files}");
     let _ = std::fs::write(out.join("change.md"), hidden(&shown) + "\n");
-    let diff = git_line(root, &["show", "--format=", &id]);
+    // a small change's task file holds its answers, which are opened last
+    let diff = git_line(
+        root,
+        &["show", "--format=", &id, "--", ".", ":(exclude)specs"],
+    );
     let _ = std::fs::write(out.join("change.diff"), diff + "\n");
     let tree = std::path::absolute(root).unwrap_or_else(|_| root.to_path_buf());
     let subject = Subject {
@@ -195,8 +200,8 @@ fn bundle(root: &Path, out_root: &Path, commit: &str) -> Result<String, Stop> {
     };
     let order = write(&out, &subject);
     let manifest = out.join("MANIFEST.md");
-    let _ = std::fs::write(&manifest, format!("# The process rule of a fix made by hand - {id}\n\nA fix made by hand has landed with no plan review. Judge its process rule and nothing else. `change.md` is its message and the files it\nchanged, `change.diff` the change itself. Read these and nothing in the repository but what step 2 opens.\n\n{order}Record it: the JSON is `{{\"decisions\": [...], \"{FOUND}\": [...]}}`, written under /tmp, then `make -C {} plan-verdict HANDFIX={id} FILE=<it> AS={REVIEWER}`.\n", tree.display()));
-    Ok(format!("MODE 4: PLAN REVIEW of a fix made by hand, commit {id} (its process rule alone, 529 FR-010), on its bundle: read {} and the files beside it, and nothing in the repository but the process rules' histories, as its MANIFEST says.\n", manifest.display()))
+    let _ = std::fs::write(&manifest, format!("# The process rule of a landed change - {id}\n\nA fix made by hand, or a small change, has landed with no plan review. Judge its process rule and nothing else. `change.md` is its message and the files it\nchanged, `change.diff` the change itself. Read these and nothing in the repository but what step 2 opens.\n\n{order}Record it: the JSON is `{{\"decisions\": [...], \"{FOUND}\": [...]}}`, written under /tmp, then `make -C {} plan-verdict HANDFIX={id} FILE=<it> AS={REVIEWER}`.\n", tree.display()));
+    Ok(format!("MODE 4: PLAN REVIEW of a fix made by hand or a small change, commit {id} (its process rule alone, 529 FR-010), on its bundle: read {} and the files beside it, and nothing in the repository but the process rules' histories, as its MANIFEST says.\n", manifest.display()))
 }
 
 // The verdict `review` on the fix `commit`, kept beside its answers.

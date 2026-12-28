@@ -1,11 +1,13 @@
 // THE PROCESS RULE OF WORK THAT HAS NO PLAN REVIEW. A task whose procedure replaces the review, one whose filing checklist stands in its
 // place, one of wording alone and a small change are read by no reviewer before they land, and each may change how our process behaves. So
-// `make decide` prints a dispatch for the rule alone, the verdict is recorded beside the plan's, under its own map, and the hand-in and the
+// for all but a small change `make decide` prints a dispatch for the rule alone, the verdict is recorded beside the plan's, under its own map, and the hand-in and the
 // tick ask for it ([`owed`]).
 //
 // Who owes it: work whose task names a rule, or whose answer to the first question on a process change does, and any other that lands code
 // or changes what our people and agents are told to do ([`shapes_process`]), "no rule" being judged like any other answer. What is left out can
 // change nothing of our process: records, measurements and prose that asks nothing.
+//
+// A SMALL CHANGE WAITS FOR NO VERDICT: its six answers are asked for here, and its rule is judged once it has landed (`hand_fix/unanswered/small.rs`).
 //
 // A LATER ROUND IS NO NEW REVIEW ([`Alone::later`]). WHY: each round was given to a reviewer who was not told of the verdict before and searched
 // anew, so it blocked on attempts that the first could have named: 5 of the 6 second or later blocks of 7 tasks (2026-12-26, their transcripts).
@@ -19,6 +21,7 @@ use l7r_records::features::review_record::{self, RULES};
 use serde_json::{json, Value};
 
 use super::super::lint::task_line::line_of;
+use super::super::questions::six_answered;
 use super::super::record::{
     derive_verdict, feature_name, house_style, starting_record, store, Stop, REVIEWER,
 };
@@ -58,12 +61,20 @@ pub fn shapes_process(path: &str) -> bool {
 }
 
 // Is `line`'s work, with `section` and the files `changed`, a change of our process, as far as its own words and files show?
-fn changes_process(line: &str, section: &str, changed: &[String]) -> bool {
+pub(in crate::plan) fn changes_process(line: &str, section: &str, changed: &[String]) -> bool {
     let named = matches!(
         rule::of_line(line).map(rule::read),
         Some(Ok(Said::Rules(_)))
     );
     named || !marked(&split(section).1).is_empty() || changed.iter().any(|p| shapes_process(p))
+}
+
+// Why the small change `task` may not go on: nobody reads it before it lands, so what its later judge reads is asked for now.
+fn unanswered(task: &str, line: &str, section: &str) -> Option<String> {
+    let said = rule::of_line(line).and_then(|given| rule::read(given).ok());
+    let whole = matches!(said, Some(Said::None(_)))
+        || matches!(said, Some(Said::Rules(_))) && six_answered(section).is_some();
+    (!whole).then(|| format!("{task} changes our process, and its field `rule` or its questions on a process change are not answered: make decide says which, answer them"))
 }
 
 // Why `task` of `spec_dir`, which owes no plan review, has its process rule still to be judged, by its `section` and the files its work
@@ -83,6 +94,10 @@ pub fn owed(
     let tier = l7r_lane_facts::knobs::review_tier_at(&root);
     if !unread || !tier.at_builder() || !changes_process(line, section, changed) {
         return None;
+    }
+    // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look
+    if checklist::says_small_change(section) {
+        return unanswered(task, line, section);
     }
     let record = review_record::value(spec_dir).unwrap_or_default();
     let row = record.get(RULES).and_then(|r| r.get(task));

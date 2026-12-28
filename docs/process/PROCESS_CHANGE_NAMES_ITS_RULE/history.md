@@ -1,3 +1,24 @@
+## A small change's rule: judged before its hand-in, or once it has landed (2026-12-27, S2212)
+
+- **Weighed**: a further attempt after S1836 and S1972, not enough because 529 T03 gave small changes a review of their rule beside the limit
+  those two set; after S2037, S2095 and S2117, not enough because each took rounds off that review and left the first one waited for.
+  **The cause**: the limit was set on the plan review alone, and the review of the rule is another.
+- **Weighed**: 42 changes of 1 to 10 code lines handed in from 2026-12-26 17:07Z to 12-27 03:01Z: all 42 were reviewed, 2.0 minutes each at the mean,
+  every one for its rule and none for its plan (observed 2026-12-27, method: a script over the usage log, the review record and git).
+- **Rejected**: no judgment of a small change's rule: 55 of 127 were blocked at least once. Of 38 followed in the builders' transcripts 22 wrote no code
+  before the CLEAR; the other 16 did, some of it citations and merges alone, so what the review is worth in the work is not known to be small.
+- **Taken**: `small_change_judged_at_first_look`, in the run that judges the fixes made by hand. 529 FR-009 has every process change judged, and
+  still does. Given up: a wrong small change stands on `develop` until its task is done, as a hand fix's does.
+- **Weighed**: a further attempt after S1856, not enough because other: it kept the wait for larger changes, since 34% of their verdicts blocked,
+  and a new builder takes 21.9 minutes over what a change's own mends in 3.1. Its count holds here where each late block is a task of its own.
+- **Taken**: so a late block that lacks a name alone files nothing, and the rest share one open task. Of 19 small changes judged since S2117, 10 were
+  blocked and 4 for an attempt that asks more of the work (observed 2026-12-27, method: the `rule_rounds` rows). A fifth was blocked for
+  its reasons. At 60 changes a day the wait costs 120 to 216 minutes (2.0 of review, 3.6 with the mending); one builder a day for some 16 such
+  blocks about 68 (GUESS: 21.9 and 3.1 for each further one).
+- **Rejected**: the row written at the hand-in: a commit put onto another tip gets a new id, so it is read from `develop`.
+- **Reopens**: a small change on `develop` for over a day unjudged, or one in ten of those judged there blocked for what should have changed the work, or their shared task
+  taking a builder more than 200 minutes a day.
+
 ## A fix made by hand is judged at its first look (2026-12-26, 529 T07)
 
 - **Weighed**: when a hand fix's rule is judged, and by how many runs; and how a fix that went round `make hand-fix` is found.
@@ -36,45 +57,6 @@
   cards are taken so all the same, at the cost of what others wrote on them since, about an hour's work at its first look.
 - **Taken**: a rule that the change renames or takes out passes in the verdict, `verdict_shows_the_search`: the search now meets it.
 - **Reopens**: a reviewer that names a place in its bundle, before `open-last.md`, where the change's own words told it the rule.
-
-## The questions in force: a filing, a plan check and a hand-in refused (2026-12-26, 529 T05)
-
-- **Weighed**: a further attempt after 529 T01, 529 T12, not enough because nothing enforced the rule: a filing that named no rule was told so and
-  passed, and `make decide` told its builder once more.
-  The same reason holds of two tries older than this decision: question 3 of the hooks' list, attached to no task, and the marker `changes`,
-  written by whoever thought of it. **The cause**: the asking was left to whoever did the work.
-- **Rejected**: an answer asked of every task again at the hand-in: an answer mended after the review voids the verdict on its section.
-- **Taken**: `unnamed_refused`, in the place of `unnamed_asked_at_decide`, and `block_asked` refused at `make decide` alone.
-- **Weighed**: which answers must name something that can be looked up: all six, or some.
-- **Taken**: the rule, the earlier attempts and the figures. "All three are minor misses" is a whole answer to the last.
-- **Weighed**: a citation asked wherever a rule is named, or only where a file that can carry one changed.
-- **Taken**: the second, in `finished_change_recorded`: a rule reworded on its card has no other file to stand in.
-- **Weighed**: a closing half asked for the citation in its own files, in its build half's too, or anywhere in the tree. **Taken**: the second:
-  its build half wrote the code. **Rejected**: anywhere, built first: 1,771 of the 2,029 rules on cards are cited somewhere (observed
-  2026-12-26, method: the plan review's count over the `refs.json` files), so neither half would have been asked.
-- **Weighed**: a rule only served owing the entry and the looks too. **Taken**: owed: 529 FR-008 and FR-012 say every process change.
-- **Reopens**: `none: <why>` on work that a reviewer or a later task calls a process change, or a history entry written only to pass.
-
-## What the changes and their reviewer's blocks came to, counted (2026-12-26, 529 T15)
-
-- **Weighed**: a further attempt after 479 T13, not enough because other: `make reviewer-calibration` judges a whole reviewer, by its passes,
-  its wording-only fixes and its overturned rounds, so it shows neither what became of a block on one criterion nor what the block cost.
-- **Weighed**: the count put into that command, or beside it. **Taken**: beside it: that one compares all reviewers by one measure, and this one
-  follows one criterion's blocks. `REVIEWER_CALIBRATION.one_ident` still says alone whether a reviewer is too harsh or too lenient.
-- **Weighed**: the count of the changes themselves: a first attempt, which 529 T05 left aside and said so.
-- **Weighed**: what the six questions took, told by the builder, or read from its transcript. **Taken**: read, `block_cost_logged`: no builder can see
-  its own tokens. What the answers changed only the builder can say, so that is asked: `first_tasks_say_what_changed`.
-- **Rejected**: a whole turn booked to the questions for one call of several, or for one section of a longer text.
-- **Weighed**: the plan review's record read back. **Rejected**: a verdict on the same answers replaces the one before it, so a block that was
-  withdrawn is gone. **Taken**: a row a verdict, `rule_verdicts_kept`, one on the whole plan among them.
-- **Taken**: a repeat that its own task did not call one is told by a later entry's words, "<task> was a further attempt after <tasks>":
-  `changes_counted`.
-- **Weighed**: a review of several tasks at once, 39 of the 1,855 reviews on the ledger (observed 2026-12-26, method: `grep` of its rows of MODE 4,
-  one a review), counted once a task, or once. **Taken**: once in the totals, so that its minutes are not told twice.
-- **Weighed**: a finished task whose `rule` field is in a form refused since, 22 of 134 on 2026-12-26: left out, or read by the rules it cites.
-  **Taken**: read: three of the 22 had answered the six.
-- **Reopens**: a block counted as borne out whose answers changed for another reason, or a cost of the questions that is mostly turns that built
-  their own page.
 
 ## The builder's page tells a small change what its rule owes (2026-12-26, S2023)
 

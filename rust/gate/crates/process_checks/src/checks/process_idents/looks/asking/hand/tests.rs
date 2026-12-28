@@ -124,3 +124,30 @@ fn a_pass_cut_short_after_filing_a_blocked_fix_files_it_once() {
     assert!(c.filed().is_empty());
     assert_eq!(read(&c.common(), HAND), after);
 }
+
+// Would catch a builder sent for a landed change that lacks a name alone, and one for each small change where one can mend them all.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
+#[test]
+fn a_late_block_is_filed_only_where_it_asks_more_of_the_work() {
+    let c = Clone::new("asking-small-blocked");
+    let left = |n: &str, more: bool| {
+        let ruled = json!([{"id": "Attempts", "summary": "left out", "ruling": "NOT LEGITIMATE", "why": "it fits",
+            "left_out": [{"attempt": "S1", "asks_more": more}]}]);
+        let verdict = json!({"verdict": "BLOCKED", "process_rule": [{"rule": "SOME_RULE.two"}], "decisions": ruled});
+        c.fix(&n.repeat(40), &verdict);
+        let at = c
+            .common()
+            .join(format!("l7r-hand-fixes/{}.json", n.repeat(40)));
+        let text = std::fs::read_to_string(&at).unwrap();
+        std::fs::write(at, text.replacen('{', "{\"small\": true, ", 1)).unwrap();
+    };
+    left("a", false);
+    left("b", true);
+    left("c", true);
+    c.step(0.1).unwrap();
+    let marks: Vec<String> = c.filed().into_iter().map(|f| f.mark).collect();
+    assert_eq!(marks.len(), 2, "{marks:?}");
+    assert!(marks
+        .iter()
+        .all(|m| m == "small changes whose process rule did not hold"));
+}

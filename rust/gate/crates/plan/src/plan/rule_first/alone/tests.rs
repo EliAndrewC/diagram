@@ -12,7 +12,8 @@ use super::super::super::tests::{repo_at, run};
 use super::super::tests::{put, row, world, LINE};
 use super::{later, owed, prompt, record, shapes_process};
 
-const SMALL: &str = "### T01 Quieter\n\n**Small change.** the wake goes, since it asks nothing.\n";
+// A section of one form that no plan review reads and whose rule is judged before the work goes on.
+const SMALL: &str = "### T01 Quieter\n\n#### T01 Decisions\n\n**Wording only.** the wake goes, since it asks nothing.\n";
 
 // The six questions on a process change, answered.
 fn answers() -> String {
@@ -294,4 +295,22 @@ fn a_later_round_judges_the_answers_to_the_verdict_before() {
         &json!({"process_rule": []}),
         "- [ ] T01 [rule: none: a split] x"
     ));
+}
+
+// Would catch a small change held for a reviewer again, and one let through with its rule unnamed or its six questions unanswered, which its
+// later judge would then have nothing to read of.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
+#[test]
+fn a_small_change_waits_for_its_answers_and_for_no_reviewer() {
+    let (_root, dir) = small();
+    let quick = SMALL.replace("Wording only", "Small change");
+    let said = is_owed(&dir, &quick, &["scripts/x.mk"]).unwrap();
+    assert!(said.contains("are not answered: make decide"), "{said}");
+    let whole = format!("{quick}{}", answers());
+    assert_eq!(is_owed(&dir, &whole, &["scripts/x.mk"]), None);
+    let lines = |line: &str| task_files(&dir, &format!("# Tasks\n\n{line}"));
+    lines("- [ ] T01 [kind: local/tooling] [rule: none: a file split alone] x\n");
+    assert_eq!(is_owed(&dir, &quick, &["scripts/x.mk"]), None);
+    lines("- [ ] T01 [kind: local/tooling] x\n");
+    assert!(is_owed(&dir, &whole, &["scripts/x.mk"]).is_some());
 }

@@ -43,7 +43,10 @@ A process change is any change to how our process behaves or what it asks: a rul
 - `own_entry_left_out`: where the judged change wrote in a history or on a card, the search is of a copy in the bundle with what it wrote
   there left out and nothing else (`make rule-history HISTORIES=`): its own entry, and each card as it stood before the change. The card's
   new words are in `open-last.md`. A rule that stood on a card before the change may be the one the reviewer found.
-- `judged_without_a_plan_review`: a process change whose procedure, filing checklist, wording-only line or small-change line lets it skip the
+- `small_change_judged_at_first_look`: a small process change (`PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`) waits for no reviewer. Its
+  hand-in asks that its rule is named and the six are answered; once on `develop` for its first look its rule is judged with the hand fixes'.
+  Of either, a block for left-out names that ask nothing more of the work files no task; the small changes' other blocks share one open task.
+- `judged_without_a_plan_review`: a process change whose procedure, filing checklist or wording-only line lets it skip the
   plan review has its process rule judged alone: `make decide` prints the dispatch, and the hand-in and the tick refuse the work until the
   verdict is CLEAR. It is one that names a rule, or that lands code or changes any page but a record: a card, a reviewer's criterion, a
   checklist, a page of how the work is done. "No rule" said of such work is judged too.
@@ -58,7 +61,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   `l7r-hand-fixes/` of the git common directory. `DO=bundle` prints the dispatch that judges the landed fix's rule, and the verdict is kept
   beside the answers.
 - `hand_fix_judged_at_first_look`: once the fix has been on `develop` for its first look, about an hour, the watchdog starts one reviewer on
-  every such fix still unjudged, whatever its answers say. One ruled BLOCKED stays landed, and what blocked it is filed as a task.
+  every such fix still unjudged, whatever its answers say. One ruled BLOCKED stays landed, and what blocked it, but for a name
+  left out that asks nothing more of the work, is filed as a task.
 - `hand_fix_with_no_answers_listed`: once a UTC day the commits new on `develop` that change what `judged_without_a_plan_review`
   judges (code, and any page that is no record), and that no hand-in, tool or kept answers account for, are listed in one open task. So are answers kept
   for a commit that never came to `develop`.

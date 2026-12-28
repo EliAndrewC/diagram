@@ -137,6 +137,13 @@ fn only_names(verdict: &Value) -> Option<Vec<&str>> {
     (!out.is_empty()).then_some(out)
 }
 
+// Whether all that `verdict` blocked for is a name that the answers lack, which asks nothing more of the work.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look
+#[must_use]
+pub fn names_alone(verdict: &Value) -> bool {
+    only_names(verdict).is_some()
+}
+
 // Do the answers `now` say what `was` said, but for the second and the third, which name what they named, in the second as earlier attempts too?
 fn else_as_judged(was: &BTreeMap<usize, String>, now: &BTreeMap<usize, String>) -> bool {
     let of = |all: &BTreeMap<usize, String>, n| all.get(&n).cloned().unwrap_or_default();

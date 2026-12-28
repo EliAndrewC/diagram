@@ -26,7 +26,7 @@ checks had run, so a wrong plan was found once it was built, and the builder the
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed -->
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed -->
-<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked, PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review -->
+<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked, PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look -->
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded -->
 A CHANGE UNDER 100 CODE LINES (the setting `small-change-lines`; tests, comments and blank lines not counted) OWES NO PLAN REVIEW (S1836). Make
 it FIRST, since `make decide` counts the tree's diff, then write its section: two lines of their own, a blank line between, and nothing
@@ -40,7 +40,8 @@ BLOCKED still needs its CLEAR. Under ten lines the report is three lines (S1839)
 
 A SMALL CHANGE TO OUR PROCESS, at any size (529 T05): where the task's field `rule` names a rule, keep `Questions: Process change` and
 answer its six; with `none:` it goes too. Write with the change a `PROCESS: <IDENT>.<rule>` line where it is carried, that decision's
-`history.md` entry, and its `looks` trigger in `ident.json`. `make decide` says what else is due, a review of the rule alone included.
+`history.md` entry, and its `looks` trigger in `ident.json`. Then `make decide`, and hand in: no review is
+sent, the rule is judged once landed.
 
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended -->

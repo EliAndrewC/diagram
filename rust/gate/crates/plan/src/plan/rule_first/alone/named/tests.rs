@@ -26,7 +26,7 @@ fn plan(two: &str, three: &str, four: &str) -> String {
         format!("{n}. **q**\n   - **SETTLED BY**: S7\n   - **Answer**: {a}\n")
     };
     let all: String = said.iter().enumerate().map(one).collect();
-    format!("# Plan\n\n### T01 Quieter\n\n**Small change.** the wake goes.\n\n### T01 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n{all}\n**Changed what was done**: none\n")
+    format!("# Plan\n\n### T01 Quieter\n\n#### T01 Decisions\n\n**Wording only.** the wake goes.\n\n### T01 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n{all}\n**Changed what was done**: none\n")
 }
 
 fn section(dir: &Path) -> String {
@@ -215,7 +215,7 @@ fn a_task_with_a_procedure_is_settled_too() {
 
 // T01's section, its plan reviewed: no small change, and a note beside its answers.
 fn whole(two: &str, note: &str) -> String {
-    let small = "**Small change.** the wake goes.";
+    let small = "**Wording only.** the wake goes.";
     plan(two, "S3: a bug", "`make x`: 1").replace(small, &format!("**D1 - {note}.** y"))
 }
 

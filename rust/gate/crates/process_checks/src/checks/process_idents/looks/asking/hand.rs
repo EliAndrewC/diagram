@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 use super::super::kept::{self, moved, ASKED, ENDED, HAND, IDLE};
 use super::super::take::{Standing, World};
 use super::super::words;
+use super::landed::note;
 use super::{count, day_of, failing, keep, open, why};
 
 // How often in a UTC day an asking about the hand fixes may leave some unjudged before a task is filed for it.
@@ -60,6 +61,7 @@ pub fn pass(w: &World) -> Result<String, String> {
         return Ok(String::new());
     }
     file_blocked(w, &mut v)?;
+    note(w)?;
     let today = day_of(w.now);
     let waits = unjudged(w);
     if words(&v, "state") == ENDED {
@@ -119,7 +121,7 @@ pub fn pass(w: &World) -> Result<String, String> {
     }
     let n = about.len();
     if n > 0 {
-        let prompt = format!("Fixes made by hand have landed with no reviewer: {n}. Judge each by itself, as its own MANIFEST says, and record its verdict before you open the next. Nobody answers you, and there is no second round.{prompt}");
+        let prompt = format!("Fixes made by hand, or small changes, have landed with no reviewer: {n}. Judge each by itself, as its own MANIFEST says, and record its verdict before you open the next. Nobody answers you, and there is no second round.{prompt}");
         let more = [
             ("prompt", json!(prompt)),
             ("about", json!(about)),
@@ -142,7 +144,7 @@ pub fn pass(w: &World) -> Result<String, String> {
     })
 }
 
-// A task for each fix ruled BLOCKED that has none, noted in `v`.
+// A task for each fix ruled BLOCKED for more than a name that has none, and one for all the small changes so ruled, noted in `v`.
 fn file_blocked(w: &World, v: &mut Value) -> Result<(), String> {
     let mut had: Vec<Value> = v["filed"].as_array().cloned().unwrap_or_default();
     let before = had.len();
@@ -150,7 +152,9 @@ fn file_blocked(w: &World, v: &mut Value) -> Result<(), String> {
         let verdict = &row["verdict"];
         // answers kept anew are a new asking of the same commit
         let id = json!(format!("{} {}", words(&row, "commit"), words(&row, "kept")));
-        if verdict["verdict"] != "BLOCKED" || had.contains(&id) {
+        // a name left out asks nothing of work that has landed (S2117)
+        let stands = verdict["verdict"] != "BLOCKED" || hand_fix::names_alone(verdict);
+        if stands || had.contains(&id) {
             continue;
         }
         let ruled = verdict["decisions"].as_array().into_iter().flatten();
@@ -160,11 +164,17 @@ fn file_blocked(w: &World, v: &mut Value) -> Result<(), String> {
             .collect();
         let found = words(&verdict["process_rule"][0], "rule");
         let commit: String = words(&row, "commit").chars().take(12).collect();
-        let note = format!("{commit} ({}), made by hand, answered `{}` for its rule; the reviewer found `{found}`: {}", words(&row, "subject"), words(&row, "rule"), against.join("; ")).replace('\n', " ");
+        let note = format!("{commit} ({}), unreviewed, answered `{}` for its rule; the reviewer found `{found}`: {}", words(&row, "subject"), words(&row, "rule"), against.join("; ")).replace('\n', " ");
+        // the small changes share one open task, so that one builder mends what several left
+        let mark = if row["small"] == true {
+            "small changes whose process rule did not hold".to_owned()
+        } else {
+            format!("hand fix {commit}")
+        };
         keep(w, &Filing {
             key: format!("hand fix {id}"),
-            mark: format!("hand fix {commit}"),
-            title: format!("a fix made by hand would have been stopped by a plan review: {note}"),
+            mark,
+            title: format!("a landed change would have been stopped by a plan review: {note}"),
             note,
             asks: "The fix has landed and stands. Read the verdict in l7r-hand-fixes/ of the git common directory, then what it found: an earlier attempt that fell short, or a rule that does not fit. Mend what follows from it.".to_owned(),
             rule: split(found).map(|_| format!("changes {found}")).unwrap_or_default(),
