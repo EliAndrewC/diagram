@@ -93,3 +93,14 @@
 - **Taken**: `glossary` added to `.settings/split/words.json`: 8 of the 37 new ties found by a search apart from the check said it, and the check passed them.
 - **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/`, beside the step's row. Over that day it caught 29 of 37, and stopped wrongly 8 of 1805 sound files.
 - **Reopens**: over 5 new ties at a look, or the step above 0.5 s a run in a day's log.
+
+## A made-up name is no tie to the map project (2026-12-28, F532.T08)
+
+- **Weighed**: a further attempt after F532.T06, not enough because of a plain bug: 16 of the 171 ties its own count told were none. The cause: a name was judged by its form. A
+  pattern with a `*` fits any name of that form, and a bare name took the side of whichever file here has it.
+- **Taken**: what a pattern with a `*` places counts only where the tree has something of that name, in any folder, so that a feature that closed is still told.
+- **Taken**: git's own files and six more names that tests make up or any program writes stand under `not files`. Such a name after a folder of the map project is a tie still.
+- **Rejected**: a bare name passed wherever only work records bear it: real ties went with it.
+- **Rejected**: tests left out of the check: a test that names the maps ties the factory as code does.
+- **Measurements**: `measurements/2026-12-28/f532-made-up-names/results.md`: 16 of 16 gone, 9 real ties told that were hidden.
+- **Reopens**: a report that a made-up name was refused, over 2 at a look.

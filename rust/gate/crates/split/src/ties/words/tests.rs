@@ -46,14 +46,16 @@ fn a_word_in_a_span_counted_already_is_passed_over() {
 #[test]
 fn a_file_a_test_makes_up_is_told_by_the_end_of_its_path() {
     let words = Words::of(LIST).unwrap();
-    for (name, not) in [
-        ("one.sh", true),
-        ("a/one.sh", true),
-        ("bin/run/", true),
-        ("bone.sh", false),
-        ("run", false),
+    for (name, before) in [
+        ("one.sh", Some("")),
+        ("/one.sh", Some("")),
+        ("a/one.sh", Some("a")),
+        ("bin/run/", Some("")),
+        ("a/b/bin/run", Some("a/b")),
+        ("bone.sh", None),
+        ("run", None),
     ] {
-        assert_eq!(words.not_file(name), not, "{name}");
+        assert_eq!(words.before_not_file(name), before, "{name}");
     }
 }
 

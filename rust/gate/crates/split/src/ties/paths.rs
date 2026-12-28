@@ -4,6 +4,10 @@
 // - a path from the root, `/diagram/` or `../` before it or not: on the side that the lists give it, where the tree has its first two parts;
 // - else the last parts of a path, `hold.rs` or `src/hold.rs`: on a side where every file so named is on that one, so that `CLAUDE.md`,
 //   which folders of both sides have, names none.
+//
+// A made-up name is on no side. A pattern with a `*` places any name of its form, so what it places counts only where the tree
+// has something of that name, in whatever folder: a feature that closed has moved.
+// PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -80,7 +84,12 @@ impl<'t> Paths<'t> {
         }
         // a folder is named with its last `/` or without it
         let folder = format!("{}/", name.trim_end_matches('/'));
-        let sides = [self.lists.side(name), self.lists.side(&folder)];
+        let stands = |at: &&str| {
+            let mut starred = self.lists.starred(at).into_iter();
+            starred.all(|part| self.by_part.contains_key(part))
+        };
+        let side = |at: &str| Some(at).filter(stands).and_then(|at| self.lists.side(at));
+        let sides = [side(name), side(&folder)];
         let map = sides.contains(&Some(Side::MapProject));
         map.then_some(Side::MapProject).or(sides[0])
     }

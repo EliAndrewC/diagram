@@ -100,11 +100,14 @@ impl Words {
         below.any(|rest| rest.is_empty() || rest.starts_with('/'))
     }
 
-    // Whether the list says that the path `name` is no file of the map project.
+    // Where the path `name` ends in one of `not files`: what stands before that end, a folder that can have a side all the same, or nothing.
     #[must_use]
-    pub fn not_file(&self, name: &str) -> bool {
-        let whole = format!("/{}", name.trim_matches('/'));
-        self.not_files.iter().any(|end| whole.ends_with(end))
+    pub fn before_not_file<'n>(&self, name: &'n str) -> Option<&'n str> {
+        let name = name.trim_end_matches('/');
+        self.not_files.iter().find_map(|end| {
+            let bare = Some("").filter(|_| end.strip_prefix('/') == Some(name));
+            name.strip_suffix(end.as_str()).or(bare)
+        })
     }
 
     // The words of the list that `line` holds outside `spans`, each once.

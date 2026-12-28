@@ -111,6 +111,26 @@
           "no_command": "make builder-steps-cost prints a step's minutes and not its runs' answers"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T08",
+      "rule": "new_tie_refused",
+      "past_cases": "caught 9 of 9, stopped 0 of 16",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: lines that check split-ties refused since F532.T08 reached develop, in the logs of builder-checks and the reports in /diagram/.git/l7r-reports/, whose name is made up by a test or is one any project has; 16 of a day's 171 on 2026-12-28 before the change, above 2 is a miss",
+          "no_command": "whether a name is made up is read from the line that holds it"
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: lines that factory code gained since F532.T08 reached develop that name a real folder or file of the map project and that make split-count TIES=paths does not list, found by git log -p for map-data/, research/, rust/phases and rust/building_maps; 0 on 2026-12-28, above 0 is a miss",
+          "no_command": "the program that would count them is the one judged"
+        },
+        "used": {
+          "by_hand": "the look's reader: lines that factory code gained since F532.T08 reached develop that hold .gitignore, .gitattributes or a feature's folder under specs/ that is not in the tree, by git log -p; 15 in the day to 2026-12-28, 0 at the last look is a miss",
+          "no_command": "a name that is passed is printed nowhere"
+        }
+      }
     }
   ],
   "enforcement": [

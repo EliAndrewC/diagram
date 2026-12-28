@@ -94,6 +94,14 @@ fn factory_code_is_tied_by_the_paths_and_the_words_it_names() {
     check("docs/process/OVENS_ARE_HOT/why.md", text, wanted);
 }
 
+// Would catch a file that every project has, or a test makes up, taken for a tie by its name, and the project's own file of such a name missed.
+#[test]
+fn a_name_that_any_project_has_ties_only_in_a_folder_of_the_other_side() {
+    let wanted: Wanted = &[(2, Kind::Paths, "cakes/plum/pan.rs", Place::Code)];
+    let text = "\"pan.rs\" ./pan.rs {dir}/pan.rs ../../pan.rs plum/pan.rs\ncakes/plum/pan.rs\n";
+    check("tools/a.rs", text, wanted);
+}
+
 // Would catch a dependency for tests alone not told apart, one on the crate's own side counted, a path outside the tables taken for one,
 // and the package's name counted again as a word.
 #[test]

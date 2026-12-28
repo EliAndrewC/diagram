@@ -169,6 +169,18 @@ impl Lists {
             .flatten()
     }
 
+    // The names in `path` that a `*` of the pattern placing it stands for or is part of: the pattern fits any name so formed, a made-up one too.
+    pub(crate) fn starred<'p>(&self, path: &'p str) -> Vec<&'p str> {
+        let mut lists = [&self.by_hand, &self.patterns].into_iter();
+        let fitting = lists.find_map(|l| l.fitting(path).max_by_key(|(p, _)| p.len()));
+        let pattern = fitting.map_or("", |(p, _)| p);
+        let pairs = pattern.split('/').zip(path.split('/'));
+        pairs
+            .filter(|(p, _)| p.contains('*'))
+            .map(|(_, name)| name)
+            .collect()
+    }
+
     // What a session has marked the file at `path` as; none where it has not.
     #[must_use]
     pub fn matter(&self, path: &str) -> Option<Matter> {

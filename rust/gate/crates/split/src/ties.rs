@@ -277,13 +277,14 @@ impl<'t> Reader<'t> {
         let mut spans = paths::tokens(line);
         spans.retain(|(from, to)| {
             let name = &line[*from..*to];
-            let on = self.paths.side(name) == Some(side);
-            match side {
-                Side::MapProject => {
-                    self.words.from_root(name) || (on && !self.words.not_file(name))
-                }
-                _ => on,
+            let map = side == Side::MapProject;
+            if map && self.words.from_root(name) {
+                return true;
             }
+            let mut on = |name: &str| self.paths.side(name) == Some(side);
+            // in a folder of that side, a file of any name is its own
+            let end = self.words.before_not_file(name).filter(|_| map);
+            on(name) && end.is_none_or(|folder| on(&format!("{folder}/")))
         });
         spans
     }

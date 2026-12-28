@@ -20,7 +20,8 @@
   "root": ["/diagram"],
   "not": ["compound command", "compound shell", "compound statement"],
   "not files": [
-    "S2.md", "S81.md", "cases.json", "check.md", "checklist.md", "choices.json", "more.rs", "one.sh", "programs/tests.rs", "reply.md", "rows.jsonl",
-    "runner/work.rs", "src/bin", "tools/tests.rs", "triage.json"
+    ".gitattributes", ".gitignore", "S2.md", "S81.md", "cases.json", "check.md", "checklist.md", "choices.json", "ft.sh", "handoff.md", "ledger.md",
+    "log.md", "more.rs", "one.sh", "programs/tests.rs", "reply.md", "result.json", "rows.jsonl", "rulings.md", "runner/work.rs", "src/bin",
+    "tools/tests.rs", "triage.json"
   ]
 }
