@@ -110,6 +110,7 @@
     ".tooling/logs/review-ledger/2026-12-102.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/page-session-rules.md",
+    "docs/process/BUILDER_STEP_WEIGHED/history.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
@@ -137,6 +138,7 @@
     "docs/process/measurement/part-1.md",
     "docs/process/question-lists/speed-ups.md",
     "docs/process/question-lists/task-handling.md",
+    "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
     "rust/gate/crates/core/src/measure/time_kind.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/used.rs",
     "rust/gate/crates/measure/src/measure.rs",
@@ -481,6 +483,10 @@
       "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
     },
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "rule": "GATE_TIME_ATTRIBUTED.suspend_told"
+    },
+    {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/03.md",
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
     },
@@ -523,6 +529,10 @@
     {
       "file": "docs/process/question-lists/task-handling.md",
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.suspend_told"
     },
     {
       "file": "rust/gate/crates/core/src/measure/time_kind.rs",

@@ -7,6 +7,7 @@
       "seen": "over every goal it holds, 2,052 calls answered from a kept output from 2026-12-19 to 25 and 639 cut calls whose check went on from 2026-12-25 to 28 (the measurements of EXPENSIVE_RUN_NOT_REPEATED and the looks of CHECK_OUTLIVES_ITS_CALL)",
       "minutes_day": 49,
       "gb_min_day": 0,
+      "runs_day": 2280,
       "waited": "blocking",
       "measured": "GUESS: 95 runs of builder-checks an hour, counted 2026-12-28 from 07:51Z to 10:57Z, over 24 hours, at 1.3 s, the median of 12 runs over a make that does nothing, load 60 on 22 cores; the other goals it holds pay the same beside this and are in their own rows",
       "later": "It answers before the check begins, so nothing after the check can stand in for it. Without it each repeat runs whole, minutes each.",
@@ -32,6 +33,7 @@
       "seen": "44 of the 187 runs of builder-checks finished from 06:05Z to 11:10Z on 2026-12-28 were kept by no key and the next run in the tree began on other code (an upper bound: some moved after the end); 57 more had only documents moved, and 79 were kept (state, beside, rc and part of each run in the pool trees' last-run/live)",
       "minutes_day": 34,
       "gb_min_day": 0,
+      "runs_day": 2280,
       "waited": "blocking",
       "measured": "GUESS: as the row above, at 0.9 s a run",
       "later": "What the check left can only be read as it ends: read at the next ask instead, an edit made in between would pass for the check's own.",
@@ -55,10 +57,11 @@
       "does": "finds the commit the change is read from",
       "catches": "a change judged against the wrong base",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 5,
-      "gb_min_day": 0,
+      "minutes_day": 0.7,
+      "gb_min_day": 3.6,
+      "runs_day": 2153,
       "waited": "not measured",
-      "measured": "GUESS: about 600 runs of builder-checks a day at the time of one; it wrote no line to the log before 516 T08",
+      "measured": "2026-12-26, 2153 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "Every builder starts from a different commit, so only its own tree can say where its change begins. Read from develop's merge base instead, other tasks' staged work would count as its own, and every check after it would judge the wrong files.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -69,9 +72,9 @@
       "takes": 0.05,
       "judged": {
         "verdict": "adopt",
-        "by": "a54f09726edf69bb8",
+        "by": "a8857759e39c40a4c",
         "on": "2026-12-28",
-        "key": "aef72fdd9d7fb1a2"
+        "key": "8bb96dd21eafa48d"
       }
     },
     {
@@ -79,10 +82,12 @@
       "does": "tells a change of comments alone from one of code",
       "catches": "a compile for a change that needs none",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 5,
+      "minutes_day": 4.0,
       "gb_min_day": 0,
+      "gb_min_measured": 1.1,
+      "runs_day": 620,
       "waited": "not measured",
-      "measured": "GUESS: about 600 runs of builder-checks a day at the time of one; it wrote no line to the log before 516 T08",
+      "measured": "2026-12-27, 620 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-27). Its 1.1 GB-min stand in gb_min_measured and not in gb_min_day, since this step was refused and a refused row that states more stops every promotion; a busy day took 44.0 min over 2153 runs, 2026-12-26 (S2084)",
       "later": "The test run already reads the same delta and could answer this itself, only where CRATE= is named. With no CRATE= nothing compiles whatever the answer. The GM's wish of 2026-12-15 that comments compile nothing would still be met, and nothing is lost.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2274 acts on (S2256)",
       "logged": [
@@ -105,8 +110,9 @@
       "seen": "3 of the six smallest tasks measured on 2026-11-28 ran again for format alone",
       "minutes_day": 19.1,
       "gb_min_day": 16.1,
+      "runs_day": 7668,
       "waited": "not measured",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22). 7668 runs. Left at that day, since this step was refused and a refused row that states more stops every promotion: 34.3 min and 20.0 GB-min over 10350 runs on 2026-12-26 (S2084)",
       "later": "The commit hook already formats every staged Rust file at the hand-in, and validation runs format --check. Lost: a syntax error is told by the compile, after any slot wait, instead of in under a second, and the hook must format texts it now skips as known.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2274 acts on (S2256)",
       "logged": [
@@ -127,10 +133,12 @@
       "does": "reads the spec files the change touches",
       "catches": "an unlabeled figure in a spec",
       "seen": "2 tasks, 14 figures, on 2026-12-01; 3 red runs of 6,064 from 2026-12-23 to 28, by the reader's count",
-      "minutes_day": 5,
+      "minutes_day": 4.2,
       "gb_min_day": 0,
+      "gb_min_measured": 1.5,
+      "runs_day": 652,
       "waited": "not measured",
-      "measured": "GUESS: about 600 runs of builder-checks a day at the time of one; it wrote no line to the log before 516 T08",
+      "measured": "2026-12-27, 652 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-27). Its 1.5 GB-min stand in gb_min_measured and not in gb_min_day, since this step was refused and a refused row that states more stops every promotion; a busy day took 21.8 min over 2184 runs, 2026-12-26 (S2084)",
       "later": "Validation's make static already runs spec-lint --delta once for the batch, and the lane gives its findings to one fix-up instead of ejecting. Lost: an unlabeled figure stands on develop until then, and the mender must ask its writer how it was measured.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2274 acts on (S2256)",
       "logged": [
@@ -151,11 +159,12 @@
       "step": "builder-checks: check md-size",
       "does": "reads the size of each document the change touches",
       "catches": "a document past its size, which its readers load whole",
-      "seen": "63 red runs of 2,836, in 49 tasks, on 2026-12-26 and 27 (the event log)",
-      "minutes_day": 5,
-      "gb_min_day": 0,
+      "seen": "46, 17 and 45 red runs on 2026-12-26, 27 and 28 (the event log, S2084's reader)",
+      "minutes_day": 16.0,
+      "gb_min_day": 3.5,
+      "runs_day": 1103,
       "waited": "blocking",
-      "measured": "GUESS: about 600 runs of builder-checks a day at half a second; no line of it was in the log when this list was made",
+      "measured": "2026-12-28, 1103 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-28), the day to 12:40Z: a step newer than 2026-12-26 or changed since (S2084)",
       "later": "A page over the bar on develop refuses the next builder who touches it, for growth not its own. A page builders read that outgrew its row turned promotion red 6 times in under 5 days; this step now tells its writer first. Promotion does not ask the bar itself.",
       "approved": "516 T01, on the GM's word of 2026-12-23 that a hand-in tests nothing; its own cost was weighed by nobody (516 T08); the verdict below is the first on its cost (S2256)",
       "logged": [
@@ -167,9 +176,9 @@
       "task": "S2288a",
       "judged": {
         "verdict": "adopt",
-        "by": "a54f09726edf69bb8",
+        "by": "a8857759e39c40a4c",
         "on": "2026-12-28",
-        "key": "97fac73defe8c731"
+        "key": "645477be260dd83e"
       }
     },
     {
@@ -177,10 +186,11 @@
       "does": "asks whether the work would conflict with staging's tip, before anything compiles, and only where something would (CRATE= given, code changed); make rust-test and make crate-checks ask it too, and refuse but in a tree that is resolving a conflict already",
       "catches": "a conflict met at the hand-in after the full checks, which then run again",
       "seen": "18 of 74 hand-ins refused for a conflict from 19:58Z on 2026-12-23 to 00:23Z, in 13 of 40 tasks; 7 of the 18 then compiled and tested again (the coordinating session's count)",
-      "minutes_day": 55,
-      "gb_min_day": 3,
+      "minutes_day": 10.9,
+      "gb_min_day": 2.0,
+      "runs_day": 658,
       "waited": "blocking",
-      "measured": "2026-12-24 02:24Z, 27 asks over 9 held trees at a load of 57 on 22 cores: median 1.3 s, mean 3.1 s, longest 12.9 s (the script stops waiting at 10 s and goes on); under 0.4 s where the work touches no file staging changed. Of asks that met a conflict in a plan, after the ask was mended that day: 1.9 to 2.0 s where the machine let it, a median of 7.0 s at a load of 100, 2 of 19 past the 10 s. With each thing read once, that evening: 24 whole asks over 8 held trees at a load of 45 to 71, median 1.3 s, longest 5.4 s. The mean times 600 runs of builder-checks, 454 of rust-test and 6 of crate-checks a day: a ceiling, since a run of builder-checks with no CRATE= or on comments alone does not ask. ONTO_STAGING=1 replaces the hand-in's own stop and is no new work. Memory: under 0.05 GB while it runs, no build, lock or line",
+      "measured": "2026-12-28, 658 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-28), the day to 12:40Z: a step newer than 2026-12-26 or changed since (S2084)",
       "later": "the hand-in refuses it already, which is what costs the second compile and test: only the builder, before its compile, can spare them",
       "approved": "the GM, 2026-12-23: \"anytime we are about to kick off a compile in a builder ... that is the point at which we should check for a merge conflict ... go ahead and do it\"",
       "logged": [
@@ -200,11 +210,12 @@
       "step": "builder-checks: scripts/gates/builder-green.sh",
       "does": "writes down which files the green was given on, for the hand-in to confirm",
       "catches": "a hand-in that must run the checks again to know they passed",
-      "seen": "not counted: added with 516 T01, 2026-12-23",
-      "minutes_day": 5,
-      "gb_min_day": 0,
+      "seen": "the hand-in's `ready` refused 35, 10 and 19 times on 2026-12-26, 27 and 28 (the event log, S2084's reader)",
+      "minutes_day": 75.5,
+      "gb_min_day": 16.9,
+      "runs_day": 3312,
       "waited": "blocking",
-      "measured": "GUESS: about 600 runs of builder-checks a day at half a second; no line of it was in the log when this list was made",
+      "measured": "2026-12-28, 3312 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-28), the day to 12:40Z: a step newer than 2026-12-26 or changed since (S2084). Each run counted is one reading of the tree, two or more to a run of builder-checks; a full day is some 150 to 185 minutes (GUESS, the reader's, by 2026-12-26's runs)",
       "later": "Only the builder's own run knows which files its green was given on. Without the record the hand-in must run the checks again, a line that took 3,442 minutes of a day, or take work nobody checked.",
       "approved": "516 T01, on the GM's word of 2026-12-23 that a hand-in tests nothing; its own cost was weighed by nobody (516 T08); the verdict below is the first on its cost (S2256)",
       "logged": [
@@ -215,20 +226,21 @@
       "takes": 0.78,
       "judged": {
         "verdict": "adopt",
-        "by": "a54f09726edf69bb8",
+        "by": "a8857759e39c40a4c",
         "on": "2026-12-28",
-        "key": "6e1620f8d043e369"
+        "key": "258640621dcc7f9c"
       }
     },
     {
       "step": "builder-checks: check process-idents",
       "does": "reads the process decisions the change touches",
       "catches": "a citation or a decision's file that is not whole",
-      "seen": "580 red runs of 2,835, in 270 tasks, on 2026-12-26 and 27 (the event log)",
-      "minutes_day": 40,
-      "gb_min_day": 0,
+      "seen": "445, 135 and 244 red runs in 209, 68 and 107 tasks on 2026-12-26, 27 and 28 (the event log, S2084's reader)",
+      "minutes_day": 227.8,
+      "gb_min_day": 31.7,
+      "runs_day": 1101,
       "waited": "not measured",
-      "measured": "GUESS: about 4 s, measured 2026-12-09, times about 600 runs a day; the program it builds first is counted in tool-build",
+      "measured": "2026-12-28, 1101 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-28), the day to 12:40Z: a step newer than 2026-12-26 or changed since (S2084). A full day is some 450 minutes (GUESS, the reader's, by 2026-12-26's runs). The day holds hours before S2288's mend: 14 to 22 s a run to 08Z, 7.7 to 10.1 from 10Z",
       "later": "Most tasks meet it, and much of the mend is the writer's own: which decision a setting rests on, which rule the work changed, what was weighed. Left to validation, about 290 red runs' faults a day would fall to one repairer without those reasons.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -239,9 +251,9 @@
       "takes": 1.8,
       "judged": {
         "verdict": "adopt",
-        "by": "a54f09726edf69bb8",
+        "by": "a8857759e39c40a4c",
         "on": "2026-12-28",
-        "key": "8f2f8e21dfb3bbcc"
+        "key": "ef071401e77f67ae"
       }
     },
     {
@@ -249,10 +261,12 @@
       "does": "reads the changed lines' comment form",
       "catches": "a /// or //! comment",
       "seen": "1 red run of 2,835 on 2026-12-26 and 27 (the event log); 21 in 2 tasks from 2026-12-23 to 28, by the reader's count",
-      "minutes_day": 5,
+      "minutes_day": 3.4,
       "gb_min_day": 0,
+      "gb_min_measured": 1.9,
+      "runs_day": 652,
       "waited": "not measured",
-      "measured": "GUESS: about 600 runs of builder-checks a day at the time of one; it wrote no line to the log before 516 T08",
+      "measured": "2026-12-27, 652 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-27). Its 1.9 GB-min stand in gb_min_measured and not in gb_min_day, since this step was refused and a refused row that states more stops every promotion; a busy day took 13.7 min over 2183 runs, 2026-12-26 (S2084)",
       "later": "Validation could run make comment-form-fix ALL=1 once for the batch, a mechanical rewrite that needs nobody's judgment; make static has no such step today and would need it. Lost: until then a marker written in a `///` comment is not seen by the tools that read `//` alone.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2274 acts on (S2256)",
       "logged": [
@@ -274,12 +288,13 @@
       "does": "where the work changes a Cargo.toml under rust/, reads every manifest there as it is and as it was at the base, and refuses a library the change gives a second feature set; anywhere else, two git questions and no program",
       "catches": "a feature named in one crate's manifest that has a library, and every crate above it, compiled a second time in each test run after it",
       "seen": "3 of the 123 commits that changed a manifest on develop from 2026-12-18 to 2026-12-25 split a library (5ff39574e0, 053eceb51a, ed1be910c2, all in the last two days, since more crates share the guard's libraries); the rule asked of each commit against its parent. All three reached develop and stood 19.4, 16.8 and 5.2 hours. Second builds of the last: 83 minutes in 11 runs; of the day and a half before: 190 minutes in 60 runs, most from the second (S1628's count, the build rows of l7r-events)",
-      "minutes_day": 5,
-      "gb_min_day": 0.1,
+      "minutes_day": 3.2,
+      "gb_min_day": 1.2,
+      "runs_day": 322,
       "waited": "not measured",
-      "measured": "2026-12-25, at a load of 36 on 22 cores: the two git questions 0.09 s (median of 15), times the 953 runs of builder-checks on 2026-12-24, 1.4 minutes; the check 2.0 s (median of 5, longest 2.5, its launcher included, 0.03 GB), times about 100 runs a day whose work changes a manifest (a GUESS: 23 such commits a day at 4 runs each), 3.4 minutes. No lock, line, build slot or tool built first: it is one more word of a program the runs beside it start already. It stands among the checks that run while the test run reads the tree",
+      "measured": "2026-12-26, 322 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084). Its two git questions run at every run and write no line of their own, some 3 minutes a day more",
       "later": "promotion compiles the batch's crates with the split before any scan of it, so that batch pays, and so does each run of every builder and batch from develop until make static is read and somebody mends it: the three stood 41 hours in all. The mend, one line, is the builder's own while the manifest is in hand",
-      "approved": "nobody yet: S1648 adds it, for builder-step-check to judge",
+      "approved": "its reader, 2026-12-25 (S1648); asked again as its figures were restated (S2084)",
       "logged": [
         "builder-checks:check:feature-sets"
       ],
@@ -288,9 +303,9 @@
       "takes": 0.72,
       "judged": {
         "verdict": "adopt",
-        "by": "a19b13285dac8af46",
-        "on": "2026-12-25",
-        "key": "3718bc891794ed33"
+        "by": "a8857759e39c40a4c",
+        "on": "2026-12-28",
+        "key": "f994ed61aac5fa2a"
       }
     },
     {
@@ -300,8 +315,9 @@
       "seen": "4 changes turned promotions red with it in 3 days (r735, r737, r750, r752), five red runs of 18 to 55 changes; two of the runs, 22.8 and 26.9 minutes, were red for this alone (docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md)",
       "minutes_day": 2,
       "gb_min_day": 0.1,
+      "runs_day": 152,
       "waited": "not measured",
-      "measured": "2026-12-28, at a load of 38 to 46 on 22 cores: the git question, one diff of two trees git holds, 0.016 s by the clock and 0.012 processor seconds (3 rounds of 20 runs; the two questions of the disk it replaces 0.13 s and 0.12), times about 650 to 2,200 runs a day, 0.2 to 0.6 minutes. The check, its launcher included, 0.09 s and 0.09 processor seconds (3 rounds of 10 runs) with 3 make files changed, for 0.58 where it is handed no tree and asks the disk; about 38 commits a day change one (77 in two days), at 4 runs each (a GUESS), 0.2 minutes, and 1 if it takes in use the 0.4 s that check feature-sets does. No lock, line, build slot or tool built first: one more word of a program the runs beside it start already, among the checks that run while the test run reads the tree",
+      "measured": "2026-12-28, at a load of 38 to 46 on 22 cores: the git question, one diff of two trees git holds, 0.016 s by the clock and 0.012 processor seconds (3 rounds of 20 runs; the two questions of the disk it replaces 0.13 s and 0.12), times about 650 to 2,200 runs a day, 0.2 to 0.6 minutes. The check, its launcher included, 0.09 s and 0.09 processor seconds (3 rounds of 10 runs) with 3 make files changed, for 0.58 where it is handed no tree and asks the disk; about 38 commits a day change one (77 in two days), at 4 runs each (a GUESS), 0.2 minutes, and 1 if it takes in use the 0.4 s that check feature-sets does. No lock, line, build slot or tool built first: one more word of a program the runs beside it start already, among the checks that run while the test run reads the tree. runs_day: the 38 commits at 4 runs each, the only runs that write a line",
       "later": "Promotion met all four, and stopped for everyone while it looked for the change: 14 changes waited up to 52 minutes behind check-4441 and 4442, and r750 put out a change that was not at fault. The mend is one line, and which list a new command belongs on is known to the builder who added it. It is asked only of the lines a change adds; core's tests hold the rest at promotion",
       "approved": "builder-step-check proposed it in refusing a costlier one (S862); its verdict on this row is below",
       "logged": [
@@ -321,11 +337,12 @@
       "step": "builder-checks: rust test --reaching",
       "does": "builds and runs the changed crates' tests that reach the change",
       "catches": "a change that fails its own tests",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 3950.7,
-      "gb_min_day": 1044.9,
+      "seen": "277 red test lines in 98 tasks on 2026-12-26 (the event log, S2084's reader)",
+      "minutes_day": 3246.2,
+      "gb_min_day": 1127.1,
+      "runs_day": 3858,
       "waited": "not measured",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), the dependents' tests and every test build among them",
+      "measured": "2026-12-26, 3858 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084), the runs being those of the tests; the compile of a crate none of whose tests reach the change is in it",
       "later": "A fault here breaks `develop` for all who start from it. Left to promotion, the reds builders now mend themselves would reach it: 147 tasks in two days, against 166 promotions. Each would turn a shared batch red and need a repair.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -335,16 +352,17 @@
         "builder-checks:shared-back",
         "builder-checks:times-back",
         "builder-checks:times-kept",
-        "builder-checks:cache-stop"
+        "builder-checks:cache-stop",
+        "builder-checks:check"
       ],
       "should": 4.5,
       "should_sum": "one build of a crate's tests 3.5, the tests that reach the change 1 (GUESS from measured parts, S2311, 2026-12-28; takes: S2227 taken apart). Not in the sum: the run's two ends (shared-began, shared-back, times-back, times-kept, cache-stop), which should take 0.28 and take 0.55 since S2373, 3.1 before. A row of their own was refused by its reader twice (aa4eff7b62364b290, ae44aca17cb1a3a7a, 2026-12-28), the second time for its counts, and S2409 acts on it",
       "takes": 30,
       "judged": {
         "verdict": "adopt",
-        "by": "a2b0e2c5c4d0cbd24",
+        "by": "a8857759e39c40a4c",
         "on": "2026-12-28",
-        "key": "7d2ed17057e855d1"
+        "key": "5089a52b9424d49d"
       }
     },
     {
@@ -354,6 +372,7 @@
       "seen": "27 minutes a day of test time in changed crates spent on tests the change does not reach: 1,219 of 4,193 s by a replay of 275 changes over 18.3 hours of 2026-12-17 and 18, 4.4 s a change. Of the 29 red runs whose failing tests were found, among 45, it missed no real one (docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/results.md)",
       "minutes_day": 298.9,
       "gb_min_day": 62.7,
+      "runs_day": 1805,
       "waited": "not measured",
       "measured": "2026-12-26, the busier of two days: 1,805 lines of the event log, 9.9 s each; 47.1 min in 465 lines on 2026-12-27, one written while the machine slept left out (make builder-steps-cost); 6.0 s each from 08:35Z on 2026-12-28 (the reader's count). That is more clock than the 4.4 s of tests it spares a change. Part of it is the tree's reading, which a run of whole crates does too: 4.2 s a run (docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md). 51 of 254 runs since 07:51Z on 2026-12-28 picked twice. All before S2366, which cuts its looks at the tree from three to one and its reading of files that another tree has read; S2374 times it on the build that builders run once that has landed, and says whether it stays",
       "later": "Promotion runs each changed crate whole already, so nothing is left to it but the reds that builders now mend themselves. Without the pick a builder runs every test of each crate it changed, at every run.",
@@ -406,10 +425,11 @@
       "does": "waits for a build slot or a compiler token, builds the checks' own program, mends a broken link, waits for a build another tree is making",
       "catches": "too many compiles at once for the machine's memory",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 1511.5,
-      "gb_min_day": 228.3,
+      "minutes_day": 635.0,
+      "gb_min_day": 96.4,
+      "runs_day": 588,
       "waited": "not measured",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 588 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "This is no check but the turn-taking for compilers, so there is nothing to ask afterward. It must act while builders compile, or together they pass the memory at which the guard kills. Its count of 8 places is a GUESS.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -494,10 +514,11 @@
       "does": "the hand-in whole, every row below within it",
       "catches": "nothing of its own",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 3542.7,
-      "gb_min_day": 654.4,
+      "minutes_day": 479.5,
+      "gb_min_day": 56.9,
+      "runs_day": 993,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 993 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "Only the builder's tree holds the uncommitted work and only its builder can answer a conflict there, so promotion has nothing to take until this has run. This is the total of the rows below, not a cost beside them.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -518,10 +539,11 @@
       "does": "finds the task's tree",
       "catches": "a hand-in of a tree the task does not hold",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 10.1,
-      "gb_min_day": 2.0,
+      "minutes_day": 5.7,
+      "gb_min_day": 1.0,
+      "runs_day": 243,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-27, 243 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-27); on a busier day 21.7 min over 993 runs, 2026-12-26 (S2084)",
       "later": "It finds which pool tree the named tasks hold, and every later step acts on that tree. Promotion sees only commits on `staging`, so it cannot find a tree not yet handed in.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -542,10 +564,11 @@
       "does": "reads the tree's start and asks what refuses it",
       "catches": "a tree not fit to hand in",
       "seen": "45 red runs of 1,229, in 41 tasks, on 2026-12-26 and 27 (the event log)",
-      "minutes_day": 26.8,
-      "gb_min_day": 4.0,
+      "minutes_day": 19.8,
+      "gb_min_day": 3.4,
+      "runs_day": 988,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 988 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "It refuses an unfinished merge, conflict markers, an empty tree or work with no green, while its builder still has the tree. Past it, ungreen work goes onto `staging` and turns a promotion red for the others in it.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -566,10 +589,11 @@
       "does": "reads staging's tip",
       "catches": "work put on an old tip",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 1.2,
-      "gb_min_day": 0.8,
+      "minutes_day": 0.0,
+      "gb_min_day": 0.5,
+      "runs_day": 221,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), before the line it waits in was live",
+      "measured": "2026-12-27, 221 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-27); on a busier day 0.1 min over 881 runs, 2026-12-26 (S2084)",
       "later": "The work must be laid on `staging`'s tip as it is at that moment, and the swap compares against it. It is one ref read with no fetch, so nothing is saved by moving it.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -590,10 +614,11 @@
       "does": "takes up a hand-in that stopped",
       "catches": "the work done over",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 7.5,
-      "gb_min_day": 0.9,
+      "minutes_day": 2.0,
+      "gb_min_day": 0.3,
+      "runs_day": 75,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-27, 75 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-27); on a busier day 14.0 min over 356 runs, 2026-12-26 (S2084)",
       "later": "A conflict resolved by hand stands only in the builder's tree. Without this the next run would lay the work afresh and ask for the same resolution again; promotion never sees a stopped hand-in.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -614,10 +639,11 @@
       "does": "puts the work onto staging's tip",
       "catches": "work that does not apply",
       "seen": "197 red runs of 928, in 124 tasks, on 2026-12-26 and 27 (the event log)",
-      "minutes_day": 94.2,
-      "gb_min_day": 11.8,
+      "minutes_day": 64.1,
+      "gb_min_day": 7.5,
+      "runs_day": 749,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 749 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "Conflicts with other hand-ins are common, and the builder who knows the work resolves them here. Left to promotion, each would stop a batch and need a repair by someone who did not write the work.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -639,10 +665,11 @@
       "does": "removes stray profile files",
       "catches": "a profile file committed",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 14.8,
-      "gb_min_day": 2.5,
+      "minutes_day": 5.6,
+      "gb_min_day": 1.6,
+      "runs_day": 749,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 749 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "It can go with nothing put in its place: `.gitignore` names `*.profraw`, so the hand-in's staging never takes a new one. Lost: stray ignored files stay on disk, for a disk sweep and not a builder's wait.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2275 acts on (S2256)",
       "logged": [
@@ -663,10 +690,11 @@
       "does": "commits the work to a scratch commit",
       "catches": "work lost by a stopped hand-in",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 56.6,
-      "gb_min_day": 7.3,
+      "minutes_day": 11.6,
+      "gb_min_day": 2.2,
+      "runs_day": 749,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 749 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "Promotion cannot do it, but the hand-in's first step already commits the same work to a ref. Use that commit, and make a new one only where commits were folded back or a resume resolved more. Lost: nothing if those two cases stay.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2275 acts on (S2256)",
       "logged": [
@@ -687,10 +715,11 @@
       "does": "writes the scratch ref and base file a stopped hand-in is resumed from",
       "catches": "a stopped hand-in that cannot be taken up again",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 16.1,
-      "gb_min_day": 4.6,
+      "minutes_day": 0.9,
+      "gb_min_day": 1.7,
+      "runs_day": 749,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 749 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "It writes the scratch ref and base file that a stopped hand-in is resumed from, in the builder's own tree. No later stage could write them, and it costs almost nothing.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -711,11 +740,12 @@
       "step": "builder-done: part pick",
       "does": "applies the work there",
       "catches": "a conflict",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 32.0,
-      "gb_min_day": 7.1,
+      "seen": "`apply`, which holds it, was red 153, 44 and 47 times on 2026-12-26, 27 and 28 (the event log, S2084's reader)",
+      "minutes_day": 43.7,
+      "gb_min_day": 6.0,
+      "runs_day": 749,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 749 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "This is the join of the work with `staging`'s tip, where a conflict shows while the builder can still resolve it. At promotion the same conflict would stop a batch of other builders' work.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -728,9 +758,9 @@
       "task": "S2349",
       "judged": {
         "verdict": "adopt",
-        "by": "ac6576f2b848989c2",
+        "by": "a8857759e39c40a4c",
         "on": "2026-12-28",
-        "key": "247d79c24baa82da"
+        "key": "728197ee263995b0"
       }
     },
     {
@@ -738,10 +768,11 @@
       "does": "resolves what the rules can and looks for conflict markers",
       "catches": "a conflict marker committed",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 42.6,
-      "gb_min_day": 11.0,
+      "minutes_day": 12.9,
+      "gb_min_day": 2.9,
+      "runs_day": 1027,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 1027 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "It is the last look at the joined files before the commit. History is never rewritten, so a marker committed here stays and reaches every tree cut from `staging`; the scan at `make static` and the push comes after that.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -765,10 +796,11 @@
       "does": "writes into the tree, before its checks, what the work moves: the three parts below, whose time its own holds",
       "catches": "a commit whose generated records and ledger rows are stale against its own work",
       "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path), 206 carried a decision's refs.json, 178 ledger rows, 61 the claims index and 9 the make-targets page: each a record some hand-in or builder-checks had to write. How many this step alone wrote is not told apart",
-      "minutes_day": 180.0,
-      "gb_min_day": 27.1,
+      "minutes_day": 123.6,
+      "gb_min_day": 17.1,
+      "runs_day": 665,
       "waited": "blocking",
-      "measured": "Not new work: a hand-in has done it since before this list stood, in a stretch between settle and the first pass or the tick that no line of the log covered. That stretch took 431 min and 65.5 GB-min over 543 runs on 2026-12-24 (method: settle's end to the next line's start in the hand-ins' Phase lines, the trees' memory from the sampler). S166 gives it its line and makes it cheaper. Stated: the sum of its parts, 31, 144 and 5 min, a ceiling; the first logged day replaces it. A part's time is inside this one, never beside it",
+      "measured": "2026-12-26, 665 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in: a file left to a later writer is stale until that writer comes, and the check that compares it is red for every session meanwhile; the landing writes none. Its parts say theirs",
       "approved": "the work itself stood before this list, unlisted and never weighed; the reader's verdict below is its first",
       "logged": [
@@ -789,10 +821,11 @@
       "does": "writes the feature's own files as the work leaves them: a late note unmarked, a conversion's close-out filed, a closed or filled stub dropped, plan.md, tasks.md, request.md and the crates' row indexes split past their size or sorted; and the make-targets page where the work changes the Makefile",
       "catches": "a make-targets page stale against its Makefile, red in every session's make quick until one runs make docs; a file past the size a check refuses, red in every batch of the lane; a conversion whose close-out nobody holds",
       "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path or trailer), 9 carried the page, 38 added a part of a plan, 4 an index of a crate and none a part of a request, and 72 commits said `Leaves open`. A path does not tell whether this step or the tick wrote it; late notes and stubs leave no trace to count",
-      "minutes_day": 31.0,
-      "gb_min_day": 4.7,
+      "minutes_day": 11.4,
+      "gb_min_day": 2.3,
+      "runs_day": 665,
       "waited": "blocking",
-      "measured": "Not new work: a hand-in has done it since before this list stood, in a stretch between settle and the first pass or the tick that no line of the log covered. That stretch took 431 min and 65.5 GB-min over 543 runs on 2026-12-24 (method: settle's end to the next line's start in the hand-ins' Phase lines, the trees' memory from the sampler). S166 gives it its line and makes it cheaper. Stated as a ceiling: 303 first writes at 1.9 s and 240 carries at 5.4 s, the median time before the lists' command in the 82 stretches of 2026-12-24 and 25 where the tree's own build wrote them, which holds the lists' own question and the tool's start too. The first logged day replaces it. A carry asks again since staging gained other tasks' sections and stubs, which can push the same file past its size",
+      "measured": "2026-12-26, 665 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in: a file left to a later writer is stale until that writer comes, and the check that compares it is red for every session meanwhile; the landing writes none. Each acts only where the work holds its case",
       "approved": "the work itself stood before this list, unlisted and never weighed; the reader's verdict below is its first",
       "logged": [
@@ -815,6 +848,7 @@
       "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path), 206 carried a refs.json and 61 the claims index. builder-checks writes the lists too, on the builder's base; the hand-in puts the work onto staging's tip, 68 to 1,075 files further on, and in 59 of the 60 newest hand-ins on 2026-12-28 what staging gained had reached a decision the work touches (told from the stored lists), so the green's lists could not be taken as they stood",
       "minutes_day": 63.0,
       "gb_min_day": 7.8,
+      "runs_day": 665,
       "waited": "blocking",
       "measured": "By the log: 63.0 min and 7.8 GB-min over 665 runs on 2026-12-26, 14.8 min and 2.2 GB-min over 171 runs on 2026-12-27 (make builder-steps-cost), before S2298's change; the busier day is stated. In processor seconds 7.4 a run (10 live hand-ins read from /proc on 2026-12-28), the largest part a whole reading of the tree in one hand-in of six. S2298 asks that reading for the lists' writer's own sources alone, 2 of the 10 hand-ins of 60 that asked it, asks git once in place of three times, and assembles no decision for a directory that stood before and after. Tried and taken out by S2298: the question whether staging's move reaches a decision the work touches, put before a run's first write by S166's repair r719 on this list's first verdict. It answered no in 1 of 60, and to answer it read every file staging had gained and every decision's list; what that reading cost by itself was not measured. One decision at a time spares little more: at the middle of the 60 a work touched 25 and shared 23. A lost swap's carry keeps the question, its move being small. Not measured: the step's time after the change, which only a landed hand-in shows; its line now holds cpu, its processor seconds",
       "later": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in: a file left to a later writer is stale until that writer comes, and the check that compares it is red for every session meanwhile; the landing writes none. A stale list or row stops others' work, not its author's. The claims rows were not written from 2026-12-25 (c719257a49) on, the rekey refusing one path written two ways: mended in this same change",
@@ -837,34 +871,37 @@
       "does": "writes the ledger's rows of the task's reviews, once a hand-in",
       "catches": "a review with no row in the ledger, which the landing must then file in a commit of its own",
       "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path), 178 carried ledger rows",
-      "minutes_day": 5.0,
-      "gb_min_day": 0.8,
+      "minutes_day": 10.8,
+      "gb_min_day": 2.2,
+      "runs_day": 247,
       "waited": "blocking",
-      "measured": "Not new work: a hand-in has done it since before this list stood, in a stretch between settle and the first pass or the tick that no line of the log covered. That stretch took 431 min and 65.5 GB-min over 543 runs on 2026-12-24 (method: settle's end to the next line's start in the hand-ins' Phase lines, the trees' memory from the sampler). S166 gives it its line and makes it cheaper. Stated: 303 runs (one a hand-in, none on a carry) at 1 s, a GUESS above the 0.37 s of three runs by hand on 2026-12-25 with no row owed, since a row owed is priced from its transcript",
+      "measured": "2026-12-28, 247 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-28), the day to 12:40Z: a step newer than 2026-12-26 or changed since (S2084). A full day is some 26 minutes (GUESS, the reader's)",
       "later": "the landing files the rows a hand-in did not write by a commit of its own onto staging, which is the dearer way: it moves staging under every other hand-in",
       "approved": "the work itself stood before this list, unlisted and never weighed; the reader's verdict below is its first",
       "logged": [
         "builder-done:write:rows"
       ],
       "should": 0.1,
-      "should_sum": "the feature's ledger and the passes of one task read 0.07, a row written 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
-      "takes": 0.5,
+      "should_sum": "the feature's ledger and the passes of one task read 0.07, a row written 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: the middle of three lines of the event log on 2026-12-28 from 12:35Z, 2.06 to 3.06)",
+      "takes": 2.3,
       "judged": {
         "verdict": "adopt",
-        "by": "a4b4ab570cdccf065",
-        "on": "2026-12-25",
-        "key": "0a4f8e8a2c278044"
-      }
+        "by": "a8857759e39c40a4c",
+        "on": "2026-12-28",
+        "key": "7b55b98808c80856"
+      },
+      "task": "S2349"
     },
     {
       "step": "builder-done: first-pass",
       "does": "asks the refusals below, each an ask",
       "catches": "what each of them names",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 401.7,
-      "gb_min_day": 64.9,
+      "minutes_day": 26.7,
+      "gb_min_day": 3.8,
+      "runs_day": 574,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), its asks within it",
+      "measured": "2026-12-26, 574 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "It only holds the asks, and its cost is theirs. It runs in the builder's tree before the commit; promotion sees the work once the builder is gone and the tree freed. This adopts the place, not any ask in it.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -999,11 +1036,12 @@
       "step": "builder-done: tick",
       "does": "ticks the task and archives its lines",
       "catches": "a landed task left open",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 72.7,
-      "gb_min_day": 24.7,
+      "seen": "78, 11 and 13 reds on 2026-12-26, 27 and 28 (the event log, S2084's reader)",
+      "minutes_day": 94.4,
+      "gb_min_day": 14.3,
+      "runs_day": 603,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 603 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084). Its parts' lines lie inside its own and are not added",
       "later": "Work and tick are one commit, so staging never holds work whose task reads open. A tick at promotion was weighed and rejected: a second writer of the task's state. Its refusals are answers only the builder can give.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1013,24 +1051,26 @@
         "builder-done:tick:report"
       ],
       "should": 0.3,
-      "should_sum": "its parts stage 0.1 and index 0.06, one task's file read, asked its answers, written and moved 0.07, those paths staged again 0.07 (GUESS from measured parts, S2311, 2026-12-28; takes: the mean of the hand-ins S2298 watched from outside, its part tick alone)",
-      "takes": 2.6,
+      "should_sum": "its parts stage 0.1 and index 0.06, one task's file read, asked its answers, written and moved 0.07, those paths staged again 0.07 (GUESS from measured parts, S2311, 2026-12-28; takes: the median of four lines of the event log on 2026-12-28, 1.51 to 5.38, the whole tick)",
+      "takes": 4.55,
       "judged": {
         "verdict": "adopt",
-        "by": "aad5ff0aedb6bcd6e",
+        "by": "a8857759e39c40a4c",
         "on": "2026-12-28",
-        "key": "a41640aafb6bb9d5"
-      }
+        "key": "acfc8b2ce4083498"
+      },
+      "task": "S2349"
     },
     {
       "step": "builder-done: part stage",
       "does": "stages the work",
       "catches": "a file left out",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 51.5,
-      "gb_min_day": 14.9,
+      "minutes_day": 5.2,
+      "gb_min_day": 1.6,
+      "runs_day": 603,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 603 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "The commit is made from the index, and the first pass and record writes change the tree after the first staging. Nothing later can add a file the builder's commit left out.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1051,10 +1091,11 @@
       "does": "saves the staged index before the tick",
       "catches": "a refused tick's writes left staged in the builder's tree",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 2.1,
-      "gb_min_day": 2.0,
+      "minutes_day": 0.4,
+      "gb_min_day": 0.5,
+      "runs_day": 159,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-27, 159 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-27); on a busier day 2.9 min over 603 runs, 2026-12-26 (S2084)",
       "later": "It saves the staged index just before the tick, so a refused tick's writes can be put back in the builder's tree. That is needed within the same run.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1075,10 +1116,11 @@
       "does": "commits the work",
       "catches": "nothing: it is the hand-in",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 52.6,
-      "gb_min_day": 11.4,
+      "minutes_day": 11.6,
+      "gb_min_day": 2.8,
+      "runs_day": 539,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 539 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "This is the hand-in itself: promotion takes commits from staging, so there is nothing to promote until it is made.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1099,10 +1141,11 @@
       "does": "moves staging to the commit",
       "catches": "nothing: it is the hand-in",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 1.0,
-      "gb_min_day": 1.8,
+      "minutes_day": 0.8,
+      "gb_min_day": 0.6,
+      "runs_day": 169,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-27, 169 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-27); on a busier day 3.6 min over 591 runs, 2026-12-26 (S2084)",
       "later": "It puts the commit on staging, where promotion reads it. The compare-and-swap keeps one hand-in from overwriting another, and no hand-in waits in line for it.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1123,10 +1166,11 @@
       "does": "puts the commit onto a tip that moved meanwhile",
       "catches": "a hand-in begun over",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 26.3,
-      "gb_min_day": 6.8,
+      "minutes_day": 4.4,
+      "gb_min_day": 0.8,
+      "runs_day": 155,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), 304 runs; the 56.6 and 13.7 that stood here counted the record of each apply too (S2341)",
+      "measured": "2026-12-26, 155 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "It runs only after a lost swap, when staging has moved. Without it the builder starts the hand-in over, and a conflict is best resolved by the one who wrote the work.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1148,10 +1192,11 @@
       "does": "keeps the commit, frees the tree, names the next task",
       "catches": "a tree left held",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 177.7,
-      "gb_min_day": 19.8,
+      "minutes_day": 31.3,
+      "gb_min_day": 3.2,
+      "runs_day": 436,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), its parts counted again beside it",
+      "measured": "2026-12-26, 436 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084). Its parts' lines lie inside its own and are not added",
       "later": "It writes the done line and refs the lane reads and frees the tree for the next task. Left to promotion, every tree would stay held until then.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1166,24 +1211,26 @@
         "builder-done:keep:arbiter"
       ],
       "should": 0.35,
-      "should_sum": "the claims the commit owes looked up 0.05, its refs written 0.02, the tree put on its next base and its registry written 0.2, the next task named 0.05, the notices read 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: the mean of the hand-ins S2298 watched from outside)",
-      "takes": 3,
+      "should_sum": "the claims the commit owes looked up 0.05, its refs written 0.02, the tree put on its next base and its registry written 0.2, the next task named 0.05, the notices read 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: the middle of three lines of the event log on 2026-12-28 from 12:35Z, 4.48 to 7.07)",
+      "takes": 6.66,
       "judged": {
         "verdict": "adopt",
         "by": "aad5ff0aedb6bcd6e",
         "on": "2026-12-28",
         "key": "87ec34da286c8e0c"
-      }
+      },
+      "task": "S2349"
     },
     {
       "step": "builder-done: lane-start",
       "does": "starts the lane's runner",
       "catches": "work handed in with no runner",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 4.4,
+      "minutes_day": 0.4,
       "gb_min_day": 0.0,
+      "runs_day": 475,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 475 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "A runner's supervisor ends when no work waits, and the next hand-in is what starts it again. Without this the work could sit on `staging` until some other filing or tick came.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1285,7 +1332,14 @@
         "by": "round-arbiter ask:S2310-brief-row",
         "on": "2026-12-28",
         "key": "faeff53218547343"
-      }
+      },
+      "readings": [
+        "census",
+        "measure-compare",
+        "sampler-report",
+        "task-time",
+        "tier-counts"
+      ]
     },
     {
       "step": "read: docs/instructions/builder/common.md",
@@ -1323,7 +1377,11 @@
         "by": "aa91762c383ebd0bc",
         "on": "2026-12-28",
         "key": "3feed5272b90c42b"
-      }
+      },
+      "readings": [
+        "builder-brief",
+        "comment-form-fix"
+      ]
     },
     {
       "step": "read: docs/instructions/builder/common-end.md",
@@ -1532,11 +1590,12 @@
       "step": "make rust-test",
       "does": "tests of the modules being changed, run while the work goes on",
       "catches": "a fault in the change before the whole check",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 1045.7,
-      "gb_min_day": 220.4,
+      "seen": "252 of 365 tasks met a red test in it (S2256's reader)",
+      "minutes_day": 2430.7,
+      "gb_min_day": 500.1,
+      "runs_day": 1374,
       "waited": "not measured",
-      "measured": "2026-12-22, the 454 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 1374 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "It answers the builder while the code is being written, which no later stage can do. Without it each try would be a whole `make builder-checks`, or the fault would reach promotion. The builds it makes stay in the tree for the closing check.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1548,9 +1607,9 @@
       "takes": 15.9,
       "judged": {
         "verdict": "adopt",
-        "by": "a2b0e2c5c4d0cbd24",
+        "by": "a8857759e39c40a4c",
         "on": "2026-12-28",
-        "key": "4477eeddd40a3eb5"
+        "key": "6e34c694887dc619"
       }
     },
     {
@@ -1558,10 +1617,11 @@
       "does": "files a task for what a builder found and left",
       "catches": "a fault found and lost",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 728.7,
-      "gb_min_day": 67.1,
+      "minutes_day": 136.9,
+      "gb_min_day": 19.9,
+      "runs_day": 423,
       "waited": "not measured",
-      "measured": "2026-12-22, the 210 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 423 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "Only the builder saw the fault; no gate can find what was seen and left. Listing it in the report instead moves each filing to the one coordinating session, which must then rebuild its paths and figures.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1583,10 +1643,11 @@
       "does": "every guard's suite; common.md tells a builder not to run it",
       "catches": "a guard broken by the change, which the landing tier asks once for all",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 374.5,
-      "gb_min_day": 52.1,
+      "minutes_day": 18.6,
+      "gb_min_day": 1.3,
+      "runs_day": 15,
       "waited": "not measured",
-      "measured": "2026-12-22, the 10 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 15 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "It is already done once for all: promotion runs the suites of changed guards and validation runs every one. Lost: nothing a builder is asked for, since common.md tells them not to run it.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [
@@ -1607,11 +1668,12 @@
       "step": "make decide",
       "does": "bundles a plan section for its review",
       "catches": "a plan section reviewed with parts of its form missing",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 290.8,
-      "gb_min_day": 51.1,
+      "seen": "76 of the 188 verdicts waited on were BLOCKED (S2256's reader)",
+      "minutes_day": 646.4,
+      "gb_min_day": 85.5,
+      "runs_day": 1645,
       "waited": "not measured",
-      "measured": "2026-12-22, the 316 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 1645 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "It builds the bundle the plan review reads, and that review steers the work while it is being built. At promotion the builder and its tree are gone, so a BLOCKED plan would need a repair by a fresh builder.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1623,9 +1685,9 @@
       "takes": 1.6,
       "judged": {
         "verdict": "adopt",
-        "by": "a57186d92c607c715",
+        "by": "a8857759e39c40a4c",
         "on": "2026-12-28",
-        "key": "063fa1c2f66d8382"
+        "key": "57e6040df8e67c1a"
       }
     },
     {
@@ -1633,10 +1695,11 @@
       "does": "prints a task's own plan section",
       "catches": "a builder reading the whole plan",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 98.1,
-      "gb_min_day": 11.5,
+      "minutes_day": 32.3,
+      "gb_min_day": 4.9,
+      "runs_day": 645,
       "waited": "not measured",
-      "measured": "2026-12-22, the 355 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 645 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "A builder needs its task's section before it can build, so nothing after the hand-in can stand in for it. The other way is reading whole plan files, which costs more context.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1659,9 +1722,10 @@
       "catches": "a line no test drives",
       "seen": "not counted: the step stood before this list",
       "minutes_day": 85.1,
-      "gb_min_day": 0.0,
+      "gb_min_day": 18,
+      "runs_day": 6,
       "waited": "not measured",
-      "measured": "2026-12-22, the 6 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-22, the 6 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22); no call on 2026-12-26 to 28. Its memory is a GUESS: the log could name no tree for those calls, and make rust-test, which compiles the same, held 0.21 GB a minute on 2026-12-26 (S2084)",
       "later": "Validation has already found the fault. Only a builder sent to mend coverage, or a fix-up, runs this, to see its lines covered before handing in. Without it each try would cost another validation round. Other builders never run it.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1674,9 +1738,9 @@
       "task": "S1108",
       "judged": {
         "verdict": "adopt",
-        "by": "a2b0e2c5c4d0cbd24",
+        "by": "a8857759e39c40a4c",
         "on": "2026-12-28",
-        "key": "18ab4fa0d6ee183d"
+        "key": "9a511f8b1965f7a5"
       }
     },
     {
@@ -1686,8 +1750,9 @@
       "seen": "not counted: the step stood before this list",
       "minutes_day": 81.8,
       "gb_min_day": 19.3,
+      "runs_day": 38,
       "waited": "not measured",
-      "measured": "2026-12-22, the 38 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-22, the 38 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22). 38 runs. Left at that day, since this step was refused and a refused row that states more stops every promotion: 530.8 min and 78.5 GB-min over 318 runs on 2026-12-26 (S2084)",
       "later": "Validation's full hooks-test already judges every wording, and promotion runs the suites of changed guards. One message-check over all owed wordings there would do. Lost: a red suite or wording is seen later, by someone other than its author.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2277 acts on (S2256)",
       "logged": [
@@ -1711,8 +1776,9 @@
       "seen": "not counted: the step stood before this list",
       "minutes_day": 58.6,
       "gb_min_day": 7.5,
+      "runs_day": 44,
       "waited": "blocking",
-      "measured": "2026-12-22, the 44 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-22, the 44 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22). 44 runs. Left at that day, since this step was refused and a refused row that states more stops every promotion: 598.5 min and 65.0 GB-min over 498 runs on 2026-12-26 (S2084)",
       "later": "The verdict is needed only at the hand-in, so one read just before make builder-done would do, with a wait only if it is still owed. Lost: a BLOCKED is learned later, after more has been built on the plan.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2278 acts on (S2256)",
       "logged": [
@@ -1734,11 +1800,12 @@
       "step": "make plan-delta",
       "does": "bundles the changed plan sections for a review",
       "catches": "a plan changed after its review",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 35.4,
-      "gb_min_day": 5.4,
+      "seen": "232 of 462 runs gave a review to dispatch (S2256's reader)",
+      "minutes_day": 66.5,
+      "gb_min_day": 11.1,
+      "runs_day": 117,
       "waited": "not measured",
-      "measured": "2026-12-22, the 60 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 117 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "A plan block changed after its CLEAR needs its own review before the tick, and this bundles only the changed blocks. Left to the landing, the plan gate refuses the whole batch that carries it.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
@@ -1750,9 +1817,9 @@
       "takes": 2.36,
       "judged": {
         "verdict": "adopt",
-        "by": "a57186d92c607c715",
+        "by": "a8857759e39c40a4c",
         "on": "2026-12-28",
-        "key": "e504b96e320cedf3"
+        "key": "10d483f0219a24cb"
       }
     },
     {
@@ -1780,7 +1847,9 @@
       "measured": "0: taken out",
       "later": "nothing to catch: the brief says the review tier",
       "approved": "taken out by 516 T19 on the GM's words of 2026-12-23 (F516/request/01-2026-12-23-a-hand-in-confirms-it-does.md), a step that \"could more easily be done at the promotion or validation stages\"",
-      "logged": [],
+      "logged": [
+        "make tiers"
+      ],
       "state": "out"
     },
     {
@@ -1788,10 +1857,11 @@
       "does": "prints the project's switches",
       "catches": "a decision made under the wrong switch",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 21.5,
-      "gb_min_day": 7.2,
+      "minutes_day": 5.0,
+      "gb_min_day": 0.9,
+      "runs_day": 16,
       "waited": "not measured",
-      "measured": "2026-12-22, the 15 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-26, 16 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
       "later": "The brief could print the one word a builder needs, whether research is open or deferred, once for all. Lost: nothing, unless the switch is thrown while a builder works.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [
@@ -1815,8 +1885,9 @@
       "seen": "not counted: the step stood before this list",
       "minutes_day": 6.2,
       "gb_min_day": 0.2,
+      "runs_day": 13,
       "waited": "not measured",
-      "measured": "2026-12-22, the 13 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-22, the 13 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22). 13 runs. Left at that day, since this step was refused and a refused row that states more stops every promotion: 12.1 min and 2.2 GB-min over 24 runs on 2026-12-26 (S2084)",
       "later": "Handing out work is the coordinating session's job, and make builder-done already prints the next pick. Lost: nothing; a fix-up's task comes in its brief.",
       "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [

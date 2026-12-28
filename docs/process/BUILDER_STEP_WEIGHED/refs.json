@@ -46,6 +46,54 @@
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.own_page_told"
     },
@@ -208,7 +256,27 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2084"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2204"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2241"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2256"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2279"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -413,6 +481,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S1958"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2084"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",

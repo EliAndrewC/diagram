@@ -15,7 +15,8 @@ The answers go in the step's row of `rust/gate/crates/checks/builder-steps.json`
    each time is part of the answer. (`seen`)
 3. **What does it cost a day, over all builders?** The minutes of one run times the runs a day, with every wait it can cause: a lock, a
    line, a build slot, a tool built first. A step that waits on another builder is costed at its longest line. Then the memory it holds,
-   and for how long. Measured, or a GUESS said to be one. (`minutes_day`, `gb_min_day`, `measured`)
+   and for how long. Measured, or a GUESS said to be one. (`minutes_day`, `gb_min_day`, the runs they were counted over in `runs_day`, by the
+   first name in `logged`, `measured`)
 4. **Does the builder wait on it?** `blocking` where it waits, `parallel` where it goes on with other work meanwhile, `not measured` where
    nobody has looked. (`waited`) The two kinds of minutes are given apart and never added together. Time alone is a reason against a step
    only for the minutes a builder waits; a parallel step is judged on its memory, processor time, tokens and what it catches. That it
@@ -51,6 +52,6 @@ task of its own takes it out or moves it, and the row's `approved` names that ta
 
 - `make builder-steps` compares the list with what the tree runs. The correctness tier runs it at each promotion of `staging` to
   `develop`; it is never run in a builder.
-- Once a day the same run sets each step's real minutes against its stated ones, the other commands builders are told to run included,
+- Once a day the same run sets what a run of each step took against what its row states a run, the other commands builders are told to run included,
   and tells the coordinating session of each past twice in minutes or in memory, saying whether builders wait on it.
   `make builder-steps-cost DAY=YYYY-MM-DD` prints every step.

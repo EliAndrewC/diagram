@@ -100,3 +100,23 @@
   counts: two of its three faults uncounted, the runs that build nothing left out of its minutes, and three listings left out of its sum. S2409 counts them on
   the build that builders run.
 - **Reopens**: S2409 withdrawn with no row.
+
+## 2026-12-28: a day is compared by the run, not by its sum (S2084)
+
+- **Weighed**: a further attempt after 516 T08, not enough because a plain bug: it set a day's sum against another day's, so each day busier than
+  2026-12-22 was told of. `make rust-test` was told of at 106 s a run for 138, having run 1,374 times for 454. After S2341 and S2366 too, which took lines
+  that are no step out of the same telling and left the sums.
+- **Weighed**: the runs of a step, or the runs of its command, to divide by. The first: one figure on the row, and a step that begins to run twice
+  shows as run more often. They are the lines of the step's own name, the first in `logged`, since a short part's lines would make each run look cheaper.
+- **Taken**: `day_told` by the run, a growth in runs said once, readings named on the row of the page that names them, and the machine's sleep left out. `row_judged`
+  asks of a dearer run too: a smaller `runs_day` would otherwise raise what a run may take, unseen.
+- **Taken**: the logged rows stated from 2026-12-26, a busy day, or from a later day where the step is newer or has changed since. A refused row that
+  would rise is left at its old day, since promotion refuses it: format, guard-messages, wait-reply and builder-next at 2026-12-22, `rust comments`,
+  `check spec-lint` and `check comment-form` at 2026-12-27, a quiet day, whose memory stands in `gb_min_measured`. S2274 to S2279 act on them.
+- **Rejected**: a run's time corrected by the machine's load. The telling prints the load beside it, and no log says how each step bears it.
+- **Taken**: what a step slept by its own line's `asleep` (`GATE_TIME_ATTRIBUTED.suspend_told`, S2204); S2241 is to mend the other readers so. A builder's call
+  holds no such figure, and is read from a gap in the sampler's file in which no step ended.
+- **Rejected**: the gaps for steps too: the sampler can be off. It was for 941 s on 2026-12-26, while 480 lines of steps ended.
+- **Taken**: a part whose line lies inside the step's own is not added to it: `builder-done: tick` had been stated at 166.5 minutes for 94.4, found by the reader of its row.
+- **Taken**: `gb_min_measured`, on refused rows alone: those three stated 0 GB-min, and were told of on a busy day that held no more a run.
+- **Reopens**: a step told of as dearer on three days running (`make builder-steps-cost DAY=told`), or one grown dear that a quiet day's row hid.

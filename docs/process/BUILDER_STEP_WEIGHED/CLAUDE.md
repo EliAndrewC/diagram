@@ -3,7 +3,7 @@ A step is added to every builder only when its cost has been weighed by someone 
 A step is what every builder runs, waits for or is told to read: `make builder-checks`, `make builder-done`, the brief, the files of
 `docs/instructions/builder/`. Each has a row in `rust/gate/crates/checks/builder-steps.json`.
 
-- `row_judged`: a step with no row is refused, and so is a row added, or asking more minutes, commands or bytes than it did, until the
+- `row_judged`: a step with no row is refused, and so is a row added, or asking more minutes, in a day or a run, more commands or more bytes than it did, until the
   `builder-step-check` agent has adopted the answers it holds. An answer changed afterward asks again. A file grown more than
   `GROWN` bytes past what its row states is refused until the row states them. A file is known by its own name, so one moved to
   another folder with its text is the same step, whichever folder its row names; a second file of the same name is refused.
@@ -26,9 +26,12 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
   logs shows it) or that nobody measured which (`not measured`). A row that says none of the three, or `parallel` with nothing
   shown, is refused: with no logs to show, its author writes `not measured`. Time is a reason against a step only where the builder
   waits; the two are never summed.
-- `day_told`: once a day each step's real minutes and memory are set against its stated ones, and the coordinating session is told of each
-  past `PAST` times either and over it by more than `OVER_MIN` minutes or `OVER_GB_MIN` gigabyte-minutes,
-  with whether the step is waited on or parallel, and of each step in the log that no row names. The session makes each one cheap, moves
+- `day_told`: once a day what a run of each step took, in minutes and memory, is set against what its row states a run (`minutes_day` and
+  `gb_min_day` over `runs_day`, which a logged row must give), and the coordinating session is told of each past `PAST` times either, where
+  the day's runs together are over by more than `OVER_MIN` minutes or `OVER_GB_MIN` gigabyte-minutes, with whether the step is waited on or
+  parallel. A step no dearer a run that ran more often, over its day by `OFTEN_MIN` minutes, is told once, and again only at `PAST` times
+  that. So is each step in the log that no row names, every day; a command its row calls one of its `readings`, which few builders run, is
+  not. What the machine slept of a step is left out. A refused step's memory is held against `gb_min_measured` where its row has it. The session makes each one cheap, moves
   it to promotion or validation, or takes it out; one with no row that is to stay gets a row, judged as `row_judged` asks.
 
 **Escape**: none; a step that must go in at once goes in with its row judged.

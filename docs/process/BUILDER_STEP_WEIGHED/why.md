@@ -20,7 +20,8 @@ one at a time summed to hours a day.
 - **`waits_apart`: only waiting holds work back.** A step beside the work costs memory, processor time and tokens, and may still be worth
   them; summing its minutes with waited ones would condemn it for time nobody lost. A claim of `parallel` is accepted on what the logs
   show. `not measured` is an honest answer and is read as waiting.
-- **`day_told`: a stated cost is a forecast.** It is given before the step has run beside other builders. `PAST` is twice, the
+- **`day_told`: a stated cost is a forecast.** It is set against a run, not a day: the sums of one day were passed by every busier one, and each step
+  was told of day after day though most had grown cheaper. A growth in runs is no fault of the step, so it is said once. The forecast is given before the step has run beside other builders. `PAST` is twice, the
   measure asked for with this rule; `OVER_MIN`, 5 minutes, and `OVER_GB_MIN`, 5 gigabyte-minutes, are GUESSES, there so that a step
   of seconds is not reported. It is told once a day at the day's first promotion, and a cost that cannot be read turns no promotion
   red. Memory is what the builder's whole tree held while the step ran, sampled every ten seconds, so a short step shows none. The

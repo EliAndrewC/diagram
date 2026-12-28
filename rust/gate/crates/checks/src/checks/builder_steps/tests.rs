@@ -75,6 +75,7 @@ impl World {
         .map(|s| answered(s, 1.0))
         .collect();
         rows[0]["logged"] = json!(["builder-checks:format"]);
+        rows[0]["runs_day"] = json!(1);
         rows[3]["commands"] = json!(["builder-done"]);
         rows.extend(
             [
@@ -593,7 +594,7 @@ fn a_step_said_to_run_beside_the_work_shows_it_and_is_told_of_as_such() {
         &sample.to_string(),
     );
     let told = daily(w.root(), "2026-12-23T09:00:00Z").stdout;
-    let want = "(parallel) took 20 min, stated 1 and 10 GB-min, stated 0";
+    let want = "(parallel) took 1200.0 s a run, stated 60.0 (20 min over 1 runs) and 10.000 GB-min a run, stated 0.000 (10 GB-min over 1 runs)";
     assert!(told.contains(want), "{told}");
     rows[0]["waited"] = json!("perhaps");
     w.list(&rows);
@@ -750,7 +751,7 @@ fn a_day_s_steps_past_twice_their_stated_minutes_are_told_once_to_the_session() 
     let now = "2026-12-23T09:00:00Z";
     let told = daily(w.root(), now);
     assert_eq!(told.code, 0, "{}", told.stderr);
-    assert!(told.stdout.contains("\"builder-checks: rust format\" (blocking) took 20 min, stated 1; the log holds steps no row names: builder-done:unheard"), "{}", told.stdout);
+    assert!(told.stdout.contains("\"builder-checks: rust format\" (blocking) took 1200.0 s a run, stated 60.0 (20 min over 1 runs); the log holds steps no row names: builder-done:unheard"), "{}", told.stdout);
     let owed =
         std::fs::read_to_string(l7r_lane::lane_log::write::path(&w.root().join(".git"))).unwrap();
     let named = owed.contains("\"owed\"") && owed.contains("builder-steps");
@@ -833,6 +834,200 @@ fn a_step_past_twice_its_memory_alone_is_told_of() {
         &sample.to_string(),
     );
     let said = daily(w.root(), "2026-12-23T09:00:00Z").stderr;
-    let told = said.contains("rust format\" (blocking) took 10 GB-min, stated 0");
+    let told = said.contains(
+        "rust format\" (blocking) took 10.000 GB-min a run, stated 0.000 (10 GB-min over 1 runs)",
+    );
     assert!(told, "{said}");
+}
+
+// The day's telling of a world whose one logged row says `row`, over `runs` lines of `mins` minutes each on `day`.
+fn told_on(w: &World, day: u32, runs: usize, mins: u32) -> String {
+    let date = format!("2026-12-{day}");
+    let log = vec![phase(&date, "builder-checks", "format", mins); runs];
+    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    let next = format!("2026-12-{}T09:00:00Z", day + 1);
+    let got = daily(w.root(), &next);
+    got.stdout + &got.stderr
+}
+
+// 2026-12-26 REPLAYED, small: `make rust-test` ran three times as often as on the day its row was stated from, each run cheaper, and was told
+// of as past its cost day after day. A day of more runs is said once, and again only where it has doubled since; a dearer run every day.
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn a_busier_day_is_said_once_and_a_dearer_run_each_day() {
+    let w = World::new("steps-busier");
+    let mut rows = w.rows();
+    rows[0]["minutes_day"] = json!(20);
+    rows[0]["runs_day"] = json!(10);
+    w.list(&rows);
+    // more runs, and what they cost together under the bar of a growth worth saying
+    assert!(!told_on(&w, 10, 30, 2).contains("lane: builders' steps"));
+    let more = told_on(&w, 11, 45, 2);
+    let said = "no dearer a run but run more often, said once: \"builder-checks: rust format\" (blocking) 90 min over 45 runs, stated 20 over 10";
+    assert!(more.contains(said), "{more}");
+    assert!(!more.contains(") took "), "{more}");
+    assert!(!told_on(&w, 12, 50, 2).contains("lane: builders' steps"));
+    assert!(told_on(&w, 13, 95, 2).contains("190 min over 95 runs"));
+    let lately = w.ask(&["--cost", "told"]).stdout;
+    assert!(lately.contains("RUNNING 0 step(s)"), "{lately}");
+    for day in [14, 15, 16] {
+        let said = told_on(&w, day, 10, 5);
+        let dearer = "took 300.0 s a run, stated 120.0 (50 min over 10 runs)";
+        assert!(said.contains(dearer), "{said}");
+    }
+    let lately = w.ask(&["--cost", "told"]).stdout;
+    assert!(lately.contains("RUNNING 1 step(s) dearer a run on each of the last 3 days told: builder-checks: rust format\nUNNAMED 0 "), "{lately}");
+    assert!(lately.contains("TOLD 7 day(s)"), "{lately}");
+}
+
+// A part named beside the step's own line would count as a run of it, and so hide a run grown dear.
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn a_step_s_runs_are_the_lines_of_its_own_name() {
+    let w = World::new("steps-own-line");
+    let mut rows = w.rows();
+    rows[0]["logged"] = json!(["builder-checks:format", "builder-checks:part"]);
+    w.list(&rows);
+    let day = "2026-12-22";
+    let mut log = vec![phase(day, "builder-checks", "part", 0); 20];
+    log.push(phase(day, "builder-checks", "format", 20));
+    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    let said = daily(w.root(), "2026-12-23T09:00:00Z").stdout;
+    assert!(said.contains("(20 min over 1 runs)"), "{said}");
+    // the step's own line gone, its part goes on: one run is taken, not a division by none
+    w.put(
+        ".git/l7r-events/516-x.jsonl",
+        &phase("2026-12-23", "builder-checks", "part", 20),
+    );
+    let said = daily(w.root(), "2026-12-24T09:00:00Z").stdout;
+    assert!(said.contains("took 1200.0 s a run"), "{said}");
+}
+
+// `builder-done: tick` was stated at 166.5 minutes for 94.4: its three parts' lines lie inside its own, and were added to it.
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn a_part_inside_a_step_s_own_line_is_not_counted_twice() {
+    let w = World::new("steps-inside-whole");
+    let mut rows = w.rows();
+    rows[0]["logged"] = json!([
+        "builder-checks:format",
+        "builder-checks:format:part",
+        "builder-checks:formatted"
+    ]);
+    w.list(&rows);
+    let log = ["format", "format:part", "formatted"]
+        .map(|s| phase("2026-12-22", "builder-checks", s, 10));
+    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    let table = w.ask(&["--cost", "2026-12-22"]).stdout;
+    let own = "20.0 min       1.0 stated";
+    assert!(table.lines().any(|l| l.contains(own)), "{table}");
+    // the part has a row all the same
+    assert!(!table.contains("unlisted"), "{table}");
+}
+
+// A command one builder in many runs to measure was told of as a step with no row; it is printed as a reading and told of never, and one
+// that no row calls a reading still is.
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn a_reading_is_told_apart_from_a_step_with_no_row() {
+    let w = World::new("steps-reading");
+    let mut rows = w.rows();
+    rows[3]["commands"] = json!(["builder-done", "census", "tiers"]);
+    rows[3]["readings"] = json!(["census"]);
+    w.list(&rows);
+    let call = |make: &str| {
+        json!({"t": "2026-12-22T10:30:00.000Z", "sid": "a", "ev": "PostToolUse", "id": make, "make": make, "ms": 600_000}).to_string()
+    };
+    let log = ["builder-done", "census", "tiers"].map(call);
+    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    let table = w.ask(&["--cost", "2026-12-22"]).stdout;
+    let line = |of: &str| {
+        let mut each = table.lines();
+        each.find(|l| l.ends_with(of)).unwrap_or_default()
+    };
+    assert!(line("make census").contains("a reading"), "{table}");
+    assert!(line("make tiers").contains("unlisted"), "{table}");
+    let got = daily(w.root(), "2026-12-23T09:00:00Z");
+    let said = got.stdout + &got.stderr;
+    assert!(said.contains("no row names: make tiers - for"), "{said}");
+}
+
+// 2026-12-27 REPLAYED, small: the machine slept 47 minutes under a pick of the tests, which was told of as a step of 47 minutes. A step's own
+// line says what it slept, whatever the sampler did meanwhile; a call's does not, and is read from the sampler's gap.
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn the_time_the_machine_slept_is_no_step_s() {
+    let w = World::new("steps-slept");
+    let day = "2026-12-22";
+    let samples = ["10:00:00", "10:05:00", "10:25:00", "10:29:00"]
+        .map(|t| json!({"utc": format!("{day}T{t}Z"), "tree_pss": {}}).to_string());
+    w.put(
+        ".git/l7r-events/samples/mem-samples.jsonl",
+        &samples.join("\n"),
+    );
+    let call = |make: &str, ms: u64| {
+        json!({"t": format!("{day}T10:30:00.000Z"), "sid": "a", "ev": "PostToolUse", "id": make, "make": make, "ms": ms}).to_string()
+    };
+    let step = phase(day, "builder-checks", "format", 28);
+    let slept = step.replacen('{', "{\"asleep\":1200,", 1);
+    let calls = [call("builder-done", 1000), call("decide", 28 * 60_000)];
+    let took = |log: &[&str], of: &str| {
+        w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+        let told: BTreeSet<String> = ["decide".to_owned()].into();
+        cost::day(&w.root().join(".git"), day, &told)[of].min
+    };
+    let near = |a: f64, b: f64| (a - b).abs() < 1e-9;
+    assert!(near(took(&[&slept], "builder-checks:format"), 8.0));
+    assert!(near(took(&[&step], "builder-checks:format"), 28.0));
+    let own = [calls[0].as_str(), &calls[1]];
+    assert!(near(took(&own, "make decide"), 8.0));
+    // a sampler that stopped while steps went on ending is no sleep
+    let other = phase(day, "land", "gate", 1).replace("10:30:00", "10:15:00");
+    let busy = [own[0], own[1], &other];
+    assert!(near(took(&busy, "make decide"), 28.0));
+}
+
+// A refused row may not state more, and three said 0 GB-min of steps that hold some: each busy day told of them. An adopted row states its own.
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn a_refused_step_is_held_against_the_memory_it_says_was_measured() {
+    let w = World::new("steps-refused");
+    let mut rows = w.rows();
+    rows[0]["minutes_day"] = json!(20);
+    rows[0]["gb_min_measured"] = json!(8);
+    let long = phase("2026-12-22", "builder-checks", "format", 20);
+    w.put(".git/l7r-events/516-x.jsonl", &long);
+    let sample = json!({"utc": "2026-12-22T10:20:00Z", "tree_pss": {"516 T07": 60e9}});
+    w.put(
+        ".git/l7r-events/samples/mem-samples.jsonl",
+        &sample.to_string(),
+    );
+    let told = |rows: &[Value]| {
+        w.list(rows);
+        let _ = std::fs::remove_file(w.lane().join("builder-steps-cost.jsonl"));
+        let got = daily(w.root(), "2026-12-23T09:00:00Z");
+        (got.stdout + &got.stderr).contains("GB-min a run")
+    };
+    rows[0]["judged"] = json!({"verdict": "adopt"});
+    assert!(told(&rows));
+    rows[0]["judged"] = json!({"verdict": "refuse"});
+    assert!(!told(&rows));
+}
+
+// Without its runs a row can only be compared by sums, and a lower count of runs would raise what a run may cost unseen.
+// Asserts BUILDER_STEP_WEIGHED.row_judged
+#[test]
+fn a_logged_row_states_its_runs_and_a_dearer_run_wants_a_reader() {
+    let w = World::new("steps-runs");
+    let mut rows = w.rows();
+    rows[0]["runs_day"] = json!(0);
+    w.list(&rows);
+    let got = w.ask(&[]).stderr;
+    assert!(got.contains("does not say its runs_day"), "{got}");
+    rows[0]["runs_day"] = json!(2);
+    w.list(&rows);
+    assert_eq!(w.ask(&[]).code, 0);
+    rows[0]["runs_day"] = json!(0.5);
+    w.list(&rows);
+    w.refused(&["rust format", "no reader has adopted"]);
 }

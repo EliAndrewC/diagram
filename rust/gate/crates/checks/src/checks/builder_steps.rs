@@ -24,7 +24,7 @@ mod ran;
 mod should;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-builder-steps";
-const USAGE: &str = "usage: l7r-gate check builder-steps ROOT [--daily | --cost YYYY-MM-DD | --judge STEP adopt|refuse BY]\n";
+const USAGE: &str = "usage: l7r-gate check builder-steps ROOT [--daily | --cost YYYY-MM-DD|told | --judge STEP adopt|refuse BY]\n";
 // The list, under the root.
 const LIST: &str = "rust/gate/crates/checks/builder-steps.json";
 
@@ -35,6 +35,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     let answer = match words.as_slice() {
         [root] => checked(Path::new(root)),
         [root, "--daily"] => return daily(Path::new(root), &now),
+        [root, "--cost", "told"] => cost::common(Path::new(root)).map(|c| cost::lately(&c)),
         [root, "--cost", day] => costed(Path::new(root), day),
         [root, "--judge", step, verdict @ ("adopt" | "refuse"), by] => list::judge(
             Path::new(root),

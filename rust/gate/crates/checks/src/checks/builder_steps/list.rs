@@ -74,7 +74,18 @@ pub(super) fn minutes(row: &Value) -> f64 {
     row["minutes_day"].as_f64().unwrap_or_default()
 }
 
-fn words(row: &Value, field: &str) -> BTreeSet<String> {
+// The runs its stated minutes were counted over; 0 where it says none.
+pub(super) fn runs(row: &Value) -> f64 {
+    row["runs_day"].as_f64().unwrap_or_default()
+}
+
+// Whether `r` states more minutes a run than `before` did, where both say over how many runs.
+fn dearer_a_run(r: &Value, before: &Value) -> bool {
+    let both = runs(r) > 0.0 && runs(before) > 0.0;
+    both && minutes(r) / runs(r) > minutes(before) / runs(before)
+}
+
+pub(super) fn words(row: &Value, field: &str) -> BTreeSet<String> {
     let each = row[field].as_array().into_iter().flatten();
     each.filter_map(Value::as_str).map(str::to_owned).collect()
 }
@@ -292,6 +303,13 @@ fn unwhole(r: &Value) -> Option<String> {
     if !r["gb_min_day"].is_number() {
         lacks.push("gb_min_day (a number)");
     }
+    // without them the day's telling could only compare sums, and a busier day would be told of every day
+    let logs = !words(r, "logged").is_empty() && minutes(r) > 0.0;
+    if logs && !out(r) && runs(r) <= 0.0 {
+        lacks.push(
+            "runs_day (the runs its minutes_day were counted over, by its first name in logged)",
+        );
+    }
     if !WAITED.contains(&waited(r)) {
         lacks.push("waited (blocking, parallel or not measured)");
     }
@@ -311,6 +329,7 @@ fn unjudged(r: &Value, before: Option<&Value>) -> Option<String> {
             || points_further(r, b)
             || r["bytes"].as_u64() > b["bytes"].as_u64()
             || minutes(r) > minutes(b)
+            || dearer_a_run(r, b)
             || memory_stated(r) > memory_stated(b)
             || waited(r) != waited(b)
             || super::should::raised(r, b)
