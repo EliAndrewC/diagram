@@ -113,4 +113,4 @@ self-assessment-dispute: ## [project] an author-assessor dispute over a closed r
 
 # PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed
 rule-history: ## [project] what was tried before at a process rule: each history entry's heading and Reopens line, newest first; to read first, those that name the rule or share a reviewer note or a task with one that does, in any decision; near, the decision's others and those naming a rule cited in FILES="<the files the task names>": RULE=<IDENT>.<rule> (529 T01); HISTORIES=<a review bundle's folder of the decisions its change wrote in> reads those there in place of the tree's (529 T03, S2304)
-	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --rule-history $(if $(HISTORIES),--histories "$(HISTORIES)") "$(RULE)" "$$(git rev-parse --show-toplevel)" $(FILES)
+	@set -f; $(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check process-idents --rule-history $(if $(HISTORIES),--histories "$(HISTORIES)") "$(RULE)" "$$(git rev-parse --show-toplevel)" $$FILES

@@ -423,6 +423,15 @@ R='(^|/)plan\.md$|archive/`>ran1`$(>ran2)'
 arrives "a regex with \$| and the shell's own: make reads NAME= ALSO=" "--name"$'\n'"$R"$'\n'"--day"$'\n'"2026-11-29"$'\n'"--also"$'\n'"$R" reads NAME="$R" DAY=2026-11-29 ALSO="$R"
 M1='a$b.pdf=k1'; M2='c`>ran1`d*.pdf=k2,k3'
 arrives "a list made into flags: make archive-inbox MATCH= (--match per word)" "--match"$'\n'"$M1"$'\n'"--match"$'\n'"$M2" archive-inbox MATCH="$M1 $M2"
+# A list of paths a reviewer is told to paste (S2066): a task's `touches` field held `research/site/q/<id>.html`, which three recipes took as
+# $(FILES), so the shell read a redirection ("cannot open id: No such file") and the target never ran. It catches any of them pasting it again.
+# Asserts PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed.
+P1='research/site/q/<id>.html'; P2='http:/a.example/p?'; P3='a$b`>ran1`'; PS="$P1"$'\n'"$P2"$'\n'"$P3"
+for s in land-tooling state-sync gates/review-tree; do printf '#!/bin/sh\n[ "$1" = push ] || exec "$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" "$@"\n' > "$FX/scripts/$s.sh"; chmod +x "$FX/scripts/$s.sh"; done
+arrives "a list of paths: make rule-history FILES=" "$PS" rule-history RULE=A.one FILES="$P1 $P2 $P3"
+arrives "a list of paths: make land-tooling FILES=" "$PS" land-tooling FILES="$P1 $P2 $P3"
+arrives "a list of paths: make verify FILES=" "$PS" verify T=T1 F=9 FILES="$P1 $P2 $P3"
+arrives "a list of paths as one argument: make arbiter-ask FILES=" "$P1 $P2 $P3" arbiter-ask SUBJECT=s WHY=w FILES="$P1 $P2 $P3"
 # A multi-line MSG given as make's argument reaches the hand-in whole (464 T122: 461 T194's builder was refused "MSG ... required"
 # by `MSG="$(printf ...)" make builder-done ... MSG="$MSG"`, where the shell expands $MSG before its prefix assignment holds, so
 # make was given an EMPTY MSG on its command line, which masks the environment's): the refusal of an empty one names that trap.

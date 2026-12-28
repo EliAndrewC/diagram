@@ -82,7 +82,7 @@ step-back:  ## [project] the feature's hourly checkpoint: open it and build the 
 	@cd "$$(git rev-parse --show-toplevel)" && if [ -n "$(TRIGGER)" ]; then scripts/gates/l7r-gate.sh measure step-back "$(TRIGGER)" --root "$$(pwd)" $(if $(TRANSCRIPT),--transcript "$(TRANSCRIPT)",) $(if $(SINCE),--since "$(SINCE)",) $(if $(UNTIL),--until "$(UNTIL)",) $(if $(OUT),--out "$(OUT)",); else t=$$(scripts/gates/l7r-gate.sh reviews checkpoint open) && scripts/gates/l7r-gate.sh measure step-back "$$t" --root "$$(pwd)"; fi
 
 land-tooling:  ## [project] land the named TOOLING files on main by themselves, mid-feature (feature 379)   FILES="scripts/x.py tests/tooling/test_x.py"
-	@"$$(git rev-parse --show-toplevel)/scripts/land-tooling.sh" $(FILES); rc=$$?; \
+	@set -f; "$$(git rev-parse --show-toplevel)/scripts/land-tooling.sh" $$FILES; rc=$$?; \
 	  if [ $$rc = 0 ]; then "$$(git rev-parse --show-toplevel)/scripts/state-sync.sh" push --detach || :; fi; exit $$rc
 
 # THE TOOLING STATE (feature 451 T258): a landing's own push made, this repository's check answers and event logs follow it to the private

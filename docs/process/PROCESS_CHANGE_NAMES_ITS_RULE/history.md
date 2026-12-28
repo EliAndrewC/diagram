@@ -97,3 +97,14 @@
 - **Taken**: `2,017` is read as 2017, and a number that goes on in another way (`2,01`, `2.5`) is no count, so the answer is refused.
 - **Rejected**: commas refused: S2353's builder wrote what a reader expects.
 - **Reopens**: a share in a trigger that is not what its task's answer says.
+
+## The printed command failed on a path with a placeholder in it (2026-12-28, S2066, `earlier_attempts_printed`)
+
+- **Weighed**: a first attempt at this trouble. The MANIFEST of a plan review prints `make rule-history ... FILES="<the task's touches>"`, and
+  S1401's held `research/site/q/<id>.html`: the recipe pasted `FILES` into its shell line, the shell read a redirection (`cannot open id: No such
+  file`), and the reviewer was shown no earlier attempt.
+- **Rejected**: quotes round it in that one recipe: the list would be one word, and four other targets pasted it too.
+- **Rejected**: paths with a placeholder left out of the printed command: another character of the shell's would fail as before.
+- **Taken**: `FILES` in the Makefile's `FREE_TEXT`, read as `$$FILES` by every recipe, split with globbing off where it is a list. Given up: a
+  glob in `FILES=` is no longer opened by the shell.
+- **Reopens**: a `make` command printed for a reviewer that its shell or make's cannot read.
