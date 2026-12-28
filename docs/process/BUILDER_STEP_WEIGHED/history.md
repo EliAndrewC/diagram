@@ -172,3 +172,15 @@
 - **Rejected**: another step name for the record. The lines written so far would still be counted, and `where_time` reads them by that name.
 - **Rejected**: only the lines whose `src` is `hand-in`. The steps of `make builder-checks` are written under other names, and a new one would go unseen.
 - **Reopens**: another record written under a builder's command with the name of a step.
+
+## 2026-12-28: a task's section is read from its own file alone (S2336)
+
+- **Weighed**: a first attempt at `make plan-section`, whose row S2311 found 12 times above its sum. Taken apart, it read and parsed all 614 standalone task
+  files, twice over, to print one. The launcher's look for the build that fits the tree, 0.5 of a processor second, was no part of it: its recipe names the
+  kept build already. `make switches` did pay it.
+- **Taken**: by `should_stated`, unchanged: the program holds the file of the task asked and no other, and a lookup of where one standalone task's file stands reads
+  that file alone. `make switches` runs the kept build. Processor seconds, by hand, the middle of three: `make plan-section` 0.59 to 0.19, `make switches` 0.75 to 0.17.
+- **Rejected**: every recipe that only reads sent to the kept build. A command that a tree adds is not in that build, and the launcher finds the tree's own only by the look it
+  would skip; the gate's checks judge and must run it.
+- **Rejected**: the same for `CITED=1`, which prints the sections a task's own names and so has to look in the others.
+- **Reopens**: a section a builder needs that stands in another task's file, or a read of the kept build found stale.

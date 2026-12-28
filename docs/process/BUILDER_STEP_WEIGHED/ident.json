@@ -49,7 +49,8 @@
     {
       "kind": "event",
       "case": "a step is found in the builders that neither make builder-steps nor its daily telling named"
-    }
+    },
+    {"kind": "looks", "task": "S2336", "rule": "should_stated", "figures": {"works": {"by_hand": "the look's reader: user and system seconds of make plan-section T=<an open standalone task> F=standalone in a builder's tree, the middle of three runs by bash's time; 0.2 on 2026-12-28, 0.6 before, above 0.4 is a miss", "no_command": "the event log holds a make's clock and not its processor seconds, and the clock moves with the load", "clock": false}, "unbroken": {"by_hand": "the look's reader: reports in /diagram/.git/l7r-reports/ since S2336 landed that say make plan-section left out words standing in the task's own file; 0 on 2026-12-28, above 0 is a miss", "no_command": "a section left out is known only to the builder who looks for it"}, "used": {"target": "tool-yield KIND=target", "figure": "target \\| plan-section \\|[^|]*\\|[^|]*\\| ([0-9]+)", "below": 12700, "before": 12690}}}
   ],
   "enforcement": [
     {

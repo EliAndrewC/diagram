@@ -245,7 +245,14 @@ pub(super) fn cli(words: &[String], root: &Path) -> crate::Reply {
         );
     };
     match words.get(3).map(String::as_str) {
-        None => super::said(show(&dir, &words[2], false)),
+        None => super::said(super::once::held(|| {
+            // a standalone task's section is its own file's, so none of the hundreds beside it is read; `--cited` reads them all, for the
+            // sections it follows
+            let named = ids(&words[2]);
+            let named: Vec<&str> = named.iter().map(String::as_str).collect();
+            l7r_records::features::task_view::hold_own(&dir, &named);
+            show(&dir, &words[2], false)
+        })),
         Some("--cited") => super::said(show(&dir, &words[2], true)),
         Some(_) => super::fail(super::USAGE, 2),
     }

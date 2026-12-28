@@ -414,6 +414,17 @@ fn a_standalone_task_s_section_is_its_file_s() {
     let unfilled = run(&root, &["section", "standalone", "S3"]).stdout;
     let place = "==> its stub, specs/open/standalone-tasks/S3.md:7 (";
     assert!(unfilled.contains(place), "{unfilled}");
+    // no other task's file is read for it, unless it is to follow what the section cites
+    let beside = format!(
+        "{}\n### S2 part B\n\n- written beside\n",
+        own.replace("S2", "S4")
+    );
+    std::fs::write(home.join("S4.md"), beside).unwrap();
+    let two = run(&root, &["section", "standalone", "S2,S3"]).stdout;
+    assert!(two.contains("### S2 (the bath)") && two.contains(place));
+    assert!(!two.contains("written beside"), "{two}");
+    let cited = run(&root, &["section", "standalone", "S2", "--cited"]).stdout;
+    assert!(cited.contains("written beside"), "{cited}");
     let none = run(&root, &["section", "standalone", "S9"]);
     assert!(!none.stdout.contains("### S"), "{}", none.stdout);
 }

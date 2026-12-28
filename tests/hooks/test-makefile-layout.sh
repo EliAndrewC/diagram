@@ -93,6 +93,12 @@ answer 0; run "$C" tiers SET=builders=4 REASON=why
 ok "a set judges and writes: neither" \
    '[ "$(head -1 "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh STALE_OK= lane tiers set builders=4 --why why" ]'
 
+# Would catch make switches finding which build fits the tree's sources before it reads one settings file (S2336: 0.6 of its 0.8 s).
+# Asserts BUILDER_STEP_WEIGHED.should_stated.
+answer 0; run "$C" switches
+ok "make switches, a read too: the tools' kept build" \
+   '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh TOOLS=1 STALE_OK=1 switches show" ]'
+
 echo "case 7: make help reads the gate's cost unbuilt (495 T36: 14 builds, 1,216 s, on 2026-12-18 and 19)"
 answer 0; run "$C" help
 ok "the tools' kept build, else the tree's own as it stands" \

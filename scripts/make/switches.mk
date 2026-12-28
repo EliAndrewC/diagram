@@ -6,7 +6,9 @@
 TRIAL_BEGAN = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure trials began --first "$$FIRST" --why "$$REASON" || :
 
 switches:       ## [project] the iteration switches: claims, port and research, with reason, who and when (feature 132; research 451 T244), then the tiers' knobs as make tiers shows them (461 T130)
-	@$(SWITCH) show
+# PROCESS: BUILDER_STEP_WEIGHED.should_stated
+# (a read, so it looks for no build that fits the tree, which took 0.6 of its 0.8 processor seconds, S2336)
+	@$(UNBUILT) $(SWITCH) show
 claims-report-only: ## [project] CLAIMS AT REPORT - a claims finding refuses no landing and files no task; it is checked and listed by make claims-report (feature 445; the shipped state)   REASON="..."
 ##  REASON=<text>  why claims go to report - recorded with who and when
 	@$(MAKE) --no-print-directory _switch AXIS=claims STATE=report MSG="claims at report"

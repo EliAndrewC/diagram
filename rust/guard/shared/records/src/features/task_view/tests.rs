@@ -397,4 +397,26 @@ fn a_call_that_asks_of_a_few_standalone_tasks_holds_those_and_the_ones_they_name
     let want = [("S1", true), ("S2", false), ("S3", false), ("S10", true)];
     assert_eq!(held, want.map(|(id, open)| (id.to_owned(), open)));
     assert_eq!(ids().len(), 6);
+    // a call that wants the texts of those alone, finished ones too, holds no task they name; one with no file has every file read
+    let own = |asked: &[&str]| {
+        l7r_os::held::held(|| {
+            hold_own(&home, asked);
+            ids()
+        })
+    };
+    let want = [("S1", true), ("S2", false)];
+    assert_eq!(
+        own(&["S2", "S1"]),
+        want.map(|(id, open)| (id.to_owned(), open))
+    );
+    assert_eq!(own(&["S1", "S404"]).len(), 6);
+    // and where one task's file stands is asked of no other
+    let _ = l7r_os::held::makes();
+    let at = |id: &str| file_of(&home, id).map(|(p, open)| (p.ends_with(format!("{id}.md")), open));
+    assert_eq!(
+        (at("S1"), at("S2")),
+        (Some((true, true)), Some((true, false)))
+    );
+    assert_eq!(l7r_os::held::makes().get("task files"), None);
+    assert_eq!(at("S404"), None);
 }

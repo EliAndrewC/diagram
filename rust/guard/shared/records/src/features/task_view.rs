@@ -65,18 +65,31 @@ pub fn once_of(d: &Path) -> Rc<Vec<Listed>> {
 // whose id their texts hold, and each that those texts' hold in turn, and no other is read. A reader that counts or lists every task
 // is not for such a call.
 pub fn hold_named(d: &Path, ids: &[&str]) {
-    let _ = l7r_os::held::made("task files", d, || named_from(&place_of(d).0, ids));
+    let _ = l7r_os::held::made("task files", d, || {
+        named_from(&place_of(d).0, ids, FOLLOWED)
+    });
+}
+
+// For a call that holds its reads and wants the texts of the standalone tasks `ids` and of no other, `d` their home: [`once_of`] gives it
+// those alone. Where one of `ids` has no file nothing is held, and [`once_of`] reads every file as before.
+pub fn hold_own(d: &Path, ids: &[&str]) {
+    if is_home_dir(d) {
+        let own = named_from(&place_of(d).0, ids, 1);
+        if ids.iter().all(|id| holding(&own, id).is_some()) {
+            let _ = l7r_os::held::made("task files", d, || own);
+        }
+    }
 }
 
 // How far [`hold_named`] follows the ids: those asked, those they name, and those these name (GUESS).
 // PROCESS: NONE - a reader's bound, no process decision lies behind it.
 const FOLLOWED: usize = 3;
 
-// The files [`hold_named`] holds, of the tree at `root`.
-fn named_from(root: &Path, ids: &[&str]) -> Vec<Listed> {
+// The files of the tasks `ids` of the tree at `root`, and of those their texts name, `rounds` readings in all.
+fn named_from(root: &Path, ids: &[&str], rounds: usize) -> Vec<Listed> {
     let mut asked: BTreeSet<String> = ids.iter().map(|id| (*id).to_owned()).collect();
     let mut found: BTreeMap<String, Listed> = BTreeMap::new();
-    for _ in 0..FOLLOWED {
+    for _ in 0..rounds {
         let mut named = BTreeSet::new();
         for id in asked {
             for folder in [Folder::Open, Folder::Closed] {
@@ -258,7 +271,14 @@ pub fn on_disk(d: &Path, file: &Listed) -> PathBuf {
 // Where task `task`'s own file in `d` stands, open or finished, and which; none where the task is a line.
 #[must_use]
 pub fn file_of(d: &Path, task: &str) -> Option<(PathBuf, bool)> {
-    let files = of_dir(d);
+    // a standalone task's file is named by its id, so no other is read; one asked by another spelling of its id is looked for among all
+    if is_home_dir(d) && lookup::is_standalone(task) {
+        let own = named_from(&place_of(d).0, &[task], 1);
+        if let Some(f) = own.first() {
+            return Some((on_disk(d, f), f.open));
+        }
+    }
+    let files = once_of(d);
     holding(&files, task).map(|f| (on_disk(d, f), f.open))
 }
 

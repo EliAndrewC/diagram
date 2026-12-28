@@ -1559,8 +1559,7 @@
       "logged_only": true,
       "should": 0.15,
       "should_sum": "make and a start 0.12, one file of 20 KB read 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
-      "takes": 1.86,
-      "task": "S2336",
+      "takes": 0.2,
       "judged": {
         "verdict": "adopt",
         "by": "a57186d92c607c715",

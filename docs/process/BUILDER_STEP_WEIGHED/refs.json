@@ -116,6 +116,10 @@
     {
       "file": "scripts/make/builders.mk",
       "citation": "# PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
+      "file": "scripts/make/switches.mk",
+      "citation": "# PROCESS: BUILDER_STEP_WEIGHED.should_stated"
     }
   ],
   "named_by": [
@@ -165,7 +169,9 @@
     "rust/gate/crates/pace/src/pace/walk.rs",
     "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
     "scripts/make/builder-checks.mk",
-    "scripts/make/builders.mk"
+    "scripts/make/builders.mk",
+    "scripts/make/switches.mk",
+    "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
     {
@@ -251,6 +257,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2311"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2336"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -371,6 +381,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2311"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2336"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -961,6 +975,14 @@
     {
       "file": "scripts/make/builders.mk",
       "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
+      "file": "scripts/make/switches.mk",
+      "rule": "BUILDER_STEP_WEIGHED.should_stated"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "BUILDER_STEP_WEIGHED.should_stated"
     }
   ]
 }
