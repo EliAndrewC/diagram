@@ -1,17 +1,18 @@
-// THE BLOCK OF SIX QUESTIONS ON A PROCESS CHANGE, as a transcript's reader knows it: how much of what a tool call wrote is the block's
+// THE BLOCK OF QUESTIONS ON A PROCESS CHANGE, six and a seventh where a rule is added or changed, as a transcript's reader knows it: how much of what a tool call wrote is the block's
 // ([`share`]). The titles are those of the page ([`PAGE`]), and a test of the plan crate holds the two together.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked
 
-// The page that asks the six.
+// The page that asks them.
 pub const PAGE: &str = "docs/process/tooling-checklist.md";
 // Their titles, in order.
-pub const TITLES: [&str; 6] = [
+pub const TITLES: [&str; 7] = [
     "Which rule does this serve, change or add?",
     "Is this a further attempt at something tried before?",
     "Why was each earlier attempt not enough, and what in this work mends that?",
     "Which three figures will show how it went?",
     "Could the first figure look good while what was complained of goes on?",
     "Which of the figures, if missed, would mean damage that goes on?",
+    "How many past cases would it have caught?",
 ];
 // How the heading of the block goes on after the task's id.
 const HEADING: &str = " Questions: Process change,";

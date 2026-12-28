@@ -1,6 +1,7 @@
 use std::path::Path;
 
-use l7r_gate_plan::plan::questions::{noted_wanted, CHANGE};
+use l7r_gate_plan::plan::questions::{change_block, CHANGE};
+use l7r_gate_plan::plan::rule;
 use l7r_gate_plan::plan::tooling_line;
 
 // The process change's block, for the file of the task whose line is `line`: "" for map work, where `text` carries it already, and in a tree
@@ -13,5 +14,5 @@ pub(super) fn block(root: &Path, line: &str, text: &str) -> Result<String, Strin
     if !tooling_line(line) || CHANGE.carried(text) || !root.join(CHANGE.page()).is_file() {
         return Ok(String::new());
     }
-    CHANGE.attached(root, ("", &[]), noted_wanted(root))
+    change_block(root, rule::of_line(line).unwrap_or_default())
 }

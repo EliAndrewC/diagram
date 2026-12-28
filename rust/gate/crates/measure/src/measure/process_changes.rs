@@ -83,7 +83,7 @@ fn spoken(id: &str) -> String {
     both.map_or_else(|| id.to_owned(), |(f, t)| format!("{f} {t}"))
 }
 
-// A finished process change: its name, the rules it names, and which of the six it says altered the work, where it says.
+// A finished process change: its name, the rules it names, and which of its questions it says altered the work, where it says.
 struct Change {
     task: String,
     rules: Vec<String>,
@@ -388,7 +388,7 @@ fn changed(done: &Finished, repeats: &Repeats, took: &BTreeMap<String, Took>) ->
         "\nEach question's answer changed the work, of the {} that say:",
         told.len()
     );
-    for n in 1..=6 {
+    for n in 1..=7 {
         let _ = write!(
             md,
             " {n}: {};",

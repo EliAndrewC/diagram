@@ -1,3 +1,18 @@
+## A changed rule says beforehand how many past cases it would have caught (2026-12-28, S2302)
+
+- **Weighed**: a first attempt; 529 T02 asked for figures after the work and left what is known before it aside. The GM: "by looking at past
+  things and then kind of measuring how many of the past mistakes would have been addressed by this". Only `hooks.md` (5) and `reviews.md` asked.
+- **Weighed**: of 162 closed standalone tasks that add or change a rule, 21 hold a word of past cases (observed 2026-12-28, method: a search of
+  their files for "past case", "would have caught", "stopped" or "refused", and "replay", not a reading).
+- **Taken**: `past_cases_counted`, a seventh question held by the check that asks the six. The counts have one form, so that a tool reads them:
+  they go on into the trigger, and each look's record shows them.
+- **Taken**: few cases where an agent reads each, at the GM's word: "if we do that by running it on the last 100 tests, that seems pretty
+  inefficient". A program's count costs no tokens and is not bounded.
+- **Rejected**: asked of work that only serves a rule, of a hand fix, or of an `unsettled` filing: the first adds nothing to catch by, the second
+  keeps the six it is judged on, and the third is told by `make decide`, where it asks for the rule.
+- **Rejected**: a refusal where under half are caught or over one sound case in ten is stopped: both lines are a GUESS, and the reviewer reads them.
+- **Reopens**: counts given that nothing lists, or a change whose looks fall far short of the share it named.
+
 ## The rule of a change of documents alone is judged once it has landed (2026-12-27, S2228)
 
 - **Weighed**: a further attempt after S2212, not enough because the rule was too loose: it took the wait off a small change and left it on
@@ -32,17 +47,6 @@
 - **Rejected**: the row written at the hand-in: a commit put onto another tip gets a new id, so it is read from `develop`.
 - **Reopens**: a small change on `develop` for over a day unjudged, or one in ten of those judged there blocked for what should have changed the work, or their shared task
   taking a builder more than 200 minutes a day.
-
-## Another task's work behind the answers voids no verdict (2026-12-26, S2054, S2026)
-
-- **Weighed**: a further attempt after 375 amendment 11, 451 T337, 489 T90, S18, S1090 and S1227, not enough because each mended the plan
-  review's comparison, and the rule judged alone has one of its own. 529 T03 brought the fault with that comparison: a plain bug.
-- **Weighed**: a CLEAR under `judged_without_a_plan_review` was lost once a newer task was filed: the digest took in the blank line behind the
-  answers, which the plan's last section lacks. S2023, S2045, S2047 and S2048 each cost one more review (2026-12-26).
-- **Taken**: the answers digested with one blank line at their end whatever stands there, and without an archived neighbor's line.
-- **Rejected**: every blank line taken off the end: each verdict in flight would have been lost at the landing.
-- **Rejected**: the words compared, as a plan review does: an answer that changed by a word would pass unjudged.
-- **Reopens**: a task judged again after a CLEAR whose answers did not change between.
 
 ## What the first round would find left out is told before it (2026-12-26, S2095)
 

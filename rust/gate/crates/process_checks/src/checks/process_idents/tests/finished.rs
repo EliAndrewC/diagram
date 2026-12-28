@@ -1,6 +1,7 @@
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{plan_files, task_files};
+use l7r_gate_plan::plan::questions::past_cases::LOG;
 use l7r_os::tempdir::TempDir;
 
 use super::super::finished::{owed, said};
@@ -150,6 +151,48 @@ fn a_rule_changed_on_its_card_alone_or_taken_away_owes_less() {
 // The six questions as T01's section holds them, all but the sixth left out, its answer `said`; `whose` ends the heading.
 fn sixth(task: &str, whose: &str, said: &str) -> String {
     format!("### {task} Questions: Process change, any work (docs/process/tooling-checklist.md){whose}\n\n6. **Which of the figures, if missed, would mean damage that goes on?**\n   - **Answer**: {said}\n\n")
+}
+
+// Would catch a rule changed with no word of past cases, or with a share of them that its trigger does not hold to be read against; a rule only
+// served asked for either; or the builder's own checks counted as refusals.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted.
+#[test]
+fn a_changed_rule_s_share_of_past_cases_stands_in_its_trigger() {
+    let answers = |past: &str| {
+        let past = if past.is_empty() {
+            String::new()
+        } else {
+            format!("7. **Past?**\n   - **Answer**: {past}\n")
+        };
+        format!("### T01 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. **Which?**\n   - **Answer**: `A.one`\n{past}")
+    };
+    let of = |root: &Path, past: &str, kind: &str| {
+        plan_files(&root.join(HOME), format!("# Plan\n\n{}", answers(past)));
+        asked(root, kind)
+    };
+    let root = world("finished-past", "changes NEW_RULE.bites");
+    entry(&root);
+    let counts = "caught 4 of 5, stopped 0 of 2, by `make x`";
+    let share = "`\"past_cases\": \"caught 4 of 5, stopped 0 of 2\"` in its trigger in docs/process/NEW_RULE/ident.json";
+    let why = of(&root, counts, "fix");
+    assert!(why.contains(LOOKS) && why.contains(share), "{why}");
+    trigger(&root);
+    assert!(of(&root, counts, "fix").contains(share));
+    let held = "{\"triggers\": [{\"kind\": \"looks\", \"task\": \"F901.T01\", \"past_cases\": \"caught 4 of 5, stopped 0 of 2\"}]}";
+    put(&root, &format!("{DIR}/NEW_RULE/ident.json"), held);
+    assert_eq!(of(&root, counts, "fix"), "");
+    assert_eq!(of(&root, "none on record: `git log`", "fix"), "");
+    let log = root.join(".git").join(LOG);
+    let owes = "its work lacks: an answer to its questions on a process change: 7 not in the list";
+    assert!(of(&root, "", "").contains(owes));
+    assert!(!log.exists());
+    assert!(of(&root, "", "fix").contains(owes));
+    let kept = std::fs::read_to_string(&log).unwrap();
+    assert!(kept.contains("\"task\":\"901 T01\"") && kept.lines().count() == 1);
+    let serves = world("finished-past-serves", "serves NEW_RULE.bites");
+    entry(&serves);
+    trigger(&serves);
+    assert_eq!(of(&serves, "", "fix"), "");
 }
 
 // Would catch a figure whose miss its own task calls ongoing damage left unmarked in its trigger, so that the miss waits its turn (8 of the

@@ -24,6 +24,10 @@ fn a_tooling_filing_carries_the_block_on_a_process_change() {
     let block = change(line, "").unwrap();
     assert!(block.starts_with("\n### {T} Questions: Process change, any work ("));
     assert_eq!(change(line, &block).unwrap(), "");
+    // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted.
+    let past = "7. **How many past cases would it have caught?**";
+    let changed = "- [ ] S1 [kind: local/tooling] [rule: changes A.one] x";
+    assert!(!block.contains(past) && change(changed, "").unwrap().contains(past));
     assert_eq!(change("- [ ] S1 [kind: local/map] x", "").unwrap(), "");
     let env = [KIND, ("TASK_TYPE", "Lane"), ("TASK_SORT", "new")];
     let (said, _) = file(&root, &[], "mend it", &env);

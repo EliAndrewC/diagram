@@ -1,6 +1,6 @@
 // What a finished process change owes of the rules its task names, asked at its hand-in: each rule cited in a file the work changes, an entry
 // in its decision's history that names the task, and a `looks` trigger in the first one's `ident.json`, by which it is looked at afterwards,
-// marked where the task's own answers call a miss ongoing damage.
+// marked where the task's own answers call a miss ongoing damage, and holding the share of past cases that they say it would have caught.
 // Without them the next attempt at the same trouble finds no earlier one, and nobody sees whether this one helped.
 //
 // A rule the work takes off its card owes the entry alone. Where the work changes no file but the decision's own and records, the card is what
@@ -12,6 +12,7 @@ use std::path::Path;
 
 use l7r_gate_plan::plan::hand_fix::shapes_process;
 use l7r_gate_plan::plan::questions::damage_named;
+use l7r_gate_plan::plan::questions::past_cases::{self, Past};
 use l7r_gate_plan::plan::rule::{self, Named, Said, Way};
 use l7r_gate_plan::plan::task_section;
 use l7r_text::names::STANDALONE;
@@ -86,10 +87,14 @@ fn marked(look: &serde_json::Value) -> bool {
     figures.any(|(_, f)| f["ongoing"] == true)
 }
 
-// What the answer of `task` to question 6 calls ongoing damage: in its section of the feature at `dir`, or in that of another of `tasks`, in
-// which it was built.
-fn damage(dir: &Path, task: &str, tasks: &[String]) -> Option<String> {
-    let of = |at: &str, whose| damage_named(&task_section(dir, at)?.1, whose);
+// What `read` finds in the answers of `task`: in its section of the feature at `dir`, or in that of another of `tasks`, in which it was built.
+fn answered<T>(
+    dir: &Path,
+    task: &str,
+    tasks: &[String],
+    read: fn(&str, Option<&str>) -> Option<T>,
+) -> Option<T> {
+    let of = |at: &str, whose| read(&task_section(dir, at)?.1, whose);
     let mut hosts = tasks.iter().filter(|t| *t != task);
     of(task, None).or_else(|| hosts.find_map(|host| of(host, Some(task))))
 }
@@ -106,32 +111,50 @@ fn unexplained(look: &serde_json::Value) -> Vec<&str> {
         .collect()
 }
 
+// What a task's own answers ask of its trigger: the sentence that calls a miss ongoing damage, and the share of past cases it would have caught.
+struct Answers {
+    damage: Option<String>,
+    past: Option<String>,
+}
+
 // What the first rule's `looks` trigger of the task `id` lacks in `ident`'s `ident.json`: itself; why no command prints a figure it leaves to a
-// person; or the mark of the figure that `damage`, the task's own answer, calls ongoing damage. A miss of an unmarked one waits its turn like
-// any other task.
-fn look_owed(root: &Path, rule: &Named, id: &str, damage: Option<&str>) -> Vec<String> {
+// person; the mark of the figure that the task's own answer calls ongoing damage; or the share of past cases. A miss of an unmarked one waits
+// its turn like any other task.
+fn look_owed(root: &Path, rule: &Named, id: &str, answers: &Answers) -> Vec<String> {
     let at = format!("{DIR}/{}/ident.json", rule.ident);
+    // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted
+    let share = |look: &serde_json::Value| {
+        let past = answers.past.as_ref();
+        let past = past.filter(|p| look[looks::PAST] != p.as_str())?;
+        Some(format!(
+            "`\"{}\": \"{past}\"` in its trigger in {at}, as question 7 answers",
+            looks::PAST
+        ))
+    };
     let Some(look) = look_of(root, &rule.ident, id) else {
-        return vec![format!("a trigger {{\"kind\": \"{}\", \"task\": \"{id}\", \"rule\": \"{}\", \"figures\": {{\"works\", \"unbroken\", \"used\"}}}} in {at}, the three figures of question 4, a figure no command prints as `by_hand`, with `no_command` saying why none does (docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json holds two)", looks::KIND, rule.rule)];
+        let trigger = format!("a trigger {{\"kind\": \"{}\", \"task\": \"{id}\", \"rule\": \"{}\", \"figures\": {{\"works\", \"unbroken\", \"used\"}}}} in {at}, the three figures of question 4, a figure no command prints as `by_hand`, with `no_command` saying why none does (docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json holds two)", looks::KIND, rule.rule);
+        let share = share(&serde_json::Value::Null);
+        return std::iter::once(trigger).chain(share).collect();
     };
     let mut out = Vec::new();
     let left = unexplained(&look);
     if !left.is_empty() {
         out.push(format!("a command for `{}` in its trigger in {at}: `target`, `figure` and `above` or `below`; where none can print it, `\"no_command\": \"<why>\"` beside its `by_hand`, which an agent then reads", left.join("`, `")));
     }
-    let said = damage.filter(|_| !marked(&look));
+    let said = answers.damage.as_ref().filter(|_| !marked(&look));
     out.extend(said.map(|said| format!("`\"ongoing\": true` in its trigger in {at}, on the figure whose miss question 6 answers is damage that goes on (\"{said}\"); if none is, open that answer with `None`")));
+    out.extend(share(&look));
     out
 }
 
-// What `named`, the rules of one task, owe: `(feature, n)` is the task, `id` its name in a trigger, `kind` its builder's, `damage` its answer
-// to question 6 where that names a figure.
+// What `named`, the rules of one task, owe: `(feature, n)` is the task, `id` its name in a trigger, `kind` its builder's, `answers` what its
+// own answers ask of its trigger.
 fn owing(
     root: &Path,
     named: &[Named],
     (feature, n, id): (&str, capture::Number, &str),
     kind: &str,
-    damage: Option<&str>,
+    answers: &Answers,
 ) -> Vec<String> {
     let changed = delta_files(root);
     let mut out = Vec::new();
@@ -164,7 +187,7 @@ fn owing(
             out.push(format!("a line `PROCESS: {cited}` above what carries the rule, in a file this work changes"));
         }
         if at == 0 {
-            out.extend(look_owed(root, rule, id, damage));
+            out.extend(look_owed(root, rule, id, answers));
         }
     }
     out
@@ -205,8 +228,28 @@ pub fn owed(root: &Path, feature: &str, tasks: &[String], kind: &str) -> Vec<Str
             format!("F{feature}.{task}")
         };
         let home = dirs.iter().find(|(f, _)| f == feature)?;
-        let damage = damage(&root.join(&home.1), task, tasks);
-        let owes = owing(root, &named, (feature, n, &id), kind, damage.as_deref());
+        let dir = root.join(&home.1);
+        let adds = named.iter().any(|r| r.way != Way::Serves);
+        let past = adds.then(|| answered(&dir, task, tasks, past_cases::said_of));
+        let (share, open) = match past.flatten() {
+            Some(Past::Counted(share)) => (Some(share), None),
+            Some(Past::Neither(why)) => (None, why),
+            _ => (None, None),
+        };
+        let answers = Answers {
+            damage: answered(&dir, task, tasks, damage_named),
+            past: share,
+        };
+        let mut owes = owing(root, &named, (feature, n, &id), kind, &answers);
+        if let Some(why) = open {
+            // the builder's own checks, which tell of it beforehand, know no kind and refuse nothing
+            if !kind.is_empty() {
+                past_cases::refused(root, &said(feature, &id));
+            }
+            owes.push(format!(
+                "an answer to its questions on a process change: {why}"
+            ));
+        }
         (!owes.is_empty()).then(|| format!("{task} is a change to our process by its field `rule`, and its work lacks: {}. A rule it does not bear on: take it out of the field. Then run make builder-checks and make builder-done again", owes.join("; ")))
     };
     tasks.iter().filter_map(of).collect()

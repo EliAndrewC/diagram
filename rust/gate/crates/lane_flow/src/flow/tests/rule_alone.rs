@@ -31,7 +31,8 @@ fn handed_in_after(world: &str, ruling: &serde_json::Value, named_after: bool) {
     // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted
     // The line under the six, which `make process-changes` counts and `make decide` refuses a section without.
     let changed = "**Changed what was done**: none";
-    let answers: String = (1..7).map(one).collect();
+    let six: String = (1..7).map(one).collect();
+    let answers = format!("{six}7. **q**\n   - **Answer**: none on record: `make rule-history`\n");
     let own = format!(
         "{named}\n### S2 (the flow's own task)\n\n#### S2 Decisions\n\n**Wording only.** a word is mended.\n\n### S2 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n{answers}\n{changed}\n"
     );
@@ -108,7 +109,7 @@ fn handed_in_unjudged(world: &str, form: &str, file: &str) {
     assert_ne!(said.code, 0, "{}", said.stdout);
     assert!(said.stderr.contains("are not answered: make decide"));
     assert_eq!(w.tip(STAGING), was);
-    let six = "### S2 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. **q**\n   - **Answer**: changes A.one\n";
+    let six = "### S2 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. **q**\n   - **Answer**: changes A.one\n7. **q**\n   - **Answer**: none on record: `make rule-history`\n";
     put(&w.tree, OPEN, &format!("{own}\n{six}"));
     handed(&done());
     assert!(w.changed(&w.tip(STAGING)).iter().any(|p| p == CLOSED));

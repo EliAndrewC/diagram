@@ -192,6 +192,23 @@ fn a_trigger_is_cut_out_and_the_rest_stays() {
     assert_eq!(gone(&format!("{{\"a\": [{EVENT}]}}")), None);
 }
 
+// Would catch the share of past cases that a change was to catch lost between its trigger and its looks, so that nobody sets one against the other.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+#[test]
+fn a_look_holds_the_share_of_past_cases_beside_its_figures() {
+    let mut one = trigger("T1");
+    one["past_cases"] = json!("caught 4 of 5, stopped 0 of 2");
+    let dir = world("looks-past", &[one]);
+    at(&dir, 3.0, "N 4").unwrap();
+    assert_eq!(
+        records(&dir)[0]["past_cases"],
+        "caught 4 of 5, stopped 0 of 2"
+    );
+    let note = &filed(&dir)[0].note;
+    let says = "it was 5; of past cases it was to have caught 4 of 5, stopped 0 of 2";
+    assert!(note.contains(says), "{note}");
+}
+
 // Would catch a look missed, taken twice or not recorded, a miss with no task, and a trigger left standing after its last look.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
 #[test]

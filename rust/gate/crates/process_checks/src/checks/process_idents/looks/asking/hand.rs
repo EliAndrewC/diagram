@@ -34,7 +34,7 @@ pub fn unjudged(w: &World) -> Vec<(Value, Option<(f64, String)>)> {
     if all.is_empty() {
         return Vec::new();
     }
-    let promoted = w.promoted();
+    let promoted = super::super::take::promoted(w.common);
     let with = |r: Value| {
         let start = landed(w, &promoted, &r);
         (r, start)

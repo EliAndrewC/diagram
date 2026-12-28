@@ -13,11 +13,13 @@ use super::super::super::approach::tooling_line;
 use super::super::super::lint::task_line::line_of;
 use super::super::super::once;
 use super::super::super::rule::{self, Said, FIELD, FORM};
-use super::super::{noted_wanted, ANSWER, CHANGE, CHANGED, CHANGED_PROMPT};
+use super::super::{change_block, changes_a_rule, noted_wanted};
+use super::super::{ANSWER, CHANGE, CHANGED, CHANGED_PROMPT};
 use super::{fault, read, said_in, Asked, Block};
 
 mod damage;
 mod left_out;
+pub mod past_cases;
 pub use damage::damage_named;
 
 // The six, and those of them whose answer names something that can be looked up: the rest are answered in words (`a minor miss`).
@@ -52,7 +54,7 @@ fn altered(said: &str) -> Option<Vec<usize>> {
     }
     let numbers = said.split(',').map(|n| n.trim().parse().ok());
     let numbers: Option<Vec<usize>> = numbers.collect();
-    numbers.filter(|all| all.iter().all(|n| (1..=QUESTIONS).contains(n)))
+    numbers.filter(|all| all.iter().all(|n| (1..=past_cases::SEVENTH).contains(n)))
 }
 
 // Of a task file's `text`: None where it does not hold the six with their first question answered, else which of them it says altered the
@@ -87,8 +89,9 @@ fn unsaid(root: &Path, section: &str, block: &Block) -> Option<String> {
 pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -> Option<String> {
     let boxes = once::text(&dir.join("tasks.md"));
     let line = line_of(&boxes, task).filter(|l| tooling_line(l))?;
+    let given = rule::of_line(line).unwrap_or_default();
     match rule::of_line(line).map(rule::read) {
-        None | Some(Ok(Said::Unsettled)) => return Some(format!("{task} names no process rule. Write `{FIELD}: ...` in the header of its task file: {FORM}. The files it changes cite their rules on `PROCESS:` lines; where none of those fits, find it by docs/process/placement-checklist.md")),
+        None | Some(Ok(Said::Unsettled)) => return Some(format!("{task} names no process rule. Write `{FIELD}: ...` in the header of its task file: {FORM}. The files it changes cite their rules on `PROCESS:` lines; where none of those fits, find it by docs/process/placement-checklist.md. One that `adds` or `changes` a rule answers question 7 of docs/process/tooling-checklist.md too")),
         Some(Err(why)) => return Some(format!("{task}'s field `{FIELD}`: {why}")),
         Some(Ok(Said::None(why))) => return left_out::unweighed(root, task, line, &why),
         Some(Ok(Said::Rules(_))) => {}
@@ -103,9 +106,7 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
         .iter()
         .find(|b| b.of == CHANGE.of && b.whose == whose)
     else {
-        let asked = CHANGE
-            .attached(root, ("", &[]), noted_wanted(root))
-            .unwrap_or_default();
+        let asked = change_block(root, given).unwrap_or_default();
         let ends = host.map_or(String::new(), |_| format!(", for {task}"));
         let page = CHANGE.page();
         let asked =
@@ -114,8 +115,15 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
                 .replacen(&format!("({page})"), &format!("({page}){ends}"), 1);
         return Some(format!("{task} names a process rule, and {at}'s section holds none of the questions on a process change: add this and answer it:\n{asked}"));
     };
+    let seventh = changes_a_rule(given)
+        .then(|| past_cases::wrong(past_cases::answer(&section, block)))
+        .flatten();
+    if seventh.is_some() {
+        past_cases::refused(root, &left_out::as_written(dir, task));
+    }
     let whys: Vec<String> = (1..=QUESTIONS)
         .filter_map(|n| wrong(&section, &block.asked, n))
+        .chain(seventh)
         .chain(unsaid(root, &section, block))
         .collect();
     if whys.is_empty() {

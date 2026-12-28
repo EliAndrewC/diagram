@@ -60,6 +60,7 @@ mod named;
 mod of_ident;
 mod owed;
 mod own_rules;
+mod past_cases;
 mod refs;
 mod replaced;
 mod review;
@@ -554,6 +555,8 @@ pub fn cli(args: &[String]) -> Outcome {
     if let [m, tree] = args {
         match m.as_str() {
             "--looks" => return looks::take::cli(Path::new(tree)),
+            "--past-cases" => return past_cases::report(Path::new(tree), false),
+            "--past-cases-count" => return past_cases::report(Path::new(tree), true),
             "--looks-count" => return looks::take::counted(Path::new(tree)),
             _ => {}
         }

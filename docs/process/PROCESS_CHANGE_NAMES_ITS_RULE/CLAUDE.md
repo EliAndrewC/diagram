@@ -24,7 +24,12 @@ A process change is any change to how our process behaves or what it asks: a rul
   they were asked. Nor does it pass answers that leave out an entry which `make rule-history` prints to read first: each is named by its task, or
   its date, as an earlier attempt or as another trouble. The decision's other entries it shows beside its dispatch. What is answered, the plan's
   reviewer judges.
-- `first_tasks_say_what_changed`: under the six, the first twenty tasks say which answers changed what was done, by number, or `none`.
+- `past_cases_counted`: a task whose field adds a rule or changes one is asked a seventh: how many past cases of the fault it would have caught, and
+  how many sound ones it would have stopped, before it is built. It is answered `caught 14 of 20, stopped 1 of 30` with what lists them, or `none on
+  record: <where that was looked for>`. A program counts over any number; an agent that must read each starts with about 5 and 2. `make decide` and the
+  hand-in refuse it unanswered. The counts stand in the change's `looks` trigger as `past_cases`, and in each look's record. `make past-cases` counts
+  who gave neither, who was refused for it twice and who gave counts. A hand fix is not asked.
+- `first_tasks_say_what_changed`: under them, the first twenty tasks say which answers changed what was done, by number, or `none`.
   `make decide` asks for the line until twenty have it.
 - `block_cost_logged`: a finished task's line in the usage log says how many of its builders' turns and tokens the six questions took: a call
   that reads their page or the earlier attempts whole, one that writes by the part of its text that is theirs. A reviewer's are not in it.

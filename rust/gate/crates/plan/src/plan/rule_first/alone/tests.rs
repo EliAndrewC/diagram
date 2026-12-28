@@ -18,10 +18,11 @@ const SMALL: &str = "### T01 Quieter\n\n#### T01 Decisions\n\n**Wording only.** 
 // A filing checklist, answered.
 const CHECKLIST: &str = "### T01 Quieter\n\n### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** Nothing left.\n";
 
-// The six questions on a process change, answered.
+// The questions on a process change, answered.
 fn answers() -> String {
     let one = |n: usize| format!("{n}. **q**\n   - **Answer**: `make rule-history` shows it\n");
-    let all: String = (1..7).map(one).collect();
+    let six: String = (1..7).map(one).collect();
+    let all = format!("{six}7. **q**\n   - **Answer**: none on record: `make rule-history`\n");
     format!(
         "\n### T01 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n{all}\n**Changed what was done**: none\n"
     )

@@ -20,7 +20,8 @@ const WHO: &str = "spec-fidelity";
 // T01's section: its answers 2, 3 and 4 as given, the others always the same.
 fn plan(two: &str, three: &str, four: &str) -> String {
     let two = &format!("`make rule-history`: {two}");
-    let said = ["`A.one`", two, three, four, "no", "minor"];
+    let past = "none on record: `make rule-history`";
+    let said = ["`A.one`", two, three, four, "no", "minor", past];
     let one = |(n, a): (usize, &&str)| {
         let n = n + 1;
         format!("{n}. **q**\n   - **SETTLED BY**: S7\n   - **Answer**: {a}\n")

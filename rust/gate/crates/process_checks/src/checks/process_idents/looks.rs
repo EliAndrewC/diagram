@@ -17,6 +17,8 @@ pub mod take;
 pub const KIND: &str = "looks";
 // The three figures, by the names a trigger gives them.
 pub const FIGURES: [&str; 3] = [WORKS, "unbroken", USED];
+// The share of past cases that the change was to catch, in the trigger's own words and then in each look's record.
+pub const PAST: &str = "past_cases";
 const WORKS: &str = "works";
 const USED: &str = "used";
 

@@ -4,6 +4,7 @@ use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use l7r_os::tempdir::TempDir;
 
 use super::super::super::tests::root;
+use super::past_cases::LOG;
 use super::{altered, change_refusal, six_answered, ANSWER, CHANGE, CHANGED};
 
 const LINE: &str = "- [ ] T07 [kind: local/tooling] a";
@@ -45,6 +46,40 @@ pub(super) const WHOLE: [&str; 6] = [
     "all three are minor misses",
 ];
 
+// Would catch a task that adds or changes a rule passed with no word of past cases, one that only serves a rule asked for it, or a refusal
+// for it that `make past-cases` cannot count.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted.
+#[test]
+fn a_changed_rule_says_how_many_past_cases_it_would_have_caught() {
+    let dir = TempDir::new("change-past");
+    std::fs::create_dir(dir.path().join(".git")).unwrap();
+    let ask = |rule: &str, plan: &str| {
+        let line = LINE.replace("] a", &format!("] [rule: {rule}] a"));
+        asked(dir.path(), &line, plan, None).unwrap_or_default()
+    };
+    let six = block(WHOLE);
+    let log = || std::fs::read_to_string(dir.path().join(".git").join(LOG)).unwrap_or_default();
+    assert_eq!(ask("serves A.one", &six), "");
+    // the block asked for whole holds the seventh, and is no refusal for it
+    let gone = ask("changes A.one", "");
+    assert!(gone.contains("7. **How many past cases would it have caught?**"));
+    assert_eq!(log(), "");
+    let without = ask("changes A.one", &six);
+    assert!(without.contains("answered - 7 not in the list: asked"));
+    let with = |said: &str| {
+        let seventh = format!("\n7. **Past?**\n{ANSWER}{said}\n");
+        ask("changes A.one", &format!("{six}{seventh}"))
+    };
+    assert_eq!(with("caught 14 of 20, stopped 1 of 30, by `make x`"), "");
+    assert!(with("<x>").contains("7 not answered: "));
+    let rows: Vec<String> = log().lines().map(str::to_owned).collect();
+    assert_eq!(rows.len(), 2);
+    assert!(rows[0].contains("\"task\":\"999 T07\""), "{}", rows[0]);
+    // one with its rule unsettled learns of the question with the rule, not a refusal later
+    assert!(ask("unsettled", &six)
+        .ends_with("answers question 7 of docs/process/tooling-checklist.md too"));
+}
+
 // Would catch a tooling task that names no rule put to a review, or map work and a reason for none held up.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused.
 #[test]
@@ -84,14 +119,14 @@ fn a_task_that_names_a_rule_answers_the_six_before_its_review() {
     // which of them altered the work, asked of the first tasks
     let said = |what: &str| ask(&block(WHOLE).replace("2, 4", what));
     assert_eq!(said("none"), "");
-    for bad in ["", "7", "the second"] {
+    for bad in ["", "8", "the second"] {
         assert!(
             said(bad).contains("answered - under the six, the line `**Changed what was done**: <")
         );
     }
     let told = format!("{CHANGED}2, 4");
     assert!(ask(&block(WHOLE).replace(&told, "")).contains("under the six"));
-    assert_eq!(altered("1, 6."), Some(vec![1, 6]));
+    assert_eq!(altered("1, 7."), Some(vec![1, 7]));
     // and read from a finished task's file
     let whole = block(WHOLE);
     assert_eq!(six_answered(&whole), Some(Some(vec![2, 4])));

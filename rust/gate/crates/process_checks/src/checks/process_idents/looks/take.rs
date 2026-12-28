@@ -17,7 +17,7 @@ use l7r_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
 use super::super::landed::{args, landed};
-use super::{asking, earliest, line, next, stands, without, words, Stands, FIGURES, KIND};
+use super::{asking, earliest, line, next, stands, without, words, Stands, FIGURES, KIND, PAST};
 use crate::checks::{git_text, Outcome};
 
 // The seconds a figure's command may take.
@@ -70,7 +70,7 @@ fn same(a: &Value, b: &Value) -> bool {
     words(a, "task") == words(b, "task") && words(a, "rule") == words(b, "rule")
 }
 
-pub(super) fn utc(t: f64) -> String {
+pub(crate) fn utc(t: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -79,8 +79,23 @@ pub(super) fn utc(t: f64) -> String {
     l7r_os::iso::utc(t as u64)
 }
 
-pub(super) fn rows(text: &str) -> impl Iterator<Item = Value> + '_ {
+pub(crate) fn rows(text: &str) -> impl Iterator<Item = Value> + '_ {
     text.lines().filter_map(|l| serde_json::from_str(l).ok())
+}
+
+// The tips `develop` was promoted to, oldest first, by the lane's log in `common`.
+pub(crate) fn promoted(common: &Path) -> Vec<(f64, String)> {
+    let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
+    let text = std::fs::read_to_string(log).unwrap_or_default();
+    let lines = text.lines().filter(|l| l.contains("\"promoted\""));
+    lines
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|l| l["event"] == "promoted")
+        .filter_map(|l| {
+            let tip = l["develop"].as_str()?.to_owned();
+            Some((l7r_os::iso::parse(l["utc"].as_str()?)?, tip))
+        })
+        .collect()
 }
 
 impl World<'_> {
@@ -90,21 +105,6 @@ impl World<'_> {
 
     pub(super) fn at(&self, rev: &str, path: &str) -> String {
         self.git(&["show", &format!("{rev}:{path}")])
-    }
-
-    // The tips `develop` was promoted to, oldest first.
-    pub(super) fn promoted(&self) -> Vec<(f64, String)> {
-        let log = l7r_text::names::lane_dir(self.common).join(l7r_text::names::LANE_LOG);
-        let text = std::fs::read_to_string(log).unwrap_or_default();
-        let lines = text.lines().filter(|l| l.contains("\"promoted\""));
-        lines
-            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-            .filter(|l| l["event"] == "promoted")
-            .filter_map(|l| {
-                let tip = l["develop"].as_str()?.to_owned();
-                Some((l7r_os::iso::parse(l["utc"].as_str()?)?, tip))
-            })
-            .collect()
     }
 
     // The first of the tips `promoted` that holds the change of trigger `t` in the file at `path`. A tip holds what the one before it did,
@@ -139,7 +139,7 @@ impl World<'_> {
         let staging = l7r_os::work_base::handed_in(self.tree);
         let files = format!("{}/*/ident.json", super::super::DIR);
         let found = self.git(&["grep", "-l", "-F", "\"looks\"", develop, "--", &files]);
-        let promoted = self.promoted();
+        let promoted = promoted(self.common);
         let mut out = Vec::new();
         for path in found
             .lines()
@@ -259,6 +259,10 @@ impl World<'_> {
             "utc": now, "task": words(&one.trigger, "task"), "rule": words(&one.trigger, "rule"), "look": n,
             "start": from, "develop": tip, "tasks": tasks, "late_s": late, "figures": figures,
         });
+        // the share of past cases it was to catch, beside what the figures show
+        if !one.trigger[PAST].is_null() {
+            record[PAST] = one.trigger[PAST].clone();
+        }
         if n > one.last + 1 {
             record["passed_over"] = json!((one.last + 1..n).collect::<Vec<_>>());
         }
@@ -303,9 +307,14 @@ impl World<'_> {
         } else {
             format!("{}; the figure: {by_hand}", words(row, "how"))
         };
-        let note =
-            format!("look {n} at {task}: its figure `{name}` {said} ({from}){before}{beside}")
-                .replace('\n', " ");
+        let past = match words(of, PAST) {
+            "" => String::new(),
+            p => format!("; of past cases it was to have {p}"),
+        };
+        let note = format!(
+            "look {n} at {task}: its figure `{name}` {said} ({from}){before}{past}{beside}"
+        )
+        .replace('\n', " ");
         let mark = format!("look {task} {rule} {name}");
         let filing = Filing {
             key: format!("{mark} {n}"),

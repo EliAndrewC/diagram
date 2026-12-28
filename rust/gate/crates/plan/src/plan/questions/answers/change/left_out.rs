@@ -19,7 +19,7 @@ use super::super::super::super::rule_first::{alone, bundle};
 const SHOWN: usize = 12;
 
 // `task` as a history entry's heading writes it: a feature's `529 T05`, a standalone task's `S12`.
-fn as_written(dir: &Path, task: &str) -> String {
+pub(super) fn as_written(dir: &Path, task: &str) -> String {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
     if task.starts_with('S') {

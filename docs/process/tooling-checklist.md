@@ -36,8 +36,8 @@ questions in the map checklist.
 # The questions on a process change
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked -->
 
-`make task-add` writes these six into every tooling task's file, and `make plan-section` prints what settles each. `make decide` refuses a task
-that names a rule and leaves one open. The field `rule: none: <why>` answers the first and ends them. The plan's reviewer looks for the rule and the earlier attempts by itself, before it
+`make task-add` writes the first six into every tooling task's file, and the seventh where its rule is one it adds or changes. `make
+plan-section` prints what settles each. `make decide` refuses a task that names a rule and leaves one open. The field `rule: none: <why>` answers the first and ends them. The plan's reviewer looks for the rule and the earlier attempts by itself, before it
 reads the answers, and blocks a rule that does not fit, an attempt left out or a false "no rule"
 (`docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md`).
 
@@ -47,20 +47,21 @@ a new setting, or what a setting does. A new value for a setting is none, nor is
 The questions are answered before the work is built, as [answering.md](question-lists/answering.md) says. Where a type's list asks the same
 thing, one answer serves both: write it once and name it in the other (`as question 3 of the Hook list`).
 
-| # | The question | Any work |
-|---|---|---|
-| 1 | Which rule does this serve, change or add? | yes |
-| 2 | Is this a further attempt at something tried before? | yes |
-| 3 | Why was each earlier attempt not enough, and what in this work mends that? | yes |
-| 4 | Which three figures will show how it went? | yes |
-| 5 | Could the first figure look good while what was complained of goes on? | yes |
-| 6 | Which of the figures, if missed, would mean damage that goes on? | yes |
+| # | The question | Any work | A rule added or changed |
+|---|---|---|---|
+| 1 | Which rule does this serve, change or add? | yes | yes |
+| 2 | Is this a further attempt at something tried before? | yes | yes |
+| 3 | Why was each earlier attempt not enough, and what in this work mends that? | yes | yes |
+| 4 | Which three figures will show how it went? | yes | yes |
+| 5 | Could the first figure look good while what was complained of goes on? | yes | yes |
+| 6 | Which of the figures, if missed, would mean damage that goes on? | yes | yes |
+| 7 | How many past cases would it have caught? | no | yes |
 
 ## 1. Which rule does this serve, change or add?
 
 - **SETTLED BY**: the `rule` field of the task's file, written `serves`, `changes` or `adds` with `<IDENT>.<rule>`, and the rule's line on
   its card, read now. A bug that broke what a rule says serves that rule, though no rule changes. Work that is no process change answers
-  "no rule: " with a clause saying why, and leaves the other five.
+  "no rule: " with a clause saying why, and leaves the others.
 - **DEEPER WHEN**: no rule on a card fits, or two do. Then work `docs/process/placement-checklist.md`, and name an existing decision for a new rule
   before a new decision. Where the work serves several, name each, the one its figures judge first.
 
@@ -129,6 +130,20 @@ well: "<task> was a further attempt after <tasks>" (`make process-changes` count
   opens with "None".
 - **DEEPER WHEN**: work could be lost or stopped with no figure of the three showing it. Then the figure that shows it broke nothing else is the
   wrong one: take one that would.
+
+## 7. How many past cases would it have caught?
+<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted -->
+
+Asked where the `rule` field adds a rule or changes one, never of work that only serves one.
+
+- **SETTLED BY**: past cases of the fault, by a command or a list named: how many this change would have caught, and how many sound ones it would
+  have stopped. A program counts over as many as it likes. Where an agent has to read each, start with about 5 of the fault and 2 sound ones in one
+  call, and go on, to 20 at most, only where the answer is still unclear and would change what is built. Written so: `caught 14 of 20, stopped 1 of
+  30`, and what lists them.
+- **DEEPER WHEN**: it catches under half, or stops more than one sound case in ten (GUESS): change it and count again before it is built. No past
+  case stands on record: say `none on record: <where you looked>`, and stop.
+- The caught share goes into the change's `looks` trigger as `"past_cases": "caught 14 of 20, stopped 1 of 30"`, or its hand-in is refused: each look
+  is read against it.
 
 # The worked example: S1509
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.example_shown_twice -->

@@ -5,7 +5,7 @@ use l7r_records::features::change_block::{PAGE, TITLES};
 
 use super::super::{held, holds_any, refusal, shown, CHANGED, COST, PROMPT, TRIAL};
 use super::CHANGE;
-use super::{noted_wanted, NOTED_TASKS};
+use super::{change_block, changes_a_rule, noted_wanted, NOTED_TASKS};
 
 // Would catch: the process change's block unread by the code that reads the lists, asked for at the tick, where only
 // `make decide` asks it, or put to the reviewer.
@@ -38,10 +38,28 @@ fn the_block_on_a_process_change_is_shown_and_not_yet_asked_for() {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.block_asked.
 #[test]
 fn the_usage_log_knows_the_six_by_their_titles() {
-    let block = CHANGE.attached(&root(), ("", &[]), false).unwrap();
+    let block = change_block(&root(), "changes A.one").unwrap();
     assert_eq!(PAGE, CHANGE.page());
     assert_eq!(block.matches(". **").count(), TITLES.len());
     assert!(TITLES.iter().all(|t| block.contains(t)));
+}
+
+// Would catch the question on past cases asked of work that only serves a rule, or not filed with work that adds or changes one.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted.
+#[test]
+fn past_cases_are_asked_where_a_rule_is_added_or_changed() {
+    for (rule, asked, last) in [
+        ("serves A.one", false, 6),
+        ("none: a file split alone", false, 6),
+        ("unsettled", false, 6),
+        ("changes A.one", true, 7),
+        ("serves A.one; adds A.two: it is so always", true, 7),
+    ] {
+        assert_eq!(changes_a_rule(rule), asked, "{rule}");
+        let block = change_block(&root(), rule).unwrap();
+        assert_eq!(numbers(&block), (1..=last).collect::<Vec<_>>(), "{rule}");
+        assert!(CHANGE.carried(&block));
+    }
 }
 
 // Would catch the six questions asked for ever what they altered, or no longer asked once twenty tasks were filed and none had said it.
