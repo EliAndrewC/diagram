@@ -201,7 +201,7 @@ pub(super) fn wrote<P: AsRef<Path>>(
         step,
         manifests,
         (began, code),
-        (None, None),
+        (None, None, None),
         &Compiled::default(),
     );
 }
@@ -250,7 +250,7 @@ pub(super) fn wrote_compiled<P: AsRef<Path>>(
         step,
         manifests,
         (began, code),
-        (None, None),
+        (None, None, None),
         compiled,
     );
 }
@@ -273,20 +273,20 @@ pub(super) fn wrote_lint(
 }
 
 // `wrote`, naming the record of a test run caught past its bound (`alive`, `alive.rs`) and the kept output of a red one (`failed`,
-// `failed.rs`) where there is one.
+// `failed.rs`) where there is one, and how many real `git` its tests started where they were counted (`git_starts.rs`).
 pub(super) fn wrote_alive<P: AsRef<Path>>(
     world: &World,
     step: &str,
     manifests: &[P],
     (began, code): (SystemTime, i32),
-    (alive, failed): (Option<&Path>, Option<&Path>),
+    ran: (Option<&Path>, Option<&Path>, Option<usize>),
 ) {
     write(
         world,
         step,
         manifests,
         (began, code),
-        (alive, failed),
+        ran,
         &Compiled::default(),
     );
 }
@@ -345,7 +345,7 @@ fn write<P: AsRef<Path>>(
     step: &str,
     manifests: &[P],
     (began, code): (SystemTime, i32),
-    (alive, failed): (Option<&Path>, Option<&Path>),
+    (alive, failed, git): (Option<&Path>, Option<&Path>, Option<usize>),
     compiled: &Compiled,
 ) {
     let crates: Vec<String> = manifests.iter().map(|m| shown(world, m.as_ref())).collect();
@@ -371,6 +371,9 @@ fn write<P: AsRef<Path>>(
     }
     if let Some(failed) = failed {
         row.insert("failed".into(), json!(failed.display().to_string()));
+    }
+    if let Some(git) = git {
+        row.insert("git_starts".into(), json!(git));
     }
     compiled.write(&mut row);
     put(world, step, row);

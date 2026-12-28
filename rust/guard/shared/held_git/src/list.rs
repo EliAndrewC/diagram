@@ -106,9 +106,11 @@ pub(super) fn row(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
         }
         how if w.has("--name-status") => format!("{how}{gap}{path}"),
         how => {
-            assert!(w.has("--no-abbrev"), "an id shortened");
             let (was, now) = (a.get(&c.old), b.get(&c.path));
-            let (modes, ids) = ([mode(was), mode(now)], [id(was), id(now)]);
+            // cut to git's least length: a test's repository is too small for git to print more
+            let long = if w.has("--no-abbrev") { 40 } else { 7 };
+            let ids = [was, now].map(|t| id(t)[..long].to_owned());
+            let modes = [mode(was), mode(now)];
             let (modes, ids) = (modes.join(" "), ids.join(" "));
             format!(":{modes} {ids} {how}{gap}{path}")
         }

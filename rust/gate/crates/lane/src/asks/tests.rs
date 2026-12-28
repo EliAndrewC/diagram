@@ -3,9 +3,14 @@
 // reads a real repository. `e2e` holds `Programs` to the same answers on a real one.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::ffi::OsStr;
+use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
+use std::process::{Command, ExitStatus, Output};
+use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::{held, put, scratch};
+use l7r_os::spawn::answering;
 use l7r_os::tempdir::TempDir;
 use l7r_records::features::tasks::TextsAt;
 use serde_json::{json, Value};
@@ -17,10 +22,13 @@ mod e2e;
 const MAIN: &str = "refs/heads/main";
 const PROC: &str = ".git/proc";
 
-// A clone with one commit, which `main` and `origin/main` name.
+// A clone with one commit, which `main` and `origin/main` name. To `git` it is no repository, and the crates that ask `git` of it
+// themselves are told so from memory, with none started: without it the line's tests started 330 a run (2026-12-28).
+// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started
 pub(crate) fn repo(tag: &str) -> TempDir {
-    let dir = l7r_gate_core::ci::fixtures::scratch(tag);
+    let dir = scratch(tag);
     std::fs::create_dir(dir.path().join(".git")).unwrap();
+    held(&dir.path().join(".git/held"), &[]);
     save(
         dir.path(),
         &json!({"head": MAIN, "commits": [], "refs": {}}),
@@ -41,23 +49,43 @@ fn load(root: &Path) -> Value {
 // The refs are written out too where the clone is an [`openable`] one.
 fn save(root: &Path, told: &Value) {
     std::fs::write(file(root), told.to_string()).unwrap();
-    let git = root.join(".git");
-    if git.join("objects").is_dir() {
+    if root.join(".git/HEAD").is_file() {
         for (name, sha) in told["refs"].as_object().unwrap() {
-            put(&git, name, &format!("{}\n", sha.as_str().unwrap()));
+            put(
+                &root.join(".git"),
+                name,
+                &format!("{}\n", sha.as_str().unwrap()),
+            );
         }
     }
 }
 
-// The clone `root` made one that `git` opens, with no `git` started to make it: the three entries it takes for a repository, and a file
-// for each ref. For the test of a verb that asks another crate, whose own question to `git` (where a ref stands, which tree a directory
-// is in) no value here can answer. It holds no object.
+// The clone `root` made one that `git` opens, for the test of a verb that asks another crate, whose own question to `git` no [`Told`]
+// answers. Where a ref stands is answered from the values here, as they are when it is asked, and its files say the same; which tree a
+// directory is in, by the git in memory. It holds no object.
 pub(crate) fn openable(root: &Path) {
-    let git = root.join(".git");
-    std::fs::create_dir_all(git.join("objects")).unwrap();
-    std::fs::create_dir_all(git.join("refs")).unwrap();
-    std::fs::write(git.join("HEAD"), format!("ref: {MAIN}\n")).unwrap();
+    held(root, &["-b", "main"]);
+    std::fs::write(root.join(".git/HEAD"), format!("ref: {MAIN}\n")).unwrap();
     save(root, &load(root));
+    let top = root.to_path_buf();
+    let answers = move |cmd: &Command, _: &str| {
+        let words: Vec<_> = cmd.get_args().map(OsStr::to_string_lossy).collect();
+        let (dir, rest) = match &words[..] {
+            [c, dir, rest @ ..] if c == "-C" => (PathBuf::from(&**dir), rest),
+            _ => return None,
+        };
+        let name = match rest {
+            [ask, .., name] if ask == "rev-parse" && !name.starts_with('-') => name,
+            _ => return None,
+        };
+        let at = dir.starts_with(&top).then(|| named(&load(&top), name))?;
+        Some(Output {
+            status: ExitStatus::from_raw(i32::from(at.is_none()) << 8),
+            stdout: at.map_or(String::new(), |sha| sha + "\n").into_bytes(),
+            stderr: Vec::new(),
+        })
+    };
+    answering(Some(Rc::new(answers)));
 }
 
 // A commit of `subject` on the branch that `HEAD` names, its sha answered.

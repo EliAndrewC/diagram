@@ -33,6 +33,7 @@ mod failed;
 mod fill;
 mod fmtfile;
 mod fn_length;
+mod git_starts;
 mod given_back;
 mod kept;
 mod left;
@@ -324,7 +325,7 @@ fn stepped(
             step,
             &[manifest],
             (began, done.code),
-            (caught.as_deref(), failed.as_deref()),
+            (caught.as_deref(), failed.as_deref(), None),
         );
     }
     done

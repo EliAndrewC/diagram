@@ -261,4 +261,4 @@ fn a_batch_with_an_earlier_ejection_ended_keeps_it_ejected() {
     assert!(words.contains("its 1 change(s) wait again"), "{words}");
 }
 
-mod e2e;
+mod fixed_up;

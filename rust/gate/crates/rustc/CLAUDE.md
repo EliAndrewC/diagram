@@ -22,6 +22,7 @@
 | `rustc/slot.rs`, `slot/` | how many compilers run at once and what waits for what (`slot/policy.rs`, `slot/pool.rs`); why: `docs/process/audits/build-slot.md` |
 | `rustc/nice.rs`, `runlock.rs`, `target_lock.rs` | which build gets the processor first; one run at a time in a build directory; a wait on cargo's own lock |
 | `rustc/alive.rs`, `drain.rs`, `left.rs`, `failed.rs`, `tmpfs.rs` | a test run that is slow or hangs, whose output pipe stays open, that leaves a process behind; where a red run's output is kept; the tests' `TMPDIR` |
+| `rustc/git_starts.rs` | the tests that start the real git counted in a test run, and a module with too many refused |
 | `rustc/stale.rs` | a link that fails with `undefined hidden symbol` after a build was cut short |
 | `rustc/under_load.rs`, `times.rs` | `make under-load`, a failure reproduced under load; `make test-times`, each test timed |
 | `rustc/phase.rs`, `why.rs` | the timing lines each step writes to the event log; which crates a compile compiled, and cargo's reason for each |

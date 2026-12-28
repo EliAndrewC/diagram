@@ -1,9 +1,9 @@
-// The release over a real repository, where a queued hand-in is what waits.
+// The release over a repository held in memory, where a queued hand-in is what waits.
 
 use std::cell::Cell;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, repo};
+use l7r_gate_core::ci::fixtures::{git, held_repo as repo};
 use l7r_gate_core::Reply;
 use serde_json::json;
 
@@ -18,7 +18,7 @@ fn hand_in(root: &Path, sha: &str) {
 }
 
 // Asserts LANE_HOLD_RELEASED.release_starts_runner.
-// Real, since a hand-in waits by its done ref and by what `origin/main` holds, both asked of `git`.
+// A hand-in waits by its done ref and by what `origin/main` holds, both asked of `git`.
 #[test]
 fn a_release_starts_the_runner_where_a_hand_in_or_an_open_batch_waits_from_phase_2_s_base() {
     let dir = repo("lane-hold-release");

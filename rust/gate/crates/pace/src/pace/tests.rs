@@ -2,7 +2,10 @@
 // night of 2026-12-26 is the case: a guard crate compiled with optimization and a library compiled again because the base had moved.
 
 use std::path::{Path, PathBuf};
+use std::process::{Command, ExitStatus, Output};
+use std::rc::Rc;
 
+use l7r_gate_core::ci::fixtures::held;
 use l7r_lane_facts::watch_filing;
 use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
@@ -22,6 +25,7 @@ mod before_tests;
 mod minutes_tests;
 mod slower_tests;
 mod small_tests;
+mod starts_tests;
 mod walk_tests;
 use slower_tests::{attempt, tested};
 
@@ -64,6 +68,8 @@ fn time(utc: &str) -> f64 {
 }
 
 impl World {
+    // Its repository is held in memory, so that no look starts a `git`: a new test's question that the git in memory does not know stops
+    // that test with its words. Made by the real one, the worlds of these tests took 1,115 starts a run (2026-12-28).
     fn new(tag: &str) -> Self {
         let t = TempDir::new(tag);
         let tree = t.path().join("repo");
@@ -72,8 +78,8 @@ impl World {
         let make = t.path().join("make");
         let place = Place { common, tree, make };
         let w = Self { t, place };
+        held(&w.place.tree, &["-b", "develop"]);
         for words in [
-            vec!["init", "-q", "-b", "develop"],
             vec!["config", "user.name", "t"],
             vec!["config", "user.email", "t@t"],
         ] {
@@ -115,12 +121,17 @@ impl World {
         w
     }
 
-    // What the stand-in `make` prints.
+    // What `make` prints from here on, told in its place.
     fn says(&self, text: &str) {
-        let said = self.t.path().join("said");
-        std::fs::write(&said, text).unwrap();
-        let script = format!("#!/bin/sh\ncat '{}'\n", said.display());
-        l7r_gate_core::write_executable(&self.place.make, &script);
+        let (make, text) = (self.place.make.clone(), text.to_owned());
+        let answers = move |cmd: &Command, _: &str| {
+            (cmd.get_program() == make.as_os_str()).then(|| Output {
+                status: ExitStatus::default(),
+                stdout: text.clone().into_bytes(),
+                stderr: Vec::new(),
+            })
+        };
+        l7r_os::spawn::answering(Some(Rc::new(answers)));
     }
 
     fn file(&self, path: &str, text: &str) {
@@ -164,11 +175,11 @@ impl World {
     fn lands(&self, path: &str, what: &str, utc: &str) -> String {
         self.file(path, &format!("// {what}\n"));
         git(&self.place.tree, &["add", "."]).unwrap();
-        let mut c = std::process::Command::new("git");
+        let mut c = Command::new("git");
         c.arg("-C").arg(&self.place.tree);
         c.args(["commit", "-q", "-m", what])
             .env("GIT_COMMITTER_DATE", utc);
-        assert!(c.status().unwrap().success());
+        assert!(l7r_os::spawn::output(&mut c).unwrap().status.success());
         self.tip()
     }
 
@@ -580,20 +591,14 @@ fn a_task_s_commit_is_told_by_the_file_it_closed() {
         (format!("{feature}/F529.T6.md"), format!("{feature}/closed")),
     ] {
         std::fs::create_dir_all(tree.join(&to)).unwrap();
-        git(tree, &["mv", &from, &to]).unwrap();
+        let name = from.rsplit('/').next().unwrap();
+        std::fs::rename(tree.join(&from), tree.join(&to).join(name)).unwrap();
     }
     w.file("rust/gate/low/src/lib.rs", "// one\n");
     let own = w.commit("the parts are gone");
     std::fs::create_dir_all(tree.join("specs/closed/features")).unwrap();
-    git(
-        tree,
-        &[
-            "mv",
-            "specs/open/features/529-learn",
-            "specs/closed/features",
-        ],
-    )
-    .unwrap();
+    let [open, shut] = ["open", "closed"].map(|s| format!("specs/{s}/features/529-learn"));
+    std::fs::rename(tree.join(open), tree.join(shut)).unwrap();
     w.commit("the feature closes");
     w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
     w.finished("529-learn", "T6", "2026-12-26T07:50:00Z", 20);

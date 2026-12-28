@@ -1,7 +1,7 @@
-// `make lane-end` over a real repository. No value stands in for it here: what the end does with the batch's fix-up is moves of refs, a
-// commit carried onto `staging`, and a worktree's uncommitted work kept as a commit, each made and read by `git` itself.
+// `make lane-end` over a repository held in memory: what the end does with the batch's fix-up is moves of refs, a commit carried onto
+// `staging`, and a worktree's uncommitted work kept as a commit, which the git in memory makes and reads as the real one does.
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo, put};
 use serde_json::{json, Value};
 
 use super::{written, Shape, REASON, REF};

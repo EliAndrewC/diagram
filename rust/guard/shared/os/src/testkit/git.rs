@@ -4,6 +4,7 @@
 // PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started
 
 use std::cell::Cell;
+use std::io::Write as _;
 use std::path::Path;
 use std::process::{Command, Output};
 
@@ -34,6 +35,27 @@ fn counted<T>(said: Option<T>) -> Option<T> {
 // [`l7r_held_git::output`], counted.
 pub(crate) fn output(cmd: &Command, input: &str) -> Option<Output> {
     counted(l7r_held_git::output(cmd, input))
+}
+
+// The file whose path this variable holds is told of each real `git` a test starts, a line of the test's name: `make rust-test` counts them
+// by it (`rustc`'s `git_starts.rs`).
+pub const STARTS: &str = "L7R_GIT_STARTS";
+
+// `cmd` is about to be started: a real `git` is told to the file [`STARTS`] names. The test is its thread's name, `-` on a thread that a
+// test made itself.
+pub(crate) fn starting(cmd: &Command) {
+    if cmd.get_program() == "git" {
+        let _ = std::env::var_os(STARTS).map(|at| tell(Path::new(&at)));
+    }
+}
+
+fn tell(at: &Path) -> std::io::Result<()> {
+    let line = format!("{}\n", std::thread::current().name().unwrap_or("-"));
+    let mut file = std::fs::File::options()
+        .create(true)
+        .append(true)
+        .open(at)?;
+    file.write_all(line.as_bytes())
 }
 
 fn told(said: l7r_held_git::Said) -> Said {

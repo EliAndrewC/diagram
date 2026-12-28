@@ -1,7 +1,7 @@
-// One reading of the line over a real repository, through the command's own door, `git` and `date` started as the status line starts
-// them. No value stands in for it: it is what shows that the door hands the real programs to the line.
+// One reading of the line through the command's own door, which hands it the programs themselves and not a test's values: `git` answered
+// from memory where it would start, `date` started. `asks/tests/e2e.rs` holds the same programs to the real git.
 
-use l7r_gate_core::ci::fixtures::{git, repo};
+use l7r_gate_core::ci::fixtures::{git, held_repo as repo};
 use serde_json::json;
 
 use super::{lines, pool_log, queued, AT, BATCH_AT};

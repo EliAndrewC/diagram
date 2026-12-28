@@ -590,6 +590,7 @@ fn status_reads_a_batch_awaiting_its_tier_review_as_waiting() {
 
 mod builders_set;
 mod e2e;
+mod over_git;
 
 // The moot's and the tier review's verbs reach their own refusals from the clone, a repair named or not.
 #[test]

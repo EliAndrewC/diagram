@@ -451,6 +451,6 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
     assert_eq!(standing(&common), None);
 }
 
-mod e2e;
 mod hand;
+mod released;
 mod wind;

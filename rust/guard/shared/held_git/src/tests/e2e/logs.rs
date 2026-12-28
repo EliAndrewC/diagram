@@ -162,3 +162,70 @@ fn it_answers_a_report_s_history_as_the_real_git_does() {
     assert_eq!(apart, "");
     assert_eq!(held.len(), ASKS.lines().count() + 6);
 }
+
+// A file moved in each way that git words apart: whole or with a line more, under another directory, one directory down or up, and to a
+// name that shares nothing, and a picture beside them; its row in a commit's counts on both.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
+#[test]
+fn it_counts_a_moved_file_as_the_real_git_does() {
+    let moves = [
+        ("specs/open/t/a.md", "specs/closed/t/a.md", ""),
+        ("d/b.md", "d/closed/b.md", ""),
+        ("d/deep/e/c.md", "d/e/c.md", "one more\n"),
+        ("top.md", "other.txt", ""),
+        ("x/y/f.md", "x/y/g.md", "one more\n"),
+        ("p.md", "q/p.md", ""),
+        ("m/a.md", "n/a.md", ""),
+    ];
+    let told = |held: bool| {
+        let top = top(if held { "moves-held" } else { "moves-real" });
+        let at = Path::new(top.as_str());
+        let git = |words: &[&str]| {
+            let words = [&["-c", "user.name=t", "-c", "user.email=t@t"], words].concat();
+            if held {
+                return run(&top, &words).out;
+            }
+            let mut real = Command::new("git");
+            let said = real.arg("-C").arg(at).args(&words).output().unwrap();
+            assert!(said.status.success(), "{words:?}: {said:?}");
+            String::from_utf8(said.stdout).unwrap()
+        };
+        git(&["init", "-q"]);
+        let put = |path: &str, text: &str| {
+            std::fs::create_dir_all(at.join(path).parent().unwrap()).unwrap();
+            std::fs::write(at.join(path), text).unwrap();
+        };
+        // each file's lines are its own, so that no other is taken for it
+        let text = |n: usize| {
+            (0..9)
+                .map(|l| format!("file {n} line {l}\n"))
+                .collect::<String>()
+        };
+        for (n, (old, _, _)) in moves.iter().enumerate() {
+            put(old, &text(n));
+        }
+        git(&["add", "-A"]);
+        git(&["commit", "-q", "-m", "one"]);
+        for (n, (old, new, more)) in moves.iter().enumerate() {
+            std::fs::remove_file(at.join(old)).unwrap();
+            put(new, &(text(n) + more));
+        }
+        put("picture.png", "\0\u{1}\0");
+        git(&["add", "-A"]);
+        git(&["commit", "-q", "-m", "two"]);
+        let said = git(&[
+            "log",
+            "--no-walk=unsorted",
+            "--format=%s",
+            "--numstat",
+            "HEAD",
+        ]);
+        said.trim_end().to_owned()
+    };
+    let real = told(false);
+    assert!(
+        real.contains("0\t0\tspecs/{open => closed}/t/a.md"),
+        "{real}"
+    );
+    assert_eq!(told(true), real);
+}

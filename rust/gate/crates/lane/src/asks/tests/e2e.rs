@@ -87,28 +87,30 @@ fn answers(asks: &dyn Asks, known: &[String; 3]) -> Vec<String> {
     ]
 }
 
+// What `asks` answers of the clone `root`, whose three commits are `of`, the same on the real git and on the values told.
+fn answered(asks: &dyn Asks, root: &Path, of: &[String; 3]) -> Vec<String> {
+    assert_eq!(asks.clone_dir(), Ok(Some(root.join(".git"))));
+    assert_eq!(asks.tasks().get("461"), "");
+    answers(asks, of)
+}
+
 #[test]
 fn the_programs_answer_as_the_value_told_in_their_place() {
-    let (there, here) = (real("lane-asks-git"), repo("lane-asks-told"));
+    let there = real("lane-asks-git");
     let of_git = in_git(there.path());
-    let of_told = in_told(here.path());
-    let said = answers(&Programs(there.path()), &of_git);
-    assert_eq!(said, answers(&Told(here.path()), &of_told));
+    let said = answered(&Programs(there.path()), there.path(), &of_git);
     assert!(said[1].starts_with("origin/main: {Some(0)} "), "{said:?}");
     assert_eq!(
         said[4],
         "[true, true, true] [false, false, true] [false, false, false]"
     );
     assert_eq!(said[5], "2 0");
-    for (asks, root) in [
-        (&Programs(there.path()) as &dyn Asks, there.path()),
-        (&Told(here.path()), here.path()),
-    ] {
-        assert_eq!(asks.clone_dir(), Ok(Some(root.join(".git"))));
-        assert_eq!(asks.tasks().get("461"), "");
-    }
+    // last, since a clone told of has this thread's `git` answered from memory
     let nowhere = scratch("lane-asks-nowhere");
     assert_eq!(Programs(nowhere.path()).clone_dir(), Ok(None));
+    let here = repo("lane-asks-told");
+    let of_told = in_told(here.path());
+    assert_eq!(said, answered(&Told(here.path()), here.path(), &of_told));
     assert_eq!(Told(nowhere.path()).clone_dir(), Ok(None));
     assert!((Programs(nowhere.path()).wait_s(5.0) - 5.0).abs() < f64::EPSILON);
 }

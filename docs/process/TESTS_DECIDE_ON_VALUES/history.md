@@ -78,3 +78,17 @@
   over a small world read first, so its files are a third as long, and every fault it is for still turns it red.
 - **Rejected**: validation alone: a slow test is not moved to a later stage (`slow_test_rewritten`).
 - **Reopens**: the test red where no report holds more, or its crate slow again by it.
+
+## A check counts the tests that start git (2026-12-28, S2301)
+
+- **Weighed**: a further attempt after 491 D4, 491 D1, 491 T24 and 491 T58, not enough because nothing enforced the rule: ten days after it,
+  the pace crate's 39 tests built a repository each and started 1,115 git processes a run, in no `e2e` module. The cause: whoever writes a
+  test sees neither what it starts nor the rule. Counting by the source's words, by a stand-in for `git` on the `PATH`, or where the tests start git.
+- **Taken**: the last, held by `real_git_tests_kept_few`: `l7r_os`'s test build tells a file of each real start and its test's name, and the
+  test run refuses a module past the cap.
+- **Rejected**: the source's words: a fixture's name does not say what it starts. The stand-in: a shell more for each start, and no test's
+  name when tests run side by side.
+- **Rejected**: the cap at once for every module: those past it would turn red for whoever edits their crate next, so each keeps its number.
+- **Measurements**: `measurements/2026-12-28/git-starts/` - git starts and processor seconds of each test program, and the two crates
+  mended: `pace` from 1,115 starts to none, `lane` from 876 to 84.
+- **Reopens**: a module past the cap that the check let through, or a test refused though only the real git can answer it.

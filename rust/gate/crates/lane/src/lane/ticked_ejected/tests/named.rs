@@ -1,10 +1,10 @@
 // A ticked task whose newest hand-in is ejected is named while its ejection's repair reads open. Not named are one with a later
-// hand-in standing, an open one, a landed one, and one whose repair no longer reads open. Real, since a tick is
-// read of the task files as `origin/main` holds them, by a reader that asks `git` alone.
+// hand-in standing, an open one, a landed one, and one whose repair no longer reads open. A tick is
+// read of the task files as `origin/main` holds them, in a repository held in memory.
 
 use std::collections::BTreeSet;
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo, put};
 use l7r_lane::lane_log::HandIn;
 use l7r_records::features::tasks::TextsAt;
 use serde_json::{json, Value};

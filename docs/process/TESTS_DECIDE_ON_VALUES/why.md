@@ -15,7 +15,9 @@ decisions they checked take microseconds once what `git` said is a value.
   filter `e2e::` pick them out, so that the rest can be shown to pass with `git` and `make` off the `PATH`.
   - The cap is a GUESS, set with no measurement. A module here is the one the `e2e` stands in. The lane's flow tests, which run
     whole batches, are no module's and are not counted.
-  - Where the code falls short: 2 modules hold 6, `red` of `lane_snapshot` and `fixup_carry` of `lane_batch`. The fault is filed.
+  - Where the code falls short: the modules named in `git_starts_standing.txt`. The fault is filed.
+  - The check sees a `git` started through `l7r_os`, by the name of the test that started it. One started another way it does not see: a
+    test's own `Command`, a script, a `make`, or a thread that the test made. Nor does it count in a run asked `FRESH=1`, or in the coverage run.
 - `slow_test_rewritten`: tests of 100 ms or more were 42% of the tests and 97% of their time (measured 2026-12-21). The two bars are the
   GM's ruling.
   - A time is read with one test running at once. A loaded machine doubles it, so a time near a bar is taken again before it is judged.

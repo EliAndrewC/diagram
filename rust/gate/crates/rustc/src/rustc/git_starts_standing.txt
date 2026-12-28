@@ -1,0 +1,32 @@
+# modules over the cap of 5 tests on the real git when the count began (2026-12-28): crate, module, how many; a number only goes down
+# the lane's flow tests run whole batches and are no module's: every module of that crate
+rust/gate/crates/lane_flow * 99
+rust/gate/crates/checks checks::builder_steps::tests 15
+rust/gate/crates/checks checks::file_scale::tests 6
+rust/gate/crates/land_carry carry::tests::e2e 7
+rust/gate/crates/land_hand_in hand_in::confirmed::tests::e2e 9
+rust/gate/crates/lane_batch fixup_carry::tests::e2e 7
+rust/gate/crates/lane_batch run::fixup::stuck::tests 6
+rust/gate/crates/lane_batch run::sets::tests 7
+rust/gate/crates/lane_batch tests::whole_run::e2e 6
+rust/gate/crates/lane_dispatch dispatch::run::several::tests 6
+rust/gate/crates/lane_dispatch review::tests 9
+rust/gate/crates/lane_snapshot run::snapshot::alone::tests 7
+rust/gate/crates/lane_snapshot run::snapshot::tests 7
+rust/gate/crates/lane_tier develop_fix::tests 12
+rust/gate/crates/lane_tier snapshot::tests::again 7
+rust/gate/crates/lane_tier snapshot::tests::asked 8
+rust/gate/crates/lane_tier snapshot::tests::copies 6
+rust/gate/crates/lane_tier snapshot::tests::question 7
+rust/gate/crates/plan plan::record::tests 6
+rust/gate/crates/plan plan::record::tests::accept 8
+rust/gate/crates/rustc rustc::tests::shared 14
+rust/gate/crates/task_add task_add::tests::e2e 6
+rust/gate/crates/task_brief builder_brief::rule::tests 7
+rust/gate/crates/trials measure::setting_trials::tests 9
+rust/guard/command_rules guards::context_cap_hooks::tests 10
+rust/guard/command_rules guards::static_runs_hooks::tests 13
+rust/guard/run_state guards::phase_source_hooks::tests 19
+rust/guard/shared/records features::archive::plan_parts::tests 9
+rust/guard/shared/records features::tasks::listed::tests 7
+rust/guard/tree_rules guards::checks_hooks::tests 7

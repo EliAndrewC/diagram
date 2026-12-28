@@ -1,6 +1,8 @@
 // The owed crates' tests run side by side from their built binaries (`side.rs`).
 
+use super::phases::phases;
 use super::*;
+use serde_json::{json, Value};
 
 mod e2e;
 
@@ -107,6 +109,33 @@ fn the_binaries_run_in_cargo_s_order_from_the_crate_with_cargo_s_variables() {
         before + 1,
         "only the compiler's version"
     );
+}
+
+// Catches a crate let through with six tests of one module on the real git, and starts that its line does not say.
+#[test]
+fn a_crate_s_tests_on_the_real_git_are_counted_and_too_many_are_red() {
+    let (root, world) = built("one");
+    let starts = |crate_: &str, n: usize| {
+        let lib = world.target.join(format!("{crate_}-lib"));
+        fakes::binary(&lib, "starts git", move |c| {
+            let told: String = (0..n).map(|t| format!("m::tests::t{t}\n")).collect();
+            std::fs::write(c.var(crate::rustc::git_starts::TO), told).unwrap();
+            fakes::says(0, "test result: ok. 9 passed\n")
+        });
+    };
+    starts("a", 6);
+    starts("b", 5);
+    let done = answer(&world, "test", &[], false);
+    assert_eq!(done.code, 1);
+    let said = "rust-checks: rust/a: 6 tests of `m::tests` start the real git, 5 may\n  fix: ";
+    assert!(done.stderr.contains(said), "{}", done.stderr);
+    assert!(!done.stderr.contains("rust/b: 5 tests"));
+    let lines = phases(&root);
+    let of = |c: &str| {
+        let own = |l: &&Value| l["step"] == "test" && l["crates"] == json!([c]);
+        lines.iter().find(own).unwrap()["git_starts"].clone()
+    };
+    assert_eq!((of("rust/a"), of("rust/b")), (json!(6), json!(5)));
 }
 
 #[test]

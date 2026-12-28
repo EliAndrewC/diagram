@@ -159,9 +159,8 @@ pub(super) fn about(w: &Words) -> usize {
     asked.map_or(3, |n| n.parse().unwrap())
 }
 
-// The lines that came and the lines that left in a change. A rename's row, which git words in a form of its own, is not known here.
+// The lines that came and the lines that left in a change, a renamed file's against the text it had under its old name.
 fn turned(c: &Change, a: &Tree, b: &Tree) -> (usize, usize) {
-    assert!(c.how != 'R', "the test's git in memory counts no rename");
     let text = |t: Option<&String>| t.cloned().unwrap_or_default();
     let (was, now) = (text(a.get(&c.old)), text(b.get(&c.path)));
     let (was, now): (Vec<&str>, Vec<&str>) = (was.lines().collect(), now.lines().collect());
@@ -174,12 +173,47 @@ fn turned(c: &Change, a: &Tree, b: &Tree) -> (usize, usize) {
 // A change's row in `--numstat`.
 pub(super) fn counted(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
     let (came, left) = turned(c, a, b);
-    format!("{came}\t{left}\t{}", printed(w, &c.path))
+    let path = if c.how == 'R' {
+        assert!(!w.has("-z"), "a renamed file's count with -z");
+        renamed(&c.old, &c.path)
+    } else {
+        printed(w, &c.path).into_owned()
+    };
+    // a file that holds a NUL is no text to git, which counts no line of it
+    let text = |t: Option<&String>| t.is_none_or(|t| !t.contains('\0'));
+    if !text(a.get(&c.old)) || !text(b.get(&c.path)) {
+        return format!("-\t-\t{path}");
+    }
+    format!("{came}\t{left}\t{path}")
+}
+
+// A renamed file as a count's row names it: the directories both names open with and the end both close with once, and what differs
+// between braces, `specs/{open => closed}/a.md`; `old => new` where they share neither.
+fn renamed(old: &str, new: &str) -> String {
+    let same = |(a, b): &(u8, u8)| a == b;
+    let alike = old.bytes().zip(new.bytes()).take_while(same).count();
+    let head = old[..alike].rfind('/').map_or(0, |at| at + 1);
+    // the slash that ends the head may open the tail too, as in `a/{ => b}/c`
+    let from = head.saturating_sub(1);
+    let ends = old[from..].bytes().rev().zip(new[from..].bytes().rev());
+    let alike = ends.take_while(same).count();
+    let tail = old[old.len() - alike..]
+        .find('/')
+        .map_or(0, |at| alike - at);
+    if head + tail == 0 {
+        return format!("{old} => {new}");
+    }
+    let middle = |name: &str| name[head..(name.len() - tail).max(head)].to_owned();
+    let (was, now) = (middle(old), middle(new));
+    let (head, tail) = (&old[..head], &old[old.len() - tail..]);
+    format!("{head}{{{was} => {now}}}{tail}")
 }
 
 // `--stat` of the changes `found`: a row a file, then their sum. A change too long for git's 80 columns, which it draws to scale, is not
 // known here.
 fn stat(found: &[Change], a: &Tree, b: &Tree) -> String {
+    let moved = found.iter().any(|c| c.how == 'R');
+    assert!(!moved, "the test's git in memory draws no rename");
     let rows: Vec<_> = found
         .iter()
         .map(|c| (quoted(&c.path), turned(c, a, b)))

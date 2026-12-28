@@ -1,5 +1,7 @@
 // The figures of where a builder's minutes go.
 
+use std::path::Path;
+
 use serde_json::json;
 
 use super::super::minutes::{
@@ -158,6 +160,20 @@ fn a_task_s_checks_and_refused_hand_ins_are_counted() {
     assert_eq!(look["past"], json!({CHECKS_REST: 1, REFUSED: 1}));
 }
 
+// Catches a figure printed as -0.0, and minutes under a category that no part names left unsaid.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn minutes_that_no_part_names_are_seen_and_none_is_below_zero() {
+    let none = Clock::of(&json!({"minutes": {"wall": 1.0, "by": {}}})).unwrap();
+    assert!(none.parts.values().all(|m| m.is_sign_positive()));
+    let clock = Clock::of(
+        &json!({"minutes": {"wall": 5.0, "by": {"arbiter: agents": 2.0, "builders: writing code": 3.0}}}),
+    );
+    let parts = clock.unwrap().parts;
+    assert_eq!((parts[UNNAMED], parts["model-min"]), (2.0, 3.0));
+    assert_eq!(code_lines(Path::new("/no/such"), &[]).unwrap().len(), 0);
+}
+
 // Catches a moved file's lines, or a picture's, that spoil the count.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
@@ -172,16 +188,4 @@ fn a_moved_file_counts_what_changed_in_it() {
     let hash = w.commit("moved");
     let of = code_lines(&w.place.common, &[&hash]).unwrap();
     assert_eq!((of[&hash].code, of[&hash].tests()), (1, 0));
-    let none = Clock::of(&json!({"minutes": {"wall": 1.0, "by": {}}})).unwrap();
-    assert!(
-        none.parts.values().all(|m| m.is_sign_positive()),
-        "printed as -0.0"
-    );
-    // a category that no part names is seen
-    let clock = Clock::of(
-        &json!({"minutes": {"wall": 5.0, "by": {"arbiter: agents": 2.0, "builders: writing code": 3.0}}}),
-    );
-    let parts = clock.unwrap().parts;
-    assert_eq!((parts[UNNAMED], parts["model-min"]), (2.0, 3.0));
-    assert_eq!(code_lines(&w.place.common, &[]).unwrap().len(), 0);
 }

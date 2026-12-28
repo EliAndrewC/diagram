@@ -36,6 +36,8 @@ pub struct Line {
     // the session that ran it
     pub sid: Option<String>,
     pub code: Option<i64>,
+    // the real `git` its tests started, on the `test` line of a run that counted them
+    pub git_starts: Option<u64>,
     pub rebuilt: Vec<String>,
     // why it was built: a tool's line holds one reason in words, a build's a list of them
     wide: Value,
@@ -169,6 +171,12 @@ impl Line {
     #[must_use]
     pub fn in_promotion(&self) -> bool {
         self.make.as_deref() == Some("check-tier")
+    }
+
+    // Whether it was asked for the crate of the directory `krate` alone.
+    #[must_use]
+    pub fn of_one(&self, krate: &str) -> bool {
+        self.crates == [krate]
     }
 
     // The directories of the crates it was asked for, each with its slash.

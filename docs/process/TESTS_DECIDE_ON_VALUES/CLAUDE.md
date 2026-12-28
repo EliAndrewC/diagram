@@ -6,7 +6,9 @@ A unit test of the Rust tooling hands its code values and starts no process, so 
 - `unknown_git_stops_test`: the git in memory stops the test at an option it does not know, never answers by guess. What it does
   answer is held to the real git by scripts run on both. Instead: teach it the command, with its step in those scripts.
 - `real_git_tests_kept_few`: a test that only a real program can answer stands in its module's own `e2e` test module, at most 5 a module
-  (a GUESS), with a comment saying why nothing stands in for it.
+  (a GUESS), with a comment saying why nothing stands in for it. `make rust-test` and `make builder-checks` count the tests of each module
+  that start the real git, in an `e2e` or not, and refuse a crate where one holds more. The modules past the cap on 2026-12-28 keep their
+  own number, which only goes down (`rust/gate/crates/rustc/src/rustc/git_starts_standing.txt`).
 - `slow_test_rewritten`: a unit test of 100 ms or more is rewritten. One of 10 ms or more is too, unless a named list gives its reason. A
   slow test is not moved to a later stage instead, and one taken out is mapped to the test that now checks its decision.
 - `heavy_test_one_off`: a test that needs gigabytes of memory is no unit test. An integration test that heavy is a one-off, run by hand on
@@ -14,4 +16,4 @@ A unit test of the Rust tooling hands its code values and starts no process, so 
 - `shell_suite_real`: a guard's shell suite, unlike a unit test, runs the real `make`, git and shell in a scratch directory, not a mock of
   them, and only when what it tests changed (`HOOK_SUITES_RUN_BY_CHANGE`).
 
-No check holds the first rule, or those from the third on; whoever writes or reviews the test does. No escape for any rule.
+No check holds the first rule, or those from the fourth on; whoever writes or reviews the test does. No escape for any rule.

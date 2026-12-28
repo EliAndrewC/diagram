@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::{answer, asked, run};
+use super::{answer, asked, run, tell};
 use crate::tempdir::TempDir;
 use crate::tool::{ask, ask_git_private, ask_within, within};
 
@@ -102,4 +102,20 @@ fn a_held_clone_stands_on_its_origin_s_main() {
     run(&at, &["commit", "-q", "--allow-empty", "-m", "two"]);
     let known = ["merge-base", "--is-ancestor", &tip(&from), "origin/main"];
     assert!(!run(&to.to_string_lossy(), &known).ok());
+}
+
+// Catches a start told by no test's name, or written over the one before it.
+// Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
+#[test]
+fn a_start_is_told_by_the_test_that_made_it() {
+    let dir = TempDir::new("git-starts-told");
+    let at = dir.path().join("git");
+    let named = |name: Option<&str>| {
+        let mut thread = std::thread::Builder::new();
+        thread = name.into_iter().fold(thread, |t, n| t.name(n.to_owned()));
+        let at = at.clone();
+        thread.spawn(move || tell(&at)).unwrap().join().unwrap()
+    };
+    assert!(named(Some("m::tests::a")).is_ok() && named(None).is_ok());
+    assert_eq!(std::fs::read_to_string(&at).unwrap(), "m::tests::a\n-\n");
 }

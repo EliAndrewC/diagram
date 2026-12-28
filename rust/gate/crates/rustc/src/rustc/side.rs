@@ -24,7 +24,9 @@ use std::sync::{mpsc, Mutex, PoisonError};
 use super::cover::{next, package_name, side_by_side};
 use super::kept::Verdict;
 use super::once::{self, Built, Part};
-use super::{again, alive, family, leak_checked, only, own, run_seen, tests_tmp, Ran, World};
+use super::{
+    again, alive, family, git_starts, leak_checked, only, own, run_seen, tests_tmp, Ran, World,
+};
 
 // A crate's test run as the workers are given it: its manifest, its built test binaries and its tree-reading tests (`Verdict`'s `exes`
 // and `readers`), and whether the binaries are those that stand from an earlier run and may be old (`standing.rs`).
@@ -159,6 +161,36 @@ fn placed<'a>(found: &'a [PathBuf], goes: Vec<Built<'_>>) -> Built<'a> {
     all
 }
 
+// The variables `cargo test` gives the test binaries of the crate `manifest`, and the file `git` its tests tell of each real `git`
+// they start (`git_starts.rs`).
+fn cargo_s(world: &World, manifest: &Path, git: &Path) -> BTreeMap<String, String> {
+    let dir = manifest.parent().unwrap_or(Path::new("."));
+    let target = world
+        .target_override
+        .clone()
+        .unwrap_or_else(|| world.target.display().to_string());
+    // cargo's own bin directory first, as the coverage pass's runs have it (`cover_env`), so that a test that runs cargo finds it,
+    // as it does under `cargo test`, whose toolchain proxy puts it there
+    let path = format!(
+        "{}:{}",
+        world.path_dir.display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    BTreeMap::from([
+        ("PATH".to_owned(), path),
+        // libtest's per-test times are unstable words (`alive::TIMES`), which a stable toolchain takes only under this variable
+        ("RUSTC_BOOTSTRAP".to_owned(), "1".to_owned()),
+        ("CARGO_TARGET_DIR".to_owned(), target),
+        ("CARGO".to_owned(), world.cargo.clone()),
+        ("CARGO_MANIFEST_DIR".to_owned(), dir.display().to_string()),
+        (git_starts::TO.to_owned(), git.display().to_string()),
+        (
+            "CARGO_PKG_NAME".to_owned(),
+            package_name(manifest).unwrap_or_default(),
+        ),
+    ])
+}
+
 // One crate's built test binaries run as `cargo test` runs them - from the crate's directory, with cargo's variables and the run's own
 // `TMPDIR` (`leak_checked`) - in cargo's order, stopping at the first that fails as cargo does. No doctest runs, and none can stand,
 // since a doctest lives in a `///` or `//!` comment and this repository allows only plain `//`. Its `test` phase line is the whole
@@ -174,30 +206,10 @@ fn run_built(world: &World, job: &Job) -> Ran {
     // each binary watched: a run past its bound is recorded while alive, and the first record is named on the line (`alive.rs`)
     let bound = alive::Bound::of(world, manifest);
     let mut caught = None;
+    let told = l7r_os::tempdir::TempDir::new("rust-git-starts");
+    let git = told.path().join("git");
     let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {
-        let target = world
-            .target_override
-            .clone()
-            .unwrap_or_else(|| world.target.display().to_string());
-        // cargo's own bin directory first, as the coverage pass's runs have it (`cover_env`), so that a test that runs cargo finds it,
-        // as it does under `cargo test`, whose toolchain proxy puts it there
-        let path = format!(
-            "{}:{}",
-            world.path_dir.display(),
-            std::env::var("PATH").unwrap_or_default()
-        );
-        let env = BTreeMap::from([
-            ("PATH".to_owned(), path),
-            // libtest's per-test times are unstable words (`alive::TIMES`), which a stable toolchain takes only under this variable
-            ("RUSTC_BOOTSTRAP".to_owned(), "1".to_owned()),
-            ("CARGO_TARGET_DIR".to_owned(), target),
-            ("CARGO".to_owned(), world.cargo.clone()),
-            ("CARGO_MANIFEST_DIR".to_owned(), dir.display().to_string()),
-            (
-                "CARGO_PKG_NAME".to_owned(),
-                package_name(manifest).unwrap_or_default(),
-            ),
-        ]);
+        let env = cargo_s(world, manifest, &git);
         let mut all = Ran {
             code: 0,
             stdout: String::new(),
@@ -259,6 +271,7 @@ fn run_built(world: &World, job: &Job) -> Ran {
         }
         all
     });
+    let git = git_starts::judged(&super::shown(world, manifest), &git, &mut ran);
     // a red run's output kept and named (`failed.rs`)
     let old = job.standing && ran.code != 0;
     let failed = (!old)
@@ -269,7 +282,7 @@ fn run_built(world: &World, job: &Job) -> Ran {
         if old { "test-standing" } else { "test" },
         &[manifest],
         (began, ran.code),
-        (caught.as_deref(), failed.as_deref()),
+        (caught.as_deref(), failed.as_deref(), Some(git)),
     );
     ran
 }

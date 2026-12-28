@@ -24,6 +24,7 @@ const SCRIPT: &[Step] = &[
     Git("rev-list -1 --before=@978307200 HEAD"),
     Git("log --raw --no-abbrev --no-renames --full-history -m --format= --end-of-options HEAD~1..HEAD"),
     Git("log --raw --no-abbrev --no-renames --full-history -m --format= --end-of-options HEAD"),
+    Git("log --raw --no-renames --format= HEAD"),
     Git("hash-object -t tree -w /dev/null"),
     Git("update-index --assume-unchanged none.md"),
     Git("update-index --assume-unchanged a.md"),

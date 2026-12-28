@@ -99,6 +99,8 @@ pub fn unquoted(cmd: &mut Command) -> &mut Command {
 pub fn spawn(cmd: &mut Command) -> io::Result<Child> {
     unquoted(cmd);
     SPAWNED.with(|n| n.set(n.get() + 1));
+    #[cfg(any(test, feature = "testkit"))]
+    crate::testkit::git::starting(cmd);
     // the caller waits on the child next, some callers for minutes, so what this process has freed is given back first
     crate::arena::settle_often();
     retried(SPAWN_TRIES, Duration::from_millis(SPAWN_PAUSE_MS), || {

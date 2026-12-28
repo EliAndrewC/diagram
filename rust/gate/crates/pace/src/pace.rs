@@ -39,6 +39,7 @@ pub mod page;
 pub mod promotion;
 pub mod slower;
 pub mod small;
+pub mod starts;
 pub mod turns;
 pub mod usual;
 pub mod walk;
@@ -410,9 +411,10 @@ pub fn cli(args: &[String], place: &Place) -> Reply {
         ["look"] | ["look", "", ""] => run(place, l7r_os::iso::now()),
         ["look", from, to] => past(place, from, to),
         ["report"] => report(place),
+        ["starts"] => Ok(starts::report(&place.common, l7r_os::iso::now())),
         ["answered", look, log] => answers::take(&place.common, look, Path::new(log)),
         _ => {
-            let usage = "usage: l7r-gate measure pace look [<since> <until>]|report|answered <look's utc> <its reader's log> (make pace, pace-report, pace-answered)\n";
+            let usage = "usage: l7r-gate measure pace look [<since> <until>]|report|starts|answered <look's utc> <its reader's log> (make pace, pace-report, test-starts, pace-answered)\n";
             return reply(String::new(), usage.to_owned(), 2);
         }
     };
