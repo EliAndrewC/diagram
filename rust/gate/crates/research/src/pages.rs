@@ -309,7 +309,8 @@ pub fn refresh_wanted() -> bool {
     !matches!(consulted::var("REFRESH").as_str(), "" | "0")
 }
 
-// The readable text of the archive's copy of `url` and the date it was captured, or None.
+// The readable text of the archive's copy of `url` and the date it was captured, or None. Where the capture holds two texts, both, the
+// served one first: a quotation may stand in either.
 #[must_use]
 pub fn archived_text(url: &str, manifest_root: &Path, store: &Path) -> Option<(String, String)> {
     let uid = l7r_base::cited_url::url_id(url);
@@ -322,10 +323,12 @@ pub fn archived_text(url: &str, manifest_root: &Path, store: &Path) -> Option<(S
     .ok()?;
     let row = loads(&String::from_utf8(row).ok()?).ok()?;
     let path = row.get("path")?.as_str()?;
-    let bytes = std::fs::read(store.join(path).join("text.txt")).ok()?;
-    let text = String::from_utf8_lossy(&bytes)
-        .replace("\r\n", "\n")
-        .replace('\r', "\n");
+    let texts: Vec<String> = l7r_base::cited_url::held_texts(&store.join(path))
+        .iter()
+        .filter_map(|at| std::fs::read(at).ok())
+        .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+        .collect();
+    let text = texts.join("\n\n").replace("\r\n", "\n").replace('\r', "\n");
     let captured: String = row
         .get("captured")
         .map(py_str)

@@ -45,7 +45,17 @@ fetch "$URL" agent-c WebSearch
 [ "$RC" -eq 0 ] && ok "a WebSearch is not this guard's" || no "a WebSearch was refused" "(rc=$RC)"
 ls "$LOGROOT"/*.json >/dev/null 2>&1 && grep -q '"guard": "archive-first"' "$LOGROOT"/*.json && ok "a refusal writes a guard-log entry" || no "no guard-log entry"
 
-echo "3. it fires only through its decider"
+echo "3. a page whose words stand in the page cache's text is held"
+# Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
+CAP="$FIX/store/$p2/$uid/20261002T120000Z"
+printf '民家 cached.\n' > "$CAP/page-cache-text.txt"
+fetch "$URL" agent-d
+[ "$RC" -eq 2 ] && seen OUT -q "Z/text.txt" && seen OUT -q "page-cache-text.txt  (read it too)" && ok "both texts are named" || no "the second text is not named" "(rc=$RC) $OUT"
+rm "$CAP/text.txt"
+fetch "$URL" agent-e
+[ "$RC" -eq 2 ] && seen OUT -q "page-cache-text.txt" && ok "the page cache's text alone is named" || no "a page held in the page cache's text was fetched" "(rc=$RC) $OUT"
+
+echo "4. it fires only through its decider"
 # Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
 # the same property on the Rust guard (feature 449 T030 decision (c)): another guard, whose decider this is not, answers the same call
 SANS="$HERE/no-branch-hooks.sh"

@@ -105,3 +105,15 @@
 - **Taken**: the text stands, decided before the conversion ("The project's existing research and its source archive are searched before new research goes to the web"), and the guidance is to follow, filed as 519 T46, 519 T47 and 519 T48.
 - **Rejected**: the text brought to the guidance: it would accept what the faults do: a session, a headless page session among them, goes to the web for what a question page of the record already answers.
 - **Reopens**: `make archive-find` is shown to return the matching question pages of the record as well as archived texts (519 T46); passes that searched the record's question pages first are found to have gained no source or finding the archive search alone had not given them (519 T47); page-session briefs are shown to list, for each item, the record's existing findings on it (519 T48).
+
+## 2026-12-28: the page cache's text is a held text (S2004)
+
+- **Weighed**: a capture whose words stand in `page-cache-text.txt`, which the refusal and the scripts' reader passed over: both opened
+  `text.txt` alone.
+- **Taken**: `held_page_read_first` and `live_first_in_scripts` read both files through one function, `held_texts` in
+  `rust/guard/shared/base/src/cited_url.rs`. Where a capture holds both, the refusal names both and a script reads the two together.
+- **Rejected**: `text.txt` first and the other only where it is missing: the capture 4a/4a309a60f4dd holds both, its `text.txt` is a page
+  that says there were no search results, and the prices the record cites are in the other.
+- **Reopens**: a capture that keeps its words in a third file.
+- **Measurements**: 2026-12-28, the manifest's rows joined to the store's files: 62 captures hold a `page-cache-text.txt` that is not empty. In
+  55 it is the only text (36 of rows marked unreachable, 18 partial, 1 a copy of the GM's); 7, all partial, hold both files.

@@ -3,6 +3,7 @@
   "summary": "The record and its source archive are read before the web; the live page only when it is wanted",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S2004", "rule": "held_page_read_first", "figures": {"works": {"by_hand": "the session: in the transcripts since the landing, an actor's first WebFetch of a URL whose capture holds a page-cache-text.txt that is not empty, let through by the guard; above 0 is a miss (62 such captures on 2026-12-28, 55 of them passed over before)", "no_command": "needs the transcripts joined to the manifest and the store's files"}, "unbroken": {"by_hand": "the session: refetch.py of the latest run under measurements/results/, the share of refused pages the same actor fetched again; 44% on 2026-12-22, above 67% is a miss", "no_command": "refetch.py reads the transcripts and is run by hand with its window"}, "used": {"by_hand": "the session: refusals in the transcripts since the landing that name a page-cache-text.txt; 0 on 2026-12-28, below 1 at the third look is a miss", "no_command": "the guard log keeps no path of the text a refusal named"}}},
     {
       "kind": "event",
       "case": "of the held pages refused in the span of the last 50 landed tasks, more than two thirds are fetched again by the same actor (a GUESS; 44% on 2026-12-22): the archived copy is not serving as the first read"

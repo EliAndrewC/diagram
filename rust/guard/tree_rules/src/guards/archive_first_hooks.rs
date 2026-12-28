@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use l7r_base::cited_url::url_id;
+use l7r_base::cited_url::{held_texts, url_id};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log;
@@ -24,7 +24,8 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// The archived text's path and its capture date, where the archive holds readable text of `url`.
+// The archived text's path and its capture date, where the archive holds readable text of `url`. Where
+// the capture holds two texts, the second is named on a line of its own: the page's words may stand in it alone.
 // The store's home is the main checkout, whichever tree `root` is, a scratch clone inside a tree included; where no `.git` stands above
 // `root`, a `.clones/` directory holding it is cut off its path.
 pub(crate) fn held(url: &str, root: &Path, store: Option<&str>) -> Option<(String, String)> {
@@ -54,10 +55,13 @@ pub(crate) fn held(url: &str, root: &Path, store: Option<&str>) -> Option<(Strin
         .ok()?,
     )
     .ok()?;
-    let text = store.join(row.get("path")?.as_str()?).join("text.txt");
+    let texts = held_texts(&store.join(row.get("path")?.as_str()?));
+    let mut text = texts.first()?.to_string_lossy().into_owned();
+    if let Some(second) = texts.get(1) {
+        text = format!("{text}\n  {}  (read it too)", second.display());
+    }
     let captured: String = field(&row, "captured").chars().take(10).collect();
-    (std::fs::metadata(&text).ok()?.len() > 0)
-        .then(|| (text.to_string_lossy().into_owned(), captured))
+    Some((text, captured))
 }
 
 // PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live
@@ -141,9 +145,9 @@ pub(crate) fn judge(
     );
     vec![Answer::Refuse(format!(
         "\nThe source archive already holds this page (captured {when}) - read it first:\n  {text}\n\n\
-Read that file (its readable text; a PDF's extracted). It is exact where a fetch gives a summary.\n\
+It is exact text (a PDF's extracted); a fetch only summarizes.\n\
 If you need the LIVE page - is the link still public, has it changed - fetch the same URL again: the second\n\
-fetch passes. (The GM, 2026-10-10: look at what we have before going out to the web.)\n"
+fetch passes.\n"
     ))]
 }
 

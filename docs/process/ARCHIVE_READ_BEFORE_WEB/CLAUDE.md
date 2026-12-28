@@ -3,7 +3,8 @@ The record and its source archive are read before the web; the live page only wh
 - `local_before_web`: a research pass searches the record and the source archive before any web search or fetch. No guard refuses a
   web search made without it; the pass's instructions carry it.
 - `held_page_read_first`: an actor's first `WebFetch` of a URL the archive holds readable text of is refused. The refusal gives the
-  archived text's path (`text.txt`; a PDF's extracted text) and its capture date, and writes an `archive-first` guard-log line.
+  archived text's path (`text.txt`, a PDF's extracted text; `page-cache-text.txt`, alone or as a second path) and its capture date, and
+  writes an `archive-first` guard-log line.
 - `second_fetch_live`: the same actor's next `WebFetch` of the same URL passes, and so does each one after it.
 - `each_actor_first`: an actor is a session and an agent id; each is refused once a page.
 - `held_fetch_told`: a `WebFetch`, or a Bash command that runs a fetcher or a source make target, of a page the archive has a copy of is

@@ -172,6 +172,14 @@ fn the_archive_behind_a_page() {
     )
     .unwrap();
     assert_eq!(got, ("the text\nof it".to_owned(), "20261002T1".to_owned()));
+    // Catches a quotation missed because it stands in the page cache's text alone, beside a served page that lacks it or by itself.
+    let read = || archived_text("https://a.org/doc.pdf", &d.join("root"), &d.join("store"));
+    std::fs::write(d.join("store/cap/page-cache-text.txt"), "the prices").unwrap();
+    assert_eq!(read().unwrap().0, "the text\nof it\n\nthe prices");
+    std::fs::remove_file(d.join("store/cap/text.txt")).unwrap();
+    assert_eq!(read().unwrap().0, "the prices");
+    std::fs::remove_file(d.join("store/cap/page-cache-text.txt")).unwrap();
+    assert!(read().is_none());
     std::fs::write(d.join("store/cap/text.txt"), "  ").unwrap();
     assert!(archived_text("https://a.org/doc.pdf", &d.join("root"), &d.join("store")).is_none());
     std::fs::write(row.join(format!("{uid}.json")), "{\"path\": 5}").unwrap();

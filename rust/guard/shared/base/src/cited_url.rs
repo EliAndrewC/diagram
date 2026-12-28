@@ -1,6 +1,8 @@
 // A cited URL as the source archive names it: the one rule for the gate's research tools and for the two guards that look a URL
 // up in the archive. A second copy that cleaned a URL differently would look it up under an id the archive never wrote.
 
+use std::path::{Path, PathBuf};
+
 use crate::sha256;
 use l7r_os::html_text::unescape;
 
@@ -31,9 +33,37 @@ pub fn url_id(url: &str) -> String {
     sha256::hex(clean(url).as_bytes())[..12].to_owned()
 }
 
+// The files of a capture that hold its page's words: the text read from what the site served, and the text the page cache held. Where
+// the site gave no page, or one the browser could not render, the second may stand alone, or hold what the first lacks.
+const TEXTS: [&str; 2] = ["text.txt", "page-cache-text.txt"];
+
+// The text files a capture's directory holds, those that are empty left out.
+#[must_use]
+pub fn held_texts(capture: &Path) -> Vec<PathBuf> {
+    TEXTS
+        .iter()
+        .map(|name| capture.join(name))
+        .filter(|at| std::fs::metadata(at).is_ok_and(|m| m.len() > 0))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{clean, trimmed, url_id};
+    use super::{clean, held_texts, trimmed, url_id};
+
+    // Catches a capture whose words stand in the page cache's file being read as holding none, alone or beside a `text.txt`.
+    #[test]
+    fn a_captures_words_are_in_either_file() {
+        let d = l7r_os::tempdir::TempDir::new("base-held-texts");
+        let (served, cache) = (d.join("text.txt"), d.join("page-cache-text.txt"));
+        assert!(held_texts(&d).is_empty());
+        std::fs::write(&cache, "the page").unwrap();
+        assert_eq!(held_texts(&d), [cache.clone()]);
+        std::fs::write(&served, "").unwrap();
+        assert_eq!(held_texts(&d), [cache.clone()]);
+        std::fs::write(&served, "no results").unwrap();
+        assert_eq!(held_texts(&d), [served, cache]);
+    }
 
     // The expected answers are those of the Python code that wrote the archive's first ids.
     #[test]

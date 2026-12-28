@@ -113,6 +113,25 @@ fn what_the_archive_does_not_hold_passes() {
     assert!(fetch(&d, URL, "a").is_empty());
 }
 
+// Catches a held page fetched again because its words stand in the page cache's text, and a refusal that names only the served text,
+// an empty results page say, where the words are in the other.
+// Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
+#[test]
+fn the_page_caches_text_is_a_held_text() {
+    let d = world("cache-text");
+    let cap = d.join("store/ab/capture");
+    std::fs::write(cap.join("page-cache-text.txt"), "the prices").unwrap();
+    let store = d.join("store").to_string_lossy().into_owned();
+    let named = || held(URL, &d.join(TREE), Some(&store)).unwrap().0;
+    let both = named();
+    assert!(
+        both.contains("capture/text.txt\n") && both.contains("page-cache-text.txt  (read it too)")
+    );
+    std::fs::remove_file(cap.join("text.txt")).unwrap();
+    assert!(named().ends_with("capture/page-cache-text.txt"));
+    assert!(matches!(&fetch(&d, URL, "a")[..], [Answer::Refuse(_)]));
+}
+
 // A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
 // `common/worktrees/<id>`, whose `commondir` is `../..`. In this layout a tree's `.git` is never a directory.
 fn worktree(common: &Path, tree: &Path, id: &str) {

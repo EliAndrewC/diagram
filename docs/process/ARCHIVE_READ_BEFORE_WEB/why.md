@@ -13,8 +13,9 @@ agents that fetched held pages had been told nothing of the archive. What it see
 
 - `WebFetch` alone, on an `http` or `https` URL. The fetches measured were that tool's. A shell fetch is told by `held_fetch_told` and
   not refused; no source gives a reason for that difference. The scripts' own reads are `live_first_in_scripts`'s.
-- A URL with a row in `research/archive/` of the tree the session works in and a `text.txt` that is not empty in the main checkout's
-  store. With no text the refusal has no path to give, so the fetch passes.
+- A URL with a row in `research/archive/` of the tree the session works in and, in the main checkout's store, a `text.txt` or a
+  `page-cache-text.txt` that is not empty. The second is the text the page cache held, kept where the site gave no page or one that would
+  not render; where both are there, both are named, since the served one can be an empty results page. With no text the refusal has no path to give, so the fetch passes.
 - The URL as the archive names it: a `#` fragment or closing punctuation does not hide a held page. Another address of the same page is
   another URL, and passes: the archive files each page under an id made from its URL as cited, and the guard looks up that id alone. No
   source gives a reason for stopping there.
