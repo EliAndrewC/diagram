@@ -1168,7 +1168,13 @@
       ],
       "should": 0.001,
       "should_sum": "4 small files of the login and its account read and parsed, at 0.1 ms each, 0.0004; at most the last 64 KB of the log read, 0.0002; one line put at its end and one event line written, 0.0002; together 0.0008, rounded up (GUESS of the rates, 2026-12-28)",
-      "takes": 0.002
+      "takes": 0.002,
+      "judged": {
+        "verdict": "refuse",
+        "by": "builder-step-check-2026-12-28T163327Z",
+        "on": "2026-12-28",
+        "key": "960250c152a4977c"
+      }
     },
     {
       "step": "builder-done: direct",
