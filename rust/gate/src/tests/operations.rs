@@ -88,6 +88,7 @@ const FORMS: [(&str, &[&str]); 4] = [
             "lane tiers",
             "lane wait",
             "lane watchdog report",
+            "lane watchdog screen-drawn",
             "lane watchdog screen-turns",
             "lane watchdog slow-run",
             "lane watchdog turns",
@@ -242,4 +243,17 @@ fn each_form_a_recipe_runs_is_on_one_side() {
         .filter(|f| !found.iter().any(|x| x == f))
         .collect();
     assert_eq!(gone, Vec::<&str>::new());
+}
+
+// Would catch: the make files taken from what this crate declares its tests read, so that a recipe's new form runs none of them and the
+// red is laid on a later change (S1852 r750).
+// Asserts EVERYTHING_RUNS_THROUGH_MAKE.run_under_make.
+#[test]
+fn a_moved_recipe_runs_these_tests_again() {
+    let manifest = include_str!("../../Cargo.toml");
+    let reads = manifest
+        .lines()
+        .find(|l| l.starts_with("reads = "))
+        .unwrap();
+    assert!(reads.contains("\"scripts/make/\""), "{reads}");
 }

@@ -7,9 +7,9 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# What the tests read of the tree at run time (feature 449 T93): the binary's tests answer through `top()`, the repository, and read only the push credential's file (traced 2026-11-11 by the hook suites' read shim over a full test run, feature 449 T100; `.git` is git's own lookup, not the tree). A change there runs them again.
+# What the tests read of the tree at run time (feature 449 T93): the binary's tests answer through `top()`, the repository, and read the push credential's file (traced 2026-11-11 by the hook suites' read shim over a full test run, feature 449 T100; `.git` is git's own lookup, not the tree), the launcher and, in `tests/operations.rs`, the make files' recipes (S1852 r750). A change there runs them again.
 [package.metadata.l7r]
-reads = ["development-secrets.ini", "scripts/gates/l7r-gate.sh"]
+reads = ["development-secrets.ini", "scripts/gates/l7r-gate.sh", "scripts/make/"]
 
 [lib]
 name = "l7r_gate"
