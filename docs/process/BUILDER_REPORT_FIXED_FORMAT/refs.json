@@ -248,6 +248,26 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/rulings.tsv",
       "name": "523 T33"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
+      "name": ".claude/agents/builder.md"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
+      "name": "docs/instructions"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
+      "name": "S2220"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
+      "name": "S2232"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/looks.jsonl",
+      "name": "S2233"
     }
   ],
   "rules": [
