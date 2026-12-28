@@ -132,7 +132,8 @@ fn a_hand_in_that_freed_its_tree_is_given_the_stand_in_and_a_check_is_not() {
     assert!(ask(&w, "PreToolUse", "a1", CHECK).is_empty());
 }
 
-// The guard reads the script a call runs. Catches a slow check in a file, or in one the same call writes, that make runs bare.
+// The guard reads the script a call runs. Catches a slow check in a file, one with an operator right after its name
+// or one the same call writes, that make runs bare.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn a_check_in_a_script_file_is_given_the_stand_in() {
@@ -146,6 +147,8 @@ fn a_check_in_a_script_file_is_given_the_stand_in() {
         format!("{at}/check.sh > {at}/log 2>&1"),
         format!("cat > {at}/new <<'E'\n{HAND}\nE\nbash {at}/new"),
         format!("if true; then . \"{at}/check.sh\"; fi"),
+        format!("bash {at}/check.sh|tail -4"),
+        format!("bash {at}/check.sh;date"),
     ] {
         let got = left(&w, &cmd);
         assert!(got.contains("scripts/gates/last-run:$PATH"), "{got}");
@@ -157,6 +160,34 @@ fn a_check_in_a_script_file_is_given_the_stand_in() {
     ] {
         assert!(ask(&w, "PreToolUse", "a1", &cmd).is_empty(), "{cmd}");
     }
+}
+
+// The guard follows a script to those it runs. Catches a slow check two scripts deep, one named from a directory the script went to, one
+// behind a comment's apostrophe, and two scripts that run each other, which must end.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+#[test]
+fn a_check_in_a_script_that_another_script_runs_is_given_the_stand_in() {
+    let w = built("last-run-nested");
+    let at = w.base.display();
+    put(&w.base.join("bc.sh"), &format!("{CHECK}\n"));
+    put(&w.base.join("go.sh"), &format!("bash {at}/bc.sh\n"));
+    put(
+        &w.base.join("deep.sh"),
+        &format!("if true; then {at}/go.sh; fi\n"),
+    );
+    put(&w.base.join("went.sh"), &format!("cd {at}\nbash bc.sh\n"));
+    let quoted = format!("# the tree's own check\n{CHECK}\n");
+    put(&w.base.join("quoted.sh"), &quoted);
+    for script in ["quoted", "went", "go", "deep"] {
+        let got = left(&w, &format!("bash {at}/{script}.sh"));
+        assert!(got.contains("scripts/gates/last-run:$PATH"), "{script}");
+    }
+    put(&w.base.join("one.sh"), &format!("bash {at}/two.sh\n"));
+    put(
+        &w.base.join("two.sh"),
+        &format!("bash {at}/one.sh\nmake other\n"),
+    );
+    assert!(ask(&w, "PreToolUse", "a1", &format!("bash {at}/one.sh")).is_empty());
 }
 
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.

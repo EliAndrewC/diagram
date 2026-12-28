@@ -23,9 +23,10 @@
 // never answers it from a kept output, and leaves the target's other forms to make.
 //
 // A CHECK IN A SCRIPT FILE IS READ THERE ([`scripted`]): `bash <file>` names no target, so make would run bare and die with its
-// call. The hand-in's recipe puts itself under the stand-in besides, for a way of asking no command shows.
+// call. So is one in a script which that script runs. The hand-in's recipe puts itself under the stand-in besides, for a way of
+// asking no command shows.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
@@ -127,28 +128,67 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     vec![Answer::Rewrite(ti)]
 }
 
-// The targets of the script files `cmd` runs (`bash <file>`, `source <file>`, `<file>.sh`), read from `cwd`: of each file as it stands,
-// and of the command's own lines, a heredoc's among them, since one call may write a script and run it. A file only named (`cat x.sh`)
-// is read too, which is harmless: with the stand-in on its PATH, a command that runs no make does what it did.
+// The targets of the script files `cmd` runs (`bash <file>`, `source <file>`, `<file>.sh`) and of those they run, each file read once
+// as it stands, and of the command's own lines, a heredoc's among them, since one call may write a script and run it. A file only
+// named (`cat x.sh`) is read too, which is harmless: with the stand-in on its PATH, a command that runs no make does what it did.
 fn scripted(cmd: &str, cwd: &Path) -> Vec<String> {
-    let mut last = "";
-    let mut files = Vec::new();
-    for word in cmd.split_whitespace() {
-        let word = word.trim_matches(|c| "\"'();&|".contains(c));
-        let ran = ["bash", "sh", "source", "."].contains(&last) && !word.starts_with('-');
-        if ran || Path::new(word).extension().is_some_and(|e| e == "sh") {
-            files.push(cwd.join(word));
-        }
-        last = word;
-    }
-    if files.is_empty() {
+    let mut found = Scripts {
+        dirs: vec![cwd.to_owned()],
+        files: Vec::new(),
+    };
+    found.name(cmd);
+    if found.files.is_empty() {
         return Vec::new();
     }
     let mut targets: Vec<String> = cmd.lines().flat_map(invoked).collect();
-    for file in files.iter().filter(|f| f.is_file()) {
-        targets.extend(invoked(&std::fs::read_to_string(file).unwrap_or_default()));
+    let mut at = 0;
+    while let Some(file) = found.files.get(at).cloned() {
+        at += 1;
+        // a device or a pipe is never read: it may not end
+        if !file.is_file() {
+            continue;
+        }
+        let text = std::fs::read_to_string(&file).unwrap_or_default();
+        // line by line too: an apostrophe in a comment hides what follows it from a reading of the whole
+        targets.extend(invoked(&text));
+        targets.extend(text.lines().flat_map(invoked));
+        found.name(&text);
     }
     targets
+}
+
+// The script files found so far, each once, and the directories a name is looked for in: the call's, and each a `cd` names.
+struct Scripts {
+    dirs: Vec<PathBuf>,
+    files: Vec<PathBuf>,
+}
+
+impl Scripts {
+    // Adds what the shell text `text` names.
+    fn name(&mut self, text: &str) {
+        let mut last = "";
+        // an operator may touch the name (`bash x.sh|tail -4`)
+        let parts = text.split(|c: char| c.is_whitespace() || "\"'`();&|<>=".contains(c));
+        for word in parts.filter(|w| !w.is_empty()) {
+            let ran = ["bash", "sh", "source", "."].contains(&last) && !word.starts_with('-');
+            if last == "cd" {
+                let to = self.dirs[0].join(word);
+                add(&mut self.dirs, to);
+            } else if ran || Path::new(word).extension().is_some_and(|e| e == "sh") {
+                for dir in &self.dirs {
+                    add(&mut self.files, dir.join(word));
+                }
+            }
+            last = word;
+        }
+    }
+}
+
+// `path` at the end of `list`, once.
+fn add(list: &mut Vec<PathBuf>, path: PathBuf) {
+    if !list.contains(&path) {
+        list.push(path);
+    }
 }
 
 // What the call `id` was answered from its last run, said once: its stand-in's lines (goal, code, when, the output's file), then gone.

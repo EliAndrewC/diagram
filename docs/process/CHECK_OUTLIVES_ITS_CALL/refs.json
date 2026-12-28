@@ -131,6 +131,10 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S1937"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
       "name": "468 T263"
     },
     {
@@ -244,6 +248,10 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "tests/hooks/test-last-run-hooks.sh"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
+      "name": "S1937"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md",

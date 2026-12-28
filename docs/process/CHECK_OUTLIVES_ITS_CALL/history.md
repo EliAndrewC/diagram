@@ -122,3 +122,12 @@
 - **Taken**: `run_followed_not_restarted` holds the `SUITE=` run; `KEY=`, `BUNDLE=`, `PRUNE=` and `REHEAD=` stay `make`'s own. The run says at
   once what it is about to do, and what it waits on 5 s in and every 30 s after.
 - **Reopens**: a same-command rerun of it that starts its suite over, the code unmoved.
+
+## A script's own scripts are read too (2026-12-28, S1937)
+
+- **Weighed**: a further attempt after 500 T89, not enough because a plain bug: it read the scripts a call names and not those they run, and
+  missed a name with an operator right after it (`bash x.sh|tail`). Weighed against it, a builder told to name its check in the call itself.
+- **Rejected**: the telling: nothing shows a builder that its check was run bare until its call has killed it.
+- **Taken**: each script read once, however deep, its name found beside an operator too, for `run_followed_not_restarted`. The calls it
+  lost stand in S1937's plan section.
+- **Reopens**: a held check run from a script that starts again with its code unmoved, a name the shell works out (`"$D/x.sh"`) among them.

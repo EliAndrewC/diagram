@@ -12,7 +12,7 @@ with its call and paid the queue again, so the check no longer runs inside the c
   - A goal beside one of these may write, so `make` runs the two itself, held to the call.
   - Crates are sorted because each step runs every crate it is given, so the answer does not hang on their order.
   - `timeout 170` ends the call before the harness moves it, at 180 s, so the harness never stops one.
-  - A check in a script file (`bash <file>`) is held as well: the guard reads the file.
+  - A check in a script file (`bash <file>`) is held as well: the guard reads the file, and the scripts it runs.
 - **`unread_edit_stops_no_run`**: a builder writes its plan section and notes while its check runs, and such an edit cannot change what
   the check builds.
   - The line falls at what a check builds from. A file that cannot be placed is code, and so is all of `rust/` where the check names no
