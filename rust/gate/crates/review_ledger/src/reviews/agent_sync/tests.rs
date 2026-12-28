@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 use super::super::tests::{dir, put};
-use super::{cli, render, stale, write, SyncTable, HEAD, SYNC};
+use super::{cli, render, stale, write, SyncTable, HEAD, RULE, SYNC};
 
 fn args(words: &[&str]) -> Vec<String> {
     words.iter().map(|w| (*w).to_owned()).collect()
@@ -23,6 +23,8 @@ fn every_agent_file_carries_its_sources_as_they_are() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let bad = stale(&root, SYNC).unwrap();
     assert!(bad.is_empty(), "{STALE}: {bad:?}");
+    // would catch: this rule's file moved, the promotion runner then writing copies by a rule the snapshot replaces
+    assert!(root.join(RULE).is_file());
 }
 
 // Asserts AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file.

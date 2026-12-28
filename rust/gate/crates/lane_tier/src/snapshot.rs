@@ -10,6 +10,9 @@
 //    `snapshot` line with its `id` (`check-<n>`), `snapshot` (S), `develop` and `changes` (the first-parent chain `develop`..S,
 //    oldest first, the merges that took main among them). A hand-in that arrives during the run is in the next snapshot.
 //
+// 2'. Before S is frozen, the agent files that repeat a page changed since `develop` are written again on it, in a commit of the runner's
+//     own that the snapshot takes with it, named on its line's `synced` (`copies.rs`).
+//
 // 2a. A `[blocking]` hand-in that stands before the tip is taken first (`first.rs`): the prefix through it is run as a snapshot
 //     of its own, named by its line's `first`, and the whole tip after it in the same step. So `develop` and main take the fix
 //     before any prefix lacking it is bisected.
@@ -96,6 +99,7 @@ mod busy_day;
 mod carry;
 mod checkout;
 mod closes;
+mod copies;
 pub mod direct;
 mod early;
 mod first;
@@ -261,6 +265,8 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
     if (t.now)() - since < t.wait_s {
         return Ok(false);
     }
+    // the agent files' copies are written first, so that a red they made is asked at the tip that mends it
+    let s = copies::synced(&tree, &d, s)?;
     // a red whose repair is open may be mended by now, and what waits for it then goes on
     red::tip::reasked(t, &tree, &chain(&tree, &d, &s))?;
     let (mut own, mut s, mut d) = (lines(t.common), s, d);
@@ -294,7 +300,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
         // a red the cut holds, unanswered, may be mended behind it: the cut is then asked again, and is carried to the mend
         if at != s && red::held::mended(t, &tree, &own, (&d, &at))? {
             own = lines(t.common);
-            (s, d) = (tip_of(&tree, STAGING)?, tip_of(&tree, DEVELOP)?);
+            (s, d) = tips(&tree)?;
             continue;
         }
         // a red known to stand at the tip is in this snapshot too: it waits for the mend
@@ -318,7 +324,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, Str
             return Ok(true);
         }
         let tree = (t.tree)("")?;
-        (s, d) = (tip_of(&tree, STAGING)?, tip_of(&tree, DEVELOP)?);
+        (s, d) = tips(&tree)?;
         if s == d || ran_red(&own, &s) {
             break;
         }
@@ -349,6 +355,12 @@ fn conflict(t: &Tier, main: &str, files: &[String], repair: &str) -> Result<(), 
     crate::dispatch::builder::tier::owe(t.common, t.env, &fields).map(|_| ())
 }
 
+// `staging`'s tip as it is to be taken ([`copies::synced`]) and `develop`'s.
+fn tips(tree: &Path) -> Result<(String, String), String> {
+    let (s, d) = (tip_of(tree, STAGING)?, tip_of(tree, DEVELOP)?);
+    Ok((copies::synced(tree, &d, s)?, d))
+}
+
 fn tip_of(tree: &Path, name: &str) -> Result<String, String> {
     branches::tip(tree, name)?.ok_or_else(|| {
         format!("{name} names no commit - make tiers-init makes the tiers' branches")
@@ -365,6 +377,10 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
     let mut said = json!({"id": id, "snapshot": s, "develop": d, "changes": changes});
     if let Some(f) = first {
         said["first"] = Value::from(f);
+    }
+    let synced = copies::said(&tree, d, s);
+    if !synced.is_empty() {
+        said["synced"] = json!(synced);
     }
     line(t.common, "snapshot", &said)?;
     // at staged-to-develop its tier review is owed now, and the checks below run beside it

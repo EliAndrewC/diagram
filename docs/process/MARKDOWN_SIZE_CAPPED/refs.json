@@ -58,6 +58,10 @@
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/copies.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
       "file": "rust/gate/crates/pages/src/coord/handoff.rs",
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
     },
@@ -108,6 +112,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
@@ -143,6 +148,8 @@
     "rust/gate/crates/land_hand_in/src/hand_in/plan.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs",
     "rust/gate/crates/lane/src/flow/tests/ledger_rows.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/copies.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
     "rust/gate/crates/pages/src/coord/handoff.rs",
     "rust/gate/crates/plan/src/plan/tests/parts.rs",
     "rust/gate/crates/tree/src/checks.rs",
@@ -304,6 +311,10 @@
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
@@ -486,6 +497,14 @@
     {
       "file": "rust/gate/crates/lane/src/flow/tests/ledger_rows.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/copies.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
     },
     {
       "file": "rust/gate/crates/pages/src/coord/handoff.rs",

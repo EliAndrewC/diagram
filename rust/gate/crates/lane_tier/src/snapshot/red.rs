@@ -133,7 +133,7 @@ use red_lines::events;
 
 use super::asked::{self, Answer};
 use super::waits::{self, Repair};
-use super::{unreverted, Tier, RED, REPORTED, REPORTED_STEPS};
+use super::{copies, unreverted, Tier, RED, REPORTED, REPORTED_STEPS};
 use crate::attribute::afresh::probe;
 use crate::attribute::{self, Change, Red, Verdict};
 use crate::log;
@@ -214,9 +214,13 @@ fn reverts(lane: &[Value]) -> Vec<String> {
         .collect()
 }
 
-// Whether a change of the chain can be placed or ejected: no merge, not ejected, no revert of the tier's.
+// Whether a change of the chain can be placed or ejected: no merge, not ejected, no revert of the tier's and no
+// copy it wrote again (`copies.rs`).
 pub(super) fn ejectable(tree: &Path, sha: &str, lane: &[Value]) -> bool {
-    !is_merge(tree, sha) && !ejected(sha, lane) && !reverts(lane).iter().any(|r| log::names(sha, r))
+    !is_merge(tree, sha)
+        && !ejected(sha, lane)
+        && !reverts(lane).iter().any(|r| log::names(sha, r))
+        && !copies::own(tree, sha)
 }
 
 // The chain's changes as attribution reads them (the module's doc, step 1).

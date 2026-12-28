@@ -30,6 +30,10 @@
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/copies.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
+    },
+    {
       "file": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
     },
@@ -95,15 +99,22 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
+    "docs/process/TASK_TICK_BRANCH/ident.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/citation-trials/502-T58.md",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-8.md",
+    "rust/gate/crates/lane/src/flow/tests/copies.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/copies.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
     "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
     "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks.rs",
@@ -126,6 +137,18 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "docs/process/process-decisions/part-8.md"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "S1577"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "S1747"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "S1777"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
@@ -157,6 +180,10 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "496 T35"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "502 T58"
     },
     {
@@ -185,6 +212,10 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/copies.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs"
     },
     {
@@ -204,6 +235,10 @@
       "name": "tests/hooks/test-agent-prefix-hooks.sh"
     },
     {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "S1777"
+    },
+    {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-04/470-t105-prompt-cache-order/results.md",
       "name": "470 T103"
     },
@@ -220,6 +255,14 @@
     {
       "file": "docs/instructions/builder-brief.md",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -262,12 +305,24 @@
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/copies.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/copies.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
     },
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",

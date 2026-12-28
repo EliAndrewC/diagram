@@ -30,6 +30,7 @@
     {"tests": "rust/gate/crates/checks/src/checks/md_size/tests.rs", "why": "the report, the command's arguments and how a feature's path is read, not what is refused"},
     {"tests": "rust/gate/crates/core/src/split_doc/tests.rs", "why": "how a document is split by hand into a head and its parts, which the check judges afterward"},
     {"tests": "rust/gate/crates/downloads/src/record/downloads/parts/tests.rs", "why": "how the download list's parts are named, read and written"},
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs", "why": "the agent files' copies written again before a snapshot is taken, AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion; its one case of the bar states that rule"},
     {"tests": "rust/gate/crates/land_filing/src/file_staged/md_size.rs", "why": "a tree with no staging branch to compare with"},
     {"tests": "rust/gate/crates/land_filing/src/file_staged/settled.rs", "why": "how a changed path names its feature; the filing's own test asserts the roll-over"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs", "why": "a file within the bar left as it is, and which of a task's stub and its filled section is kept"},

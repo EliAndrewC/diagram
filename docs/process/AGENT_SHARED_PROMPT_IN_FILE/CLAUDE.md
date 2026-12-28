@@ -4,6 +4,10 @@ What agents' launches share stands first, in the agent file or system prompt; a 
   system prompt, and what is particular to it (its tree, its task, the date) last.
 - `shared_text_in_agent_file`: what every dispatch of a type needs stands in its agent file, `.claude/agents/<name>.md`; a job
   that recurs with no file gets a new defined agent. The launch prompt carries only what is particular to its unit.
+- `copy_written_at_promotion`: where an agent file repeats a page that has its source elsewhere (the modal guidelines), the promotion from
+  `staging` to `develop` writes the stale copy again before it takes a snapshot, in a commit of its own that the snapshot's row names. It
+  leaves the tip as it stands, for the check to judge, where its build does not hold the rule the copy is written by, the sync is
+  refused, or the copy would pass the 20,000-byte bar. A builder owes nothing for it; by hand: `make agent-sync`.
 - `repeated_block_refused`: an `Agent` prompt holding a run of identical lines of `SHARED` characters or more (2,000, a GUESS)
   from an earlier dispatch is refused wherever the run sits. Instead: move the run into the agent file, and dispatch
   again.

@@ -108,3 +108,18 @@
   502 T60 stay as they were left.
 - **Rejected**: the pattern left: it passes a token whose reason cannot be recorded.
 - **Reopens**: a prompt whose true reason stood on the line below its token, refused, once.
+
+## The copies written by the promotion (2026-12-26, S1777)
+
+- **Weighed**: a further attempt after 496 T35, S1747 and S1577, not enough because nothing enforced the rule: each put the writing or its
+  check in a builder's step, and was withdrawn or taken out before it landed. Who writes an agent file's copy of a page again where a builder
+  edits the page alone: the builder's checks (S1577's patch), the hand-in (S1747's), or the promotion runner. Four batches went red on it (check-1978, 3227, 3926, 4034), 50.3 minutes (S1747, of
+  `lane.jsonl`).
+- **Taken**: `copy_written_at_promotion`: one place that every road to `staging` passes, a filing and a revert among them.
+- **Rejected**: a step of the builder's or a question at the hand-in: the GM took such checks out of the builders (496 T35).
+- **Rejected**: the runner's build writing whatever it renders: a build older than the rule would write the copy by the rule it replaced. It
+  writes only where `develop`'s own copies are in step by it and `staging` does not change the rule's file.
+- **Rejected**: a copy written whatever its size: `modal-research.md` stood 51 bytes under the bar on 2026-12-27, and the runner's commit meets
+  the bar first at validation, where the red is no hand-in's. The runner asks md-size of its commit and leaves the tip where it is refused.
+- **Rejected**: carrying a prefix cut short of the runner's commit over to it: its red is asked at `staging`'s tip already, and passes there.
+- **Reopens**: a snapshot red on a stale copy whose rule `staging` had not changed.

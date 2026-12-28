@@ -1355,6 +1355,7 @@ version = "0.1.0"
 dependencies = [
  "l7r_base",
  "l7r_event_log",
+ "l7r_gate_checks",
  "l7r_gate_core",
  "l7r_gate_land_base",
  "l7r_gate_land_carry",
@@ -1366,6 +1367,7 @@ dependencies = [
  "l7r_gate_measure_where",
  "l7r_gate_registry",
  "l7r_gate_research",
+ "l7r_gate_review_ledger",
  "l7r_gate_reviews",
  "l7r_gate_rustc_base",
  "l7r_gate_task_base",

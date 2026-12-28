@@ -42,6 +42,9 @@ pub const SYNC: SyncTable<'static> = &[
         &[COMMON, ABOUT, REFERENCES],
     ),
 ];
+// This file, which holds the rule the copies are written by: the promotion runner leaves a snapshot that changes it to the test
+// (`lane_tier`'s `snapshot/copies.rs`).
+pub const RULE: &str = "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs";
 // The heading the generated part opens under.
 pub const HEAD: &str = "## The guidelines (generated - `make agent-sync` writes them from their sources; edit the source, not this copy)";
 
