@@ -1788,6 +1788,14 @@
       "name": "503 T80"
     },
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "531 T01"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "531 T03"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-11-27/tree-idle/results-2026-12-01.md",
       "name": "451 T394"
     },
@@ -2041,6 +2049,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S1475"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "S1564"
     },
     {
@@ -2057,6 +2069,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S1916"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "S2134"
     },
     {
@@ -2070,6 +2086,18 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "S2222"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "503 T80"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "531 T01"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "531 T03"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-no-history.md",

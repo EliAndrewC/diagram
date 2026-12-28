@@ -253,6 +253,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "525 T03"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "528 T08"
     },
     {
@@ -694,6 +698,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
+      "name": "S1808"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",

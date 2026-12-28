@@ -492,6 +492,14 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/measurements/looks.jsonl",
+      "name": "docs/generated/claims-index.json"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/measurements/looks.jsonl",
+      "name": "docs/process/claims-index.json"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/measurements/looks.jsonl",
       "name": "map-data/buildings/drawing.md"
     },
     {
@@ -501,6 +509,10 @@
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/measurements/looks.jsonl",
       "name": "S1190"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/measurements/looks.jsonl",
+      "name": "S1910"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",

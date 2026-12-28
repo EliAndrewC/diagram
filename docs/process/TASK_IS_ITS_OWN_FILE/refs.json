@@ -244,6 +244,14 @@
       "name": "S123"
     },
     {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
+      "name": "123 T118"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
+      "name": "498 T06"
+    },
+    {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": ".tooling/affects.json"
     },
@@ -546,6 +554,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
       "name": "S1536"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S1850"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
@@ -1878,6 +1890,470 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
       "name": "S1735"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "493 T52"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "498 T40"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "498 T41"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "498 T42"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "498 T43"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "525 T01"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "525 T02"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "525 T03"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "525 T04"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "525 T05"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "525 T06"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "525 T07"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "525 T08"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T37"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T39"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T42"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T43"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T46"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T48"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T49"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T50"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T51"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T52"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T54"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T56"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T57"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T58"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T59"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T60"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T61"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T62"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T63"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T64"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T65"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T66"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T67"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T68"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T69"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T70"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T71"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T72"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T73"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T74"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T75"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T76"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T77"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T78"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T79"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T80"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T81"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T82"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T83"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T84"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T85"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T86"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T87"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T88"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T89"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T90"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T91"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T92"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T93"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T94"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T95"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T96"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T97"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T98"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "527 T99"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T92"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T94"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T95"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T96"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T97"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T98"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T99"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T100"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T101"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T103"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T104"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T105"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T106"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T107"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T108"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "528 T109"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "529 T01"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "529 T02"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "529 T03"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "529 T04"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "529 T05"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "529 T06"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "529 T07"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "529 T08"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "529 T09"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "529 T10"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "529 T11"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T01"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T02"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T03"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T04"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T05"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T06"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T07"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T08"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T09"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T10"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T11"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T12"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T13"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T14"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T15"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T16"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T17"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T18"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T19"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T20"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T22-30-00Z/rows.tsv",
+      "name": "530 T21"
     }
   ],
   "rules": [

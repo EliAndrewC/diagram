@@ -1081,7 +1081,19 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": "S1892"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
       "name": "503 T72"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": "529 T01"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": "529 T03"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/2026-12-15T22-34-43Z/answers-no-history.md",

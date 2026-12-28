@@ -364,6 +364,14 @@
       "name": "524 T67"
     },
     {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/looks.jsonl",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/looks.jsonl",
+      "name": "S2255"
+    },
+    {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/results/2026-12-24T12-51-28Z/commands.txt",
       "name": "scripts/gates/l7r-gate.sh"
     },

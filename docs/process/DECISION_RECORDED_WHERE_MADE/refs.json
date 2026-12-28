@@ -214,6 +214,10 @@
       "name": "S1194"
     },
     {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/looks.jsonl",
+      "name": "S2249"
+    },
+    {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/results/2026-12-23T17-31-51Z/commands.txt",
       "name": "docs/process/audits"
     },
