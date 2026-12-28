@@ -51,7 +51,10 @@ holds a shell, so this one does not try: it makes such an edit deliberate, with 
   refusal there may be a fault. A marker inside the text written does not count, since a guard file may hold one
   already. A path is read from where the shell stands, so one that names only its end is found too, but not one a program takes from its
   arguments. A path that a Python, Perl, Ruby or Node program joins from pieces, or that a Python program makes from a template by `%` or
-  `.format`, is read as the path it comes to; one kept in a list that it builds in a loop is not. A guard file
+  `.format`, is read as the path it comes to; one kept in a list that it builds in a loop is not. A command that names only a directory or
+  a glob is judged by the files behind it (`rm -r scripts/make`, `cp /tmp/x.mk scripts/make/`, `cp -r`, `rsync`, `find -delete`). An archive
+  unpacked there or a patch is left to `script_judged_after`, since it names its files only inside. So is judged a git command that removes, renames, cleans away or puts in place another commit's file. A permit for the file
+  passes that command, since the Edit tool can neither remove nor rename one. A guard file
   named in the text of a Perl edit (`perl -pi -e 's/a/"Makefile"/'`) is not a write of it: the files edited are the command's arguments. A name fed through `xargs`, or a target in
   a variable that a search fills, is not seen, because the command is read before it runs; `script_judged_after` tells of it
   afterwards. A command naming `CDPATH` or `worktree add` is judged by the names alone, scratch included, since either can
@@ -59,5 +62,6 @@ holds a shell, so this one does not try: it makes such an edit deliberate, with 
   scratch by such a command is refused.
 - `script_judged_after`: what a command changed can be asked of git once it has run, whatever way its files were listed. A refusal
   beforehand would stop every sweep that lists its files by a search, and most touch no guard file. The hand-in asks a reason too, but
-  for one file among many, long after the command, and a sweep outside a builder's tree has no hand-in. A write by git itself
-  (`git apply`, another commit's files checked out) leaves no mark and is not told.
+  for one file among many, long after the command, and a sweep outside a builder's tree has no hand-in. A patch applied
+  and an archive unpacked are told of too, by the time the file came to its place, since an archive gives it its old date. What a merge or a
+  stash brings is not: some commit or edit made that change, and its reason was asked then.

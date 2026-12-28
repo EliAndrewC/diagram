@@ -110,6 +110,10 @@
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "citation": "<!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->"
     },
@@ -266,6 +270,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S1466"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S1760"
     },
     {
@@ -279,6 +287,14 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S2056"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S2075"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S2091"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -666,6 +682,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "S2091"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "S2099"
     },
     {
@@ -783,6 +803,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/why.md",
       "name": "scripts/hooks"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/why.md",
+      "name": "scripts/make"
     }
   ],
   "rules": [
@@ -953,6 +977,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
       "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.makefile_permit_only"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",

@@ -123,6 +123,7 @@
     "rust/guard/command_rules/src/guards/readme_hooks/by_tree.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_tree/tests.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
+    "rust/guard/shared/hooks/src/after_script/tests.rs",
     "rust/guard/shared/hooks/src/brought.rs",
     "rust/guard/shared/hooks/src/brought/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/moves.rs",
@@ -343,10 +344,6 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/by_merge/tests.rs",
-      "rule": "README_WRITTEN_BY_GM.script_judged_after"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_merge/tests.rs",
       "rule": "README_WRITTEN_BY_GM.tree_bounds"
     },
     {
@@ -376,6 +373,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
       "rule": "README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/after_script/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.script_judged_after"
     },
     {
       "file": "rust/guard/shared/hooks/src/brought.rs",

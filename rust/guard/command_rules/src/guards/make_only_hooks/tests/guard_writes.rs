@@ -765,3 +765,160 @@ fn a_script_that_only_reads_writes_no_guard_file_it_names() {
         assert_ne!(judged(&format!("{reads}{write}\n"), ""), "ok", "{write}");
     }
 }
+
+// A repository with two make pieces, a guard's source, a folder of no guard file and one git ignores, and beside it in scratch a copy of
+// each kind to put in.
+fn guarded(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    let d = world(tag);
+    for rel in [
+        "rust/guard/shared/a/src/lib.rs",
+        "docs/a.md",
+        "out/scripts/make/y.mk",
+        "in/make/new.mk",
+        "in/plain/a.md",
+        "wt/.git/none",
+        "wt/Makefile",
+    ] {
+        std::fs::create_dir_all(d.join(rel).parent().unwrap()).unwrap();
+        std::fs::write(d.join(rel), "x").unwrap();
+    }
+    std::fs::write(d.join(".gitignore"), "out\nin\nwt\n").unwrap();
+    let at = d.to_string_lossy().into_owned();
+    for args in [
+        &["init", "-q"][..],
+        &["add", "Makefile", "scripts", "docs"],
+        &["commit", "-qm", "one"],
+    ] {
+        l7r_os::testkit::git::run(&at, args);
+    }
+    d
+}
+
+// Would catch: a guard file removed, moved, or put in place through a directory or a glob passed, as `rm -r scripts/make` was where
+// `rm scripts/make/rust.mk` was refused (S2091); or a removal, a move or a copy that meets no guard file refused.
+#[test]
+fn a_guard_file_reached_through_a_directory_is_written() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    // Asserts WHO_MAY_WRITE_WHERE.make_only.
+    let d = guarded("by-dir");
+    let judged = |cmd: &str| classify_at(cmd, d.to_str().unwrap());
+    let wrong: Vec<_> = [
+        ("rm -r scripts/make", true),
+        ("sudo rm -rf scripts/", true),
+        ("rm -rf script*", true),
+        ("rm scripts/make/*", true),
+        ("rm -r rust/guard/shared", true),
+        ("mv rust/guard /tmp/x", true),
+        ("mv scripts old", true),
+        ("cd scripts && rm -r make", true),
+        ("D=scripts/make; rm -r $D", true),
+        ("for f in docs scripts; do rm -r $f; done", true),
+        ("bash -c 'rm -r scripts/make'", true),
+        ("rm -rf .", true),
+        ("cp /tmp/rust.mk scripts/make/", true),
+        ("cp /tmp/rust.mk scripts/make", true),
+        ("cp -t scripts/make /tmp/rust.mk", true),
+        ("mv /tmp/rust.mk scripts/make/", true),
+        ("rsync /tmp/rust.mk scripts/make/", true),
+        ("install -m 644 /tmp/Makefile .", true),
+        ("cp $D/*.mk scripts/make/", true),
+        ("cp in/make/* scripts/make/", true),
+        ("cp -r in/make scripts/", true),
+        ("cp -a in/make/. scripts/make", true),
+        ("rsync -a in/make/ scripts/make", true),
+        ("cp -r in/make new/scripts/make", true),
+        ("find scripts -name '*.mk' -delete", true),
+        ("find scripts -name '*.mk' | xargs rm", true),
+        ("find scripts -name '*.md' -delete", false),
+        ("find scripts -name '*.mk'", false),
+        (
+            "cd $(mktemp -d) && cp -r /x/scripts . && rm -r scripts",
+            false,
+        ),
+        (
+            "git worktree add /tmp/q && cp /tmp/x/Makefile /tmp/q/",
+            true,
+        ),
+        ("rm -r scripts/make/", true),
+        ("rm scripts/make", false),
+        ("rm -rf docs", false),
+        ("rm -rf out", false),
+        ("rm -rf wt", false),
+        ("rm -rf gone /tmp/l7r-none", false),
+        ("mv docs notes", false),
+        ("cp -r scripts /tmp/x/", false),
+        ("cp /tmp/rust.mk /tmp/q/scripts/make/", false),
+        ("cp /tmp/a.md scripts/make/", false),
+        ("cp in/make scripts/", false),
+        ("cp -r in/plain scripts/", false),
+        ("cp in/plain/* docs/", false),
+        ("cp -r scripts/make/. docs", false),
+        ("git rm -r scripts/make", true),
+        ("git rm scripts/make/x.mk", true),
+        ("git rm Makefile", true),
+        ("git mv scripts old", true),
+        ("git mv docs/a.md scripts/make/b.mk", true),
+        ("git checkout HEAD~1 -- scripts", true),
+        ("git restore -s HEAD~1 Makefile", true),
+        ("git clean -fd rust", true),
+        ("bash -c 'git rm -r scripts'", true),
+        ("git checkout -- Makefile", false),
+        ("git checkout --theirs -- Makefile", false),
+        ("git restore --ours scripts", false),
+        ("git checkout main", false),
+        ("git rm -rn scripts", false),
+        ("git clean -fd docs", false),
+        ("git mv docs notes", false),
+        ("git rm -r docs", false),
+        ("echo rm -r scripts/make", false),
+    ]
+    .into_iter()
+    .filter(|(cmd, held)| (judged(cmd) != "ok") != *held)
+    .collect();
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
+
+// Would catch: a make piece removed or put in through its directory passed by the comment, which passes no write of one by its name.
+#[test]
+fn the_comment_passes_no_make_piece_reached_through_its_directory() {
+    // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
+    let d = guarded("by-dir-comment");
+    let note = " # GUARD_EDIT_OK: the pieces are laid out anew";
+    for cmd in [
+        "rm -r scripts/make",
+        "cp /tmp/rust.mk scripts/make/",
+        "bash -c 'rm -r scripts'",
+    ] {
+        let got = run(&format!("{cmd}{note}"), &d);
+        assert!(
+            refused(&got, "which no GUARD_EDIT_OK comment passes"),
+            "{cmd}"
+        );
+    }
+    assert!(run(&format!("rm -r rust/guard/shared{note}"), &d).is_empty());
+}
+
+// Would catch: a make piece that no command can remove, since the Edit tool cannot and no comment passes it; or a permit for one file that
+// lets a git command take another.
+#[test]
+fn a_permit_for_each_file_passes_a_git_command_that_takes_it() {
+    // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
+    let d = guarded("by-git-permit");
+    let judged = |cmd: &str| classify_at(cmd, d.to_str().unwrap());
+    let grant = |rel: &str| {
+        let file = d.join(rel).to_string_lossy().into_owned();
+        let why = "the piece is not needed".to_owned();
+        let said = crate::guards::guard_file_hooks::cli(&["grant".to_owned(), file, why]);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+    };
+    grant("scripts/make/x.mk");
+    assert_eq!(judged("git rm scripts/make/x.mk"), "ok");
+    assert_eq!(judged("git rm -r scripts/make"), "ok");
+    assert_eq!(judged("git rm -r scripts Makefile"), "guard-write");
+    assert_eq!(judged("rm -r scripts/make"), "guard-write");
+    let commented = "git rm Makefile # GUARD_EDIT_OK: the file is laid out anew";
+    let got = run(commented, &d);
+    assert!(refused(&got, "which no GUARD_EDIT_OK comment passes"));
+    grant("Makefile");
+    assert!(run(commented, &d).is_empty());
+}

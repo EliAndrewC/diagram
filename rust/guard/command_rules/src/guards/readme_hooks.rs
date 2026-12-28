@@ -17,6 +17,7 @@ mod by_git;
 mod by_merge;
 mod by_tree;
 
+use std::borrow::Cow;
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -24,6 +25,7 @@ use fancy_regex::Regex;
 use l7r_text::regex::Lazy;
 
 use crate::guards::make_only_hooks::interp;
+pub(crate) use by_dir::Sought;
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
@@ -31,7 +33,7 @@ use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_text::layout;
 use l7r_text::shape::{shlex, triple_quoted_spans};
-use l7r_tree_walk::tree::{classify, git_valued, normpath, walk_judged, Target};
+use l7r_tree_walk::tree::{classify, git_valued, normpath, walk_judged, GitRun, Target};
 
 pub const GUARD: Guard = Guard {
     name: "readme-hooks",
@@ -304,6 +306,30 @@ fn tool_file(input: &serde_json::Value) -> &str {
         .unwrap_or(field(input, "notebook_path"))
 }
 
+// The command with each directory that `mktemp` makes named, which the walk cannot run (`cd $(mktemp -d)`): it is scratch, outside the tree.
+fn mktemp_named(cmd: &str) -> Cow<'_, str> {
+    MKTEMP.replace_all(cmd, |c: &fancy_regex::Captures| {
+        let dir = c.get(1).map_or("/tmp", |m| m.as_str());
+        format!("{dir}/mktemp.scratch")
+    })
+}
+
+// The file `sought` holds that `cmd`, run in `standing`, takes or puts in place through a directory it names, or None. `targets` are its
+// walk's writes; a git command of its own is `through_git`'s.
+pub(crate) fn through_dir(
+    cmd: &str,
+    standing: &str,
+    targets: &[Target],
+    sought: &Sought,
+) -> Option<String> {
+    by_dir::reached(targets, sought).or_else(|| by_tree::hit(&mktemp_named(cmd), standing, sought))
+}
+
+// The file `sought` holds that a git command among `gits` removes, renames or puts in place, by its name or through a directory, or None.
+pub(crate) fn through_git(gits: &[GitRun], sought: &Sought) -> Option<String> {
+    gits.iter().find_map(|run| by_git::hit(run, sought))
+}
+
 // What would write a README in the tree `main`, or None.
 pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     let input = event.input.get("tool_input")?;
@@ -325,11 +351,7 @@ pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     let standing = Some(field(&event.input, "cwd"))
         .filter(|c| !c.is_empty())
         .unwrap_or(main);
-    // a directory `mktemp` makes is scratch, outside the tree: named for the walk, which cannot run it (`cd $(mktemp -d)`)
-    let cmd = MKTEMP.replace_all(cmd, |c: &fancy_regex::Captures| {
-        let dir = c.get(1).map_or("/tmp", |m| m.as_str());
-        format!("{dir}/mktemp.scratch")
-    });
+    let cmd = mktemp_named(cmd);
     // A work tree of this project the command makes is not on disk for `copy` to read: a README under its place counts as the tree's.
     // Where a place cannot be resolved, every README the command writes counts. The work trees made by a shell's `-c` program are among
     // these, whether the README is written inside that program or outside it.
@@ -337,7 +359,13 @@ pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     let tree =
         |p: &str| in_tree(p, main) || made.as_ref().is_none_or(|m| m.iter().any(|d| under(p, d)));
     let named = walked.then(|| command_hit(&cmd, standing, &tree, main, home));
-    let brought = || by_tree::hit(&cmd, standing, main, &tree);
+    let sought = Sought {
+        place: &|dir| tree(&format!("{dir}/README")),
+        file: &|f| self::named(f) && tree(f),
+        name: &self::named,
+        main,
+    };
+    let brought = || by_tree::hit(&cmd, standing, &sought);
     named.flatten().or_else(|| brings.then(brought).flatten())
 }
 
@@ -545,15 +573,18 @@ fn command_hit(
     home: &str,
 ) -> Option<String> {
     let walk = walk_judged(cmd, Some(standing), main, home);
-    let made = |dir: &str| {
-        let mut dirs = walk.targets.iter().filter(|t| t.head.starts_with("mkdir"));
-        dirs.any(|t| t.path.as_deref() == Some(dir))
+    let sought = Sought {
+        place: &|dir| tree(&format!("{dir}/README")),
+        file: &|f| named(f) && tree(f),
+        name: &named,
+        main,
     };
     let found = walk
         .targets
         .iter()
-        .find_map(|t| written(t, tree).or_else(|| by_dir::hit(t, main, &made, tree)))
-        .or_else(|| walk.gits.iter().find_map(|run| by_git::hit(run, tree)))
+        .find_map(|t| written(t, tree))
+        .or_else(|| by_dir::reached(&walk.targets, &sought))
+        .or_else(|| walk.gits.iter().find_map(|run| by_git::hit(run, &sought)))
         .or_else(|| by_merge::hit(cmd, (standing, home), &walk.gits, tree));
     // a shell's `-c` program is one word to the walk, which blanks it: its own writes are walked where the shell stands
     found.or_else(|| {

@@ -126,3 +126,23 @@
 - **Rejected**: following a call by a loop's name, a star, a default or `map`: what it hands is not spelled, and such a write could land on
   the file named.
 - **Reopens**: a guard file written by a Python program through its own function that this reading let through.
+
+## 2026-12-28: a guard file reached through its directory (S2091)
+
+- **Weighed**: a further attempt after 449 T227, not enough because it judged the paths a command names, and `rm -r scripts/make` or
+  `cp /tmp/rust.mk scripts/make/` names a directory. S1918 and S1399 look only after a script or a search. One more pattern for the
+  guards' directories, or the files behind any directory asked for, as S1466 and S2075 do for a README.
+- **Taken**: the second, `shell_route`: the README guard's reading serves both, each guard saying which files it seeks. The comment passes
+  it as it passes a write by name, and never for the root Makefile and its pieces. Git's `rm`, `mv`, `clean`, `restore`, `merge-file` and
+  `checkout` of another commit's file are read too, by the file's name as well; a permit for each file passes them, since the Edit tool can
+  neither remove nor rename one. Of 11,845 commands of a week that
+  run one of these tools, 1 is newly refused, a copy of `*.mk` into `scripts/make/`, and none that reaches no guard file. Of 2,291 git commands
+  2 are newly refused, both reaching guard files; 14 that took a side of a merge conflict were too at first, and pass.
+  An archive unpacked (`tar -xf x.tar -C scripts/make`) or a patch leaves the mark of `script_judged_after`, which now goes by a file's
+  change time as well as its date.
+- **Rejected**: git's commands in a task of their own: `git rm -r scripts/make` loses the same files. Listing an archive's or a patch's
+  files beforehand: another program often makes it in the same command. What a merge or a stash brings: its reason was asked when the
+  change was made. A pattern: it would refuse a directory's
+  name whatever lies there, and miss a directory above it (`rm -r scripts`).
+- **Reopens**: a guard file taken or put in place through a directory that this reading let through; or a refusal of a command that
+  reaches none.

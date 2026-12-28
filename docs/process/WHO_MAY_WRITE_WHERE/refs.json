@@ -197,6 +197,7 @@
     "rust/guard/builders/src/guards/builder_confine_hooks/stray.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks.rs",
     "rust/guard/session/src/guards/coordinator_hooks.rs",
     "rust/guard/shared/lane_facts/src/builder_brief/scratch.rs",
@@ -657,6 +658,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.make_only"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
       "rule": "WHO_MAY_WRITE_WHERE.make_only"
     },
     {

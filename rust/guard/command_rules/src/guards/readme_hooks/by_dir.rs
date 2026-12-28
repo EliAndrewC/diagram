@@ -1,6 +1,7 @@
 // PROCESS: README_WRITTEN_BY_GM.readme_refused
 // The README a call reaches without naming its place: one that lies in a directory (or under a glob) the call removes, moves or replaces
-// (`rm -r docs`, `git mv docs old`), and one the call puts into a directory it names (`cp /tmp/README.md docs/`).
+// (`rm -r docs`, `git mv docs old`), and one the call puts into a directory it names (`cp /tmp/README.md docs/`). `make_only_hooks` asks
+// the same of a guard file (`rm -r scripts/make`): which files are sought is the caller's `Sought`.
 //
 // What lies in a directory is git's to list: a file git ignores (a build's or a package's own README) and one in another checkout under it
 // are none of the project's. A whole checkout removed or moved passes, since the project keeps the GM's text; the main one does not pass.
@@ -9,27 +10,37 @@ use std::path::Path;
 
 use l7r_tree_walk::tree::{glob_is, normpath, reach, GitRun, Target};
 
-use super::named;
+// The files a guard seeks behind a directory.
+pub(crate) struct Sought<'a> {
+    // Whether files of a directory can be the guard's to hold: nothing is read or searched where not.
+    pub(crate) place: &'a dyn Fn(&str) -> bool,
+    // Whether a file, by its whole path, is one the guard holds.
+    pub(crate) file: &'a dyn Fn(&str) -> bool,
+    // Whether a word that only the shell can resolve (`$D/README.md`) names one by its end.
+    pub(crate) name: &'a dyn Fn(&str) -> bool,
+    // The main checkout, whose removal does not pass as another whole checkout's does.
+    pub(crate) main: &'a str,
+}
 
 // The files git tracks with those it neither tracks nor ignores; and the second alone.
 pub(super) const KEPT: [&str; 2] = ["-co", "--exclude-standard"];
 const UNTRACKED: [&str; 2] = ["--others", "--exclude-standard"];
 pub(super) const GLOB: [char; 3] = ['*', '?', '['];
 
-// The READMEs in the tree among the files of `at` that `git ls-files <which> -- <specs>` lists: none where `at` is in no work tree.
+// The files held among those of `at` that `git ls-files <which> -- <specs>` lists: none where `at` is in no work tree.
 pub(super) fn listed(
     at: &str,
     which: &[&str],
     specs: &[&str],
-    tree: &dyn Fn(&str) -> bool,
+    file: &dyn Fn(&str) -> bool,
 ) -> Vec<String> {
     let args = [&["ls-files", "-z"], which, &["--"], specs].concat();
     let said = l7r_os::tool::ask(Path::new(at), "git", &args, "");
     said.out
         .split('\0')
-        .filter(|f| named(f))
+        .filter(|f| !f.is_empty())
         .map(|f| normpath(&format!("{at}/{f}")))
-        .filter(|f| tree(f))
+        .filter(|f| file(f))
         .collect()
 }
 
@@ -39,10 +50,10 @@ pub(super) fn recursive(w: &String) -> bool {
         || (w.starts_with('-') && !w.starts_with("--") && w.contains(['r', 'R', 'a']))
 }
 
-// The README of the tree that a removal or a move of `path` takes with it, or None. `deep` says whether it takes directories.
-fn taken(path: &str, deep: bool, main: &str, tree: &dyn Fn(&str) -> bool) -> Option<String> {
+// The file held that a removal or a move of `path` takes with it, or None. `deep` says whether it takes directories.
+fn taken(path: &str, deep: bool, sought: &Sought) -> Option<String> {
     // git is asked only of a place in the tree
-    if !tree(&format!("{path}/README")) {
+    if !(sought.place)(path) {
         return None;
     }
     if let Some(glob) = path.find(GLOB) {
@@ -50,32 +61,31 @@ fn taken(path: &str, deep: bool, main: &str, tree: &dyn Fn(&str) -> bool) -> Opt
         let files = format!(":(glob){}", rest.trim_start_matches('/'));
         let under = format!("{files}/**");
         let specs = [files.as_str(), under.as_str()];
-        let found = listed(at, &KEPT, &specs[..1 + usize::from(deep)], tree);
+        let found = listed(at, &KEPT, &specs[..1 + usize::from(deep)], sought.file);
         return found.into_iter().next();
     }
     let dir = Path::new(path);
     // a link to a directory is removed or moved alone, and a whole checkout but the main one passes
-    let whole = path != main && dir.join(".git").exists();
+    let whole = path != sought.main && dir.join(".git").exists();
     let holds = deep && dir.is_dir() && !dir.is_symlink() && !whole;
-    let found = holds.then(|| listed(path, &KEPT, &[], tree));
+    let found = holds.then(|| listed(path, &KEPT, &[], sought.file));
     found?.into_iter().next()
 }
 
-// The README of the tree that the walk's write `t` reaches through a directory, or None. `made` says whether the command itself makes a
-// directory, not on disk yet.
-pub(super) fn hit(
-    t: &Target,
-    main: &str,
-    made: &dyn Fn(&str) -> bool,
-    tree: &dyn Fn(&str) -> bool,
-) -> Option<String> {
-    let reached = reach(t, made);
-    let found = reached
-        .taken
-        .and_then(|(p, deep)| taken(&p, deep, main, tree));
-    found.or_else(|| {
-        let mut puts = reached.put.into_iter().map(|(_, to)| to);
-        puts.find(|f| named(f) && tree(f))
+// The file held that a write of the walk reaches through a directory, or None.
+pub(super) fn reached(targets: &[Target], sought: &Sought) -> Option<String> {
+    // a directory the command itself makes, not on disk yet
+    let made = |dir: &str| {
+        let mut dirs = targets.iter().filter(|t| t.head.starts_with("mkdir"));
+        dirs.any(|t| t.path.as_deref() == Some(dir))
+    };
+    targets.iter().find_map(|t| {
+        let reached = reach(t, &made);
+        let found = reached.taken.and_then(|(p, deep)| taken(&p, deep, sought));
+        found.or_else(|| {
+            let mut puts = reached.put.into_iter().map(|(_, to)| to);
+            puts.find(|f| (sought.file)(f))
+        })
     })
 }
 
@@ -101,8 +111,8 @@ fn spares(args: &[String], file: &str) -> bool {
     false
 }
 
-// The README in the tree under a directory or a glob that `run` names among `files`, its pathspecs as git itself reads them, or None.
-pub(super) fn by_git(run: &GitRun, files: &[&str], tree: &dyn Fn(&str) -> bool) -> Option<String> {
+// The file held under a directory or a glob that `run` names among `files`, its pathspecs as git itself reads them, or None.
+pub(super) fn by_git(run: &GitRun, files: &[&str], sought: &Sought) -> Option<String> {
     let at = run.at.as_deref()?;
     let (which, specs) = match run.sub.as_str() {
         // what git does not track, where it runs if nothing is named
@@ -120,7 +130,7 @@ pub(super) fn by_git(run: &GitRun, files: &[&str], tree: &dyn Fn(&str) -> bool) 
     if specs.is_empty()
         || run.sub == "merge-file"
         || (run.sub == "clean" && run.args.iter().any(ignored))
-        || !tree(&format!("{at}/README"))
+        || !(sought.place)(at)
     {
         return None;
     }
@@ -128,7 +138,7 @@ pub(super) fn by_git(run: &GitRun, files: &[&str], tree: &dyn Fn(&str) -> bool) 
         let name = f.strip_prefix(at).unwrap_or(f).trim_start_matches('/');
         run.sub == "clean" && spares(&run.args, name)
     };
-    let found = listed(at, which, specs, &|f| tree(f) && !spared(f));
+    let found = listed(at, which, specs, &|f| (sought.file)(f) && !spared(f));
     found.into_iter().next()
 }
 

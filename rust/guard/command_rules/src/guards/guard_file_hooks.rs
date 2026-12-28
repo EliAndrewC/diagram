@@ -410,6 +410,11 @@ pub(crate) use l7r_paths::guard_files::named;
 // world.
 const TREES: [&str; 2] = ["/diagram", "/host-l7r-repo"];
 
+// The main checkout, or a test's own.
+pub(crate) fn main_checkout() -> String {
+    l7r_text::env::opt("CLONE_MAIN").unwrap_or_else(|| TREES[0].to_owned())
+}
+
 // PROCESS: GUARD_EDIT_STATES_REASON.scratch_free
 // Whether a path is scratch, so that a guard file's name there is a fixture or a copy and no guard file. Its real path,
 // links resolved so that a scratch link into a project tree is that tree's, lies under `/tmp` or `$TMPDIR` and in no
@@ -419,7 +424,7 @@ const TREES: [&str; 2] = ["/diagram", "/host-l7r-repo"];
 //
 // Every other place keeps the reading by name: `/Makefile`, where the walk puts a path it cannot place
 // (`$UNSET/Makefile`), and `~/.claude/settings.json`, which registers the user's own hooks.
-fn scratch(file: &str) -> bool {
+pub(crate) fn scratch(file: &str) -> bool {
     use l7r_tree_walk::tree::realpath;
     if !file.starts_with('/') {
         return false;
@@ -499,6 +504,11 @@ pub(crate) fn permit_reason(file: &str, at: f64) -> String {
         .rev()
         .find(live)
         .map_or_else(String::new, |r| field(r, "reason").to_owned())
+}
+
+// Whether a permit stands now for this file.
+pub(crate) fn permitted(file: &str) -> bool {
+    !permit_reason(file, now_from(l7r_text::env::opt("L7R_PERMIT_NOW"))).is_empty()
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only

@@ -209,6 +209,13 @@ check "cp over the roster"                       blocked "cp /tmp/x tests/rolls.
 check "a cd, then a heredoc into the switches"   blocked "cd .settings && cat > switches.toml <<'EOF'
 {}
 EOF"
+# S2091: a guard file taken or put in place through a directory the command names
+check "S2091: rm -r of a directory of guard files" blocked "cd $HELD; rm -r rust/guard/command_rules"
+check "S2091: ...and of the make pieces, commented" blocked "cd $HELD; rm -r scripts/make  # GUARD_EDIT_OK: the pieces are laid out anew"
+check "S2091: a make piece copied into its directory" blocked "cd $HELD; cp /tmp/rust.mk scripts/make/"
+check "S2091: git rm of a guard file"            blocked "cd $HELD; git rm -r scripts/make"
+check "S2091: rm -r of a directory holding none"  ok      "cd $HELD; rm -r docs/generated"
+check "S2091: guard files copied out to scratch"  ok      "cd $HELD; cp -r scripts/make /tmp/q/"
 check "perl -pi over the Makefile"               blocked "perl -pi -e 's/a/b/' Makefile"
 check "sed -E -i over settings.json"             blocked "sed -E -i 's/a/b/' .claude/settings.json"
 # 451 T87: a guard file's name written in scratch is no guard write; where the walk cannot place a write, HEAD's reading stands

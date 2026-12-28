@@ -5,7 +5,6 @@ use std::path::Path;
 use serde_json::json;
 
 use super::super::hit;
-use super::patches;
 use l7r_hooks::protocol::Event;
 use l7r_os::tempdir::TempDir;
 
@@ -273,22 +272,5 @@ fn the_refusal_names_the_way_to_the_rest() {
         let input = json!({"tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": main});
         let found = hit(&Event { name: "PreToolUse".to_owned(), input }, &main, "/home/u");
         assert_eq!(found, Some(format!("{main}/{said}")));
-    }
-}
-
-// Catches a patch that another program makes, which nothing reads beforehand, left unmarked for the look after the command.
-// Asserts README_WRITTEN_BY_GM.script_judged_after.
-#[test]
-fn a_command_that_applies_a_patch_is_looked_at_after() {
-    for cmd in [
-        "git show x | git apply",
-        "git -C d am $P",
-        "(git apply p)",
-        "cd d && patch -p1 < p",
-    ] {
-        assert!(patches(cmd), "{cmd}");
-    }
-    for cmd in ["git stash apply", "git commit -m 'git apply'", "make apply"] {
-        assert!(!patches(cmd), "{cmd}");
     }
 }

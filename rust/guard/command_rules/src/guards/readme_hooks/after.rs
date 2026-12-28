@@ -1,9 +1,9 @@
 // The READMEs of the project that a script, or a write whose files the command does not name, left changed
-// (`l7r_hooks::after_script`), a patch's among them, since one that another program makes is not read beforehand. The name and the place are judged as `readme_hooks` judges a command's words.
+// (`l7r_hooks::after_script`), a patch's or an archive's among them, since one that another program makes is not read beforehand. The name and the place are judged as `readme_hooks` judges a command's words.
 
 use std::path::{Path, PathBuf};
 
-use super::{by_merge, in_tree, named};
+use super::{in_tree, named};
 use l7r_base::listed::capped;
 use l7r_base::state::field;
 use l7r_hooks::after_script::{trees, unread, Look};
@@ -18,12 +18,12 @@ const LOOK: Look = Look {
     token: Some("README_OK"),
 };
 
-// The mark of a command that starts a script, applies a patch or writes files it does not name, in the project's trees that it can write in. One that
+// The mark of a command that starts a script, applies a patch, unpacks an archive or writes files it does not name, in the project's trees that it can write in. One that
 // carries `README_OK` never comes here, and so is not told.
 pub(super) fn marked(event: &Event, main: &str) -> Vec<Answer> {
     let input = event.input.get("tool_input");
     let cmd = input.map_or("", |t| field(t, "command"));
-    if !unread(cmd) && !by_merge::patches(cmd) {
+    if !unread(cmd) {
         return Vec::new();
     }
     let project: Vec<PathBuf> = trees(cmd, Path::new(field(&event.input, "cwd")))

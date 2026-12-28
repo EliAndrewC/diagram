@@ -34,8 +34,8 @@ use interp::Body;
 pub use wrapped::wrapped;
 use wrapped::{group, makefile_for};
 use writes::{
-    bound_run, doubled_var, replace_suites, text_tool, walked_write, without_stored_text,
-    write_via_name, PY_WRITES,
+    bound_run, doubled_var, kept, reaches, replace_suites, text_tool, walked_write,
+    without_stored_text, write_via_name, PY_WRITES,
 };
 
 pub(crate) mod interp;
@@ -187,7 +187,8 @@ pub fn classify_at(cmd: &str, here: &str) -> String {
     if !whys.is_empty() {
         return "guard-edit-ok".to_owned();
     }
-    if guard_write(cmd, &strip_quotes(&bare), here, 0) {
+    let holds = |f: &str| held(f) || (kept(cmd) && named(f));
+    if guard_write(cmd, &strip_quotes(&bare), here, 0) || reaches(cmd, here, &holds, 0) {
         return "guard-write".to_owned();
     }
     "ok".to_owned()
@@ -434,7 +435,7 @@ fn rewrite(input: &Value, command: &str, context: String) -> Vec<Answer> {
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
-const MAKEFILE_COMMENT: &str = "BLOCKED: a shell write of the Makefile or a scripts/make/ file, which no GUARD_EDIT_OK comment passes.\n\nRun this instead:  make guard-edit FILE=<that file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool; run the rest of the command, if any, without that write.";
+const MAKEFILE_COMMENT: &str = "BLOCKED: a shell write of the Makefile or a scripts/make/ file, which no GUARD_EDIT_OK comment passes.\n\nRun this instead:  make guard-edit FILE=<that file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool, or the same git command; run the rest of the command, if any, without that write.";
 
 // What this guard needs from outside the call.
 pub(crate) struct Ctx {
@@ -479,7 +480,8 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         "guard-edit-ok" => {
             // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
             // asked before the reason, so that a bare comment is not told to add one that is then refused
-            if writes_project_makefile(cmd, &start, 0) {
+            let root = |f: &str| held(f) && project_makefile(f);
+            if writes_project_makefile(cmd, &start, 0) || reaches(cmd, &start, &root, 0) {
                 fire("blocked", "root-makefile-comment");
                 return vec![Answer::Refuse(MAKEFILE_COMMENT.to_owned())];
             }
@@ -515,7 +517,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         // twice. A marker inside the text being written does not count because a guard file's text may already hold one.
         "guard-write" => {
             fire("blocked", &verdict);
-            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>  - a marker INSIDE the text written does not count. The Makefile and scripts/make/ take the first alone. rust/gate/crates/trials/work-budget.json takes the comment alone, and never for a figure: that is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)"))]
+            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool, or the same git command; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>  - a marker INSIDE the text written does not count. The Makefile and scripts/make/ take the first alone. rust/gate/crates/trials/work-budget.json takes the comment alone, and never for a figure: that is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)"))]
         }
         _ => Vec::new(),
     }

@@ -5,7 +5,7 @@
 use l7r_tree_walk::tree::written::{discard, git_operands};
 use l7r_tree_walk::tree::{normpath, GitRun};
 
-use super::named;
+use super::by_dir::{by_git, Sought};
 
 // The pathspecs of the files `run` changes, as written, or None where it changes none: a dry run, a `restore` of the index alone, and a
 // `checkout` or `restore` that puts the committed text back (`discard`) change nothing the GM wrote and committed; `discard_hooks`
@@ -62,26 +62,24 @@ fn pathspec(word: &str) -> Option<&str> {
     Some(word.strip_prefix(":/").unwrap_or(word))
 }
 
-// The README in the tree that `run` changes (`tree` says where it lies), or None.
-pub(super) fn hit(run: &GitRun, tree: &dyn Fn(&str) -> bool) -> Option<String> {
+// The file held that `run` changes, or None.
+pub(super) fn hit(run: &GitRun, sought: &Sought) -> Option<String> {
     let files = files(run)?;
     let last = files.len().saturating_sub(1);
     let by_name = files.iter().enumerate().find_map(|(k, word)| {
         let file = pathspec(word)?;
-        if !named(file) {
-            return None;
-        }
         // PROCESS: README_WRITTEN_BY_GM.unresolved_refused
         // a place only the shell can tell: an `mv`'s destination counts, failing closed, as a plain `mv`'s does
         if file.contains(['$', '`']) {
-            return (run.sub == "mv" && k == last).then(|| file.to_owned());
+            let counts = run.sub == "mv" && k == last && (sought.name)(file);
+            return counts.then(|| file.to_owned());
         }
         let path = if file.starts_with('/') {
             normpath(file)
         } else {
             normpath(&format!("{}/{file}", run.at.as_deref()?))
         };
-        tree(&path).then_some(path)
+        (sought.file)(&path).then_some(path)
     });
-    by_name.or_else(|| super::by_dir::by_git(run, &files, tree))
+    by_name.or_else(|| by_git(run, &files, sought))
 }

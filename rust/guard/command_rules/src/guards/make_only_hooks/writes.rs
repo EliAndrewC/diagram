@@ -1,6 +1,9 @@
 // Whether a command writes a guard file: by its own words, through a name bound to one, or in a scratch place that is no guard's.
 
 use super::*;
+use crate::guards::guard_file_hooks::{main_checkout, permitted, scratch};
+use crate::guards::readme_hooks::{through_dir, through_git, Sought};
+use l7r_tree_walk::tree::written::conflict_side;
 
 // The patterns over the text, for what the shell walk cannot see (a write inside `find -exec`) or cannot place. A name ends at a space,
 // the end or a separator, so `do sed -i s/a/b/ Makefile; done` is caught too. Each is searched only in a text holding the word every
@@ -141,6 +144,71 @@ pub(crate) fn classify(cmd: &str) -> String {
     classify_at(cmd, "/")
 }
 
+// A command that can take or replace a directory's files, naming none of them.
+static TAKES: Lazy = Lazy::new(
+    |t| {
+        let words = [
+            "rm",
+            "mv",
+            "cp",
+            "install",
+            "ln",
+            "rsync",
+            "find",
+            "checkout",
+            "restore",
+            "clean",
+            "merge-file",
+        ];
+        words.iter().any(|w| t.contains(w))
+    },
+    || re(r"\b(?:rm|mv|cp|install|ln|rsync|find|checkout|restore|clean|merge-file)\b"),
+);
+
+// PROCESS: GUARD_EDIT_STATES_REASON.shell_route
+// Whether a write of the walk reaches, through a directory or a glob, a file that `file` holds: `rm -r scripts/make` takes the files there,
+// and `cp /tmp/rust.mk scripts/make/` puts one there, neither by its path.
+// A git command that takes one or puts it in place counts too, by its name as well, but not where a permit (`make guard-edit`) stands for
+// the file: the Edit tool, which a permit opens elsewhere, can neither remove nor rename one. A side of a conflict taken passes: git gives
+// these options no commit's text, only the text of a branch being merged, or, with no conflict, the index's (14 of a week's commands).
+//
+// A shell's body is read as a command of its own (`depth` counts them). A `for` loop is not: the walk reads its variable at each of its
+// words, and one reading for each word of each loop took over a minute on two loops of six and twelve words (2026-12-28).
+pub(super) fn reaches(cmd: &str, here: &str, file: &dyn Fn(&str) -> bool, depth: usize) -> bool {
+    if !TAKES.is_match(cmd) {
+        return false;
+    }
+    let home = std::env::var("HOME").unwrap_or_default();
+    let Walk {
+        targets, mut gits, ..
+    } = walk_scripts(cmd, Some(here), "", &home);
+    gits.retain(|g| !(["checkout", "restore"].contains(&g.sub.as_str()) && conflict_side(&g.args)));
+    let sought = Sought {
+        place: &|dir| kept(cmd) || !scratch(dir),
+        file,
+        name: &|_| false,
+        main: &main_checkout(),
+    };
+    let unpermitted = |f: &str| file(f) && !permitted(f);
+    let by_git = Sought {
+        file: &unpermitted,
+        ..sought
+    };
+    through_dir(cmd, here, &targets, &sought).is_some()
+        || through_git(&gits, &by_git).is_some()
+        || (depth < interp::DEPTH
+            && interp::bodies(cmd).iter().any(|body| match body {
+                Body::Shell(text) => reaches(text, here, file, depth + 1),
+                Body::Program { .. } => false,
+            }))
+}
+
+// Whether a command can make a path that looks like scratch a tree's (`walked_write`).
+pub(super) fn kept(cmd: &str) -> bool {
+    let words: Vec<&str> = cmd.split_whitespace().collect();
+    cmd.contains("CDPATH") || words.windows(2).any(|w| w == ["worktree", "add"])
+}
+
 // Whether a segment writes text, or changes a file's mode, owner, time or directory alone (`NOT_TEXT`).
 pub(super) fn text_tool(seg: &str) -> bool {
     let head = seg.split_whitespace().next().unwrap_or_default();
@@ -167,8 +235,7 @@ pub(super) fn walked_write(
     // the files its body names. Two things can make a path that looks like scratch a tree's: a `CDPATH`, which can carry a `cd` out of
     // scratch and which the walk resolves only where the disk shows it, and a `worktree add`, which makes a project's worktree in scratch
     // before any pointer on disk shows it. A command naming either (`kept`) is judged by the guard files' names alone, wherever they land.
-    let words: Vec<&str> = cmd.split_whitespace().collect();
-    let kept = cmd.contains("CDPATH") || words.windows(2).any(|w| w == ["worktree", "add"]);
+    let kept = kept(cmd);
     // in a `kept` command, a write the walk leaves unplaced, as after a `cd` under a `CDPATH` it cannot resolve, is judged by the names
     // its segment holds, read from `/` as `classify` reads a command whose directory is unknown
     let unplaced = |t: &Target| {

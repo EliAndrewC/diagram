@@ -1,23 +1,27 @@
 // What a script, or a write whose files the command does not name, changed, looked at once it has run. A guard that reads a command's
 // words before it runs cannot follow every path a program builds (one read from a file, or kept in a list that a loop builds); a shell,
 // Perl or Node script file it does not read at all; and a `sed -i` whose files a search lists, in a variable or through `xargs`, names
-// none of them. So such a command leaves a mark before it runs, and git is asked after it which files stand changed: each written or
-// deleted since the mark, committed by the command or not. Which of them are held, and what is said, is each guard's own.
+// none of them, as an archive unpacked or a patch applied does not. So such a command leaves a mark before it runs, and git is asked after it which files stand changed: each written or
+// deleted since the mark (by the file's own change time too, since an archive gives its files their old dates), committed by the command or not. Which of them are held, and what is said, is each guard's own.
 
+use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
+use crate::guards::conflict_marker_hooks::LEADING;
 use crate::protocol::{Answer, Event, OnPass};
 use l7r_base::escape::{enough, reasons_used};
 use l7r_base::make::POS;
 use l7r_base::state::field;
 use l7r_os::tool::ask;
 use l7r_text::regex::Lazy;
+use l7r_text::spelled::{command_at, name_of};
 use l7r_tree_walk::tree::realpath;
+use l7r_tree_walk::tree::written::git_args;
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -85,7 +89,40 @@ fn could_write(cmd: &str) -> bool {
 // Whether a command starts a script or writes files it does not name, so that what it changed is looked at after it.
 #[must_use]
 pub fn unread(cmd: &str) -> bool {
-    STARTS.is_match(cmd) || UNNAMED.is_match(cmd)
+    STARTS.is_match(cmd) || UNNAMED.is_match(cmd) || lays(cmd)
+}
+
+// Whether a command applies a patch, by git or by `patch` itself, or unpacks an archive: the files are named there and not in its words.
+fn lays(cmd: &str) -> bool {
+    let words = ["patch", "git", "tar", "unzip", "cpio", "7z"];
+    words.iter().any(|w| cmd.contains(w))
+        && cmd.split([';', '&', '|', '\n', '(', ')', '`']).any(|part| {
+            let words: Vec<&str> = part.split_whitespace().collect();
+            let mut at = command_at(&words);
+            while words.get(at).is_some_and(|w| LEADING.contains(w)) {
+                at += 1 + command_at(&words[at + 1..]);
+            }
+            let Some((tool, args)) = words.get(at..).and_then(<[&str]>::split_first) else {
+                return false;
+            };
+            // an option by its letter, alone or in a cluster; `tar`'s first word is one with no dash too
+            let has = |c: char, bare: bool| {
+                args.iter().enumerate().any(|(k, a)| {
+                    let dashed = a.starts_with('-') && !a.starts_with("--");
+                    (dashed || (bare && k == 0 && !a.starts_with('-'))) && a.contains(c)
+                })
+            };
+            match name_of(tool) {
+                "patch" | "unzip" => true,
+                "git" => git_args(part).is_some_and(|(sub, _)| sub == "apply" || sub == "am"),
+                "tar" | "bsdtar" => {
+                    has('x', true) || args.iter().any(|a| ["--extract", "--get"].contains(a))
+                }
+                "cpio" => has('i', false) || args.contains(&"--extract"),
+                "7z" | "7za" => args.first().is_some_and(|a| ["x", "e"].contains(a)),
+                _ => false,
+            }
+        })
 }
 
 // The mark of one call for the look `name`, by the call's id.
@@ -186,6 +223,13 @@ fn standing(tree: &Path, look: &Look) -> Value {
     json!({"tree": tree, "head": head, "gone": gone})
 }
 
+// When a file was last written, renamed or put in its place, whatever date it was given.
+fn stood(file: &std::fs::Metadata) -> SystemTime {
+    let secs = u64::try_from(file.ctime()).unwrap_or_default();
+    let nanos = u32::try_from(file.ctime_nsec()).unwrap_or_default();
+    UNIX_EPOCH + Duration::new(secs, nanos)
+}
+
 // The files a command changed in the tree that stood as `was`: each written since the mark, or gone since it. One that stands as
 // its commit has it, put back or brought by a merge or a checkout, is none.
 fn left(was: &Value, since: SystemTime, look: &Look) -> Changed {
@@ -195,12 +239,14 @@ fn left(was: &Value, since: SystemTime, look: &Look) -> Changed {
         .map_or_else(Vec::new, |g| g.iter().filter_map(Value::as_str).collect());
     let mut all = changed(tree, look.places, "--untracked-files=all");
     all.extend(committed(tree, field(was, "head"), since, look));
+    // git is asked between any write before the command and the mark, so a file put in place in the mark's own tick is the command's
+    let written =
+        |m: &std::fs::Metadata| m.modified().is_ok_and(|at| at > since) || stood(m) >= since;
     let mut files: Vec<String> = all
         .into_iter()
         .filter(|p| {
             std::fs::metadata(p)
-                .and_then(|m| m.modified())
-                .map_or_else(|_| !gone.iter().any(|g| Path::new(g) == p), |at| at > since)
+                .map_or_else(|_| !gone.iter().any(|g| Path::new(g) == p), |m| written(&m))
         })
         .map(|p| p.to_string_lossy().into_owned())
         .collect();

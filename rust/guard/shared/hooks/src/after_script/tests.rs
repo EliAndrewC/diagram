@@ -5,7 +5,7 @@ use std::time::{Duration, SystemTime};
 
 use serde_json::json;
 
-use super::{said, trees, Look, STARTS, UNNAMED};
+use super::{said, trees, unread, Look, STARTS, UNNAMED};
 use crate::protocol::{Answer, Event};
 use l7r_os::testkit::git;
 
@@ -75,6 +75,42 @@ fn a_command_that_writes_files_it_does_not_name_is_known() {
         "make rust-test 2>&1",
     ] {
         assert!(!UNNAMED.is_match(cmd), "{cmd}");
+    }
+}
+
+// Catches an archive unpacked or a patch applied, whose files the command does not name, left unmarked; and a mark left for one that is only
+// read or packed.
+#[test]
+fn a_command_that_unpacks_or_patches_is_known() {
+    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after, README_WRITTEN_BY_GM.script_judged_after.
+    for cmd in [
+        "git show x | git apply",
+        "git -C d am p",
+        "(git apply p)",
+        "cd d && patch -p1 < p",
+        "tar -xf x.tar -C scripts/make",
+        "tar xzf x.tgz",
+        "tar --extract -f x.tar",
+        "git archive develop | sudo tar -x",
+        "for a in x; do tar -C d -xf a.tar; done",
+        "unzip -d scripts/make x.zip",
+        "cpio -idm < x",
+        "7z x a.7z",
+    ] {
+        assert!(unread(cmd), "{cmd}");
+    }
+    for cmd in [
+        "git stash apply",
+        "git commit -m 'git apply'",
+        "make apply",
+        "tar -tf x.tar",
+        "tar -cf x.tar d",
+        "git archive -o x.tar develop",
+        "cpio -o",
+        "7z a x.7z d",
+        "tar",
+    ] {
+        assert!(!unread(cmd), "{cmd}");
     }
 }
 

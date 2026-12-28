@@ -14,10 +14,7 @@ use l7r_hooks::guards::conflict_marker_hooks::{each_command, LEADING};
 use l7r_text::spelled::{command_at, name_of, names};
 use l7r_tree_walk::tree::{glob_is, normpath, operands};
 
-use super::by_dir::{listed, recursive, GLOB, KEPT};
-use super::named;
-
-type InTree<'a> = &'a dyn Fn(&str) -> bool;
+use super::by_dir::{listed, recursive, Sought, GLOB, KEPT};
 
 // What opens each line of the dry run that names a file, sent (`send`) or deleted (`del.`).
 const SAID: &str = "l7r-readme ";
@@ -37,8 +34,8 @@ fn program(words: &[String]) -> Option<(&str, &[String])> {
     Some((name_of(words.get(at)?), &words[at + 1..]))
 }
 
-// The README of the tree that `cmd`, run in `standing`, brings or takes with a directory, or None.
-pub(super) fn hit(cmd: &str, standing: &str, main: &str, tree: InTree) -> Option<String> {
+// The file held that `cmd`, run in `standing`, brings or takes with a directory, or None.
+pub(super) fn hit(cmd: &str, standing: &str, sought: &Sought) -> Option<String> {
     let (mut found, mut looked) = (None, None::<(Vec<String>, String)>);
     each_command(cmd, standing, |words, here| {
         let Some((tool, args)) = program(words).filter(|_| found.is_none()) else {
@@ -50,13 +47,13 @@ pub(super) fn hit(cmd: &str, standing: &str, main: &str, tree: InTree) -> Option
         found = match tool {
             _ if handed => {
                 let deep = tool == "mv" || args.iter().any(recursive);
-                before.and_then(|(find, at)| swept(&find, Some(deep), &at, main, tree))
+                before.and_then(|(find, at)| swept(&find, Some(deep), &at, sought))
             }
-            "cp" | "mv" => copied(tool, args, here, tree),
-            "rsync" => synced(args, here, tree),
+            "cp" | "mv" => copied(tool, args, here, sought),
+            "rsync" => synced(args, here, sought),
             "find" => {
                 looked = Some((args.to_vec(), here.to_owned()));
-                swept(args, None, here, main, tree)
+                swept(args, None, here, sought)
             }
             _ => None,
         };
@@ -107,17 +104,16 @@ fn kept(file: &str) -> bool {
 // Whether a README put into the directory `to`, whose place is `at`, would be the project's: asked before anything is read or searched, since
 // most copies go to scratch or into a git directory. A variable the command does not set leaves the place unknown (`written` judges a
 // README named there).
-fn takes(to: &str, at: &str, tree: InTree) -> bool {
-    let file = format!("{at}/README");
-    !to.contains(['$', '`']) && tree(&file) && kept(&file)
+fn takes(to: &str, at: &str, sought: &Sought) -> bool {
+    !to.contains(['$', '`']) && (sought.place)(at) && kept(&format!("{at}/README"))
 }
 
-// The READMEs a copy of `src` takes, each by its path below it (empty for `src` itself): `deep` where it takes directories. A link is
+// The files a copy of `src` takes that `ours` picks, each by its path below it (empty for `src` itself): `deep` where it takes directories. A link is
 // copied alone, and another checkout stays one. What is not read by `end` is let be.
-fn held(src: &str, deep: bool, end: Instant) -> Vec<String> {
+fn held(src: &str, deep: bool, end: Instant, ours: &dyn Fn(&str) -> bool) -> Vec<String> {
     let top = Path::new(src);
     if top.is_file() {
-        return named(src).then(String::new).into_iter().collect();
+        return ours("").then(String::new).into_iter().collect();
     }
     // `<dir>/.` puts the files of a checkout among others, and any other form keeps it one
     let own = top.is_symlink() || (top.join(".git").exists() && !src.ends_with("/."));
@@ -129,7 +125,7 @@ fn held(src: &str, deep: bool, end: Instant) -> Vec<String> {
             let at = format!("{src}{rel}");
             let at = Path::new(&at);
             if at.is_symlink() || !at.is_dir() {
-                out.extend(named(&rel).then_some(rel));
+                out.extend(ours(&rel).then_some(rel));
             } else if name != ".git" && !at.join(".git").exists() {
                 todo.push(rel);
             }
@@ -138,14 +134,14 @@ fn held(src: &str, deep: bool, end: Instant) -> Vec<String> {
     out
 }
 
-// The README that a `cp` or a `mv` of `args` puts in the tree with a directory or a glob, or None. One that stands there already with the
+// The file held that a `cp` or a `mv` of `args` puts in the tree with a directory or a glob, or None. One that stands there already with the
 // same text is not changed.
-fn copied(tool: &str, args: &[String], here: &str, tree: InTree) -> Option<String> {
+fn copied(tool: &str, args: &[String], here: &str, sought: &Sought) -> Option<String> {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let (into, mut ops) = operands(tool, &words);
     let to = into.or_else(|| ops.pop())?;
     let at = places(to, here).pop()?;
-    if !takes(to, &at, tree) {
+    if !takes(to, &at, sought) {
         return None;
     }
     let end = Instant::now() + SEARCHED;
@@ -154,19 +150,21 @@ fn copied(tool: &str, args: &[String], here: &str, tree: InTree) -> Option<Strin
     let dir = into.is_some() || to.ends_with('/') || from.len() > 1 || Path::new(&at).is_dir();
     from.iter().find_map(|src| {
         let own = src.rsplit('/').next().filter(|_| dir).unwrap_or_default();
-        held(src, deep, end).into_iter().find_map(|rel| {
-            let file = normpath(&format!("{at}/{own}{rel}"));
+        let lands = |rel: &str| normpath(&format!("{at}/{own}{rel}"));
+        let ours = |rel: &str| (sought.file)(&lands(rel));
+        held(src, deep, end, &ours).into_iter().find_map(|rel| {
+            let file = lands(&rel);
             let text = |p: &str| std::fs::read(p).ok();
             let changed = || text(&format!("{src}{rel}")) != text(&file);
-            (named(&file) && tree(&file) && changed() && kept(&file)).then_some(file)
+            (changed() && kept(&file)).then_some(file)
         })
     })
 }
 
-// The README of the tree that an `rsync` of `args` writes, deletes, or takes from where it was (`--remove-source-files`), as its own dry
+// The file held that an `rsync` of `args` writes, deletes, or takes from where it was (`--remove-source-files`), as its own dry
 // run names it, or None. One from or to another host
 // is not asked: nothing here may wait on a network.
-fn synced(args: &[String], here: &str, tree: InTree) -> Option<String> {
+fn synced(args: &[String], here: &str, sought: &Sought) -> Option<String> {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let (_, mut ops) = operands("rsync", &words);
     let mut asked: Vec<String> = Vec::new();
@@ -198,9 +196,9 @@ fn synced(args: &[String], here: &str, tree: InTree) -> Option<String> {
     let renamed = matches!(&from[..], [one] if Path::new(one).is_file())
         && !to.ends_with('/')
         && !Path::new(&at).is_dir();
-    let puts = !renamed && takes(to, &at, tree);
-    let moves = args.iter().any(|w| w == "--remove-source-files")
-        && from.iter().any(|f| tree(&format!("{f}/README")));
+    let puts = !renamed && takes(to, &at, sought);
+    let moves =
+        args.iter().any(|w| w == "--remove-source-files") && from.iter().any(|f| (sought.place)(f));
     if !puts && !moves {
         return None;
     }
@@ -220,20 +218,14 @@ fn synced(args: &[String], here: &str, tree: InTree) -> Option<String> {
             let put = puts.then(|| normpath(&format!("{at}/{file}")));
             put.into_iter().chain(left)
         })
-        .find(|f| named(f) && tree(f) && kept(f))
+        .find(|f| (sought.file)(f) && kept(f))
 }
 
-// The README of the tree that a `find` of `args` deletes, or None. `handed` is for one whose files an `xargs` hands to a program that
+// The file held that a `find` of `args` deletes, or None. `handed` is for one whose files an `xargs` hands to a program that
 // removes them, and says whether that one takes directories.
 //
-// git is asked first which READMEs lie where it looks, so that nothing is searched where there is none.
-fn swept(
-    args: &[String],
-    handed: Option<bool>,
-    here: &str,
-    main: &str,
-    tree: InTree,
-) -> Option<String> {
+// git is asked first which of them lie where it looks, so that nothing is searched where there is none.
+fn swept(args: &[String], handed: Option<bool>, here: &str, sought: &Sought) -> Option<String> {
     let follows = |w: &&String| ["-H", "-L", "-P"].contains(&w.as_str());
     let (lead, rest) = args.split_at(args.iter().take_while(follows).count());
     let test = |w: &String| w.starts_with(['-', '(', '!']);
@@ -255,10 +247,12 @@ fn swept(
     let ours: Vec<String> = from
         .iter()
         .map(|p| full(p))
-        .filter(|p| tree(&format!("{p}/README")))
+        .filter(|p| (sought.place)(p))
         .flat_map(|p| match p.rsplit_once('/') {
-            Some((dir, file)) if Path::new(&p).is_file() => listed(dir, &KEPT, &[file], tree),
-            _ => listed(&p, &KEPT, &[], tree),
+            Some((dir, file)) if Path::new(&p).is_file() => {
+                listed(dir, &KEPT, &[file], sought.file)
+            }
+            _ => listed(&p, &KEPT, &[], sought.file),
         })
         .collect();
     if ours.is_empty() {
@@ -285,7 +279,7 @@ fn swept(
                 .map(Path::to_string_lossy)
         };
         // a whole checkout but the main one may go: the project keeps the text
-        let whole = above().any(|d| d != main && gone.contains(&format!("{d}/.git")));
+        let whole = above().any(|d| d != sought.main && gone.contains(&format!("{d}/.git")));
         !whole && (gone.contains(file) || (deep && above().any(|d| gone.contains(&*d))))
     })
 }

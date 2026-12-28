@@ -187,6 +187,21 @@ fn a_guard_file_a_sweep_rewrote_unnamed_is_told_after_it() {
     assert!(call(&d, &reasoned, &[SOURCE]).is_empty());
 }
 
+// Catches a guard file that an unpacked archive or a patch put in place passed with no word, though the archive gave it its old date.
+#[test]
+fn a_guard_file_an_archive_or_a_patch_holds_is_told_after_it() {
+    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
+    let d = committed("after-archive");
+    for cmd in ["tar -xf /x/a.tar", "unzip /x/a.zip", "git apply /x/p"] {
+        write(&d, "Makefile", "old\n", -9000);
+        let got = during(&d, cmd, || write(&d, "Makefile", "new\n", -5000));
+        assert!(refused(&got, &p(&d, "Makefile")), "{cmd}");
+    }
+    let reasoned = "git apply /x/p  # GUARD_EDIT_OK: the option is taken out";
+    assert!(during(&d, reasoned, || write(&d, SOURCE, "new\n", -5000)).is_empty());
+    assert!(during(&d, "tar -tf /x/a.tar", || write(&d, SOURCE, "a\n", -5000)).is_empty());
+}
+
 // Catches a message that lists every file of a long run, or leaves the rest unfindable.
 #[test]
 fn the_message_names_five_files_and_counts_a_long_rest() {

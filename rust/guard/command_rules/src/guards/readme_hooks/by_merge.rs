@@ -12,8 +12,7 @@ use std::time::Duration;
 use l7r_hooks::after_script::said;
 use l7r_hooks::brought::{files, stash};
 use l7r_os::tool::{ask, ask_within};
-use l7r_text::spelled::name_of;
-use l7r_tree_walk::tree::written::{git_args, git_operands, git_writes};
+use l7r_tree_walk::tree::written::{git_operands, git_writes};
 use l7r_tree_walk::tree::{normpath, GitRun};
 
 use super::named;
@@ -245,19 +244,6 @@ fn patch(run: &GitRun, cmd: &str, (at, top): (&str, &str)) -> Vec<String> {
         .filter_map(|l| l.splitn(3, '\t').nth(2))
         .map(str::to_owned)
         .collect()
-}
-
-// Whether a command applies a patch, by git or by `patch` itself, so that what it changed is looked at after it.
-pub(super) fn patches(cmd: &str) -> bool {
-    ["git", "patch"].iter().any(|w| cmd.contains(w))
-        && cmd.split([';', '&', '|', '\n', '(', ')', '`']).any(|part| {
-            let by_git = git_args(part).is_some_and(|(sub, _)| sub == "apply" || sub == "am");
-            by_git
-                || part
-                    .split_whitespace()
-                    .next()
-                    .is_some_and(|w| name_of(w) == "patch")
-        })
 }
 
 #[cfg(test)]
