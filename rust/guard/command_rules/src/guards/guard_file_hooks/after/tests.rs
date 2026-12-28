@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::super::judge;
 use super::super::tests::{p, refused, world};
-use super::{hit, text, STARTS, UNNAMED};
+use super::{text, STARTS, UNNAMED};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::testkit::git;
@@ -183,12 +183,15 @@ fn a_command_that_starts_a_script_is_known() {
         "node x.js",
         "source x.env",
         ". ./x",
+        ". env",
+        "x.sh",
+        "x.py; ls",
         "./x",
         "/tmp/x a",
         "tools/x.sh",
         "\"/a b/x\"; ruby x",
     ] {
-        assert!(hit(&STARTS, cmd), "{cmd}");
+        assert!(STARTS.is_match(cmd), "{cmd}");
     }
     for cmd in [
         "make rust-test",
@@ -198,7 +201,7 @@ fn a_command_that_starts_a_script_is_known() {
         "grep python3 x",
         "echo x > /tmp/y.sh",
     ] {
-        assert!(!hit(&STARTS, cmd), "{cmd}");
+        assert!(!STARTS.is_match(cmd), "{cmd}");
     }
 }
 
@@ -236,7 +239,7 @@ fn a_command_that_writes_files_it_does_not_name_is_known() {
         "find x -type f -delete",
         "for f in $(git grep -l a); do echo b >> \"$f\"; done",
     ] {
-        assert!(hit(&UNNAMED, cmd), "{cmd}");
+        assert!(UNNAMED.is_match(cmd), "{cmd}");
     }
     for cmd in [
         "sed -n 1,5p x | grep -i a",
@@ -246,7 +249,7 @@ fn a_command_that_writes_files_it_does_not_name_is_known() {
         "echo $x > y",
         "make rust-test 2>&1",
     ] {
-        assert!(!hit(&UNNAMED, cmd), "{cmd}");
+        assert!(!UNNAMED.is_match(cmd), "{cmd}");
     }
 }
 

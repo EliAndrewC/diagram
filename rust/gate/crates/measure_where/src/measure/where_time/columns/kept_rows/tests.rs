@@ -268,8 +268,9 @@ fn every_definition_that_decides_a_row_is_stamped() {
         "pub fn build(",
         // the tasks a call names
         "pub fn session_names(",
-        "pattern!(TASK_NAMED",
-        "pattern!(T_ARGS",
+        "gated!(TASK_NAMED",
+        "fn names_task(",
+        "    T_ARGS,",
         "    HAND_IN_REF,",
         "pattern!(A_TASK",
         "pattern!(BLOCKS_LINE",

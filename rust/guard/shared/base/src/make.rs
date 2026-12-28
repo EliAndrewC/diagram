@@ -7,6 +7,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 
+use l7r_text::regex::Lazy;
 use l7r_text::shape::{strip_heredocs, strip_quotes};
 
 use crate::escape::used;
@@ -65,7 +66,10 @@ static CALL: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 // The gate's path quoted whole (`"$root/scripts/gates/l7r-gate.sh" rust test`), unquoted before the quotes are blanked.
-static GATE_QUOTED: LazyLock<Regex> = LazyLock::new(|| re(r#""[^"\n]*/l7r-gate\.sh""#));
+static GATE_QUOTED: Lazy = Lazy::new(
+    |t| t.contains("/l7r-gate.sh\""),
+    || re(r#""[^"\n]*/l7r-gate\.sh""#),
+);
 static GOAL: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z][\w-]*$"));
 static SEP: LazyLock<Regex> = LazyLock::new(|| re(r"\s*(?:&&|\|\||;|\n)\s*"));
 static MAKE_HEAD: LazyLock<Regex> =
@@ -73,7 +77,7 @@ static MAKE_HEAD: LazyLock<Regex> =
 static QUICK: LazyLock<Regex> = LazyLock::new(|| re(r"\s+quick\b"));
 // A lone `&` (a job backgrounded, not `&&`, `>&` or `&>`): `POS` reads a call after it but `SEP` does not split there, so `make
 // quick & make done` would be rebuilt as a bare `make & make done`.
-static LONE_AMP: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|[^&>])&(?:[^&>]|$)"));
+static LONE_AMP: Lazy = Lazy::new(|t| t.contains('&'), || re(r"(?:^|[^&>])&(?:[^&>]|$)"));
 
 // The arguments `-C dir`, `-f file`, `-I dir`, `-o file` and `-W file` take, never goals.
 const TAKES_ARG: &[&str] = &[
@@ -283,7 +287,7 @@ fn balanced(text: &str) -> bool {
 pub fn combine(cmd: &str) -> Option<String> {
     if used(cmd, "GATE_OK")
         || cmd.contains("<<")
-        || LONE_AMP.is_match(cmd).unwrap_or(false)
+        || LONE_AMP.is_match(cmd)
         || !cmd.contains("quick")
         || !cmd.contains("done")
     {

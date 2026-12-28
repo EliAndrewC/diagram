@@ -2,28 +2,36 @@
 // builder-done` reads it because its commit is no tool call that a hook could hold to a stated reason. It stands in this crate
 // because the gate's crates may not depend on the guard's binary, and a second copy there would drift from this one.
 
-use std::sync::LazyLock;
-
 use fancy_regex::Regex;
+use l7r_text::regex::Lazy;
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-fn hit(pattern: &Regex, text: &str) -> bool {
-    pattern.is_match(text).unwrap_or(false)
-}
-
-static HOOK_SCRIPT: LazyLock<Regex> = LazyLock::new(|| re(r"/scripts/.*-hooks\.sh$"));
-static HELD_SUITE: LazyLock<Regex> = LazyLock::new(|| re(r"/tests/hooks/test-.*-hooks\.sh$"));
+// Every edit and read asks these of its path, so each is built only for a path that could match.
+static HOOK_SCRIPT: Lazy = Lazy::new(
+    |f| f.ends_with("-hooks.sh"),
+    || re(r"/scripts/.*-hooks\.sh$"),
+);
+static HELD_SUITE: Lazy = Lazy::new(
+    |f| f.ends_with("-hooks.sh"),
+    || re(r"/tests/hooks/test-.*-hooks\.sh$"),
+);
 // The guards' own sources: every file under the `src/` of a crate of `rust/guard/`, data files included, but the test files; each
 // crate's manifest; the two dispatcher scripts; and `l7r-hook`, the launcher that every hook entry of the settings calls.
-static GUARD_SOURCE: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(/rust/guard/(?:[a-z_]+/){0,2}src/.+|/rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|/scripts/hooks/(?:l7r-guard\.sh|l7r-kept\.sh|l7r-hook))$",
-    )
-});
-static GUARD_TEST: LazyLock<Regex> = LazyLock::new(|| re(r"(/tests\.rs|/tests/[^ ]*)$"));
+static GUARD_SOURCE: Lazy = Lazy::new(
+    |f| f.contains("/rust/guard/") || f.contains("/scripts/hooks/l7r-"),
+    || {
+        re(
+            r"(/rust/guard/(?:[a-z_]+/){0,2}src/.+|/rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|/scripts/hooks/(?:l7r-guard\.sh|l7r-kept\.sh|l7r-hook))$",
+        )
+    },
+);
+static GUARD_TEST: Lazy = Lazy::new(
+    |f| f.contains("/tests"),
+    || re(r"(/tests\.rs|/tests/[^ ]*)$"),
+);
 
 // PROCESS: GUARD_EDIT_STATES_REASON.files_held
 // A guard's source: a file under the `src/` of a crate of `rust/guard/` (not its `tests.rs`, nor a file under a `tests/`
@@ -31,7 +39,7 @@ static GUARD_TEST: LazyLock<Regex> = LazyLock::new(|| re(r"(/tests\.rs|/tests/[^
 // `scripts/hooks/l7r-kept.sh`, `scripts/hooks/l7r-hook`.
 #[must_use]
 pub fn source(file: &str) -> bool {
-    hit(&GUARD_SOURCE, file) && !hit(&GUARD_TEST, file)
+    GUARD_SOURCE.is_match(file) && !GUARD_TEST.is_match(file)
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.files_held
@@ -40,13 +48,13 @@ pub fn source(file: &str) -> bool {
 #[must_use]
 pub fn named(file: &str) -> bool {
     let guarded = l7r_text::makefile::top_of(file).is_some()
-        || hit(&HOOK_SCRIPT, file)
+        || HOOK_SCRIPT.is_match(file)
         || file.ends_with("/.claude/settings.json")
         || file.ends_with("/tests/rolls.py")
         || ["switches.toml", "work-budget.json"]
             .iter()
             .any(|name| l7r_text::settings_dir::is_file(file, name));
-    (guarded && !hit(&HELD_SUITE, file)) || source(file)
+    (guarded && !HELD_SUITE.is_match(file)) || source(file)
 }
 
 // Where the guard files stand in a tree, for a look by git, which `named` then picks from. Each is a path git knows, none behind a link,

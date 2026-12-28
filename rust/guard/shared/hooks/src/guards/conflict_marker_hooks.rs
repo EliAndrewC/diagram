@@ -12,9 +12,9 @@
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 
-use fancy_regex::{Captures, Regex};
+use fancy_regex::Captures;
+use l7r_text::regex::Lazy;
 
 use crate::protocol::{Answer, Event, Guard};
 use l7r_base::escape::{enough, escape_or_refuse, Escape};
@@ -44,10 +44,13 @@ pub const EXEMPT: &str = "CONFLICT_MARKERS_OK:";
 // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares
 pub const HEAD_LINES: usize = 40;
 
-static VARIABLE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
-        .unwrap_or_else(|e| unreachable!("{e}"))
-});
+static VARIABLE: Lazy = Lazy::new(
+    |t| t.contains('$'),
+    || {
+        l7r_text::regex::build(r"\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))")
+            .unwrap_or_else(|e| unreachable!("{e}"))
+    },
+);
 
 // A real file-level exemption stands at the start of its line and gives a reason of two words and eight characters, not a `<placeholder>`: a
 // line that only mentions the marker declares nothing.

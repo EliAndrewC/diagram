@@ -11,6 +11,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_text::regex::Lazy;
 use serde_json::Value;
 
 // The escape: the GM's words resuming a parked stage.
@@ -40,8 +41,10 @@ static GIT_MV: LazyLock<Regex> = LazyLock::new(|| {
         l7r_text::spelled::GIT_VALUED.join("|")
     ))
 });
-static WORDS: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"(?<![\w-])GM_RESUMED=(?:"([^"]*)"|'([^']*)'|(\S+))"#));
+static WORDS: Lazy = Lazy::new(
+    |t| t.contains("GM_RESUMED="),
+    || re(r#"(?<![\w-])GM_RESUMED=(?:"([^"]*)"|'([^']*)'|(\S+))"#),
+);
 
 // The parked stages under `root`: each directory and `.rs` file of `rust/parked/src/` but the crate's own `lib.rs`, sorted.
 #[must_use]

@@ -35,6 +35,7 @@ use std::sync::{LazyLock, OnceLock};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use fancy_regex::Regex;
+use l7r_text::regex::Lazy;
 use serde_json::{Map, Value};
 
 use l7r_base::make;
@@ -86,6 +87,13 @@ macro_rules! pattern {
     };
 }
 
+// A pattern asked of every command, built only for a text that `could` hold a match (`l7r_text::regex::Lazy`).
+macro_rules! gated {
+    ($name:ident, $could:expr, $p:expr) => {
+        static $name: Lazy = Lazy::new($could, || re($p));
+    };
+}
+
 pattern!(MANIFEST, r#"(/[^\s`"'<>)]*MANIFEST\.md)"#);
 pattern!(
     FINDING_COUNT,
@@ -120,14 +128,31 @@ pattern!(
 );
 pattern!(NUMBER, r"\b\d+\b");
 // a command's `T=`, quoted or not; of a list (`T="T1,T2"`), the first task only
-pattern!(TASK, r#"\bT=["']?([ST]\d+[a-z]?)\b"#);
+gated!(TASK, |t| t.contains("T="), r#"\bT=["']?([ST]\d+[a-z]?)\b"#);
 // the `T<n>` an agent's brief names (`451 T07: ...`)
-pattern!(TASK_NAMED, r"\b([ST]\d+[a-z]?)\b");
+gated!(TASK_NAMED, names_task, r"\b([ST]\d+[a-z]?)\b");
 pattern!(UNIT, r"\bUNIT:\s*(\S+)");
-pattern!(GITDIR, r"gitdir:\s*(.+)");
+
+// Whether an `S` or a `T` stands before a digit in `text`, as in every task's id. `\d` is any script's digit, so a byte past ASCII counts.
+fn names_task(text: &str) -> bool {
+    let mut pairs = text.as_bytes().windows(2);
+    pairs.any(|p| matches!(p[0], b'S' | b'T') && (p[1].is_ascii_digit() || !p[1].is_ascii()))
+}
 
 fn found(p: &Regex, text: &str) -> bool {
     p.is_match(text).unwrap_or(false)
+}
+
+// [`first_group`] of a pattern built only where it could match.
+fn first_of(p: &Lazy, text: &str) -> Option<String> {
+    let c = p.captures(text)?;
+    c.get(1).map(|m| m.as_str().to_owned())
+}
+
+// The directory that the text of a `.git` file names, to its line's end.
+fn gitdir_of(text: &str) -> Option<String> {
+    let named = text.split_once("gitdir:")?.1.trim().lines().next()?;
+    Some(named.to_owned())
 }
 
 fn first_group(p: &Regex, text: &str) -> Option<String> {
@@ -439,10 +464,7 @@ fn clone_root(cwd: &Path) -> Option<PathBuf> {
 #[must_use]
 pub fn own_git_dir(root: &Path) -> PathBuf {
     let g = root.join(".git");
-    let Some(dir) = std::fs::read_to_string(&g)
-        .ok()
-        .and_then(|t| first_group(&GITDIR, t.trim()))
-    else {
+    let Some(dir) = std::fs::read_to_string(&g).ok().and_then(|t| gitdir_of(&t)) else {
         return g;
     };
     std::fs::canonicalize(root.join(dir.trim())).unwrap_or_else(|_| root.join(dir.trim()))

@@ -110,7 +110,7 @@ pub(super) fn replace_suites(text: &str) -> String {
 // `cmd` with its body gone when the whole call is one `cat` or `tee` storing a heredoc (the shape of `STORED_HEREDOC`, its end read as
 // bash reads it): text being stored names a guard file without writing one, and no other command in the call can run it.
 pub(super) fn without_stored_text(cmd: &str) -> String {
-    let Ok(Some(m)) = STORED_HEREDOC.captures(cmd) else {
+    let Some(m) = STORED_HEREDOC.captures(cmd) else {
         return cmd.to_owned();
     };
     let text = |n: usize| m.get(n).map_or("", |g| g.as_str());
