@@ -114,3 +114,12 @@
 - **Reopens**: a median above 4 turns a task-notification wake over the wakes of the last 100 landed tasks (a GUESS).
 - **Measurements**:
   - `measurements/results/2026-12-24T05-30-00Z/`: 1,041 task-notification wakes of 2026-12-17 to 2026-12-24, median 2 turns, 247 past 4.
+
+## 2026-12-27: a builder's turns counted by a target (S2220)
+
+- **Weighed**: S2211's scripts run by hand at each look, or a make target.
+- **Taken**: `make builder-turns SINCE=<ISO UTC>`: a fix builder's turns by phase, and the calls our guards refused. `lookups_together` is
+  unchanged. The turns it showed to be needless went by `GUARD_EDIT_STATES_REASON.builders_source_at_hand_in` and
+  `BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in`.
+- **Reopens**: its figures no longer agreeing with the transcripts read by hand.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md`.

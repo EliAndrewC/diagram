@@ -11,6 +11,11 @@ fix-yield:      ## [project] did each tooling fix save what it was meant to: its
 tool-yield:     ## [project] every tool measured: how often it runs, how often it changed something, its misfires and what the record cannot see yet (feature 406)   [KIND=guard|target|check|step|review]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure tool-yield --root "$$(git rev-parse --show-toplevel)" $(if $(KIND),--kind "$$KIND")
 
+# PROCESS: TOOL_CALLS_BATCHED.lookups_together
+.PHONY: builder-turns
+builder-turns:  ## [project] where the turns of the fix builders started since a time went, at the mean, the small tasks (1-10 code lines) beside all: reading before the first edit, to the first make decide, to the last hand-in, after it; and the calls refused by the read bar, for a guard file written from the shell and by any guard (S2220)   SINCE=<ISO UTC>
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure builder-turns "$$(git rev-parse --show-toplevel)" $(if $(SINCE),"$(SINCE)")
+
 reads:          ## [project] the bytes builders' tool calls return from named files, whole-output and line-matched (the lines found in those files now and in their history), by UTC day (472 T24; the method: F472/measurements/2026-12-01/472-t05-plan-reads/results.md); RANK=1: every transcript's reads of every .md file - sessions and every agent type, nested_memory attachments - ranked by token cost, streamed (477 T113)   NAME=<path regex> DAY=<YYYY-MM-DD[,...]> [ALSO=<command regex>] [BEFORE=<ISO>] [SKIP="<feature> T<n>"] [TOP=10] | RANK=1 SINCE=<ISO UTC> UNTIL=<ISO UTC> [OVER=20480] [TOP=60]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure reads --root "$$(git rev-parse --show-toplevel)" $(if $(RANK),--rank --since "$(SINCE)" --until "$(UNTIL)" $(if $(OVER),--over "$$OVER",),) $(if $(NAME),--name "$$NAME",) $(if $(DAY),--day "$(DAY)",) $(if $(ALSO),--also "$$ALSO",) $(if $(BEFORE),--before "$(BEFORE)",) $(if $(SKIP),--skip "$(SKIP)",) $(if $(TOP),--top "$(TOP)",)
 

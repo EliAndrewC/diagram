@@ -203,7 +203,7 @@ pub(crate) fn read_context(path: &str) -> Option<&'static str> {
     // A Makefile below the top is told nothing, though an edit of it is held: the notice speaks of the project's.
     let makefile = l7r_text::makefile::top_of(path).is_some();
     let makefile_below = makefile && !project_makefile(path);
-    if !named(path) || budget(path) || makefile_below || scratch(path) {
+    if !named(path) || budget(path) || makefile_below || !held(path) {
         return None;
     }
     Some(if path.ends_with("/tests/rolls.py") {
@@ -381,10 +381,26 @@ fn hazards_left(input: &Value) -> Vec<String> {
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.files_held
-// Whether the file is one this guard holds: a guard file by its name, but not in scratch. `make_only_hooks` reads this
-// for a write from the shell too, so the two hold the same files.
+// Whether the file is one this guard holds: a guard file by its name, but not in scratch nor a guard's source in a builder's tree.
+// `make_only_hooks` reads this for a write from the shell too, so the two hold the same files.
 pub(crate) fn held(file: &str) -> bool {
-    named(file) && !scratch(file)
+    named(file) && !scratch(file) && !asked_at_hand_in(file)
+}
+
+// A guard's source in a builder's tree of the pool (`.worktrees/b6`, `.worktrees/light2`).
+static BUILDERS_SOURCE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"/\.worktrees/(?:b|light)\d+/rust/guard/"));
+
+// PROCESS: GUARD_EDIT_STATES_REASON.builders_source_at_hand_in
+// Whether the reason for an edit of this file is asked by `make builder-done` alone. A hook runs `develop`'s guards, so a guard's source in
+// a builder's tree guards nothing before it lands, and the hand-in, the one way out of that tree, refuses it with no `GUARD=` reason. The
+// files that act in the tree as soon as they are written (the settings' hook entries, `scripts/hooks/`, the Makefile) stay held.
+fn asked_at_hand_in(file: &str) -> bool {
+    file.starts_with('/')
+        && hit(
+            &BUILDERS_SOURCE,
+            &l7r_tree_walk::tree::realpath(Path::new(file)).to_string_lossy(),
+        )
 }
 
 // A guard file by its name alone, wherever it stands.

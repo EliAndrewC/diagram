@@ -128,6 +128,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
       "citation": "// PROCESS: TOOL_CALLS_BATCHED.window_per_session"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: TOOL_CALLS_BATCHED.lookups_together"
     }
   ],
   "named_by": [
@@ -148,6 +152,8 @@
     ".tooling/logs/review-ledger/2026-12-99.md",
     "docs/instructions/builder/common.md",
     "docs/instructions/page-session-rules.md",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/BUILDER_REPORT_FIXED_FORMAT/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/TOOL_CALLS_BATCHED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
@@ -158,6 +164,7 @@
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/ident.json",
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/refs.json",
+    "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
     "docs/process/audits/citation-trials/519-T53.md",
     "docs/process/audits/coordinator-wake-calls.md",
     "docs/process/claims-index.json",
@@ -169,10 +176,23 @@
     "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/batching_hooks.rs",
     "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs",
+    "scripts/make/measure.mk",
     "tests/hooks/test-batching-hooks.sh",
     "tests/hooks/test-wake-calls-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "S2211"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "S2220"
+    },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "470 T60"
@@ -422,6 +442,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs",
       "rule": "TOOL_CALLS_BATCHED.window_per_session"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
     {
       "file": "tests/hooks/test-batching-hooks.sh",

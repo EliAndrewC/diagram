@@ -185,7 +185,7 @@ pub fn matched_by(
 }
 
 // `git -C root <args>`'s output, read lossily; empty where it fails.
-fn git(root: &Path, args: &[&str]) -> String {
+pub(super) fn git(root: &Path, args: &[&str]) -> String {
     l7r_os::spawn::output(
         std::process::Command::new("git")
             .arg("-C")

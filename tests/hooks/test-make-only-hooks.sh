@@ -184,18 +184,22 @@ check "T220's form: python3 - rewriting a hook by a bound name" blocked "cd /x &
 p='scripts/hooks/a-hooks.sh'; s=open(p).read()
 open(p,'w').write(s)
 EOF"
-check "T229: sed -i over a guard source"         blocked "sed -i 's/a/b/' rust/guard/command_rules/src/guards/make_only_hooks.rs"
+# a tree that is no builder's: a builder's own guard sources are asked their reason at its hand-in alone (S2220)
+HELD=/diagram/.worktrees/coordinator
+# Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
+check "S2220: a guard source in a builder's tree" ok      "cd /diagram/.worktrees/b6; sed -i 's/a/b/' rust/guard/src/lib.rs"
+check "T229: sed -i over a guard source"         blocked "cd $HELD; sed -i 's/a/b/' rust/guard/command_rules/src/guards/make_only_hooks.rs"
 check "T229: a heredoc into the dispatcher script" blocked "cat > scripts/hooks/l7r-guard.sh <<'EOF'
 x
 EOF"
 check "T229: a guard's test file is ordinary"    ok      "cat >> rust/guard/command_rules/src/guards/make_only_hooks/tests.rs <<'EOF'
 x
 EOF"
-check "T229: python3 writing a guard source"     blocked "python3 - <<'EOF'
+check "T229: python3 writing a guard source"     blocked "cd $HELD; python3 - <<'EOF'
 open('rust/guard/command_rules/src/guards/make_only_hooks.rs','w').write('x')
 EOF"
-check "T229: sed -i over a guard data file"      blocked "sed -i 's/a/b/' rust/guard/src/guards/house_style_words.tsv"
-check "T229: python3 writing a guard data file"  blocked "python3 - <<'EOF'
+check "T229: sed -i over a guard data file"      blocked "cd $HELD; sed -i 's/a/b/' rust/guard/src/guards/house_style_words.tsv"
+check "T229: python3 writing a guard data file"  blocked "cd $HELD; python3 - <<'EOF'
 open('rust/guard/src/agent_model_rule.txt','w').write('x')
 EOF"
 check "T229: python3 writing a guard test file"  ok      "python3 - <<'EOF'
@@ -326,7 +330,7 @@ EOF
 T63EOF
 )
 check "451 T63: T58's read-only heredoc over the event logs" ok "cd $T63_ROOT && $T63_READ"
-check "...and the same with a writing git option"         blocked "cd $T63_ROOT && ${T63_READ//--since=/--output=}"
+check "...and the same with a writing git option"         blocked "cd $HELD && ${T63_READ//--since=/--output=}"
 
 echo
 echo "3. THE REFUSAL IS USEFUL (FR-006) - it must name the target, not just say no"

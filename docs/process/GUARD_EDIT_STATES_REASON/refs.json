@@ -23,6 +23,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.files_held"
     },
     {
@@ -129,6 +133,7 @@
   "named_by": [
     ".claude/agents/verdict-apply.md",
     ".tooling/logs/review-ledger/2026-12-100.md",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_EDIT_STATES_REASON.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
@@ -145,6 +150,8 @@
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/ident.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/refs.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/why.md",
+    "docs/process/TOOL_CALLS_BATCHED/history.md",
+    "docs/process/TOOL_CALLS_BATCHED/refs.json",
     "docs/process/audits/citation-trials/519-T55.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -198,6 +205,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -269,11 +280,19 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S2220"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "449 T78"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "449 T227"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "449 T229"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -290,6 +309,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "451 T118"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "451 T394"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -405,6 +428,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "rust/guard/command_rules/src/guards/guard_file_hooks.rs"
     },
     {
@@ -481,6 +508,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "S2220"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "491 T56"
     },
     {
@@ -526,6 +557,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/why.md",
       "name": "scripts/gates"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/why.md",
+      "name": "scripts/hooks"
     }
   ],
   "rules": [
@@ -536,6 +571,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "rule": "GUARD_EDIT_STATES_REASON.scratch_free"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -579,6 +618,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
       "rule": "GUARD_EDIT_STATES_REASON.files_held"
     },
     {
@@ -616,6 +659,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
       "rule": "GUARD_EDIT_STATES_REASON.budget_by_its_targets"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
     },
     {
       "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
@@ -660,6 +707,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/forms.rs",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs",
@@ -711,6 +762,10 @@
     },
     {
       "file": "tests/hooks/test-guard-file-hooks.sh",
+      "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
+    },
+    {
+      "file": "tests/hooks/test-guard-file-hooks.sh",
       "rule": "GUARD_EDIT_STATES_REASON.files_held"
     },
     {
@@ -736,6 +791,10 @@
     {
       "file": "tests/hooks/test-guard-file-hooks.sh",
       "rule": "GUARD_EDIT_STATES_REASON.told_on_read"
+    },
+    {
+      "file": "tests/hooks/test-make-only-hooks.sh",
+      "rule": "GUARD_EDIT_STATES_REASON.builders_source_at_hand_in"
     },
     {
       "file": "tests/hooks/test-make-only-hooks.sh",

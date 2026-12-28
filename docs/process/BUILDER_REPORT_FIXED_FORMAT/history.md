@@ -45,3 +45,13 @@
   do, and a part not built is said nowhere else.
 - **Taken**: `small_change_three_lines`. Such a change is under ten code lines, so its commit and its plan section say the rest.
 - **Reopens**: a small change's report that left the session without something it then had to look up.
+
+## The report in a turn of its own, or with the hand-in (2026-12-27, S2220)
+
+- **Weighed**: after its hand-in each of 24 small tasks' builders took exactly two turns, the report and the last message; 347 builders of
+  all sizes took two or more in 318. The report as it was, or written by the hand-in's own command.
+- **Taken**: `written_with_hand_in`. `docs/instructions/builder/common-end.md` says it, which every builder reads; the brief has no room, near its
+  2,000 characters.
+- **Rejected**: the hand-in writing the report itself: it would need every field as an argument, for the same turn saved.
+- **Reopens**: a report that says handed in where nothing was.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md`.

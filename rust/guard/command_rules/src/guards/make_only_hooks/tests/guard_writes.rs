@@ -343,6 +343,38 @@ fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
     }
 }
 
+// A builder's shell write of a guard's source in its own tree passes, and one that also writes a file that acts there at once, or another
+// tree's guard, does not.
+#[test]
+fn a_builders_write_of_a_guards_source_in_its_tree_passes() {
+    // Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
+    let b = "cd /diagram/.worktrees/b6;";
+    let py = "python3 - <<'E'\ndef sub(p,a,b):\n    s=open(p).read(); open(p,'w').write(s.replace(a,b))\nsub('rust/guard/src/lib.rs','a','b')";
+    for (cmd, want) in [
+        (format!("{b} sed -i s/a/b/ rust/guard/src/lib.rs"), "ok"),
+        (format!("{b} {py}\nE"), "ok"),
+        (
+            format!("{b} {py}\nsub('Makefile','a','b')\nE"),
+            "guard-write",
+        ),
+        (
+            format!("{b} sed -i s/a/b/ rust/guard/src/lib.rs scripts/hooks/l7r-hook"),
+            "guard-write",
+        ),
+        (
+            format!("cd /diagram/.worktrees/coordinator; {py}\nE"),
+            "guard-write",
+        ),
+        (
+            format!("{b} sed -i s/a/b/ ../coordinator/rust/guard/src/lib.rs"),
+            "guard-write",
+        ),
+    ] {
+        let got = v(&cmd);
+        assert_eq!(got, want, "{cmd}");
+    }
+}
+
 // A write into a scratch git worktree of a project repository is a guard write, since its commits reach that repository: the worktree
 // on disk, its `.git` pointer read, and one the command itself makes, which no pointer shows yet, so a command naming a `worktree add`
 // is judged by the file's name alone. Scratch beside it stays scratch.

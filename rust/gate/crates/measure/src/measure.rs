@@ -22,8 +22,8 @@ pub use l7r_gate_measure_lane::measure::{
     pool_count, slot_tell, tier_counts, tool_builds, tree_idle,
 };
 pub use l7r_gate_measure_session::measure::{
-    event_log, fix_yield, fresh_tally, guard_log, handover, hook_output, pre_review, reads,
-    review_yield, stepback_bundle, tool_yield, turn_time, wave_report,
+    builder_turns, event_log, fix_yield, fresh_tally, guard_log, handover, hook_output, pre_review,
+    reads, review_yield, stepback_bundle, tool_yield, turn_time, wave_report,
 };
 // The reports of task and gate time are four crates, cut by who else reads them: the sessions' reports read `measure_where` alone, and the
 // hand-in that and `measure_usage`.
@@ -112,6 +112,8 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("docs-audit") => docs_audit::cli(rest, root),
         // which commit brought each bug that was mended, caught up from its last run
         Some("bug-origins") => bug_origins::cli(rest, root, &bug_origins::read::small),
+        // where the fix builders' turns went
+        Some("builder-turns") => builder_turns::cli(rest, &home().join(".claude/projects")),
         // the bytes builders' tool calls return from named files
         Some("reads") => reads::cli(rest, &home()),
         // the trees held against the builder count, replayed from the pool's log
@@ -148,7 +150,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | work-budget-review | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | work-budget-review | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | how-sure | tasks-landed | process-changes | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | builder-turns | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -235,6 +237,7 @@ mod tests {
         assert_eq!(ask(&["tasks-landed", "--nope"]), 2);
         assert_eq!(ask(&["census"]), 2);
         assert_eq!(ask(&["reads"]), 2);
+        assert_eq!(ask(&["builder-turns"]), 2);
         assert_eq!(ask(&["pool-count"]), 2);
         assert_eq!(ask(&["check-changes"]), 2);
         assert_eq!(ask(&["crate-split"]), 2);

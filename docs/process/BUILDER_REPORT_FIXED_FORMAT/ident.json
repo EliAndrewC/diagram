@@ -2,6 +2,7 @@
   "label": "RULED",
   "summary": "A builder reports in fixed fields to a file, and its final message is that file's three-line headline",
   "triggers": [
+    {"kind": "looks", "task": "S2220", "rule": "written_with_hand_in", "figures": {"works": {"by_hand": "the session: `make builder-turns SINCE=<the landing>`, the last hand-in and after it, a builder; 3.2 over all on 2026-12-27, above 2.6 is a miss"}, "unbroken": {"by_hand": "the session: reports in l7r-reports/ since the landing whose STATE says handed in for a task the lane never took; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: builders since the landing whose hand-in's command also writes the report, in the pool trees' transcripts; below half of them is a miss"}}},
     {
       "kind": "event",
       "case": "a report in the format from which the session lacked something it needed"

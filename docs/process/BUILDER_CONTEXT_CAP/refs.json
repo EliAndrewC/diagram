@@ -140,12 +140,16 @@
     "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
+    "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+    "docs/process/BUILDER_REPORT_FIXED_FORMAT/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/CLAUDE.md",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",
+    "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+    "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/why.md",
     "docs/process/PLAN_READ_BY_SECTION/history.md",
@@ -154,6 +158,8 @@
     "docs/process/RESEARCH_SESSION_LOAD_CAPPED/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
+    "docs/process/TOOL_CALLS_BATCHED/history.md",
+    "docs/process/TOOL_CALLS_BATCHED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/builder-read-bar.md",
     "docs/process/audits/builders-context-cap.md",
@@ -164,6 +170,7 @@
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-decisions/part-3.md",
     "docs/process/process-decisions/part-7.md",
+    "rust/gate/crates/measure_session/src/measure/builder_turns.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
@@ -2909,6 +2916,22 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2211-builder-turns/results.md",
       "name": "S2212"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md",
+      "name": "S2210"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md",
+      "name": "S2211"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md",
+      "name": "S2212"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md",
+      "name": "S2220"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/results/2026-12-21T04-17-49Z/commands.txt",

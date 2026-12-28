@@ -7,8 +7,9 @@ bar split before the conversion rollout). Every builder reads both.
 - A builder ENDS at its report and is not kept for follow-up (the GM 2026-11-26): a later fix, even a design that proved wrong,
   goes to a fresh agent briefed from its plan section, commit and report. A message to a builder answers a question it asked
   before it reported (the one exception, the knob `builder-reuse`, is the session's).
-- THE REPORT IS A FILE, THE FINAL MESSAGE THREE LINES (464 T104): after the hand-in, write the full report to the REPORT line's
-  path (`<git common dir>/l7r-reports/<feature>-<task>.md`) as `builder-report-format.md` says, never a draft of it before: notes
+<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in -->
+- THE REPORT IS A FILE, THE FINAL MESSAGE THREE LINES (464 T104): write the full report in the hand-in's own command, `timeout 170 make builder-done ... &&
+  cat > <the REPORT line's path> <<'E'`, as `builder-report-format.md` says, never a draft of it before: notes
   for a builder after you go to `<git common dir>/l7r-handoffs/<feature>-<task>-notes.md`, which a resume names (497 T22); the final message is STATE, one
   FOR THE SESSION line (or `nothing owed`) and that path. WHY: on 2026-11-30 the 30+ reports of 40-80 lines in chat, re-read on
   every later turn, were the session's largest share of tokens.

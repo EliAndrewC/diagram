@@ -9,6 +9,8 @@ A guard file is edited only with its reason stated
   `scripts/hooks/l7r-guard.sh`, `l7r-kept.sh` and `l7r-hook`. The guards' tests and suites are free.
 - `scratch_free`: such a name under `/tmp`, `$TMPDIR` or the sweep's `.git/l7r-tmp-kept` is free, unless its real path is in a project tree or in a git worktree of one,
   or the shell command writing it names `CDPATH` or `worktree add`.
+- `builders_source_at_hand_in`: a guard's source under `rust/guard/` in a builder's tree of the pool is written freely, by a shell or the Edit
+  tool, and its reason is asked once: `make builder-done` refuses it with no `GUARD="<reason>"`. Every other guard file is held there too.
 - `permit_an_hour`: a permit covers the one file it names for 60 minutes. It is refused for a file that is no guard file, for a
   short reason and for a file in no repository.
 - `makefile_permit_only`: the root Makefile, and each file it includes, takes a permit alone; an edit adding the marker is refused, and

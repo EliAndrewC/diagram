@@ -49,14 +49,19 @@ check blocked "$ROOT/.settings/switches.toml"
 check blocked "$ROOT/.settings/switches.toml" "x" "Write"
 check blocked "$ROOT/rust/gate/crates/trials/work-budget.json"  # feature 443 T03: the work budgets, written by make budget-set / budget-change
 check blocked "$ROOT/rust/gate/crates/trials/work-budget.json" "x" "Write"
+# a tree that is no builder's, since a builder's own sources are asked their reason at its hand-in alone (S2220)
+HELD=/diagram/.worktrees/coordinator
+# Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
+check ok "/diagram/.worktrees/b6/rust/guard/src/main.rs"
+check blocked "/diagram/.worktrees/b6/scripts/hooks/l7r-guard.sh"
 # feature 449 T229 - the guards' own sources (the port moved what a guard refuses into rust/guard/src/ and the dispatcher script)
-check blocked "$ROOT/rust/guard/command_rules/src/guards/make_only_hooks.rs"
-check blocked "$ROOT/rust/guard/command_rules/src/guards/make_only_hooks.rs" "x" "Write"
-check blocked "$ROOT/rust/guard/shared/tree_walk/src/tree.rs"
-check blocked "$ROOT/rust/guard/src/main.rs"
-check blocked "$ROOT/rust/guard/Cargo.toml"
-check blocked "$ROOT/rust/guard/src/agent_model_rule.txt"  # the data files a guard reads are guard sources too
-check blocked "$ROOT/rust/guard/src/guards/house_style_words.tsv"
+check blocked "$HELD/rust/guard/command_rules/src/guards/make_only_hooks.rs"
+check blocked "$HELD/rust/guard/command_rules/src/guards/make_only_hooks.rs" "x" "Write"
+check blocked "$HELD/rust/guard/shared/tree_walk/src/tree.rs"
+check blocked "$HELD/rust/guard/src/main.rs"
+check blocked "$HELD/rust/guard/Cargo.toml"
+check blocked "$HELD/rust/guard/src/agent_model_rule.txt"  # the data files a guard reads are guard sources too
+check blocked "$HELD/rust/guard/src/guards/house_style_words.tsv"
 check blocked "$ROOT/scripts/hooks/l7r-guard.sh"
 check blocked "$ROOT/scripts/hooks/l7r-guard.sh" "x" "Write"
 check blocked "$ROOT/scripts/hooks/l7r-hook"  # feature 451 T169: the hook entries' launcher, which chooses the dispatcher

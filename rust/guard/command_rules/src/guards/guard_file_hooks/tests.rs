@@ -700,6 +700,46 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     assert!(refused_here);
 }
 
+// A guard's source in a builder's tree is free until the hand-in asks its reason. Catches the freedom reaching a file that acts in that tree
+// at once, another tree's guards, or, through `..`, a tree beside the builder's.
+#[test]
+fn a_guards_source_in_a_builders_tree_is_held_by_the_hand_in_alone() {
+    // Asserts GUARD_EDIT_STATES_REASON.builders_source_at_hand_in.
+    let b = "/diagram/.worktrees/b6";
+    for free in [
+        "src/lib.rs",
+        "session/Cargo.toml",
+        "shared/lane/src/tiers.rs",
+    ] {
+        for tree in [b, "/diagram/.worktrees/light2"] {
+            let file = format!("{tree}/rust/guard/{free}");
+            assert!(!super::held(&file), "{file}");
+            assert!(l7r_paths::guard_files::named(&file), "{file}");
+        }
+    }
+    for kept in [
+        "/Makefile",
+        "/scripts/make/a.mk",
+        "/scripts/hooks/l7r-guard.sh",
+        "/.claude/settings.json",
+        "/.settings/switches.toml",
+        "/../coordinator/rust/guard/src/lib.rs",
+    ] {
+        assert!(super::held(&format!("{b}{kept}")), "{kept}");
+    }
+    for tree in [
+        "/diagram",
+        "/diagram/.worktrees/coordinator",
+        "/diagram/.worktrees/land",
+    ] {
+        let file = format!("{tree}/rust/guard/src/lib.rs");
+        assert!(super::held(&file), "{file}");
+    }
+    assert!(super::held(
+        "rust/guard/x/.worktrees/b6/rust/guard/src/lib.rs"
+    ));
+}
+
 // `$TMPDIR` is scratch where it names a place of its own - not `/`, the home directory or a place holding it - and a
 // project tree under it stays one.
 #[test]

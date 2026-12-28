@@ -7,6 +7,7 @@ A builder reports in fixed fields to a file, and its final message is that file'
 - `unbuilt_named`: each part of the task line that was not built is named in it, with the task that holds it or why it was dropped.
 - `small_change_three_lines`: the report on a change under ten code lines is three lines: the state, what was not built or was found and
   filed, and what the session must do.
+- `written_with_hand_in`: the file is written in the hand-in's own command, after `&&`, so that it stands only where the work was handed in.
 - `headline_only`: the final message is three lines - the state, the one thing the session must do or `nothing owed`, and the
   file's path. The session opens the file only where the headline flags a need.
 - `caps_held`: `BUILT` has at most 8 bullets of 400 characters, and only the first table is given whole. The caps are guesses.

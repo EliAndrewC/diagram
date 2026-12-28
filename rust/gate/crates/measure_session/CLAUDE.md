@@ -11,5 +11,6 @@ Paths are under `src/`.
 | `measure/stepback_bundle.rs` | `make step-back`, the hourly checkpoint's bundle |
 | `measure/tool_yield.rs`, `fix_yield.rs`, `review_yield.rs` | whether a tool, a fix or a review check changes anything |
 | `measure/turn_time.rs`, `wave_report.rs`, `fresh_tally.rs`, `hook_output.rs` | time a turn by context size; a wave's cost; failures on unused seeds; the bytes hooks add to a transcript |
+| `measure/builder_turns.rs` | `make builder-turns`: a fix builder's turns by phase, and the calls our own guards refused |
 | `measure/handover.rs` | `make coordinator-handover` |
 | `measure/pre_review.rs`, `pre_review/` | `make pre-review-figures`: the builder pre-review trial (`BUILDER_PRE_REVIEW`) |
