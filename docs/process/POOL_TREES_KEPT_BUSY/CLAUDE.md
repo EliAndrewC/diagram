@@ -41,7 +41,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `dry_list_said`: a run list with fewer tasks the runner can start than free trees wakes the session once, with the count the GM's
   hold keeps back; under `make designate`, `designated_short_said` says it.
 - `too_early_held_off`: a task whose builder stopped before building is passed over until the time or landings its report names (each on
-  `develop`), or 4 hours (a GUESS) where it names none, or until its own line or file changes, a later builder of it is briefed or
+  `develop`), or 4 hours (a GUESS) where it names none, or until its own line or file changes (a note folded into it aside), a later builder of it is briefed or
   `make pool-hold CLEAR=1` lifts it; never a lane repair. `make prioritize` lifts none and says each it leaves standing. So is built work whose report says
   `NOT met` and names one; it keeps its tree, and is briefed there first once the hold ends.
 - `answered_taken_up`: a stopped builder's task whose question, or refused hand-in, the session answered in a handoff of the task is briefed

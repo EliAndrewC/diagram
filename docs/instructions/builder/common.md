@@ -40,6 +40,9 @@ THE PROJECT'S RULES: you launch without the root CLAUDE.md. What you need of the
 <!-- PROCESS: BUILDER_CONTEXT_CAP.stop_point_split -->
 THE STOP POINT: end where your block's STOP POINT line says. The claims round is the coordinating session's: you run no claims command
 and dispatch no `claims-triage` or `impl-drift`; the promotion asks what is owed (516 T19).
+<!-- PROCESS: POOL_TREES_KEPT_BUSY.too_early_held_off -->
+A LANDING YOUR WORK WAITS ON that `develop` does not hold is never waited out or polled for: end as `stopped before building`, or
+`NOT met`, with `until <it> lands` (`docs/instructions/builder-report-format.md`), which holds the task off till then.
 
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->
 THE REVIEW TIER is said in your block. At `builder` every step in these files stands as written; past it, do as the block's STOP POINT

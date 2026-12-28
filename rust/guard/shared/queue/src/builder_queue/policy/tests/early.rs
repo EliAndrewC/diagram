@@ -122,6 +122,13 @@ fn a_task_changed_since_its_builder_stopped_is_offered_again() {
     // as it read at the move: held still
     std::fs::write(&file, &first).unwrap();
     assert_eq!((held(), offered()), (1, false));
+    // a note folded into it is no change: whoever filed it mended no reason (S2349, briefed 29 hours early)
+    let note = "      folded in: a look's finding\n";
+    let noted = l7r_records::features::task_view::with_notes(&first, note).unwrap();
+    assert!(noted.contains(note));
+    std::fs::write(&file, noted).unwrap();
+    assert_eq!((held(), offered()), (1, false));
+    std::fs::write(&file, &first).unwrap();
     // not read now: no change is seen
     assert_eq!(reads(&clone, "462 T9999"), None);
     hold("462 T9999", "0");

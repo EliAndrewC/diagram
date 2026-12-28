@@ -5,7 +5,7 @@
 // changed: the time its STATE names (`not before <utc>`) has passed, the task it names (`until <feature> T<n> lands`) is ticked on
 // `develop`, the lane repair it names (`until r<n> lands`) is no longer open and its commit on `develop` ([`Landings`]), or, where it names none of these, [`EARLY_S`] since the move.
 // The hold ends before that once the task itself reads differently than it did at the move ([`READS`]: its line, and its own file's
-// text), since whoever changed it may have mended the reason, once a later builder of it is briefed, by hand or by the runner
+// text, the notes folded into it aside), since whoever changed it may have mended the reason, once a later builder of it is briefed, by hand or by the runner
 // ([`briefed_since`]), whose own end says what holds it then, and once `make pool-hold CLEAR=1` lifts it ([`clear`]).
 // So is one whose builder built it and waits on others ([`BUILT`]), whose report names what it waits for; its tree still holds it, so once
 // its hold ends it is a stopped builder's task ([`waited`], `crate::handout::idle::stopped`).
@@ -39,7 +39,7 @@ pub const BUILT: &str = "built";
 // What stands between the names of an [`EARLY`] move's `after`, where it waits for several.
 pub const AND: &str = ", ";
 
-// How the task `name` reads now, as [`READS`] keeps it: a hash of its line and its own file's text. None where it is not read, by a
+// How the task `name` reads now, as [`READS`] keeps it: a hash of its line and its own file's text, its folded notes aside. None where it is not read, by a
 // failed read too. It is read through the coordinator's tree of `clone`'s repository, whichever checkout asks: another's switch record may
 // send the read elsewhere than the move's, and the task would seem changed.
 #[must_use]

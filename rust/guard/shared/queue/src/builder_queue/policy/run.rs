@@ -243,7 +243,8 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
 }
 
 // What the task `name` (`462 T533`) says of itself under `clone`, read where [`mark`] reads its box: its line, and the text of its own
-// file where it has one. None for a repair's id, and where no box of it is read.
+// file where it has one, less the notes folded into it: whoever files one says nothing of why a builder stopped (S2446), and a file
+// with none reads as before it had any. None for a repair's id, and where no box of it is read.
 pub(super) fn said_of(clone: &Path, name: &str) -> Option<String> {
     let (key, id) = name.split_once(' ')?;
     let d = feature_dir(clone, key)?;
@@ -252,7 +253,8 @@ pub(super) fn said_of(clone: &Path, name: &str) -> Option<String> {
     let text = l7r_records::features::task_view::holding(&files, id)
         .and_then(|f| f.task.as_ref().ok())
         .map_or("", |t| t.text.as_str());
-    Some(format!("{line}\n{text}"))
+    let text = l7r_records::features::task_view::notes_of(text).1;
+    Some(format!("{line}\n{}", text.trim_start_matches('\n')))
 }
 
 // The box's line of the task `name` under `clone`, its title and tags alone ([`said_of`]).

@@ -89,3 +89,13 @@
   The whole log watched: each start writes there, so each pick would rank afresh, as before S1751.
 - **Taken**: the tasks held off compared at each pick (`policy/sweep.rs`), so a hold lifted or lapsed counts at the next pick too.
 - **Reopens**: a task started again within 10 minutes (a GUESS) of its hold, the hold not lifted and the task unchanged.
+
+## A folded note lifted a hold (2026-12-28, S2446, `too_early_held_off`)
+
+- **Weighed**: a further attempt after S163, not enough because of a plain bug: it took any change of the task's file for a mended reason, a
+  note folded into it too. S2349's hold to the 29th ended after 38 minutes so (2026-12-28). Its S2374 case was S1999's, not yet on `develop`.
+  The folded notes left out of what is compared, against a text change lifting only a hold that names nothing.
+- **Rejected**: the latter: a named wait is mended by a new plan or kind too, as S163 meant.
+- **Taken**: `too_early_held_off` as it now reads, and a builder told never to wait out a landing.
+- **Reopens**: a task briefed again before what its hold names, after a change that was a note alone, or a hold a filed note should have lifted.
+

@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.queue_file -->"
     },
     {
+      "file": "docs/instructions/builder/common.md",
+      "citation": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.too_early_held_off -->"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.unread_wait_refused`"
     },
@@ -403,6 +407,7 @@
     "Makefile",
     "docs/generated/make-targets.html",
     "docs/instructions/builder-brief.md",
+    "docs/instructions/builder/common.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
@@ -728,6 +733,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1999"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S2134"
     },
     {
@@ -741,6 +750,18 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S2222"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S2349"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S2374"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S2446"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -1924,7 +1945,15 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S2349"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S2445"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S2446"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -2843,6 +2872,10 @@
     {
       "file": "docs/instructions/builder-brief.md",
       "rule": "POOL_TREES_KEPT_BUSY.queue_file"
+    },
+    {
+      "file": "docs/instructions/builder/common.md",
+      "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
