@@ -112,6 +112,17 @@ fi
 # PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused
 # PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unbuilt_exempt
 touched_specs=$(sed -n 's|.$|&/spec.md|p' <<< "$spec_dirs")
+# PROCESS: REVIEW_OWED_ON_OCCASION.failed_ask_refused
+# GUARD_EDIT_OK: S1989 - A YES-OR-NO ASK KEEPS ITS EXIT AND ITS WORDS. The arbiter's two threw both away, so a tool that did not run read
+# as a spec with no verdict: a reviewed spec was refused so once (the sync suite, 2026-12-26) and nothing told why. `answered <word>...`
+# returns the exit (0 yes, 1 no, any other a failure) and leaves what the tool said in SAID
+answered() {
+  local rc err
+  err="$(mktemp)"
+  "$RG_HERE/l7r-gate.sh" "$@" 2>"$err"; rc=$?
+  SAID="$(tail -n 8 "$err")"; rm -f "$err"
+  return "$rc"
+}
 for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); do
   [ -f "$spec" ] || continue
   # A FILED SPEC IMPLEMENTS NOTHING (feature 330): deferred work is filed as a feature whose spec.md says
@@ -144,13 +155,19 @@ for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); d
   # verdict are asked of `l7r-gate arbiter spec-owes` (`spec_owes` in rust/gate/crates/arbiter/src/arbiter.rs),
   # which `make file-staged` asks too before it files a feature's directory, so a filing never puts on staging what this refuses
   # (lane-68, 2026-12-01: eight unreviewed specs filed). Its exit is 1 where the spec owes, so a gate that cannot run it refuses.
-  if ! "$RG_HERE/l7r-gate.sh" arbiter spec-owes "$(dirname "$spec")" 2>/dev/null; then
+  answered arbiter spec-owes "$(dirname "$spec")"; rc=$?
+  if [ "$rc" -gt 1 ]; then
+    printf '\n\033[1mREVIEW GATE: `l7r-gate arbiter spec-owes` failed (exit %s), so whether %s has its verdict is unknown.\033[0m\n' "$rc" "$spec"
+    printf '%s\n' "$SAID"
+    fail="$fail $spec"; rules="$rules spec-unknown"
+  elif [ "$rc" -eq 1 ]; then
     printf '\n\033[1mREVIEW GATE: %s has no fidelity verdict.\033[0m\n' "$spec"
     printf 'docs/process/feature-work/part-1.md: a specification is reviewed against the GM'"'"'S OWN WORDS before\n'
     printf 'implementation, by someone other than its author. Run the `spec-fidelity` subagent in\n'
     printf 'Mode 2, give it the GM request VERBATIM (not the plan - a spec checked against its own\n'
     printf 'plan is tested for self-consistency, which a wrong spec passes), and record the verdict\n'
     printf 'in a "## Review history" section.\n'
+    [ -z "$SAID" ] || printf 'The tool also said: %s\n' "$SAID"
     fail="$fail $spec"
   fi
 done
@@ -353,12 +370,16 @@ while IFS=$'\t' read -r unit _ verdict rec_key now_content carried occasion <&3;
     # GUARD_EDIT_OK: feature 451 T199 - the content-key compare is the prereq reader's `carried`, one copy of the rule: the sheet is
     # what the reviewer read, or moved only by an edit a clean change-scoped round judged (`make review-fixed`, a nitpick fixed)
     passed+=("$unit")   # the engine moved, but this unit's sheet is what the reviewer read
-  elif [ "$now_content" != "-" ] && ( cd "$ROOT" && "$RG_HERE/l7r-gate.sh" arbiter unit-ruled "$unit" "$now_content" ) 2>/dev/null; then
+  elif [ "$now_content" != "-" ] && { answered arbiter unit-ruled "$unit" "$now_content"; rc=$?; [ "$rc" -eq 0 ]; }; then
     passed+=("$unit")   # GUARD_EDIT_OK: feature 374 batch 5 - the round arbiter ACCEPTED this unit on the sheet as it reads now: its ruling
         # stands for the verdict, as a spec review's does (an accepted sheet's last verdict was NEEDS-WORK at an older key)
   else
     printf '\n\033[1mREVIEW GATE: %s has a %s verdict at engine key %s, but the tree being pushed is %s.\033[0m\n' "$unit" "$verdict" "${rec_key:0:12}" "${tree_key:0:12}"
-    printf 'The content moved again after that review: dispatch it again (`make verify`), within the two-round cap.\n'
+    if [ "$now_content" != "-" ] && [ "$rc" -gt 1 ]; then
+      printf 'Whether the arbiter accepted it as it stands is unknown: `l7r-gate arbiter unit-ruled` failed (exit %s).\n%s\n' "$rc" "$SAID"
+    else
+      printf 'The content moved again after that review: dispatch it again (`make verify`), within the two-round cap.\n'
+    fi
     fail="$fail $unit"; rules="$rules map-stale-verdict"
   fi
 done 3<<<"$owed_rows"
@@ -390,6 +411,7 @@ if [ -n "$fail" ]; then
     *spec.md*)
       case "$rules" in
         *map-*|*unit-*|*occasions-*) guard_log review-gate blocked "$fail" spec-and-map ;;  # GUARD_EDIT_OK: feature 294 - the unit and occasions refusals are the map half
+        *spec-unknown*) guard_log review-gate blocked "$fail" spec-unknown ;;
         *)      guard_log review-gate blocked "$fail" spec-no-verdict ;;
       esac ;;
     *)

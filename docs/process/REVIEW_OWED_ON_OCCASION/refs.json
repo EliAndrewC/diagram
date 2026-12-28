@@ -231,6 +231,10 @@
     },
     {
       "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.failed_ask_refused"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
       "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
     },
     {
@@ -408,6 +412,10 @@
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "S1989"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
       "name": "385 T22"
     },
     {
@@ -553,6 +561,10 @@
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
       "name": "tests/hooks/test-pair-hooks.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "S1989"
     }
   ],
   "rules": [

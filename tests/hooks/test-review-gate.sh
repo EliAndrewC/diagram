@@ -399,8 +399,10 @@ has "...the list asked once, nothing asked for a unit alone" r6 '[ "$(asks r6 "r
 # Asserts REVIEW_OWED_ON_OCCASION.failed_ask_refused.
 # S1819: AN ASK THAT FAILS REFUSES, each of them. The gate's script beside a launcher that fails the one ask named in ../../.git/fails, as a build
 # of the tool that does not know the flag does, and hands every other to the real one
-mkdir -p "$T/oldtool/scripts/gates"; cp "$GATE" "$T/oldtool/scripts/gates/"; ln -s "$(cd "$HERE/../../scripts/hooks" && pwd)" "$T/oldtool/scripts/hooks"
-printf '#!/bin/sh\ncase " $* " in *" $(cat ../../.git/fails) "*) echo "unrecognized arguments: $(cat ../../.git/fails)" >&2; exit 2 ;; esac\nexec "%s" "$@"\n' "$(cd "$HERE/../../scripts/gates" && pwd)/l7r-gate.sh" > "$T/oldtool/scripts/gates/l7r-gate.sh"
+mkdir -p "$T/oldtool/scripts/gates"; cp "$GATE" "$T/oldtool/scripts/gates/"
+# (the library copied, not linked: its log writer asks the launcher two folders up, which by a link is the real one, with no build for $T)
+mkdir -p "$T/oldtool/scripts/hooks"; cp -r "$HERE/../../scripts/hooks/lib" "$T/oldtool/scripts/hooks/lib"
+printf '#!/bin/sh\ncase " $* " in *" $(cat ../../.git/fails) "*) echo "unrecognized arguments: $(cat ../../.git/fails)" >&2; exit "$(cat ../../.git/fails-by 2>/dev/null || echo 2)" ;; esac\nexec "%s" "$@"\n' "$(cd "$HERE/../../scripts/gates" && pwd)/l7r-gate.sh" > "$T/oldtool/scripts/gates/l7r-gate.sh"
 chmod +x "$T/oldtool/scripts/gates/l7r-gate.sh"
 failing() { # repo, the ask that fails: refused, the ask named and its own words shown
   local o rc; o=$(cd "$(tree "$1")" && echo "$2" > "$G/fails" && "$T/oldtool/scripts/gates/review-gate.sh" main..HEAD 2>&1); rc=$?
@@ -411,6 +413,19 @@ b1 r6b 'touch ../../.git/redrawn'
 has "...and --undrawn, on a push that touches a map's spec" r6b 'failing r6b --undrawn'
 has "...asked too where the tool cannot say whether a drawing is made from the change" r6b \
   'echo drawn-from > "$G/fails"; "$T/oldtool/scripts/gates/review-gate.sh" main..HEAD > /dev/null 2>&1; [ -f "$G/redrawn" ]'
+# S1989: the arbiter's two yes-or-no asks too: a tool that fails is no missing verdict, and no missing ruling
+mkrepo r6c; printf '# spec\n\n## Review history\nRound 1 - FAITHFUL\n' > specs/open/features/900-x/spec.md; echo work >> seed.txt; git add -A; git commit -qm s
+gone() { ( cd "$(tree "$1")" && echo "$2" > "$G/fails" && "$T/oldtool/scripts/gates/review-gate.sh" main..HEAD 2>&1 ); }  # the gate's words where ask $2 fails
+has "a reviewed spec, the tool failing: refused as unknown with the tool's words, not as unreviewed" r6c \
+  'o=$(gone r6c spec-owes); rc=$?; [ "$rc" != 0 ] && grep -q "spec-owes. failed (exit 2)" <<<"$o" && grep -q "unrecognized arguments: spec-owes" <<<"$o" && ! grep -q "has no fidelity verdict" <<<"$o"'
+has "...in the guard log by its own rule" r6c 'grep -rq "spec-unknown" "$GUARD_LOG_DIR"'
+has "...and shipped once the tool answers" r6c 'gone r6c none'
+has "...a tool that ends 1, as the launcher's own refusals do, has its words under the refusal" r6c \
+  'echo 1 > "$G/fails-by"; o=$(gone r6c spec-owes); rc=$?; [ "$rc" != 0 ] && grep -q "The tool also said: unrecognized arguments: spec-owes" <<<"$o"'
+( cd "$(tree r6)" && sed -i 's/"engine_key":"k"/"engine_key":"old"/' "$G"/review-verdicts/glyph-check--*--m.json )
+has "a stale verdict, the ask for the arbiter's ruling failing: refused, saying so" r6 \
+  'o=$(gone r6 unit-ruled); rc=$?; [ "$rc" != 0 ] && grep -q "unit-ruled. failed (exit 2)" <<<"$o" && grep -q "unrecognized arguments: unit-ruled" <<<"$o"'
+has "...and with the ask answered, the review is asked again" r6 'o=$(gone r6 none); [ $? != 0 ] && grep -q "dispatch it again" <<<"$o" && ! grep -q "unit-ruled. failed" <<<"$o"'
 # GUARD_EDIT_OK: feature 294 D2 - the rendering waiver is gone; drawing or placement code that moved must DECLARE its occasions
 mkrepo r3 withmap; mkdir -p .tooling specs/open/features/901-r map-data
 echo 'X = 1' > map-data/placer.py

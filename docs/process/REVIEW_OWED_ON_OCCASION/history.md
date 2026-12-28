@@ -175,3 +175,14 @@
 - **Taken**: `occasion_declared` reads it from `plan.md`, since an open feature has no `tasks.md` (`TASK_IS_ITS_OWN_FILE.no_list_in_open`). A
   `tasks.md` is still read beside it, so that a section that only moved is no new declaration against a base from before.
 - **Reopens**: a declaration written in a plan that the review check did not see.
+
+## The arbiter's two asks as well (2026-12-28, S1989)
+
+- **Weighed**: a further attempt after S1819, not enough because the rule was too loose: it named the asks whose failure let a push
+  through. `arbiter spec-owes` and `arbiter unit-ruled` refuse when they fail, so they were left throwing their error away; that, against
+  the failure named.
+- **Rejected**: left so: a spec with its verdict was refused as having none, once in 6 runs of the sync suite on 2026-12-26, and nothing
+  said why. The cause of that one failure was not found.
+- **Taken**: `failed_ask_refused` covers the two. An exit past 1 is refused as unknown, `spec-unknown` in the guard log for a spec. An
+  exit of 1 is still the answer no, with whatever the tool said printed under it, since the launcher's own refusals end 1 too.
+- **Reopens**: a `spec-unknown` row in the guard log: its refusal names the cause that was not found here.

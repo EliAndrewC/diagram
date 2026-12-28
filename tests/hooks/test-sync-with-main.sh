@@ -12,8 +12,9 @@
 set -uo pipefail
 # the suite's own runs start clean: the lane's make land (once 451 T88's land-alone's) exports SYNC_BACKUP=off and
 # L7R_LAND_ALONE=1, which every scratch run here would otherwise inherit (cases 10-11 then saw no backup); and a caller's
-# L7R_GATE_STALE_OK read as the hook's own in case 43's sync-in by hand (511 T18, 2026-12-23)
-unset SYNC_BACKUP L7R_LAND_ALONE L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_TOOLS
+# L7R_GATE_STALE_OK read as the hook's own in case 43's sync-in by hand (511 T18, 2026-12-23);
+# and a builder's exported feature, whose glyph-landing mark case 05's push then cleared in place of the fixture's own (S1989)
+unset SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY SYNC_BACKUP L7R_LAND_ALONE L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_TOOLS
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SYNC="$HERE/../../scripts/sync-with-main.sh"
 source "$HERE/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
