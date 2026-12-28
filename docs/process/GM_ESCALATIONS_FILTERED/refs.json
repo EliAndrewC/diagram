@@ -424,6 +424,7 @@
     "docs/process/RESEARCH_BEFORE_GUESS/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/audits/citation-trials/522-T07.md",
@@ -1018,7 +1019,15 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "name": "S2044"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
       "name": "S2057"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "name": "S2090"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
@@ -1031,6 +1040,14 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
       "name": "S2284"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "name": "S2511"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-24T10-09-00Z/commands.txt",

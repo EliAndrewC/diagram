@@ -355,6 +355,18 @@
       "name": "S2168"
     },
     {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
+      "name": "S2246"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
+      "name": "S2248"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
+      "name": "S2266"
+    },
+    {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/why.md",
       "name": "tests/hooks/test-guard-log.sh"
     }
