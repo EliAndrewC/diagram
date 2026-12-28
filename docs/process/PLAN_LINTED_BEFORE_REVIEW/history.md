@@ -118,3 +118,14 @@
 - **Rejected**: a decision's label on the line: `GUESS` said once would pass a section that measured nothing.
 - **Taken**: `section_labeled_once`; the refusal names the line, and `make plan-section` tells it before the section is written.
 - **Reopens**: a plan review returned because the line's method was not the one behind a figure.
+
+## 2026-12-28: one refusal says all it can, and the label's refusal stays (S2281, `all_at_once`)
+
+- **Weighed**: a further attempt after 451 T25, not enough because of another thing: it joined the lint's findings, and the check on a process
+  rule, built later (529 T05, S2095), stopped at its first fault inside. Its `Reopens` came true: of 189 runs refused right after a refused
+  one, 77 were told a later stage of that check. 477 T331, on where a finding stands, is another trouble.
+- **Weighed**: an unlabeled figure told and let through. Refusals for labels alone were 84 of 824 runs before S2002 and 3 of 1,738 since
+  (`measurements/2026-12-28/s2281-decide-refusals/results.md`).
+- **Rejected**: letting it through: its reviewer returns an unlabeled figure unread, so a dispatch would be lost where a rerun of 15 seconds is.
+- **Taken**: the rule, the six questions and the entries to read are told in one refusal. A `rule` field written in quotes is read as its value.
+- **Reopens**: a second refusal for what the first could have told, or label-only refusals again above 1 in 50 runs (a GUESS).

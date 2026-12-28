@@ -69,6 +69,45 @@ fn an_attempt_no_answer_names_is_told_before_the_review() {
     assert_eq!(change_note(&tree, &dir, "T07"), "");
 }
 
+// Would catch a builder refused for its rule alone, then for the questions, then for the attempts to name: of 189 runs refused right after
+// a refused one, 77 told such a later stage (S2281).
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.block_asked.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once.
+#[test]
+fn the_rule_the_questions_and_the_attempts_are_told_in_one_refusal() {
+    let tree = TempDir::new("change-at-once");
+    let left = "T07's answer 2 leaves out 1 of the history entries";
+    let gone = "T07's section holds none of the questions on a process change for T07: add this";
+    let of = |field: &str, plan: &str| {
+        let dir = filed(&tree, field);
+        plan_files(&dir, format!("# Plan\n{plan}"));
+        put(
+            &tree,
+            "docs/process/A/history.md",
+            "## Tried (S5)\n\n`one`\n",
+        );
+        change_refusal(&tree, &dir, "T07", None).unwrap()
+    };
+    let why = of("serves A.one", "");
+    assert!(why.starts_with(gone) && why.contains(left), "{why}");
+    let open = block(WHOLE).replace("a first attempt", "");
+    let why = of("serves A.one", &open);
+    let told = why.contains("3 not answered. An answer");
+    assert!(told && why.contains(left), "{why}");
+    // which attempts are left out is not known before the rule is
+    for (field, head) in [
+        ("unsettled", "T07 names no process rule."),
+        ("the lane", "T07's field `rule`"),
+    ] {
+        let why = of(field, "");
+        let told = why.starts_with(head) && why.contains(gone);
+        assert!(told && !why.contains(left), "{why}");
+        let why = of(field, &block(WHOLE));
+        let more = why.contains("owes this too");
+        assert!(why.starts_with(head) && !more, "{why}");
+    }
+}
+
 // Would catch "no rule" sent to a reviewer for a bug in a file that carries a rule, with no rule looked at; and one held up that names the
 // rule it was weighed against, or whose files cite none that stands.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused.

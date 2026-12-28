@@ -80,20 +80,42 @@ fn unsaid(root: &Path, section: &str, block: &Block) -> Option<String> {
     })
 }
 
-// Why `task` of the feature at `dir`, in the tree at `root`, is not ready for its plan check, None where it is. `host` is the task whose
-// section it was built inside, where its questions are then answered.
+// Why `task` of the feature at `dir`, in the tree at `root`, is not ready for its plan check, None where it is: its rule, its questions and the
+// earlier attempts its answers leave out, all in one refusal, so that a builder is not refused again for what this run could have said. `host` is
+// the task whose section it was built inside, where its questions are then answered.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused, PROCESS_CHANGE_NAMES_ITS_RULE.block_asked
+// PROCESS: PLAN_LINTED_BEFORE_REVIEW.all_at_once
 #[must_use]
 pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -> Option<String> {
     let boxes = once::text(&dir.join("tasks.md"));
     let line = line_of(&boxes, task).filter(|l| tooling_line(l))?;
     let given = rule::of_line(line).unwrap_or_default();
-    match rule::of_line(line).map(rule::read) {
-        None | Some(Ok(Said::Unsettled)) => return Some(format!("{task} names no process rule. Write `{FIELD}: ...` in the header of its task file: {FORM}. The files it changes cite their rules on `PROCESS:` lines; where none of those fits, find it by docs/process/placement-checklist.md. One that `adds` or `changes` a rule answers question 7 of docs/process/tooling-checklist.md too")),
-        Some(Err(why)) => return Some(format!("{task}'s field `{FIELD}`: {why}")),
+    let unnamed = match rule::of_line(line).map(rule::read) {
+        None | Some(Ok(Said::Unsettled)) => Some(format!("{task} names no process rule. Write `{FIELD}: ...` in the header of its task file: {FORM}. The files it changes cite their rules on `PROCESS:` lines; where none of those fits, find it by docs/process/placement-checklist.md. One that `adds` or `changes` a rule answers question 7 of docs/process/tooling-checklist.md too")),
+        Some(Err(why)) => Some(format!("{task}'s field `{FIELD}`: {why}")),
         Some(Ok(Said::None(why))) => return left_out::unweighed(root, task, line, &why),
-        Some(Ok(Said::Rules(_))) => {}
-    }
+        Some(Ok(Said::Rules(_))) => None,
+    };
+    let asked = unanswered(root, dir, (task, given), host);
+    let owed = match (unnamed, asked) {
+        (Some(unnamed), Some(asked)) => Some(format!(
+            "{unnamed}.\nOnce it names a rule it owes this too (`none: <why>` owes none of it): {asked}"
+        )),
+        (unnamed, asked) => unnamed.or(asked),
+    };
+    let left = left(root, dir, task, host).and_then(|l| l.refusal(task));
+    let whys: Vec<String> = owed.into_iter().chain(left).collect();
+    (!whys.is_empty()).then(|| whys.join("\n"))
+}
+
+// What stands open of the questions on a process change of `task`, whose field `rule` says `given`, None where all are answered.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked
+fn unanswered(
+    root: &Path,
+    dir: &Path,
+    (task, given): (&str, &str),
+    host: Option<&str>,
+) -> Option<String> {
     let at = host.unwrap_or(task);
     let section = once::sections(dir).get(at).cloned().unwrap_or_default();
     let blocks = read(&section);
@@ -109,7 +131,7 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
             asked
                 .replace("{T}", at)
                 .replacen(&format!("({page})"), &format!("({page}){ends}"), 1);
-        return Some(format!("{task} names a process rule, and {at}'s section holds none of the questions on a process change: add this and answer it:\n{asked}"));
+        return Some(format!("{at}'s section holds none of the questions on a process change for {task}: add this and answer it:\n{asked}"));
     };
     let seventh = changes_a_rule(given)
         .then(|| past_cases::wrong(past_cases::answer(&section, block)))
@@ -122,29 +144,32 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
         .chain(seventh)
         .chain(unsaid(root, &section, block))
         .collect();
-    if whys.is_empty() {
-        return left(root, dir, task, host)?.refusal(task);
-    }
-    Some(format!(
-        "{task}'s questions on a process change are not all answered - {}. {}",
-        whys.join("; "),
-        super::an_answer()
-    ))
+    (!whys.is_empty()).then(|| {
+        format!(
+            "{task}'s questions on a process change are not all answered - {}. {}",
+            whys.join("; "),
+            super::an_answer()
+        )
+    })
 }
 
-// What the answers of `task` leave out of its rules' earlier attempts; None for one that names no rule or has no answers.
+// What the answers of `task` leave out of its rules' earlier attempts, all of them where it has no answers yet; None for one that names no
+// rule.
 fn left(root: &Path, dir: &Path, task: &str, host: Option<&str>) -> Option<left_out::Left> {
     let boxes = once::text(&dir.join("tasks.md"));
     let line = line_of(&boxes, task).filter(|l| tooling_line(l))?;
     let Said::Rules(named) = rule::of_line(line).map(rule::read)?.ok()? else {
         return None;
     };
-    let section = once::sections(dir).get(host.unwrap_or(task))?.clone();
+    let sections = once::sections(dir);
+    let section = sections.get(host.unwrap_or(task)).cloned();
+    let section = section.unwrap_or_default();
     let blocks = read(&section);
     let whose = host.map(|_| task);
     let mut of = blocks.iter().filter(|b| b.of == CHANGE.of);
-    let block = of.find(|b| b.whose == whose)?;
-    let said = block.asked.iter().map(|q| said_in(&section, q, ANSWER));
+    let asked = of.find(|b| b.whose == whose).map(|b| &b.asked);
+    let said = asked.into_iter().flatten();
+    let said = said.map(|q| said_in(&section, q, ANSWER));
     let said = said.collect::<Vec<_>>().join("\n");
     Some(left_out::attempts(root, dir, (task, line), &named, &said))
 }

@@ -3,7 +3,8 @@ A plan section reaches its review only once what a script can find in it has bee
 `make decide` judges the task's section, `make plan-delta` each plan block it would bundle.
 
 - `before_review`: a finding refuses the command, so no review prompt and no bundle is written. Instead: mend it, run again.
-- `all_at_once`: one run reports every finding by file and line, with the words to write and the unit its rule reads.
+- `all_at_once`: one run reports every finding by file and line, with the words to write and the unit its rule reads. A task's process
+  rule, its questions and the history entries it leaves out are told together too.
 
 **Refused by both:**
 

@@ -13,7 +13,8 @@ judgment.
   gate's refusal (`TASK_APPROACH_ANSWERED`, `docs/process/TASK_APPROACH_ANSWERED/`) joins `make decide`'s report. Two figure findings
   on the very same words are one, since one label clears both; a clause inside a longer finding keeps its own, since its own label is
   owed. Where a rule's unit surprises its authors - a bullet list with no full stop is one sentence - the refusal says so, as that is
-  where it is met. A plan cut into parts is named by the part's file and line, where the text stands.
+  where it is met. A plan cut into parts is named by the part's file and line, where the text stands. The check on a process rule tells all
+  its faults at once too. What waits is what cannot be known: the entries to read, before a rule is named.
 - **`gm_words_held`: the review judges a section against the GM's words in `request.md`.** A quotation is the double-quoted text
   after "the GM" in the same sentence, or before the paragraph's end; case and punctuation aside, its words must run in `request.md`
   or a part of it, each piece of an elided one by itself. Text in a code span names words and quotes no one, and a mention of the GM

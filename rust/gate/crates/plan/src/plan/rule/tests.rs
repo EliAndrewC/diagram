@@ -36,6 +36,22 @@ fn each_way_of_naming_a_rule_is_read() {
     assert_eq!(read(UNSETTLED), Ok(Said::Unsettled));
 }
 
+// Would catch a value refused, or stored, with the quotes its header's writer put round it, as in the files of S1680 and S2438; and a quote
+// that is part of the words taken off.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing.
+#[test]
+fn a_value_in_quotes_is_the_value() {
+    let said = "none: a file split alone";
+    for quoted in [format!("\"{said}\""), format!(" '{said}' ")] {
+        assert_eq!(read(&quoted), read(said), "{quoted}");
+        let line = format!("- [ ] T07 [rule: {quoted}] a");
+        assert_eq!(of_line(&line), Some(said));
+    }
+    let kept = "none: it mends the word \"red\"";
+    assert_eq!(of_line(&format!("[rule: {kept}]")), Some(kept));
+    assert!(read("\"").unwrap_err().contains("not of the form"));
+}
+
 // Would catch a filing that takes words naming no rule, or a `none` or a new rule with nothing said of it.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card.
 #[test]
@@ -50,6 +66,7 @@ fn what_names_no_rule_is_told_why() {
         ("serves A.", "is not of the form"),
         ("serves A.b-c", "is not of the form"),
         ("serves A.b; and more", "is not of the form"),
+        ("serves A.b, serves A.c", "several are parted by `;`"),
         ("none", "`none` wants its reason"),
         ("none: x", "`none` wants its reason"),
         ("adds A.b", "`adds A.b` wants the rule in a sentence"),

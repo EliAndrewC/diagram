@@ -107,12 +107,19 @@ fn parts(given: &str) -> Vec<String> {
     out
 }
 
+// The field's value `given` without the quotes a header's writer may put round it, since it holds a colon; quotes within it stay.
+fn bare(given: &str) -> &str {
+    let given = given.trim();
+    let within = |q: char| given.strip_prefix(q)?.strip_suffix(q);
+    within('"').or_else(|| within('\'')).unwrap_or(given).trim()
+}
+
 // What the field's value `given` says.
 //
 // # Errors
 // Why it says nothing: not of the form, or a reason or a sentence left out.
 pub fn read(given: &str) -> Result<Said, String> {
-    let given = given.trim();
+    let given = bare(given);
     if given == UNSETTLED {
         return Ok(Said::Unsettled);
     }
@@ -134,7 +141,12 @@ pub fn read(given: &str) -> Result<Said, String> {
 
 // The one rule `part` names.
 fn one(part: &str) -> Result<Named, String> {
-    let odd = || format!("`{}` is not of the form {FORM}", part.trim());
+    let odd = || {
+        format!(
+            "`{}` is not of the form {FORM}; several are parted by `;`",
+            part.trim()
+        )
+    };
     let (way, rest) = way(part).ok_or_else(odd)?;
     let (cited, sentence) = match way {
         Way::Adds => rest.split_once(':').unwrap_or((rest, "")),
@@ -169,7 +181,7 @@ pub fn cited(text: &str) -> BTreeSet<(String, String)> {
 #[must_use]
 pub fn of_line(line: &str) -> Option<&str> {
     let (_, rest) = line.split_once("[rule: ")?;
-    rest.split_once(']').map(|(value, _)| value)
+    rest.split_once(']').map(|(value, _)| bare(value))
 }
 
 // What `make decide` says that the hand-in will ask of those of `members`, by their lines in `tasks`, that name a rule, "" for none: told

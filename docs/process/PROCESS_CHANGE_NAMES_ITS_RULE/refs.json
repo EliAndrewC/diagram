@@ -107,6 +107,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed"
     },
     {

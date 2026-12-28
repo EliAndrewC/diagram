@@ -214,6 +214,10 @@
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.task_line_held`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+      "citation": "// PROCESS: PLAN_LINTED_BEFORE_REVIEW.all_at_once"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/show.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.section_labeled_once`"
     },
@@ -284,6 +288,8 @@
     "rust/gate/crates/plan/src/plan/lint/tests/section_line.rs",
     "rust/gate/crates/plan/src/plan/lint/tests/text_held.rs",
     "rust/gate/crates/plan/src/plan/procedure/tests.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/change/left_out/tests.rs",
     "rust/gate/crates/plan/src/plan/show.rs",
     "rust/gate/crates/plan/src/plan/small/tests.rs",
     "rust/gate/crates/plan/src/plan/template.rs",
@@ -323,6 +329,14 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "S2002"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S2095"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S2281"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
@@ -411,6 +425,10 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "527 T77"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "529 T05"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history/01.md",
@@ -517,6 +535,10 @@
       "name": "S2002"
     },
     {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "S2281"
+    },
+    {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-figures.py",
       "name": "research/questions"
     },
@@ -531,6 +553,22 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-results.md",
       "name": "451 T337"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2281-decide-refusals/counts.txt",
+      "name": "S2002"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2281-decide-refusals/results.md",
+      "name": "S2002"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2281-decide-refusals/results.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2281-decide-refusals/results.md",
+      "name": "S2281"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
@@ -833,6 +871,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/tests.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.block_owed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.all_at_once"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/left_out/tests.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.all_at_once"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/show.rs",
