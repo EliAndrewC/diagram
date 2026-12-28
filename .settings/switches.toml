@@ -9,12 +9,6 @@ why = "the GM, 2026-12-25 2:16 PM ET: I'd like research tasks turned off at the 
 who = "Eli Courtwright"
 utc = "2026-12-25T19:17:29Z"
 
-[builders]
-state = "2"
-why = "the GM, 2026-12-28 12:42 PM ET: 'anything that we can do to get that token spend under control should definitely be our highest priority thing'"
-who = "Eli Courtwright"
-utc = "2026-12-28T17:41:41Z"
-
 [builders-light]
 state = "1"
 why = "the GM, 2026-12-28 12:42 PM ET: 'anything that we can do to get that token spend under control should definitely be our highest priority thing'"
