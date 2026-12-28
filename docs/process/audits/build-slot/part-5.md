@@ -98,7 +98,7 @@ tokens are better not lent at all.
 Read again 2026-12-26 (S1040, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1040-develop-refreshes/results.md`): the falsifier is met. From
 2026-12-22T13:16Z to 2026-12-26T05:00Z 50 of develop's 252 refreshes ran past 5.9 minutes, all beside other builds, 32.6 at the worst. The
 remedy stands already for growth: since S1716 no build grows by places 0 and 1. What is still lent, place 1 as an ordinary build's first, is kept
-here: a refresh grows by neither, so ending it would speed none up. S1721 rules on it by the promotion checks' waits. REOPENS: a build grows by
+here: a refresh grows by neither, so ending it would speed none up. S1721 kept it: the promotion checks' waits fell to none. REOPENS: a build grows by
 the two again, or a record of how long a refresh stands wanting a place shows most of its minutes are that.
 
 ## A ninth token, for short builds alone (497 T96)

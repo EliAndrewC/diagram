@@ -219,3 +219,14 @@
 - **Rejected**: the words wiped as a slot is let go: a holder that is killed wipes nothing.
 - **Taken**: `slots_hold_nothing_back`, as it stands: the words are read of a held slot alone, by the checks and the shell's tool builds both.
 - **Reopens**: a call that waits past the ceiling with every slot it looks at free.
+
+## 2026-12-27: the lending of place 1 judged again, and kept (S1721)
+
+- **Weighed**: `idle_critical_place_lent` kept or ended, since both things said to reopen it were met before S1716; and whether a wait of
+  promotion's checks should name who holds places 0 and 1 (S130).
+- **Rejected**: the lending ended: promotion's checks waited 0 minutes for a place on 12-26 and on 12-27, against 83.0 in the day before
+  S1716, with place 1 lent 44 times in the last 14 hours of 12-27.
+- **Rejected**: the holders named on the wait's line: there is no wait left to explain.
+- **Taken**: `idle_critical_place_lent`, as it stands.
+- **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1721-critical-places-after/results.md`.
+- **Reopens**: a day in which promotion's checks wait 40 minutes or more for a place (GUESS, as S1716's). S130's naming is then wanted first.

@@ -137,6 +137,9 @@ Price: a critical build that comes meanwhile grows by one place fewer until then
 `echo off > ~/.cache/l7r-build-slots/lend-idle`; a number there is the seconds. Falsifier: over a day with it in the trees' tools,
 promotion's `slot-wait` minutes above the day before's, or a critical build left on one place for many minutes again, as check-3636 was.
 
+Judged again 2026-12-27 (S1721) and kept: both reopeners had been met by 12-25, and since S1716 promotion's checks wait for no place
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1721-critical-places-after/results.md`).
+
 ## One copy for every tree
 
 Adopted 2026-12-24, by hand on the GM's expedited route. The check tree runs a kept build since the same day ([part-7.md](part-7.md)). Every other tree that is no builder's runs `develop`'s kept tools
@@ -167,8 +170,8 @@ token held by its launcher; or a build that waits on a turn nobody compiles unde
 
 The slot kept for promotion (477 T676) stays. It ended the waits of the tier's checks for a slot, and the memory in use is only 0.06 GiB higher
 with it held at the same compilers and trees. The tier still waits 13.2% of its runs' time (675 of 5,119 minutes, 12-20 to 12-24; 12.9% before the
-slot), now for a compiler place. No log says who held the two critical places, so no lever is taken yet: S130 has a wait name them first. The
-figures: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t06-critical-slot/results.md`.
+slot), now for a compiler place. No log says who held the two critical places, so no lever was taken. Since S1716 the
+checks wait for none (0 minutes on 12-26 and 12-27, S1721), so S130, which was to name the holders, is not wanted. The figures: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t06-critical-slot/results.md`.
 
 ## The gate's split into a program an area, measured after
 
