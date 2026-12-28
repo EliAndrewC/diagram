@@ -177,3 +177,20 @@
 - **Rejected**: the reading handed to the tests too: a test must see the files it writes.
 - **Reopens**: a problem of a builder's own files first named at promotion that its checks had not been told of, or one of the four steps at 0.4
   processor seconds or above at the median of a week.
+
+## An index of what each file cites, built and turned down (2026-12-28, S1111)
+
+- **Weighed**: a further attempt after S2288, not enough because other: it left the stored lists parsed at every run and the files of the
+  touched decisions' lists read, and named an index as what would end both. Built and tried: rows of each file's names, citations and
+  settings, kept by blob id in the git common directory, 100% of a second run's lookups served.
+- **Taken**: `builder_checks_cheap_first` served and unchanged. A stored list is searched by its lines, so 297 of them are no longer parsed at each
+  run, and a file is read once for all its citations of a decision, not once for each.
+- **Measurements**: processor seconds of a build with these crates optimized, as the one that builders run is, the fastest and the lower quarter of
+  runs by turns on one machine at a load of 39 to 49 (2026-12-28). Comments in seven files, 25 runs: before 0.70 and 0.80, by the index 0.74 and
+  0.82, by the lines alone 0.61 and 0.77. A change of 21 files, 20 runs: 0.58 and 1.01, 0.60 and 1.01, 0.57 and 0.94. One of 218 files, for which
+  every setting is read, 9 runs: 4.2 and 9.7, 3.1 and 8.7, 3.9 and 9.4. `make how-sure` says CANNOT TELL of each, so no gain in time
+  is claimed. Git's three asks alone took 0.36 to 0.60, before S2320.
+  The answers were the same in every run.
+- **Rejected**: the index. No gain was seen on an ordinary change, where it spares some 90 to 560 small files and has itself to be opened, and a kept row
+  can be wrong where a reader it leans on changes.
+- **Reopens**: a check that reads every setting in more than one builder's run in ten.

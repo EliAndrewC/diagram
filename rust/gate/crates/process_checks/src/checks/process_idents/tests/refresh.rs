@@ -118,6 +118,7 @@ fn nothing_touched_asks_no_grep_and_an_old_layout_ident_is_never_written() {
     assert_eq!(asked, 1);
 }
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn a_refs_json_that_cannot_be_written_is_said() {
     let root = repo("pi-refresh-unwritable");
@@ -262,6 +263,7 @@ fn a_change_under_specs_touches_an_ident_only_by_a_path_its_own_files_name() {
 
 // The read alone - a list as its generator writes it stands, one a new file moved does not, and neither is written; an
 // ident with no new-layout directory has none to stand.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn a_list_stands_only_as_its_generator_writes_it_and_the_read_writes_nothing() {
     let root = repo("pi-refs-stand");
@@ -431,6 +433,7 @@ fn the_writer_s_sources_are_each_listed() {
 }
 
 // The one pattern the tree is grepped with finds each ident where one's name begins another's, as a pattern for each would.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn an_ident_whose_name_begins_another_s_is_found_beside_it() {
     let root = repo("pi-refresh-prefix");
@@ -450,6 +453,7 @@ fn an_ident_whose_name_begins_another_s_is_found_beside_it() {
 
 // A line's words are looked up, not searched for: an ident is found at a line's start and end, beside any mark and any letter outside
 // ASCII, in a file git calls binary too, and never inside a longer word.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn an_ident_is_found_as_a_whole_word_alone() {
     let root = repo("pi-refresh-words");
@@ -636,6 +640,7 @@ fn a_mend_of_a_list_stale_at_the_base_is_kept() {
 
 // An ident the work adds has no list at the base, nor one whose stored list is broken there: a file the work leaves alone may name it, so
 // the tree is read whole.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn a_list_the_base_lacks_has_the_whole_tree_read() {
     let root = repo("pi-refresh-unkept");
@@ -667,6 +672,7 @@ fn a_list_the_base_lacks_has_the_whole_tree_read() {
 
 // A stored list that lacks a file naming its ident is no refusal, and the check over the whole tree says which it is: a hand-in and a
 // filing tell each list from the one before it, so nothing else would show one gone wrong.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn a_list_out_of_step_is_named_by_the_check_over_the_whole_tree() {
     let root = repo("pi-refresh-out-of-step");
@@ -704,4 +710,35 @@ fn a_file_added_behind_a_link_touches_the_ident_naming_it_by_the_old_name() {
     let written = refresh_work(&root, &changed(&[".settings/b.json"])).unwrap();
     assert_eq!(written, vec![path("NEW_RULE")]);
     assert!(refs(&root, "NEW_RULE").contains("docs/settings/b.json"));
+}
+
+// Catches a stored list told by its lines that misses a citer or a namer, takes what the ident's own files name for one, or passes over
+// a list that no tool wrote; and a citation given the line of another file.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn a_list_tells_the_files_it_holds_by_its_lines() {
+    let root = repo("pi-refresh-lines");
+    new_ident(&root, "NEW_RULE");
+    let cited = super::cite("//", "NEW_RULE");
+    let (one, two) = ("rust/gate/crates/y/src/a.rs", "rust/gate/crates/y/src/b.rs");
+    put(&root, one, &format!("{cited}fn a() {{}}\n{cited}"));
+    put(&root, two, &format!("fn b() {{}}\n{cited}"));
+    put(&root, "docs/named.md", "NEW_RULE\n");
+    regenerate_refs(&root, &["NEW_RULE"]).unwrap();
+    let list = path("NEW_RULE");
+    let text = std::fs::read_to_string(root.join(&list)).unwrap();
+    assert_eq!(text.matches(cited.trim()).count(), 3, "{text}");
+    // gone from the disk, so the list alone can tell them
+    for file in [one, two, "docs/named.md"] {
+        std::fs::remove_file(root.join(file)).unwrap();
+    }
+    let reached = |f: &str| super::super::refs::reached(&root, &[f.to_owned()], &[]);
+    assert!(reached(one) && reached(two) && reached("docs/named.md"));
+    assert!(!reached("rust/gate/crates/y/src/c.rs"));
+    let whole: serde_json::Value = serde_json::from_str(&text).unwrap();
+    put(&root, &list, &whole.to_string());
+    assert!(reached(one) && reached("docs/named.md"));
+    let own = "{\n  \"names\": [\n    {\n      \"name\": \"docs/named.md\"\n    }\n  ]\n}\n";
+    put(&root, &list, own);
+    assert!(!reached("docs/named.md"));
 }

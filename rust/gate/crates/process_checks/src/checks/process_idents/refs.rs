@@ -376,12 +376,17 @@ fn cited_line(text: &str, at: usize) -> String {
 // `name`'s references in the tree at `root`, as `scan` read it: the JSON `refs.json` holds.
 fn assemble(root: &Path, name: &str, scan: &Scan<'_>) -> Value {
     let own = place(name);
+    let (mut of, mut text) = (String::new(), String::new());
     let read = scan
         .cited
         .iter()
         .filter(|c| c.names.iter().any(|n| n == name))
         .map(|c| {
-            let text = std::fs::read_to_string(root.join(&c.path)).unwrap_or_default();
+            // a file's citations stand together, so it is read once for them all
+            if of != c.path {
+                text = std::fs::read_to_string(root.join(&c.path)).unwrap_or_default();
+                of.clone_from(&c.path);
+            }
             (c.path.clone(), cited_line(&text, c.line))
         });
     let kept = scan.kept.iter().filter_map(|k| k.get(name)).flatten();

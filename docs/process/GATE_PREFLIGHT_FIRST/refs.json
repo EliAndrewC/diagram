@@ -78,6 +78,10 @@
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -177,7 +181,9 @@
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/cite.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/delta_reads.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/refresh.rs",
     "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
     "rust/gate/crates/rustc/src/rustc/kept/sources.rs",
     "rust/gate/crates/rustc/src/rustc/side.rs",
@@ -411,6 +417,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S1111"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -711,7 +721,15 @@
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/delta_reads.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/refresh.rs",
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {

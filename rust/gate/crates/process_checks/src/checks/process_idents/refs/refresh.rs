@@ -162,12 +162,11 @@ fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
     let known: BTreeSet<&str> = all.iter().map(String::as_str).collect();
     let named: BTreeSet<&str> = texts.iter().flat_map(|t| words(t, &known)).collect();
     // side by side: some 2,400 small files, most of the time spent waiting on the disk where they are not in memory
+    let asked: BTreeSet<&str> = changed.iter().map(String::as_str).collect();
     let reached = each(&all, |name| {
         let own = place(name);
-        let listed = listed(&stored(root, name));
-        changed
-            .iter()
-            .any(|f| f.starts_with(&own) || listed.contains(f))
+        changed.iter().any(|f| f.starts_with(&own))
+            || lists_one(root, name, &asked)
             || named.contains(name.as_str())
             || names_one(root, name, paths)
     });
@@ -175,6 +174,25 @@ fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
         .zip(reached)
         .filter_map(|(name, hit)| hit.then(|| name.clone()))
         .collect()
+}
+
+// Whether `name`'s stored list holds one of `asked` as a file outside its directory. The list is told by its lines, an entry of it each,
+// as [`text`] writes them, since every ident's is asked for every change and parsing them all was the most of finding which it touches.
+// One of another form, a hand's, is parsed.
+// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
+fn lists_one(root: &Path, name: &str, asked: &BTreeSet<&str>) -> bool {
+    let text = std::fs::read_to_string(root.join(place(name)).join(FILE)).unwrap_or_default();
+    if !text.starts_with("{\n  \"") {
+        let listed = listed(&stored(root, name));
+        return listed.iter().any(|f| asked.contains(f.as_str()));
+    }
+    // `"file": "<path>",`, or the path alone in `named_by`; a `name` is what the ident's own file says, and none of these
+    text.lines().any(|line| {
+        let line = line.trim_start().trim_end_matches(',');
+        let value = line.strip_prefix("\"file\": ").unwrap_or(line);
+        let path = value.strip_prefix('"').and_then(|v| v.strip_suffix('"'));
+        path.is_some_and(|p| asked.contains(p))
+    })
 }
 
 // The idents a builder's check judges for `changed`, `placed` those of its paths added or deleted: each it touches, each of the old
