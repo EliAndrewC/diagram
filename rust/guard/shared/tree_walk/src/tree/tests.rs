@@ -437,7 +437,7 @@ fn a_rewrite_s_explanation_names_the_shape_the_clone_and_the_target() {
         clone: None,
         ..named.clone()
     };
-    assert!(explain(&none, &m).contains("<your clone under .clones/>"));
+    assert!(explain(&none, &m).contains("<your tree under .worktrees/>"));
     let nopath = super::Verdict {
         walk: super::Walk {
             targets: vec![super::Target {

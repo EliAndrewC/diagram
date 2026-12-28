@@ -517,7 +517,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         // twice. A marker inside the text being written does not count because a guard file's text may already hold one.
         "guard-write" => {
             fire("blocked", &verdict);
-            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool, or the same git command; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>  - a marker INSIDE the text written does not count. The Makefile and scripts/make/ take the first alone. rust/gate/crates/trials/work-budget.json takes the comment alone, and never for a figure: that is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)"))]
+            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command. Either:\n  make guard-edit FILE=<the guard file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool or the same git command\n  <command>  # GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>   (a trailing comment, not inside the text written)\nThe Makefile and scripts/make/ take the first alone. rust/gate/crates/trials/work-budget.json takes the comment alone, and never for a figure: `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`)"))]
         }
         _ => Vec::new(),
     }

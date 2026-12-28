@@ -184,22 +184,21 @@ clone (CLAUDE.md, 'Worktrees'). Rewritten rather than refused: a refusal costs a
 // The refusal text, naming the actual cause.
 #[must_use]
 pub fn explain(v: &Verdict, main: &str) -> String {
-    let clone = v.clone.as_deref().unwrap_or("<your clone under .clones/>");
+    let clone = v
+        .clone
+        .as_deref()
+        .unwrap_or("<your tree under .worktrees/>");
     let where_ = match v.cause {
         "named" => "this command names a path inside the mirror and writes to it".to_owned(),
-        "cd" => format!("this command cds into {main} - the MIRROR - and then writes there"),
+        "cd" => format!("this command cds into the mirror, {main}, and then writes there"),
         _ => format!(
-            "your shell is standing in {}, inside {main} - the MIRROR - and this command writes where it stands",
+            "your shell is standing in {}, inside the mirror, {main}, and this command writes where it stands",
             v.cwd.as_deref().unwrap_or("None")
         ),
     };
-    let mut lines = vec![
-        format!("BLOCKED: {where_}."),
-        String::new(),
-        "Main is the integration point, never a workspace. The only write a session makes there is".to_owned(),
-        "render-sync, and that names the tree with `git -C` from sync-with-main.sh rather than cd-ing.".to_owned(),
-        String::new(),
-    ];
+    let mut lines = vec![format!(
+        "BLOCKED: {where_}. No session works in main's tree (SESSION_WRITES_IN_OWN_TREE)."
+    )];
     match v.reason {
         "named-main" => {
             let named: Vec<String> = v
@@ -214,9 +213,7 @@ pub fn explain(v: &Verdict, main: &str) -> String {
                 })
                 .collect();
             lines.push(format!("Named: {}", named.join(", ")));
-            lines.push("A write that merely LANDS in main because of where the shell stands is moved to your clone".to_owned());
-            lines.push("(feature 204); one that names main by its path says what it means, and a guard never guesses at".to_owned());
-            lines.push(format!("that. Do it in your clone instead: {clone}."));
+            lines.push(format!("Do it in your clone instead: {clone}."));
         }
         "clone-unresolved" => {
             lines.push("It would have been moved to your clone, but this session's clone cannot be resolved: no claim".to_owned());
@@ -235,14 +232,6 @@ pub fn explain(v: &Verdict, main: &str) -> String {
             lines.push(format!("cannot be located in the original text). Run it as `( cd {clone} && ... )` yourself."));
         }
     }
-    lines.push(String::new());
-    lines.push(format!("Reading main stays fine: `git -C {main} <read>`. If this genuinely needs to write in main, put"));
-    lines.push(
-        "MAIN_TREE_OK in the command with the reason, and the reason ships with it.".to_owned(),
-    );
-    lines.push(String::new());
-    lines.push(
-        "(rust/guard/tree_rules/src/guards/main_tree_hooks.rs; features 169 and 204)".to_owned(),
-    );
+    lines.push(format!("Reading main is fine: `git -C {main} <read>`. It must write in main: MAIN_TREE_OK=\"<reason: 2+ words, 8+ characters>\" in the command."));
     lines.join("\n")
 }

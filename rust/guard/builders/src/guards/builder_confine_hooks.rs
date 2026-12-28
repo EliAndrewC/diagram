@@ -219,7 +219,7 @@ impl Builder {
     fn plan_refusal(&self, read: &[String]) -> String {
         let first = self.task.split(',').next().unwrap_or_default();
         format!(
-            "BLOCKED (builder-confine): read your plan sections with `make plan-section T={first} F={}` (T=D<n> for a decision, CITED=1 for the sections it names), not by reading {}. A section it cannot print: {}=\"<reason>\" in the command, or the brief line `{}: <reason>`, the reason two words or more and eight characters.",
+            "BLOCKED (builder-confine): read your plan sections with `make plan-section T={first} F={}` (T=D<n> a decision, CITED=1 those it names), not {}. One it cannot print: {}=\"<reason: 2+ words, 8+ characters>\" in the command, or `{}: <reason>` in the brief.",
             self.feature,
             read.join(" "),
             plan::TOKEN,
@@ -235,7 +235,7 @@ impl Builder {
         let large = self.large_scratch().next().unwrap_or_default();
         let mut text = match &self.tree {
             Some(t) => format!(
-                "BLOCKED (builder-confine): {who}'s builder writes only in its tree, {}, its scratch files `{own}*` (large ones `{large}*`), the scratchpad and its handoff and report directories. Outside it:\n",
+                "BLOCKED (builder-confine): {who}'s builder writes only in {}, `{own}*` (large scratch `{large}*`), the scratchpad and its handoff and report directories. Outside:\n",
                 t.display()
             ),
             None => format!(
@@ -253,16 +253,16 @@ impl Builder {
         if let (true, Some(t)) = (shell, &self.tree) {
             let _ = writeln!(
                 text,
-                "A builder's shell is reset to the session's clone each call: run `cd {} && <command>` in the same command.",
+                "The shell is reset each call: `cd {} && <command>` in the same command.",
                 t.display()
             );
         }
         if shell && strayed {
-            text.push_str("A git write lands where git runs, and a line after a `cd` that may fail runs where the shell stood: give git `git -C <dir>`, and make a `cd` sure as `mkdir -p <dir> && cd <dir> || exit 1`.\n");
+            text.push_str("For git, `git -C <dir>`; for a `cd` that may fail, `mkdir -p <dir> && cd <dir> || exit 1`.\n");
         }
         let _ = write!(
             text,
-            "Only where the job truly lies outside: {TOKEN}=\"<reason>\" in the command, or the dispatching session's brief line `{TOKEN}: <reason>` for the Edit and Write tools, the reason two words or more and eight characters."
+            "Truly outside: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command, or `{TOKEN}: <reason>` in the brief for Edit and Write."
         );
         text
     }

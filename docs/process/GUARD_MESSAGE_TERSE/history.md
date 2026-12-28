@@ -196,3 +196,15 @@
   2026-12-21 (`check-tier-checks` is `rust-changed`), and validation has been off since 2026-12-22, so the suite would run
   nowhere, and 25 runs of those two days were red on a suite. S1686 puts it back at promotion, and S2462 then takes the builder's run out.
 - **Reopens**: a batch of validation that a wording's review alone stops after its one fix-up; or S1686 landed.
+
+## The fifteen costliest messages: cut to their fix and escape, or left within their budget (2026-12-28, S137)
+
+- **Weighed**: `budget_by_kind` bounds a message's length and asks for no less, so fifteen messages well inside it cost 641k weighted
+  tokens a day (494 T15, `ranking.txt`). No further attempt at a trouble tried before: 451 T170 set the budget, and no entry cut these.
+- **Taken**: each keeps what was refused, its fix command and its escape with the reason's floor, and names its rule's ident where an
+  explanation stood. The changed format strings fell from 8,085 characters to 6,093 (25%, 2026-12-28), about 140k weighted tokens a day by T15's
+  counts, an estimate. The budget did not move.
+- **Rejected**: T15's texts as they stood, estimated at 200k: they dropped the floor, so a short reason is refused a second time, and commands
+  the guards have let through since.
+- **Rejected**: a lower budget: the 1,800 characters are needed by other messages.
+- **Reopens**: the same call sent again unchanged after more than 3% of these refusals (1.0% over 2026-12-15 to 12-24), a GUESS.

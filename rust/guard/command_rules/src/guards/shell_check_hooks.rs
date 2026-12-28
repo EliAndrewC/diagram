@@ -473,7 +473,7 @@ pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> 
 // words too: `git commit -m one -m two` and `git commit -F <file>` hold no other character.
 fn commit_rules(cmd: &str, base: &Path) -> Option<(&'static str, String)> {
     if let Some(bad) = commit_dash_m_problem(cmd) {
-        return Some(("commit-dash-m", format!("{bad}.\n\nUse the heredoc form, whose body is literal:\n\n    git commit -F - <<'EOF'\n    <your message, quotes and newlines and all>\n    EOF")));
+        return Some(("commit-dash-m", format!("{bad} (SHELL_COMMAND_CHECKED_FIRST.commit_dash_m). Use the heredoc form:\n\n    git commit -F - <<'EOF'\n    <your message>\n    EOF")));
     }
     if let Some(bad) = coauthor_problem(cmd, base) {
         return Some(("coauthor-address", format!("{bad}.\n\nThe co-author address is <{CO_AUTHOR_ADDRESS}>. Other trailers (`Claude-Session:`) are fine.")));
@@ -496,7 +496,7 @@ fn whole(cmd: &str, base: &Path) -> Option<(&'static str, String)> {
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address
 fn refusal(message: &str) -> String {
     format!(
-        "BLOCKED: {message}\n\nRefused correct work? That is a guard defect to fix. Escape (recorded):\n\n    <your command>  # SHELL_CHECK_OK: <why this case is legitimate: 2+ words, 8+ characters>"
+        "BLOCKED: {message}\n\nRefused correct work: <your command>  # SHELL_CHECK_OK: <reason: 2+ words, 8+ characters>"
     )
 }
 

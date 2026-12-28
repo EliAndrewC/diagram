@@ -367,7 +367,10 @@ fn each_refusal_names_what_to_run() {
         ("make -f x y", "from the repository root"),
         ("python3 -m l7r.diagram.none", "no make target wraps"),
         ("REF_OK=1 make x", "answer the prompt"),
-        ("sed -i s/a/b/ Makefile", "a marker INSIDE the text written"),
+        (
+            "sed -i s/a/b/ Makefile",
+            "a trailing comment, not inside the text written",
+        ),
         (
             "cd .settings && cp /tmp/x switches.toml",
             "make guard-edit FILE=",
@@ -389,9 +392,9 @@ fn the_guard_file_refusal_says_its_route_once() {
         "BLOCKED: a GUARD FILE written from a shell command.",
         "make guard-edit FILE=<the guard file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool",
         "<command>  # GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>",
-        "a marker INSIDE the text written does not count. The Makefile and scripts/make/ take the first alone.",
+        "(a trailing comment, not inside the text written)\nThe Makefile and scripts/make/ take the first alone.",
         "rust/gate/crates/trials/work-budget.json takes the comment alone, and never for a figure",
-        "`make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)",
+        "`make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`)",
     ] {
         assert!(refused(&got, kept), "{kept}: {got:?}");
     }
