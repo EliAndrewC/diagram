@@ -244,6 +244,10 @@
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
       "name": "tests/hooks/hookrun.sh"
     },
     {
