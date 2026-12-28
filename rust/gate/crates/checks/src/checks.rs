@@ -56,14 +56,15 @@ fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {
 }
 
 // A builder's check timed: its `Phase` line, `check:<name>`, so that what every builder pays for it can be read by the day
-// (`builder_steps.rs`). A check asked by anything else writes none.
-fn timed(root: &Path, name: &str, began: std::time::SystemTime, code: i32) {
+// (`builder_steps.rs`), with the processor seconds it and the git it asked used (`cpu`), since its time by the clock is mostly how busy
+// the machine was. A check asked by anything else writes none.
+fn timed(root: &Path, name: &str, (began, cpu): (std::time::SystemTime, Option<f64>), code: i32) {
     let goal = l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id());
     if let Some(make) = goal.filter(|g| builder_steps::cost::MAKES.contains(&g.as_str())) {
         line(
             &l7r_text::env::Rooted::process(root),
             (&make, name),
-            began,
+            (began, cpu),
             code,
         );
     }
@@ -72,12 +73,13 @@ fn timed(root: &Path, name: &str, began: std::time::SystemTime, code: i32) {
 fn line(
     root: &l7r_text::env::Rooted,
     (make, name): (&str, &str),
-    began: std::time::SystemTime,
+    (began, cpu): (std::time::SystemTime, Option<f64>),
     code: i32,
 ) {
     use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
     let span = (began, std::time::SystemTime::now());
-    let row = phase_row("check", &format!("check:{name}"), span, code, make, root);
+    let mut row = phase_row("check", &format!("check:{name}"), span, code, make, root);
+    row.extend(cpu.map(|s| ("cpu".to_owned(), serde_json::Value::from(s))));
     let _ = append_row_with(root, None, row, root.reader());
 }
 
@@ -85,6 +87,7 @@ fn line(
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     let began = l7r_event_log::guards::event_log_hooks::began();
+    let spending = l7r_os::cpu::began();
     let (tool, outcome) = match args.first().map(String::as_str) {
         Some("file-scale") => (file_scale::USAGE_LOG_TOOL, file_scale::cli(rest)),
         Some("stale-dirs") => (stale_dirs::USAGE_LOG_TOOL, stale_dirs::cli(rest)),
@@ -137,7 +140,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     timed(
         root,
         args.first().map_or("", String::as_str),
-        began,
+        (began, l7r_os::cpu::since(spending)),
         outcome.code,
     );
     crate::stamp::record_for(

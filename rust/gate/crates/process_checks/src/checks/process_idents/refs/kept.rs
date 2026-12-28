@@ -21,7 +21,7 @@ use l7r_gate_core::record::repo::cat_blobs;
 use serde_json::Value;
 
 use super::super::cite;
-use super::{naming, paths_of, place, Reference, Scan, FILE, SPECS};
+use super::{naming, place, Paths, Reference, Scan, FILE, SPECS};
 
 // The `key` list of a stored `refs.json`, each entry its file and its `of`; none where the list is missing or an entry is malformed.
 fn entries(stored: &Value, key: &str, of: &str) -> Option<Vec<(String, String)>> {
@@ -126,7 +126,7 @@ pub(super) fn scan(
     let mut scan = Scan {
         cited: &[],
         kept: Some(kept),
-        paths: paths_of(&files),
+        paths: Paths::of(&files),
         files,
         named_by,
         rules,

@@ -183,6 +183,13 @@ fn a_test_file_naming_no_ident_is_judged_by_the_ident_its_code_cites() {
         refs::judged(&root, &files, &[]).map(|o| o.into_iter().collect::<Vec<_>>())
     };
     assert_eq!(own(&[TESTS]), Some(vec!["NEW_RULE".to_owned()]));
+    // so too where the list is of another form than the tool writes, and has no lines to tell it by
+    let list = root.join(format!("{DIR}/NEW_RULE/refs.json"));
+    let ours = std::fs::read_to_string(&list).unwrap();
+    let whole: serde_json::Value = serde_json::from_str(&ours).unwrap();
+    std::fs::write(&list, whole.to_string()).unwrap();
+    assert_eq!(own(&[TESTS]), Some(vec!["NEW_RULE".to_owned()]));
+    std::fs::write(&list, ours).unwrap();
     // another crate's test, a suite of no guard and a page reach none; the tests' baseline may hold any ident's row
     assert_eq!(own(&["rust/gate/crates/z/src/q/tests.rs"]), Some(vec![]));
     assert_eq!(own(&["tests/hooks/test-q.sh"]), Some(vec![]));
@@ -236,11 +243,11 @@ fn a_setting_changed_is_held_to_the_value_an_unchanged_decision_states() {
     assert!(!wide.contains(&"settings"), "{wide:?}");
 }
 
-// Catches a partial reading judging what only the whole one settles: a new uncited setting, a baseline line whose setting went, and the
-// baseline itself changed.
+// Catches every setting read for a new uncited one or a baseline line whose setting went, each refused still, and a changed baseline
+// judged by less than all.
 // Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
 #[test]
-fn every_setting_is_read_where_the_changed_files_do_not_settle_the_baseline() {
+fn every_setting_is_read_where_the_baseline_itself_changed_alone() {
     let root = repo("pi-delta-settings");
     ident(&root, "SOME_RULE", GOOD);
     let row = |init: u32| {
@@ -259,8 +266,8 @@ fn every_setting_is_read_where_the_changed_files_do_not_settle_the_baseline() {
     let old = "const OLD: u32 = 4;\n";
     assert_eq!(asks(CODE, &format!("{old}\n"), old), (0, vec![]));
     let new = format!("{old}const NEW: u32 = 5;\n");
-    assert_eq!(asks(CODE, &new, old), (1, vec!["settings"]));
-    assert_eq!(asks(CODE, "fn q() {}\n", old), (1, vec!["settings"]));
+    assert_eq!(asks(CODE, &new, old), (1, vec![]));
+    assert_eq!(asks(CODE, "fn q() {}\n", old), (1, vec![]));
     let both = row(4) + &row(9);
     assert_eq!(asks(BASELINE, &both, &row(4)), (1, vec!["settings"]));
 }

@@ -181,7 +181,8 @@ fn a_crate_naming_the_guard_is_refused_naming_the_shared_crates_and_one_that_doe
     );
 }
 
-// A builder's check leaves its time in the event log, by which its cost is read each day.
+// A builder's check leaves its time in the event log, by which its cost is read each day, and the processor seconds it used, without which
+// the four-hourly look sets its clock on a busy machine against a sum of processor seconds (S2391).
 #[test]
 fn a_builder_s_check_leaves_its_time_in_the_log() {
     let dir = l7r_os::tempdir::TempDir::new("check-timed");
@@ -190,7 +191,7 @@ fn a_builder_s_check_leaves_its_time_in_the_log() {
     super::line(
         &root,
         ("builder-checks", "file-scale"),
-        std::time::SystemTime::now(),
+        (std::time::SystemTime::now(), Some(1.25)),
         1,
     );
     let log = std::fs::read_dir(dir.join("events"))
@@ -201,5 +202,6 @@ fn a_builder_s_check_leaves_its_time_in_the_log() {
     let said = std::fs::read_to_string(log.path()).unwrap();
     let step = said.contains("\"step\":\"check:file-scale\"");
     let make = said.contains("\"make\":\"builder-checks\"");
-    assert!(step && make, "{said}");
+    let cpu = said.contains("\"cpu\":1.25");
+    assert!(step && make && cpu, "{said}");
 }

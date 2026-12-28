@@ -31,7 +31,8 @@ use serde_json::Value;
 
 use super::super::{cite, place, tested, DIR};
 use super::{
-    assemble, each, held as words, named_paths, new_layout, paths_of, text, Scan, FILE, SPECS,
+    assemble, each, held as words, named_as, named_paths, new_layout, text, Paths, Scan, FILE,
+    SPECS,
 };
 
 // The tree's new-layout idents, by name.
@@ -176,23 +177,37 @@ fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
         .collect()
 }
 
-// Whether `name`'s stored list holds one of `asked` as a file outside its directory. The list is told by its lines, an entry of it each,
-// as [`text`] writes them, since every ident's is asked for every change and parsing them all was the most of finding which it touches.
-// One of another form, a hand's, is parsed.
+// The files outside its directory that `text`, a stored list, holds ([`listed`]), told by its lines, an entry of it each, as [`text`]
+// writes them: every ident's is asked for every change, and parsing them all was the most of finding which it touches. None where it is
+// of another form, a hand's, which is parsed.
 // PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
-fn lists_one(root: &Path, name: &str, asked: &BTreeSet<&str>) -> bool {
-    let text = std::fs::read_to_string(root.join(place(name)).join(FILE)).unwrap_or_default();
-    if !text.starts_with("{\n  \"") {
-        let listed = listed(&stored(root, name));
-        return listed.iter().any(|f| asked.contains(f.as_str()));
-    }
+fn by_line(text: &str) -> Option<impl Iterator<Item = &str>> {
     // `"file": "<path>",`, or the path alone in `named_by`; a `name` is what the ident's own file says, and none of these
-    text.lines().any(|line| {
-        let line = line.trim_start().trim_end_matches(',');
+    let path = |line| {
+        let line: &str = str::trim_start(line).trim_end_matches(',');
         let value = line.strip_prefix("\"file\": ").unwrap_or(line);
-        let path = value.strip_prefix('"').and_then(|v| v.strip_suffix('"'));
-        path.is_some_and(|p| asked.contains(p))
-    })
+        let path = value.strip_prefix('"')?.strip_suffix('"')?;
+        // another key's line
+        (!path.contains('"')).then_some(path)
+    };
+    text.starts_with("{\n  \"")
+        .then(|| text.lines().filter_map(path))
+}
+
+// The files `name`'s stored list holds that `wanted` takes, each once.
+fn lists(root: &Path, name: &str, wanted: impl Fn(&str) -> bool) -> BTreeSet<String> {
+    let text = std::fs::read_to_string(root.join(place(name)).join(FILE)).unwrap_or_default();
+    if let Some(files) = by_line(&text) {
+        return files.filter(|f| wanted(f)).map(str::to_owned).collect();
+    }
+    let mut files = listed(&serde_json::from_str(&text).unwrap_or(Value::Null));
+    files.retain(|f| wanted(f));
+    files
+}
+
+// Whether `name`'s stored list holds one of `asked` as a file outside its directory.
+fn lists_one(root: &Path, name: &str, asked: &BTreeSet<&str>) -> bool {
+    !lists(root, name, |f| asked.contains(f)).is_empty()
 }
 
 // The idents a builder's check judges for `changed`, `placed` those of its paths added or deleted: each it touches, each of the old
@@ -220,10 +235,8 @@ pub(in super::super) fn judged(
         .filter(|n| !out.contains(n))
         .collect();
     let tested = each(&left, |name| {
-        let code: Vec<String> = listed(&stored(root, name))
-            .into_iter()
-            .filter(|f| tests.iter().any(|t| near(f, t)))
-            .collect();
+        let code = lists(root, name, |f| tests.iter().any(|t| near(f, t)));
+        let code: Vec<String> = code.into_iter().collect();
         test_files::of(root, &code)
             .iter()
             .any(|t| tests.contains(t))
@@ -239,19 +252,11 @@ pub(in super::super) fn judged(
 // Whether `test` can be a test file of `code`, told by their paths: both of one crate, or a guard and a suite. It only spares most
 // idents the reading `test_files::of` needs to tell.
 fn near(code: &str, test: &str) -> bool {
-    let krate = |f: &str| f.split_once("/src/").map(|(k, _)| k.to_owned());
     if test.starts_with("tests/hooks/") {
         return code.contains("/src/guards/");
     }
+    let krate = |f| str::split_once(f, "/src/").map(|(k, _)| k);
     krate(code).is_some_and(|k| krate(test) == Some(k))
-}
-
-// `name`'s `refs.json` as it is stored, null where it is missing or does not parse.
-fn stored(root: &Path, name: &str) -> Value {
-    std::fs::read_to_string(root.join(place(name)).join(FILE))
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or(Value::Null)
 }
 
 // Whether some new-layout ident's own files name one of `placed`, paths added or deleted, or a directory they made or emptied: the fourth
@@ -264,16 +269,19 @@ pub(in super::super) fn placed_named(root: &Path, placed: &[String]) -> bool {
 // The paths `names` may tell otherwise for `placed`: each of them, and each directory that no other file of the tree stands in. No git is
 // asked where none is placed.
 fn placing(root: &Path, placed: &[String]) -> BTreeSet<String> {
-    let mut paths = paths_of(placed);
+    let mut paths = BTreeSet::new();
+    for file in placed.iter().flat_map(|f| named_as(f)) {
+        let over = std::iter::successors(Some(file.as_str()), |f| Some(f.rsplit_once('/')?.0));
+        paths.extend(over.map(str::to_owned));
+    }
     if paths.is_empty() {
         return paths;
     }
     let new: BTreeSet<&String> = placed.iter().collect();
     let mut rest = l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default();
     rest.retain(|f| !new.contains(f));
-    for standing in paths_of(&rest) {
-        paths.remove(&standing);
-    }
+    let standing = Paths::of(&rest);
+    paths.retain(|p| !standing.holds(p));
     paths
 }
 
@@ -296,7 +304,7 @@ fn names_one(root: &Path, name: &str, paths: &BTreeSet<String>) -> bool {
         if !sought.iter().any(|p| p.find(text.as_bytes()).is_some()) {
             return false;
         }
-        let mut found = named_paths(&text, paths, &own);
+        let mut found = named_paths(&text, |w| paths.contains(w), &own);
         found.next().is_some()
     })
 }

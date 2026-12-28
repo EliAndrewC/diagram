@@ -98,6 +98,21 @@ impl Setting {
     fn key(&self) -> Key {
         (self.file.clone(), self.name.clone(), self.init.clone())
     }
+
+    // What the baseline is asked of it, its literals and citations left out.
+    fn uncounted(&self) -> Self {
+        Self {
+            file: self.file.clone(),
+            line: self.line,
+            name: self.name.clone(),
+            kind: self.kind,
+            init: self.init.clone(),
+            literals: Vec::new(),
+            cited: self.cited,
+            by: Vec::new(),
+            stray: self.stray.clone(),
+        }
+    }
 }
 
 // (file, name, initializer).
@@ -478,38 +493,36 @@ fn in_files(root: &Path, paths: &[String]) -> Vec<Setting> {
     each(paths, read).into_iter().flatten().collect()
 }
 
-// The settings a builder's check judges `delta` by, the files its work changes: theirs and those `idents`, the changed decisions, state a
-// value of. Every file's where these do not settle what the baseline is held to, and then the second is true and [`judge`] is owed: the
-// baseline is changed, a changed file holds an uncited setting the baseline does not list, whose line may be a longer-standing setting's
-// elsewhere (`carried`), or a line of a changed file is used by none of these. Where it is false no line of a changed file is at fault.
-pub(super) fn for_delta(root: &Path, delta: &[String], idents: &[&String]) -> (Vec<Setting>, bool) {
-    if delta
-        .iter()
-        .any(|f| l7r_text::settings_dir::named(f) == BASELINE)
-    {
-        return (read(root), true);
+// The settings a builder's check holds the values to, `delta` the files its work changes: theirs and those `idents`, the changed
+// decisions, state a value of; what the baseline is held to over them added to `problems`. The settings and lines that settle it are
+// [`kin::of`]'s; every file's are read only where the baseline itself is changed.
+pub(super) fn for_delta(
+    root: &Path,
+    delta: &[String],
+    idents: &[&String],
+    problems: &mut Vec<String>,
+) -> Vec<Setting> {
+    let is_baseline = |f: &String| l7r_text::settings_dir::named(f) == BASELINE;
+    if delta.iter().any(is_baseline) {
+        return judged(root, problems);
     }
-    let text =
-        std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).unwrap_or_default();
-    let listed: BTreeSet<Key> = rows(&text).into_iter().collect();
-    let mut files: BTreeSet<String> = delta.iter().filter(|f| read_here(f)).cloned().collect();
+    let changed: Vec<String> = delta.iter().filter(|f| read_here(f)).cloned().collect();
+    let listed = listed(root);
+    let mut files: BTreeSet<String> = changed.iter().cloned().collect();
     for name in idents {
         files.extend(valued(root, name));
     }
-    let files: Vec<String> = files.into_iter().collect();
-    let found = in_files(root, &files);
-    let uncited: BTreeSet<Key> = found
-        .iter()
-        .filter(|s| !s.cited)
-        .map(Setting::key)
-        .collect();
-    let own = |k: &Key| delta.contains(&k.0);
-    let unsettled = uncited.iter().any(|k| own(k) && !listed.contains(k))
-        || listed.iter().any(|k| own(k) && !uncited.contains(k));
-    if unsettled {
-        return (read(root), true);
-    }
-    (found, false)
+    let found = in_files(root, &files.into_iter().collect::<Vec<_>>());
+    let own = found.iter().filter(|s| changed.contains(&s.file));
+    let (kin, lines) = kin::of(root, &listed, &changed, own.map(Setting::uncounted));
+    held(root, &kin, &lines, problems);
+    found
+}
+
+// The baseline's lines at `root`, by their keys.
+fn listed(root: &Path) -> Vec<Key> {
+    let at = l7r_text::settings_dir::at(root, BASELINE);
+    rows(&std::fs::read_to_string(at).unwrap_or_default())
 }
 
 // Whether a change of `path` can move what the baseline is held to: a file whose settings are read, or the baseline itself.
@@ -633,7 +646,7 @@ fn carried(
     let spare: Vec<&Key> = listed.iter().filter(|k| !keys.contains(*k)).collect();
     let mut left: Vec<usize> = (0..found.len())
         .filter(|n| !found[*n].cited && !ok.contains(n))
-        .filter(|n| spare.iter().any(|k| moved(&found[*n], k)))
+        .filter(|n| spare.iter().any(|k| moved(&found[*n].key(), k)))
         .collect();
     let mut pairs = paired(found, &left, &spare);
     if pairs.len() < left.len() {
@@ -648,8 +661,8 @@ fn carried(
 }
 
 // Whether `key` could be the line of `s` before it moved to another file, or was renamed in its own.
-fn moved(s: &Setting, (file, name, init): &Key) -> bool {
-    *init == s.init && (*file == s.file || *name == s.name)
+fn moved(s: &Key, (file, name, init): &Key) -> bool {
+    *init == s.2 && (*file == s.0 || *name == s.1)
 }
 
 // Each setting of `left`, in its order, with the first line of `spare` it could have moved from that none before it took.
@@ -657,7 +670,7 @@ fn paired<'a>(found: &[Setting], left: &[usize], spare: &[&'a Key]) -> Vec<(usiz
     let mut spare = spare.to_vec();
     left.iter()
         .filter_map(|n| {
-            let at = spare.iter().position(|k| moved(&found[*n], k))?;
+            let at = spare.iter().position(|k| moved(&found[*n].key(), k))?;
             Some((*n, spare.remove(at)))
         })
         .collect()
@@ -686,12 +699,18 @@ fn since(root: &Path, s: &Setting) -> u64 {
 }
 
 // PROCESS: SETTING_CITES_ITS_DECISION.new_setting_cites, SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks
-// The settings rule's refusals over `found`, the baseline at `root` read.
-pub(super) fn judge(root: &Path, found: &[Setting], problems: &mut Vec<String>) {
-    let text =
-        std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).unwrap_or_default();
-    let listed: Vec<Key> = rows(&text);
-    let (ok, used) = carried(found, &listed, &|s| since(root, s));
+// Every setting at `root`, the settings rule's refusals over them and the whole baseline added to `problems`.
+pub(super) fn judged(root: &Path, problems: &mut Vec<String>) -> Vec<Setting> {
+    let found = read(root);
+    let listed = listed(root);
+    held(root, &found, &listed, problems);
+    gained(root, &listed, problems);
+    found
+}
+
+// The refusals of the settings `found` that no line of `listed` carries, and of the lines that carry none.
+fn held(root: &Path, found: &[Setting], listed: &[Key], problems: &mut Vec<String>) {
+    let (ok, used) = carried(found, listed, &|s| since(root, s));
     for (_, s) in found
         .iter()
         .enumerate()
@@ -708,7 +727,7 @@ pub(super) fn judge(root: &Path, found: &[Setting], problems: &mut Vec<String>) 
     }
     let cited: BTreeSet<Key> = found.iter().filter(|s| s.cited).map(Setting::key).collect();
     let mut said = BTreeSet::new();
-    for key in &listed {
+    for key in listed {
         if used.contains(key) || !said.insert(key) {
             continue;
         }
@@ -722,6 +741,11 @@ pub(super) fn judge(root: &Path, found: &[Setting], problems: &mut Vec<String>) 
             key.0, key.1, key.2
         ));
     }
+}
+
+// PROCESS: SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks
+// The refusals of the lines of `listed` that the merge base's copy lacks.
+fn gained(root: &Path, listed: &[Key], problems: &mut Vec<String>) {
     if let Some((base, keys)) = base_keys(root) {
         for key in listed
             .iter()
@@ -843,5 +867,6 @@ pub(super) fn values(
     }
 }
 
+mod kin;
 #[cfg(test)]
 mod tests;

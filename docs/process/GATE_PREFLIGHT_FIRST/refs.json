@@ -86,6 +86,10 @@
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings/kin.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/given_back.rs",
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -202,7 +206,10 @@
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/cite.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/settings/kin.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/settings/kin/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/delta_reads.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/refresh.rs",
     "rust/gate/crates/rustc/src/rustc/given_back.rs",
@@ -242,6 +249,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S1990"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S2077"
     },
     {
@@ -275,6 +286,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S2374"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2391"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -539,6 +554,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S2374"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S2391"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -831,7 +850,19 @@
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings/kin.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings/kin/tests.rs",
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {

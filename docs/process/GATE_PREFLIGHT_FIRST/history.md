@@ -107,3 +107,19 @@
   some of them by an older kept build. A filtered run of a crate takes 2.1 to 2.8 s less than a whole one (the event log, 5,392 runs).
 - **Rejected**: no pick at all, for now: what it spares is near what it cost before this, and in `lane` it is 11 s or more. S2413 weighs it by crate.
 - **Reopens**: the pick at 1.5 processor seconds or above at the median of a day's lines (a GUESS).
+
+## A carried setting judged from the files that bear on it (2026-12-28, S2391)
+
+- **Weighed**: a further attempt after S2202, S2288 and S1111, not enough because other: each left the settings of every file read where the changed files did
+  not settle the list of old ones, and none counted how often. S1111's `Reopens` named the case: more than one builder's run in ten.
+- **Taken**: `builder_checks_cheap_first` served and unchanged. A changed file's unmatched setting or line is followed to the files that could hold its other
+  half, and only a change of the list itself reads all. A path is looked up in the sorted files, a directory by the files under it. A builder's
+  `check:` lines hold `cpu`, so that a look no longer sets a full machine's clock against a sum of processor seconds.
+- **Measurements**: measured 2026-12-28, 62 of the last 250 commits that touch the tooling met the whole reading, one for a changed line and the rest for new or moved
+  settings, and 2 changed the list. It was 3.75 of the 6.7 G instructions of a run over S1990's change. In an unoptimized build at a load of 56 to 73, 18.25
+  processor seconds for the whole reading, 0.33 to 2.4 for the following, over 16 of the 126 files that met it. The optimized build was not timed after it.
+- **Rejected**: the old lines rewritten to where their settings now stand: the list only shrinks, and each later move would owe it again.
+- **Rejected**: a file searched for the bare name: a line is of an `N`, which 2,224 of 2,441 files hold. The name must stand where it is set.
+- **Rejected**: the row's `should` raised to what the check takes: it is a sum of what the work needs.
+- **Reopens**: the ninth tenth of a day's runs at twice the median run or above, each run's `cpu` over that of its own `check:md-size`, a median `cpu` of 2 or
+  above (both a GUESS), or a promotion red on a setting that a green check of its builder passed over.

@@ -85,8 +85,8 @@ pub(super) struct Scan<'a> {
     kept: Option<BTreeMap<String, Vec<(String, String)>>>,
     // Every file git tracks or would (untracked, not ignored), sorted.
     files: Vec<String>,
-    // Each of those files and each directory holding one.
-    paths: BTreeSet<String>,
+    // Those files and the directories holding them.
+    paths: Paths,
     // Each ident's files naming it as a whole word, its own directory's among them.
     named_by: BTreeMap<String, BTreeSet<String>>,
     // Each ident's `<IDENT>.<rule>` references, in the grep's order.
@@ -108,7 +108,7 @@ impl<'a> Scan<'a> {
             cited,
             kept: None,
             files: Vec::new(),
-            paths: BTreeSet::new(),
+            paths: Paths::default(),
             named_by: names
                 .iter()
                 .map(|n| ((*n).to_owned(), BTreeSet::new()))
@@ -122,7 +122,7 @@ impl<'a> Scan<'a> {
             return scan;
         }
         scan.files = l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default();
-        scan.paths = paths_of(&scan.files);
+        scan.paths = Paths::of(&scan.files);
         let within = change.and_then(|c| listed_in(root, names, c));
         scan.grep(root, names, within.as_ref());
         scan
@@ -221,7 +221,7 @@ impl<'a> Scan<'a> {
         let at = self.files.binary_search_by(|f| f.as_str().cmp(file));
         if let Err(at) = at {
             self.files.insert(at, file.to_owned());
-            self.paths.insert(file.to_owned());
+            self.paths.insert(file);
         }
         (at.is_err(), moved)
     }
@@ -251,25 +251,43 @@ impl<'a> Scan<'a> {
     }
 }
 
-// Each of `files` and each directory holding one: the paths `names` tells a named word against. Git lists a moved folder's files by the
-// new name alone, and an ident's words may still say an old one, so each such path stands by both. A list
-// that left the folder is opened by its home alone.
-fn paths_of(files: &[String]) -> BTreeSet<String> {
-    let mut paths = BTreeSet::new();
-    let named = |f: &String| match f {
-        f if l7r_text::settings_dir::holds(f) => l7r_text::settings_dir::names(f),
-        f => vec![f.clone()],
-    };
-    for file in files.iter().flat_map(named) {
-        let mut at = file.as_str();
-        // one that stands already stands with those over it
-        while let Some((dir, _)) = at.rsplit_once('/').filter(|(d, _)| !paths.contains(*d)) {
-            paths.insert(dir.to_owned());
-            at = dir;
-        }
-        paths.insert(file.clone());
+// Files, by every name each stands by, sorted: the paths `names` tells a named word against. Git lists a moved folder's files by the new
+// name alone, and an ident's words may still say an old one, so each such path stands by both. A list that left the folder is opened by
+// its home alone. A directory is told by the files under it, which stand side by side, and is never listed: a set holding each directory
+// of the tree's 44,000 files, made twice a check, was a fifth of the check's work (S2391).
+#[derive(Default)]
+struct Paths(Vec<String>);
+
+impl Paths {
+    fn of(files: &[String]) -> Self {
+        let mut all: Vec<String> = files.iter().flat_map(|f| named_as(f)).collect();
+        all.sort_unstable();
+        all.dedup();
+        Self(all)
     }
-    paths
+
+    // Whether `path` is one of the files or a directory holding one.
+    fn holds(&self, path: &str) -> bool {
+        let under = format!("{path}/");
+        let first = self.0.partition_point(|f| *f < under);
+        self.0.get(first).is_some_and(|f| f.starts_with(&under))
+            || self.0.binary_search_by(|f| f.as_str().cmp(path)).is_ok()
+    }
+
+    fn insert(&mut self, file: &str) {
+        if let Err(at) = self.0.binary_search_by(|f| f.as_str().cmp(file)) {
+            self.0.insert(at, file.to_owned());
+        }
+    }
+}
+
+// Every name `file` stands by.
+fn named_as(file: &str) -> Vec<String> {
+    if l7r_text::settings_dir::holds(file) {
+        l7r_text::settings_dir::names(file)
+    } else {
+        vec![file.to_owned()]
+    }
 }
 
 // What a file names: each line's number, a name it holds and the rules of that name it writes.
@@ -322,26 +340,23 @@ fn around(hay: &[u8], mark: u8, part: fn(u8) -> bool) -> impl Iterator<Item = &s
     })
 }
 
-// Each path outside `own` that `text` names: a word holding a `/`, a trailing `/` or `.` dropped.
+// Each path outside `own` that `text` names, `stands` saying which words are paths: a word holding a `/`, a trailing `/` or `.` dropped.
 fn named_paths<'t>(
     text: &'t str,
-    paths: &'t BTreeSet<String>,
+    stands: impl Fn(&str) -> bool + 't,
     own: &'t str,
 ) -> impl Iterator<Item = &'t str> {
     let part = |b: u8| b.is_ascii_alphanumeric() || b"_./-".contains(&b);
     around(text.as_bytes(), b'/', part)
         .map(|w| w.trim_end_matches(['.', '/']))
         .filter(move |w| {
-            w.contains('/')
-                && paths.contains(*w)
-                && !w.starts_with(own)
-                && *w != own.trim_end_matches('/')
+            w.contains('/') && stands(w) && !w.starts_with(own) && *w != own.trim_end_matches('/')
         })
 }
 
 // What `text` names: each word holding a `/` that is a path outside `own`, a trailing `/` or `.` dropped, and each id.
-fn names(text: &str, paths: &BTreeSet<String>, own: &str) -> BTreeSet<Named> {
-    let mut out: BTreeSet<Named> = named_paths(text, paths, own)
+fn names(text: &str, paths: &Paths, own: &str) -> BTreeSet<Named> {
+    let mut out: BTreeSet<Named> = named_paths(text, |w| paths.holds(w), own)
         .map(|w| Named::Path(w.to_owned()))
         .collect();
     // an id stands on one line and holds a `T` or an `S` before a digit, which most lines do not: those are not asked of the pattern
@@ -554,4 +569,38 @@ pub(super) fn stale(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
     };
     problems.push(format!("{own}{FILE} is stale, {lists} differing from what the files say now - rewrite{REWRITE}{name}, never by hand (483 plan D10)"));
     moved
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Paths;
+
+    // Catches a directory missed since none is listed, a name taken for one it only begins, a neighbor sorted between a directory's name
+    // and its files (`a-b`, `a.md` before `a/`), and a file put in later left unknown.
+    // Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+    #[test]
+    fn a_path_is_a_file_or_a_directory_holding_one() {
+        let owned = |files: &[&str]| files.iter().map(|f| (*f).to_owned()).collect::<Vec<_>>();
+        let mut paths = Paths::of(&owned(&["x/a/b/c.rs", "x/a-b/d.rs", "x/a.md", "z.md"]));
+        for there in ["x", "x/a", "x/a/b", "x/a/b/c.rs", "x/a-b", "x/a.md", "z.md"] {
+            assert!(paths.holds(there), "{there}");
+        }
+        for not in ["x/a/b/c", "x/a-", "x/b", "z", "y/new.md", "y"] {
+            assert!(!paths.holds(not), "{not}");
+        }
+        paths.insert("y/new.md");
+        paths.insert("y/new.md");
+        assert!(paths.holds("y/new.md") && paths.holds("y"));
+        assert_eq!(paths.0.len(), 5);
+        assert!(!Paths::default().holds("x"));
+    }
+
+    // Catches a settings file known by its new name alone, where a decision's words still say the old one.
+    // Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+    #[test]
+    fn a_moved_settings_file_stands_by_both_its_names() {
+        let paths = Paths::of(&[".settings/pace.json".to_owned()]);
+        assert!(paths.holds(".settings/pace.json") && paths.holds("docs/settings/pace.json"));
+        assert!(paths.holds("docs/settings") && paths.holds(".settings"));
+    }
 }

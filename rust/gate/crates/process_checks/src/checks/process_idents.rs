@@ -353,18 +353,15 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
     capture::check(root, change, &mut problems);
     // the idents whose stated values are held to the code: a changed file's setting against every ident's, an ident's own where it is asked
     let stated = |n: &&String| only.is_none_or(|o| o.name == n.as_str());
-    let (found, whole) = match (only.filter(|o| !o.settings), change) {
-        (Some(o), _) => (settings::named_by(root, o.name), false),
+    let found = match (only.filter(|o| !o.settings), change) {
+        (Some(o), _) => settings::named_by(root, o.name),
         (None, Some(files)) => {
             let asked = |n: &&String| own.is_none_or(|own| own.contains(*n));
             let reached: Vec<&String> = idents.keys().filter(asked).collect();
-            settings::for_delta(root, files, &reached)
+            settings::for_delta(root, files, &reached, &mut problems)
         }
-        (None, None) => (settings::read(root), true),
+        (None, None) => settings::judged(root, &mut problems),
     };
-    if whole {
-        settings::judge(root, &found, &mut problems);
-    }
     settings::values(
         root,
         &idents.keys().filter(stated).collect::<Vec<_>>(),

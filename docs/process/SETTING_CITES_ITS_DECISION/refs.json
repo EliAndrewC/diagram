@@ -27,6 +27,10 @@
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs",
+      "citation": "// PROCESS: SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs",
       "citation": "// PROCESS: SETTING_CITES_ITS_DECISION.stated_value_matches_code"
     }
   ],
@@ -43,6 +47,7 @@
     "docs/process/process-idents/part-1.md",
     "docs/process/process-idents/part-2.md",
     "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/settings/kin/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/settings/tests.rs"
   ],
   "names": [
@@ -143,6 +148,14 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings.rs",
       "rule": "SETTING_CITES_ITS_DECISION.stated_value_matches_code"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings/kin/tests.rs",
+      "rule": "SETTING_CITES_ITS_DECISION.new_setting_cites"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings/kin/tests.rs",
+      "rule": "SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings/tests.rs",

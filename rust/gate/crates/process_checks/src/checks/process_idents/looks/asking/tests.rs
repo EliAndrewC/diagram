@@ -8,9 +8,9 @@ use l7r_os::tempdir::TempDir;
 
 use super::super::kept::{read, write};
 use super::super::take::guarded;
-use super::super::tests::{held_world, records, trigger, world, HOUR, T0};
+use super::super::tests::{records, trigger, world_in, HOUR, T0};
 use super::*;
-use crate::checks::tests::{git, put};
+use crate::checks::tests::{git, held, put, repo};
 
 // The clone at `hours` past the promotion that `world` makes, each `make` target asked noted in `made`.
 pub(super) struct Clone {
@@ -20,16 +20,17 @@ pub(super) struct Clone {
 
 impl Clone {
     pub(super) fn new(tag: &str) -> Self {
-        Self {
-            dir: world(tag, &[trigger("T1"), trigger("T2")]),
-            made: RefCell::default(),
-        }
+        Self::of(repo(tag))
     }
 
     // [`Clone::new`], its repository held in memory.
     pub(super) fn held(tag: &str) -> Self {
+        Self::of(held(tag))
+    }
+
+    fn of(dir: TempDir) -> Self {
         Self {
-            dir: held_world(tag, &[trigger("T1"), trigger("T2")]),
+            dir: world_in(dir, &[trigger("T1"), trigger("T2")]),
             made: RefCell::default(),
         }
     }
