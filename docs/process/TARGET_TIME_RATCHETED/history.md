@@ -108,6 +108,18 @@
 - **Rejected**: what the check read kept between runs. It would need every file it depends on named, for a check that reads the whole tree.
 - **Reopens**: the least of five runs of the check over the whole tree at 8 processor seconds or more, where the least of seven was 8.2 before.
 
+## 2026-12-26: the GM attributions' check asks its patterns of less text (S2112)
+
+- **Weighed**: a further attempt after 440, S1435, S2077, not enough because other: the first two corrected the time that is judged and left the work
+  as it was, and S2077 took work out of another check, naming this one as the next dearest.
+- **Taken**: `quick_on_the_run` as it stands. `check gm-attributions` asks its pattern of a CANON claim only of a line that holds the word (6 of the
+  275 Rust files read hold it), its pattern of a ruling only of text that holds "GM", and counts the lines above a page's comment only for one it
+  refuses, where it counted them for each of 13,711. Old and new run in one process over the same files gave the same answers: none refused in the
+  tree, and the same 130 where no record could be found. The new took 0.18 to 0.32 processor seconds where the old took 0.74 to 3.76 (measured
+  2026-12-26, six pairs, the thread's own time, load 55 to 75).
+- **Rejected**: the pages read side by side. It moves the work to other threads of a loaded host, and S2077 found no gain in it.
+- **Reopens**: the least of five runs of the check over the whole tree at 0.6 processor seconds or more, where the least of five was 0.9 before.
+
 ## 2026-12-27: the 400 s of `make done` put to the GM, unmoved (S2078)
 
 - **Weighed**: a further attempt after 174, 192, S1435, not enough because each number was of the gate as it then was, and nothing asks for a new

@@ -29,6 +29,7 @@
     {"kind": "looks", "task": "S2078", "rule": "baseline_pinned", "figures": {"works": {"by_hand": "the session: the row done of rust/gate/crates/tree/ratchets.json armed, its baseline 400 or a median of green FULL=1 runs with that reason beside it"}, "unbroken": {"by_hand": "the session: green FULL=1 runs of make done refused under the 520 s ceiling, by the ratchet's lines in tool-usage.jsonl, none"}, "used": {"by_hand": "the session: green FULL=1 runs of make done on record, none on 2026-12-27"}}},
     {"kind": "looks", "task": "S2105", "rule": "baseline_pinned", "figures": {"works": {"by_hand": "the session: lines of CLAUDE.md and why.md in docs/process/TARGET_TIME_RATCHETED/ that say the 400 s waits on the GM, by grep -nE 'Q4|put to the GM' and a reading of done_on_the_median, none"}, "unbroken": {"by_hand": "the session: the row done of rust/gate/crates/tree/ratchets.json with armed other than true, none"}, "used": {"by_hand": "the session: green FULL=1 runs of make done on record, none on 2026-12-27, from which a new baseline is taken"}}},
     {"kind": "looks", "task": "S2077", "rule": "quick_on_the_run", "figures": {"works": {"by_hand": "the session: processor seconds of check process-idents over the whole tree by /usr/bin/time, the least of five runs, under 8, where the least of seven was 8.2 before"}, "unbroken": {"by_hand": "the session: PROCESS: citations or settings that the check missed and a reader found, none", "ongoing": true}, "used": {"by_hand": "the session: runs of make quick in the event log since the last look, each of which asks the check"}}},
+    {"kind": "looks", "task": "S2112", "rule": "quick_on_the_run", "figures": {"works": {"by_hand": "the session: processor seconds of check gm-attributions over the whole tree by /usr/bin/time, the least of five runs, under 0.6, where the least of five was 0.9 before"}, "unbroken": {"by_hand": "the session: rulings attributed to the GM with no record that the check passed and a reader found, none", "ongoing": true}, "used": {"by_hand": "the session: runs of make quick in the event log since the last look, each of which asks the check"}}},
     {
       "kind": "event",
       "case": "a baseline of rust/gate/crates/tree/ratchets.json is moved, or the Makefile judges make quick or make done again"
@@ -58,5 +59,7 @@
       "what": "how many looks were taken, which figures were past their limits, and how many of the tasks their answers name were followed by a lower figure, by make pace-report"
     }
   ],
-  "untested_by_design": []
+  "untested_by_design": [
+    {"tests": "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs", "why": "what the attribution check refuses and passes, GM_ATTRIBUTION_NAMES_HIS_WORDS's rules; the two tests of the looks that spare its patterns name quick_on_the_run"}
+  ]
 }

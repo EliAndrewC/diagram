@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::{cli, NAMES};
+use super::{cli, comments, may_name, NAMES};
 use crate::checks::tests::{put, repo};
 
 fn run(root: &Path, mode: &[&str]) -> crate::checks::Outcome {
@@ -212,6 +212,7 @@ fn a_gm_ruling_is_read_as_the_gms_ruling_is() {
 }
 
 // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
+// Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
 #[test]
 fn each_naming_form_is_matched_and_a_plain_mention_is_not() {
     for said in [
@@ -228,6 +229,8 @@ fn each_naming_form_is_matched_and_a_plain_mention_is_not() {
         "A GM decision",
     ] {
         assert!(NAMES.is_match(said).unwrap(), "{said}");
+        // Would catch: a form the pattern takes that the look before it passes over, so a ruling with no record goes unrefused
+        assert!(may_name(said), "{said}");
     }
     for said in ["the GM's notes", "asked the GM", "GM review", "a GM review"] {
         assert!(!NAMES.is_match(said).unwrap(), "{said}");
@@ -309,4 +312,22 @@ fn a_split_procedure_document_s_parts_are_read() {
         "{part}:3: a prose line names a ruling of the GM's (\"GM 2026-07\")"
     )));
     assert_eq!(out.stderr.lines().count(), 1, "{}", out.stderr);
+}
+
+// Would catch: a comment that runs over lines, stands beside another or opens inside one read otherwise than HTML reads it, or an
+// unclosed one read as a comment.
+// Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
+// Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
+#[test]
+fn each_closed_comment_is_read_whole_and_an_unclosed_one_is_not() {
+    let text = "é<!--a\nb--><!-- <!-- c -->x --> <!--> d --> <!-- open";
+    let read: Vec<(usize, &str)> = comments(text).collect();
+    let want = [
+        (2, "<!--a\nb-->"),
+        (12, "<!-- <!-- c -->"),
+        (33, "<!--> d -->"),
+    ];
+    assert_eq!(read, want);
+    assert_eq!(comments("no comment --> here").count(), 0);
+    assert!(!may_name("g m, G"));
 }

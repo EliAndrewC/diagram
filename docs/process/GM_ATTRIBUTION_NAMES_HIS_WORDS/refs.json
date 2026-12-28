@@ -58,6 +58,8 @@
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/CLAUDE.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/ident.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/reviewer-notes.md",
     "rust/gate/crates/checks/src/checks/gm_attributions.rs",
     "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",

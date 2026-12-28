@@ -62,8 +62,31 @@ static POINTER: LazyLock<Regex> = LazyLock::new(|| {
 // The words by which a text says that no record of the GM's words backs it.
 static DISCLAIMS: LazyLock<Regex> =
     LazyLock::new(|| compiled(r"(?i)\bno record of (?:the GM's|his) words\b"));
-static COMMENT: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?s)<!--.*?-->"));
 static CANON: LazyLock<Regex> = LazyLock::new(|| compiled(r"\s-\s+CANON\b"));
+
+// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
+// Whether `text` may name a ruling: every form of [`NAMES`] holds "GM", in either case. The pattern costs far more than this look, and
+// most comments fail it (S2112).
+fn may_name(text: &str) -> bool {
+    let mut pairs = text.as_bytes().windows(2);
+    pairs.any(|w| w.eq_ignore_ascii_case(b"gm"))
+}
+
+// Whether `line` is a CANON claim. The word is looked for first, since almost no line holds it.
+fn is_claim(line: &str) -> bool {
+    line.contains("CANON") && CANON.is_match(line).unwrap_or(false)
+}
+
+// Each closed HTML comment of `text`, with the byte it opens at.
+fn comments(text: &str) -> impl Iterator<Item = (usize, &str)> {
+    let mut at = 0;
+    std::iter::from_fn(move || {
+        let start = at + text[at..].find("<!--")?;
+        let inside = start + "<!--".len();
+        at = inside + text[inside..].find("-->")? + "-->".len();
+        Some((start, &text[start..at]))
+    })
+}
 
 // One attribution with no record behind it.
 #[derive(Debug)]
@@ -82,6 +105,9 @@ struct Found {
 // PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.second_hand_refused
 // PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.disclaimer_passes
 fn unbacked(root: &Path, text: &str) -> Option<(String, Option<String>)> {
+    if !may_name(text) {
+        return None;
+    }
     let says = NAMES.find(text).ok().flatten()?.as_str().to_owned();
     if DISCLAIMS.is_match(text).unwrap_or(false) {
         return None;
@@ -130,9 +156,12 @@ fn page_findings(root: &Path, out: &mut Vec<Found>) {
         }
         let file = format!("{PAGES}/{name}");
         let text = std::fs::read_to_string(&path).unwrap_or_default();
-        for m in COMMENT.find_iter(&text).map_while(Result::ok) {
-            let line = 1 + text[..m.start()].matches('\n').count();
-            out.extend(found(root, &file, line, "comment", m.as_str()));
+        for (start, comment) in comments(&text) {
+            // the lines above are counted for a comment refused alone
+            out.extend(found(root, &file, 0, "comment", comment).map(|f| Found {
+                line: 1 + text[..start].matches('\n').count(),
+                ..f
+            }));
         }
     }
 }
@@ -168,7 +197,7 @@ fn claim_findings(root: &Path, out: &mut Vec<Found>) {
     for file in files {
         let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
         for (at, line) in text.lines().enumerate() {
-            if CANON.is_match(line).unwrap_or(false) {
+            if is_claim(line) {
                 out.extend(found(root, &file, at + 1, "claim", line));
             }
         }
@@ -184,7 +213,7 @@ fn claim_findings(root: &Path, out: &mut Vec<Found>) {
         let file = file.as_str();
         let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
         for (at, line) in text.lines().enumerate() {
-            let kind = if CANON.is_match(line).unwrap_or(false) {
+            let kind = if is_claim(line) {
                 "claim"
             } else {
                 "prose line"
