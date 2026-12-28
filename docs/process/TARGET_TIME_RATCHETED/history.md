@@ -1,28 +1,3 @@
-## 2026-12-26: the idents' check asks its patterns of less text (S2077)
-
-- **Weighed**: a further attempt after 440, S1435, not enough because other: both corrected the time that is judged and left the work as it was. How
-  `make quick` stays further under its ceiling on a loaded host. The check of the process idents was its dearest step, 29 to 33 processor seconds
-  in three runs at a load near 70, since each part cut or matched all the text it read. The next dearest, `gm-attributions`, is S2112.
-- **Taken**: `quick_on_the_run` as it stands. Each part looks for the fixed mark of what it wants, a `_`, a `/` or the word `const`, and asks its pattern
-  there alone. Old and new run in one process over the same files gave the same answers; the five parts changed took 7.5, 3.6, 6.0 and 12.0 processor
-  seconds where they took 14.8, 6.6, 10.0 and 21.8 (measured 2026-12-26, four runs, the thread's own time, load near 48 in the last three).
-  Timed whole, old and new by turns, no difference showed: the old code alone took 8 to 25 processor seconds as the load moved.
-- **Rejected**: the task files read side by side. In four paired runs it was sooner in two and later in two, so it was taken out.
-- **Rejected**: what the check read kept between runs. It would need every file it depends on named, for a check that reads the whole tree.
-- **Reopens**: the least of five runs of the check over the whole tree at 8 processor seconds or more, where the least of seven was 8.2 before.
-
-## 2026-12-26: the GM attributions' check asks its patterns of less text (S2112)
-
-- **Weighed**: a further attempt after 440, S1435, S2077, not enough because other: the first two corrected the time that is judged and left the work
-  as it was, and S2077 took work out of another check, naming this one as the next dearest.
-- **Taken**: `quick_on_the_run` as it stands. `check gm-attributions` asks its pattern of a CANON claim only of a line that holds the word (6 of the
-  275 Rust files read hold it), its pattern of a ruling only of text that holds "GM", and counts the lines above a page's comment only for one it
-  refuses, where it counted them for each of 13,711. Old and new run in one process over the same files gave the same answers: none refused in the
-  tree, and the same 130 where no record could be found. The new took 0.18 to 0.32 processor seconds where the old took 0.74 to 3.76 (measured
-  2026-12-26, six pairs, the thread's own time, load 55 to 75).
-- **Rejected**: the pages read side by side. It moves the work to other threads of a loaded host, and S2077 found no gain in it.
-- **Reopens**: the least of five runs of the check over the whole tree at 0.6 processor seconds or more, where the least of five was 0.9 before.
-
 ## 2026-12-27: the 400 s of `make done` put to the GM, unmoved (S2078)
 
 - **Weighed**: a further attempt after 174, 192, S1435, not enough because each number was of the gate as it then was, and nothing asks for a new
@@ -185,3 +160,14 @@
 - **Rejected**: Python named in the words instead. No Python is written here but in such scripts.
 - **Rejected**: the kept rows written again. Each says what its look judged by.
 - **Reopens**: a look whose reader finds a task sized by files that are no change of code, saved scripts in a directory of another name among them.
+
+## 2026-12-28: a run is counted and timed by its own lines (S2416)
+
+- **Weighed**: a further attempt after S2296, S2341 and S2366, not enough because of a plain bug: S2296 told runs apart by a field that two steps' lines
+  lack, and gave a call's whole time to the one command the log names first. S2341 and S2366 mended which lines are steps, not how they are summed. Of
+  3,788 s given to `make decide` since 10Z, 2,143 lay between its runs' own first and last lines (measured 2026-12-28, the event logs' last 40 MB each).
+- **Taken**: `steps_walked` tells a run whose lines name none by when it began. A command that wrote when it ran is given that time alone, and what is
+  left of a call goes to the first command in it that wrote nothing, or is time no step names.
+- **Rejected**: the run's number written by `last-run.sh`. The lines already say which run they are of, and a new field would mend no line written so far.
+- **Rejected**: what is left of a call told as the builder's own reading. Nothing in the log says so, and a wait hidden there would not be asked of.
+- **Reopens**: a walk whose reader finds a step's runs or a call's time summed wrong again.

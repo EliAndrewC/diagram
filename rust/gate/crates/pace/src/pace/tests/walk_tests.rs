@@ -166,6 +166,72 @@ fn the_record_of_an_apply_is_no_carry_of_the_task() {
     assert_eq!((&carry["runs"], &carry["clock"]), (&json!(1), &json!(2.0)));
 }
 
+// The two lines that `scripts/gates/last-run.sh` writes of a run of `make`, which name no run: its first second and its last.
+fn run_of(w: &World, make: &str, (at, to): (u32, u32)) {
+    for (name, span) in [("run-start", (at, at + 1)), ("run-keep", (to - 1, to))] {
+        step(
+            w,
+            "S2",
+            (make, name),
+            span,
+            &json!({"src": "gate", "run": null}),
+        );
+    }
+}
+
+// The five runs of builder-checks of S2388 were counted as one on 2026-12-28, so their steps stood 23 times above need where 4.5 was right.
+// Asserts TARGET_TIME_RATCHETED.steps_walked
+#[test]
+fn runs_whose_lines_name_none_are_told_apart() {
+    let w = world("walk-runs");
+    let row = json!({"logged": ["builder-checks:run-start", "builder-checks:run-keep"]});
+    list(&w, &row);
+    for at in [300, 320, 340] {
+        run_of(&w, "builder-checks", (at, at + 10));
+    }
+    let look = w.look(T0);
+    // the two lines of one run are one run's
+    let both = of(&look, IDENTS);
+    assert_eq!((&both["runs"], &both["clock"]), (&json!(3), &json!(6.0)));
+    assert_eq!(
+        (&both["should"], &both["times"]),
+        (&json!(1.2), &json!(5.0))
+    );
+}
+
+// A call of 80 s that ran make decide for 19 of them and waited on another command for the rest was given to make decide whole (2026-12-28).
+// Asserts TARGET_TIME_RATCHETED.steps_walked
+#[test]
+fn a_call_s_time_is_given_to_a_command_only_as_far_as_it_ran() {
+    let w = world("walk-calls");
+    let took = |look: &Value, name: &str| {
+        let s = of(look, name);
+        (s["runs"].as_u64().unwrap(), s["clock"].as_f64().unwrap())
+    };
+    // the run's own lines say 10 of the call's 60 seconds; the rest is no command's
+    run_of(&w, "decide", (301, 311));
+    call(&w, "S2", "decide", (360, 60), &json!({}));
+    // one run followed over two calls, 40 of its 50 seconds within them
+    run_of(&w, "guard-messages", (400, 450));
+    call(&w, "S2", "guard-messages", (420, 21), &json!({}));
+    call(&w, "S2", "guard-messages", (451, 21), &json!({}));
+    // three commands in one call: what is left goes to the one that wrote nothing
+    run_of(&w, "plan-delta", (505, 515));
+    let more = json!({"src": "hand-in", "run": 9});
+    step(&w, "S2", ("builder-done", "commit"), (520, 540), &more);
+    let makes = json!({"makes": ["task-add", "plan-delta", "builder-done"]});
+    call(&w, "S2", "task-add", (545, 45), &makes);
+    let look = w.look(T0);
+    // beside the twenty seconds of a call whose run wrote no line
+    assert_eq!(took(&look, "make decide"), (2, 30.0));
+    assert_eq!(took(&look, "make guard-messages"), (1, 40.0));
+    assert_eq!(took(&look, "make plan-delta"), (1, 10.0));
+    assert_eq!(took(&look, "make task-add"), (1, 15.0));
+    assert_eq!(took(&look, "builder-done:commit"), (1, 20.0));
+    // 320 before these, less the 95 seconds given above
+    assert_eq!(of(&look, walk::UNNAMED)["clock"], json!(225.0));
+}
+
 // A reader was asked how long the compiler cache's server lived, and of a check whose seconds the step that ran it holds already.
 // Asserts TARGET_TIME_RATCHETED.steps_walked
 #[test]

@@ -51,6 +51,10 @@ const SERVER: &str = "builder-checks:shared-build";
 // The checks a hand-in runs, each inside the step that asked for it (its part `lists`), whose seconds hold it already.
 const INSIDE: &str = "builder-done:check:";
 
+// The lines of a run's own first and last step, which `scripts/gates/last-run.sh` writes for every command it holds but a hand-in.
+const START: &str = "run-start";
+const KEEP: &str = "run-keep";
+
 // A finished task that may be walked: its minutes at work, its sessions, and when its first line began.
 pub struct Walked<'a> {
     done: &'a Done,
@@ -138,6 +142,133 @@ fn lines(at: &Path, of: &Walked<'_>) -> std::io::Result<Vec<Value>> {
     Ok(out)
 }
 
+// A line's span, from its start to its end; none where it tells no time.
+fn span(v: &Value) -> Option<(f64, f64)> {
+    parse(text(v, "t0")).zip(parse(text(v, "t1")))
+}
+
+// The time a command ran, by the lines it wrote itself: what a call of it is given time by.
+struct Ran<'a> {
+    make: &'a str,
+    sid: &'a str,
+    span: (f64, f64),
+    run: String,
+}
+
+// The names of the runs whose lines hold no `run` (`run-start` and `run-keep` of `scripts/gates/last-run.sh`), told apart by when each began:
+// a line is of the last run of its command, in its session and tree, that had begun by then.
+struct Begun<'a>(BTreeMap<[&'a str; 3], Vec<f64>>);
+
+impl<'a> Begun<'a> {
+    fn of(phases: &[(&'a Value, (f64, f64))]) -> Self {
+        let mut all: BTreeMap<_, Vec<f64>> = BTreeMap::new();
+        for (v, (from, _)) in phases.iter().filter(|(v, _)| v["step"] == START) {
+            all.entry(whose(v)).or_default().push(*from);
+        }
+        Self(all)
+    }
+
+    // When the run of the line `v`, which began at `from`, did; none where no line says.
+    fn at(&self, v: &'a Value, from: f64) -> Option<f64> {
+        let starts = self.0.get(&whose(v))?.iter().copied();
+        starts.filter(|s| *s <= from).max_by(f64::total_cmp)
+    }
+
+    fn run(&self, v: &'a Value, from: f64) -> String {
+        if v["run"].is_null() {
+            format!("began {}", self.at(v, from).unwrap_or(from))
+        } else {
+            v["run"].to_string()
+        }
+    }
+}
+
+fn whose(v: &Value) -> [&str; 3] {
+    [text(v, "make"), text(v, "sid"), text(v, "clone")]
+}
+
+// The runs that the lines `phases` tell of: from a `run-start` to its `run-keep`, and each step of a hand-in, which writes neither.
+fn runs<'a>(phases: &[(&'a Value, (f64, f64))], begun: &Begun<'a>) -> Vec<Ran<'a>> {
+    let each = phases.iter().filter_map(|(v, (from, to))| {
+        let first = match text(v, "step") {
+            KEEP => begun.at(v, *from)?,
+            _ if v["make"] == MAKES[1] => *from,
+            _ => return None,
+        };
+        let [make, sid, _] = whose(v);
+        let run = begun.run(v, *from);
+        let span = (first, *to);
+        Some(Ran {
+            make,
+            sid,
+            span,
+            run,
+        })
+    });
+    each.collect()
+}
+
+// What is left of `span` without the times `out`.
+fn less(span: (f64, f64), mut out: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
+    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut left = Vec::new();
+    let mut from = span.0;
+    for (a, b) in out {
+        if a > from {
+            left.push((from, a));
+        }
+        from = from.max(b);
+    }
+    if span.1 > from {
+        left.push((from, span.1));
+    }
+    left
+}
+
+// The time of the call `v`, which stood over `whole`, by the commands it ran: to each that wrote when it ran, that time alone, however many calls
+// one run was followed over; and what is left to the first that wrote nothing. Where all did, what is left is no command's and stays unnamed.
+fn shared(v: &Value, whole: (f64, f64), ran: &[Ran<'_>]) -> Vec<(String, (f64, f64), String)> {
+    let named = v["makes"].as_array().into_iter().flatten();
+    let mut makes: Vec<&str> = named.filter_map(Value::as_str).collect();
+    if makes.is_empty() {
+        makes.push(text(v, "make"));
+    }
+    let mut out = Vec::new();
+    let mut held = Vec::new();
+    let mut silent = None;
+    for make in makes {
+        let its = ran
+            .iter()
+            .filter(|r| (r.make, r.sid) == (make, text(v, "sid")));
+        let cut = its.map(|r| ((r.span.0.max(whole.0), r.span.1.min(whole.1)), &r.run));
+        let cut: Vec<_> = cut.filter(|((a, b), _)| a < b).collect();
+        if cut.is_empty() {
+            silent = silent.or(Some(make));
+        }
+        for (part, run) in cut {
+            held.push(part);
+            out.push((make.to_owned(), part, run.clone()));
+        }
+    }
+    let id = text(v, "id");
+    let rest = silent.map(|make| {
+        less(whole, held)
+            .into_iter()
+            .map(move |part| (make.to_owned(), part, id.to_owned()))
+    });
+    out.extend(rest.into_iter().flatten());
+    out
+}
+
+// When the call `v` stood: to its own end where it was moved to the background, by the lines `ends`.
+fn stood(v: &Value, ends: &BTreeMap<&str, &Value>) -> (f64, f64) {
+    let to = parse(text(v, "t")).unwrap_or_default();
+    let from = to - v["ms"].as_f64().unwrap_or_default() / 1000.0;
+    let end = ends.get(text(v, "id"));
+    let moved = end.and_then(|e| parse(text(e, "t0")).zip(parse(text(e, "t"))));
+    moved.unwrap_or((from, to))
+}
+
 // What each step of `of` took, by the log's name of it: `<make>:<step>` for a step of the two commands, `make <target>` for a call of another
 // and [`OTHER`] for the rest, by a builder, who is known by having called one of the two.
 fn took(read: &[Value], of: &Walked<'_>) -> BTreeMap<String, Took> {
@@ -148,20 +279,25 @@ fn took(read: &[Value], of: &Walked<'_>) -> BTreeMap<String, Took> {
     };
     // the call that ran the first step began before it
     let within = |(a, b): (f64, f64)| of.from <= b && a <= b && a <= until;
-    let mut out: BTreeMap<String, Took> = BTreeMap::new();
-    for v in read.iter().filter(|v| v["ev"] == "Phase").filter(its) {
-        let span = parse(text(v, "t0")).zip(parse(text(v, "t1")));
-        let Some(span) = span.filter(|s| within(*s)) else {
-            continue;
-        };
+    let phases = read.iter().filter(|v| v["ev"] == "Phase").filter(its);
+    // left out of the time held too: one that ran in no other step after all would show as time none names
+    let none = |v: &Value| {
         let step = format!("{}:{}", text(v, "make"), text(v, "step"));
-        // left out of the time held too: one that ran in no other step after all would show as time none names
-        let none = v["src"] == RECORDS || step == SERVER || step.starts_with(INSIDE);
-        if MAKES.contains(&text(v, "make")) && !none {
-            let run = v["run"].to_string();
+        v["src"] == RECORDS || step == SERVER || step.starts_with(INSIDE)
+    };
+    let phases = phases.filter(|v| !none(v));
+    let phases = phases.filter_map(|v| Some((v, span(v).filter(|s| within(*s))?)));
+    let phases: Vec<_> = phases.collect();
+    let begun = Begun::of(&phases);
+    let ran = runs(&phases, &begun);
+    let mut out: BTreeMap<String, Took> = BTreeMap::new();
+    for (v, at) in &phases {
+        if MAKES.contains(&text(v, "make")) {
+            let step = format!("{}:{}", text(v, "make"), text(v, "step"));
+            let run = begun.run(v, at.0);
             out.entry(step)
                 .or_default()
-                .add(span, run, v["cpu"].as_f64());
+                .add(*at, run, v["cpu"].as_f64());
         }
     }
     let who = |v: &Value| (text(v, "sid").to_owned(), text(v, "by").to_owned());
@@ -176,20 +312,19 @@ fn took(read: &[Value], of: &Walked<'_>) -> BTreeMap<String, Took> {
     let ends = read.iter().filter(|v| v["ev"] == "BgEnd");
     let ends: BTreeMap<&str, &Value> = ends.map(|v| (text(v, "id"), v)).collect();
     for v in calls().filter(its).filter(|v| builders.contains(&who(v))) {
-        let make = text(v, "make");
-        let to = parse(text(v, "t")).unwrap_or_default();
-        let from = to - v["ms"].as_f64().unwrap_or_default() / 1000.0;
-        let end = ends.get(text(v, "id"));
-        let moved = end.and_then(|e| parse(text(e, "t0")).zip(parse(text(e, "t"))));
-        let span = moved.unwrap_or((from, to));
-        if !MAKES.contains(&make) && within(span) {
-            let run = text(v, "id").to_owned();
-            let step = if make.is_empty() {
-                OTHER.to_owned()
-            } else {
-                format!("make {make}")
+        let whole = stood(v, &ends);
+        let parts = if within(whole) {
+            shared(v, whole, &ran)
+        } else {
+            Vec::new()
+        };
+        for (make, part, run) in parts {
+            let step = match make.as_str() {
+                "" => OTHER.to_owned(),
+                m if MAKES.contains(&m) => continue,
+                m => format!("make {m}"),
             };
-            out.entry(step).or_default().add(span, run, None);
+            out.entry(step).or_default().add(part, run, None);
         }
     }
     out

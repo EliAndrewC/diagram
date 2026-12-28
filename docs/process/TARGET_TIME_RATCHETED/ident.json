@@ -47,6 +47,7 @@
       "kind": "event",
       "case": "thirty days of looks (make pace-report) in which no figure fell after a task that a look had named landed"
     },
+    {"kind": "looks", "task": "S2416", "rule": "steps_walked", "past_cases": "caught 2 of 2, stopped 0 of 0", "figures": {"works": {"by_hand": "the session: steps of the last walked task in l7r-lane/pace.jsonl whose runs are fewer than the run-start lines of that task and command in the event log, or whose clock is over the time between those runs' first and last lines, none, where 2 were in the look of 2026-12-28T13:02Z", "no_command": "the walk is joined with the event log by the task's lines, which only the walk itself does", "clock": false}, "unbroken": {"by_hand": "the session: the clock of unnamed time over the minutes at work of the walked task, in l7r-lane/pace.jsonl, under 0.4, where it was 0.19 in the look of 2026-12-28T13:02Z", "no_command": "pace-report prints how many steps are asked of and not the time of one", "clock": false}, "used": {"target": "pace-report", "figure": "(?s).*steps-walked ([0-9]+)", "below": 10, "before": 45}}},
     {"kind": "looks", "task": "S2296", "rule": "steps_walked", "figures": {"works": {"target": "pace-report", "figure": "(?s).*steps-asked-no-task ([0-9]+)", "above": 0}, "unbroken": {"target": "pace-report", "figure": "(?s).*look-processor-s ([0-9.]+)", "above": 25, "clock": false}, "used": {"target": "pace-report", "figure": "(?s).*steps-walked ([0-9]+)", "below": 10}}, "past_cases": "caught 7 of 10, stopped 0 of 7"}
   ],
   "enforcement": [
