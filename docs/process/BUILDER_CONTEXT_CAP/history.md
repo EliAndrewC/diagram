@@ -231,3 +231,17 @@
 - **Rejected**: the cut, since the file grows with the rules and would pass the bar again.
 - **Reopens**: a file the rules order read whole is refused again.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-25/s1048-read-bar-week/results.md`.
+
+## 2026-12-27: a higher bar while the context is small (S2211)
+
+- **Weighed**: a further attempt after 499 T16, T20, 501 T80, T84, S1506 and S2002, not enough because of other reasons: the first four set
+  one bar for every point of a builder's context, S1506 freed the rules' own files alone, and S2002 mended the turns of paper alone. The bar at 8,000 bytes at every point; a flat 12,000 or 24,000; or three times the bar while the builder's context is
+  under a third of the cap.
+- **Taken**: the last, in `call_reads_barred`. The bar was not enough for small tasks because the rule was too strict where the cap is
+  far: over 353 builder sessions 2.6 calls each were refused, in 2.1 turns, and over 25 of 1 to 10 code lines 1.7 calls in 1.5 turns, none
+  of which passed the cap. On the same refusals the new bar lets 60% and 56% through, and leaves 0.9 and 0.7 turns with one.
+  With it `.claude/agents/builder.md` says how the opening's files are read, a call each in one message: 96% of openings were cut at the
+  harness's 30,000 characters, and 1.2 turns went to reading them again.
+- **Rejected**: a flat bar, turned down on 2026-12-25 for the builders it would let reach the cap: past a third of the cap nothing changes.
+- **Reopens**: the share of builders past the cap over 12% (9.9% on 2026-12-27), or refusals of reads still in over 1.2 turns a task.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2211-builder-turns/results.md`.
