@@ -1,3 +1,13 @@
+## Judging one process change in five is put to the GM with what it gives up (2026-12-28, S2565, `judged_without_a_plan_review`)
+
+- **Weighed**: S2561 withdrawn, or put to him. Of 20 blocks for the rule, a reason or "no rule", drawn from 55 that the lot passes over, 4 changed what
+  was built and nothing else in the review asked it; of 12 for attempts, none did. The lot saves at most 31 M of price a day, 6.8%.
+- **Taken**: put to him, since both sides are worth something and the review is his own request. The rule stands as it is until he answers.
+- **Rejected**: withdrawn, as 16 of the 20 changed nothing built by the rule's part; the lot put in force on that, as the four are real.
+- **Measurements**:
+  - `2026-12-28/s2565-blocks/results.md`: the 32 blocks read, what each changed, and the most that the lot saves. S2568 measures what S2544 saves.
+- **Reopens**: S2568 showing a review at half its price or less, which halves what the lot saves.
+
 ## The entries to read first stand whole in a review's bundle (2026-12-28, S2544, `reviewer_finds_the_rule_first`, `earlier_attempts_printed`)
 
 - **Weighed**: a further attempt after 529 T12, not enough because other: it put the entries' headings in the bundle and left their words in the
