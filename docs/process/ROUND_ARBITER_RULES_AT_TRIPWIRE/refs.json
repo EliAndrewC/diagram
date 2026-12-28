@@ -1248,6 +1248,10 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
+      "name": "S862"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
       "name": "S1154"
     },
     {
@@ -1269,6 +1273,14 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
       "name": "S2251"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
+      "name": "S2304"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
+      "name": "S2465"
     }
   ],
   "rules": [
