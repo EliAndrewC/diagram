@@ -523,6 +523,7 @@
     "rust/gate/crates/task_tick/src/wording/small.rs",
     "rust/gate/crates/task_tick/src/wording/small/tests.rs",
     "rust/gate/crates/task_tick/src/wording/tests.rs",
+    "rust/gate/crates/task_tick/src/wording/tests/e2e.rs",
     "rust/guard/builders/src/guards/builder_stop_hooks.rs",
     "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs",
     "rust/guard/shared/records/src/procedure.rs",
@@ -3701,6 +3702,10 @@
     {
       "file": "rust/gate/crates/task_tick/src/wording/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/wording/tests/e2e.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",

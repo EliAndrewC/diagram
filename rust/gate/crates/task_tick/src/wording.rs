@@ -2,8 +2,8 @@
 // alone.
 //
 // A task declares it by a Decisions block that holds `**Wording only.** <what is reworded>` and no `**D<n> - ` line (the plan gate's
-// `wording_only`). `make tick` refuses it when a commit of the task's changed anything but the specs, a glossary entry or a file under
-// `dev/`, where older commits hold the run records. The task's commits are those of its own hand-ins, the pool log's `done` lines naming
+// `wording_only`). `make tick` refuses it when a commit of the task's changed anything but the specs, a glossary entry or a saved
+// measurement. The task's commits are those of its own hand-ins, the pool log's `done` lines naming
 // it; where it has none, every commit since its `make task-start`, and only then is a start owed.
 //
 // A task with a filing checklist is asked the same way: the checklist stands in place of the plan review for work that lands no code (the
@@ -29,11 +29,10 @@ mod small;
 
 const WORDING: &str = "**Wording only.**";
 
-// What a wording-only task may change: the specs, a glossary entry (a word's definition, which the page check reads), and a file under
-// `dev/`, where older commits hold the run records.
-static FREE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"^(specs/|dev/|map-data/interactive/assets/glossary/(\d+/)?[^/]+\.json$)")
-});
+// What a wording-only task may change, beside a saved measurement ([`wording_free`]): the specs, and a glossary entry (a word's definition,
+// which the page check reads).
+static FREE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^(specs/|map-data/interactive/assets/glossary/(\d+/)?[^/]+\.json$)"));
 
 // The UTC of the task's last `make task-start`, from `task-starts.jsonl`; "" when it has none.
 pub fn started(root: &Path, feature: &str, task: &str) -> Raise<Value> {
@@ -96,7 +95,7 @@ fn falsy(since: &Value) -> bool {
     }
 }
 
-// git's output as text. git quotes a name that is not ASCII (`core.quotepath`), so nothing is lost here.
+// git's output as text.
 fn text_of(out: &[u8]) -> String {
     String::from_utf8_lossy(out).into_owned()
 }
@@ -104,8 +103,9 @@ fn text_of(out: &[u8]) -> String {
 // Whether a path is free to a task whose section owes no plan review.
 type Free = fn(&str) -> bool;
 
+// A measurement saved with a process decision is a record as much as one saved under `specs/`.
 fn wording_free(path: &str) -> bool {
-    FREE.is_match(path).unwrap_or(false)
+    FREE.is_match(path).unwrap_or(false) || l7r_text::measurements::unit(path).is_some()
 }
 
 fn checklist_free(path: &str) -> bool {
@@ -145,13 +145,16 @@ fn own_hand_ins(common: &Path, key: &str, task: &str) -> Vec<String> {
         .collect()
 }
 
-// Every file that the commits `revs` changed and `free` does not let through, each once, in the order first changed.
+// Every file that the commits `revs` changed and `free` does not let through, each once, in the order first changed. Names are asked
+// unquoted: git quotes one that is not ASCII, such as a glossary entry's, and the quoted name starts with no free folder.
 fn changed_beyond_wording<S: AsRef<str>>(root: &Path, revs: &[S], free: Free) -> Vec<String> {
     let mut changes: Vec<(String, Vec<String>)> = Vec::new();
     for c in revs.iter().map(AsRef::as_ref) {
         let (_, names) = git(
             root,
             &[
+                "-c",
+                "core.quotePath=false",
                 "diff-tree",
                 "--no-commit-id",
                 "--name-only",

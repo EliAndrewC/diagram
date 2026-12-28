@@ -2,6 +2,8 @@
 // changed paths in place of the commits since its start, so no start is asked. A change in what runs refuses it with nothing committed;
 // otherwise only the lane's tick would refuse it, once the work is on `staging`.
 
+mod e2e;
+
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, plan_files, put};

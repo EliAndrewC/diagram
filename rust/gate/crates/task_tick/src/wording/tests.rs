@@ -1,6 +1,8 @@
 // The wording-only check: a declared wording-only task is refused when a commit since its start changed what runs, a `.py` file's comment
 // among it.
 
+mod e2e;
+
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, plan_files, put};
@@ -86,7 +88,24 @@ fn the_feature_s_records_and_a_glossary_entry_change_nothing_that_runs() {
         "map-data/interactive/assets/glossary/20000/20700-w.json",
         "{}\n",
     );
+    // a saved measurement is a record, whichever home it stands in
+    commit_at(
+        &root,
+        "docs/process/NO_POLLING/measurements/2026-12-22/a/results.md",
+        "n\n",
+    );
     assert_eq!(ask(Some(SECTION)), "");
+}
+
+// `dev/` holds no records now, so a file there is as any other.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_file_under_dev_changes_what_runs() {
+    let (_dir, root) = started_before("wording-dev");
+    let d = root.join("specs/open/features/9001-x");
+    commit_at(&root, "dev/r.md", "n\n");
+    let said = refusal(&root, &d, "T01", Some(SECTION)).unwrap();
+    assert!(said.contains("but dev/r.md changed in what runs"), "{said}");
 }
 
 // A `.py` file's comment is a change in what runs, because every file a commit changed is, but for the few kinds `wording_free` names.

@@ -1,7 +1,7 @@
 // Asks at the hand-in what the tick would refuse later. Two kinds of task owe no plan review for what their section says: one that
-// declares `**Wording only.**`, which may change only its records and a glossary entry, and one with a filing checklist, which may
-// change no code. Each is refused where its work changed any other file. The check is the tick's (`l7r_gate_task_tick::wording`), with the tree's changed paths against the base in place of the task's
-// commits.
+// declares `**Wording only.**`, which may change only the specs, a saved measurement and a glossary entry, and one with a filing
+// checklist, which may change no code. Each is refused where its work changed any other file. The check is the tick's
+// (`l7r_gate_task_tick::wording`), with the tree's changed paths against the base in place of the task's commits.
 //
 // A hand-in is not asked the landing's first pass, so without this only the lane's tick would refuse the work, once it is on `staging`.
 
@@ -10,7 +10,8 @@ use l7r_records::features::archive::plan_parts;
 
 use super::Asked;
 
-// The tree's changed paths against `base`: tracked (index and work tree) and untracked, the order git gives them.
+// The tree's changed paths against `base`: tracked (index and work tree) and untracked, the order git gives them, a name that
+// is not ASCII as it stands and not quoted.
 pub fn changed(asked: &Asked) -> Vec<String> {
     against(asked.tree, asked.base)
 }
@@ -18,7 +19,8 @@ pub fn changed(asked: &Asked) -> Vec<String> {
 // [`changed`] of a tree and a base alone.
 pub fn against(tree: &std::path::Path, base: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    if let Ok((0, text)) = super::super::unfinished::git(tree, &["diff", "--name-only", base]) {
+    let asked = ["-c", "core.quotePath=false", "diff", "--name-only", base];
+    if let Ok((0, text)) = super::super::unfinished::git(tree, &asked) {
         out.extend(text.lines().filter(|l| !l.is_empty()).map(str::to_owned));
     }
     for new in l7r_base::untracked::under(tree, &[]) {
