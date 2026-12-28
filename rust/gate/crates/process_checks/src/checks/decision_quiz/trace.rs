@@ -1,34 +1,32 @@
 // The question-writer's source beyond the ident's name. A decision's early tasks may have been decided before its ident existed,
 // and a search for the name whole-word misses them. So the tasks are traced from what the decision's enforcement and its own files
 // say: the commit subjects of every file holding a `PROCESS:` citation of it, those files' text, and the ident's own files but
-// history.md, `refs.json` (whose `names` carry history.md's ids) and `measurements/`. Each feature's task id found
-// there is resolved to the files holding its task box.
+// history.md, `refs.json` (whose `names` carry history.md's ids) and `measurements/`. Each task id found there, a feature's or a
+// standalone one, is resolved to the files holding the task.
 //
 // The result is a reading list, wider than the decision's own tasks: a citing file's commits and text name other work too.
 
 use std::collections::BTreeSet;
 use std::path::Path;
-use std::sync::LazyLock;
 
-use fancy_regex::Regex;
+use l7r_gate_plan::plan::histories::{self, Number};
+use l7r_records::features::lookup::{self, At};
+use l7r_text::names::STANDALONE;
 
 use super::git;
 use crate::checks::process_idents::DIR;
 
-// A feature's task as a text names it, `461 T255` or `F461.T255`.
-// PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path
-static TASK: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\bF?(\d{3})[ .]T(\d+)\b").unwrap_or_else(|e| unreachable!("{e}"))
-});
+// A task by its feature's number, or the word `standalone`, and its own number.
+type Task = (String, Number);
 
-// Each such id of `text`, its task number read without its leading zeros.
-fn ids(text: &str, into: &mut BTreeSet<(String, u32)>) {
-    let all = TASK.captures_iter(text).map_while(Result::ok);
-    into.extend(all.map(|c| (c[1].to_owned(), c[2].parse().unwrap_or(0))));
+// Each task `text` names, read by the reader the decisions' histories are read with, so that no form of an id is known there alone.
+// PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path
+fn ids(text: &str, into: &mut BTreeSet<Task>) {
+    into.extend(histories::ids(text).into_iter().map(|(f, n, _)| (f, n)));
 }
 
 // The ident's own files a writer may trace from: never history.md or its parts, `refs.json` or `measurements/`.
-fn own(dir: &Path, base: &Path, into: &mut BTreeSet<(String, u32)>) {
+fn own(dir: &Path, base: &Path, into: &mut BTreeSet<Task>) {
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let path = entry.path();
         let rel = path.strip_prefix(base).unwrap_or(&path);
@@ -83,13 +81,19 @@ pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
         .collect();
     found
         .into_iter()
-        .map(|(feature, n)| {
+        .map(|(feature, (n, letter))| {
+            let own = format!("{n}{}", letter.map(String::from).unwrap_or_default());
+            if feature == STANDALONE {
+                let at = lookup::path(At::Tree(root), &format!("S{own}"));
+                let at = at.unwrap_or_else(|_| "no task file found".to_owned());
+                return format!("- S{own}: {at}");
+            }
             let dirs: Vec<String> = features
                 .iter()
                 .filter(|(d, _)| d.starts_with(&format!("{feature}-")))
                 .map(|(_, home)| home.clone())
                 .collect();
-            let pattern = format!("^- \\[[ xX]\\] T0*{n}([^0-9]|$)");
+            let pattern = format!("^- \\[[ xX]\\] T0*{own}([^0-9a-z]|$)");
             let mut args = vec!["grep", "-l", "-E", "--untracked", "-e", &pattern, "--"];
             args.extend(dirs.iter().map(String::as_str));
             let boxes = if dirs.is_empty() {
@@ -101,15 +105,17 @@ pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
             // a task that is a file of its own has no box
             for home in &dirs {
                 let files = l7r_records::features::task_view::of_dir(&root.join(home));
-                let own = l7r_records::features::task_view::holding(&files, &format!("T{n}"));
-                boxes.extend(own.map(|f| f.path.clone()));
+                let held = l7r_records::features::task_view::holding(&files, &format!("T{own}"));
+                boxes.extend(held.map(|f| f.path.clone()));
             }
             let at = if boxes.is_empty() {
-                "no task box found".to_owned()
+                // a task moved out of its feature stands where the task map has it now
+                lookup::path(At::Tree(root), &format!("{feature} T{own}"))
+                    .unwrap_or_else(|_| "no task box found".to_owned())
             } else {
                 boxes.join(", ")
             };
-            format!("- {feature} T{n}: {at}")
+            format!("- {feature} T{own}: {at}")
         })
         .collect()
 }

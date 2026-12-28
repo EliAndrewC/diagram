@@ -115,6 +115,7 @@
     ".claude/agents/decision-quiz-reader.md",
     ".claude/agents/decision-quiz-writer.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
@@ -147,6 +148,14 @@
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
       "name": "S1193"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "S2028"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "467 T21"
     },
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
@@ -219,6 +228,14 @@
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
       "name": "S1193"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
+      "name": "S2028"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
+      "name": "467 T21"
     },
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/measurements/looks.jsonl",

@@ -100,7 +100,8 @@ fn a_traced_task_with_no_box_is_named_unfound_and_an_ident_with_no_trace_says_so
     );
 }
 
-// The ident's own subdirectories are read too, and an id with no task number, or one running on into a word, is no id.
+// The ident's own subdirectories are read too, and an id with no task number, or one running on into a word, is no id. A late
+// note's `T5b` is a task of its own, never `T5`.
 #[test]
 fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
     let root = held("hq-trace-sub");
@@ -109,11 +110,21 @@ fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
     put(
         &root,
         &format!("{dir}/notes/more.md"),
-        "Weighed in 470 T13; not 471 T, nor 472 T5b.\n",
+        "Weighed in 470 T13 and 472 T5b; not 471 T, nor 473 T5bc.\n",
     );
     task_files(
         &root.join("specs/open/features/470-b"),
         "- [x] T13 the coordinator\n",
+    );
+    put(
+        &root,
+        "specs/open/features/472-c/archive/tasks-done/001-T5.md",
+        "- [x] T5 the host\n",
+    );
+    put(
+        &root,
+        "specs/open/features/472-c/archive/tasks-done/002-T5b.md",
+        "- [x] T5b its late note\n",
     );
     commit(&root);
     let out = root.join("bundles");
@@ -128,7 +139,11 @@ fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
         "{text}"
     );
     assert!(
-        !traced.contains("471 T") && !traced.contains("472 T5"),
+        traced.contains("- 472 T5b: specs/open/features/472-c/archive/tasks-done/002-T5b.md\n"),
+        "{text}"
+    );
+    assert!(
+        !traced.contains("471 T") && !traced.contains("472 T5:") && !traced.contains("473 T"),
         "{text}"
     );
 }
@@ -172,4 +187,44 @@ fn a_bare_citation_is_traced_in_each_form_and_a_longer_ident_s_is_not() {
         .map(|n| format!("- {n} T1: no task box found"))
         .collect();
     assert_eq!(traced, want);
+}
+
+// Would catch a standalone task, a later one of a list, or where a moved one stands left out of the writer's reading list,
+// whichever of a commit's subject, a citing file and the ident's own files names it.
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources, FEATURE_NAMED_BY_NUMBER.number_not_path.
+#[test]
+fn a_standalone_task_and_each_task_of_a_list_are_traced_from_every_source() {
+    let root = held("hq-trace-standalone");
+    let p = "PROCESS";
+    let cited = |more: &str| format!("// {p}: ALONE_RULE\n// Since S12a.{more}\n");
+    put(
+        &root,
+        &format!("{DIR}/ALONE_RULE/why.md"),
+        "Weighed in S7, 901 T1, T2; F902.T3. Not S or S5bc.\n",
+    );
+    put(
+        &root,
+        &format!("{DIR}/ALONE_RULE/history.md"),
+        "- none (S8)\n",
+    );
+    put(&root, "rust/guard/a.rs", &cited(""));
+    for path in ["open/standalone-tasks/S12a", "closed/standalone-tasks/S30"] {
+        put(&root, &format!("specs/{path}.md"), "---\n---\n");
+    }
+    put(&root, "specs/task-map.tsv", "902 T3\tS30\t2026-12-25\n");
+    commit(&root);
+    put(&root, "rust/guard/a.rs", &cited(" Held."));
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "S30: the rule held"]);
+    assert_eq!(
+        super::super::trace::traced(&root, "ALONE_RULE"),
+        [
+            "- 901 T1: no task box found",
+            "- 901 T2: no task box found",
+            "- 902 T3: specs/closed/standalone-tasks/S30.md",
+            "- S7: no task file found",
+            "- S12a: specs/open/standalone-tasks/S12a.md",
+            "- S30: specs/closed/standalone-tasks/S30.md",
+        ]
+    );
 }

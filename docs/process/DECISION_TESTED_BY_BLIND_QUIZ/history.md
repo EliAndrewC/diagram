@@ -70,3 +70,13 @@
 - **Rejected**: a second search for the bare name beside the first: a form of its own had already fallen behind once.
 - **Taken**: `key_from_sources` as it stands; the citations are read by the one reader the process claims and `check process-idents` use.
 - **Reopens**: a file citing a decision whose tasks the writer's list leaves out.
+
+## A standalone task is traced too (2026-12-28, S2028)
+
+- **Weighed**: a further attempt after S1193, not enough because a plain bug: it mended how the citing files are found, and left the list's
+  own pattern for an id, which took one feature's task at a time. For `BUILDER_CONTEXT_CAP` 38 standalone tasks and 6 later ones of a list
+  (`467 T21, T22`) were left out of 230 (`make decision-quiz`, its list before and after, 2026-12-28).
+- **Rejected**: the pattern widened by `S<n>`: a pattern of its own had now fallen behind twice.
+- **Taken**: `key_from_sources` as it stands; ids are read by the reader of the decisions' histories (`histories::ids`), and a task moved out
+  of its feature is named where the task map has it.
+- **Reopens**: a form of a task's id that the histories' reader takes and the writer's list does not, or that neither takes.
