@@ -135,11 +135,21 @@ fn a_look_keeps_the_load_beside_a_time_and_files_no_miss_of_the_load_s() {
     assert!(waiting(&dir.join(".git")).is_empty());
     // as busy before as since: the miss is the change's, and its task names the load
     sampled(&dir, &[(-2.0, 30.0), (2.0, 32.0)]);
-    assert_eq!(look(72.0)["works"]["stands"], "missed");
+    let mut held = std::fs::read_to_string(dir.join(".git/l7r-events/samples/mem-samples.jsonl"));
+    held = held.map(|t| t.replace("\"own\"", "\"cpu_ghz\":0.7,\"own\""));
+    std::fs::write(
+        dir.join(".git/l7r-events/samples/mem-samples.jsonl"),
+        held.unwrap(),
+    )
+    .unwrap();
+    let second = look(72.0);
+    assert_eq!(second["works"]["stands"], "missed");
+    assert_eq!(second["works"]["load"]["now"]["ghz"], 0.7);
     let filed = waiting(&dir.join(".git"));
     let note = &filed[0].note;
     let load = ". The machine before: work waited for a processor 30.0% of the time";
     assert!(note.contains(load), "{note}");
     let count = super::super::take::counted(&dir).stdout;
-    assert!(count.contains(" CLOCKED 2 UNTOLD 1 LOADLESS 0 "), "{count}");
+    let want = " CLOCKED 2 UNTOLD 1 LOADLESS 0 SPEEDLESS 1 ";
+    assert!(count.contains(want), "{count}");
 }

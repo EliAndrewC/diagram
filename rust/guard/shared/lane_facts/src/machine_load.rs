@@ -5,7 +5,8 @@
 // The one figure a time is judged with is the share of the time that some process here waited for a processor (`own.cpu_some`, the kernel's
 // average of a minute): with the times of four steps nobody changed it went as closely as the load average does, and it counts what waited
 // here and not what ran (docs/process/
-// DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load). The disk's and the memory's stand beside it, to be read.
+// DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load). The disk's and the memory's stand beside it, to be read, and so
+// does the processors' mean speed: whether it makes the figure go closer could not be told from its first samples (speed-beside-load/ there).
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
 
 use std::io::{BufRead as _, BufReader};
@@ -30,13 +31,15 @@ const MOVES: f64 = 1.1;
 pub const DIFFERS: f64 = 1.25;
 
 // The mean of a span's samples: the per cent of the time that some process waited for a processor, and that all waited for the disk or for
-// memory.
+// memory; and the processors' mean speed in GHz, over the `sped` samples of them that hold it.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct Load {
     pub cpu: f64,
     pub disk: f64,
     pub memory: f64,
     pub samples: u32,
+    pub ghz: f64,
+    pub sped: u32,
 }
 
 impl Load {
@@ -49,11 +52,36 @@ impl Load {
         self.memory += (minute("mem_full") - self.memory) / n;
     }
 
-    // As a record keeps it, to a tenth.
+    // The speed a sample's line holds, which one written before S2300, or on a host that shows none, does not.
+    fn add_speed(&mut self, line: &str) {
+        let speed = line.split_once("\"cpu_ghz\":").map(|(_, rest)| rest);
+        let speed = speed.and_then(|r| r.split([',', '}']).next()?.parse::<f64>().ok());
+        if let Some(ghz) = speed {
+            self.sped += 1;
+            self.ghz += (ghz - self.ghz) / f64::from(self.sped);
+        }
+    }
+
+    // As a record keeps it, to a tenth, the speed to a hundredth where one is held.
     #[must_use]
     pub fn kept(&self) -> Value {
         let tenth = |x: f64| (x * 10.0).round() / 10.0;
-        json!({"cpu": tenth(self.cpu), "disk": tenth(self.disk), "memory": tenth(self.memory)})
+        let mut kept =
+            json!({"cpu": tenth(self.cpu), "disk": tenth(self.disk), "memory": tenth(self.memory)});
+        if self.sped > 0 {
+            kept["ghz"] = json!((self.ghz * 100.0).round() / 100.0);
+        }
+        kept
+    }
+
+    // The mean speed in words, with how many of the samples hold one where not all do; nothing where none does.
+    fn speed(&self) -> String {
+        let part = match self.sped {
+            0 => return String::new(),
+            n if n == self.samples => String::new(),
+            n => format!(" (by {n} of {} samples)", self.samples),
+        };
+        format!(", at a mean processor speed of {:.2} GHz{part}", self.ghz)
     }
 }
 
@@ -85,6 +113,7 @@ pub fn over(common: &Path, spans: &[(f64, f64)]) -> Option<Load> {
             let own = own.and_then(|o| serde_json::Deserializer::from_str(o).into_iter().next());
             if let Some(Ok(own)) = own {
                 load.add(&own);
+                load.add_speed(&line);
             }
         }
     }
@@ -113,8 +142,11 @@ pub fn words(load: Option<&Load>) -> String {
         || "not on record".to_owned(),
         |l| {
             format!(
-                "work waited for a processor {:.1}% of the time, for the disk {:.1}%, for memory {:.1}%",
-                l.cpu, l.disk, l.memory
+                "work waited for a processor {:.1}% of the time, for the disk {:.1}%, for memory {:.1}%{}",
+                l.cpu,
+                l.disk,
+                l.memory,
+                l.speed()
             )
         },
     )

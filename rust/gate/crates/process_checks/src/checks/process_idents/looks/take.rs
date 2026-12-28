@@ -572,7 +572,8 @@ pub fn counted(root: &Path) -> Outcome {
         .iter()
         .filter(|r| r["late_s"].as_f64().is_some_and(|s| s > 3_600.0))
         .count();
-    // the clock times looked at since a look sets the load beside them, those that it could not tell, and those whose load was not on record
+    // the clock times looked at since a look sets the load beside them, those that it could not tell, those whose load was not on
+    // record, and those whose load since the change holds no speed of the processor
     let timed: Vec<&Value> = all
         .iter()
         .flat_map(|r| FIGURES.into_iter().map(move |n| &r["figures"][n]))
@@ -581,12 +582,13 @@ pub fn counted(root: &Path) -> Outcome {
     let of = |is: &dyn Fn(&Value) -> bool| timed.iter().filter(|f| is(f)).count();
     let untold = of(&|f| f["stands"] == "cannottell");
     let bare = of(&|f| f["load"]["times"].is_null());
+    let speedless = of(&|f| f["load"]["now"]["ghz"].is_null());
     let slowest = all
         .iter()
         .filter_map(|r| r["run_s"].as_f64())
         .fold(0.0, f64::max);
     Outcome::out(format!(
-        "TAKEN {} LATE {late} SLOWEST {slowest} CLOCKED {} UNTOLD {untold} LOADLESS {bare} {}\n",
+        "TAKEN {} LATE {late} SLOWEST {slowest} CLOCKED {} UNTOLD {untold} LOADLESS {bare} SPEEDLESS {speedless} {}\n",
         all.len(),
         timed.len(),
         asking::counted(root)

@@ -31,7 +31,8 @@ Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`
     a miss as above. Those that nobody could read are one task together. The hand-in refuses a new one with no `no_command`, the reason why
     no command could print it: instead, name the command.
 - `time_judged_with_load`: a tool that prints or judges a clock time sets the machine's load beside it, from the sampler's lines: how much
-  of the time work waited for a processor, the disk and memory. A figure of a `looks` trigger that is a clock time says `"clock": true`;
+  of the time work waited for a processor, the disk and memory, and the processors' mean speed, which is said and judges nothing. A figure
+  of a `looks` trigger that is a clock time says `"clock": true`;
   one that only reads like one says `false`, and a hand-in with neither is refused. A look compares the load since the change with that of
   as long before it. Where an unchanged step would take 1.1 times as long, or as short, a miss that a busier machine could
   have made, or a pass that a quieter one could, is recorded as `cannottell` and files nothing. One too far from its line for that stands,

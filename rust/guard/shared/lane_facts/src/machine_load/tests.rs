@@ -66,3 +66,25 @@ fn a_busier_machine_is_told_from_a_slower_step() {
     );
     assert_eq!(words(None), "not on record");
 }
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+// Would catch a line with no speed counted as a processor standing still, and a speed told without saying that few samples hold it.
+#[test]
+fn a_span_s_mean_speed_is_said_beside_its_load() {
+    let d = l7r_os::testkit::dir("machine-load-speed");
+    let dir = d.join("l7r-events/samples");
+    std::fs::create_dir_all(&dir).unwrap();
+    let own = "\"own\":{\"cpu_some\":[0,10.0,0]}";
+    let text = format!("{{\"utc\":\"2026-12-28T02:00:00Z\",{own}}}\n{{\"utc\":\"2026-12-28T03:00:00Z\",\"cpu_ghz\":0.7,{own}}}\n{{\"utc\":\"2026-12-28T03:00:10Z\",{own},\"cpu_ghz\":2.0}}\n");
+    std::fs::write(dir.join("mem-samples.jsonl"), text).unwrap();
+    let at = |t: &str| iso::epoch(&format!("2026-12-28T{t}Z"));
+    let of = |from, to| over(&d, &[(at(from), at(to))]).unwrap();
+    let all = of("03:00:00", "04:00:00");
+    assert!(words(Some(&all)).ends_with("for memory 0.0%, at a mean processor speed of 1.35 GHz"));
+    assert_eq!(all.kept()["ghz"], 1.35);
+    let some = of("02:00:00", "04:00:00");
+    assert!(words(Some(&some)).ends_with("speed of 1.35 GHz (by 2 of 3 samples)"));
+    let none = of("02:00:00", "03:00:00");
+    assert!(words(Some(&none)).ends_with("for memory 0.0%"));
+    assert_eq!(none.kept().get("ghz"), None);
+}

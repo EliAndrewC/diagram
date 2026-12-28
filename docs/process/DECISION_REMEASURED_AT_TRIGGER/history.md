@@ -149,3 +149,17 @@
 - **Measurements**:
   - `measurements/2026-12-28/time-beside-load/` - of the 427 looks since 2026-12-26, 81 figures of a time; 5 of the 15 a tool judged come out
     as cannot tell, and 52 of the 66 read by hand stood under a load that had moved as far; and four steps' times by the load
+
+## The processor's speed is said beside the load, and judges nothing yet (2026-12-28, S2306, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after S2292, not enough because no sample held the speed until S2300: the speed in the factor an unchanged
+  step is judged by (1 + stall / 12, over the speed to some power), or the speed only said beside the load.
+- **Taken**: it is said wherever the load is, with how many samples hold it where not all do, and a look's record keeps it. `make
+  process-looks COUNT=1` counts as SPEEDLESS the times whose load holds none.
+- **Rejected**: the speed in the factor, for now, since it cannot be told. On the first 23 minutes of samples the four unchanged steps together
+  scattered less with it at three powers of the four tried, by ranges that end just under 1. The best power of the first half did
+  not hold up surely in the second, and spans held against each other came out no surer. Four powers were tried on the same runs, so that is no proof. The test
+  that will settle it was set before the runs it reads: S2330.
+- **Reopens**: S2330's test met on a day of samples.
+- **Measurements**:
+  - `measurements/2026-12-28/speed-beside-load/` - the four steps' times against stall and speed: `speed.py` and what it printed, `speed.txt`
