@@ -12,7 +12,8 @@
 //
 // THE CLOCK IS BOOKED ONCE, unlike `make task-time`'s minutes, which overlap: each second goes to the first of a builder's own turn, a
 // build step its run held, the run itself, another agent at work, and a builder's wait. So a plan review is the minutes its builder
-// waited on it. No agent at work - a task between two builders, or held - is unattributed.
+// waited on it. No agent at work between the end of one builder and the start of the next is a category of its own ([`BETWEEN`]); any
+// other such time, as while a builder lies between two wakes, is unattributed.
 
 use std::collections::BTreeMap;
 
@@ -255,6 +256,27 @@ fn inside((a, b): (f64, f64), runs: &[(f64, f64)]) -> Spans {
     cut.filter(|(x, y)| y > x).collect()
 }
 
+// The time a task lay between two of its builders: `make pace` reads it by this name.
+const BETWEEN: &str = "idle: between two builders";
+
+// The seconds of the gaps in `taken` that lie between two builders: one had ended, another had not begun, and none was between two wakes.
+fn between(agents: &[Agent], taken: &[(f64, f64)]) -> f64 {
+    let builders = agents
+        .iter()
+        .filter(|a| matches!(a.head, Head::Builder(_)))
+        .map(at_work);
+    let ends: Spans = builders
+        .filter_map(|w| Some((w.first()?.0, w.last()?.1)))
+        .collect();
+    let gaps = taken.windows(2).map(|w| (w[0].1, w[1].0));
+    let lies = |(from, to): &(f64, f64)| {
+        let ended = ends.iter().filter(|e| e.1 <= *from).count();
+        let to_come = ends.iter().filter(|e| e.0 >= *to).count();
+        ended > 0 && to_come > 0 && ended + to_come == ends.len()
+    };
+    gaps.filter(lies).map(|(from, to)| to - from).sum()
+}
+
 // The clock of `agents` (the module's doc): `wall`, each category's minutes under `by`, and `unattributed`; and the compiles.
 fn clock(agents: &[Agent], phases: &[Phase]) -> (Value, usize) {
     let (mut layers, mut builds) = (Vec::new(), 0);
@@ -283,7 +305,9 @@ fn clock(agents: &[Agent], phases: &[Phase]) -> (Value, usize) {
         .first()
         .zip(taken.last())
         .map_or(0.0, |(a, b)| b.1 - a.0);
-    let idle = minutes(whole - length(&taken));
+    let apart = between(agents, &taken);
+    let idle = minutes(whole - length(&taken) - apart);
+    by.insert(BETWEEN.to_owned(), apart);
     let by: Map<String, Value> = by
         .into_iter()
         .map(|(c, s)| (c, minutes(s)))

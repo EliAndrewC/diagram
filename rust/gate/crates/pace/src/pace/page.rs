@@ -11,6 +11,7 @@ use serde_json::Value;
 use super::answers::is_id;
 use super::figures::{Of, Spent, EACH};
 use super::limits::Limit;
+use super::minutes;
 use super::{git, mends, promotion, slower, turns};
 
 // The tasks, and the crates, named under a figure, the most first; how many more there are is said.
@@ -123,13 +124,18 @@ fn of_tasks((row, spent): (&Value, &Spent), name: &str) -> String {
     for t in past.iter().take(NAMED) {
         let _ = writeln!(
             out,
-            "- {} ({}): {}; {} files, {} crates changed",
+            "- {} ({}): {}; {} files, {} crates changed, {} code lines",
             t["task"].as_str().unwrap_or_default(),
             t["commit"].as_str().unwrap_or_default(),
             (value(t) * 10.0).round() / 10.0,
             t["files"],
-            t["crates"]
+            t["crates"],
+            t["lines"]
         );
+    }
+    if minutes::sized(name) {
+        let of_size = |t: &&Value| t["figures"][name].is_number();
+        out += &minutes::went_to(&all.iter().filter(of_size).collect::<Vec<_>>());
     }
     out + &crates(spent, name, "tasks")
 }
@@ -160,6 +166,7 @@ fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) ->
         turns::NAME => "An hour",
         promotion::COMPILE | promotion::WAIT => "A change",
         EACH => "A task, over those that have it",
+        n if minutes::sized(n) => "A task, over those of that size",
         slower::NAME => "A look",
         _ => "A task, over all that finished",
     };

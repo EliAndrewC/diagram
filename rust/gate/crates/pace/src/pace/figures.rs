@@ -15,6 +15,7 @@ use super::before::Before;
 use super::crates::Crates;
 use super::finished::Done;
 use super::lines::{Line, Unit};
+use super::minutes;
 use super::usual::Usual;
 
 // The seconds one crate took under one figure: in how many tasks, and cargo's own reasons.
@@ -66,6 +67,10 @@ pub struct Work<'a> {
     pub tree: &'a Crates,
     pub before: &'a Before<'a>,
     pub usual: &'a Usual<'a>,
+    // how many lines of code it changed
+    pub code: usize,
+    // the lines of checks and hand-ins that built nothing
+    pub beside: &'a [Line],
 }
 
 // A crate and its text's hash.
@@ -94,6 +99,11 @@ impl Work<'_> {
         if let Some((paper, red)) = self.done.of_builders {
             of.extend([(PAPER, paper), (AFTER_RED, red)]);
         }
+        if let Some(clock) = &self.done.clock {
+            of.extend(clock.figures(self.code));
+        }
+        let beside: Vec<&Line> = self.beside.iter().filter(|l| self.has(l)).collect();
+        of.extend(minutes::of_lines(&mine, &beside));
         if mine.is_empty() {
             return of;
         }

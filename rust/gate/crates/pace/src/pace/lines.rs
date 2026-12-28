@@ -26,6 +26,7 @@ pub struct Line {
     pub to: f64,
     t0: String,
     t1: String,
+    src: String,
     step: String,
     clone: String,
     make: Option<String>,
@@ -104,6 +105,24 @@ impl Line {
         self.step == step
     }
 
+    // Whether it compiled, tested or waited for its turn to.
+    #[must_use]
+    pub fn built(&self) -> bool {
+        self.src == "rust" && STEPS.contains(&self.step.as_str())
+    }
+
+    // Whether `make builder-checks` ran it.
+    #[must_use]
+    pub fn in_checks(&self) -> bool {
+        self.make.as_deref() == Some(CHECKS)
+    }
+
+    // Whether it is a hand-in's last line, whose code says whether it was taken.
+    #[must_use]
+    pub fn hands_in(&self) -> bool {
+        self.src == HAND_IN && self.is("end")
+    }
+
     #[must_use]
     pub fn took(&self) -> f64 {
         (self.to - self.from).max(0.0)
@@ -176,15 +195,22 @@ pub fn readable(common: &Path) -> bool {
 
 // The steps a figure is read from.
 const STEPS: [&str; 4] = ["build", "test", "slot-wait", "tool-build"];
+// The target of a builder's checks, and the source that a hand-in's lines name.
+const CHECKS: &str = "builder-checks";
+const HAND_IN: &str = "hand-in";
 
-// Whether `line` may be one of [`STEPS`] begun at `day` or later, told by its text.
+// Whether `line` may be one that a figure is read from, begun at `day` or later, told by its text: one of [`STEPS`], any other step of
+// `make builder-checks` but the word on a slot, which is said beside the wait itself, or a hand-in's end.
 fn wanted(line: &[u8], day: &str) -> bool {
     // the fields stand first, and a line's tail may be long
     let head = String::from_utf8_lossy(&line[..line.len().min(400)]);
     let after = |key: &str| head.split_once(key).map(|(_, rest)| rest);
-    let step = after("\"step\":\"").and_then(|r| r.split('"').next());
-    step.is_some_and(|s| STEPS.contains(&s))
-        && after("\"src\":\"").is_some_and(|r| r.starts_with("rust\""))
+    let word = |key: &str| after(key).and_then(|r| r.split('"').next());
+    let (step, src) = (word("\"step\":\""), word("\"src\":\""));
+    let built = src == Some("rust") && step.is_some_and(|s| STEPS.contains(&s));
+    let checks = word("\"make\":\"") == Some(CHECKS) && step.is_some_and(|s| s != "slot-tell");
+    let hand_in = (src, step) == (Some(HAND_IN), Some("end"));
+    (built || checks || hand_in)
         && after("\"t0\":\"").is_some_and(|r| r >= day.trim_end_matches('Z'))
 }
 

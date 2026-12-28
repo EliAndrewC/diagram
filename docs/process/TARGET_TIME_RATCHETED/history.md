@@ -1,28 +1,3 @@
-## 2026-12-26: the look counts runs and the builders' own turns (S1992)
-
-- **Weighed**: whether five figures of the first kept look stood past their limits by the work or by the counting. Counted again over the same four
-  hours and 68 tasks (measured 2026-12-26, `make pace SINCE=2026-12-26T12:38:00Z UNTIL=2026-12-26T16:38:00Z`, old build and new): red-runs 9.6 a task to
-  2.2, builds-without-an-edit 5.4 to 0.3, same-text-again 20.3 to 2.2, tools-not-its-own 0.7 to 0.3, moved-s 204 to 114, paper-turns 12.2 to 11.2.
-- **Taken**: `finished_tasks_looked_at` counts a run once however many crates it built, a repeat only where nothing below the crate is new since its last
-  compile, a task's commit by the file it closed, and the builders' turns alone, which each part of a usage row now tells.
-- **Rejected**: every turn of a reviewer taken off `paper-turns`. Most of them were never in it, and 22 tasks are past its limit without them: S2002.
-- **Rejected**: a limit moved. The figures were wrong and not the limits.
-- **Reopens**: a look whose reader answers that a figure counts what it does not say.
-
-## 2026-12-26: the cold baseline taken out (S1216)
-
-- **Weighed**: a further attempt after 196, 449 T75 and 526 T51, not enough because other: the state's writer was deleted and its
-  readers left, 449 T75's warning median brought in two days later;
-  and a plain bug in the bound for a full run. No run could reach the baseline for a cold roll cache: write the cache's state again, or
-  take the baseline out. The cache kept drawn maps for the Python map engine, and both were deleted (ea5638968e, 444 T39). Nothing
-  under `rust/`, `scripts/` or the Makefile writes the state (searched 2026-12-26, `git grep roll-cache`).
-- **Taken**: `warm_and_cold_apart` and `class_median_warns` end, with the 549 s baseline and the state in the run record. The GM's ruling
-  for separate medians (196's `request.md`) was about two kinds of run, and one kind is left. `done_on_the_median` keeps his 400 s.
-- **Taken**: `few_runs_on_the_run`, the part of `warm_and_cold_apart` that still acts. A full run under 5 runs is now unjudged whatever its
-  median, as 196's spec, FR-004, has it (S1469, S1472, which were 527 T53 and T59).
-- **Rejected**: the state written again. There is no cache to read it from, so it would be one value for every run.
-- **Reopens**: `make done` again keeps work between runs, so that its full runs fall into two groups of times.
-
 ## 2026-12-26: a program is the task's own where a crate below it is (S2038)
 
 - **Weighed**: a further attempt after S1992, not enough because of a plain bug: it knew a rebuilt program by its own crate alone. S90 changed the
@@ -178,3 +153,20 @@
   `paper-turns` judged across this landing (S1939) looks a little worse than it was.
 - **Reopens**: a look whose reader finds a task there that an earlier look counted, or closing turns left out that come to 5% of the turns in
   a look of ten tasks or more (a GUESS).
+
+## 2026-12-28: where a builder's minutes go beside its compiles (S2209)
+
+- **Weighed**: a further attempt after 385 T77, 494 T87, 516 T08 and S1927, not enough because other: each wrote minutes down or told a part of
+  them, and none set a task's minutes against what its change needs. A small change took 14.7 minutes at the median, most of them past no figure. Counted over the logs (measured 2026-12-28), 265 tasks of 2026-12-26T17:07Z to 12-27T03:00Z and
+  54 of 12-27T17:00Z to 12-28T01:50Z: minutes at work, the median by code lines changed, 14.7 then 9.8 (1 to 10), 19.4 then 5.0 (11 to 40),
+  24.7 then 11.4 (41 to 150), 47.6 then 32.5 (more). The second hours hold 5, 3, 13 and 13 such tasks: too few to call a fall.
+- **Taken**: `finished_tasks_looked_at` holds a task's minutes at work by the size of its change, the minutes of its `make builder-checks` that
+  neither compile, test nor wait, its runs of it, its refused hand-ins, its minutes of plan review and those between two builders.
+- **Taken**: what the minutes went to told by part, with no limit: of a change of 1 to 10 lines tests took 4.8, make targets not booked 2.4, plan
+  review 2.4, the model's turns 2.3, compiling 2.3, the wait for a slot 1.3, files and git 1.0, and what no part names 0.1.
+- **Taken**: the reader of a look also asks whether each figure still measures the right thing, and whether minutes went where none counts.
+- **Rejected**: one figure of minutes with a limit that grows by the line. Its mean would move with the sizes of the hours' tasks.
+- **Rejected**: limits near the medians. They come from the aim of a 4-line change in about 3 minutes, so many tasks stand past them at first.
+- **Rejected**: the first scripts kept beside it. They named one session's files and one night.
+- **Reopens**: a look whose reader finds a figure that falls while the minutes at work do not, or answers three times running that these limits
+  only repeat what an open task holds (a GUESS).

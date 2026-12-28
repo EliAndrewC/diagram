@@ -33,6 +33,7 @@ pub mod finished;
 pub mod limits;
 pub mod lines;
 pub mod mends;
+pub mod minutes;
 pub mod page;
 pub mod promotion;
 pub mod slower;
@@ -137,11 +138,12 @@ fn past_in(row: &Value, limits: &[Limit]) -> BTreeMap<String, usize> {
     past
 }
 
-// The sum of each figure over `tasks`, those that have it: the figures with a limit, and the one told without.
+// The sum of each figure over `tasks`, those that have it: the figures with a limit, and those told without.
 fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
     let mut out = serde_json::Map::new();
     let limited = limits.iter().map(|l| l.name.as_str());
-    for name in limited.chain([figures::NEW_TEXT]) {
+    let told = [figures::NEW_TEXT].into_iter().chain(minutes::TOLD);
+    for name in limited.chain(told) {
         let of: Vec<f64> = tasks
             .iter()
             .filter_map(|t| t["figures"][name].as_f64())
@@ -165,8 +167,11 @@ fn look(
     let on = (rev.as_str(), &*utc(since - lines::BACK_S));
     let closings = finished::closings(&place.common, on)?;
     let commits = finished::commits(&place.common, on, (&done, &closings))?;
+    let hashes: Vec<&str> = commits.iter().map(|c| c.0.as_str()).collect();
+    let sizes = minutes::code_lines(&place.common, &hashes)?;
     let tree = crates::Crates::at(&place.common, &rev)?;
     let read = lines::read(&place.common, (since - lines::BACK_S, now));
+    let (read, beside): (Vec<_>, Vec<_>) = read.into_iter().partition(lines::Line::built);
     let before = before::Before::of(&read, &tree);
     let usual = usual::Usual::of(&read);
     let mut spent = figures::Spent::default();
@@ -174,12 +179,15 @@ fn look(
     for d in &done {
         let (commit, files) = d.change(&commits, &closings);
         let own = tree.changed(&files);
+        let lines = d.code_lines(&commits, &closings, &sizes);
         let work = figures::Work {
             done: d,
             own: &own,
             tree: &tree,
             before: &before,
             usual: &usual,
+            code: lines,
+            beside: &beside,
         };
         let of = work.figures(&read, &mut spent);
         let code = files.iter().filter(|f| !f.starts_with("specs/")).count();
@@ -188,7 +196,7 @@ fn look(
             .filter(|l| of.get(l.name.as_str()).is_some_and(|v| *v > l.at(code)))
             .map(|l| l.name.as_str())
             .collect();
-        tasks.push(json!({"task": d.name(), "commit": commit, "files": code, "crates": own.len(), "figures": of, "past": past}));
+        tasks.push(json!({"task": d.name(), "commit": commit, "files": code, "crates": own.len(), "lines": lines, "figures": of, "past": past}));
     }
     let talk = turns::read(&place.make, &place.tree, (&from.0, &from.1));
     let (promoted, gone) =

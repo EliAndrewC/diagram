@@ -74,6 +74,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/minutes.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/page.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
@@ -236,11 +240,13 @@
     "rust/gate/crates/pace/src/pace/finished.rs",
     "rust/gate/crates/pace/src/pace/limits.rs",
     "rust/gate/crates/pace/src/pace/mends.rs",
+    "rust/gate/crates/pace/src/pace/minutes.rs",
     "rust/gate/crates/pace/src/pace/page.rs",
     "rust/gate/crates/pace/src/pace/promotion.rs",
     "rust/gate/crates/pace/src/pace/slower.rs",
     "rust/gate/crates/pace/src/pace/tests.rs",
     "rust/gate/crates/pace/src/pace/tests/before_tests.rs",
+    "rust/gate/crates/pace/src/pace/tests/minutes_tests.rs",
     "rust/gate/crates/pace/src/pace/tests/slower_tests.rs",
     "rust/gate/crates/pace/src/pace/turns.rs",
     "rust/gate/crates/pace/src/pace/usual.rs",
@@ -277,23 +283,11 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S1216"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S1435"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S1436"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S1469"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S1472"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -318,10 +312,6 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S1992"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "S2002"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -361,7 +351,11 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "444 T39"
+      "name": "S2209"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "385 T77"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -369,19 +363,19 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "449 T75"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "449 T78"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "526 T51"
+      "name": "494 T87"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "527 T53"
+      "name": "516 T08"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "526 T51"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
@@ -449,6 +443,18 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history/02.md",
+      "name": "S1216"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/02.md",
+      "name": "S1469"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/02.md",
+      "name": "S1472"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/02.md",
       "name": "S1927"
     },
     {
@@ -462,6 +468,30 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history/02.md",
       "name": "S1961"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/02.md",
+      "name": "S1992"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/02.md",
+      "name": "S2002"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/02.md",
+      "name": "444 T39"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/02.md",
+      "name": "449 T75"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/02.md",
+      "name": "526 T51"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history/02.md",
+      "name": "527 T53"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
@@ -542,6 +572,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S2196"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S2209"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
@@ -770,6 +804,10 @@
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/minutes.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/page.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
@@ -791,6 +829,10 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/tests/before_tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/minutes_tests.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {

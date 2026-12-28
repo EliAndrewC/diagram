@@ -12,12 +12,14 @@ use super::figures::{
     AFTER_RED, EACH, IDLE, KNOWN, MOVED, NEW_TEXT, OPTIMIZED, PAPER, REDS, TOOLS, TURNS, TWICE,
     WAIT,
 };
+use super::minutes::{AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, REFUSED, REVIEW};
 use super::promotion::{COMPILE, WAIT as TO_DEVELOP};
 use super::{
     cli, finished, git, keep, limits, line, lines, page_of, rows, run, slower, turns, Place,
 };
 
 mod before_tests;
+mod minutes_tests;
 mod slower_tests;
 use slower_tests::{attempt, tested};
 
@@ -40,6 +42,15 @@ const LIMITS: &[(&str, f64)] = &[
     (WAIT, 300.0),
     (TURNS, 40.0),
     (PAPER, 12.0),
+    (AT_WORK[0].0, 6.0),
+    (AT_WORK[1].0, 10.0),
+    (AT_WORK[2].0, 16.0),
+    (AT_WORK[3].0, 30.0),
+    (CHECKS_REST, 1.0),
+    (CHECK_RUNS, 4.0),
+    (REFUSED, 1.0),
+    (REVIEW, 4.0),
+    (BETWEEN, 10.0),
     (turns::NAME, 2.0),
     (COMPILE, 1.4),
     (TO_DEVELOP, 15.0),
@@ -281,9 +292,9 @@ fn the_night_s_two_causes_are_named_and_the_change_s_own_crates_are_not() {
         "- l7r_guard: 90 s in 1 tasks; cargo's reasons: none: same 1",
         "- l7r_guard: 60 s in 1 tasks; cargo's reasons: none: same 1",
         "- standalone S1 (",
-        "): 3; 1 files, 1 crates changed",
+        "): 3; 1 files, 1 crates changed, 1 code lines",
         "- l7r_text: 70 s in 1 tasks; cargo's reasons: DeclaredFeaturesChanged 1",
-        "): 70; 1 files, 1 crates changed",
+        "): 70; 1 files, 1 crates changed, 1 code lines",
         "the oldest first: none yet",
     ] {
         assert!(page.contains(has), "{has}\n{page}");

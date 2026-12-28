@@ -59,3 +59,11 @@
   - `measurements/results/2026-12-25T06-46-38Z/` - 1,038 tasks and bundles handed in since 2026-12-20, 8 of them with no line, the last on
     2026-12-21; none of the 1,116 hand-in lines with its tokens or percentage unknown, and no line holding an email.
 - **Reopens**: over 1 in 100 of the last 1,000 hand-ins with no line (a GUESS; the first run found 8 of 1,038).
+
+## 2026-12-28: time between two builders has a name (S2209)
+
+- **Weighed**: a first attempt. A task that lay waiting for its next builder and a builder that slept between two wakes were both
+  `unattributed`, so nobody could count the first.
+- **Taken**: `spend_by_rule` books the time after one builder's last work and before the next one's first as `idle: between two builders`.
+- **Rejected**: the older lines written again. None of them says it, so a count over hours before this landing reads 0 there and means nothing.
+- **Reopens**: an hour or more of `unattributed` in one task that proves a wait for a builder (a GUESS).

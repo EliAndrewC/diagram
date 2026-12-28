@@ -1,0 +1,209 @@
+// WHERE A BUILDER'S MINUTES GO beside its compiles (S2209): the minutes a task was at work, held against the size of its change; those of
+// its `make builder-checks` that neither compiled, tested nor waited; its runs of it; its hand-ins that were refused; the minutes its builders
+// waited on a plan review; and the time it lay between two builders. The first scripts that counted these, over 236 tasks of 2026-12-26 and 27, are
+// taken over here, so that each look takes them again.
+// What each figure is and where its limit comes from is in `.settings/pace.json`.
+// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+
+use serde_json::Value;
+
+use super::lines::Line;
+
+// The minutes at work, a figure for each size of change: its name and the most code lines it holds.
+// PROCESS: GUESS
+pub const AT_WORK: [(&str, usize); 4] = [
+    ("work-min-to-10", 10),
+    ("work-min-to-40", 40),
+    ("work-min-to-150", 150),
+    ("work-min-over-150", usize::MAX),
+];
+pub const CHECKS_REST: &str = "checks-other-min";
+pub const CHECK_RUNS: &str = "check-runs";
+pub const REFUSED: &str = "hand-ins-refused";
+pub const REVIEW: &str = "plan-review-min";
+pub const BETWEEN: &str = "between-builders-min";
+
+// The category of the usage log that holds [`BETWEEN`], as `measure_usage`'s `parts.rs` names it.
+const BETWEEN_CAT: &str = "idle: between two builders";
+
+// WHAT THE MINUTES AT WORK WENT TO, each told in every look and held to no limit, since a change needs some of each: how the categories of
+// the usage log open, and the part they are told under. One that opens like none of them is told as [`UNNAMED`], so that a part that no
+// figure names is seen to grow.
+const PARTS: [(&str, &str); 9] = [
+    ("compile", "compile-min"),
+    ("tests", "tests-min"),
+    ("waiting on a build slot", "slot-min"),
+    ("plan review", REVIEW),
+    ("builders:", "model-min"),
+    ("shell reads", FILES),
+    ("git", FILES),
+    ("python3", FILES),
+    ("Makefile", "make-other-min"),
+];
+const FILES: &str = "files-min";
+pub const UNNAMED: &str = "unnamed-min";
+// The parts told without a limit; that of plan reviews has one.
+pub const TOLD: [&str; 7] = [
+    "compile-min",
+    "tests-min",
+    "slot-min",
+    "model-min",
+    FILES,
+    "make-other-min",
+    UNNAMED,
+];
+
+// The files whose lines are code, as the first scripts had them.
+const CODE: [&str; 6] = ["rs", "sh", "mk", "py", "js", "toml"];
+
+// A finished task's clock, by its rows of the usage log.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Clock {
+    pub work: f64,
+    pub between: f64,
+    // by part, every one of them
+    pub parts: BTreeMap<&'static str, f64>,
+}
+
+impl Clock {
+    // That of the row `r`; none where it holds no minutes.
+    #[must_use]
+    pub fn of(r: &Value) -> Option<Self> {
+        let m = &r["minutes"];
+        let by = m["by"].as_object()?;
+        let mut between = 0.0;
+        let mut parts: BTreeMap<_, _> = TOLD.iter().chain([&REVIEW]).map(|p| (*p, 0.0)).collect();
+        for (cat, min) in by {
+            let min = min.as_f64().unwrap_or_default();
+            let part = PARTS.iter().find(|(opens, _)| cat.starts_with(opens));
+            if cat == BETWEEN_CAT {
+                between = min;
+            } else {
+                *parts.entry(part.map_or(UNNAMED, |p| p.1)).or_default() += min;
+            }
+        }
+        let idle = m["unattributed"].as_f64().unwrap_or_default() + between;
+        Some(Self {
+            work: m["wall"].as_f64()? - idle,
+            between,
+            parts,
+        })
+    }
+
+    #[must_use]
+    pub fn plus(mut self, more: &Self) -> Self {
+        self.work += more.work;
+        self.between += more.between;
+        for (part, min) in &more.parts {
+            *self.parts.entry(part).or_default() += min;
+        }
+        self
+    }
+
+    // Its figures, for a change of `code` lines. A change of no code has no size, and its minutes at work are held to nothing.
+    #[must_use]
+    pub fn figures(&self, code: usize) -> BTreeMap<&'static str, f64> {
+        let mut of = self.parts.clone();
+        of.insert(BETWEEN, self.between);
+        let size = AT_WORK.iter().find(|(_, most)| code <= *most);
+        of.extend(
+            size.filter(|_| code > 0)
+                .map(|(name, _)| (*name, self.work)),
+        );
+        of
+    }
+}
+
+// Whether `figure` is one that a task may lack, so that its mean is over the tasks that have it.
+#[must_use]
+pub fn sized(figure: &str) -> bool {
+    AT_WORK.iter().any(|(name, _)| *name == figure)
+}
+
+// What the minutes of the tasks `of` one size went to, the mean of each part, the largest first.
+#[must_use]
+pub fn went_to(of: &[&Value]) -> String {
+    let mean = |part: &str| {
+        let each = of.iter().filter_map(|t| t["figures"][part].as_f64());
+        each.sum::<f64>() / f64::from(u32::try_from(of.len()).unwrap_or(u32::MAX))
+    };
+    let parts = TOLD.iter().chain([&REVIEW]);
+    let mut parts: Vec<(&str, f64)> = parts.map(|p| (*p, mean(p))).collect();
+    parts.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let words: Vec<String> = parts.iter().map(|(p, m)| format!("{p} {m:.1}")).collect();
+    format!(
+        "\nWhere their minutes went, a task of that size: {}\n",
+        words.join(", ")
+    )
+}
+
+// The code lines added and taken out by each of the commits `hashes`, its tests apart.
+//
+// # Errors
+// Git's own words.
+pub fn code_lines(common: &Path, hashes: &[&str]) -> Result<BTreeMap<String, usize>, String> {
+    if hashes.is_empty() {
+        return Ok(BTreeMap::new());
+    }
+    let mut words = vec!["log", "--no-walk=unsorted", "--format=%x01%h", "--numstat"];
+    words.extend(hashes);
+    let said = super::git(common, &words)?;
+    let one = |(hash, _, rows): super::finished::Commit| {
+        (hash, rows.iter().filter_map(|r| code_row(r)).sum())
+    };
+    Ok(super::finished::parsed(&said)
+        .into_iter()
+        .map(one)
+        .collect())
+}
+
+// The lines of a row of git's `--numstat`, `<added>\t<taken>\t<path>`, where the file is code; a file of bytes has dashes for numbers.
+fn code_row(row: &str) -> Option<usize> {
+    let mut cells = row.splitn(3, '\t');
+    let (added, taken, path) = (cells.next()?, cells.next()?, cells.next()?);
+    // a file that moved is told as `src/{a.rs => b.rs}`
+    let kind = path.trim_end_matches('}').rsplit('.').next()?;
+    let code = CODE.contains(&kind) && !path.contains("test");
+    code.then_some(added.parse::<usize>().ok()? + taken.parse::<usize>().ok()?)
+}
+
+// The figures of a task's checks and hand-ins: `built` its lines that compiled, tested or waited, `rest` its others. None where it ran neither.
+#[must_use]
+pub fn of_lines(built: &[&Line], rest: &[&Line]) -> BTreeMap<&'static str, f64> {
+    let count = |n: usize| f64::from(u32::try_from(n).unwrap_or(u32::MAX));
+    let mut of = BTreeMap::new();
+    let ends: Vec<_> = rest.iter().filter(|l| l.hands_in()).collect();
+    if !ends.is_empty() {
+        let refused = ends.iter().filter(|l| l.code != Some(0));
+        of.insert(REFUSED, count(refused.count()));
+    }
+    let checks = |l: &&&Line| l.in_checks();
+    let all = built.iter().chain(rest).filter(checks);
+    let runs: BTreeSet<u64> = all.filter_map(|l| l.run).collect();
+    if !runs.is_empty() {
+        let spent = |run: &u64| {
+            let mine = |l: &&&Line| l.in_checks() && l.run == Some(*run);
+            let busy = held(built.iter().filter(mine));
+            held(built.iter().chain(rest).filter(mine)) - busy
+        };
+        of.insert(CHECK_RUNS, count(runs.len()));
+        of.insert(CHECKS_REST, runs.iter().map(spent).sum::<f64>() / 60.0);
+    }
+    of
+}
+
+// The seconds in which one of `lines` or more ran.
+fn held<'a>(lines: impl Iterator<Item = &'a &'a Line>) -> f64 {
+    let mut spans: Vec<(f64, f64)> = lines.map(|l| (l.from, l.to)).collect();
+    spans.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut end = f64::MIN;
+    let mut sum = 0.0;
+    for (from, to) in spans {
+        sum += (to - from.max(end)).max(0.0);
+        end = end.max(to);
+    }
+    sum
+}

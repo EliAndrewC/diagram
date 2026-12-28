@@ -102,7 +102,9 @@ fn a_task_s_clock_is_booked_once_and_sums_to_its_wall_time() {
     let row = fields(&task(), ALL, &phases, false).unwrap();
     assert_eq!(
         row["minutes"],
-        json!({"wall": 16.0, "unattributed": 3.0, "by": {
+        json!({"wall": 16.0, "unattributed": 0.0, "by": {
+            // the three minutes from its end to the repair's start
+            "idle: between two builders": 3.0,
             "builders: reading code": 1.1,
             "builders: running a command (the model's turn)": 1.4,
             // its wait on the review, less the review's own time
@@ -117,6 +119,27 @@ fn a_task_s_clock_is_booked_once_and_sums_to_its_wall_time() {
         }})
     );
     assert_eq!(row["builds"], 1);
+}
+
+// Catches a builder's own sleep, or the wait for its reviewer, told as time between two builders.
+// Asserts TASK_USAGE_LOGGED.spend_by_rule.
+#[test]
+fn time_idle_is_between_two_builders_only_where_none_is_under_way() {
+    let first = || builder_of("494-x", "T1", "fix").did((0.0, 60.0), ("", ""), 0.0);
+    let idle = |agents: &[Agent]| {
+        let m = fields(agents, ALL, &[], false).unwrap()["minutes"].clone();
+        (
+            m["by"]["idle: between two builders"].as_f64(),
+            m["unattributed"].as_f64(),
+        )
+    };
+    let woken = first().did((180.0, 240.0), ("", ""), 0.0);
+    let second = builder_of("494-x", "T1", "fix").did((360.0, 420.0), ("", ""), 0.0);
+    assert_eq!(idle(&[woken.clone()]), (None, Some(2.0)));
+    assert_eq!(idle(&[woken, second]), (Some(2.0), Some(2.0)));
+    // a reviewer at work after its builder ended is no second builder
+    let review = agent(Head::Other, "spec-fidelity").did((180.0, 240.0), ("", ""), 0.0);
+    assert_eq!(idle(&[first(), review]), (None, Some(2.0)));
 }
 
 // Asserts TASK_USAGE_LOGGED.spend_by_rule.

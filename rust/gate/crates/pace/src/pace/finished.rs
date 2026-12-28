@@ -7,6 +7,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::git;
+use super::minutes::Clock;
 
 // One finished task, or several handed in as one.
 #[derive(Debug, Clone, PartialEq)]
@@ -18,6 +19,8 @@ pub struct Done {
     // its builders' turns that filed, asked a review or handed in, and those that followed a refusal or a red: no reviewer's, whose whole work is
     // one. None where a row does not tell whose they were, as none before S1992 did.
     pub of_builders: Option<(f64, f64)>,
+    // none where a row holds no minutes
+    pub clock: Option<Clock>,
 }
 
 // A commit: its hash, its subject and its files.
@@ -69,6 +72,7 @@ pub fn between(common: &Path, (since, until): (&str, &str)) -> Vec<Done> {
             utc: at.to_owned(),
             turns: r["turns"].as_f64().unwrap_or_default(),
             of_builders: of_builders(&r),
+            clock: Clock::of(&r),
         };
         let built = builders(&r).next().is_some();
         let same = |(d, _): &&mut (Done, bool)| d.feature == row.feature && d.tasks == row.tasks;
@@ -81,6 +85,7 @@ pub fn between(common: &Path, (since, until): (&str, &str)) -> Vec<Done> {
             d.turns += row.turns;
             let both = d.of_builders.zip(row.of_builders);
             d.of_builders = both.map(|((p, r), (paper, red))| (p + paper, r + red));
+            d.clock = d.clock.take().zip(row.clock).map(|(a, b)| a.plus(&b));
             d.utc = row.utc;
         } else if r["after"].is_null() {
             out.push((row, built));
@@ -139,6 +144,18 @@ impl Done {
         };
         named
             || closed.is_some_and(|(_, names)| self.tasks.iter().all(|t| names.contains(&file(t))))
+    }
+
+    // The code lines of its commits, by `lines` of each.
+    #[must_use]
+    pub fn code_lines(
+        &self,
+        commits: &[Commit],
+        closings: &Closings,
+        lines: &BTreeMap<String, usize>,
+    ) -> usize {
+        let own = commits.iter().filter(|c| self.owns(&c.0, &c.1, closings));
+        own.filter_map(|c| lines.get(&c.0)).sum()
     }
 
     // Its commit, the newest of several, and the files of them all.
