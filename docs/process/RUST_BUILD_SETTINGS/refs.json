@@ -85,6 +85,7 @@
     "docs/process/POOL_TREE_PREWARMED/CLAUDE.md",
     "docs/process/POOL_TREE_PREWARMED/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/builder-wall-split.md",
     "docs/process/audits/declined-build-levers.md",
@@ -1373,6 +1374,46 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2067-kept-state/results.md",
       "name": "S2067"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1811-share-served/promotion.py",
+      "name": "S1811"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1811-share-served/results.md",
+      "name": "docs/process/TARGET_TIME_RATCHETED/history.md"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1811-share-served/results.md",
+      "name": "S1516"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1811-share-served/results.md",
+      "name": "S1811"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1811-share-served/results.md",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1811-share-served/results.md",
+      "name": "S2118"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1811-share-served/results.md",
+      "name": "S2120"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1811-share-served/served.py",
+      "name": "S1811"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1811-share-served/split.py",
+      "name": "S1516"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1811-share-served/split.py",
+      "name": "S1811"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/read.sh",

@@ -195,3 +195,11 @@
 - **Taken**: `own_crates_unoptimized` stands as it is.
 - **Measurements**: `measurements/2026-12-27/standalone-s1917-guard-at-0/results.md`.
 - **Reopens**: guard crates compiled from nothing less than once in nine suite runs (once in 3.2 now), or a guard suite over twice its time at 2.
+
+## The shared compiler cache's trial is closed: it stays (2026-12-27, S1811)
+
+- **Weighed**: the cache kept, or taken out with its fill at 19% or less served, by a day of real builds after the first fill.
+- **Taken**: `unchanged_from_cache` stands as it is. 78% of the unchanged libraries tasks asked for were served, 5,407 of 6,928. Promotion's slowest tenth is from 10.5
+  minutes with the fill, 10.7 before it.
+- **Measurements**: `measurements/2026-12-27/standalone-s1811-share-served/results.md`.
+- **Reopens**: 19% or less served over a day, by its `served.py`.

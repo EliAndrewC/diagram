@@ -214,8 +214,8 @@
   save. Libraries standing ready in any tree were 7%, 0.2 minutes a task at the median; in promotion's, 5%.
 - **Taken**: for that 19%, `RUST_BUILD_SETTINGS.unchanged_from_cache` (S1947), since what is missing is the built library, not the copying.
 - **Measurements**: `measurements/2026-12-26/standalone-s1516-what-builders-compile/results.md`.
-- **Reopens**: S1811's reading of a day with the filled cache: crates a task neither changed nor built on still past 10% (a GUESS) of its compile
-  minutes though the cache holds them, by this record's `split.py`.
+- **Reopens**: crates a task neither changed nor built on past 10% (a GUESS) of its compile minutes though the cache holds them. S1811 read 4% on
+  2026-12-27 (its `split.py`, in `RUST_BUILD_SETTINGS`), so this stands.
 
 ## An open batch read as the lane reads it (2026-12-26, standalone S1203)
 

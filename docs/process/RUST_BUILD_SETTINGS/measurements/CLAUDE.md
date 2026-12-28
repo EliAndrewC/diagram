@@ -2,6 +2,7 @@
   lints 477 T680 allowed; by the commands in a run's commands.txt.
 - The bound: nothing is compiled, so a run says that the settings hold and not that they still pay. A setting's own trial is timed by the
   `bench.sh` under `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-opt-level-0/`.
+- `2026-12-27/standalone-s1811-share-served/` - a day of real builds: what the filled cache served, and what the fill cost promotion.
 - `2026-11-26/feature-unify/` - compiler runs before and after each library had one feature set.
 - `2026-12-27/standalone-s1917-guard-at-0/` - the guard's eight crates at 0 over 36 hours: what the builds saved and the suites lost.
 - `2026-12-27/standalone-s2118-own-copies/` - why a tree missed libraries the cache held: a copy an earlier task had compiled itself.
