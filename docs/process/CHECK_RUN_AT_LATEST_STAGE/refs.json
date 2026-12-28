@@ -114,6 +114,7 @@
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/audits/builder-checks-comment-skip.md",
     "docs/process/audits/builder-dependents-tests.md",
+    "docs/process/audits/builder-steps-taken-out.md",
     "docs/process/audits/check-tier-checks.md",
     "docs/process/audits/declined-document-readers-at-builder-checks.md",
     "docs/process/audits/declined-repository-questions-at-hand-in.md",
@@ -526,6 +527,62 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/standalone-s1577-document-readers/results.md",
       "name": "529 T09"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "docs/process/audits/builder-steps-taken-out.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "S163"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "S1199"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "S1948"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "491 T16"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "500 T35"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "501 T42"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "501 T96"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "503 T61"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "503 T68"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "503 T108"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "516 T19"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1199-promotions-after/results.md",
+      "name": "529 T06"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/callers.py",
