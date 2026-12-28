@@ -76,18 +76,18 @@ decisions naming maps, research or the setting (`request.md`). The program's cou
 
 ## Success Criteria
 
-- **SC-001** (stage 1): the list's totals equal the files git tracks, the process decisions and the open tasks, counted separately; none is
+- **SC-001** (stage 1; FR-001, FR-002, FR-003, FR-004, FR-005): the list's totals equal the files git tracks, the process decisions and the open tasks, counted separately; none is
   unplaced or placed twice. Of 50 items drawn at random and read by hand, at most 2 are on the wrong side (both figures GUESS).
-- **SC-002** (stage 1): the GM has the counts by kind and the estimate of stage 3.
-- **SC-003** (stage 2): from the day the check lands, a second run of the count shows no tie of the first three kinds that a later change
+- **SC-002** (stage 1; FR-006, FR-008): the GM has the counts by kind and the estimate of stage 3.
+- **SC-003** (stage 2; FR-007, FR-009, FR-011, FR-012, FR-013): from the day the check lands, a second run of the count shows no tie of the first three kinds that a later change
   added.
-- **SC-004** (stage 3, the ties removed): names and folders stand in each project's settings, and the program counts no tie of the first
+- **SC-004** (stage 3, the ties removed; FR-002, FR-006, FR-007): names and folders stand in each project's settings, and the program counts no tie of the first
   five kinds.
-- **SC-005** (stage 4, proved): on a small sample project that has nothing to do with maps, `karo` takes a task from filing to landing,
+- **SC-005** (stage 4, proved; FR-002): on a small sample project that has nothing to do with maps, `karo` takes a task from filing to landing,
   with only that project's settings written for it and no change to `karo`'s code.
-- **SC-006** (stage 5, moved): `karo` is in a repository of its own with its history. The map project uses a fixed version of it, and
+- **SC-006** (spec-wide) (stage 5, moved): `karo` is in a repository of its own with its history. The map project uses a fixed version of it, and
   moves to a newer one only when we choose. A map task is built and landed on that version.
-- **SC-007** (stage 5, the name explained): the new project's page on its name holds all three readings of `karo` with their kanji: 家老
+- **SC-007** (spec-wide) (stage 5, the name explained): the new project's page on its name holds all three readings of `karo` with their kanji: 家老
   (*karō*), a chief retainer; 火炉 (*karo*), a furnace; 過労 (*karō*), overwork. It says which vowel is long: the *o* of the first and third,
   not of the second. The GM, 2026-12-28: "we should add this subtlety and the third meaning to our notes and whatnot which explain the
   project name".
@@ -112,3 +112,4 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - 2026-12-28, after round 2: SC-007 added on the GM's words of that day; round 2's FAITHFUL does not cover it.
 - 2026-12-28, after round 2: comments named in Choices beside tests, by the coordinating session's ruling.
 - 2026-12-28, round 3: FAITHFUL on 6fab9802d5, SC-007 and the comments line covered.
+- 2026-12-28, after round 3: each criterion given the ids of the requirements it tests, or `(spec-wide)`; no wording changed.
