@@ -50,8 +50,17 @@ static FILE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(^|/)README(\.[A-Za-z0-
 // A command that can take a directory's files with it, or have git bring some, naming none of them.
 static TAKES: Lazy = Lazy::new(
     |t| {
-        let words = ["rm", "mv", "clean", "checkout", "restore", "git"];
-        words.iter().any(|w| t.contains(w))
+        let any = |words: &[&str]| words.iter().any(|w| t.contains(w));
+        let brought = [
+            "merge",
+            "pull",
+            "cherry-pick",
+            "revert",
+            "apply",
+            "am",
+            "stash",
+        ];
+        any(&["rm", "mv", "clean", "checkout", "restore"]) || (t.contains("git") && any(&brought))
     },
     || re(r"\b(?:rm|mv|clean|checkout|restore|merge|pull|cherry-pick|revert|apply|am|stash)\b"),
 );
