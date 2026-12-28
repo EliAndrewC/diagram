@@ -45,6 +45,12 @@ pub const TAKE_TRIES: usize = 3;
 // One merge's end: the merge commit and what was resolved, or the files that stop.
 type Merged = Result<(String, Vec<String>), Vec<String>>;
 
+// The way on from a taking or an ejection whose end does not verify, as their cards give it. Both put the tree back and move no branch, and
+// both are a step of a runner, which makes them again: that is enough where another writer was in the tree. The same end twice is a fault
+// of the tool's own, which no command of the reader's gets past.
+// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.unverified_moves_nothing
+pub(super) const AGAIN: &str = " - where another writer was in the tree, nothing is owed: the runner's next step makes it again (make lane-start, where the runner stopped); where it ends so again, the tool is at fault: file it with these words (make task-add BUGFIX=1 BLOCKING=1)";
+
 // What the taking came to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Took {
@@ -82,6 +88,8 @@ pub struct Sides<'a> {
     pub taken: &'a str,
     // The branch the merge is onto: `staging`, or `develop` where no branch is moved ([`base`]).
     pub onto: &'a str,
+    // What the failure tells its reader to do next, after its reasons; empty where the caller says it.
+    pub way_on: &'a str,
 }
 
 // What does not hold at the merge's end; none where all does. `kept` is what the rules resolved. It is none where main's tip is a copy
@@ -137,6 +145,7 @@ fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, Strin
         Sides {
             taken: MAIN,
             onto: into,
+            way_on: AGAIN,
         },
     )
 }
@@ -188,9 +197,13 @@ pub fn merge_as(
     if !every.is_empty() {
         // back at `old`, never on the merge: left there, a later run would take the unverified merge
         git(tree, &["checkout", "-q", "--detach", old])?;
-        let Sides { taken, onto, .. } = sides;
+        let Sides {
+            taken,
+            onto,
+            way_on,
+        } = sides;
         return Err(format!(
-            "NOT VERIFIED - {taken} {} into {onto} {}, {onto} not moved: {}",
+            "NOT VERIFIED - {taken} {} into {onto} {}, {onto} not moved: {}{way_on}",
             short(main),
             short(old),
             every.join("; ")

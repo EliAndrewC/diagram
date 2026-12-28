@@ -42,6 +42,10 @@
       "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/eject_revert.rs",
+      "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.unverified_moves_nothing"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/eject_revert/develop.rs",
       "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
     },
@@ -77,6 +81,7 @@
     "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
     "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
     "docs/process/LANE_CARRIED_PAST_A_STICK/refs.json",
+    "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -119,6 +124,10 @@
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
       "name": "S1964"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
+      "name": "S1982"
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
@@ -167,10 +176,6 @@
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
       "name": "rust/gate/crates/land_carry/src/eject_revert/tests/comment_form.rs"
-    },
-    {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "rust/gate/crates/land_carry/src/eject_revert/tests/e2e.rs"
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
@@ -263,6 +268,10 @@
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/eject_revert.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.unverified_moves_nothing"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/eject_revert/develop.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
     },
@@ -309,6 +318,10 @@
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/e2e.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/e2e.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.unverified_moves_nothing"
     },
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/foreign.rs",

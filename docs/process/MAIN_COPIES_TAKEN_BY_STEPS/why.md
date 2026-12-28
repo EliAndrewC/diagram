@@ -14,3 +14,6 @@ someone merged by hand what the branch already held.
   source giving a reason. A builder's tree is not among them: it starts at `develop`'s tip and takes nothing from main.
 - `one_conflict_one_repair`: the taking's hand-in settles the conflict, so a second repair of it is work its own hand-in then refuses. An earlier
   tip's taking counts too, since promotion takes the newer tip next. A `develop` that merges clean is not held, having no conflict to meet.
+- `unverified_moves_nothing`: the tree is the tool's own and is brought clean before each step, so what another writer left in it is gone by
+  the next one. The same end twice is a rule that drops a change of main's. A merge by hand would hide that fault, and the filing's rules
+  bring no merge of main onto `staging` anyway. A batch's fix-up merged by its builder says none of this: the next taking of main brings it.

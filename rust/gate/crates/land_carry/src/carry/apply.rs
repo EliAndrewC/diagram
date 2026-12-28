@@ -324,8 +324,9 @@ pub fn told(root: &Path, commit: &str, applied: &Applied, said: &mut Said) -> i3
         }
         Applied::NotVerified { fails, .. } => {
             said.warn(&format!(
-                "carry: NOT VERIFIED - {short} applied onto {tree} uncommitted:\n  {}\n",
-                fails.join("\n  ")
+                "carry: NOT VERIFIED - {short} applied onto {tree} uncommitted:\n  {}\n{} (a handout that puts the tree back names its own way)\n",
+                fails.join("\n  "),
+                super::way_on(root, &short, Form::NoCommit)
             ));
             1
         }

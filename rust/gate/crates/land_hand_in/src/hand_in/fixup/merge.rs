@@ -65,6 +65,8 @@ fn made(tree: &Path, owed: &Owed) -> Result<End, String> {
         let sides = Sides {
             taken: "the fix-up",
             onto: "staging",
+            // said by [`first`]: the taking of main brings it
+            way_on: "",
         };
         match merge_as(tree, &owed.commit, &tip, &subject(owed, &tip), sides)? {
             Ok((to, _)) => {

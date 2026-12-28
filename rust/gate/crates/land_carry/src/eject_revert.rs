@@ -1,3 +1,4 @@
+// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.unverified_moves_nothing
 // Ejection by a revert. A change ejected from a shared branch (`staging`, `develop` or a batch's candidate ref) is taken out by a
 // revert commit on that branch's tip, and the branch moves forward onto it by a swap ([`branches::advance`]). No branch is
 // rewritten.
@@ -68,7 +69,7 @@ use super::branches::{self, short, Swap};
 use super::carry::apply::{apply, Applied};
 use super::carry::ledger::NO_UNION;
 use super::carry::refs_ident;
-use super::take_main::TAKE_TRIES;
+use super::take_main::{AGAIN, TAKE_TRIES};
 use super::unfinished::{git, lines, refusals};
 use develop::develop_holds;
 use lists::lists;
@@ -536,7 +537,7 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
     if !left.is_empty() || branches::tip(tree, "HEAD^1")?.as_deref() != Some(tip) {
         back_to(tree, tip)?;
         return Err(format!(
-            "NOT VERIFIED - the revert of {} on {}: {}",
+            "NOT VERIFIED - the revert of {} on {}: {}{AGAIN}",
             short(&e.change),
             short(tip),
             left.join("; ")

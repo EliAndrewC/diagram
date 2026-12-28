@@ -18,6 +18,10 @@
       "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.own_commits_merged"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/take_main.rs",
+      "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.unverified_moves_nothing"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/take_main/copies.rs",
       "citation": "// PROCESS: MAIN_COPIES_TAKEN_BY_STEPS.branch_side_kept"
     },
@@ -53,6 +57,7 @@
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/LANE_CARRIED_PAST_A_STICK/refs.json",
     "docs/process/NO_POLLING/refs.json",
+    "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
@@ -60,6 +65,7 @@
     "rust/gate/crates/land_carry/src/take_main.rs",
     "rust/gate/crates/land_carry/src/take_main/copies.rs",
     "rust/gate/crates/land_carry/src/take_main/tests/copies.rs",
+    "rust/gate/crates/land_carry/src/take_main/tests/e2e.rs",
     "rust/gate/crates/lane_batch/src/run/snapshot_base/onto.rs",
     "rust/gate/crates/lane_batch/src/run/snapshot_base/onto/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot.rs",
@@ -71,6 +77,10 @@
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
       "name": "S88"
+    },
+    {
+      "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
+      "name": "S1982"
     },
     {
       "file": "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/history.md",
@@ -291,6 +301,10 @@
       "rule": "MAIN_COPIES_TAKEN_BY_STEPS.own_commits_merged"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/take_main.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.unverified_moves_nothing"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/take_main/copies.rs",
       "rule": "MAIN_COPIES_TAKEN_BY_STEPS.branch_side_kept"
     },
@@ -329,6 +343,10 @@
     {
       "file": "rust/gate/crates/land_carry/src/take_main/tests/copies.rs",
       "rule": "MAIN_COPIES_TAKEN_BY_STEPS.reverted_is_no_copy"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/take_main/tests/e2e.rs",
+      "rule": "MAIN_COPIES_TAKEN_BY_STEPS.unverified_moves_nothing"
     },
     {
       "file": "rust/gate/crates/lane_batch/src/run/snapshot_base/onto.rs",

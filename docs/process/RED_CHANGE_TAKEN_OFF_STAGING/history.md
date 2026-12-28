@@ -107,3 +107,12 @@
   units, and the tier waits on that line until the ruling's repair is in. The status line says `red left on staging` for either hold.
 - **Measurements**: the fault shown by a test on the old code (2026-12-26): it filed `r1` for a held change.
 - **Reopens**: a held change left on `staging` with a repair filed before its ruling, or another change ejected for its red.
+
+## An ejection that does not verify says the way on (2026-12-28, S1982)
+
+- **Weighed**: a first attempt: a revert that did not verify named what failed and no step. To file a repair for it, as a stop on a conflict does,
+  or to say that the next step makes it again and what to do where that fails too.
+- **Taken**: `unverified_moves_nothing`, which also puts on the card what the code did already.
+- **Rejected**: a repair filed: its builder's tree would be given the same rules, which stop on nothing there, so it would hold no conflict
+  to resolve.
+- **Reopens**: the same end twice running on one tip. None stands in the lane's log to 2026-12-28.

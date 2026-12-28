@@ -159,3 +159,14 @@
 - **Rejected**: `make tiers` reading `staging`'s value first: the reason given second would be lost, the switches with commands of their own
   would need the same, and two trees that set a value before either files would still stop.
 - **Reopens**: a filing stops on a settings file whose two sides hold one value, or a merge leaves a setting at a value nobody gave last.
+
+## An end that does not verify says the way on (2026-12-28, S1982)
+
+- **Weighed**: a first attempt, beside S78's for the filing. `carry_verified` named what failed and no step, in `make carry` and in its form
+  that commits nothing. To send its reader to run the carry again, to take the pick back, or to say first when nothing is missing.
+- **Taken**: `carry_verified` says where to look, when nothing is owed, and otherwise the mend and the command that verifies it.
+- **Rejected**: the carry run again alone: with nothing mended it ends the same way. And the mend asked with no look first: this check has refused
+  three right resolutions at hand-ins (477 T90, 477 T537, 494 T56), where a change written in would have stood twice.
+- **Rejected**: the pick taken back: it is a commit, and `HISTORY_NEVER_REWRITTEN` holds.
+- **Rejected**: `MOVED=` and its fellows for `make carry` too: no such end stands in the lane's logs or the builders' reports to 2026-12-28.
+- **Reopens**: a reader follows the printed way and the carry still does not verify with a change truly missing.

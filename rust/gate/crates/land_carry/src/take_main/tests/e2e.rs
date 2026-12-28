@@ -32,6 +32,7 @@ fn a_resolved_merge_whose_commit_git_refuses_is_aborted_and_filed() {
 
 #[test]
 fn a_merge_whose_end_does_not_verify_moves_nothing() {
+    // Asserts MAIN_COPIES_TAKEN_BY_STEPS.unverified_moves_nothing.
     // a hook that edits a tracked file once the merge is made: the tree is not clean after the merge's commit
     let w = World::of(repo("take-main-not-verified"), &[]);
     let old = w.on_staging(&[("rust/staged.rs", "fn staged() {}\n")]);
@@ -51,5 +52,9 @@ fn a_merge_whose_end_does_not_verify_moves_nothing() {
     );
     let dirty = why.contains("the tree holds staged or changed files");
     assert!(why.starts_with(&opens) && dirty, "{why}");
+    assert!(why.ends_with(" - where another writer was in the tree, nothing is owed: the runner's next step makes it again (make lane-start, where the runner stopped); where it ends so again, the tool is at fault: file it with these words (make task-add BUGFIX=1 BLOCKING=1)"), "{why}");
     assert_eq!(w.staging(), old);
+    // the other writer gone (the hook acts once) and the tree brought clean, as the runner brings it, the next step takes main
+    git(&w.tree, &["reset", "-q", "--hard"]);
+    assert!(matches!(take_main(&w.tree, NOW), Ok(Took::Merged { .. })));
 }

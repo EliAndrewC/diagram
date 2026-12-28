@@ -18,5 +18,8 @@ out (`built_on_leaves_too`).
   merged instead, and the revert goes on.
 - `built_on_leaves_too`: a change held out of a validation batch takes with it each later commit whose pick stops without it, or that
   touches a path it added or a path under a directory it made. The batch's own fix-up stays, without its changes on those paths.
+- `unverified_moves_nothing`: a revert whose end does not verify, something left unfinished or its parent not the tip, moves no branch, and
+  the tree is put back. Instead: nothing, since the runner's next step makes it again (`make lane-start` where the runner stopped); where it
+  ends so twice, file the fault with its words (`make task-add BUGFIX=1 BLOCKING=1`).
 
-Nothing is refused, so there is no escape.
+Nothing else is refused, and there is no escape.

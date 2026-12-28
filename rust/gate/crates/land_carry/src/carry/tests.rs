@@ -505,6 +505,9 @@ fn the_end_refuses_a_carry_whose_files_head_does_not_hold() {
         &said.err,
         "HEAD does not hold the carried commit's rust/held.rs\n",
     );
+    let (tree, short) = (root.display(), &sha[..10]);
+    let way = format!("rust/held.rs\nfinish first what a line above calls unfinished. For a file not held, read its change (`git -C {tree} show {short} -- <file>`): where HEAD has it in another file or another form, nothing is owed; otherwise write it in and commit it, then `make carry COMMIT={short}`, which verifies it\n");
+    assert!(said.err.ends_with(&way), "{}", said.err);
     // the same content is committed here already under another commit: held, though the carry moved nothing
     commit(&root, "by hand", &[("rust/held.rs", "fn held() {}\n")]);
     let head = git(&root, &["rev-parse", "HEAD"]);
@@ -512,6 +515,12 @@ fn the_end_refuses_a_carry_whose_files_head_does_not_hold() {
         missing(&root, &sha, &head, &[], Form::Commit),
         Ok((1, Vec::new()))
     );
+    // and the command the refusal names then verifies it
+    git(&root, &["checkout", "-q", &sha, "--", TASKS_MD]);
+    git(&root, &["commit", "-qm", "its task line"]);
+    let again = cli(&[String::new(), short.to_owned()], &root);
+    assert_eq!((again.code, again.stderr.as_str()), (0, ""));
+    has(&again.stdout, "nothing to carry - verified: ");
 }
 
 // Has `task` hold `tree` in the repository's pool, as a handout writes it, beside the coordinator's entry.

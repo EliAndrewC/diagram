@@ -10,6 +10,7 @@ use super::{World, NOW};
 
 #[test]
 fn a_revert_whose_end_does_not_verify_moves_nothing() {
+    // Asserts RED_CHANGE_TAKEN_OFF_STAGING.unverified_moves_nothing.
     // a hook leaves a path staged once the revert is committed, so the end does not verify
     let w = World::of(repo("eject-not-verified"), &[]);
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
@@ -25,10 +26,13 @@ fn a_revert_whose_end_does_not_verify_moves_nothing() {
     );
     let said = why.starts_with(&opens) && why.contains("staged path(s)");
     assert!(said, "{why}");
+    assert!(why.ends_with(" - where another writer was in the tree, nothing is owed: the runner's next step makes it again (make lane-start, where the runner stopped); where it ends so again, the tool is at fault: file it with these words (make task-add BUGFIX=1 BLOCKING=1)"), "{why}");
     assert_eq!(
         (w.staging(), git(&w.tree, &["rev-parse", "HEAD"])),
         (tip.clone(), tip)
     );
+    // the other writer gone (the hook acts once), the next step makes the revert
+    assert!(eject(&w.tree, NOW, &w.ejection(&c)).is_ok());
 }
 
 // Asserts RED_CHANGE_TAKEN_OFF_STAGING.record_stays.

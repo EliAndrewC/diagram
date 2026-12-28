@@ -614,6 +614,22 @@ fn carried_by(
 }
 
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified
+// The way on from an end that does not verify, as the card gives it. Nothing was taken back, so the reader mends what stands. The check
+// counts a file's own lines, and hand-ins have met it refusing a right resolution, so the first thing said is when nothing is missing.
+fn way_on(root: &Path, short: &str, form: Form) -> String {
+    let (held, finish, again) = match form {
+        Form::Commit => ("HEAD", "commit it", "carry"),
+        Form::NoCommit => (
+            "the tree",
+            "`git add` it, committing nothing",
+            "carry-stacked",
+        ),
+    };
+    let tree = root.display();
+    format!("finish first what a line above calls unfinished. For a file not held, read its change (`git -C {tree} show {short} -- <file>`): where {held} has it in another file or another form, nothing is owed; otherwise write it in and {finish}, then `make {again} COMMIT={short}`, which verifies it")
+}
+
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified
 // The carry's end, verified and never assumed: nothing in progress, unmerged or staged, and the carried commit's non-spec files in HEAD.
 fn end(
     root: &Path,
@@ -634,8 +650,9 @@ fn end(
     }
     if !every.is_empty() {
         said.warn(&format!(
-            "carry: NOT VERIFIED - {short} into {tree}:\n  {}\n",
-            every.join("\n  ")
+            "carry: NOT VERIFIED - {short} into {tree}:\n  {}\n{}\n",
+            every.join("\n  "),
+            way_on(root, &short, Form::Commit)
         ));
         return Ok(1);
     }

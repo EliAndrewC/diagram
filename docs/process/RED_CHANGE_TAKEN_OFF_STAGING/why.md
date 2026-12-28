@@ -26,3 +26,5 @@ A red change on a branch everyone works from has to go without costing the work 
     source giving a reason. One that cannot be taken so is dropped and its review voided.
   - It covers a validation batch. On `staging` the revert's own stops say what is built on the change (`later_work_carried_back`); why
     the paths are not read there too is unexplained, no source giving a reason.
+- `unverified_moves_nothing`: the tree is the tool's own and is brought clean before each step, so what another writer left in it is gone by
+  the next one. The same end twice is no writer's doing but a fault of the tool, and no command of its reader's gets past that.

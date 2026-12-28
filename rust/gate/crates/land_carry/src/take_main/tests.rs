@@ -20,6 +20,7 @@ use l7r_gate_land_base::testkit::TASKS;
 const TAKEN: Sides = Sides {
     taken: MAIN,
     onto: "staging",
+    way_on: "",
 };
 
 const NOW: &str = "2026-11-28T21:00:00Z";

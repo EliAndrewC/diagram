@@ -14,5 +14,8 @@ A batch that puts a change out lands the rest on `main` as new commits, copies o
 - `one_conflict_one_repair`: while a taking of main is under way, validation forms no batch on a `develop` that conflicts with main. It is
   under way while `staging` holds a main that `develop` lacks, or the repair of a stopped taking of any tip of main is open. While
   such a repair is open, no builder is offered the repair of a snapshot that did not merge with main.
+- `unverified_moves_nothing`: a taking whose end does not verify, its tree not clean, its first parent not the tip or a file of main's not
+  held, moves no branch. Instead: nothing, since the runner's next step takes main again (`make lane-start` where the runner stopped);
+  where it ends so twice, file the fault with its words (`make task-add BUGFIX=1 BLOCKING=1`).
 
-Nothing is refused, so there is no escape.
+Nothing else is refused, and there is no escape.

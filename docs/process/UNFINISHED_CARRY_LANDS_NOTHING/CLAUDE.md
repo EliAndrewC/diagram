@@ -27,7 +27,9 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   value, the later wins; two values stop. A new file must have a rule or a
   stated reason (`rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs`). The driver is set by `make git-settings`.
 - `carry_verified`: a carry ends by checking that nothing is in progress, unmerged or staged and that each non-spec file of the
-  commit is held; a failed check exits 1. A hand-in is not asked for staged paths.
+  commit is held; a failed check exits 1. A hand-in is not asked for staged paths. Instead, for a file not held: nothing is owed where the
+  tree has the change in another file or another form; otherwise write it in, commit it, and run `make carry COMMIT=<sha>` again. After
+  `make carry-stacked`, `git add` it, commit nothing, and run that again.
 - `dropped_change_named`: a hand-in that dropped its change to a file outside `specs/` is refused until its next run names why:
   `MOVED="<file>=<the file it moved to>"`, `REVERTED="<the base's revert>"` or `RULED="<the round arbiter's trigger>"`. A name that
   does not hold is refused.

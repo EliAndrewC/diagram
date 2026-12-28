@@ -28,7 +28,8 @@
     {
       "kind": "event",
       "case": "more than 1 in 50 of the last 50 landed tasks had its hand-in committed onto staging by hand past a dropped change (a GUESS), or a merge lost a task block or an archived section's edit, or laid a block twice"
-    }
+    },
+    {"kind": "looks", "task": "S1982", "rule": "carry_verified", "past_cases": "none on record: a grep of the four refusals' words over the lane's logs, the builders' reports and the handoffs on 2026-12-28 found none", "figures": {"works": {"by_hand": "the session: 'carry: NOT VERIFIED', 'NOT VERIFIED - the revert' and 'NOT VERIFIED - origin/main' in the last week's transcripts and lane.jsonl whose reader did not go on by the way printed, but asked what to do or undid the work; none of these refusals on record to 2026-12-28, above 0 is a miss", "no_command": "what a reader did after a refusal is judged from their next steps, which no program reads"}, "unbroken": {"by_hand": "the session: commits carried after such a refusal whose change HEAD holds nowhere; none to 2026-12-28, above 0 is a miss", "no_command": "whether a change stands in another file or another form is a judgment, the one the check itself could not make", "ongoing": true}, "used": {"by_hand": "the session: such refusals of the last week that end with a way on; none before the change, and none by the third look is no miss, since the end is rare", "no_command": "the refusals of a carry run by hand stand in the transcripts alone, and are too rare to be worth a program"}}}
   ],
   "enforcement": [
     {

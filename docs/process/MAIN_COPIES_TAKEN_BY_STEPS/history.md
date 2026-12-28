@@ -52,3 +52,12 @@
 - **Rejected**: `REPAIR_CLOSED_WITHOUT_BUILD`: its `same_red_kept_once` closes a second repair already filed.
 - **Rejected**: `LANE_CARRIED_PAST_A_STICK`: its `stalled_main_owned` begins where this wait goes on too long.
 - **Reopens**: a second repair filed for a conflict that a taking had open, or a batch held by a taking that brought nothing.
+
+## A taking that does not verify says the way on (2026-12-28, S1982)
+
+- **Weighed**: a first attempt: a taking of main that did not verify named what failed and no step. To file a repair for it, as a stop on a conflict does,
+  or to say that the next step makes it again and what to do where that fails too.
+- **Taken**: `unverified_moves_nothing`, which also puts on the card what the code did already.
+- **Rejected**: a repair filed: its builder's tree would be given the same rules, which stop on nothing there, so it would hold no conflict
+  to resolve.
+- **Reopens**: the same end twice running on one tip. None stands in the lane's log to 2026-12-28.

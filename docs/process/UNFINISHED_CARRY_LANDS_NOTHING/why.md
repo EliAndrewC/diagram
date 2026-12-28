@@ -51,8 +51,9 @@ code, while its task can already be ticked, so a landing puts the tick on main w
 - `carry_verified`: exit 0 is a commit carried and verified or one HEAD already holds, 2 a refusal or a stop, 1 a failed check,
   which names each file that is missing. After exit 1 nothing is taken back: a pick that was committed stays in HEAD, and the ref
   a builder's commit is kept under is not deleted. There is no escape. Where `make land` ran the carry, it stops before anything
-  lands and says the step: finish by hand what the carry names, run `make carry COMMIT=<sha>`, then land again. A `make carry` run
-  by hand names what failed and prints no step. A file counts as held where HEAD already has the commit's change to it, or where
+  lands and says the step: finish by hand what the carry names, run `make carry COMMIT=<sha>`, then land again. Each
+  refusal prints the way on. It says first when nothing is owed, since the same check has refused right resolutions at a hand-in
+  (`dropped_change_named`), and a change written in twice would be worse than the refusal. A file counts as held where HEAD already has the commit's change to it, or where
   the base deleted it and the resolution kept it deleted, since neither loses work. A file the work moved is followed back to the path the
   base deleted, and is held where its copy changed only paths; with any other change it is refused. Spec files are left out of the question; no
   source says why. A hand-in's apply leaves its own paths staged by design.

@@ -141,10 +141,6 @@
       "why": "the tick an ejection takes back, TASK_TICK_BRANCH.eject_unticks"
     },
     {
-      "tests": "rust/gate/crates/land_carry/src/eject_revert/tests/e2e.rs",
-      "why": "a revert whose end does not verify, plumbing no card rule states"
-    },
-    {
       "tests": "rust/gate/crates/land_carry/src/eject_revert/tests/comment_form.rs::a_stop_that_is_more_than_the_comment_form_still_stops",
       "why": "the corners of the comment-form merge, where it does not apply"
     },
