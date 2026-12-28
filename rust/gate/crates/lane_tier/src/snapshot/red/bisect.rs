@@ -674,7 +674,7 @@ impl Checked {
 // `with`'s checks run in `tree`, their output to `attempt`, each hook suite of its units by name (`named.rs`): the first red
 // check's exit (0 for none), the red checks, as `with` holds them, and each check run with its exit and minutes. They run in a
 // snapshot's order, the quick ones first (`order.rs`). Where one of those is red, the ones that can compile are asked only if the snapshot
-// is red in one of them: the prefix is not green, and its answer is known without them.
+// is red in one of them, and then by its red crates and suites alone ([`compiling`]): the prefix is not green, and that is all it can tell.
 fn checked(
     t: &Tier,
     snap: &Snap,
@@ -689,26 +689,36 @@ fn checked(
     let mut silent = false;
     let read = || std::fs::read_to_string(attempt).unwrap_or_default();
     let order = order::of(t, tree, with.checks);
-    let wanted = snap.part.is_some() || order.slow.iter().any(|c| snap.red.contains(c));
-    for (nth, target) in order.quick.iter().chain(&order.slow).enumerate() {
-        if nth >= order.quick.len() && !red.is_empty() && !wanted {
-            break;
-        }
-        // the red mended on `staging` meanwhile ends the search, the tree left clean
-        if let Some(f) = fixed::on_staging(t.common, snap, with.units) {
-            let _ = git(tree, &["reset", "-q", "--hard"]);
-            return Err(End::Fixed(f));
-        }
-        let before = read().len();
-        let words = untested::words(&named::target(target, with.units), snap.since);
-        let (c, said) = crate::snapshot::timed(t, tree, &words, attempt);
-        ran.push(said);
-        // a reported check's red turns no prefix red: the bisection would charge it to the first change that runs the check
-        if c != 0 && !REPORTED.contains(&target.as_str()) {
-            red.push(target.clone());
-            silent |= cases(read().get(before..).unwrap_or_default()).is_empty();
-            if code == 0 {
-                code = c;
+    let whole = |checks: &[String]| -> Vec<Asking> {
+        let ask = |c: &String| (named::target(c, with.units), vec![c.clone()]);
+        checks.iter().map(ask).collect()
+    };
+    for quick in [true, false] {
+        let asks = match (quick, red.is_empty() || snap.part.is_some()) {
+            (true, _) => whole(&order.quick),
+            (false, true) => whole(&order.slow),
+            (false, false) => {
+                compiling(t, snap, tree, &order.slow).unwrap_or_else(|red| whole(&red))
+            }
+        };
+        for (target, of) in asks {
+            // the red mended on `staging` meanwhile ends the search, the tree left clean
+            if let Some(f) = fixed::on_staging(t.common, snap, with.units) {
+                let _ = git(tree, &["reset", "-q", "--hard"]);
+                return Err(End::Fixed(f));
+            }
+            let before = read().len();
+            let words = untested::words(&target, snap.since);
+            let (c, said) = crate::snapshot::timed(t, tree, &words, attempt);
+            ran.push(said);
+            // a reported check's red turns no prefix red: the bisection would charge it to the first change that runs the check
+            if c != 0 && !of.iter().any(|o| REPORTED.contains(&o.as_str())) {
+                let new: Vec<String> = of.into_iter().filter(|o| !red.contains(o)).collect();
+                red.extend(new);
+                silent |= cases(read().get(before..).unwrap_or_default()).is_empty();
+                if code == 0 {
+                    code = c;
+                }
             }
         }
     }
@@ -718,6 +728,36 @@ fn checked(
         ran,
         silent,
     })
+}
+
+// A target asked of a prefix, and the checks that its red is a red of.
+type Asking = (String, Vec<String>);
+
+// What a prefix that a quick check has turned red is asked of the `slow` checks. It can move no `develop`, so only the snapshot's own red is
+// asked of it, by the crates and suites that was in: whole, the check took 10 to 15 minutes on each of five such prefixes, and the red crates
+// 0.6 to 6 (check-4457, 2026-12-28). Nothing where the snapshot is red in none of the checks. The red checks themselves, to be run whole,
+// where no such run answers them all, or `tree` lacks a red crate, whose tests may stand in another directory there.
+// PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first
+fn compiling(
+    t: &Tier,
+    snap: &Snap,
+    tree: &Path,
+    slow: &[String],
+) -> Result<Vec<Asking>, Vec<String>> {
+    let red = slow.iter().filter(|c| snap.red.contains(c));
+    let red: Vec<String> = red.cloned().collect();
+    if red.is_empty() {
+        return Ok(Vec::new());
+    }
+    let runs = tip::answering(t, snap, &red).filter(|r| r.held_by(tree));
+    let Some(runs) = runs else { return Err(red) };
+    let ask = |target: String| {
+        let hooks = named::runs_hooks(&target);
+        let alike = red.iter().filter(|c| named::runs_hooks(c) == hooks);
+        let of = alike.cloned().collect();
+        (target, of)
+    };
+    Ok(runs.targets().into_iter().map(ask).collect())
 }
 
 // The prefix before a placed change (`named.rs`): the suite units among `units` that are red on the prefix of length `k`, the one

@@ -307,3 +307,20 @@ fn a_repair_is_worked_while_its_own_builder_lives() {
     assert!(worked(&common, &proc, "r1"));
     assert!(!worked(&common, &proc, "r2"));
 }
+
+// Catches a red crate asked of a tree that has no such directory: its run fails there for want of the crate, and reads as the red.
+#[test]
+fn runs_are_held_by_a_tree_with_every_crate_they_ask() {
+    let dir = l7r_os::tempdir::TempDir::new("tip-held-by");
+    let runs = Runs {
+        checks: Vec::new(),
+        afresh: Afresh {
+            crates: vec!["rust/a".to_owned(), "rust/b".to_owned()],
+            ..Afresh::default()
+        },
+    };
+    std::fs::create_dir_all(dir.join("rust/a")).unwrap();
+    assert!(!runs.held_by(dir.path()));
+    std::fs::create_dir_all(dir.join("rust/b")).unwrap();
+    assert!(runs.held_by(dir.path()));
+}

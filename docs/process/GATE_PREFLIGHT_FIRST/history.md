@@ -82,3 +82,15 @@
 - **Rejected**: the start's listing used at the end: a file written during the run would be missing from the record, and compiled again.
 - **Taken**: given up: a task that takes back its change of a crate keeps its own copy of that library until a new note of it, or the tree's next task.
 - **Reopens**: 1 or more lines a run of `times-kept`, `times-back` and `shared-began` together in a day's event log (2.1 before), or a tree found testing a text that is gone.
+
+## A prefix already red asked the red crates alone (2026-12-28, S2395)
+
+- **Weighed**: a first attempt; 525 T02 made the order, and where the snapshot was red in a compiling check a prefix ran that check whole after a red
+  quick one. That, against its red crates' own runs, against nothing at all.
+- **Taken**: `promotion_cheap_first` changed: the red crates and suites alone, by the runs that a part of a red is searched with. The check is run whole
+  where no such run answers the red, or the prefix lacks a red crate. A prefix whose quick checks pass is still run whole: its green moves `develop`.
+- **Measurements**: check-4457's five prefixes took 9.9, 15.5, 11.3, 11.6 and 10.1 minutes in `rust-changed`, 58.4 in all. Its two red crates, run on
+  `staging`'s tip beside those same prefixes, took 2.1, 6.1, 2.2, 0.6 and 3.0 with their compiling, 14.1 in all (the tier's `run` and `recheck` rows).
+- **Rejected**: nothing asked: the search must know whether the snapshot's red is there, or it charges the wrong change.
+- **Rejected**: the same for a prefix that a repair laid on it keeps from `develop`: whether it should reach `develop` is open (S2414).
+- **Reopens**: a change put out by such a search that did not bring the red, or a red crates' run at half the whole check's minutes or above.

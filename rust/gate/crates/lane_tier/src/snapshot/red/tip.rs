@@ -118,6 +118,11 @@ impl Runs {
         &self.afresh.crates
     }
 
+    // Whether `tree` holds every crate they run.
+    pub(super) fn held_by(&self, tree: &Path) -> bool {
+        self.afresh.crates.iter().all(|c| tree.join(c).is_dir())
+    }
+
     // Whether a change of `path` may turn them: any may turn a whole check.
     fn touched_by(&self, path: &str) -> bool {
         !self.checks.is_empty() || touches(&self.afresh, path)

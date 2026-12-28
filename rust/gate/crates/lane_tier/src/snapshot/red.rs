@@ -19,9 +19,9 @@
 //     from here, searched for as in step 4a.
 //
 // 2. Else bisected by prefix over the first-parent chain `develop`..S (`crate::bisect`, `red/bisect.rs`). Each prefix is run as
-//    the snapshot was, with its own `run` line (`prefix`, `k`) and attempt file (`check-<n>-p<k>.log`), and a green prefix moves
-//    `develop` to its last commit at once (a `moved` line with `prefix`). The last commit of the first red prefix is the failing
-//    change, ejected `why` `red`, its units the red targets.
+//    the snapshot was, with its own `run` line (`prefix`, `k`) and attempt file (`check-<n>-p<k>.log`), but one that a quick check turned
+//    red is asked the snapshot's red crates alone. A green prefix moves `develop` to its last commit at once (a `moved` line with
+//    `prefix`). The last commit of the first red prefix is the failing change, ejected `why` `red`, its units the red targets.
 //
 //    A prefix inside a span, between an earlier ejected commit and the revert that ejected it (the `revert` lines of the lane's
 //    log on `staging`), holds the ejected change's code. It is run with that revert applied uncommitted (`git cherry-pick

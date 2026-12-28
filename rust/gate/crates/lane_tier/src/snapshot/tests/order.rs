@@ -359,3 +359,74 @@ fn a_run_cut_short_after_its_failure_was_told_is_taken_up_again_whole() {
         assert!(holds(&w, DEVELOP, file), "{file}");
     }
 }
+
+// A batch whose `builder-steps` is red from its second change to its sixth, which mends it, and whose fourth change turns `crate_a` red in the
+// Phase step `step` with the output `said`, run by `rust-changed` whole or by the crate's own tests. The change ejected first, that fourth
+// change, and the prefixes' lines.
+fn red_under_a_quick_red(
+    tag: &str,
+    step: &'static str,
+    said: &'static str,
+) -> (Value, String, Vec<Value>) {
+    let w = world_with(tag, &[("rust/crate_a/Cargo.toml", "[package]\n")]);
+    w.hand_in("f0.txt");
+    w.hand_in("unlisted.txt");
+    w.hand_in("f2.txt");
+    let bad = w.hand_in("bad.txt");
+    w.hand_in("f4.txt");
+    super::part::removed(&w, "unlisted.txt");
+    w.hand_in("f6.txt");
+    stepped(&w, &CHECKS, &|tree, target, attempt| {
+        if target == "builder-steps" {
+            return steps(tree, attempt);
+        }
+        let red = [("rust/crate_a", step, said)];
+        let held = usize::from(tree.join("bad.txt").exists());
+        super::part::crates_red(&w, tree, (target, attempt), &red[..held])
+    });
+    let ejected = of(&w, "eject").remove(0)["change"].clone();
+    (ejected, bad, prefix_runs(&w, "check-1"))
+}
+
+// The targets a run's line names after its quick check, and whether that check was red.
+fn slow_of(run: &Value) -> (bool, Vec<&str>) {
+    let checks = run["checks"].as_array().unwrap();
+    let slow = checks[1..].iter().filter_map(|c| c["target"].as_str());
+    (checks[0]["code"] != 0, slow.collect())
+}
+
+// CHECK-4457: every prefix the search asked was red in `builder-steps`, a red the snapshot had mended, so none could move `develop`. Each is
+// asked the snapshot's red crate alone, and the search charges the change it would have charged. Catches the whole of `rust-changed` run on
+// them, 10 to 15 minutes each, and a red of the crate's own run not read as the snapshot's.
+// Asserts GATE_PREFLIGHT_FIRST.promotion_cheap_first.
+#[test]
+fn a_prefix_a_quick_check_turned_red_is_asked_the_red_crates_alone() {
+    let said = "thread 'a' panicked at crate_a/lib.rs:1:1:\n";
+    let (ejected, bad, runs) = red_under_a_quick_red("check-order-4457", "test", said);
+    assert_eq!(ejected, bad.as_str());
+    let crate_a = "rust-test CRATE=rust/crate_a L7R_RUST_FRESH=1";
+    let under: Vec<&Value> = runs.iter().filter(|r| slow_of(r).0).collect();
+    assert!(under.len() > 1, "{runs:?}");
+    for run in under {
+        assert_eq!(slow_of(run).1, [crate_a], "{run}");
+        let red = run["k"].as_u64().unwrap() >= 4;
+        let units = [json!(["builder-steps"]), json!(CHECKS_RED)];
+        assert_eq!(run["red"], units[usize::from(red)], "{run}");
+        assert_eq!(run["another"], !red, "{run}");
+    }
+}
+
+const CHECKS_RED: [&str; 2] = ["builder-steps", "rust-changed"];
+
+// Such a prefix is asked the red check whole where no run of a crate's tests answers the snapshot's red, as one of its lint. Catches the red
+// taken for gone there, and the change before it charged.
+// Asserts GATE_PREFLIGHT_FIRST.promotion_cheap_first.
+#[test]
+fn a_prefix_a_quick_check_turned_red_is_asked_the_whole_check_where_no_crate_answers() {
+    let (ejected, bad, runs) = red_under_a_quick_red("check-order-4457-whole", "lint", "");
+    assert_eq!(ejected, bad.as_str());
+    let under = runs.iter().map(slow_of).filter(|(red, _)| *red);
+    let under: Vec<Vec<&str>> = under.map(|(_, slow)| slow).collect();
+    assert!(!under.is_empty());
+    assert!(under.iter().all(|s| *s == ["rust-changed"]), "{under:?}");
+}

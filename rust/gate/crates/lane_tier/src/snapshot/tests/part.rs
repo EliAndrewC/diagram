@@ -59,25 +59,34 @@ pub(super) fn stepped(
         if target != "rust-test" {
             red.retain(|(krate, ..)| target.contains(&format!("CRATE={krate} ")));
         }
-        let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
-        text.push_str(&format!("ran {target}\n"));
-        let events = w.common.join("l7r-events");
-        std::fs::create_dir_all(&events).unwrap();
-        let log = events.join("_unassigned.jsonl");
-        let mut phases = std::fs::read_to_string(&log).unwrap_or_default();
-        for (krate, step, said) in &red {
-            let at =
-                l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
-            let line = serde_json::json!({"ev": "Phase", "step": step, "code": 1, "t0": at, "t1": at,
-                "clone": tree.to_string_lossy(), "crates": [krate]});
-            phases.push_str(&format!("{line}\n"));
-            text.push_str(said);
-        }
-        std::fs::write(log, phases).unwrap();
-        std::fs::write(attempt, text).unwrap();
-        2 * i32::from(!red.is_empty())
+        crates_red(w, tree, (target, attempt), &red)
     };
     stepped_by(w, &["rust-test"], &make)
+}
+
+// `target` run in `tree` with the crates `red`: their output to `attempt`, their Phase lines to the event log, and its exit.
+pub(super) fn crates_red(
+    w: &World,
+    tree: &Path,
+    (target, attempt): (&str, &Path),
+    red: &[RedCrate],
+) -> i32 {
+    let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
+    text.push_str(&format!("ran {target}\n"));
+    let events = w.common.join("l7r-events");
+    std::fs::create_dir_all(&events).unwrap();
+    let log = events.join("_unassigned.jsonl");
+    let mut phases = std::fs::read_to_string(&log).unwrap_or_default();
+    for (krate, step, said) in red {
+        let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+        let line = serde_json::json!({"ev": "Phase", "step": step, "code": 1, "t0": at, "t1": at,
+            "clone": tree.to_string_lossy(), "crates": [krate]});
+        phases.push_str(&format!("{line}\n"));
+        text.push_str(said);
+    }
+    std::fs::write(log, phases).unwrap();
+    std::fs::write(attempt, text).unwrap();
+    2 * i32::from(!red.is_empty())
 }
 
 // One step whose `checks` are run by `make`.

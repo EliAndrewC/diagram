@@ -30,7 +30,7 @@ fn red(w: &World, tree: &Path, target: &str) -> i32 {
 }
 
 // The red Phase lines of a run in `tree`, one for each of `crates`.
-fn phases(w: &World, tree: &Path, crates: &[&str]) {
+pub(super) fn phases(w: &World, tree: &Path, crates: &[&str]) {
     let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
     let lines: String = crates
         .iter()
