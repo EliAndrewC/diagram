@@ -158,3 +158,13 @@
 - **Rejected**: the crate that loads the file run whole for an edit of it, and each crate above it: the scan reads the file as it reads the
   crate's own.
 - **Reopens**: a kept green found standing over an edit of a file its crate compiles, or a pick that names no test there is.
+
+## An edit to a line inside a string (2026-12-28, S2562)
+
+- **Weighed**: a further attempt after S2225 and S2511, not enough because each mended another part of the pick. A line was judged with its
+  strings blanked, so one inside a string changed nothing, as a comment does not: S137's edit of a refusal ran none of its 136 tests, and
+  one was red at the correctness tier (check-4499). Either every blanked line is its function's, or strings are told from comments.
+- **Taken**: the second, `builder_runs_reached_tests` served and unchanged. The line is judged with its comments alone blanked, a table's row
+  that leaves only a comma too. An edit of the same refusal now picks 25 of the 136.
+- **Rejected**: every blanked line: an edit of a comment would run its function's tests.
+- **Reopens**: a promotion red on a test that shows an edited string and was not picked for it.

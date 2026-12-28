@@ -3,6 +3,17 @@
 // `text` with every string, character and comment blanked to spaces, its line breaks kept where they were.
 #[must_use]
 pub fn blanked(text: &str) -> String {
+    without(text, true)
+}
+
+// `text` as [`blanked`] gives it but with its strings and characters as written: only its comments blanked.
+#[must_use]
+pub fn uncommented(text: &str) -> String {
+    without(text, false)
+}
+
+// `text` with its comments blanked, and its strings and characters too where `literals` says so.
+fn without(text: &str, literals: bool) -> String {
     let chars: Vec<char> = text.chars().collect();
     let at = |j: usize| chars.get(j).copied();
     let mut out = String::with_capacity(text.len());
@@ -58,11 +69,9 @@ pub fn blanked(text: &str) -> String {
             i += 1;
         } else {
             let end = end.min(chars.len());
-            out.extend(
-                chars[i..end]
-                    .iter()
-                    .map(|c| if *c == '\n' { '\n' } else { ' ' }),
-            );
+            let kept = |x: char| x == '\n' || !(literals || c == '/');
+            let span = chars[i..end].iter();
+            out.extend(span.map(|x| if kept(*x) { *x } else { ' ' }));
             i = end;
         }
     }

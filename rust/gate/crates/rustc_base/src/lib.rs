@@ -21,7 +21,7 @@ pub mod specs;
 mod tests;
 pub mod why;
 
-pub use blank::blanked;
+pub use blank::{blanked, uncommented};
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))

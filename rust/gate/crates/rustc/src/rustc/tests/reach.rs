@@ -494,6 +494,36 @@ fn an_attribute_above_a_macro_s_block_is_its_one_item_s() {
     assert_eq!(changed_by(two, "std::thread", to), whole);
 }
 
+// Would catch a message's edit that no test is run for: a line all inside a string blanks to nothing or to a `,`, as a comment or a
+// brace does, though it is its function's or its item's. A comment's line and a blank one still change nothing.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_line_inside_a_string_is_its_function_s_or_its_item_s_and_a_comment_s_nothing() {
+    let said = "pub fn said() -> &'static str {\n    // a note\n    \"first\n    // second\n    impl third\"\n}\n";
+    let named = |name: &str| Ok(vec![name.to_owned()]);
+    for (from, to) in [
+        ("    // second\n", "    // other\n"),
+        ("    impl third", "    impl other"),
+    ] {
+        assert_eq!(changed_by(said, from, to), named("said"), "{to}");
+    }
+    for to in ["    // other\n", "\n"] {
+        assert_eq!(changed_by(said, "    // a note\n", to), Ok(vec![]), "{to}");
+    }
+    let table = "use std::fmt;\npub const TABLE: [&str; 2] = [\n    \"one\",\n    \"two\n    use it\n    \",\n];\n";
+    for (from, to) in [
+        ("    \"one\",", "    \"won\","),
+        ("    use it\n", "    use that\n"),
+        ("    \",\n", "     \",\n"),
+    ] {
+        assert_eq!(changed_by(table, from, to), named("TABLE"), "{to}");
+    }
+    assert_eq!(changed_by(table, "];\n", "]; \n"), Ok(vec![]));
+    // a crate attribute holding a string is the crate's, as before
+    let over = "#![doc = \"a\"]\n";
+    assert_eq!(changed_by(over, "\"a\"", "\"b\""), Ok(vec![]));
+}
+
 // Would catch an added line that opens as a diff's header does taken for the next file's name, the file's later changes lost.
 // Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]

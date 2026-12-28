@@ -180,6 +180,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/test_only.rs",
     "rust/gate/crates/rustc_base/src/specs.rs",
     "rust/gate/crates/rustc_base/src/specs/tests.rs",
+    "rust/gate/crates/rustc_base/src/tests.rs",
     "scripts/make/builder-checks.mk"
   ],
   "names": [
@@ -190,6 +191,10 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "specs/open/standalone-tasks/measurements/2026-12-26/standalone-s1934-tier-builds/results.md"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "S137"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
@@ -218,6 +223,10 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "S2511"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "S2562"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
@@ -301,11 +310,19 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "S137"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "S2443"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "S2511"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "S2562"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-05/468-t205-partial-rerun/results.md",
@@ -1272,6 +1289,10 @@
     {
       "file": "rust/gate/crates/rustc_base/src/specs/tests.rs",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
+    },
+    {
+      "file": "rust/gate/crates/rustc_base/src/tests.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
     },
     {
       "file": "scripts/make/builder-checks.mk",

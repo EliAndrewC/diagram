@@ -22,8 +22,9 @@
 // A changed line in no function: an item's (a `struct`'s field, a `const`'s value) is that item's name, found on the line or the
 // nearest above; an attribute's is the item below it, the type holding the field or variant below it, or the one item in the
 // macro's block below it (`thread_local! { static X .. }`); a `use` (every line of it, and an attribute above it), a `mod x;`, a
-// brace, an `impl` line or a crate attribute changes no behavior the compile has not already checked. A line none of these names - an
-// attribute above an `impl` is one - makes the run every crate's whole suite, said why.
+// brace, an `impl` line or a crate attribute changes no behavior the compile has not already checked. A line inside a string is code
+// though the blanking leaves nothing of it, or a comma: it is its function's or its item's, where a comment's line is none's. A line none of these
+// names - an attribute above an `impl` is one - makes the run every crate's whole suite, said why.
 //
 // A changed test is reached itself, and a changed helper or item of a test module (a module path holding `tests`) reaches the tests that
 // use it; neither passes to another crate, as none calls them.
@@ -35,6 +36,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::diff::{rows, Row};
+use l7r_gate_rustc_base::uncommented;
 
 use super::re;
 use super::readers::{fn_end, joined, modules_in, opens, Func, Source};
@@ -254,12 +256,12 @@ fn block_s_item(source: &Source, j: usize, from: usize) -> Option<Name> {
     items.next().filter(|_| items.next().is_none())
 }
 
-// The name a changed line `i` of `source` changes: its function's, the item's it lies in, or for an attribute the item below it, else
-// the type holding the field below it or the one item of the macro's block below it; `Ok(None)` for a line no test can see past the
-// compile; `Err` for a line no rule names.
-fn changed_name(source: &Source, i: usize) -> Result<Option<Name>, ()> {
+// The name a changed line `i` of `source` changes, `said` that line with its comments alone blanked: its function's, the item's it lies
+// in, or for an attribute the item below it, else the type holding the field below it or the one item of the macro's block below it;
+// `Ok(None)` for a line no test can see past the compile; `Err` for a line no rule names.
+fn changed_name(source: &Source, i: usize, said: &str) -> Result<Option<Name>, ()> {
     let code = &source.code[i];
-    if code.trim().is_empty() {
+    if said.trim().is_empty() {
         return Ok(None);
     }
     if let Some(func) = source.owner(i) {
@@ -271,7 +273,9 @@ fn changed_name(source: &Source, i: usize) -> Result<Option<Name>, ()> {
         return Ok(Some((func.name.clone(), kind, func.module.clone())));
     }
     let attribute = code.trim_start().starts_with("#[");
-    if INERT.is_match(code).unwrap_or(false) && !attribute {
+    // a string's own line, of which the blanking leaves no word (`"a",` of a table)
+    let text = said != code && !code.contains(ident);
+    if INERT.is_match(code).unwrap_or(false) && !attribute && !text {
         return Ok(None);
     }
     if in_use(&source.code, i) {
@@ -483,9 +487,12 @@ fn names_changed(
         let held = |i: &&usize| **i < source.code.len();
         lines.iter().filter(held).copied().collect()
     };
+    let written = uncommented(&source.lines.join("\n"));
+    let written: Vec<&str> = written.lines().collect();
     let mut names = Vec::new();
     for i in picked {
-        let name = changed_name(source, i).map_err(|()| format!("{path}:{}", i + 1))?;
+        let said = written.get(i).copied().unwrap_or_default();
+        let name = changed_name(source, i, said).map_err(|()| format!("{path}:{}", i + 1))?;
         names.extend(name.map(|(name, mut kind, module)| {
             kind.public &= !in_tests(&module);
             (name, kind, module)

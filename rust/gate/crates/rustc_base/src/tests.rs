@@ -96,6 +96,19 @@ fn blanked_text_is_the_code_alone_on_its_own_lines() {
     }
 }
 
+// Would catch a `//` inside a string taken for a comment, or a string blanked where only the comments are to go.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn uncommented_text_keeps_its_strings_and_loses_its_comments() {
+    for (text, want) in [
+        ("a // \"b\"\nc", "a       \nc"),
+        ("\"a\n// b\" /* c */ 'd'", "\"a\n// b\"         'd'"),
+        (r##"r#"/* x"# // y"##, r##"r#"/* x"#     "##),
+    ] {
+        assert_eq!(uncommented(text), want, "{text}");
+    }
+}
+
 // A crate's `cargo test` is its unit tests alone when it has no binary holding a test, integration test, example or bench; a binary with
 // no test, or a code fence in a comment, does not count against it.
 #[test]
