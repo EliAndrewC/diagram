@@ -2534,6 +2534,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
+      "name": "S2658"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
       "name": "S2685"
     },
     {
@@ -2555,6 +2559,14 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
       "name": "531 T02"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
+      "name": "532 T05"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
+      "name": "532 T06"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
