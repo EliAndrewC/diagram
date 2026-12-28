@@ -2911,6 +2911,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
+      "name": "S862"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
       "name": "S1227"
     },
     {
@@ -2939,6 +2943,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
+      "name": "S2042"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
       "name": "S2101"
     },
     {
@@ -2947,7 +2955,15 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
+      "name": "S2296"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
       "name": "S2323"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
+      "name": "503 T71"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-12T16-15-08Z/answers-no-history.md",

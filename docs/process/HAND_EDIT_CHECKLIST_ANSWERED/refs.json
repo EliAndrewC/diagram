@@ -119,7 +119,19 @@
     },
     {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/measurements/looks.jsonl",
+      "name": "specs/open/standalone-tasks/S2080.md"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/measurements/looks.jsonl",
       "name": "S1479"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/measurements/looks.jsonl",
+      "name": "S2080"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/measurements/looks.jsonl",
+      "name": "530 T18"
     }
   ],
   "rules": [
