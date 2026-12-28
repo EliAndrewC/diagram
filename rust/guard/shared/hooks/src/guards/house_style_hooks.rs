@@ -22,7 +22,7 @@ use l7r_base::state::field;
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_text::regex::Lazy;
-use l7r_text::shape::{blank, blank_heredocs, quoted_spans, DELIMITER, DELIMITER_END};
+use l7r_text::shape::{blank, blank_heredocs, shell_quoted_spans, DELIMITER, DELIMITER_END};
 use l7r_text::spelled::{before, program_of, wrapper_words, GIT_VALUED};
 use l7r_tree_walk::tree::{walk, walk_judged};
 
@@ -483,7 +483,7 @@ pub fn americanize_json(value: &Value) -> Value {
 fn masked(cmd: &str) -> String {
     let blanked = blank_heredocs(cmd);
     // read by a scan and not a pattern, which backtracks for tens of seconds on a quote that nothing closes (`RE_CALL`)
-    let quotes: Vec<_> = quoted_spans(&blanked)
+    let quotes: Vec<_> = shell_quoted_spans(&blanked)
         .into_iter()
         .map(|(at, end)| (at + 1, end))
         .collect();
@@ -508,7 +508,7 @@ const GLUED: [&str; 5] = ["$(", "(", "`", "!", "{"];
 // A segment's words from its command on, past the brackets and shell words that open it. A quoted string is one word, its spaces
 // with it, and the backslash that continues a line is none.
 fn command_words(seg: &str) -> Vec<&str> {
-    let quotes: Vec<_> = quoted_spans(seg)
+    let quotes: Vec<_> = shell_quoted_spans(seg)
         .into_iter()
         .map(|(at, end)| (at + 1, end))
         .collect();
@@ -631,7 +631,7 @@ fn re_call_patterns(cmd: &str) -> Vec<Held> {
     };
     while let Ok(Some(m)) = call.find_from_pos(cmd, from) {
         let quote = m.end() - 1;
-        if let Some(&(0, close)) = quoted_spans(&cmd[quote..]).first() {
+        if let Some(&(0, close)) = l7r_text::shape::quoted_spans(&cmd[quote..]).first() {
             out.push((m.start(), quote + close + 1, Kind::Mention));
             from = quote + close + 1;
         } else {

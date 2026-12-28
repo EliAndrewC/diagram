@@ -227,3 +227,9 @@ fn a_tree_of_the_new_layout_reads_the_checkout_s_common_directory() {
     }
     assert_eq!(common_of(&main), common);
 }
+
+// Catches `'it'\''s ...'` read unlike the shell, so that words of a quoted title are taken for the command's own escape.
+#[test]
+fn a_title_with_a_quote_in_it_gives_no_words() {
+    assert_eq!(words(r"make task-add T='it'\''s GM_RESUMED=go'"), None);
+}

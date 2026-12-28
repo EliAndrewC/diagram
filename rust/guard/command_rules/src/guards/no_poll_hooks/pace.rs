@@ -13,7 +13,7 @@ use l7r_base::state::field;
 use l7r_base::wait::LOOP_KW;
 use l7r_hooks::protocol::Answer;
 use l7r_os::log::fire;
-use l7r_text::shape::{quoted_spans, strip_heredocs, strip_quotes};
+use l7r_text::shape::{shell_quoted_spans, strip_heredocs, strip_quotes};
 
 // A `sleep` after a separator or any blank, and its words, redirections left out: numbers (`8m`, `60.5`, `1m 30s`) or a variable (`$N`,
 // `${N}`, `"$N"`) worked out where the command sets it; any other word - a variable set nowhere in the command, an arithmetic, a
@@ -138,17 +138,16 @@ pub(super) fn longest_wait_sleep(cx: &Ctx) -> Option<f64> {
 }
 
 // Each string a shell runs from its `-c` in `body`, as the bytes of its opening and its closing quote, in order. The string is the first
-// span shape's `quoted_spans` finds on the line from its opening quote, where that span opens there; where none does, the search goes on
+// span shape's `shell_quoted_spans` finds on the line from its opening quote, where that span opens there; where none does, the search goes on
 // from the character after the match's start. This is a scan rather than the pattern it equals, `SHELL_AT` then
-// `((?:\\.|(?!\1).)*)\1`: the pattern can take a backslash alone or with the character after it, so a quote that nothing on its line
-// closes, with n backslashes after it, costs 2^n readings, and forty of them held the guard past 10 s. A test in `tests.rs` holds the
-// two equal on every text of up to 3 pieces.
+// the shell's single- or double-quoted string: a backtracking pattern for quoted strings held the guard past 10 s on a quote nothing
+// closes. A test in `tests.rs` holds the two equal on every text of up to 3 pieces.
 pub(super) fn shell_strings(body: &str) -> Vec<(usize, usize)> {
     let (mut found, mut from) = (Vec::new(), 0);
     while let Ok(Some(m)) = SHELL_AT.find_from_pos(body, from) {
         let at = m.end() - 1;
         let line = body[at..].find('\n').map_or(body.len(), |n| at + n);
-        if let Some(&(0, end)) = quoted_spans(&body[at..line]).first() {
+        if let Some(&(0, end)) = shell_quoted_spans(&body[at..line]).first() {
             found.push((at, at + end));
             from = at + end + 1;
         } else {

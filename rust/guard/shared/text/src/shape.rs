@@ -179,6 +179,8 @@ fn emptied(cmd: &str, spans: Spans) -> String {
     out + &cmd[from..]
 }
 
+// A program's quoted strings, and a run string's: a shell command's own are `shell_quoted_spans`'.
+//
 // Every quoted string of `text`, in order, as a search for the pattern `(?s)(["'])(?:\\.|(?!\1).)*\1` finds them: each its opening
 // and its closing quote's byte.
 //

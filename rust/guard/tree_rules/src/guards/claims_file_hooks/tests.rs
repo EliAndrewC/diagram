@@ -354,3 +354,10 @@ fn the_sheets_names_are_put_in_within_bounds() {
     let doubled = "p=$p$p${p}/S; ".repeat(60);
     refused(&format!("{doubled}q=S; tac $p $q"));
 }
+
+// Catches `'it'\''s ...'` read unlike the shell, so that a `>` inside the word is taken for a redirect onto the sheet.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.mention_passes.
+#[test]
+fn a_redirect_inside_a_word_with_a_quote_in_it_is_no_write() {
+    assert_eq!(bash(r"echo 'it'\''s > research/RESEARCH-CLAIMS.md'"), None);
+}

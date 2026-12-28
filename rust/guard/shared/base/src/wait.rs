@@ -1,6 +1,6 @@
 // The shapes of a wait: a `sleep` inside a loop, the one permitted wait (backgrounded, watching a file) and its proof of life, a process
 // pattern that matches its own command and its bracketing, the 90-minute ceiling, and a periodic report with the cron that keeps its
-// schedule. A quoted string is read by `shape::quoted_spans`, not by a pattern: a backtracking pattern takes exponential time on a quote
+// schedule. A quoted string is read by `shape::shell_quoted_spans`, not by a pattern: a backtracking pattern takes exponential time on a quote
 // that nothing closes.
 
 use std::collections::VecDeque;
@@ -11,7 +11,7 @@ use fancy_regex::{Captures, Regex};
 use serde_json::Value;
 
 use l7r_text::shape::{
-    blank_text_bodies, quoted_spans, run_by_interpreter, strip_quotes, DELIMITER,
+    blank_text_bodies, run_by_interpreter, shell_quoted_spans, strip_quotes, DELIMITER,
 };
 
 fn re(pattern: &str) -> Regex {
@@ -178,7 +178,7 @@ fn cond_grammar(cond: &str) -> Option<String> {
     }
     // each quoted string becomes its body, its punctuation dropped
     let (mut neutral, mut from) = (String::new(), 0);
-    for (at, end) in quoted_spans(&cond) {
+    for (at, end) in shell_quoted_spans(&cond) {
         neutral.push_str(&cond[from..at]);
         neutral.push_str(&QUOTE_PUNCT.replace_all(&cond[at + 1..end], ""));
         from = end + 1;
@@ -878,7 +878,7 @@ pub fn periodic(tool_input: &Value, dir: &str) -> Option<u64> {
 // ]` sits in them.
 //
 // Its comments go too, read in the same one pass as bash reads them: an apostrophe in a comment (`# the suite's`) opens no quote, where
-// `quoted_spans`, blind to comments, would pair it with the next quote of the code and empty the wrong spans.
+// `shell_quoted_spans`, blind to comments, would pair it with the next quote of the code and empty the wrong spans.
 fn script_code(text: &str) -> String {
     let b = text.as_bytes();
     let (mut out, mut from, mut at) = (String::new(), 0, 0);

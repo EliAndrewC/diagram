@@ -512,10 +512,11 @@ fn a_pattern_argument_nothing_closes_is_held_in_time() {
 // double and a single quote, a backslash, a letter, a newline and a character of two bytes.
 #[test]
 fn the_mask_blanks_the_quoted_strings_the_pattern_found() {
-    let pattern = l7r_text::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
+    let pattern = l7r_text::regex::build(r#"(?s)\\.|('[^']*'|"(?:\\.|[^"\\])*")"#).unwrap();
     for text in l7r_os::testkit::texts_by(&["\"", "'", "\\", "a", "\n", "é"], 4) {
         let mut bytes = text.as_bytes().to_vec();
-        for m in pattern.find_iter(&text).map_while(Result::ok) {
+        let found = pattern.captures_iter(&text).map_while(Result::ok);
+        for m in found.filter_map(|c| c.get(1)) {
             bytes[m.start() + 1..m.end() - 1].fill(b' ');
         }
         let (got, want) = (super::masked(&text), String::from_utf8_lossy(&bytes));
@@ -850,4 +851,17 @@ fn a_python_program_is_judged_by_the_path_it_builds() {
     )));
     let gm = program("d='specs/open/features/495-x/'", "d+'request.md'");
     assert!(matches!(report(&gm), Report::Warned(_)));
+}
+
+// Catches a quote put into a single-quoted word, `'it'\''s'`, read as the shell does not: a `;` of the word taken for a separator,
+// and the word's text split into words of its own.
+// Asserts HOUSE_STYLE_CORRECTED.names_left.
+#[test]
+fn a_quote_inside_a_quoted_word_is_masked_as_the_shell_reads_it() {
+    assert_eq!(
+        super::masked(r"echo 'it'\''s; a' b"),
+        r"echo '  '\''    ' b"
+    );
+    let words = super::command_words(r"sed 'it'\''s x' f");
+    assert_eq!(words, ["sed", r"'it'\''s x'", "f"]);
 }

@@ -55,6 +55,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.mention_passes"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused"
     },
     {
@@ -223,6 +227,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
       "name": "S2703"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "S2726"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
@@ -407,6 +415,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
       "name": "S2703"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "S2726"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",

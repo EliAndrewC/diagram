@@ -119,3 +119,9 @@ fn an_indented_word_ends_no_body_but_a_dashed_one_behind_tabs() {
         assert_eq!(executing_backticks(&cmd, false), ["`a`"], "{cmd}");
     }
 }
+
+// Catches `'it'\''s ...'` read unlike the shell, so that a pipe inside the word hands the here-document to a shell.
+#[test]
+fn a_pipe_inside_a_word_with_a_quote_in_it_hands_the_body_to_nobody() {
+    assert_eq!(runs("cat ", r" > 'it'\''s | bash -s x'", ""), Runs::Nobody);
+}

@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::{blank, quoted_spans, run_by_interpreter, HEREDOC};
+use super::{blank, run_by_interpreter, shell_quoted_spans, HEREDOC};
 
 fn re(pattern: &str) -> Regex {
     crate::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
@@ -67,7 +67,7 @@ fn found(pattern: &Regex, text: &str) -> bool {
 
 // `text` with each quoted string's text blanked in place, an interpreter's `-c` string included.
 fn unquoted(text: &str) -> String {
-    let spans: Vec<_> = quoted_spans(text)
+    let spans: Vec<_> = shell_quoted_spans(text)
         .into_iter()
         .map(|(at, end)| (at + 1, end))
         .collect();
@@ -95,7 +95,7 @@ fn reader(command: &str) -> Runs {
     let shell = far
         .is_some_and(|f| REDIRECT.replace_all(f, " ").trim().is_empty() || script_runs(f))
         || (far.is_none() && (found(&SHELL, &words) || found(&UNNAMED, &words)))
-        || quoted_spans(command).iter().any(|&(at, end)| {
+        || shell_quoted_spans(command).iter().any(|&(at, end)| {
             run_by_interpreter(&command[..at]) && script_runs(&command[at + 1..end])
         });
     if shell {
@@ -111,7 +111,7 @@ fn reader(command: &str) -> Runs {
 // `cat`.
 fn opener_command(before: &str) -> &str {
     let clean = unquoted(before);
-    let closed = quoted_spans(before);
+    let closed = shell_quoted_spans(before);
     let open = clean
         .match_indices(['\'', '"'])
         .map(|(at, _)| at)

@@ -22,7 +22,9 @@ use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_text::regex::Lazy;
-use l7r_text::shape::{blank, blank_heredocs, quoted_spans, strip_heredocs, strip_quotes};
+use l7r_text::shape::{
+    blank, blank_heredocs, quoted_spans, shell_quoted_spans, strip_heredocs, strip_quotes,
+};
 use l7r_tree_walk::tree::{uncommented, walk_scripts, Target, Walk};
 
 mod edits;
@@ -402,20 +404,38 @@ fn masked(cmd: &str) -> String {
     blank(&text, &quotes, ' ')
 }
 
-// The quoted strings `masked` blanks, each as the bytes of its opening and its closing quote: shape's `quoted_spans`, but a quote just
-// after `-c ` or `-c\t` opens none, and the reading goes on from the character after it. This is a scan rather than the pattern
-// `(?s)(?<!-c )(?<!-c\t)(["'])(?:\\.|(?!\1).)*\1`, whose strings it finds: the pattern can take a backslash alone or with the character
-// after it, so a quote that nothing closes, with n backslashes after it, costs 2^n readings, and forty of them held the guard past
-// 10 s. The scan is one pass of the text, and one more from each quote a `-c` passes over. A test in `tests.rs` holds the two equal on
-// every text of up to 5 pieces.
+// Whether `-c ` or `-c\t` stands just before the quote at `at`, so that it opens a string that is run.
+fn after_dash_c(text: &str, at: usize) -> bool {
+    at >= 3 && matches!(&text.as_bytes()[at - 3..at], b"-c " | b"-c\t")
+}
+
+// The quoted strings `masked` blanks, each as the bytes of its opening and its closing quote: the command's own as the shell reads
+// them (shape's `shell_quoted_spans`), but a string just after `-c` is run, so it is kept and the strings inside it are masked in turn.
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.mention_passes
 fn mask_quotes(text: &str) -> Vec<(usize, usize)> {
-    let after_dash_c =
-        |at: usize| at >= 3 && matches!(&text.as_bytes()[at - 3..at], b"-c " | b"-c\t");
+    let mut spans = Vec::new();
+    for (at, end) in shell_quoted_spans(text) {
+        if after_dash_c(text, at) {
+            let run = run_string_quotes(&text[at + 1..end]);
+            spans.extend(run.into_iter().map(|(a, b)| (at + 1 + a, at + 1 + b)));
+        } else {
+            spans.push((at, end));
+        }
+    }
+    spans
+}
+
+// The quoted strings inside a run string: shape's `quoted_spans`, since that text can be a program's and in a `"` string its inner
+// quotes stand escaped, but a quote just after `-c` opens none, and the reading goes on from the character after it. This is a scan
+// rather than the pattern `(?s)(?<!-c )(?<!-c\t)(["'])(?:\\.|(?!\1).)*\1`, whose strings it finds: the pattern can take a backslash
+// alone or with the character after it, so a quote that nothing closes, with n backslashes after it, costs 2^n readings, and forty of
+// them held the guard past 10 s. A test in `tests.rs` holds the two equal on every text of up to 3 pieces.
+fn run_string_quotes(text: &str) -> Vec<(usize, usize)> {
     let (mut spans, mut from) = (Vec::new(), 0);
     'read: loop {
         for (at, end) in quoted_spans(&text[from..]) {
             let (at, end) = (from + at, from + end);
-            if after_dash_c(at) {
+            if after_dash_c(text, at) {
                 from = at + 1;
                 continue 'read;
             }

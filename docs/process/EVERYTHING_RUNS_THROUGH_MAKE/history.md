@@ -112,3 +112,15 @@
   - 143 are stripped otherwise, and 50 of them get another verdict or other targets: 2 refusals of a mention gone (this one, and a
     bare-binary one), no refusal new, and title words no longer read as targets. 5 real targets the old reading hid are seen (method: a
     throwaway test over the calls' text, each verdict change and each target gained read).
+
+## The guards' own quote scans read a command as the shell does (2026-12-28, S2726)
+
+- **Weighed**: a further attempt after S2703, not enough because it mended `strip_quotes` and `blank_quotes` alone: the guards that call the
+  flat scan themselves still took the rest of `'it'\''s'` for code. The cause: one scan, `quoted_spans`, served a shell command and a
+  program's text alike. Each caller that reads shell text moved to `shell_quoted_spans`, against changing the flat scan itself.
+- **Taken**: the first, `mention_passes` unchanged; a Python `re` call's pattern, a script's strings and the strings inside a run string
+  keep the flat scan, being a program's text. The make guard's mask keeps a `-c` string and masks the strings inside it, where it had
+  paired the string's closing quote with a later one and blanked the commands between.
+- **Rejected**: the flat scan changed for every caller, which would read a program's escaped quotes as the shell does.
+- **Reopens**: a guard that refuses, or passes, a command for how it read a quote of the command's own.
+

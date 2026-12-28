@@ -248,7 +248,7 @@ pub fn shell_hits(cmd: &str, start: &str, home: &str) -> Vec<Hit> {
 pub fn words(cmd: &str) -> Option<String> {
     let cmd = l7r_text::shape::strip_heredocs(cmd);
     // nor is one a quoted argument names, as a task's title may
-    let spans = l7r_text::shape::quoted_spans(&cmd);
+    let spans = l7r_text::shape::shell_quoted_spans(&cmd);
     let found = WORDS.captures_iter(&cmd).map_while(Result::ok).find(|c| {
         c.get(0)
             .is_some_and(|m| !spans.iter().any(|&(a, b)| a <= m.start() && m.start() < b))

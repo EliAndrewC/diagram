@@ -867,7 +867,7 @@ fn a_shell_string_nothing_closes_on_its_line_is_judged_in_time() {
 #[test]
 fn the_shell_strings_are_the_ones_the_pattern_found() {
     let pattern = l7r_text::regex::build(
-        r#"(?:^|[\s/;&|(])(?:ba|da|z|k)?sh\s+(?:-[A-Za-z-]*\s+)*-[A-Za-z]*c\s+(["'])((?:\\.|(?!\1).)*)\1"#,
+        r#"(?:^|[\s/;&|(])(?:ba|da|z|k)?sh\s+(?:-[A-Za-z-]*\s+)*-[A-Za-z]*c\s+('[^'\n]*'|"(?:\\.|[^"\\\n])*")"#,
     )
     .unwrap();
     let pieces = [
@@ -888,7 +888,7 @@ fn the_shell_strings_are_the_ones_the_pattern_found() {
         let found: Vec<(usize, usize)> = pattern
             .captures_iter(&text)
             .map_while(Result::ok)
-            .filter_map(|c| Some((c.get(1)?.start(), c.get(0)?.end() - 1)))
+            .filter_map(|c| c.get(1).map(|m| (m.start(), m.end() - 1)))
             .collect();
         assert_eq!(super::pace::shell_strings(&text), found, "{text:?}");
     }
@@ -929,4 +929,11 @@ fn a_detached_cargo_is_read_however_it_is_spelled() {
         assert!(detach_refused(cmd), "{cmd}");
     }
     assert!(!detach_refused("/tmp/mycargo test &"));
+}
+
+// Catches a single-quoted run string's last backslash read as escaping its closing quote, which the shell does not.
+// Asserts NO_POLLING.busy_waits.
+#[test]
+fn a_single_quoted_run_string_closes_at_its_next_quote() {
+    assert_eq!(super::pace::shell_strings(r"sh -c 'a\' b'"), [(6, 9)]);
 }

@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use l7r_text::room::Room;
-use l7r_text::shape::{executing_backticks, quoted_spans, shlex};
+use l7r_text::shape::{executing_backticks, quoted_spans, shell_quoted_spans, shlex};
 use l7r_text::spelled::{command_at, name_of};
 use l7r_tree_walk::tree::{self, Step};
 
@@ -154,7 +154,7 @@ fn expanded(text: &str, holders: &[(String, String)]) -> String {
 // PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused
 fn redirected(text: &str) -> bool {
     let (mut bare, mut from) = (String::new(), 0);
-    for (at, end) in quoted_spans(text) {
+    for (at, end) in shell_quoted_spans(text) {
         bare.push_str(&text[from..at]);
         let quoted = &text[at..=end];
         if !quoted.contains(|c: char| c.is_whitespace() || c == '<' || c == '>') {

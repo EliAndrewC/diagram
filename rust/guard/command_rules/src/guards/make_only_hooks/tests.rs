@@ -702,7 +702,7 @@ fn the_mask_finds_the_quoted_strings_the_pattern_found() {
             .map_while(Result::ok)
             .map(|m| (m.start(), m.end() - 1))
             .collect();
-        assert_eq!(super::mask_quotes(&text), found, "{text:?}");
+        assert_eq!(super::run_string_quotes(&text), found, "{text:?}");
     }
 }
 
@@ -852,4 +852,18 @@ fn the_patterns_on_a_command_position_are_whole_and_still_end_at_a_word() {
     ] {
         assert_eq!(v(cmd), want, "{cmd}");
     }
+}
+
+// Catches `'it'\''s ...'` read unlike the shell, so that a word of the quoted text is taken for a command; and a `-c` string's
+// closing quote paired with a later one, which blanked the commands between the two.
+#[test]
+fn the_mask_reads_quotes_as_the_shell_does() {
+    assert_eq!(
+        super::masked(r"echo 'it'\''s cargo test'"),
+        r"echo     \'              "
+    );
+    assert_eq!(
+        super::masked(r"bash -c 'x' && cargo 'y'"),
+        r"bash -c 'x' && cargo    "
+    );
 }

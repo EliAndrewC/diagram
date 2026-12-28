@@ -434,14 +434,16 @@ fn a_loop_whose_quote_nothing_closes_is_read_in_time() {
 // Asserts WAIT_BOUNDED_BY_PRODUCER.no_self_match.
 #[test]
 fn a_condition_is_neutralized_as_the_pattern_neutralized_it() {
-    let quoted = l7r_text::regex::build(r#"(?s)(["'])(?:\\.|(?!\1).)*\1"#).unwrap();
+    let quoted = l7r_text::regex::build(r#"(?s)\\.|('[^']*'|"(?:\\.|[^"\\])*")"#).unwrap();
     let punct = l7r_text::regex::build(r"[|<>;&]").unwrap();
     let texts = l7r_os::testkit::texts_by(&["\"", "'", "\\", "a", "|", "é"], 4);
     for text in &texts {
         let want = quoted.replace_all(text, |c: &fancy_regex::Captures| {
-            let whole = c.get(0).map_or("", |m| m.as_str());
+            let Some(quoted) = c.get(1).map(|m| m.as_str()) else {
+                return c[0].to_owned();
+            };
             punct
-                .replace_all(&whole[1..whole.len() - 1], "")
+                .replace_all(&quoted[1..quoted.len() - 1], "")
                 .into_owned()
         });
         let got = super::cond_grammar(text);
@@ -858,4 +860,11 @@ fn a_clause_in_an_expanded_here_document_keeps_what_the_outer_shell_runs() {
         let (rc, out, _) = run_under("bash", &proof);
         assert_eq!((rc, out.as_str()), (3, "/tmp/no-such.log\n"), "{proof}");
     }
+}
+
+// Catches `'it'\''s ...'` read unlike the shell, so that a `|` of the quoted text is read as a pipe of the condition.
+#[test]
+fn a_pipe_inside_a_word_with_a_quote_in_it_is_neutralized() {
+    let got = super::cond_grammar(r"grep -q 'it'\''s a|b' f");
+    assert_eq!(got.as_deref(), Some(r"grep -q it\'s ab f"));
 }
