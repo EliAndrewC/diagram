@@ -51,7 +51,8 @@ holds a shell, so this one does not try: it makes such an edit deliberate, with 
   refusal there may be a fault. A marker inside the text written does not count, since a guard file may hold one
   already. A path is read from where the shell stands, so one that names only its end is found too, but not one a program takes from its
   arguments. A path that a Python, Perl, Ruby or Node program joins from pieces, or that a Python program makes from a template by `%` or
-  `.format`, is read as the path it comes to; one kept in a list that it builds in a loop is not. A name fed through `xargs`, or a target in
+  `.format`, is read as the path it comes to; one kept in a list that it builds in a loop is not. A guard file
+  named in the text of a Perl edit (`perl -pi -e 's/a/"Makefile"/'`) is not a write of it: the files edited are the command's arguments. A name fed through `xargs`, or a target in
   a variable that a search fills, is not seen, because the command is read before it runs; `script_judged_after` tells of it
   afterwards. A command naming `CDPATH` or `worktree add` is judged by the names alone, scratch included, since either can
   make a path that looks like scratch a tree's and the walk cannot yet see where its writes land: a fixture `Makefile` written in

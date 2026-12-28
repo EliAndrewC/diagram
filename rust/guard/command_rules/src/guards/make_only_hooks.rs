@@ -25,6 +25,7 @@ use l7r_text::regex::Lazy;
 use l7r_text::shape::{blank, blank_heredocs, quoted_spans, strip_heredocs, strip_quotes};
 use l7r_tree_walk::tree::{uncommented, walk_scripts, Target, Walk};
 
+mod edits;
 mod foreign;
 mod own_build;
 mod wrapped;
@@ -350,7 +351,7 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
                 text
             }
         });
-    let raw = replace_suites(&raw);
+    let raw = replace_suites(&interp::without_edits(cmd, raw));
     let in_loops =
         || depth < interp::DEPTH && interp::loop_expansions(cmd).iter().any(|e| inner(e));
     PY_WRITES.iter().any(|p| p.is_match(&raw)) || write_via_name(&raw) || in_bodies() || in_loops()

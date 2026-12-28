@@ -99,3 +99,18 @@
   change a file. Of 824 refusals of commands naming python from 2026-12-21 to 2026-12-27 judged again, 10 pass, and all 10 only read.
 - **Rejected**: changing `only_reads`: it also places writes for the guards of the mirror and the clone, where a git's writes count.
 - **Reopens**: a guard file written by a Python program that this reading let through; or a refusal of one that only reads.
+
+## 2026-12-28: a guard file named in the text of a Perl edit (S2055)
+
+- **Weighed**: a further attempt after 451 T87 and S1330, not enough because the first asks only where a named file stands, and the second
+  asks where a Python program's writes land, and left a Perl program's every string counted as a file it writes. An edit of a test,
+  `perl -pi -e 's|..|put(&root, "Makefile", ..)|' <a test>`, was refused, and since 522 T22 no comment passes it. Asking where a Perl
+  program's writes land, or whether it can write a file at all.
+- **Taken**: the second, `shell_route`: a Perl program made only of substitutions, matches and the words of an edit opens no file, so its
+  strings are data; the files `-i` writes are the command's arguments, read as before. A call, code run from a string, a pattern or `s///e`,
+  and a change of `@ARGV` leave it refused. Of 2,568 commands that run Perl, Ruby or Node, of 2026-12-18 to 2026-12-28, judged by the old
+  guard and the new, 8 verdicts changed, each an edit of no guard file; of the 51 still refused, 2 open the guard file they name and 49
+  are refused for something else.
+- **Rejected**: the first: it needs a reader of Perl's calls, and no wrongly refused command there held one. Ruby and Node are left as they
+  were: none of the 2,568 was refused for the text of such a program. A Python program that writes through its own function is S2056's.
+- **Reopens**: a guard file written by a Perl program that this reading let through; or a Ruby or Node edit refused for its text.

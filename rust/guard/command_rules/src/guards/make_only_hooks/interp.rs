@@ -7,7 +7,8 @@
 //   (`Path('rust/guard/src/guards') / name`).
 // - a shell's body (`bash -c '...'`, `bash <<EOF`, `cat <<EOF | bash`): judged as a command of its own.
 // - a Perl, Ruby or Node body (`-e '...'` or a heredoc): its literals are read as Python's are, none exempted as a read, and then the
-//   paths it joins from pieces, by the program written in Python's spelling (`foreign`).
+//   paths it joins from pieces, by the program written in Python's spelling (`foreign`). A Perl program that only edits the text it is
+//   handed names none (`edits`).
 //
 // A `for` loop's variable is read once for each of its first 20 words, so `for f in Makefile; do tee $f` writes the Makefile.
 
@@ -17,7 +18,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use l7r_text::regex::Lazy;
 
-use super::foreign;
+use super::{edits, foreign};
 use crate::guards::guard_file_hooks::{held, named};
 use l7r_text::shape::{DELIMITER, DELIMITER_END};
 pub(super) use l7r_tree_walk::tree::changes_files;
@@ -123,7 +124,23 @@ pub(super) fn foreign_names(
 ) -> Option<String> {
     let dir = Some(dir).filter(|_| !moves(body));
     let named = |text: &str| program_names(text, dir, false, false, wanted);
-    named(body).or_else(|| named(&foreign::python(lang, body)))
+    // asked last, of a program that names one, so no other is read for its words
+    named(body)
+        .or_else(|| named(&foreign::python(lang, body)))
+        .filter(|_| lang != "perl" || !edits::only_edits(body))
+}
+
+// `text`, made from the command, without each Perl program that only edits what it is handed: the Python patterns would read a call its
+// replacement text spells (`Path('Makefile').write_text(y)`) as one the command makes. Taken out only where it stands once.
+pub(super) fn without_edits(cmd: &str, text: String) -> String {
+    bodies(cmd).iter().fold(text, |text, body| match body {
+        Body::Program { lang, text: b }
+            if lang == "perl" && text.matches(b.as_str()).count() == 1 && edits::only_edits(b) =>
+        {
+            text.replacen(b.as_str(), " ", 1)
+        }
+        _ => text,
+    })
 }
 
 // Whether a Perl, Ruby or Node program names a guard file.

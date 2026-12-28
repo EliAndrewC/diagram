@@ -573,6 +573,31 @@ fn a_guard_files_path_in_pieces_of_another_language_is_a_guard_write() {
     );
 }
 
+// Would catch: a Perl edit of a test refused for a guard file its replacement text names, which no comment passed where the file was the
+// root Makefile (S2055; the first three are commands of 2026-12-24 and 2026-12-26); or an edit of a guard file, or a program that opens one, let through.
+#[test]
+fn a_guard_file_named_in_a_perl_edits_text_is_no_guard_write() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    for cmd in [
+        "perl -0pi -e 's|    let x = world\\(\"a\"\\);\\n|    put(&root, \"Makefile\", \"quick:\\\\n\\\\t\\@true\\\\n\");\\n| or die' rust/gate/crates/task_add/src/task_add/tests/e2e.rs",
+        "cd /tmp; perl -0pi -e '\ns|(  \\]) \\{\\n(  put\\(&root, \"Makefile\", &format!\\(\"q\"\\)\\);\\n\\})|$1},\"]\"),(q{$2|;\n' /diagram/x/tests/a.rs",
+        "T=rust/guard/command_rules/src/guards/make_only_hooks/tests\nperl -0pi -e \"s|d=\\{\\{'tests':T\\+'/writes.rs','at':'Makefile'\\}\\}|d=[T+'/writes.rs','{HOOKS}.rs','Makefile']|; s/d\\['what'\\]/d[1]/; s/d\\['at'\\]/d[2]/\" $T/guard_writes.rs",
+        "perl -pi -e 's|a|Path(\"Makefile\").write_text(y)|' tests/a.py",
+        "perl -pi - a.md <<'E'\ns/a/'.settings\\/switches.toml'/;\nE",
+    ] {
+        assert_eq!(v(cmd), "ok", "{cmd}");
+    }
+    for cmd in [
+        "perl -pi -e 's/a/\"b\"/' Makefile",
+        "perl -pi -e 's/a/\"Makefile\"/' rust/guard/shared/os/src/log.rs",
+        "perl -pi -e 's/a/b/; open(F, \">\", \"Makefile\")' a.md",
+        "perl -pi -e 's/a/b/' a.md; python3 -c \"Path('Makefile').write_text(y)\"",
+        "perl -pi -e 'BEGIN { @ARGV = (\"Makefile\") } s/a/b/' a.md",
+    ] {
+        assert_eq!(v(cmd), "guard-write", "{cmd}");
+    }
+}
+
 // Would catch: a joined path's refusal that its reason does not clear, however the join is spelled, or that a marker among the pieces
 // clears.
 #[test]

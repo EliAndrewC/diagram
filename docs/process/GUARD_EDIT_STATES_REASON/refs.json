@@ -98,6 +98,10 @@
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/edits.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/foreign.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
@@ -173,6 +177,8 @@
     "rust/guard/command_rules/src/guards/guard_file_hooks/after/tests.rs",
     "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/edits.rs",
+    "rust/guard/command_rules/src/guards/make_only_hooks/edits/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/foreign.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/foreign/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs",
@@ -265,6 +271,14 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S2055"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S2056"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S2099"
     },
     {
@@ -342,6 +356,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "519 T64"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "522 T22"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history/01.md",
@@ -637,6 +655,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "S2055"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "S2099"
     },
     {
@@ -871,6 +893,14 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/edits.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/make_only_hooks/edits/tests.rs",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
