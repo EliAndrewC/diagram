@@ -275,7 +275,7 @@ fn the_hold_names_the_units_the_last_checkpoint_owed_until_each_is_answered_or_d
     worked(&r, 7200);
     let t = int_of(now());
     put(&r, ".git/glyph-clock.json", &json!({"900-x": {"checkpoint_at": t, "checkpoint_units": ["settlement-review--m", "gone"], "units_since": t - 60}}).to_string());
-    assert_eq!(hold(&r, None), "the last checkpoint owed 1 review unit(s) not yet dispatched: settlement-review--m - `make verify` writes one prompt per unit; dispatch each on a green gate (feature 383)");
+    assert_eq!(hold(&r, None), "the last checkpoint owed 1 review unit(s) not yet dispatched: settlement-review--m - `make verify` writes one prompt per unit; on a green gate dispatch one agent per unit, all in one message, as the line it prints says (feature 383)");
     put(&r, ".git/key", "K");
     put(
         &r,

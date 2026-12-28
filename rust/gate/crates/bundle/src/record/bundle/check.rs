@@ -558,7 +558,7 @@ pub fn report_lines(full_text: &str) -> Vec<String> {
 
 // A split bundle's closing word: each batch's MANIFEST.
 fn batched_manifests(out: &Path, nums: &[usize]) -> String {
-    let mut lines = vec![format!("check-bundle: {} batches - dispatch each MANIFEST below, one agent each (there is no top-level one):", nums.len())];
+    let mut lines = vec![format!("check-bundle: {} batches - dispatch each MANIFEST below, one agent each, all in one message, 4 or more as one check-wave workflow (there is no top-level one):", nums.len())];
     lines.extend(nums.iter().map(|i| {
         format!(
             "  {}",

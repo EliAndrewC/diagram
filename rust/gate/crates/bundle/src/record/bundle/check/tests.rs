@@ -442,6 +442,10 @@ fn a_large_question_is_batched() {
             && r.stdout.contains("batch-1/MANIFEST.md")
             && !r.stdout.contains("batch-3/MANIFEST.md")
     );
+    // catches batches named with no word that their agents go together
+    assert!(r
+        .stdout
+        .contains("one agent each, all in one message, 4 or more as one check-wave workflow"));
     assert!(!root.join("out/MANIFEST.md").exists());
     std::fs::write(
         root.join("research/questions/0094-trade.notes.html"),

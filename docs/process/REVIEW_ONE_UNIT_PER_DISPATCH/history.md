@@ -68,3 +68,11 @@
 - **Taken**: the text stands, decided before the conversion ("says to dispatch N agents in one message"), and the code is to follow, filed as 526 T26.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a session with four owed size-audits or fix-checks is sent to a workflow that does not take the type, and loses a turn finding the Agent-call route.
 - **Reopens**: the GM adds `size-audit` and `fix-check` to the jobs `check-wave` is authorized to run, so four of either can go as one workflow (526 T26).
+
+## The printed lines say it (2026-12-28, S1404)
+
+- **Weighed**: a further attempt after 248 T03, not enough because a plain bug: the line left the rule out. Which printed
+  lines that name several owed review agents say how they are sent.
+- **Taken**: `sent_together`, unchanged, now said by the line of `make verify` (filed as 524 T80) and by the hold over units the last
+  checkpoint owed.
+- **Reopens**: `reviews-serialized` records above 5 of the last 50 landed tasks (10%, a GUESS), the lines saying it.

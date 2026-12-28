@@ -221,7 +221,7 @@ else
   printf 'a unit whose sheet edit fixed ONLY nitpicks of its last verdict: `make review-fixed UNIT=<unit> FINDING="<ids>"`, then dispatch the change-scoped prompt it writes in place of that unit'"'"'s full round (451 T199)\n'
   # PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.prompt_per_unit
   # PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.sent_together
-  printf '\n\033[1mWHEN THE GATE IS GREEN, dispatch %s review agent(s), ONE PER UNIT\033[0m - each Agent call is the unit'"'"'s check (its slug begins with it) and takes the contents of its prompt file named above (.git/review-snapshot/<unit>/dispatch.md). Each unit is judged by the review tree'"'"'s gate at %s, not your tree'"'"'s: another builder'"'"'s edit to its tree neither blocks nor voids it (451 T164).\n' "$n" "${commit:0:10}"
+  printf '\n\033[1mWHEN THE GATE IS GREEN, dispatch %s review agent(s), ONE PER UNIT, ALL IN ONE MESSAGE\033[0m (4 or more of one check: one check-wave workflow; size-audit and fix-check, which it does not take: Agent calls still, 4 or more of one with `WAVE_OK: <reason>` in each prompt) - each agent is the unit'"'"'s check (its slug begins with it) and takes the contents of its prompt file named above (.git/review-snapshot/<unit>/dispatch.md). Each unit is judged by the review tree'"'"'s gate at %s, not your tree'"'"'s: another builder'"'"'s edit to its tree neither blocks nor voids it (451 T164).\n' "$n" "${commit:0:10}"
 fi
 
 # PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares

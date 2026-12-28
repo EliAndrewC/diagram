@@ -28,8 +28,8 @@ one and the wrong one impossible.
   - `size-audit` and `fix-check` are not among `check-wave`'s jobs (`AGENT_WAVE_THROUGH_WORKFLOW`'s `wave_jobs_authorized`: the list
     is the GM's authorization, for named jobs only). Why these two were left off the list is unexplained. Their token is needed
     because the wave guard refuses the fourth launch of a type (its `fourth_launch_refused`).
-  - Where the code falls short: the refusal says "all in this same message", but the line `make verify` prints when the gate is green
-    says one agent a unit and leaves out that they go together. That is a fault of the code.
+  - The refusal, the line `make verify` prints when the gate is green and the hold over units a checkpoint owed each say that the agents
+    go in one message, since a session follows the line in front of it.
 - `span_recorded`: the 60 s (`PARALLEL_SPAN_S`) is a definition, not a measurement: calls of one message land within seconds, and a
   later one is at least a model turn after. It reads the units owed at that moment, each at the same engine key; a
   dispatch of a unit not owed is no part of the span. No source gives a reason for either boundary.

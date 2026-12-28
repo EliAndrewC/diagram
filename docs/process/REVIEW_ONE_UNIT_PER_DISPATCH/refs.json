@@ -112,12 +112,21 @@
     "rust/guard/run_state/src/guards/pair_hooks/state/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "scripts/gates/review-tree.sh",
-    "tests/hooks/test-pair-hooks.sh"
+    "tests/hooks/test-pair-hooks.sh",
+    "tests/hooks/test-review-tree.sh"
   ],
   "names": [
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/history.md",
+      "name": "S1404"
+    },
+    {
+      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/history.md",
       "name": "248 T02"
+    },
+    {
+      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/history.md",
+      "name": "248 T03"
     },
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/history.md",
@@ -186,6 +195,10 @@
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
       "name": "tests/hooks/test-pair-hooks.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
+      "name": "S1404"
     }
   ],
   "rules": [
@@ -312,6 +325,10 @@
     {
       "file": "tests/hooks/test-pair-hooks.sh",
       "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.units_counted"
+    },
+    {
+      "file": "tests/hooks/test-review-tree.sh",
+      "rule": "REVIEW_ONE_UNIT_PER_DISPATCH.sent_together"
     }
   ]
 }

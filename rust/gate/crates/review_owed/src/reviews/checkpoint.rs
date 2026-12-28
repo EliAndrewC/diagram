@@ -469,8 +469,8 @@ fn hold_by(root: &Rooted, at: Option<f64>, by: &Readings) -> String {
         return String::new();
     }
     format!(
-        "the last checkpoint owed {} review unit(s) not yet dispatched: {} - `make verify` writes one prompt per unit; dispatch each on a \
-         green gate (feature 383)",
+        "the last checkpoint owed {} review unit(s) not yet dispatched: {} - `make verify` writes one prompt per unit; on a green gate \
+         dispatch one agent per unit, all in one message, as the line it prints says (feature 383)",
         left.len(),
         left.join(", ")
     )

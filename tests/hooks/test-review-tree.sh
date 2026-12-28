@@ -179,6 +179,10 @@ printf 'building-review--c\nbuilding-review--d\n' > "$S/owed"; printf 'building-
 rc=$(run)
 grep -q "answered: building-review--d - its last verdict stands" "$T/out" && grep -q "dispatch 1 review agent" "$T/out" \
   && ok "the standing unit is answered, one dispatched" || no "standing unit" "$(grep -E 'answered|dispatch' "$T/out")"
+# Asserts REVIEW_ONE_UNIT_PER_DISPATCH.sent_together.
+# catches a line that names the agents and not that they go together, so a session sends the owed reviews one after another (S1404)
+grep "dispatch 1 review agent" "$T/out" | grep "ALL IN ONE MESSAGE" | grep "4 or more of one check: one check-wave workflow" | grep -q "size-audit and fix-check.*WAVE_OK: <reason>" \
+  && ok "the agents are told to go in one message, 4 or more of one check as one workflow" || no "sent together" "$(grep dispatch "$T/out")"
 grep -q 'make review-fixed UNIT=<unit> FINDING="<ids>"' "$T/out" \
   && ok "the change-scoped route for a nitpick fixed on the sheet is named" || no "review-fixed hint" "$(grep -E 'nitpick' "$T/out")"
 rm -f "$S/standing"
