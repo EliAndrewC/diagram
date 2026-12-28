@@ -9,6 +9,7 @@ use fancy_regex::{Captures, Regex};
 use l7r_text::layout::{Layout, Shape, CLONES, WORKTREES};
 use serde_json::{json, Value};
 
+use super::fair;
 use super::{
     at, bundle_root, compiled, newest, outside_paths, read, records_of, text_of, Run, Trial, Words,
     REFLOG, SONNET,
@@ -19,7 +20,6 @@ use crate::plan::pretty;
 const SNAP_SUFFIXES: [&str; 5] = [".json", ".svg", ".png", ".html", ".notes.md"];
 const DISPATCH_END: &str = "as your last act, and quote the line it prints.";
 
-static MODEL_LINE: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?m)^model:.*$"));
 static OMIT_LINE: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?m)^omitClaudeMd:.*\n?"));
 // A tree a recorded run names: a session clone, `/diagram/.clones/<name>`, or a worktree, `/diagram/.worktrees/<role>`. The recorded text
 // names the real machine's paths, so `/diagram` stays literal.
@@ -76,6 +76,9 @@ pub struct Asked {
     pub omit: Option<bool>,
     pub as_subagent: bool,
     pub at_commit: String,
+    pub effort: Option<String>,
+    // `none`, a commit, or empty: the one the recorded tree made next
+    pub change: String,
 }
 
 impl Asked {
@@ -86,6 +89,8 @@ impl Asked {
             omit: w.get("--omit-claude-md").map(|v| v == "yes"),
             as_subagent: w.has("--as-subagent"),
             at_commit: w.get("--at").unwrap_or("").to_owned(),
+            effort: w.get("--effort").map(str::to_owned),
+            change: w.get("--change").unwrap_or("").to_owned(),
         }
     }
 }
@@ -96,14 +101,17 @@ fn split_head(text: &str) -> (&str, &str) {
         .map_or((text, ""), |i| text.split_at(i))
 }
 
-// The tested model in the agent file's frontmatter (the case's copy).
-pub fn set_model(agent_file: &Path, model: &str) -> Result<(), String> {
+// One `key: value` line of the agent file's frontmatter, replaced or added (the case's copy).
+pub fn set_line(agent_file: &Path, key: &str, value: &str) -> Result<(), String> {
     let text = std::fs::read_to_string(agent_file)
         .map_err(|e| format!("{}: {e}", agent_file.display()))?;
     let (head, rest) = split_head(&text);
-    let line = format!("model: {model}");
-    let head = if MODEL_LINE.is_match(head).unwrap_or(false) {
-        literally(&MODEL_LINE, head, &line)
+    let (re, line) = (
+        compiled(&format!(r"(?m)^{key}:.*$")),
+        format!("{key}: {value}"),
+    );
+    let head = if re.is_match(head).unwrap_or(false) {
+        literally(&re, head, &line)
     } else {
         format!("{head}\n{line}")
     };
@@ -142,7 +150,7 @@ pub fn clone_head_at(clone: &Path, when: f64) -> String {
     String::new()
 }
 
-fn must_git(root: &Path, args: &[&str]) -> Result<String, String> {
+pub fn must_git(root: &Path, args: &[&str]) -> Result<String, String> {
     let (fine, out) = crate::cohort::git(root, args);
     if fine {
         Ok(out.trim().to_owned())
@@ -173,8 +181,10 @@ pub fn arm_checkout(out: &Path, side: &str) -> PathBuf {
 
 // A clone of its own, not a worktree: a check's last act writes review state into its git directory, which a worktree shares with this
 // tree, so a trial would overwrite a real verdict.
-fn own_clone(source: &Path, tree: &Path, commit: &str) -> Result<(), String> {
-    if !tree.is_dir() {
+// True where this call made it.
+fn own_clone(source: &Path, tree: &Path, commit: &str) -> Result<bool, String> {
+    let made = !tree.is_dir();
+    if made {
         let (from, to) = (source.display().to_string(), tree.display().to_string());
         must_git(
             source,
@@ -182,7 +192,7 @@ fn own_clone(source: &Path, tree: &Path, commit: &str) -> Result<(), String> {
         )?;
         must_git(tree, &["checkout", "-q", "--detach", commit])?;
     }
-    Ok(())
+    Ok(made)
 }
 
 // `src` copied over `dest`, file by file.
@@ -202,6 +212,33 @@ pub fn copy_tree(src: &Path, dest: &Path) -> std::io::Result<()> {
 
 fn text_path(p: &Path) -> String {
     p.display().to_string()
+}
+
+// Every text file under `root` put through `settle`; a file that is no UTF-8 is left as it is.
+fn settle_files(root: &Path, settle: &dyn Fn(&str) -> String) -> std::io::Result<()> {
+    for entry in std::fs::read_dir(root)? {
+        let path = entry?.path();
+        if path.is_dir() {
+            settle_files(&path, settle)?;
+        } else if let Ok(text) = std::fs::read_to_string(&path) {
+            let settled = settle(&text);
+            if settled != text {
+                std::fs::write(&path, settled)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+// The line of a bundle the prompt names that says which tree it was built from: a plan review's prompt names no tree of its own.
+fn built_from(prompt: &str) -> Option<String> {
+    outside_paths(prompt).iter().find_map(|path| {
+        let manifest = bundle_root(Path::new(path)).join("MANIFEST.md");
+        let text = std::fs::read_to_string(manifest).ok()?;
+        text.lines()
+            .find(|l| l.starts_with("Built from the tree "))
+            .map(str::to_owned)
+    })
 }
 
 // What a prompt became: its text, the outside paths gone (`missing`) or changed (`stale`) since the run, and the review snapshots to
@@ -233,10 +270,13 @@ impl Trial {
         there.join(".git").exists().then_some(there)
     }
 
-    // The commit a case reads: the HEAD, when the run started, of the worktree its prompt names, else of the one it ran in, else of this
-    // clone; today's HEAD where `--head` asks for it or no reflog reaches back; and a commit named by hand over all of them.
-    fn commit_for(&self, run: &Run, asked: &Asked) -> Result<String, String> {
+    // The commit a case reads: the HEAD, when the run started, of the judged tree - the worktree its prompt names, else its bundle's
+    // `MANIFEST.md`, else the one it ran in; today's HEAD where `--head` asks for it, and a commit named by hand over all of them. With it, the judged tree where that HEAD
+    // was read from its reflog. Where it was not (the tree is gone, its reflog starts later, or the run names none), the commit is a
+    // guess from the tree it ran in, else this clone, and no tree is answered.
+    fn commit_for(&self, run: &Run, asked: &Asked) -> Result<(String, Option<PathBuf>), String> {
         let mut commit = must_git(&self.clone, &["rev-parse", "HEAD"])?;
+        let mut from = None;
         if !asked.at_head {
             let started = at(&run.started);
             let cwd = run
@@ -244,45 +284,61 @@ impl Trial {
                 .iter()
                 .find_map(|r| r["cwd"].as_str().filter(|s| !s.is_empty()))
                 .unwrap_or("");
-            let tree_of = |text: &str| {
+            let named = |text: &str| {
                 let c = A_CLONE.captures(text).ok().flatten()?;
-                self.sibling(&c[1], &c[2])
+                Some((c[1].to_owned(), c[2].to_owned()))
             };
-            let home = tree_of(cwd).unwrap_or_else(|| self.clone.clone());
-            commit = self.fetched_from(&home, started).unwrap_or(commit);
-            // a run that judged another worktree read that one's HEAD, which had not landed then
-            let other = tree_of(&run.prompt);
-            commit = other
-                .and_then(|o| self.fetched_from(&o, started))
-                .unwrap_or(commit);
+            let tree_of = |(kind, name): (String, String)| self.sibling(&kind, &name);
+            let judged = named(&run.prompt)
+                .or_else(|| built_from(&run.prompt).and_then(|line| named(&line)))
+                .or_else(|| named(cwd))
+                .and_then(tree_of)
+                .and_then(|t| self.fetched_from(&t, started).map(|c| (c, t)));
+            if let Some((found, tree)) = judged {
+                (commit, from) = (found, Some(tree));
+            } else {
+                let home = named(cwd).and_then(tree_of);
+                let home = home.unwrap_or_else(|| self.clone.clone());
+                commit = self.fetched_from(&home, started).unwrap_or(commit);
+            }
         }
         if !asked.at_commit.is_empty() {
             commit = must_git(&self.clone, &["rev-parse", &asked.at_commit])?;
+            from = None;
         }
-        Ok(commit)
+        Ok((commit, from))
     }
 
-    // Make the prompt's paths the case's own: snapshots rebuilt in the case's git directory, bundles frozen into `inputs/`, checkout paths rewritten.
+    // Make the paths of the prompt and of its bundles the case's own: snapshots rebuilt in the case's git directory, bundles frozen into
+    // `inputs/`, checkout paths rewritten.
     fn freeze(run: &Run, out: &Path, tree: &Path) -> Result<Frozen, String> {
-        let mut prompt = run.prompt.clone();
         let mut rebuild: Vec<String> = SNAPSHOT_UNIT
-            .captures_iter(&prompt)
+            .captures_iter(&run.prompt)
             .map_while(Result::ok)
             .map(|c| c[1].to_owned())
             .collect();
         rebuild.sort();
         rebuild.dedup();
-        for unit in &rebuild {
-            let pattern = compiled(&snapshot_of(&fancy_regex::escape(unit)));
-            prompt = literally(
-                &pattern,
-                &prompt,
-                &text_path(&tree.join(".git/review-snapshot").join(unit)),
-            );
-        }
-        let (mut missing, mut stale) = (Vec::new(), Vec::new());
+        let snapshots: Vec<(Regex, String)> = rebuild
+            .iter()
+            .map(|unit| {
+                let to = text_path(&tree.join(".git/review-snapshot").join(unit));
+                (compiled(&snapshot_of(&fancy_regex::escape(unit))), to)
+            })
+            .collect();
+        let snapped = |text: &str| {
+            snapshots
+                .iter()
+                .fold(text.to_owned(), |t, (re, to)| literally(re, &t, to))
+        };
+        let (mut missing, mut stale, mut moves) = (Vec::new(), Vec::new(), Vec::new());
         let started = at(&run.started);
-        for path in outside_paths(&prompt) {
+        let case = text_path(out);
+        // a path inside the case's own folder is one just rewritten, not an input
+        for path in outside_paths(&snapped(&run.prompt))
+            .into_iter()
+            .filter(|p| !p.starts_with(&case))
+        {
             let src = Path::new(&path);
             if !src.exists() {
                 missing.push(path);
@@ -299,11 +355,21 @@ impl Trial {
             if !dest.exists() {
                 copy_tree(&root, &dest).map_err(text_err)?;
             }
-            prompt = prompt.replace(&text_path(&root), &text_path(&dest));
+            moves.push((text_path(&root), text_path(&dest)));
         }
         // the frozen inputs first, the checkout's paths after: a rewrite into the case's clone must not be mistaken for an outside input
         let there = text_path(tree);
-        let prompt = literally(&MIRROR, &literally(&CHECKOUT, &prompt, &there), &there);
+        let settle = |text: &str| {
+            let moved = moves
+                .iter()
+                .fold(snapped(text), |t, (from, to)| t.replace(from, to));
+            literally(&MIRROR, &literally(&CHECKOUT, &moved, &there), &there)
+        };
+        let inputs = out.join("inputs");
+        if inputs.is_dir() {
+            settle_files(&inputs, &settle).map_err(text_err)?;
+        }
+        let prompt = settle(&run.prompt);
         Ok(Frozen {
             prompt,
             missing,
@@ -319,7 +385,10 @@ impl Trial {
         )
         .map_err(text_err)?;
         let file = tree.join(".claude/agents").join(format!("{agent}.md"));
-        set_model(&file, &asked.model)?;
+        set_line(&file, "model", &asked.model)?;
+        if let Some(effort) = &asked.effort {
+            set_line(&file, "effort", effort)?;
+        }
         asked.omit.map_or(Ok(()), |omit| set_field(&file, omit))
     }
 
@@ -334,12 +403,25 @@ impl Trial {
     ) -> Result<(String, i32), String> {
         let run = read(transcript);
         std::fs::create_dir_all(out).map_err(text_err)?;
-        let commit = self.commit_for(&run, asked)?;
+        let (commit, from) = self.commit_for(&run, asked)?;
+        let reached = from.is_some();
         let tree = arm_checkout(out, "");
-        own_clone(&self.clone, &tree, &commit)?;
+        let made = own_clone(&self.clone, &tree, &commit)?;
+        let change = match asked.change.as_str() {
+            "none" => None,
+            "" => from.and_then(|t| fair::change_after(&t, &commit, &run.started)),
+            named => Some(must_git(&self.clone, &["rev-parse", named])?),
+        };
+        // a case prepared before has it already
+        let applied = change
+            .as_deref()
+            .filter(|_| made)
+            .map(|c| fair::apply(&tree, &commit, c));
+        let gate = fair::hand_gate(&self.tools, out);
         self.agent_copies(&tree, &run.agent, asked)?;
         let frozen = Self::freeze(&run, out, &tree)?;
-        let meta = json!({"agent": run.agent, "recorded": text_path(transcript), "started": run.started, "commit": commit, "model": asked.model,
+        let sections = fair::place_sections(&tree, &out.join("inputs"))?;
+        let meta = json!({"agent": run.agent, "recorded": text_path(transcript), "started": run.started, "commit": commit, "model": asked.model, "effort": asked.effort, "change": change,
             "missing": frozen.missing, "stale": frozen.stale, "rebuild": frozen.rebuild, "omitClaudeMd": asked.omit, "as_subagent": asked.as_subagent});
         let writes = [
             ("prompt.txt", frozen.prompt.clone()),
@@ -370,8 +452,47 @@ impl Trial {
                 frozen.stale.join(", ")
             );
         }
-        let code = i32::from(!frozen.missing.is_empty() || !frozen.stale.is_empty());
-        Ok((shown, code))
+        let mut unfair = !frozen.missing.is_empty() || !frozen.stale.is_empty();
+        // what the run read is not on record, so the commit is a guess and no change was looked for
+        if !asked.at_head && asked.at_commit.is_empty() && !reached {
+            unfair = true;
+            let _ = writeln!(shown, "  THE JUDGED TREE CANNOT BE READ AT THE RUN (not a fair re-run): name what it read with --at <commit> --change <commit>|none");
+        }
+        let short = change.as_deref().map(|c| &c[..c.len().min(9)]);
+        match applied {
+            Some(Ok(left)) => {
+                let _ = writeln!(
+                    shown,
+                    "  change applied, uncommitted: {} (--change none leaves it out); what was written in it after the run is in it too",
+                    short.unwrap_or("")
+                );
+                if !left.is_empty() {
+                    let _ = writeln!(
+                        shown,
+                        "  left out, as telling the outcome: {}",
+                        left.join(", ")
+                    );
+                }
+            }
+            Some(Err(why)) => {
+                unfair = true;
+                let _ = writeln!(shown, "  CHANGE NOT APPLIED (not a fair re-run): {why}");
+            }
+            None if change.is_none() => {
+                let _ = writeln!(shown, "  no change taken");
+            }
+            None => {}
+        }
+        if !sections.is_empty() {
+            let _ = writeln!(shown, "  the judged section, from the bundle:{sections}");
+        }
+        if !gate {
+            let _ = writeln!(
+                shown,
+                "  no good gate to hand on: a replayed `make` compiles one"
+            );
+        }
+        Ok((shown, i32::from(unfair)))
     }
 }
 

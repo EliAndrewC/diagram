@@ -1,15 +1,18 @@
 // Re-runs a review check on another model against a RECORDED run whose findings are known, so that the two replies can be compared.
 //
-// `prepare` builds a clone at the commit the recorded run read, copies the CURRENT agent files in with the tested model written into the
-// tested agent's copy, and rewrites the prompt's paths to the case's own. A prompt naming a path outside the repository that no longer
+// `prepare` builds a clone at the commit the recorded run read with the change then uncommitted applied to it, copies the CURRENT agent
+// files in with the tested model (and `--effort`) written into the tested agent's copy, rewrites the paths of the prompt and of the
+// frozen bundles to the case's own, and hands the case a built gate. A prompt naming a path outside the repository that no longer
 // exists is reported MISSING, and one written to since is reported too: neither case is a fair re-run. A run is `claude -p` in that
 // clone with every hook off.
 
 mod case;
+mod fair;
 mod runs;
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
+use std::io::BufRead as _;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -37,7 +40,8 @@ const SIGNALS: [&str; 16] = [
     "ISSUE",
     "FINDING",
 ];
-const SONNET: &str = "claude-sonnet-5-5";
+// The alias, which names the newest Sonnet; `usage` prints the version each run had.
+const SONNET: &str = "sonnet";
 
 fn compiled(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -67,6 +71,8 @@ pub struct Trial {
     pub projects: PathBuf,
     // The program a run is.
     pub claude: String,
+    // The shared builds, whose good gate a case is handed.
+    pub tools: PathBuf,
 }
 
 // The recorded run: its agent, prompt, final reply, start and records.
@@ -122,8 +128,15 @@ pub fn read(transcript: &Path) -> Run {
         .find_map(|r| r["timestamp"].as_str().filter(|s| !s.is_empty()))
         .unwrap_or("")
         .to_owned();
+    // a headless session has no meta file: its own record names its agent
+    let agent = meta["agentType"].as_str().or_else(|| {
+        records
+            .iter()
+            .find(|r| of_kind("agent-setting", r))
+            .and_then(|r| r["agentSetting"].as_str())
+    });
     Run {
-        agent: meta["agentType"].as_str().unwrap_or("").to_owned(),
+        agent: agent.unwrap_or("").to_owned(),
         prompt,
         reply: reply.unwrap_or_default(),
         started,
@@ -225,31 +238,58 @@ pub fn named(path: &Path, starts: &str, ends: &str) -> bool {
         .is_some_and(|n| n.starts_with(starts) && n.ends_with(ends))
 }
 
+// Whether a session's own transcript is a headless run of `agent`: an `agent-setting` record among its first lines.
+fn headless_run_of(transcript: &Path, agent: &str) -> bool {
+    let Ok(file) = std::fs::File::open(transcript) else {
+        return false;
+    };
+    std::io::BufReader::new(file)
+        .lines()
+        .take(5)
+        .map_while(Result::ok)
+        .filter_map(|l| serde_json::from_str::<Value>(&l).ok())
+        .any(|r| r["type"] == "agent-setting" && r["agentSetting"] == agent)
+}
+
 impl Trial {
+    // The transcripts of `agent`'s runs: a subagent's, and a headless session's own. A trial's own runs are left out, told by the folder
+    // their clones stand in.
+    fn transcripts_of(&self, agent: &str) -> Vec<PathBuf> {
+        let mut found = Vec::new();
+        let projects = children(&self.projects).into_iter().filter(|p| {
+            named(p, "-diagram", "") && !p.to_string_lossy().contains("-l7r-tmp-kept-")
+        });
+        for entry in projects.flat_map(|p| children(&p)) {
+            if named(&entry, "", ".jsonl") && headless_run_of(&entry, agent) {
+                found.push(entry);
+                continue;
+            }
+            for meta in children(&entry.join("subagents"))
+                .into_iter()
+                .filter(|p| named(p, "agent-", ".meta.json"))
+            {
+                let parsed: Value = std::fs::read_to_string(&meta)
+                    .ok()
+                    .and_then(|t| serde_json::from_str(&t).ok())
+                    .unwrap_or_else(|| json!({}));
+                let t = meta.with_file_name(
+                    meta.file_name()
+                        .unwrap_or_default()
+                        .to_string_lossy()
+                        .replace(".meta.json", ".jsonl"),
+                );
+                if parsed["agentType"] == agent && t.is_file() {
+                    found.push(t);
+                }
+            }
+        }
+        found
+    }
+
     // The recorded runs of a check, newest first, with their verdict words.
     fn catalog(&self, agent: &str, since: &str, only_replayable: bool) -> String {
         let mut rows = Vec::new();
-        let sessions = children(&self.projects)
-            .into_iter()
-            .filter(|p| named(p, "-diagram", ""))
-            .flat_map(|p| children(&p));
-        for meta in sessions
-            .flat_map(|s| children(&s.join("subagents")))
-            .filter(|p| named(p, "agent-", ".meta.json"))
-        {
-            let parsed: Value = std::fs::read_to_string(&meta)
-                .ok()
-                .and_then(|t| serde_json::from_str(&t).ok())
-                .unwrap_or_else(|| json!({}));
-            let t = meta.with_file_name(
-                meta.file_name()
-                    .unwrap_or_default()
-                    .to_string_lossy()
-                    .replace(".meta.json", ".jsonl"),
-            );
-            if parsed["agentType"] != agent || !t.is_file() {
-                continue;
-            }
+        for t in self.transcripts_of(agent) {
             let run = read(&t);
             let day: String = run.started.chars().take(10).collect();
             if !run.reply.is_empty()
@@ -358,13 +398,15 @@ impl Words<'_> {
 }
 
 pub fn words(args: &[String]) -> Words<'_> {
-    const VALUED: [&str; 6] = [
+    const VALUED: [&str; 8] = [
         "--since",
         "--model",
         "--omit-claude-md",
         "--at",
         "--runs",
         "--parallel",
+        "--effort",
+        "--change",
     ];
     let mut out = Words {
         plain: Vec::new(),
@@ -385,7 +427,7 @@ pub fn words(args: &[String]) -> Words<'_> {
 }
 
 const USAGE: &str =
-    "usage: l7r-gate measure model-trial catalog <agent> [--since D] [--replayable] | prepare <transcript> <out> [--model M] [--head] [--omit-claude-md yes|no] [--as-subagent] [--at C] | run <out> [--runs N] | usage <out> | run-all <root> [--runs N] [--parallel N] | snapshot <out> | collect <out>\n";
+    "usage: l7r-gate measure model-trial catalog <agent> [--since D] [--replayable] | prepare <transcript> <out> [--model M] [--effort E] [--change C|none] [--head] [--omit-claude-md yes|no] [--as-subagent] [--at C] | run <out> [--runs N] | usage <out> | run-all <root> [--runs N] [--parallel N] | snapshot <out> | collect <out>\n";
 
 impl Trial {
     fn dispatch(&self, verb: &str, w: &Words) -> Result<(String, i32), String> {
@@ -437,6 +479,8 @@ pub fn live(home: &Path, clone: &Path) -> Trial {
         clone: clone.to_owned(),
         projects: home.join(".claude/projects"),
         claude: "claude".to_owned(),
+        tools: std::env::var_os("L7R_TOOLS_DIR")
+            .map_or_else(|| home.join(".cache/l7r-tools"), PathBuf::from),
     }
 }
 

@@ -66,6 +66,10 @@
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/fair.rs",
+      "citation": "// PROCESS: `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`"
+    },
+    {
       "file": "scripts/make/switches.mk",
       "citation": "# PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command"
     }
@@ -96,6 +100,9 @@
     "rust/gate/crates/plan/src/plan/second.rs",
     "rust/gate/crates/plan/src/plan/second/tests.rs",
     "rust/gate/crates/task_tick/src/wording/rule.rs",
+    "rust/gate/crates/trials/src/measure/model_trial/fair.rs",
+    "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
+    "rust/gate/crates/trials/src/measure/model_trial/tests/fair.rs",
     "scripts/make/switches.mk"
   ],
   "names": [
@@ -181,6 +188,10 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2614"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2630"
     },
     {
@@ -258,6 +269,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2609"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2614"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
@@ -627,6 +642,18 @@
     },
     {
       "file": "rust/gate/crates/task_tick/src/wording/rule.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/fair.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/tests/fair.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {

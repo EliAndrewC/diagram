@@ -4,8 +4,10 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::case::{clone_head_at, read_dispatch, set_field, set_model};
+use super::case::{clone_head_at, read_dispatch, set_field, set_line};
 use super::{cli, fold_usage, outside_paths, read, replayable, signature, text_of, Trial};
+
+mod fair;
 
 fn git(dir: &Path, args: &[&str]) -> String {
     let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
@@ -70,6 +72,7 @@ fn world(tag: &str) -> (l7r_os::tempdir::TempDir, Trial) {
         clone: coordinator,
         projects: top.join("projects"),
         claude: claude.display().to_string(),
+        tools: top.join("tools"),
     };
     (top, trial)
 }
@@ -110,18 +113,18 @@ fn the_tested_model_is_written_into_the_agent_file() {
         "---\nname: a\nmodel: opus\neffort: high\n---\nbody model: here\n",
     )
     .unwrap();
-    set_model(&f, "claude-sonnet-5-5").unwrap();
+    set_line(&f, "model", "claude-sonnet-5-5").unwrap();
     assert_eq!(
         std::fs::read_to_string(&f).unwrap(),
         "---\nname: a\nmodel: claude-sonnet-5-5\neffort: high\n---\nbody model: here\n"
     );
     std::fs::write(&f, "---\nname: b\n---\nbody\n").unwrap();
-    set_model(&f, "x").unwrap();
+    set_line(&f, "model", "x").unwrap();
     assert_eq!(
         std::fs::read_to_string(&f).unwrap(),
         "---\nname: b\nmodel: x\n---\nbody\n"
     );
-    assert!(set_model(&d.join("none"), "x").is_err());
+    assert!(set_line(&d.join("none"), "model", "x").is_err());
 }
 
 #[test]
@@ -339,10 +342,16 @@ fn the_newest_file_is_found_at_any_depth() {
     assert!(super::newest(&top.join("a")) > 0.0);
 }
 
+// Asserts CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial.
 #[test]
-fn a_case_with_no_reflog_at_the_time_stays_at_head() {
+fn a_case_with_no_reflog_at_the_time_stays_at_head_and_is_no_fair_re_run() {
     let (_dir, t, out, got) = case("mt-fallback", "the prompt", &[]);
-    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert_eq!(got.code, 1, "{}", got.stderr);
+    assert!(
+        got.stdout.contains("THE JUDGED TREE CANNOT BE READ"),
+        "{}",
+        got.stdout
+    );
     assert_eq!(
         meta(&out)["commit"].as_str().unwrap(),
         git(&t.clone, &["rev-parse", "HEAD"])
@@ -414,10 +423,10 @@ fn prepare_builds_a_case_at_head_with_the_tested_model() {
         m["commit"].as_str().unwrap(),
         git(&t.clone, &["rev-parse", "HEAD"])
     );
-    assert_eq!(m["model"], "claude-sonnet-5-5");
+    assert_eq!(m["model"], "sonnet");
     assert_eq!(m["omitClaudeMd"], true);
     let agent = std::fs::read_to_string(tree.join(".claude/agents/spec-fidelity.md")).unwrap();
-    assert!(agent.contains("model: claude-sonnet-5-5\nomitClaudeMd: true\n---"));
+    assert!(agent.contains("model: sonnet\nomitClaudeMd: true\n---"));
     let again = cli(
         &words(&[
             "prepare",
@@ -438,7 +447,7 @@ fn prepare_builds_a_case_at_head_with_the_tested_model() {
 }
 
 // A run recorded in a session clone `/diagram/.clones/<name>` names no tree, even where a stale repository is left under the main
-// checkout's `.clones/`, so its case is read at the trial tree's own HEAD of the time.
+// checkout's `.clones/`, so its case is read at the trial tree's own HEAD of the time, which is a guess and said to be one.
 #[test]
 fn a_run_recorded_in_a_session_clone_is_read_at_the_trial_tree_s_head() {
     let (top, t) = world("mt-commit");
@@ -470,7 +479,7 @@ fn a_run_recorded_in_a_session_clone_is_read_at_the_trial_tree_s_head() {
     let out = top.join("case");
     let (a, b) = (tr.display().to_string(), out.display().to_string());
     let got = cli(&words(&["prepare", &a, &b]), &t);
-    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    assert_eq!(got.code, 1, "{}{}", got.stdout, got.stderr);
     assert_eq!(meta(&out)["commit"].as_str().unwrap(), head);
 }
 
@@ -558,6 +567,7 @@ fn prepare_fails_cleanly_outside_a_repository() {
         clone: top.join("no"),
         projects: top.join("p"),
         claude: "x".to_owned(),
+        tools: top.join("tools"),
     };
     let tr = transcript(&top, "p");
     assert_eq!(

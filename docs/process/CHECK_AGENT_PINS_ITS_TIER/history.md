@@ -118,3 +118,13 @@
 - **Rejected**: a list under `docs/process/question-lists/`: those are asked by a task's type, and a setting is moved with no task.
 - **Measurements**: `measurements/2026-12-28/s2647-model-effort-sheet/results.md`, the sheet filled in for two trials of the day.
 - **Reopens**: a move read by a list of its own again, or one kept that a later reader finds plainly worse on a figure the sheet does not ask.
+
+## A trial's case built with nothing done by hand (2026-12-28, S2614, `downgrade_after_trial`)
+
+- **Weighed**: a first attempt. S2582 finished its cases by hand: a leg's effort, the paths inside a bundle, the change not yet committed with
+  its task's section, and a gate handed to each run.
+- **Taken**: `model-trial prepare` takes each itself and says when a case is not fair. The change is the commit the tree made next, less the
+  review ledger, the task files and the histories, which can tell a replayed check its answer; the section is the frozen bundle's.
+- **Rejected**: the diff rebuilt from the recorded transcript; the commit holds it whole, with what code was written after.
+- **Rejected**: the closed task file as the section: it is written after the review and can name what the review found.
+- **Reopens**: a trial that fixes a case by hand, or throws runs out for a wrong setup.

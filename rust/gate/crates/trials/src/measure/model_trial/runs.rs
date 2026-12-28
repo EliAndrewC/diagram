@@ -64,6 +64,10 @@ impl Trial {
             );
         } else {
             cmd.extend(["--agent".to_owned(), agent.to_owned()]);
+            // a subagent takes its file's effort; a session's own agent is told it
+            if let Some(effort) = meta["effort"].as_str() {
+                cmd.extend(["--effort".to_owned(), effort.to_owned()]);
+            }
             cmd.extend(off.map(str::to_owned));
             cmd.push(std::fs::read_to_string(out.join("prompt.txt")).unwrap_or_default());
         }
@@ -81,6 +85,11 @@ impl Trial {
             .stdin(Stdio::null())
             .stdout(file)
             .stderr(copy);
+        // the gate `prepare` handed the case, so that the run's `make` compiles none (S2225's `L7R_GATE_AS_BUILT`)
+        let gate = super::fair::gate_of(out);
+        if let Ok(gate) = std::fs::canonicalize(gate) {
+            command.env("L7R_GATE_AS_BUILT", gate);
+        }
         if alone {
             command.process_group(0);
         }
