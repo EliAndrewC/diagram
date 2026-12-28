@@ -285,13 +285,14 @@
       "step": "builder-checks: rust test --reaching",
       "does": "builds and runs the changed crates' tests that reach the change",
       "catches": "a change that fails its own tests",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 3950.7,
-      "gb_min_day": 1044.9,
+      "seen": "251 red test lines of 3,857 in 99 tasks on 2026-12-26 (the event log)",
+      "minutes_day": 3246.2,
+      "gb_min_day": 1127.1,
+      "runs_day": 3858,
       "waited": "not measured",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), the dependents' tests and every test build among them",
+      "measured": "2026-12-26, 3,858 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26), the runs being the lines of the tests; the compile of a crate none of whose tests reach the change is in it",
       "later": "A fault here breaks `develop` for all who start from it. Left to promotion, the reds builders now mend themselves would reach it: 147 tasks in two days, against 166 promotions. Each would turn a shared batch red and need a repair.",
-      "approved": "it stood before this list; the verdict below is its first (S2256)",
+      "approved": "it stood before this list, and S2256's reader adopted it. A later one refused its sum of 4.5 for want of a size and a rate and would have kept the step (aa9edf439eb096b01); S2528 measured the sum, and the verdict below is on that",
       "logged": [
         "builder-checks:test",
         "builder-checks:build",
@@ -303,14 +304,14 @@
         "builder-checks:check",
         "builder-checks:unwired"
       ],
-      "should": 4.5,
-      "should_sum": "one build of a crate's tests 3.5, the tests that reach the change 1 (GUESS from measured parts, S2311, 2026-12-28; takes: S2227 taken apart). Not in the sum: the run's two ends (shared-began, shared-back, times-back, times-kept, cache-stop), which should take 0.21 and take 3.1. A row of their own was refused by its reader (aa4eff7b62364b290, 2026-12-28), and S2373 acts on it",
+      "should": 5.2,
+      "should_sum": "one changed crate of 0.8 MB, the middle and the mean of the 1,458 tested on 2026-12-28. Its test program compiled after an edit in one function 2.9: 2.3 whatever the size (cargo, the compiler, the link) and 0.75 a MB. Its picked tests run 2.3: 136 a run at the median (412 runs of two days) at 17 ms, the cheapest of the seven crates timed; the middle one takes 27. (The rates: the least of two runs of each of seven crates of 0.25 to 1.63 MB at a load of 17 to 33, S2528: docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2528-tests-row/results.md.) builder-checks:check, the compile alone where none of a crate's tests reach the change, stands in place of both: 4.3, by 0.9 and 4.3 a MB. A crate with no kept compile costs 5.5 and 10.2 a MB, 13.7; that, the libraries compiled under it, further changed crates and tests that start real git are what a run takes above the sum. Not in the sum: the run's two ends (shared-began, shared-back, times-back, times-kept, cache-stop), which should take 0.28 and take 0.55 since S2373; their own row was refused for its counts (ae44aca17cb1a3a7a), and S2409 acts on it. Nor builder-checks:unwired, the search for files no mod line names, which should take 0.04 for three crates (GUESS) and took 0.09 for two; its own row was refused, since promotion asks it too (a2ae208ea734f2d25), and S2423 acts on it",
       "takes": 30,
       "judged": {
         "verdict": "adopt",
-        "by": "a2b0e2c5c4d0cbd24",
+        "by": "a0bee3bb41a0b8ac4",
         "on": "2026-12-28",
-        "key": "7d2ed17057e855d1"
+        "key": "daec47fab2ffd526"
       }
     },
     {

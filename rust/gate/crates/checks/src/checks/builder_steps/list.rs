@@ -342,8 +342,8 @@ fn verdicts(rows: &[Value], before: &[Value], moves: &dyn Fn() -> Vec<Value>, fo
         .extend(gone.filter_map(|b| back(name(b), row(rows, name(b)))));
 }
 
-// A row that does not say all it must.
-
+// What a row does not say of all it must. A refused row put back to older words lands here too, where those words lack what is asked since.
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
 fn unwhole(r: &Value) -> Option<String> {
     let blank = |f: &str| r[f].as_str().is_none_or(|t| t.trim().is_empty());
     let mut lacks: Vec<&str> = SAID.into_iter().filter(|f| blank(f)).collect();

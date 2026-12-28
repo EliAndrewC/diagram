@@ -110,7 +110,7 @@
     ".tooling/logs/review-ledger/2026-12-102.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/page-session-rules.md",
-    "docs/process/BUILDER_STEP_WEIGHED/history.md",
+    "docs/process/BUILDER_STEP_WEIGHED/history/03.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
@@ -483,7 +483,7 @@
       "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
     },
     {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/03.md",
       "rule": "GATE_TIME_ATTRIBUTED.suspend_told"
     },
     {
