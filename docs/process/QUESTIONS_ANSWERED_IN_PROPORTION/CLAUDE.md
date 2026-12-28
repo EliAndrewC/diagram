@@ -7,6 +7,7 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   down which reason it was.
 - `agent_only_where_asked`: they start no other agent unless the question itself says so.
 - `answer_can_be_looked_up`: an answer names a decision, a test, a line in a log. "Yes" or "no" alone is not one.
+  `make plan-section` says which forms `make decide` takes while an answer is still to be written.
 - `unsettled_is_said`: where the cheap look does not settle it and no reason to go deeper fits, the answer is "not settled" and what
   is missing. The reviewer decides.
 - `small_work_asked_less`: a small change to a hook answers question 1 of `hooks.md` and those it touches, and names them; a small

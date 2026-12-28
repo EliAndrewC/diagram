@@ -205,3 +205,13 @@
 - **Rejected**: the titles alone: they stand in the task's own file already. The questions on a process change set aside too: a small
   change answers those as well.
 - **Reopens**: builders of small changes asking for `LISTS=1`, or a plan review blocking more answers than before.
+
+## The form of an answer is told before it is written (2026-12-28, S2121, `answer_can_be_looked_up`)
+
+- **Weighed**: a first attempt at builders refused for this form; S1090 set the check and S2219 told what the hand-in would refuse. The place for an
+  answer asked for "one or two sentences naming what you saw", and the forms that count were told only by the refusal.
+- **Taken**: `make plan-section` says them in one line while an answer stands open, in the words that the refusal uses. The check is as strict as it was.
+- **Rejected**: the words put into the place itself: the open tasks' files hold the old ones, and two forms of an empty place would have to be known.
+- **Rejected**: the refusal made a remark: the reviewer opens what an answer names, and a sentence that names nothing gives them nothing to open.
+- **Measurements**: `2026-12-28/s2121-form-refusals/results.md`: 84 of 429 refusals held it, 52 for that alone.
+- **Reopens**: refusals for that alone still above 6 in 100 of the runs of `make decide`.

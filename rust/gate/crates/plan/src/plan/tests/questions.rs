@@ -240,6 +240,11 @@ fn a_list_nobody_has_begun_is_named_and_printed_only_when_asked_for() {
             assert_eq!(whole.matches("**SETTLED BY**").count(), 10, "{whole}");
         }
     }
+    // the form of an answer, beside the lists named and the lists printed
+    let form = "Each answer names what was seen, as code or a test's name in backquotes, ";
+    for more in [&[][..], &["--lists"][..]] {
+        assert_eq!(shown(more).matches(form).count(), 1);
+    }
     // one answer written: its builder is at work on the list
     let begun = list.replacen(
         "<one or two sentences naming what you saw>",

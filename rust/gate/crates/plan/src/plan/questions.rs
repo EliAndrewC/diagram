@@ -27,6 +27,7 @@ use l7r_records::features::task_file::listed;
 
 mod answers;
 mod change;
+pub(super) use answers::form_told;
 pub use answers::should;
 pub use answers::{
     aims_refusal, change_note, change_refusal, damage_named, earlier_attempts, past_cases, refusal,
@@ -177,6 +178,8 @@ const TRIAL_PROMPT: &str = "<cheap look settled it: yes or no; changed what was 
 const COST_PROMPT: &str = "<minutes and tokens, counted or a GUESS>";
 const CHANGED_PROMPT: &str =
     "<the questions whose answer changed what was done, by number, or none>";
+// The words before the names of the lists that [`set_aside`] leaves out.
+const NOT_BEGUN: &str = "question lists not begun: ";
 // How a list of a filing that named no sort is headed.
 const NOT_SAID: &str = "sort not said";
 
@@ -583,7 +586,7 @@ pub(super) fn set_aside(text: &str, task: &str, all: bool) -> (String, String) {
         return (kept, String::new());
     }
     let line = format!(
-        "{task}: question lists not begun: {}. A small change owes only what `make builder-checks` prints of its section's form; for other work, or once `make decide` asks, `make plan-section T={task} LISTS=1` prints them with what settles each\n",
+        "{task}: {NOT_BEGUN}{}. A small change owes only what `make builder-checks` prints of its section's form; for other work, or once `make decide` asks, `make plan-section T={task} LISTS=1` prints them with what settles each\n",
         names.join(", ")
     );
     (kept, line)

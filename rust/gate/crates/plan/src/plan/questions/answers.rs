@@ -21,7 +21,7 @@ use l7r_records::features::task_view;
 use super::super::{once, sections::re};
 use super::{
     every, has, headed, titled, AFTER, AIM, ANSWER, BOTH, CHANGE, CHANGED, COST, FIELD, LATER,
-    MEASUREMENT, NOT_SAID, RULES, SPEED, TRIAL,
+    MEASUREMENT, NOT_BEGUN, NOT_SAID, PROMPT, RULES, SPEED, TRIAL,
 };
 
 mod change;
@@ -39,6 +39,8 @@ static NAMES: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b(?:yes|no)\b"));
+// The same in a builder's words, each kind one that [`NAMES`] knows.
+const NAMED_AS: &str = "code or a test's name in backquotes, a path, a file's name, a task or decision by its id, a date, or `question <n>` of the list";
 const UNSETTLED: &str = "not settled";
 // The aims' answers as one paragraph, to the blank line or the heading after it, for a section that says small change.
 static AIMS: LazyLock<Regex> =
@@ -402,9 +404,19 @@ fn aims_faults(said: &str) -> Vec<String> {
     why.into_iter().collect()
 }
 
+// What `make decide` takes for an answer, said by `make plan-section` of `shown`, what it prints, while an answer is still to be written; ""
+// where none is.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answer_can_be_looked_up
+pub(in crate::plan) fn form_told(shown: &str) -> String {
+    if !shown.contains(PROMPT) && !shown.contains(NOT_BEGUN) {
+        return String::new();
+    }
+    format!("Each answer names what was seen, as {NAMED_AS}; or says `{UNSETTLED}: <what is missing>`. `make decide` refuses one that does neither, but for 3, 5 and 6 on a process change.\n")
+}
+
 // How an answer is written, said after what is missing.
 fn an_answer() -> String {
-    format!("An answer names what was seen: a test, a log, a path, a decision's id; `not settled: <what is missing>` is one too ({RULES}; `make plan-section T=<task> LISTS=1` prints what settles each)")
+    format!("An answer names what was seen, as {NAMED_AS}; `not settled: <what is missing>` is one too ({RULES}; `make plan-section T=<task> LISTS=1` prints what settles each)")
 }
 
 // What stands unanswered of `task`'s lists, as [`refusal`] asks it: of every list, or of the list `only` alone where its section says small

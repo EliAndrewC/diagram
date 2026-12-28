@@ -6,7 +6,7 @@ use l7r_os::tempdir::TempDir;
 
 use super::super::tests::block;
 use super::super::{AFTER, AFTER_PROMPT, ANSWER, COST_PROMPT, PROMPT, TRIAL_PROMPT};
-use super::{aims_refusal, fault, refusal, with_later};
+use super::{aims_refusal, fault, form_told, refusal, with_later};
 
 const SAW: &str = "the test `lane::x` holds it";
 const NOTE: &str = "cheap look settled it: yes; changed what was done: no";
@@ -43,6 +43,30 @@ pub(super) fn answered(text: &str) -> String {
         .replace(AFTER_PROMPT, "unchanged, `x.log`")
         .replace(TRIAL_PROMPT, NOTE)
         .replace(COST_PROMPT, "6 minutes, 3,000 tokens (GUESS)")
+}
+
+// Would catch: a builder told of a form that `make decide` refuses, or told it where every answer is written.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answer_can_be_looked_up.
+#[test]
+fn each_form_told_before_an_answer_is_written_is_taken() {
+    let empty = block("Measurement", &["quick count"]);
+    let told = form_told(&empty);
+    for (kind, answer) in [
+        ("code or a test's name in backquotes", "It is `a_test`."),
+        ("a path", "Seen in rust/gate/a.rs."),
+        ("a file's name", "Seen in results.md."),
+        ("a task or decision by its id", "As S2281 did."),
+        ("a date", "Counted on 2026-12-28."),
+        ("`question <n>` of the list", "As question 2 says."),
+        (
+            "`not settled: <what is missing>`",
+            "Not settled: no log is kept.",
+        ),
+    ] {
+        assert!(told.contains(kind), "{told}");
+        assert_eq!(fault(answer), None, "{answer}");
+    }
+    assert_eq!(form_told(&answered(&empty)), "");
 }
 
 // Would catch: an empty or a bare answer let through, and one that names something, or says what is missing, refused.

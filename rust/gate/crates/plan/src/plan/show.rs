@@ -433,6 +433,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool, lists: bool) -> String {
             measurements::OLD
         );
     }
+    out += &super::questions::form_told(&out);
     super::questions::shown(&root, &out)
 }
 

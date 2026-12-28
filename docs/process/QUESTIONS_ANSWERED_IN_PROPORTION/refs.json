@@ -147,6 +147,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answer_can_be_looked_up"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
@@ -398,6 +402,10 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S2121"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S2161"
     },
     {
@@ -642,6 +650,10 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "S2121"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "S2168"
     },
     {
@@ -671,6 +683,30 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "S2554"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-28/s2121-form-refusals/results.md",
+      "name": "S2121"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-28/s2121-form-refusals/results.md",
+      "name": "S2281"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-28/s2121-form-refusals/results.md",
+      "name": "S2514"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-28/s2121-form-refusals/results.md",
+      "name": "S2532"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-28/s2121-form-refusals/results.md",
+      "name": "S2586"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-28/s2121-form-refusals/results.md",
+      "name": "S2592"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
@@ -928,6 +964,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answer_can_be_looked_up"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
@@ -941,6 +981,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answer_can_be_looked_up"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
