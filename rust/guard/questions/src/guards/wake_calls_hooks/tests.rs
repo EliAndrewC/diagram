@@ -1,11 +1,11 @@
 // `wake-calls-hooks` on a fixture clone with a pool and a transcript: a wake's tool-calling turns counted from its last wake, the
-// notice past the bar on a turn's first call alone, the Stop's one log line, and everyone but the coordinator passing.
+// Stop's one log line, the GM's mid-turn message told once, and everyone but the coordinator passing.
 
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{judge, notice, read, Wake, SRC};
+use super::{judge, read, Wake, SRC};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::tempdir::TempDir;
@@ -121,30 +121,24 @@ fn lines(clone: &Path) -> Vec<Value> {
         .collect()
 }
 
-// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
+// Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 #[test]
 fn a_wakes_turns_are_its_tool_calling_messages_since_its_last_wake() {
     let (_dir, clone) = world("read");
     let path = transcript(&clone, "<task-notification>\n<task-id>b1</task-id>", 3);
-    let w = read(&path, "u3");
+    let w = read(&path);
     let want = Wake {
         kind: "task-notification".into(),
         at: "2026-12-02T11:22:33.000Z".into(),
         turns: 3,
         calls: 3,
-        found: true,
-        first: true,
         heard: String::new(),
         heard_words: String::new(),
     };
     assert_eq!(w, want);
-    // the turn's parallel call is no first; a call not yet written is one turn more
-    assert!(!read(&path, "u3b").first);
-    let unseen = read(&path, "u9");
-    assert_eq!((unseen.turns, unseen.found, unseen.first), (4, false, true));
 }
 
-// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
+// Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 #[test]
 fn each_wake_kind_is_told_by_its_record() {
     let (_dir, clone) = world("kinds");
@@ -156,67 +150,23 @@ fn each_wake_kind_is_told_by_its_record() {
             "task-notification",
         ),
     ] {
-        let got = read(&transcript(&clone, text, 1), "u1").kind;
+        let got = read(&transcript(&clone, text, 1)).kind;
         assert_eq!(got, kind, "{text}");
     }
     let path = clone.join("c.jsonl");
     let rec = json!({"type": "user", "isCompactSummary": true, "timestamp": "t", "message": {"content": "summary"}});
     put(&path, &(rec.to_string() + "\n"));
-    assert_eq!(read(&path.to_string_lossy(), "").kind, "compact");
+    assert_eq!(read(&path.to_string_lossy()).kind, "compact");
 }
 
-// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
+// Catches the notice on a wake's count coming back: a long wake's calls are told nothing.
+// Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 #[test]
-fn the_notice_speaks_past_the_bar_on_a_turns_first_call_alone() {
-    let (_dir, clone) = world("notice");
-    let at_bar = transcript(&clone, "<task-notification>", 4);
-    assert!(pre(&clone, &at_bar, "u4").is_empty());
-    let past = transcript(&clone, "<task-notification>", 5);
-    let got = pre(&clone, &past, "u5");
-    // One notice, read as its Debug form so that no arm goes unreached.
-    let said = format!("{got:?}");
-    let head = "[Notice(\"WAKE NOTICE: turn 5 since the 11:22Z task-notification woke you";
-    assert!(said.starts_with(head), "{said}");
-    assert!(said.ends_with("ONE message.\")]"), "{said}");
-    assert!(pre(&clone, &past, "u5b").is_empty());
-    l7r_text::env::set("WAKE_CALLS_BAR", "8");
-    assert!(pre(&clone, &past, "u5").is_empty());
-}
-
-// The notice is said on the first turn past the bar of a wake and not on the wake's later turns; a new wake past the bar is told
-// again.
-// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
-#[test]
-fn the_notice_is_said_once_a_wake() {
-    let (_dir, clone) = world("once");
-    let five = transcript(&clone, "<task-notification>", 5);
-    assert_eq!(pre(&clone, &five, "u5").len(), 1);
-    let six = transcript(&clone, "<task-notification>", 6);
-    assert!(pre(&clone, &six, "u6").is_empty());
-    let seven = transcript(&clone, "<task-notification>", 7);
-    assert!(pre(&clone, &seven, "u7").is_empty());
-    // the next wake, at another time, past the bar: said again
-    let text = std::fs::read_to_string(&seven).unwrap();
-    put(Path::new(&seven), &text.replace("11:22:33", "12:00:00"));
-    let said = format!("{:?}", pre(&clone, &seven, "u7"));
-    let want = "WAKE NOTICE: turn 7 since the 12:00Z";
-    assert!(said.contains(want), "{said}");
-}
-
-// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
-#[test]
-fn the_notice_names_the_count_the_wake_and_the_batch() {
-    let w = Wake {
-        kind: "gm".into(),
-        at: "2026-12-02T09:05:00Z".into(),
-        turns: 7,
-        ..Wake::default()
-    };
-    assert_eq!(
-        notice(&w, 4),
-        "WAKE NOTICE: turn 7 since the 09:05Z gm woke you (bar 4). Batch what you already know you need (reads, brief, dispatch) as \
-parallel calls in ONE message."
-    );
+fn a_long_wake_is_counted_and_told_nothing() {
+    let (_dir, clone) = world("long");
+    let path = transcript(&clone, "<task-notification>", 7);
+    assert_eq!(read(&path).turns, 7);
+    assert!(pre(&clone, &path, "u7").is_empty());
 }
 
 // Asserts TOOL_CALLS_BATCHED.wake_count_logged.
@@ -304,60 +254,58 @@ fn a_stop_reprompts_meta_record_is_a_wake_of_its_own_logged_once() {
 #[test]
 fn the_hook_reads_its_clone_from_coordinator_root() {
     let (_dir, clone) = world("decide");
-    let path = transcript(&clone, "<task-notification>", 6);
+    let path = mid_turn(&clone, &[queued("human", "2026-12-10T13:25:34.857Z")]);
     l7r_os::log::quiet();
     l7r_text::env::set("COORDINATOR_ROOT", &clone);
     l7r_text::env::set("L7R_EVENTS_DIR", clone.join("events"));
-    let input = json!({"tool_name": "Bash", "tool_use_id": "u6", "transcript_path": path, "session_id": "s1"});
+    let input = json!({"tool_name": "Bash", "tool_use_id": "u2", "transcript_path": path, "session_id": "s1"});
     let e = Event {
         name: "PreToolUse".to_owned(),
         input,
     };
     let got = super::decide(&e, &Session::from_input(&e.input));
     let said = format!("{got:?}");
-    assert!(said.contains("WAKE NOTICE: turn 6"), "{said}");
+    assert!(said.contains("GM MESSAGE (13:25Z"), "{said}");
 }
 
-// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
 // Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 #[test]
 fn a_subagent_a_clone_with_no_pool_and_no_transcript_pass() {
     let (_dir, clone) = world("pass");
-    let path = transcript(&clone, "<task-notification>", 6);
-    let sub = json!({"tool_name": "Bash", "tool_use_id": "u6", "transcript_path": path, "agent_id": "a1"});
+    let path = mid_turn(&clone, &[queued("human", "2026-12-10T13:25:34.857Z")]);
+    let sub = json!({"tool_name": "Bash", "tool_use_id": "u2", "transcript_path": path, "agent_id": "a1"});
     assert!(ask(&clone, "PreToolUse", &sub).is_empty());
     assert!(ask(&clone, "Stop", &sub).is_empty());
     assert!(lines(&clone).is_empty());
-    let none = json!({"tool_name": "Bash", "tool_use_id": "u6"});
+    let none = json!({"tool_name": "Bash", "tool_use_id": "u2"});
     assert!(ask(&clone, "PreToolUse", &none).is_empty());
     let (_d2, bare) = world("bare");
     std::fs::remove_file(bare.join(".git/builder-pool.json")).unwrap();
-    let path = transcript(&bare, "<task-notification>", 6);
-    assert!(pre(&bare, &path, "u6").is_empty());
+    let path = mid_turn(&bare, &[queued("human", "2026-12-10T13:25:34.857Z")]);
+    assert!(pre(&bare, &path, "u2").is_empty());
     // the coordinator's own registry entry is no pool
     let own =
         json!({"trees": [{"tree": bare, "feature": "", "tasks": ["coordinator"], "since": ""}]});
     put(&bare.join(".git/builder-pool.json"), &own.to_string());
-    assert!(pre(&bare, &path, "u6").is_empty());
+    assert!(pre(&bare, &path, "u2").is_empty());
 }
 
-// A session that the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) is no coordinator: past the bar
-// its call has no notice and its Stop logs no line, where the coordinator's are said and logged.
-// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
+// A session that the lane's runner started (its environment marker, `l7r_lane::lane_wake::agent`) is no coordinator: beside a
+// message of the GM's its call has no notice and its Stop logs no line, where the coordinator's are said and logged.
 // Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 #[test]
 fn a_session_the_lane_s_runner_started_is_not_counted() {
     let (_dir, clone) = world("runner-agent");
-    let path = transcript(&clone, "<task-notification>", 6);
-    assert!(!pre(&clone, &path, "u6").is_empty());
+    let path = mid_turn(&clone, &[queued("human", "2026-12-10T13:25:34.857Z")]);
+    assert!(!pre(&clone, &path, "u2").is_empty());
     l7r_text::env::set(l7r_lane_facts::agent::ENV, "468-1");
-    let said = pre(&clone, &path, "u6");
+    let said = pre(&clone, &path, "u2");
     let stop = json!({"transcript_path": path, "session_id": "s1", "cwd": clone});
     let stopped = ask(&clone, "Stop", &stop);
     l7r_text::env::unset(l7r_lane_facts::agent::ENV);
     // Nor is a child session (`claude -p --agent builder`), which carries no runner's marker.
     let builder = l7r_lane_facts::agent::testkit::hook(true);
-    let (child, child_stop) = (pre(&clone, &path, "u6"), ask(&clone, "Stop", &stop));
+    let (child, child_stop) = (pre(&clone, &path, "u2"), ask(&clone, "Stop", &stop));
     drop(builder);
     assert!(said.is_empty(), "{said:?}");
     assert!(stopped.is_empty(), "{stopped:?}");
@@ -365,11 +313,11 @@ fn a_session_the_lane_s_runner_started_is_not_counted() {
     assert!(child_stop.is_empty(), "{child_stop:?}");
     assert!(lines(&clone).is_empty());
     // The main session, whose hooks carry `CLAUDE_CODE_CHILD_SESSION` as a child's do though its own process does not, is judged
-    // as the coordinator - in a clone where its wake is not yet told.
+    // as the coordinator - in a clone where the message is not yet told.
     let (_other, clone) = world("main-session");
-    let path = transcript(&clone, "<task-notification>", 6);
+    let path = mid_turn(&clone, &[queued("human", "2026-12-10T13:25:34.857Z")]);
     let main = l7r_lane_facts::agent::testkit::hook(false);
-    let own = pre(&clone, &path, "u6");
+    let own = pre(&clone, &path, "u2");
     drop(main);
     assert!(!own.is_empty());
 }
@@ -396,7 +344,7 @@ fn mid_turn(clone: &Path, after: &[Value]) -> String {
     path.to_string_lossy().into_owned()
 }
 
-// A message that the GM typed mid-turn is told on the next call, quoted, below the wake's bar too, once for that message.
+// A message that the GM typed mid-turn is told on the next call, quoted, once for that message.
 // Asserts GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told.
 #[test]
 fn a_gm_message_typed_mid_turn_is_told_once() {
@@ -414,23 +362,19 @@ acknowledge it in one line of text before your next tool call.";
 }
 
 // Catches a notice noted as said beside a call that another guard refuses, which drops it: 15 of the GM's messages of 2026-12-12 to
-// 2026-12-25 were told so and never again. The wake's notice is kept the same way, and each is said once the call passes.
+// 2026-12-25 were told so and never again. It is said once the call passes.
 // Asserts GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told.
-// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
 #[test]
 fn a_notice_on_a_call_another_guard_refuses_is_told_on_the_next_one() {
     let (_dir, clone) = world("refused");
     let heard = mid_turn(&clone, &[queued("human", "2026-12-10T13:25:34.857Z")]);
-    let past = transcript(&clone, "<task-notification>", 5);
-    for (path, id) in [(&heard, "u2"), (&past, "u5")] {
-        let refused = asked(&clone, "PreToolUse", &bash(&clone, path, id));
-        assert!(matches!(
-            refused[..],
-            [Answer::Notice(_), Answer::OnPass(_)]
-        ));
-        assert_eq!(pre(&clone, path, id).len(), 1, "{id}");
-        assert!(pre(&clone, path, id).is_empty(), "{id}");
-    }
+    let refused = asked(&clone, "PreToolUse", &bash(&clone, &heard, "u2"));
+    assert!(matches!(
+        refused[..],
+        [Answer::Notice(_), Answer::OnPass(_)]
+    ));
+    assert_eq!(pre(&clone, &heard, "u2").len(), 1);
+    assert!(pre(&clone, &heard, "u2").is_empty());
 }
 
 // A line of text after the message does not silence the notice, since a hook cannot tell an acknowledgement from a progress line.
@@ -456,7 +400,7 @@ fn a_line_of_text_after_the_message_is_no_bar_and_a_tasks_notification_says_noth
         &clone,
         &[queued("human", "2026-12-10T13:25:36.000Z"), newer],
     );
-    let w = read(&two, "u2");
+    let w = read(&two);
     assert_eq!(
         (w.heard.as_str(), w.heard_words.as_str()),
         (

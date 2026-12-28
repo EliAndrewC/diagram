@@ -223,9 +223,9 @@ fires engine-freeze-hooks blocked review-running pretool "$(edit_in "$C/rust/pha
 touch -d '-600 seconds' "$S/subagents/agent-r1.jsonl"
 fires agent-stall-hooks reminded stalled-agent prompt "$TR"
 rm "$S/subagents"/agent-r1.*
-{ jq -nc '{type: "user", timestamp: "2026-12-02T11:22:33.000Z", message: {role: "user", content: "<task-notification>\n<task-id>b1</task-id>"}}'
-  for n in 1 2 3 4 5; do jq -nc --arg n "$n" '{type: "assistant", message: {id: ("m" + $n), role: "assistant", content: [{type: "tool_use", id: ("u" + $n), name: "Bash", input: {command: "true"}}]}}'; done; } > "$S.jsonl"
-fires wake-calls-hooks reminded calls-per-wake PreToolUse "$(bash_in true "$(jq -c '. + {tool_use_id: "u5"}' <<< "$TR")")" COORDINATOR_ROOT="$C" L7R_EVENTS_DIR="$T/events"
+{ jq -nc '{type: "user", timestamp: "2026-12-02T11:22:33.000Z", message: {role: "user", content: "go"}}'
+  jq -nc '{type: "attachment", timestamp: "2026-12-02T11:23:33.000Z", attachment: {type: "queued_command", origin: {kind: "human"}, prompt: "leaving"}}'; } > "$S.jsonl"
+fires wake-calls-hooks reminded gm-mid-turn PreToolUse "$(bash_in true "$TR")" COORDINATOR_ROOT="$C" L7R_EVENTS_DIR="$T/events"
 : > "$S.jsonl"
 fires wakeup-hooks blocked outside-loop pretool "$(call ScheduleWakeup '{"delaySeconds": 1500, "reason": "r", "prompt": "Continue feature 262."}' "$TR")"
 { echo "$BRIEF"; echo '{"type":"assistant","message":{"id":"m","usage":{"input_tokens":2,"cache_read_input_tokens":349998,"cache_creation_input_tokens":0}}}'; } > "$S/subagents/agent-a1.jsonl"

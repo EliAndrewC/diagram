@@ -40,11 +40,11 @@ because above the window's length it could never be reached. That it doubles goi
 `window_per_session` keeps one session's reads from refusing another's. It goes by the session id alone; what that means for the
 agents a session runs, whose calls carry the session's id, no source weighs.
 
-`wake_turns_noticed` is the same cost where it is dearest. Notifications from builders and the lane caused 75 to 87% of the
-coordinating session's model calls, at 8.6 to 10.1 calls each, and every call read 430,000 to 590,000 tokens of context again.
-`run_refused` does not reach it: a wake's calls may be folded, slow or dispatches, none of them a bare read, and still be one message's
-work. It stops at the coordinating session because the calls counted were that session's. A hook counts because a session does not
-hold to a batch by remembering it. It speaks once a wake, since said again on each turn it would add to the context it is there to
-spare. The bar of 4 is a GUESS.
+`wake_count_logged` is there so that a rise or a fall in turns a wake can be seen without reading a transcript. Turns cost most there:
+notifications from builders and the lane caused 75 to 87% of the coordinating session's model calls, at 8.6 to 10.1 calls each, and
+every call read 430,000 to 590,000 tokens of context again. `run_refused` does not reach them: a wake's calls may be folded, slow or
+dispatches, none of them a bare read, and still be one message's work. It stops at the coordinating session because the calls counted
+were that session's.
 
-`wake_count_logged` is there so that a fall in turns a wake, or none, can be seen without reading a transcript.
+The count is not told to the session. A notice past 4 turns was, until 2026-12-28: the turn after it sent several calls 18.6% of
+the time, against 35.7% after any other notice, so it cost its words and changed nothing that could be shown.

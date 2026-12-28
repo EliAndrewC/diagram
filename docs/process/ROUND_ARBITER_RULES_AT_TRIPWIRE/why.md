@@ -75,6 +75,8 @@ on the bath bullet's return (`F375/spec.md`, its table of loops measured and SC-
 - **`assessment_dispute_capped`: two judges can answer each other without end.** An assessor may pass everything or always find
   fault, so a third party ends the exchange. The ruling's `continue` upholds the assessor, `accept` the author, and
   `process-fault` neither. `DISPUTE_CAP`, 2, is a GUESS, no dispute yet measured. Once asked, the item takes no more answers.
+- **`owed_said_once`: a list already read asks for nothing new.** Said on every prompt it was acted on after 4.2% of 1,396. The ages it
+  shows change by the minute, so what is compared is the triggers' names.
 - **`owed_trigger_named`: a trigger nobody is told of waits.** The line gives each trigger's age and the command, and holds nothing.
   It leaves out what another rules: a builder's put-back holds that builder alone, and a builder asks for its own plan review's
   ruling. A page's round is met at the page's next check by the session at work on it, and a pop-up's by its queue, so that one is

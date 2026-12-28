@@ -1,7 +1,8 @@
-// `wake-calls-hooks`: THE COORDINATOR'S CALLS PER WAKE, COUNTED AND SAID. Notifications from builders and the lane cause most of
+// `wake-calls-hooks`: THE COORDINATOR'S CALLS PER WAKE, COUNTED. Notifications from builders and the lane cause most of
 // the coordinating session's model calls, and each call reads its whole context again, so the cost is the context's size times
-// the calls per wake. A routine wake's reads, brief and dispatch fit in one call. The session does not hold to that by
-// remembering it, so this guard counts and says it.
+// the calls per wake. This guard counts them. It says nothing of the count: its notice past 4 turns was followed by a turn of
+// several calls 18.6% of the time, against 35.7% after any other notice, and was retired.
+// PROCESS: TOOL_CALLS_BATCHED.wake_count_logged
 //
 // WHO: the coordinating session alone - a payload with no `agent_id`, in no session that the lane's runner started and in no
 // child session (`l7r_lane_facts::agent::headless_here`), in a clone (`COORDINATOR_ROOT` in a suite, else the session's)
@@ -12,21 +13,15 @@
 // or a compaction's summary. `escalation_hooks::promise::boundary` finds each as a user record that holds words and no tool
 // result. It rejects the re-prompt, which `stop_feedback` finds by its words. The wake's TURNS are the distinct assistant
 // messages since it that call a tool. They are read backward from the transcript's end, since a main transcript runs to hundreds
-// of megabytes. The call being asked is normally written there already, and is counted as one more where it is not.
-//
-// THE NOTICE (`PreToolUse`) speaks past the bar, `WAKE_CALLS_BAR`. It comes on the FIRST tool call of a turn only, since a turn's
-// parallel calls are one turn, and on the first such turn of a wake only: the wake's time is kept in the session's said-once
-// record (`l7r_base::once`). It names the count and the wake, and advises sending the calls together in one message. It never
-// refuses, because a long wake can be right, as for a question from the GM that needs reading.
+// of megabytes.
 //
 // A HUNT OR A MEND BY HAND is refused past a setting's commands in a row (`by_hand`), whatever the wake's own count.
 //
 // THE GM'S MID-TURN MESSAGE. A message that the GM types while a turn runs reaches the session beside a tool result (a
 // `queued_command` attachment, origin human), and can wait minutes for a line in reply. Where the walk over the wake meets such a
-// message, `PreToolUse` says so on the next call, below the bar too, once a message (its time in the said-once record), and
+// message, `PreToolUse` says so on the next call, once a message (its time in the session's said-once record, `l7r_base::once`), and
 // quotes it: acknowledge it in one line before the next call if no line has. Text that came after the message does not silence
-// the notice, because a hook cannot tell a line that acknowledges the message from a progress line. The walk is the one the count
-// already pays for, so this costs no read of its own.
+// the notice, because a hook cannot tell a line that acknowledges the message from a progress line.
 //
 // THE LOG (`Stop`): one event-log line for each wake's end - a `Phase` line with `src` [`SRC`], `step` the wake's kind, `t0` the
 // wake, `t` now (the writer's own), `turns` (tool-calling turns) and `calls` (every assistant message, the final words' too). It
@@ -60,10 +55,6 @@ pub const GUARD: Guard = Guard {
 // The log line's `src`.
 pub const SRC: &str = "coordinator-wake";
 
-// The bar that a wake's turns pass before the notice speaks: a GUESS. The environment variable `WAKE_CALLS_BAR` replaces it.
-// PROCESS: TOOL_CALLS_BATCHED.wake_turns_noticed
-const BAR: u64 = 4;
-
 // What the transcript says since the last wake.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(crate) struct Wake {
@@ -75,9 +66,6 @@ pub(crate) struct Wake {
     pub turns: u64,
     // Every distinct assistant message since it.
     pub calls: u64,
-    // Whether the asked call's id was found, and whether it is the first tool call of its message.
-    pub found: bool,
-    pub first: bool,
     // The timestamp of the GM's last message typed mid-turn since the wake; "" where none.
     pub heard: String,
     // That message's opening words, which the notice quotes so that the session knows which message is meant.
@@ -126,12 +114,10 @@ fn kind(rec: &Value) -> &'static str {
     }
 }
 
-// The wake at the transcript's end; `asked` is the id of the tool call being asked, "" at a Stop.
-pub(crate) fn read(path: &str, asked: &str) -> Wake {
+// The wake at the transcript's end.
+pub(crate) fn read(path: &str) -> Wake {
     let mut w = Wake::default();
     let (mut tools, mut all) = (BTreeSet::new(), BTreeSet::new());
-    // Since the walk goes backward: the message of the asked id, and the oldest tool call of that message seen so far.
-    let (mut mine, mut oldest) = (String::new(), String::new());
     let _ = backward(path, &mut |rec| {
         if boundary(rec) || stop_feedback(rec) {
             kind(rec).clone_into(&mut w.kind);
@@ -155,26 +141,11 @@ pub(crate) fn read(path: &str, asked: &str) -> Wake {
             .and_then(Value::as_str)
             .unwrap_or("")
             .to_owned();
-        let uses: Vec<&str> = rec
+        let calls = rec
             .pointer("/message/content")
             .and_then(Value::as_array)
-            .map(|c| {
-                c.iter()
-                    .filter(|x| field(x, "type") == "tool_use")
-                    .map(|x| field(x, "id"))
-                    .collect()
-            })
-            .unwrap_or_default();
-        if !asked.is_empty() && uses.contains(&asked) {
-            w.found = true;
-            mine.clone_from(&id);
-        }
-        if !mine.is_empty() && id == mine {
-            if let Some(u) = uses.first() {
-                (*u).clone_into(&mut oldest);
-            }
-        }
-        if !uses.is_empty() {
+            .is_some_and(|c| c.iter().any(|x| field(x, "type") == "tool_use"));
+        if calls {
             tools.insert(id.clone());
         }
         all.insert(id);
@@ -182,11 +153,6 @@ pub(crate) fn read(path: &str, asked: &str) -> Wake {
     });
     w.turns = tools.len() as u64;
     w.calls = all.len() as u64;
-    w.first = !w.found || oldest == asked;
-    if !w.found && !asked.is_empty() {
-        w.turns += 1;
-        w.calls += 1;
-    }
     w
 }
 
@@ -205,16 +171,6 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let root = l7r_text::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
     let clone = root.as_deref().or(session.clone_dir());
     judge(event, session, clone, &l7r_text::env::opt)
-}
-
-// The text of the notice on the wake's count.
-pub(crate) fn notice(w: &Wake, bar: u64) -> String {
-    let at: String = w.at.chars().skip(11).take(5).collect();
-    format!(
-        "WAKE NOTICE: turn {} since the {at}Z {} woke you (bar {bar}). Batch what you already know you need (reads, brief, dispatch) \
-as parallel calls in ONE message.",
-        w.turns, w.kind
-    )
 }
 
 // How many characters of the GM's message the notice quotes, enough to tell which message it is: a GUESS.
@@ -254,7 +210,7 @@ pub(crate) fn judge(
     };
     // PROCESS: TOOL_CALLS_BATCHED.wake_count_logged
     if event.name == "Stop" {
-        let w = read(path, "");
+        let w = read(path);
         let mut row = Map::new();
         for (k, v) in [
             ("sid", Value::from(field(&event.input, "session_id"))),
@@ -290,18 +246,14 @@ pub(crate) fn judge(
             return answers;
         }
     }
-    let bar = env("WAKE_CALLS_BAR")
-        .and_then(|b| b.parse().ok())
-        .unwrap_or(BAR);
-    let w = read(path, field(&event.input, "tool_use_id"));
+    let w = read(path);
     let said = l7r_base::once::file(&common_git_dir(clone), &event.input);
-    // Said below the bar too, and ahead of the wake's count: the GM waits on it.
     // PROCESS: GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told
     // PROCESS: GM_MESSAGE_ACKNOWLEDGED.text_is_no_bar
-    let mut answers = Vec::new();
-    if !w.heard.is_empty() {
-        answers = notice_once(said.as_deref(), "gm-mid-turn", &w.heard, heard(&w));
+    if w.heard.is_empty() {
+        return Vec::new();
     }
+    let answers = notice_once(said.as_deref(), "gm-mid-turn", &w.heard, heard(&w));
     if !answers.is_empty() {
         log::fire(
             "wake-calls",
@@ -312,25 +264,6 @@ pub(crate) fn judge(
             session,
         );
     }
-    // PROCESS: TOOL_CALLS_BATCHED.wake_turns_noticed
-    if w.kind.is_empty() || w.turns <= bar || !w.first {
-        return answers;
-    }
-    // Once a wake: repeated on each later turn, the notice would only add to the context it is meant to spare.
-    let told = notice_once(said.as_deref(), "wake-calls", &w.at, notice(&w, bar));
-    if told.is_empty() {
-        return answers;
-    }
-    let detail = format!("turn {} since the {} at {}", w.turns, w.kind, w.at);
-    log::fire(
-        "wake-calls",
-        "reminded",
-        &detail,
-        "calls-per-wake",
-        &event.input,
-        session,
-    );
-    answers.extend(told);
     answers
 }
 

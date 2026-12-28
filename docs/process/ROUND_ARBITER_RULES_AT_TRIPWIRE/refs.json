@@ -123,6 +123,10 @@
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_said_once"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named"
     },
     {
@@ -322,6 +326,7 @@
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
@@ -511,14 +516,6 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "S1526"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "S1535"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "S1643"
     },
     {
@@ -547,27 +544,7 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "444 T16"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "451 T182"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "451 T482"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "463 T93"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "468 T64"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "477 T196"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -580,10 +557,6 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "477 T321"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "477 T342"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -607,51 +580,11 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "477 T726"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "479 T10"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "479 T29"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "483 T12"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "485 T76"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "485 T136"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "486 T11"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "486 T16"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "490 T92"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "490 T94"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "494 T64"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "494 T75"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -660,18 +593,6 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "499 T47"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "516 T67"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "526 T75"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "527 T32"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -740,6 +661,114 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
       "name": "477 T278"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s139-notices/results.md"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "S139"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "S1029"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "S1526"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "S1535"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "444 T16"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "451 T182"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "451 T482"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "463 T93"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "477 T196"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "477 T321"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "477 T342"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "477 T520"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "477 T726"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "479 T29"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "485 T76"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "485 T136"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "486 T11"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "486 T16"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "490 T92"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "490 T94"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "494 T64"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "494 T75"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "516 T67"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "526 T75"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+      "name": "527 T32"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s139-notices/count.py"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -1072,6 +1101,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "S132"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "S139"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -1497,7 +1530,15 @@
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_said_once"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_said_once"
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs",

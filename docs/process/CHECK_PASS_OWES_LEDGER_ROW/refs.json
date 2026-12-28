@@ -47,6 +47,10 @@
     },
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told"
+    },
+    {
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
       "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.no_ledger_no_write"
     },
     {
@@ -123,6 +127,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.notice_once_unchanged"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
       "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_complete"
     },
     {
@@ -166,6 +174,9 @@
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TASK_USAGE_LOGGED/history.md",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
@@ -249,6 +260,10 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "S85"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "S139"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
@@ -552,6 +567,10 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "S139"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
       "name": "S1340"
     },
     {
@@ -573,6 +592,10 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
       "name": "502 T61"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s139-notices/results.md",
+      "name": "S139"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/CLAUDE.md",
@@ -738,6 +761,10 @@
     },
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.commit_told"
+    },
+    {
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.no_ledger_no_write"
     },
     {
@@ -874,6 +901,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.notice_once_unchanged"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_complete"
     },
     {
@@ -883,6 +914,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.commit_told"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.notice_once_unchanged"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/ledger_hooks/tests.rs",
@@ -911,6 +946,10 @@
     {
       "file": "tests/hooks/test-ledger-hooks.sh",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.commit_told"
+    },
+    {
+      "file": "tests/hooks/test-ledger-hooks.sh",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.notice_once_unchanged"
     },
     {
       "file": "tests/hooks/test-ledger-hooks.sh",

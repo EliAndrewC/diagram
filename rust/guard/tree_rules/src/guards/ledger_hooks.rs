@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_hooks::protocol::{notice_once, Answer, Event, Guard};
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::{ask, ask_git_private};
@@ -200,7 +200,12 @@ fn stages_ledger(cmd: &str, root: &str, row: bool, c: &Ctx) -> bool {
     staged.contains(UNDER)
 }
 
-// What the commit is told is owed: the count, the first row and the command for the rest; empty where it is told nothing.
+// The git directory that every tree of `root`'s repository shares.
+fn common_of(root: &Path) -> PathBuf {
+    l7r_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
+}
+
+// What the commit is told is owed: the count and the commands; empty where it is told nothing.
 //
 // The listing runs in a child that outlives the hook. One that ends in time is shown and leaves nothing kept. For one that does not,
 // the file it will write its words into stands empty meanwhile, so the commits until then start no second one. A stale binary words the
@@ -208,8 +213,7 @@ fn stages_ledger(cmd: &str, root: &str, row: bool, c: &Ctx) -> bool {
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told, CHECK_PASS_OWES_LEDGER_ROW.slow_listing_told_late
 fn owed(root: &Path, ledger: &Path, c: &Ctx) -> String {
-    let common = l7r_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));
-    let kept = common.join(KEPT);
+    let kept = common_of(root).join(KEPT);
     let written = std::fs::metadata(&kept).and_then(|m| m.modified());
     if written.is_ok_and(|t| t.elapsed().is_ok_and(|age| age < KEPT_FOR)) {
         let words = std::fs::read_to_string(&kept).unwrap_or_default();
@@ -331,7 +335,11 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         String::new()
     };
     if !told.is_empty() {
-        out.push(Answer::Notice(told));
+        // once a session while its words are unchanged; an agent's commits share its session's id, and are told apart by its own
+        // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.notice_once_unchanged
+        let said = l7r_base::once::file(&common_of(Path::new(&root)), &event.input);
+        let key = format!("ledger-owed {}", field(&event.input, "agent_id"));
+        out = notice_once(said.as_deref(), key.trim_end(), &told, told.clone());
     }
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_complete
     if stages_ledger(cmd, &root, row.is_some(), c) {

@@ -60,7 +60,7 @@ fn a_running_page_queue_s_rounds_are_left_to_it() {
         put(&git.join("arbiter-owed.json"), &text);
     };
     owe(&rows);
-    let said = arbiter(&d, &Reads::made(&d, "")).unwrap();
+    let said = arbiter(&d, &Reads::made(&d, ""), None).unwrap();
     let named = said.lines().last().unwrap();
     assert_eq!(
         named,
@@ -68,19 +68,19 @@ fn a_running_page_queue_s_rounds_are_left_to_it() {
     );
     rows.retain(|t, _| t.contains("modal:1@") || t.contains("modal:2@"));
     owe(&rows);
-    assert_eq!(arbiter(&d, &Reads::made(&d, "")), None);
+    assert_eq!(arbiter(&d, &Reads::made(&d, ""), None), None);
     rows.insert(
         "ask:521-route".to_owned(),
         json!({"kind": "ask", "feature": "521-money"}),
     );
     owe(&rows);
-    assert!(arbiter(&d, &Reads::made(&d, ""))
+    assert!(arbiter(&d, &Reads::made(&d, ""), None)
         .unwrap()
         .ends_with("\n  ask:521-route"));
     // the queue ended: its rounds are the session's
     std::fs::remove_file(runner).unwrap();
     assert_eq!(
-        arbiter(&d, &Reads::made(&d, ""))
+        arbiter(&d, &Reads::made(&d, ""), None)
             .unwrap()
             .matches("round:")
             .count(),
@@ -94,5 +94,5 @@ fn a_running_page_queue_s_rounds_are_left_to_it() {
         json!({"kind": "round", "unit": unit}),
     );
     owe(&rows);
-    assert_eq!(arbiter(&d, &Reads::made(&d, "")), None);
+    assert_eq!(arbiter(&d, &Reads::made(&d, ""), None), None);
 }

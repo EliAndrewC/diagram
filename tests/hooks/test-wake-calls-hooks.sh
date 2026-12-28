@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# test-wake-calls-hooks.sh - prove wake-calls-hooks still bites (feature 470 T60): the coordinating session's fifth tool-calling turn
-# since a task-notification is noticed, naming the count and the one-call batch, once a wake (468 T107); its fourth turn, a turn's
-# second parallel call, a subagent and a clone with no pool pass; a Stop writes the wake's Phase line; the ninth command of its own in a row is refused (S1780). Red when the guard is deleted: no notice, no line.
+# test-wake-calls-hooks.sh - prove wake-calls-hooks still bites (feature 470 T60): the GM's mid-turn message is told
+# once; a long wake is told nothing of its count, and a clone with no pool passes; a Stop writes the wake's Phase line; the ninth command of its own in a row is refused (S1780). Red when the guard is deleted: no notice, no line.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/wake-calls-hooks.sh"
 pass=0 fail=0
@@ -40,23 +39,13 @@ expect_notice() {  # <agent> <id> <words>
 }
 expect_quiet() {  # <agent> <id>
   run "$1" PreToolUse "$2"
-  if [ "$RC" -eq 0 ] && ! grep -qF 'WAKE NOTICE' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected no notice for $2, got rc=$RC: $OUT"; fi
+  if [ "$RC" -eq 0 ] && [ -z "$OUT" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected no notice for $2, got rc=$RC: $OUT"; fi
 }
 
-# --- the notice past the bar
-# Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
-transcript 4
-expect_quiet "" u4
-transcript 5
-expect_notice "" u5 'WAKE NOTICE: turn 5 since the 11:22Z task-notification woke you (bar 4)'
-grep -qF -- '(reads, brief, dispatch) as parallel calls in ONE message' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the notice lacks its batch: $OUT"; }
-expect_quiet "" u5b
-# 468 T107: said once a wake - the wake's next turn past the bar is quiet
+# --- a long wake is told nothing of its count: the notice past 4 turns is retired (S139)
+# Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 transcript 6
 expect_quiet "" u6
-transcript 5
-expect_quiet a1 u5
-WAKE_CALLS_BAR=9 expect_quiet "" u5
 
 # --- a hunt by hand past the setting: the ninth command in a row refused with the one that hands it over
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over.
@@ -75,7 +64,7 @@ if grep -qs '"src":"coordinator-wake"' "$W"/events/*.jsonl && grep -qs '"turns":
 # --- a message typed mid-turn
 # Asserts GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told.
 # Asserts GM_MESSAGE_ACKNOWLEDGED.text_is_no_bar.
-# 477 T353: a message the GM typed mid-turn (a queued_command attachment, origin human) is told once, quoted, below the bar too;
+# 477 T353: a message the GM typed mid-turn (a queued_command attachment, origin human) is told once, quoted;
 # a line of text after it is no bar (a hook cannot tell an acknowledgement from a progress line)
 mid() {  # mid <with a line of text after it: 1 or "">
   {
@@ -93,7 +82,7 @@ run "" PreToolUse v2
 grep -qF 'GM MESSAGE' <<< "$OUT" && { fail=$((fail+1)); echo "FAIL: the same message told twice: $OUT"; } || pass=$((pass+1))
 
 # --- a clone with no pool passes, and an empty input
-# Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
+# Asserts TOOL_CALLS_BATCHED.wake_count_logged.
 rm "$C/.git/builder-pool.json"
 expect_quiet "" u5
 

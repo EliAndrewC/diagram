@@ -11,7 +11,7 @@
 // ```text
 // ledger-owed [--log <jsonl>] [--ledger <folder or .md>]
 //                                           list the unanswered passes, each with the row to add
-// ledger-owed ... --brief                   the count, the first row and the command for the rest (a commit's notice)
+// ledger-owed ... --brief                   one line, the count and the commands (a commit's notice); with --refuse, the first row too
 // ledger-owed --write "<where the session recorded what it did>" [--session <sid>]
 //                                           append each unanswered pass's row, filled from the agent's own reply
 // ledger-owed --write ... --by-hand         `make ledger-owed WRITE=`: leaves the rows that a hand-in or a filing writes
@@ -281,6 +281,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         landing: p.text("--landing", ""),
         tasks: p.text("--tasks", ""),
         shown: if p.on("--brief") { 1 } else { usize::MAX },
+        told: p.on("--brief") && !p.on("--refuse"),
         pick: pick::Pick::new(p.text("--subject", ""), p.text("--agent", "")),
         commit: p.text("--commit", ""),
         before: p.text("--before", ""),
@@ -352,6 +353,8 @@ struct Opts<'a> {
     tasks: &'a str,
     // how many owed rows the listing shows: every one, or only the first under `--brief`
     shown: usize,
+    // whether what is owed is told in one line: a commit's notice, `--brief` with no `--refuse`
+    told: bool,
     // the passes a write is filtered to
     pick: pick::Pick,
     // the message a write's own rows are committed under, alone (`own_commit.rs`); "" for no commit
@@ -460,6 +463,9 @@ fn answered<'a>(
         note += &said;
         listed
     };
+    if o.told {
+        return Ok(reply(told_line(o, owed.len()), String::new(), 0));
+    }
     if owed.is_empty() {
         return Ok(reply(note, String::new(), 0));
     }
@@ -528,12 +534,32 @@ fn to_list(
     Ok((listed, note))
 }
 
+// A commit's notice of `n` owed passes, "" for none. It names neither a row nor the open tasks whose own landings write theirs: of
+// 1,108 notices that did, 1.4% were acted on in the next turn.
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told
+fn told_line(o: &Opts, n: usize) -> String {
+    if n == 0 {
+        return String::new();
+    }
+    let day = before_words(o);
+    format!("ledger-owed: {n} check pass(es) have no row in the review ledger: `make ledger-owed{day}` lists them, WRITE=\"<where you recorded what you did>\" writes them\n")
+}
+
+// ` BEFORE=<day>` where the run was given a day, for the command it names.
+fn before_words(o: &Opts) -> String {
+    if o.before.is_empty() {
+        String::new()
+    } else {
+        format!(" BEFORE={}", o.before)
+    }
+}
+
 // The lines that name the owed passes, their count first.
 fn owed_lines(o: &Opts, owed: &[Pass]) -> String {
     let mut said = format!("ledger-owed: {} check pass(es) have no row in .tooling/logs/review-ledger/'s measured table - write them from each agent's reply: make ledger-owed WRITE=\"<where you recorded what you did>\"; or add each by hand, filling the ?s:\n", owed.len());
     // PROCESS: GUARD_MESSAGE_TERSE.list_capped
-    // Under `--brief` the notice is the count, the first row and the command for the rest: a commit shows it each time, and every
-    // row at once would fill the session's context.
+    // Under `--brief` a filing's refusal is the count, the first row and the command for the rest: every row at once would fill the
+    // session's context.
     let shown = &owed[..o.shown.min(owed.len())];
     for p in shown {
         said.push_str("  ");
@@ -541,11 +567,7 @@ fn owed_lines(o: &Opts, owed: &[Pass]) -> String {
         said.push('\n');
     }
     if shown.len() < owed.len() {
-        let day = if o.before.is_empty() {
-            String::new()
-        } else {
-            format!(" BEFORE={}", o.before)
-        };
+        let day = before_words(o);
         let _ = writeln!(
             said,
             "  ... `make ledger-owed{day}` lists all {}",

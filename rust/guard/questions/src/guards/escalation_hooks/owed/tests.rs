@@ -339,7 +339,7 @@ fn the_reminder_passes_an_item_a_running_agent_holds() {
 }
 
 // An owed round-arbiter trigger is named on the session's prompt, oldest first with its age and the command that rules it, beside
-// the owed list's line or alone. A builder's own reversal (its `by`) holds only that builder's dispatches and is not the
+// the owed list's line or alone, once while they stand. A builder's own reversal (its `by`) holds only that builder's dispatches and is not the
 // session's to rule, so it is left out.
 // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named.
 #[test]
@@ -373,12 +373,9 @@ fn a_prompt_names_the_owed_arbiter_triggers() {
     assert_eq!(prompt(""), [Answer::Print(want.clone())]);
     assert!(prompt("a1").is_empty());
     run(&["owe", &d.to_string_lossy(), "file it", "the landing"]);
-    assert_eq!(
-        prompt(""),
-        [Answer::Print(format!(
-            "owed: 1 open, none due - `make owed`\n{want}"
-        ))]
-    );
+    // the triggers unchanged, the next prompt says the owed list's line alone
+    let list = "owed: 1 open, none due - `make owed`";
+    assert_eq!(prompt(""), [Answer::Print(list.to_owned())]);
     // one, and a row with no clock, said once with no age
     let one = json!({"ask:a-b": {"kind": "ask"}});
     std::fs::write(d.join(".git/arbiter-owed.json"), one.to_string()).unwrap();
@@ -394,6 +391,41 @@ fn a_prompt_names_the_owed_arbiter_triggers() {
         prompt(""),
         [Answer::Print(format!("{rule}ask:y (1m); round:z (1m)"))]
     );
+}
+
+// Catches the owed triggers said on every prompt, 1,017 times on 2026-12-24 where the list had changed 130 times: a session is told once
+// until one is added or ruled, whatever their ages, and again where they come back after none stood.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_said_once.
+#[test]
+fn the_owed_triggers_are_said_once_until_one_is_added_or_ruled() {
+    let d = world("arbiter-once");
+    let session = |id: &str| l7r_base::once::file(&d.join(".git"), &json!({"session_id": id}));
+    let owe = |names: &[&str]| {
+        let rows: serde_json::Map<String, serde_json::Value> = names
+            .iter()
+            .map(|n| ((*n).to_owned(), json!({"kind": "ask", "t": 999_000.0})))
+            .collect();
+        let text = serde_json::Value::Object(rows).to_string();
+        std::fs::write(d.join(".git/arbiter-owed.json"), text).unwrap();
+    };
+    let told = |id: &str, now: &str| {
+        l7r_text::env::set("L7R_OWED_NOW", now);
+        super::arbiter(&d, &Reads::made(&d, ""), session(id).as_deref()).is_some()
+    };
+    owe(&["ask:a", "ask:b", "ask:c", "ask:d"]);
+    assert!(told("s1", "1000000"));
+    // an hour on, the ages differ and the triggers do not; another session has not been told
+    assert!(!told("s1", "1003600"));
+    assert!(told("s2", "1003600"));
+    // one past the three named is swapped for another: the line's count is the same, the triggers are not
+    owe(&["ask:a", "ask:b", "ask:c", "ask:e"]);
+    assert!(told("s1", "1003600"));
+    owe(&["ask:a"]);
+    assert!(told("s1", "1003600"));
+    owe(&[]);
+    assert!(!told("s1", "1003600"));
+    owe(&["ask:a"]);
+    assert!(told("s1", "1003600"));
 }
 
 // A plan review's trigger whose task a builder's tree holds is that builder's to rule, so it is left out: told of it, the session
@@ -421,14 +453,14 @@ fn a_plan_trigger_whose_task_a_builder_holds_is_not_the_session_s() {
     std::fs::create_dir_all(d.join(".worktrees/b1")).unwrap();
     owe(json!({round: {"kind": "round", "feature": "489-next"}}));
     pool("489", &["T77", "T78"]);
-    assert_eq!(arbiter(&d, &Reads::made(&d, "")), None);
+    assert_eq!(arbiter(&d, &Reads::made(&d, ""), None), None);
     // a repair spanning features holds another feature's task under its number
     pool("494", &["T1", "489:T78"]);
-    assert_eq!(arbiter(&d, &Reads::made(&d, "")), None);
+    assert_eq!(arbiter(&d, &Reads::made(&d, ""), None), None);
     // a free tree, another feature's T78, another task
     for (feature, tasks) in [("", &[][..]), ("494", &["T78"]), ("489", &["T7"])] {
         pool(feature, tasks);
-        let said = arbiter(&d, &Reads::made(&d, "")).unwrap_or_default();
+        let said = arbiter(&d, &Reads::made(&d, ""), None).unwrap_or_default();
         assert!(said.contains(round), "{tasks:?}");
     }
     // an ask about the plan review (REVIEW=plan) is judged as its round is; any other ask is the session's whoever holds the task
@@ -437,7 +469,7 @@ fn a_plan_trigger_whose_task_a_builder_holds_is_not_the_session_s() {
         "ask:489-t78-third": {"kind": "ask", "feature": "489-next", "review": "plan"},
         "ask:489-T78-route": {"kind": "ask", "feature": "489-next"},
     }));
-    let said = arbiter(&d, &Reads::made(&d, "")).unwrap();
+    let said = arbiter(&d, &Reads::made(&d, ""), None).unwrap();
     assert!(said.contains("ask:489-T78-route"), "{said}");
     assert!(!said.contains("t78-third"), "{said}");
 }
@@ -557,9 +589,9 @@ fn the_prompt_leaves_out_a_trigger_whose_task_is_ticked_on_staging() {
         std::fs::write(d.join(".git/arbiter-owed.json"), text).unwrap();
     };
     owe(&["T1", "T2"]);
-    assert!(arbiter(&d, &Reads::made(&d, ""))
+    assert!(arbiter(&d, &Reads::made(&d, ""), None)
         .unwrap()
         .ends_with("\n  ask:500-T2-route"));
     owe(&["T1"]);
-    assert_eq!(arbiter(&d, &Reads::made(&d, "")), None);
+    assert_eq!(arbiter(&d, &Reads::made(&d, ""), None), None);
 }

@@ -817,7 +817,10 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
                 questions::note_now(&clone, prompt, (his, unstarted))
             }),
             part("owed", || owed::note(&clone, &reads, his)),
-            part("arbiter", || owed::arbiter(&clone, &reads)),
+            part("arbiter", || {
+                let said = l7r_base::once::file(&common, &event.input);
+                owed::arbiter(&clone, &reads, said.as_deref())
+            }),
             unasked,
             day,
             miss::day::page_said(&common),

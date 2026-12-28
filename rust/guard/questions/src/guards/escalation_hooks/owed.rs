@@ -416,11 +416,17 @@ fn age(seconds: u64) -> String {
     }
 }
 
+// The key of the owed triggers in the session's said-once record.
+const ARBITER_OWED: &str = "arbiter-owed";
+
 // The owed arbiter triggers that are the session's to rule (`checks::arbiter::to_rule`, asked in `reads`), oldest first - [`NOTED`],
 // then a count - each with its age, and the command that rules them; nothing while none is owed. Without this a trigger can stand
-// unruled for hours while every prompt says `none due`.
+// unruled for hours while every prompt says `none due`. A session is told once until a trigger is added or ruled, by its record
+// `said` (`once::file`; a payload with no session id has none, and is told each time). Its key is every trigger's name, not the
+// line's words, whose ages change by the minute and whose count hides which ones stand.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_trigger_named
-pub(crate) fn arbiter(clone: &Path, reads: &Reads) -> Option<String> {
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.owed_said_once
+pub(crate) fn arbiter(clone: &Path, reads: &Reads, said: Option<&Path>) -> Option<String> {
     let now = now();
     let mut rows: Vec<(f64, String)> = l7r_check_rounds::checks::arbiter::owed(clone)
         .into_iter()
@@ -428,9 +434,17 @@ pub(crate) fn arbiter(clone: &Path, reads: &Reads) -> Option<String> {
         .map(|(t, v)| (v.get("t").and_then(Value::as_f64).unwrap_or(f64::NAN), t))
         .collect();
     if rows.is_empty() {
+        // a trigger that comes back after none stood is told again
+        l7r_base::once::clear(said, ARBITER_OWED);
         return None;
     }
     rows.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    let mut names: Vec<&str> = rows.iter().map(|(_, t)| t.as_str()).collect();
+    names.sort_unstable();
+    let at = i64::try_from(now).unwrap_or(0);
+    if l7r_base::once::repeat(said, ARBITER_OWED, &names.join("\n"), at).is_some() {
+        return None;
+    }
     let more = rows.len().saturating_sub(NOTED);
     let mut named: Vec<String> = rows
         .into_iter()

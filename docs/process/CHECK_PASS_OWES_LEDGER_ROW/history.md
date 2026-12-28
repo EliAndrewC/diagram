@@ -150,3 +150,13 @@
 - **Rejected**: the old path read as well: a build from before a move cannot know the new one.
 - **Rejected**: the hand-in refused: its builder can mend neither the build nor the move, and the landing writes the rows it lacks.
 - **Reopens**: a ledger folder that a hand-in made anew, or a standalone hand-in's row for a pass of another task.
+
+## 2026-12-28: a commit's notice is one line, once while unchanged (S139)
+
+- **Weighed**: the notice with its first row and the open tasks' line at each commit, against one line, said once a session.
+- **Taken**: `commit_told` and `notice_once_unchanged`. Of 2,620 notices of 2026-12-21 to 2026-12-28, 972 gave a count that the session's
+  transcript had not just been given.
+- **Rejected**: no notice at all: the filing's refusal comes a day later, when the session that ran the check may have ended.
+- **Reopens**: `make file-staged` refused under `push_refuses` more often than before, for passes of a session that was told once.
+- **Measurements**: F494's `measurements/2026-12-25/494-t15-hook-output-cost/results.md`;
+  `measurements/2026-12-28/s139-notices/results.md`.

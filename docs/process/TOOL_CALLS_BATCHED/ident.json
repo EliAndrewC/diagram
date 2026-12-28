@@ -5,16 +5,16 @@
     {"name": "BATCH_THRESHOLD", "value": 3, "date": "2026-08-08", "measurement": null, "at": "rust/guard/tree_rules/src/guards/batching_hooks.rs:Config.from_env"},
     {"name": "BATCH_WINDOW", "value": 6, "date": "2026-08-08", "measurement": null, "at": "rust/guard/tree_rules/src/guards/batching_hooks.rs:Config.from_env"},
     {"name": "BATCH_CHEAP_MS", "value": 2000, "date": "2026-07-25", "measurement": null, "at": "rust/guard/tree_rules/src/guards/batching_hooks.rs:Config.from_env"},
-    {"name": "BATCH_SAME_TURN_MS", "value": 3000, "date": "2026-07-25", "measurement": null, "at": "rust/guard/tree_rules/src/guards/batching_hooks.rs:Config.from_env"},
-    {"name": "WAKE_CALLS_BAR", "value": 4, "date": "2026-12-02", "measurement": null, "at": "rust/guard/questions/src/guards/wake_calls_hooks.rs:BAR"}
+    {"name": "BATCH_SAME_TURN_MS", "value": 3000, "date": "2026-07-25", "measurement": null, "at": "rust/guard/tree_rules/src/guards/batching_hooks.rs:Config.from_env"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S139", "rule": "wake_count_logged", "figures": {"works": {"by_hand": "the session: WAKE NOTICE lines in transcripts since the landing; 189 in the four days 2026-12-25 to 2026-12-28, above 0 is a miss", "no_command": "it reads every transcript for minutes, which no report does"}, "unbroken": {"by_hand": "the session: the median tool-calling turns a task-notification wake over the coordinator-wake lines of the event log since the landing; 2 on 2026-12-28, above 4 is a miss", "no_command": "it reads every transcript for minutes, which no report does", "ongoing": true}, "used": {"by_hand": "the session: coordinator-wake lines of the event log since the landing; none in a day the coordinating session worked is a miss", "no_command": "it reads every transcript for minutes, which no report does"}}},
     {"kind": "event", "case": "a refusal of a lookup that depended on the one before it in over 5 of the last 100 landed tasks (a GUESS; a bound, each refusal taken as a task), as make guard-log GUARD=batching EVENT=blocked shows"},
     {"kind": "event", "case": "a median above 4 tool-calling turns a task-notification wake over the wakes of the last 100 landed tasks (a GUESS), as make task-time shows"}
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/tree_rules/src/guards/batching_hooks.rs refuses a run of single bare reads and gives a notice from one turn before"},
-    {"kind": "tool", "what": "rust/guard/questions/src/guards/wake_calls_hooks.rs gives the coordinating session one notice a wake past the bar, and logs each wake's count"}
+    {"kind": "tool", "what": "rust/guard/questions/src/guards/wake_calls_hooks.rs logs each wake's count of the coordinating session"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "make guard-log GUARD=batching over the last 14 days: the notices and refusals counted, each refusal's session read for a lookup that depended on the one before (measurements/results/<run>/commands.txt)"},

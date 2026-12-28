@@ -278,7 +278,8 @@ rc=0; final_stop 'Briefed the repair.' || rc=$?
 out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "with none due, every prompt carries one short count, holding nothing (468 T106)" || no "the prompt's note" "$out"
 jq -nc '{"ask:lane-477-T241":{kind:"ask",t:974741},"reversal:/b/a.rs":{kind:"reversal",by:"a1",sid:"s",t:1}}' > "$FIXG/arbiter-owed.json"
 out=$(prompt_call); want=$(printf 'owed: 1 open, none due - `make owed`\nARBITER OWED - rule each: make arbiter-bundle TRIGGER="<it>", dispatch `round-arbiter` on its MANIFEST:\n  ask:lane-477-T241 (7h)')
-[ "$out" = "$want" ] && ok "an owed arbiter trigger is named on every prompt with its age, a builder's own reversal left out (477 T276)" || no "the arbiter's owed trigger not named" "$out"
+[ "$out" = "$want" ] && ok "an owed arbiter trigger is named on the prompt with its age, a builder's own reversal left out (477 T276)" || no "the arbiter's owed trigger not named" "$out"
+out=$(prompt_call); [ "$out" = 'owed: 1 open, none due - `make owed`' ] && ok "...and once while no trigger is added or ruled (S139)" || no "the arbiter's owed trigger said again unchanged" "$out"
 ( unset L7R_PROMPT_READS; rm -f "$FIXG/l7r-prompt-reads.json"; prompt_call > "$FIX/../first"
   for _ in $(seq 200); do [ -e "$FIXG/l7r-prompt-reads.json" ] && break; sleep 0.05; done; prompt_call > "$FIX/../second" )
 [ "$(cat "$FIX/../first")" = 'owed: 1 open, none due - `make owed`' ] && [ "$(cat "$FIX/../second")" = "$want" ] &&

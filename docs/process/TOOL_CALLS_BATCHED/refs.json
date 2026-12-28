@@ -87,11 +87,7 @@
     },
     {
       "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
-      "citation": "// PROCESS: TOOL_CALLS_BATCHED.wake_turns_noticed"
-    },
-    {
-      "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
-      "citation": "// PROCESS: TOOL_CALLS_BATCHED.wake_turns_noticed"
+      "citation": "// PROCESS: TOOL_CALLS_BATCHED.wake_count_logged"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
@@ -192,6 +188,10 @@
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "S139"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "S2167"
     },
     {
@@ -257,6 +257,10 @@
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
       "name": "tests/hooks/test-wake-calls-hooks.sh"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "name": "S139"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/measurements/results/2026-12-24T03-24-00Z/commands.txt",
@@ -334,7 +338,7 @@
     },
     {
       "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/CLAUDE.md",
-      "rule": "TOOL_CALLS_BATCHED.wake_turns_noticed"
+      "rule": "TOOL_CALLS_BATCHED.wake_count_logged"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -401,16 +405,8 @@
       "rule": "TOOL_CALLS_BATCHED.wake_count_logged"
     },
     {
-      "file": "rust/guard/questions/src/guards/wake_calls_hooks.rs",
-      "rule": "TOOL_CALLS_BATCHED.wake_turns_noticed"
-    },
-    {
       "file": "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
       "rule": "TOOL_CALLS_BATCHED.wake_count_logged"
-    },
-    {
-      "file": "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
-      "rule": "TOOL_CALLS_BATCHED.wake_turns_noticed"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
@@ -479,10 +475,6 @@
     {
       "file": "tests/hooks/test-wake-calls-hooks.sh",
       "rule": "TOOL_CALLS_BATCHED.wake_count_logged"
-    },
-    {
-      "file": "tests/hooks/test-wake-calls-hooks.sh",
-      "rule": "TOOL_CALLS_BATCHED.wake_turns_noticed"
     }
   ]
 }

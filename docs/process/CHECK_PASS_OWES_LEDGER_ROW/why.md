@@ -33,9 +33,13 @@ prints wall and tokens, and the class is geometric, judgment, paperwork or nothi
 longer be known, such as the class of a pass whose transcript is gone and whose reply was not kept. A cell that can still be filled
 is no case for it, and an author-missed cell never is, since it takes `-`.
 
-`commit_told` never refuses, since the commit in hand may have nothing to do with the check. It shows the count, the first row and
-the command for the rest, so the notice stays short however many are owed. It asks the gate binary there is and builds none, so that
+`commit_told` never refuses, since the commit in hand may have nothing to do with the check. It shows the count and
+the commands alone: with the first row and the open tasks whose own landings write theirs, it was 489 tokens in the median and acted on
+in the next turn after 1.4% of 1,108 notices. It asks the gate binary there is and builds none, so that
 a commit never waits on a build; a tree with none is told nothing, and the push or the filing asks for the rows all the same.
+
+`notice_once_unchanged` is there because a count already told asks for nothing new. The filing refuses for an old row all the same, so
+silence loses none. An agent's commits carry its session's id, and what one agent was told its session was not.
 
 `slow_listing_told_late` exists because the list refuses nothing and made every commit wait: 21.4 s and 6.4 s in two timings at a load
 of about 200, and in one session 114 runs over a second, 15.2 s in the median. One second is a GUESS, enough on an idle

@@ -133,3 +133,14 @@
 - **Rejected**: a stricter guard: single bare lookups are 3.7% of tool turns.
 - **Reopens**: a trial with the notice off for every other builder, the one way to its whole effect, which the transcripts kept cannot give.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md`, section 1.
+
+## 2026-12-28: the notice on a wake's turns is retired (S139)
+
+- **Weighed**: `wake_turns_noticed` kept, its bar of 4 raised, or the notice retired.
+- **Taken**: retired, with its setting `WAKE_CALLS_BAR`; `wake_count_logged` stands. The turn after the notice sent several calls 18.6%
+  of the time, against 35.7% after any other notice. A task-notification wake takes 2 turns in the median, and 25 of the 325 of 2026-12-26
+  to 2026-12-28 ran past 4.
+- **Rejected**: a higher bar: nothing shows that the same words work better on a longer wake.
+- **Reopens**: a median above 4 turns a task-notification wake over the wakes of the last 100 landed tasks (a GUESS).
+- **Measurements**: F494's `measurements/2026-12-25/494-t15-hook-output-cost/results.md`; the wakes by the `coordinator-wake` lines of the
+  event log.

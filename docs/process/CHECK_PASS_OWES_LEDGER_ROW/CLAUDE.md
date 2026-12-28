@@ -12,7 +12,8 @@ Every pass of a check owes a measured row in the review ledger, so how often the
 - `row_complete`: a commit staging a measured row short of its check, class, author-missed or cost cell is refused,
   and so is one staging the ledger while a month file of it cannot be read, that file named: `LEDGER_LINT_OK="<reason>"` in the
   command, for a row that cannot carry a cell or a file that must be committed unread.
-- `commit_told`: a commit is told how many passes have no row, with the first; never refused for it.
+- `commit_told`: a commit is told in one line how many passes have no row and the command that lists them; never refused for it.
+- `notice_once_unchanged`: a session, and each agent in it, is told that line once while the count is unchanged.
 - `slow_listing_told_late`: a commit waits one second at most (`WAIT`, a GUESS) for that list. A slower one runs on by itself, and its
   words are what every commit in any tree is told for the next hour (`KEPT_FOR`, a GUESS), no second list started meanwhile.
 - `push_refuses`: a push that is not the lane's is refused until each pass has its row, and the session's

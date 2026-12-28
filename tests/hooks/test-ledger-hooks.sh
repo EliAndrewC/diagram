@@ -98,13 +98,16 @@ printf '%s\n' '{"date": "2026-10-10", "check": "glyph-check", "subject": "copse"
 printf 'y\n' > "$FIX/other.md"; git -C "$FIX" add other.md
 run 'git commit -m other'
 [ "$RC" -eq 0 ] && ok "an unrelated commit is not refused" || no "the report refused a commit" "(rc=$RC) $OUT"
-case "$OUT" in *"ledger-owed: 1 check pass"*"| 2026-10-10 | glyph-check | copse | ? |"*) ok "...and names the pass with the row to add" ;; *) no "no report" "$OUT" ;; esac
-# 451 T170: many owed passes are their count, the first row and the command for the rest - one commit's notice had been 7,547 characters
+case "$OUT" in *"ledger-owed: 1 check pass"*'`make ledger-owed` lists them'*) ok "...and gives the count and the command that lists them" ;; *) no "no report" "$OUT" ;; esac
+# Asserts CHECK_PASS_OWES_LEDGER_ROW.notice_once_unchanged.
+run 'git commit -m other'
+[ -z "$OUT" ] && ok "...once a session while it is unchanged (S139)" || no "the same count was said twice" "$OUT"
+# 451 T170, S139: many owed passes are one line, their count and the commands - one commit's notice had been 7,547 characters
 for i in $(seq 2 23); do printf '{"date": "2026-10-10", "check": "glyph-check", "subject": "copse-%s", "agent": "a%s", "wall": "80 s", "tokens": "244k in (199k cached) / 7.8k out"}\n' "$i" "$i"; done >> "$FIX/.git/check-passes.jsonl"
 run 'git commit -m other'
-case "$OUT" in *"ledger-owed: 23 check pass"*"| glyph-check | copse | ? |"*'`make ledger-owed` lists all 23'*) ok "...23 owed: the count, the first row and the command for the rest" ;; *) no "23 owed not summarized" "$OUT" ;; esac
-case "$OUT" in *"copse-2 "*|*"copse-23"*) no "a row past the first was printed" "$OUT" ;; *) ok "...and no row past the first" ;; esac
-[ "${#OUT}" -lt 1000 ] && ok "...in under 1,000 characters" || no "23 owed took ${#OUT} characters" "$OUT"
+case "$OUT" in *"ledger-owed: 23 check pass"*'`make ledger-owed` lists them'*) ok "...23 owed, a changed count: said again" ;; *) no "23 owed not summarized" "$OUT" ;; esac
+case "$OUT" in *"copse"*) no "a row was printed" "$OUT" ;; *) ok "...and no row" ;; esac
+[ "${#OUT}" -lt 400 ] && ok "...in under 400 characters" || no "23 owed took ${#OUT} characters" "$OUT"
 head -1 "$FIX/.git/check-passes.jsonl" > "$FIX/.git/check-passes.jsonl.1" && mv "$FIX/.git/check-passes.jsonl.1" "$FIX/.git/check-passes.jsonl"
 printf '%s%s\n' "$HEAD_TXT" '| 2026-10-10 | glyph-check | copse | PASS | caught nothing | nothing | - | nothing | 80 s | 244k in (199k cached) / 7.8k out |' > "$FIX/.tooling/logs/review-ledger/2026-10.md"
 run 'git commit -m other'

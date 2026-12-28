@@ -83,7 +83,7 @@ only change is a name or a path carries the verdict of the one it replaces, with
 printing the message, its length, its budget and the fix: `make guard-messages BUNDLE=1`, one `message-check` dispatch on the bundle,
 `make guard-messages KEY=<key> VERDICT=PASS BY="<agent id>"` (past the budget, only with `OVER="<why every word is needed>"`
 from the check). Writing one: say what was refused or done and what to do; keep the fix command and the escape in full the first
-time; a list growing with its input shows `l7r_base::listed::SHOWN` items (2; 1 in ledger-owed's and blocked-fetch's notices),
+time; a list growing with its input shows `l7r_base::listed::SHOWN` items (2; 1 in blocked-fetch's notice),
 then `and N more:` with the command that prints them all (or the `cat` of a kept file), each item whole, by calling
 `l7r_base::listed` - whole where the cap saves nothing, the file cannot be written, or the list is its fix command's argument;
 a command run by hand prints every item; a repeat unchanged is one line

@@ -219,6 +219,36 @@ fn a_pass_with_no_row_is_reported_never_refused() {
     assert!(matches!(&got[..], [Answer::Notice(t)] if t.contains("ledger-owed")));
 }
 
+// Catches the notice repeated at each commit: a session is told once while the words stand, again when they change, and an agent under
+// the same session id is told for itself. A commit that is refused has told nothing.
+#[test]
+fn an_unchanged_owed_report_is_said_once_a_session() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.notice_once_unchanged.
+    let (_dir, at, tree) = world("once");
+    let owed = tree.parent().unwrap().join("owed");
+    let commit = |agent: &str, passes: bool| {
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"session_id": "s1", "agent_id": agent, "tool_input": {"command": "git commit -m x"}}),
+        };
+        let got = judge(&e, &Session::from_input(&e.input), &ctx(&at, &tree));
+        for a in &got {
+            if let (Answer::OnPass(p), true) = (a, passes) {
+                (p.apply)(&p.with);
+            }
+        }
+        !got.is_empty()
+    };
+    std::fs::write(&owed, "ledger-owed: 1 check pass").unwrap();
+    assert!(commit("", false));
+    assert!(commit("", true));
+    assert!(!commit("", true));
+    assert!(commit("a1", true));
+    assert!(!commit("a1", true));
+    std::fs::write(&owed, "ledger-owed: 2 check passes").unwrap();
+    assert!(commit("", true));
+}
+
 // The owed report runs the gate binary there is and never builds one (`ask_gate_apart`'s `L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`): a
 // stale gate rebuilt inside the hook would hold the commit for most of a minute.
 #[test]

@@ -478,14 +478,12 @@ fn an_open_task_s_recorded_plan_review_is_its_own_landing_s_and_no_other_push_s(
     );
     let rows = std::fs::read_to_string(env.cwd.join(".tooling/logs/review-ledger.md")).unwrap();
     assert!(rows.contains("CLEAR recorded for T7") && !rows.contains("CLEAR recorded for T2"));
-    // the listing and the commit's notice: T2's review is left, never offered to WRITE=
-    for brief in [&[][..], &["--brief"][..]] {
-        let listed = cli(&args(&[&L[..], brief].concat()), &env);
-        let said = format!("{}{}", listed.stdout, listed.stderr);
-        assert_eq!(listed.code, 0);
-        assert!(said.starts_with(left));
-        assert!(!said.contains("have no row"));
-    }
+    // the listing: T2's review is left, never offered to WRITE=; the commit's notice says nothing of it
+    let listed = cli(&args(&L), &env);
+    let said = format!("{}{}", listed.stdout, listed.stderr);
+    assert_eq!((listed.code, said.as_str()), (0, left));
+    let told = cli(&args(&[&L[..], &["--brief"]].concat()), &env);
+    assert_eq!((told.code, told.stdout.as_str()), (0, ""));
     // the check of another landing leaves T2's review too, and a push that names none refuses on it
     let other = ["--refuse", "--landing", "449-x", "--tasks", "T5"];
     let check = cli(&args(&[&L[..], &other].concat()), &env);
@@ -526,7 +524,7 @@ fn a_recorded_plan_review_no_landing_writes_is_listed_as_the_next_push_s() {
         "agent-r7.jsonl",
         &transcript(&json!(gone), "CLEAR recorded for T7"),
     );
-    let listed = cli(&args(&[&L[..], &["--brief"]].concat()), &env);
+    let listed = cli(&args(&L), &env);
     assert_eq!(
         (listed.code, listed.stdout.as_str()),
         (0, "ledger-owed: 1 recorded plan review row(s) the next filing writes (make file-staged's --write-plan-reviews, 486 T09; 451 T231)\n")
@@ -644,7 +642,7 @@ fn a_second_notice_finds_its_transcripts_by_the_kept_costs() {
         &env.cwd.join("specs/open/features/449-x"),
         "- [ ] T1 one\n- [x] T5 five\n",
     );
-    let brief = args(&[&L[..], &["--brief"]].concat());
+    let brief = args(&L);
     let first = cli(&brief, &env);
     assert!(
         first.stdout.contains("1 recorded plan review row(s)")
@@ -678,7 +676,7 @@ fn a_plan_review_s_quoted_verdict_is_kept_with_its_cost() {
         "agent-r7.jsonl",
         &transcript(&json!(gone), "CLEAR recorded for T7"),
     );
-    let brief = args(&[&L[..], &["--brief"]].concat());
+    let brief = args(&L);
     let first = cli(&brief, &env);
     let said = &first.stdout;
     assert!(said.contains("1 recorded plan review row(s)"), "{said}");
