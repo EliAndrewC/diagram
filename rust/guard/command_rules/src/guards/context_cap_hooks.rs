@@ -716,7 +716,7 @@ fn band_refusal((tokens, cap): (u64, u64), handoff: &Path, what: &str) -> String
 Refused: {what}.\n\
 Still allowed: make {make}; git status, git diff; Read, Grep; head, tail, grep, cut, cat, echo, ls, wc, sort, tr, date, and\n\
 sed or awk that write no file; cd, export; an Edit of its own plan section; the one plan review `make decide` or\n\
-`make plan-delta` prints (spec-fidelity, its prompt opening MODE 4: PLAN REVIEW).\n\
+`make plan-delta` prints (its prompt opening MODE 4: PLAN REVIEW).\n\
 Code still owed goes in the handoff's Write, for a fresh builder, the one call let through past {ceiling}:\n\n       {path}\n\n\
 {HOLDS}\n\n\
 Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in a Bash command.\n"

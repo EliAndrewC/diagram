@@ -46,6 +46,8 @@ pub use {
     record::{feature_task, task_ids, Accepted},
 };
 mod request;
+mod second;
+pub use second::owed as second_read_owed;
 mod sections;
 mod show;
 mod small;
@@ -405,6 +407,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         }
     }
     let mut stands = false;
+    let mut dispatched = false;
     // a plan review sent before the rule had an agent of its own may still be settled by its answers
     if unasked.is_none() {
         match rule_first::alone::named::settle_plan(&dir, &lead, &section) {
@@ -428,23 +431,34 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     } else if status::review_stands(&dir, &members, &section) {
         // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
         stands = true;
-        Ok(format!("decide: the CLEAR verdict on {shown}'s section stands - no block of it is owed another review, so no bundle is built and nothing is to be dispatched (a repair of an ejected change rewrites its section first, which owes the review again)"))
+        Ok(
+            if let Some(why) = second::owed(&dir, &lead, Some(&section)) {
+                let asked = second::prompts(&dir, out_root, &lead, (true, ""));
+                match asked {
+                    Err(why) => return fail(why + "\n", 1),
+                    Ok(asked) if asked.is_empty() => format!("decide: {why}"),
+                    Ok(asked) => {
+                        dispatched = true;
+                        asked
+                    }
+                }
+            } else {
+                format!("decide: the CLEAR verdict on {shown}'s section stands - no block of it is owed another review, so no bundle is built and nothing is to be dispatched (a repair of an ejected change rewrites its section first, which owes the review again)")
+            },
+        )
     } else if members.len() > 1 {
-        bundle::task_prompt(&dir, out_root, &lead).map(|p| format!("{p} BUNDLE (451 T141): this one section is the plan of {shown}; judge every task in it - each of its items for each task where they differ, a finding naming the task it is about - and record its one verdict once, under {lead}: the record writes it under every task the section names."))
+        dispatched = true;
+        second::prompts(&dir, out_root, &lead, (false, &format!(" BUNDLE (451 T141): this one section is the plan of {shown}; judge every task in it - each of its items for each task where they differ, a finding naming the task it is about - and record its one verdict once, under {lead}: the record writes it under every task the section names.")))
     } else {
-        bundle::task_prompt(&dir, out_root, &lead)
+        dispatched = true;
+        second::prompts(&dir, out_root, &lead, (false, ""))
     };
     let prompt = prompt.map(|plan| {
-        if rules.is_empty() {
+        if !dispatched && rules.is_empty() {
             return plan;
         }
-        let plan = if plan.is_empty() || stands {
-            plan
-        } else {
-            format!("AGENT: {}\n{plan}", record::REVIEWER)
-        };
-        let all = rules.join("\n");
-        format!("{DISPATCHED}\n{all}\n{plan}").trim_end().to_owned()
+        let all: String = rules.iter().map(|r| format!("{r}\n")).collect();
+        format!("{DISPATCHED}\n{all}{plan}").trim_end().to_owned()
     });
     match prompt {
         Ok(text) => {
@@ -465,7 +479,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     }
 }
 
-// What opens the dispatches of `make decide` where one is not the plan's reviewer's.
+// What opens the dispatches of `make decide`.
 const DISPATCHED: &str = "decide: dispatch each prompt below, whole, to the agent its AGENT line names (`subagent_type`; `model` only where the line has MODEL), all in one message, in the background. The hand-in asks for the verdict of each. Edit nothing they judge until all have ended.";
 
 // What `make decide` says of the size of a builder's work, which settles whether it is reviewed; "" elsewhere and where nothing is changed.
@@ -610,8 +624,14 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
                     count(&out)
                 )
             }),
-        "record-task" => parse_file(&words[3])
-            .and_then(|r| record::record_task(&dir, &words[2], &r, &words[5], None))
+        "record-task" | "record-task-second" => parse_file(&words[3])
+            .and_then(|r| {
+                if words[0] == "record-task" {
+                    record::record_task(&dir, &words[2], &r, &words[5], None)
+                } else {
+                    second::record(&dir, &words[2], &r, &words[5])
+                }
+            })
             .map(|out| {
                 format!(
                     "plan-verdict: {} recorded for {name} {} ({} decision(s))\n",
@@ -782,7 +802,7 @@ fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
 }
 
 // The usage line `answer` gives for words it does not take, the three verbs `l7r_gate_plan_procedure` answers above it among them.
-pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | record | record-task | record-rule | record-blocks | hand-fix keep <commit> <answers> | hand-fix bundle <commit> | hand-fix record <commit> <json> --as <who> | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] [--lists] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-sort <ident> <verdict> <new> | procedure-apply <ident> <verdict>\n";
+pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | record | record-task | record-task-second | record-rule | record-blocks | hand-fix keep <commit> <answers> | hand-fix bundle <commit> | hand-fix record <commit> <json> --as <who> | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] [--lists] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-sort <ident> <verdict> <new> | procedure-apply <ident> <verdict>\n";
 
 #[expect(
     clippy::too_many_lines,
@@ -842,7 +862,9 @@ fn answer(
         // the guard log.
         ("decide" | "section-sha", 3) => once::held(|| decide(words, root, out_root, env)),
         ("record" | "record-blocks", 5) if words[3] == "--as" => record_verb(words, root),
-        ("record-task" | "record-rule" | "record-second", 6) if words[4] == "--as" => {
+        ("record-task" | "record-task-second" | "record-rule" | "record-second", 6)
+            if words[4] == "--as" =>
+        {
             record_verb(words, root)
         }
         ("section", 3..=5) => show::cli(words, root),

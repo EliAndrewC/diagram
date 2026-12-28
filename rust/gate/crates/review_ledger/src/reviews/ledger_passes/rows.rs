@@ -136,7 +136,8 @@ pub(super) fn session_of(p: &Pass, index: &mut Transcripts) -> String {
 // Where the transcript's first lines cannot be read as a prompt (`trace::prompt_in`).
 fn plan_place(p: &Pass, transcript: Option<&Path>, repo: &Path) -> Result<Option<String>, String> {
     let subject = text(p, "subject");
-    if !text(p, "check").starts_with("spec-fidelity") && text(p, "check") != "rule-check" {
+    let by = text(p, "check");
+    if !by.starts_with("spec-fidelity") && !["plan-review", "rule-check"].contains(&by) {
         return Ok(None);
     }
     let asked = format!("{subject}\n{}", super::trace::prompt_in(transcript)?);

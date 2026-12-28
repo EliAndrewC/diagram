@@ -6,6 +6,10 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use l7r_records::features::review_record::PLAN_REVIEW;
+
+use super::record::REVIEWER;
+
 // Every tree `git worktree list` names from `root`, `root` itself and a tool's own trees left out.
 pub(super) fn trees(root: &Path) -> Vec<PathBuf> {
     let here = std::fs::canonicalize(root).ok();
@@ -48,9 +52,14 @@ pub(super) fn hint(spec_dir: &Path, form: &str, holds: &dyn Fn(&str) -> bool) ->
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let root = &l7r_records::features::lookup::place_of(spec_dir).0;
     let n = feature.split('-').next().unwrap_or("");
+    let by = if form.starts_with("TASK=") {
+        PLAN_REVIEW
+    } else {
+        REVIEWER
+    };
     holding(&trees(root), &feature, holds).map_or_else(String::new, |t| {
         format!(
-            "; the text reviewed is in {} - record it there: make -C {} plan-verdict F={n} {form} FILE=<the same file> AS=spec-fidelity (451 T257)",
+            "; the text reviewed is in {} - record it there: make -C {} plan-verdict F={n} {form} FILE=<the same file> AS={by} (451 T257)",
             t.display(),
             t.display()
         )

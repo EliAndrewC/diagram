@@ -492,7 +492,7 @@ pub(crate) struct InFlight {
 }
 
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_awaited
-// The spec-fidelity review the builder launched whose notification has not come: its Agent call's result names the launched
+// The plan review the builder launched whose notification has not come: its Agent call's result names the launched
 // agent (`agentId: <id>`) and its transcript (`output_file: <path>`), its completion a `<task-id><id></task-id>` notification
 // later in the transcript.
 pub(crate) fn review_in_flight(own: &Path) -> Option<InFlight> {
@@ -509,7 +509,7 @@ pub(crate) fn review_in_flight(own: &Path) -> Option<InFlight> {
             if kind == Some("tool_use")
                 && b.pointer("/input/subagent_type")
                     .and_then(Value::as_str)
-                    .is_some_and(|t| ["spec-fidelity", "rule-check"].contains(&t))
+                    .is_some_and(|t| ["plan-review", "spec-fidelity", "rule-check"].contains(&t))
             {
                 calls.push(b.get("id").and_then(Value::as_str).unwrap_or("").to_owned());
             }
@@ -555,7 +555,7 @@ const NO_CLEAR_TAIL: &str =
 // it a builder may poll or end its turn. A why without that tail (a deferral alone, which names its own `make task-add`) owes no review, so
 // it is said as the gate gave it.
 fn refusal(why: &str, feature: &str, _task: &str) -> String {
-    let review = format!(", then dispatch the MODE 4 review it prints (subagent_type spec-fidelity, in the background; its notification wakes you), fix its findings, and file each deferral with `make task-add F={feature} TITLE=\"...\"`");
+    let review = format!(", then dispatch the MODE 4 review it prints (subagent_type as its AGENT line says, in the background; its notification wakes you), fix its findings, and file each deferral with `make task-add F={feature} TITLE=\"...\"`");
     let said = why.replacen(NO_CLEAR_TAIL, &review, 1);
     format!(
         "builder-stop: {said}\nA builder that cannot finish ends its final message with {TOKEN}=\"<reason: 2+ words, 8+ characters>\"; past the context cap it needs none - write the handoff and stop.\n"

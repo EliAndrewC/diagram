@@ -37,6 +37,8 @@ pub const CHECKS: &[&str] = &[
     "modal-depiction",
     "modal-form",
     "modal-research",
+    // the plan section of one task
+    "plan-review",
     // a process citation judged against its decision, impl-drift's twin, so a close-out's drift dispatch owes its row
     "process-drift",
     // a process ident of the new layout against the standards of `docs/process/process-format.md`, each finding a row

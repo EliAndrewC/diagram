@@ -165,18 +165,18 @@ const EVERY: u32 = 5;
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart
 const PAIRS: usize = 100;
 
-// The second verdicts kept in every feature's record beside that of `spec_dir`.
-fn pairs(spec_dir: &Path) -> usize {
+// The second verdicts, those of `map`, kept in every feature's record beside that of `spec_dir`.
+fn pairs(spec_dir: &Path, map: &str) -> usize {
     let here = review_record::path(spec_dir);
     let all = here.parent().and_then(|d| std::fs::read_dir(d).ok());
     let texts = all.into_iter().flatten().flatten().filter_map(|f| {
         let json = f.path().extension().is_some_and(|e| e == "json");
         // the records are large, and most hold none
         let text = json.then(|| std::fs::read_to_string(f.path()).ok())??;
-        text.contains(SECONDS).then_some(text)
+        text.contains(map).then_some(text)
     });
     let kept = |t: String| {
-        serde_json::from_str::<Value>(&t).ok()?[SECONDS]
+        serde_json::from_str::<Value>(&t).ok()?[map]
             .as_object()
             .map(|o| o.len())
     };
@@ -185,9 +185,19 @@ fn pairs(spec_dir: &Path) -> usize {
 
 // Is the rule of `task` still to be read a second time, on Opus? Once a task, whatever its answers become.
 fn second_owed(spec_dir: &Path, record: &Value, task: &str) -> bool {
+    drawn(spec_dir, record, task, (SECONDS, EVERY, PAIRS))
+}
+
+// Is `task` one of the `every` by its number, with no second verdict in `map`, which holds fewer than `most` yet?
+pub(in crate::plan) fn drawn(
+    spec_dir: &Path,
+    record: &Value,
+    task: &str,
+    (map, every, most): (&str, u32, usize),
+) -> bool {
     let number: String = task.chars().filter(char::is_ascii_digit).collect();
-    let drawn = number.parse::<u32>().is_ok_and(|n| n % EVERY == 0);
-    drawn && record[SECONDS][task].is_null() && pairs(spec_dir) < PAIRS
+    let drawn = number.parse::<u32>().is_ok_and(|n| n % every == 0);
+    drawn && record[map][task].is_null() && pairs(spec_dir, map) < most
 }
 
 // Was the rule of `task` cleared on the answers `sha` by a plan review, as each was before it had an agent of its own?
@@ -338,7 +348,7 @@ fn dispatch(
         later,
         apart,
     };
-    bundle::prompt_of(spec_dir, out_root, task, Some(&alone))
+    bundle::prompt_of(spec_dir, out_root, task, (Some(&alone), false))
 }
 
 // A judgment's decisions and the verdict they derive; one with none has judged nothing.

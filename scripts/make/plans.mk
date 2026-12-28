@@ -1,13 +1,14 @@
 # The plan sections and their review, the round arbiter, the procedures.
 
 # PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records
-plan-verdict:   ## [project] {internal} record a plan review - the spec-fidelity SUBAGENT runs this; ARBITER=<trigger> applies the round arbiter's accept past the plan-round cap   F=243 FILE=<json> AS=spec-fidelity | F=<n> ARBITER=<trigger>
+plan-verdict:   ## [project] {internal} record a plan review - the reviewing SUBAGENT runs this; ARBITER=<trigger> applies the round arbiter's accept past the plan-round cap   F=243 FILE=<json> AS=spec-fidelity | F=<n> ARBITER=<trigger>
 ##  F=<feature>        the feature number or slug whose plan.md was reviewed
 ##  FILE=<json>        the reviewer's JSON: plan_sha256, decisions, verdict (feature 243 plan P3)
 ##  AS=spec-fidelity   who is recording - only the subagent may pass this, and nothing else distinguishes the shells
-##  RULE=1             with TASK=, AS=rule-check: the verdict on that task's process rule; RULE=2 the second read of it, on Opus (S2592)
+##  TASK=<id>          with AS=plan-review: the verdict on that task's section alone; READ=2 the second read of it, on Opus (S2609)
+##  RULE=1          with TASK=, AS=rule-check: the verdict on that task's process rule; RULE=2 the second read of it, on Opus (S2592)
 ##  HANDFIX=<commit>   the verdict on the process rule of a fix made by hand (529 T03)
-	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan $(if $(ARBITER),arbiter-accept "$(F)" "$(ARBITER)",$(if $(HANDFIX),hand-fix record "$(HANDFIX)",$(if $(BLOCKS),record-blocks "$(F)",$(if $(TASK),$(if $(RULE),$(if $(filter 2,$(RULE)),record-second,record-rule),record-task) "$(F)" "$(TASK)",record "$(F)"))) "$(abspath $(FILE))" --as "$(or $(AS),main)")
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan $(if $(ARBITER),arbiter-accept "$(F)" "$(ARBITER)",$(if $(HANDFIX),hand-fix record "$(HANDFIX)",$(if $(BLOCKS),record-blocks "$(F)",$(if $(TASK),$(if $(RULE),$(if $(filter 2,$(RULE)),record-second,record-rule),$(if $(filter 2,$(READ)),record-task-second,record-task)) "$(F)" "$(TASK)",record "$(F)"))) "$(abspath $(FILE))" --as "$(or $(AS),main)")
 
 # PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept
 hand-fix:       ## [project] keep the answers of a fix made by hand to docs/process/hand-edit-checklist.md, each checked, in the git common directory: COMMIT=<commit> ANSWERS=<file>; its process rule judged once it has landed: COMMIT=<commit> DO=bundle prints the dispatch, DO=bundle-sum the one on its speed-up's sum (529 T03)

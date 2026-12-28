@@ -457,7 +457,7 @@ fn a_task_prompt_shows_the_section_s_earlier_text() {
         &json!({"tasks": {"T02": {"section_sha256": sha, "verdict": "BLOCKED"}}}),
     );
     std::fs::write(dir.join("plan.md"), PLAN.replace("the lane", "the road")).unwrap();
-    let prompt = task_prompt(&dir, &out, "T02").unwrap();
+    let prompt = task_prompt(&dir, &out, "T02", false).unwrap();
     assert!(prompt.contains("feature 999-x, task T02"));
     let b = bundle_of(&prompt);
     assert!(
@@ -993,8 +993,8 @@ fn two_trees_owing_the_same_blocks_get_a_bundle_each_and_one_tree_keeps_its_own(
     let shaped = hex.len() == 8 && hex.chars().all(|c| c.is_ascii_hexdigit());
     assert!(shaped, "{name}");
     // one task decided in two trees, as it can be started in a pool tree and the clone both, gets two bundles too
-    let task_one = bundle_of(&task_prompt(&dir_one, &out, "T02").unwrap());
-    let task_two = bundle_of(&task_prompt(&dir_two, &out, "T02").unwrap());
+    let task_one = bundle_of(&task_prompt(&dir_one, &out, "T02", false).unwrap());
+    let task_two = bundle_of(&task_prompt(&dir_two, &out, "T02", false).unwrap());
     assert_ne!(task_one, task_two);
     for (root, bundle) in [(&one, &task_one), (&two, &task_two)] {
         let tree = std::fs::canonicalize(root).unwrap().display().to_string();
@@ -1002,7 +1002,7 @@ fn two_trees_owing_the_same_blocks_get_a_bundle_each_and_one_tree_keeps_its_own(
     }
     // one tree's re-decide is the same directory, named `plan-<feature>-<task>-<8 hex>` - the shape the plan hold matches
     assert_eq!(
-        bundle_of(&task_prompt(&dir_one, &out, "T02").unwrap()),
+        bundle_of(&task_prompt(&dir_one, &out, "T02", false).unwrap()),
         task_one
     );
     let name = task_one.file_name().unwrap().to_string_lossy().into_owned();

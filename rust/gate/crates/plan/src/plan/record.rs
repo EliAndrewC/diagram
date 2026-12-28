@@ -9,7 +9,7 @@ use l7r_check_rounds::checks::store::holds_path;
 use l7r_check_rounds::checks::{load, state_path};
 use l7r_hooks::guards::house_style_hooks::americanize_json;
 use l7r_os::iso::now;
-use l7r_records::features::review_record;
+use l7r_records::features::review_record::{self, PLAN_REVIEW};
 use serde_json::{json, Map, Value};
 
 use super::approach::{checklist, owe};
@@ -168,7 +168,8 @@ fn signed(spec_dir: &Path, mut row: Value, judged: &Map<String, Value>) -> Value
     row
 }
 
-// A decision preflight's verdict on one task's section, kept under `tasks.<id>`.
+// A decision preflight's verdict on one task's section, kept under `tasks.<id>`. A review sent before the section had an agent of its own is
+// recorded by `spec-fidelity`.
 pub(super) fn record_task(
     spec_dir: &Path,
     task: &str,
@@ -176,10 +177,8 @@ pub(super) fn record_task(
     declared: &str,
     when: Option<&str>,
 ) -> Result<Value, Stop> {
-    if declared != REVIEWER {
-        return Err(Stop::Declined(format!(
-            "declined: only the `{REVIEWER}` subagent records a decision preflight (AS={REVIEWER})"
-        )));
+    if ![PLAN_REVIEW, REVIEWER].contains(&declared) {
+        return Err(Stop::Declined(format!("declined: only the `{PLAN_REVIEW}` subagent records a decision preflight (AS={PLAN_REVIEW})")));
     }
     let plan = super::once::text(&spec_dir.join("plan.md"));
     if let Some(section) = task_sections(&plan).get(task) {
@@ -190,7 +189,7 @@ pub(super) fn record_task(
 
 // A verdict on `text` that blocks says of each decision it refuses whether that asks more of the work.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review
-fn more_said(review: &Value, text: &str) -> Result<(), Stop> {
+pub(super) fn more_said(review: &Value, text: &str) -> Result<(), Stop> {
     rule_first::alone::named::fault(review, text).map_or(Ok(()), refused)
 }
 
@@ -385,11 +384,15 @@ pub(super) fn record(
     }
     out.insert("blocks".to_owned(), Value::Object(per_block));
     // the work with no plan section to review keeps its own judgment
-    if let Some(alone) = earlier.get(review_record::RULES) {
-        out.insert(review_record::RULES.to_owned(), alone.clone());
-    }
-    if let Some(rows) = earlier.get(review_record::RULE_ROUNDS) {
-        out.insert(review_record::RULE_ROUNDS.to_owned(), rows.clone());
+    for map in [
+        review_record::RULES,
+        review_record::RULE_ROUNDS,
+        review_record::SECONDS,
+        review_record::PLAN_SECONDS,
+    ] {
+        if let Some(kept) = earlier.get(map) {
+            out.insert(map.to_owned(), kept.clone());
+        }
     }
     if let Some(found) = found {
         out.insert(rule_first::FOUND.to_owned(), found);

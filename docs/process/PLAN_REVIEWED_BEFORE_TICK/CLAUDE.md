@@ -35,7 +35,7 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
   reads there the verdict on the text its own plan holds;
 - `build_half_later`: a build half's hand-in owes no section nor the feature-close check; its closing half's does. Its code goes onto
   `staging` at that hand-in, its message leaving the task open;
-- `reviewer_records`: a verdict is written by `make plan-verdict ... AS=spec-fidelity` alone, with no escape, or, past the
+- `reviewer_records`: a verdict is written by `make plan-verdict ... AS=spec-fidelity` alone (a task's section: `TASK=`, `AS=plan-review`), with no escape, or, past the
   round cap, by the round arbiter's accept (`ARBITER=<trigger>`); a procedure task's row by `make procedure-close` alone
   (`RULED=<trigger>` waives scope); or by `make decide` and `make plan-delta`, once the answers are mended whose words were all the
   reviewer blocked for (`PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review`);

@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
     {
+      "file": ".claude/agents/plan-review.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
       "file": ".claude/agents/rule-check.md",
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
@@ -141,6 +145,7 @@
     ".claude/agents/fix-reader.md",
     ".claude/agents/glyph-check.md",
     ".claude/agents/impl-drift.md",
+    ".claude/agents/plan-review.md",
     ".claude/agents/rule-check.md",
     ".claude/agents/settlement-review.md",
     ".claude/agents/size-audit.md",
@@ -305,6 +310,10 @@
     },
     {
       "file": ".claude/agents/impl-drift.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": ".claude/agents/plan-review.md",
       "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
     {

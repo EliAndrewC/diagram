@@ -125,6 +125,9 @@ reading.
 
 ## MODE 4: PLAN REVIEW (feature 243, before any task is ticked)
 
+The section of one task, `make decide`'s bundle, is `plan-review`'s. Yours are a feature's whole plan, its changed blocks (`make plan-delta`) and a
+batch.
+
 The GM approved a plan-stage gate on 2026-09-13 (*"Yes please implement the plan-stage gate as a
 feature"*): tasks are not ticked while a plan's decisions lack a recorded independent verdict. The
 reason is an incident: feature 239's plan narrowed its accepted spec, framed as an open question, and

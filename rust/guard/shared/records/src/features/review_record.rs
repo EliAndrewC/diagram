@@ -27,9 +27,14 @@ pub const KEYED: &[(&str, &str)] = &[
     ("tasks", "section_sha256"),
     (RULES, "answers_sha256"),
     (SECONDS, "answers_sha256"),
+    (PLAN_SECONDS, "section_sha256"),
 ];
 // The second verdicts on a process rule, by task: one change in five is read by Opus too, on the answers that the first read judged.
 pub const SECONDS: &str = "second_reads";
+// The agent that reviews the plan section of one task. A feature's plan, a landed change and a batch are `spec-fidelity`'s.
+pub const PLAN_REVIEW: &str = "plan-review";
+// The second verdicts on a task's section, by task: one in ten is read by Opus too, until enough are kept.
+pub const PLAN_SECONDS: &str = "second_plan_reads";
 // The agent that judges a process rule, apart from the plan's reviewer.
 pub const RULE_CHECK: &str = "rule-check";
 // The log of the verdicts on a process rule, a row a task and verdict: what a later verdict on the same answers would have replaced.

@@ -397,13 +397,15 @@ const builderRound = async (step, verdict, what, title = what) => {
     const guard = lineOf('GUARD').replace(/^none\b.*$/i, '')
     const dispatch = (after || '').trim()
     if (!msg || !dispatch || !tree) return { stop: `${step}'s builder: PLAN REVIEW OWED without its MSG:, DISPATCH: or the brief's TREE=` }
-    // \`make decide\` names each dispatch's agent on a line before it; the process rule has its own, on Opus too for one change in five (S2592)
+    // \`make decide\` names each dispatch's agent on a line before it; the process rule has its own, on Opus too for one change in five (S2592), and a task's section one in ten (S2609)
     const parts = dispatch.split(/^AGENT: /m).slice(1)
     const reviews = parts.length ? parts.map(p => p.match(/^(\S+)(?: MODEL: (\S+))?\n([^]*)$/) || [p, 'spec-fidelity', undefined, p]) : [[dispatch, 'spec-fidelity', undefined, dispatch]]
     for (const [, named, model, prompt] of reviews) {
       const at = { label: `plan review ${step}`, phase: 'Format' }
+      const over = model ? { model } : {}
       const review = named === 'rule-check'
-        ? await agent(prompt.trim(), { agentType: 'rule-check', ...at, label: `rule check ${step}`, ...(model ? { model } : {}) })
+        ? await agent(prompt.trim(), { agentType: 'rule-check', ...at, label: `rule check ${step}`, ...over })
+        : named === 'plan-review' ? await agent(prompt.trim(), { agentType: 'plan-review', ...at, ...over })
         : await agent(prompt.trim(), { agentType: 'spec-fidelity', ...at })
       const verdictLine = review ? (review.match(/^\W*(CLEAR|BLOCKED)\b.*$/m) || [''])[0] : ''
       if (!/^\W*CLEAR\b/.test(verdictLine)) return { stop: `${step}'s plan review: ${verdictLine || (review ? review.split('\n')[0] : 'no reply')}` }

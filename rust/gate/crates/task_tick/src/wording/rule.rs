@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-// `said`, or, where it refuses nothing, that the process rule of a task that owes no plan review is still to be judged. `then` is the step
+// `said`, or, where it refuses nothing, that the process rule of a task that owes no plan review is still to be judged, or its section to be read by Opus. `then` is the step
 // the refusal ends on.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review
 pub(super) fn or_rule(
@@ -16,7 +16,9 @@ pub(super) fn or_rule(
     if !said.is_empty() {
         return said;
     }
+    // PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial
     l7r_gate_plan::plan::rule_unjudged(spec_dir, task, section, changed)
+        .or_else(|| l7r_gate_plan::plan::second_read_owed(spec_dir, task, section))
         .map_or(said, |why| format!("{why}, {then}"))
 }
 

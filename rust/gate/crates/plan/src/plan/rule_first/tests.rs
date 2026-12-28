@@ -362,7 +362,7 @@ fn the_plan_s_reviewer_is_handed_nothing_of_the_rule() {
     let said = read("MANIFEST.md");
     assert!(said.contains("THE PROCESS RULE OF T01 AND ITS EARLIER ATTEMPTS ARE NOT YOURS"));
     assert!(!said.contains("rule-history") && !said.contains("histories"));
-    let sent = super::super::bundle::task_prompt(&dir, &out, "T01").unwrap();
+    let sent = super::super::bundle::task_prompt(&dir, &out, "T01", false).unwrap();
     assert!(!sent.contains("histories"), "{sent}");
 }
 

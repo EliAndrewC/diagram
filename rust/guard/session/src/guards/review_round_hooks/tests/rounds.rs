@@ -492,6 +492,9 @@ fn a_rule_judged_alone_is_held_at_the_cap_by_its_own_rounds() {
     let input = json!({"cwd": d, "tool_input": {"subagent_type": "rule-check", "prompt": alone}});
     let own = verdict(&input, "Agent", &d.to_string_lossy(), &c).unwrap();
     assert_eq!(own.rule, "plan-round-cap");
+    let input = json!({"cwd": d, "tool_input": {"subagent_type": "plan-review", "prompt": alone}});
+    let own = verdict(&input, "Agent", &d.to_string_lossy(), &c).unwrap();
+    assert_eq!(own.rule, "plan-round-cap");
     ruled(&d, &[&format!("{trigger}:continue")]);
     assert_eq!(spec(&alone, &d, &c).rule, "other-mode");
 }

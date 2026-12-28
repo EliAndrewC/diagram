@@ -176,7 +176,9 @@ fn role(agent: &Agent, fix_round: bool) -> &str {
         Head::Builder(_) if fix_round => "fix round",
         Head::Builder(_) => "builder",
         Head::CloseOut(..) => "close-out",
-        Head::Other if agent.kind.starts_with("spec-fidelity") => "plan review",
+        Head::Other if agent.kind.starts_with("spec-fidelity") || agent.kind == "plan-review" => {
+            "plan review"
+        }
         Head::Other => &agent.kind,
     }
 }

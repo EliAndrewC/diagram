@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/plan-review.md",
+      "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
+    },
+    {
       "file": ".settings/CLAUDE.md",
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command -->"
     },
@@ -38,11 +42,28 @@
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/second.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/second.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/second.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/wording/rule.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
       "file": "scripts/make/switches.mk",
       "citation": "# PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command"
     }
   ],
   "named_by": [
+    ".claude/agents/plan-review.md",
     ".settings/CLAUDE.md",
     ".settings/agent-models.json",
     "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
@@ -60,6 +81,9 @@
     "rust/gate/crates/lane/src/lane/tests/e2e.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model/tests.rs",
+    "rust/gate/crates/plan/src/plan/second.rs",
+    "rust/gate/crates/plan/src/plan/second/tests.rs",
+    "rust/gate/crates/task_tick/src/wording/rule.rs",
     "scripts/make/switches.mk"
   ],
   "names": [
@@ -81,6 +105,18 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2087"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2117"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2548"
     },
     {
@@ -89,11 +125,23 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2565"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2582"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2586"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "S2591"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2592"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -133,11 +181,19 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2532"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2591"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2609"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
@@ -334,6 +390,10 @@
   ],
   "rules": [
     {
+      "file": ".claude/agents/plan-review.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
       "file": ".settings/CLAUDE.md",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.set_by_command"
     },
@@ -388,6 +448,18 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/tests.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.session_tier_named"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/second.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/second/tests.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/wording/rule.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
       "file": "scripts/make/switches.mk",

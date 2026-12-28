@@ -5,6 +5,9 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
 - `downgrade_after_trial`: a check moves to a cheaper model or effort only after that tier finds the known faults of recorded cases, in
   three runs with each model (`l7r-gate measure model-trial`). The GM may move one ahead of its trial: its row says so and names the task
   that reads it, and a fault it let through that a later reader finds puts it back.
+  The review of a task's plan section (`plan-review`) was moved so on 2026-12-28. Ten tasks, those whose number ends in 0, are read on Opus too,
+  blind to the first verdict, and a block by either holds the work (`make decide` prints both). It is judged by the GM's bars, serious faults
+  missed in 5% and edge cases in 20%; past them its instructions are mended first, and only then does it go back.
 
 - `set_by_command`: an agent's model and effort are a setting. `make agent-model A=<agent> MODEL= EFFORT= WHY="<why>"` writes its row of
   `.settings/agent-models.json` and its file together, and in the coordinator's tree commits both and files them onto `staging`. No task,

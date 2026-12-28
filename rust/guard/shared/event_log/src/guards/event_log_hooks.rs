@@ -282,7 +282,14 @@ pub fn agent_category(agent_type: &str, prompt: &str) -> &'static str {
         "record check"
     } else if REVIEW_CHECKS.contains(&agent_type) {
         "review check"
-    } else if ["spec-fidelity", "spec-fidelity-verify", "rule-check"].contains(&agent_type) {
+    } else if [
+        "plan-review",
+        "spec-fidelity",
+        "spec-fidelity-verify",
+        "rule-check",
+    ]
+    .contains(&agent_type)
+    {
         "spec review"
     } else if agent_type == "round-arbiter" {
         "round arbiter"

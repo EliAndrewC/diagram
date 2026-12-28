@@ -86,3 +86,20 @@
 - **Taken**: low for all but a builder that mends a red (`builder-effort`), the GM: "not obviously a disaster ... and might be a really huge
   savings". Low's typical price was a third less, a range that still held no saving, with fewer second builders. S2560 holds the figures.
 - **Reopens**: S2560's looks at 40 and 150 tasks: work plainly worse, or a kind of work, by its type, crate or size, that needs medium.
+
+## The plan review of a task's section on Sonnet, by an agent of its own (2026-12-28, S2609, the GM)
+
+- **Weighed**: a further attempt after S2582, not enough because other: it asked for three more cases before the move; after S2586, S2544 and
+  S2117, not enough because other: they took rounds or reading off; after S2565, not enough because other: it measured and took nothing off; and
+  after S2592, not enough because other: it moved the process rule alone, and left the section on Opus. **The cause**: every plan section is judged on
+  the dearest model, whatever it asks. More recorded cases first, against the move first. The GM: "we don't have to do those measurements in
+  advance ... just making the changes that we believe will help and then measuring them after the fact".
+- **Taken**: `downgrade_after_trial`: `plan-review`, Sonnet at medium effort, dispatched by `make decide`. A feature's plan, a batch, specs and
+  rulings on the GM's words stay with `spec-fidelity` on Opus.
+- **Taken**: every task whose number ends in 0 is read on Opus too, by the same agent on a bundle of its own and blind to the first verdict,
+  until ten are kept: one in ten of the first 100. A block by either holds the work, since a fault found would else be built.
+- **Rejected**: `spec-fidelity` as the second reader: two texts would be compared, and not two models.
+- **Reopens**: the GM's bars passed, 5% of serious faults missed or 20% of edge cases: its instructions are mended first, and only then does it
+  go back.
+- **Measurements**: before the move, `measurements/2026-12-28/sonnet-5-6/results.md`: right in 9 of 9 runs, at 143 k against 227 k a run.
+  Three of the nine, S2087's, caught a missing earlier attempt, which is `rule-check`'s to judge since S2592.

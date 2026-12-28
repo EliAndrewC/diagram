@@ -21,7 +21,7 @@
 //
 // THE REWORK. A refused landing is a landing `end` line whose `landed` is false, never read from its code: a push that went out with a
 // later raise, or exit 3 with its ticks standing, is a landing; a landing of several tasks is one refusal, counted under each. A
-// plan re-round is a later round of one review on one subject ([`rerounds`]): a `spec-fidelity` dispatch inside the window whose key in
+// plan re-round is a later round of one review on one subject ([`rerounds`]): a `spec-fidelity` or `plan-review` dispatch inside the window whose key in
 // the feature report's rounds table (`feature_report::tables::round_key`: its agent and the subject its MANIFEST names) a dispatch
 // before it in the feature's log holds, inside the window or before SINCE - a second round run inside the window is rework done inside
 // it, wherever its first round was - booked to the task its line names, else the mark. The key is needed because a task has other
@@ -366,7 +366,9 @@ fn task_of(task: &str, t0: f64, starts: &[(f64, String)], named: bool) -> String
 pub fn rerounds(log: &[Event], (since, until): (&str, &str)) -> Result<Vec<(f64, String)>, Raised> {
     let mut found = Vec::new();
     for e in log {
-        let Some(key) = round_key(e).filter(|(agent, _)| agent.starts_with("spec-fidelity")) else {
+        let Some(key) =
+            round_key(e).filter(|(a, _)| a.starts_with("spec-fidelity") || a == "plan-review")
+        else {
             continue;
         };
         let t = or_s(e, "t");

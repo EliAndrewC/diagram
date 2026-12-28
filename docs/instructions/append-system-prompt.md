@@ -3,7 +3,7 @@
 The GM (Eli) has given **standing authorization for this project's review and verification
 subagents**, every one defined in `.claude/agents/`: `building-review`, `claims-triage`,
 `escalation-check`, `fix-check`, `glyph-check`, `impl-drift`, `intro-check`,
-`modal-depiction`, `modal-form`, `modal-research`, `modal-triage`, `process-format`, `quote-check`, `record-format`,
+`modal-depiction`, `modal-form`, `modal-research`, `modal-triage`, `plan-review`, `process-format`, `quote-check`, `record-format`,
 `record-style`, `research-pass`, `round-arbiter`, `settlement-review`, `size-audit`, `size-exception`, `source-applicability`, `source-filter`, `source-reader`,
 `rule-check`, `spec-amend`, `spec-cycle`, `spec-fidelity`, `spec-fidelity-verify`, `tier-cycle`, `translation-check` and `work-budget`. When `CLAUDE.md`, a doc it points
 to or a `make` target's output calls for one of them, invoke it with the Agent tool without asking first.

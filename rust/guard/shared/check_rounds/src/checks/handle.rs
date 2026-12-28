@@ -435,7 +435,7 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
         }
         return String::new();
     }
-    if ["spec-fidelity", "rule-check"].contains(&check.as_str()) {
+    if ["plan-review", "spec-fidelity", "rule-check"].contains(&check.as_str()) {
         let tid = text(payload, "tool_use_id");
         let id = if tid.is_empty() {
             l7r_text::pyjson::py_float(t)

@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_records::features::review_record::{ALONE_ASKED, RULE_CHECK};
+use l7r_records::features::review_record::{ALONE_ASKED, PLAN_REVIEW, RULE_CHECK};
 use serde_json::{json, Map, Value};
 
 use super::history::History;
@@ -717,9 +717,14 @@ fn number_of(spec_dir: &Path) -> String {
         .to_owned()
 }
 
-// `make decide`'s dispatch on the bundle of one task's section.
-pub(super) fn task_prompt(spec_dir: &Path, out_root: &Path, task: &str) -> Result<String, String> {
-    prompt_of(spec_dir, out_root, task, None)
+// `make decide`'s dispatch on the bundle of one task's section, or, with `second`, the one that Opus reads beside it.
+pub(super) fn task_prompt(
+    spec_dir: &Path,
+    out_root: &Path,
+    task: &str,
+    second: bool,
+) -> Result<String, String> {
+    prompt_of(spec_dir, out_root, task, (None, second))
 }
 
 // [`task_prompt`], or, with `alone`, the dispatch that judges the process rule of a task that owes no plan review, and nothing else: what
@@ -728,7 +733,7 @@ pub(super) fn prompt_of(
     spec_dir: &Path,
     out_root: &Path,
     task: &str,
-    alone: Option<&Alone>,
+    (alone, second): (Option<&Alone>, bool),
 ) -> Result<String, String> {
     let plan = spec_dir.join("plan.md");
     let own = || super::once::sections(spec_dir).get(task).cloned();
@@ -747,7 +752,7 @@ pub(super) fn prompt_of(
         .filter(|s| !s.is_empty())
         .and_then(|s| History::new(&plan, "HEAD").section(task, s));
     let n = number_of(spec_dir);
-    let how = format!("Record it: the JSON is `{{\"section_sha256\": \"{}\", \"decisions\": [...]}}`, written under /tmp, then `make -C {} plan-verdict F={n} TASK={task} FILE=<it> AS=spec-fidelity`.", digest(section.as_bytes()), tree_of(spec_dir));
+    let how = format!("Record it: the JSON is `{{\"section_sha256\": \"{}\", \"decisions\": [...]}}`, written under /tmp, then `make -C {} plan-verdict F={n} TASK={task}{} FILE=<it> AS={PLAN_REVIEW}`.", digest(section.as_bytes()), tree_of(spec_dir), if second { " READ=2" } else { "" });
     let how = alone.map_or(how, |a| a.how.clone());
     let earlier: Vec<(String, String, String)> = was
         .into_iter()
@@ -761,11 +766,13 @@ pub(super) fn prompt_of(
         .collect();
     // The tree is hashed into the name: a task can be started in a pool tree and the clone both, and a second `make decide` would otherwise
     // rewrite the first's bundle under the first's reviewer. The shape, `plan-<feature>-<task>-<8 hex>`, is the one the plan hold matches.
-    // The rule's bundles are hashed apart from the plan review's, which is built beside them.
-    let keyed = tree_of(spec_dir) + alone.map_or("", |a| a.apart);
+    // The rule's bundles, and a second read's, are hashed apart from the plan review's, which is built beside them.
+    let keyed =
+        tree_of(spec_dir) + alone.map_or(if second { "second-plan" } else { "" }, |a| a.apart);
     let name = format!("{task}-{}", &digest(keyed.as_bytes())[..8]);
     let under = [(format!("{SECTION_OF}{task}"), section.clone())];
     let manifest = build_for((spec_dir, out_root), &name, &under, &earlier, (&how, alone))?;
+    let review = super::second::told(&review, task);
     rounds::name_rounds(&manifest, &review, &[task.to_owned()]);
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let what = if alone.is_some() {

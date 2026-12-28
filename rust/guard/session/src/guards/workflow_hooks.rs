@@ -90,6 +90,7 @@ const CLOSE_OUT_TYPES: &[&str] = &[
     "round-arbiter",
     "builder",
     "spec-fidelity",
+    "plan-review",
     // The process rule of a fix round, judged beside its plan review.
     "rule-check",
 ];

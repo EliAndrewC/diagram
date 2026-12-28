@@ -42,8 +42,9 @@ pub(super) const MAKE: &[&str] = &[
     "builder-done",
 ];
 
-// The plan review's agent and its prompt's opening.
-const REVIEW: (&str, &str) = ("spec-fidelity", "MODE 4: PLAN REVIEW");
+// The plan reviewers and their prompt's opening.
+const REVIEWERS: [&str; 3] = ["plan-review", "spec-fidelity", "rule-check"];
+const REVIEW: &str = "MODE 4: PLAN REVIEW";
 
 // Where a call stands, for its redirects: its cwd, the home `~` names, and whether a path is one the cap's exit allows.
 pub(super) struct At<'a> {
@@ -73,9 +74,7 @@ pub(super) fn judge(tool: &str, ti: &Value, at: &At) -> Band {
         "Read" | "Grep" => Band::Allowed(tool.to_owned()),
         "Agent" | "Task" => {
             let kind = field(ti, "subagent_type");
-            if [REVIEW.0, "rule-check"].contains(&kind)
-                && field(ti, "prompt").trim_start().starts_with(REVIEW.1)
-            {
+            if REVIEWERS.contains(&kind) && field(ti, "prompt").trim_start().starts_with(REVIEW) {
                 Band::Allowed("the plan review's dispatch".to_owned())
             } else {
                 Band::Refused(format!("a dispatch of `{kind}`"))

@@ -217,7 +217,7 @@ fn a_fix_round_s_plan_review_is_the_workflow_s_own_stage_before_its_hand_in() {
     );
 
     // the process rule goes to its own agent, on Opus too where its line says so, and the plan's reviewer is sent its own part alone
-    let both = "PLAN REVIEW OWED\nMSG: m\nDISPATCH:\ndecide: dispatch each\nAGENT: rule-check\nthe rule\nAGENT: rule-check MODEL: opus\nthe rule again\nAGENT: spec-fidelity\nthe plan";
+    let both = "PLAN REVIEW OWED\nMSG: m\nDISPATCH:\ndecide: dispatch each\nAGENT: rule-check\nthe rule\nAGENT: rule-check MODEL: opus\nthe rule again\nAGENT: plan-review\nthe section\nAGENT: plan-review MODEL: opus\nthe section again\nAGENT: spec-fidelity\nthe plan";
     let (result, calls) = round(both, "CLEAR", &filed);
     ends(&result, "; fallback none");
     let sent = |of: &str| -> Vec<String> {
@@ -226,6 +226,7 @@ fn a_fix_round_s_plan_review_is_the_workflow_s_own_stage_before_its_hand_in() {
             .collect()
     };
     assert_eq!(sent("rule-check"), ["the rule", "the rule again"]);
+    assert_eq!(sent("plan-review"), ["the section", "the section again"]);
     assert_eq!(sent("spec-fidelity"), ["the plan"]);
 
     // a builder that handed itself in, no review owed, gets no review stage; a BLOCKED review, or a builder's reply in neither form, stops

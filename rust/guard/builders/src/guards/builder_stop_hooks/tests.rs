@@ -122,7 +122,7 @@ fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
             // type and its wake
             && reason.matches("make decide").count() == 1
             && reason.matches("MODE 4 review").count() == 1
-            && reason.contains("- run `make decide F=451 T=T84`, then dispatch the MODE 4 review it prints (subagent_type spec-fidelity, in the background; its notification wakes you), fix its findings, and file each deferral with `make task-add F=451 TITLE=\"...\"`\nA builder that cannot finish")
+            && reason.contains("- run `make decide F=451 T=T84`, then dispatch the MODE 4 review it prints (subagent_type as its AGENT line says, in the background; its notification wakes you), fix its findings, and file each deferral with `make task-add F=451 TITLE=\"...\"`\nA builder that cannot finish")
             && reason.contains("STOP_OK=\"<reason: 2+ words, 8+ characters>\"; past the context cap it needs none - write the handoff and stop.")
             && !reason.contains("(recorded)")
             && detail.starts_with("451 T84: 451-x T84: its plan section")));

@@ -54,6 +54,8 @@ const TOKEN: &str = "REVIEW_ROUND_OK";
 const AGENT: &str = "spec-fidelity";
 // The agent that judges a process rule apart from the plan: its rounds alone are held here.
 const RULE_CHECK: &str = review_record::RULE_CHECK;
+// The agent that reviews a task's plan section: its rounds are held as the plan's.
+const PLAN_REVIEW: &str = review_record::PLAN_REVIEW;
 const TWIN: &str = "spec-fidelity-verify";
 const VERDICTS: [&str; 3] = ["CHANGES REQUIRED", "FAITHFUL", "NOT-REVIEWABLE"];
 const SNAP_SUFFIXES: [&str; 6] = ["md", "json", "txt", "py", "html", "csv"];
@@ -897,7 +899,9 @@ fn to_reader(ti: &Value, mode: &str, found: Outcome) -> Outcome {
 pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Option<Outcome> {
     let null = Value::Null;
     let ti = input.get("tool_input").unwrap_or(&null);
-    if tool != "Agent" || ![AGENT, TWIN, RULE_CHECK].contains(&field(ti, "subagent_type")) {
+    if tool != "Agent"
+        || ![AGENT, TWIN, PLAN_REVIEW, RULE_CHECK].contains(&field(ti, "subagent_type"))
+    {
         return None;
     }
     let prompt = field(ti, "prompt");

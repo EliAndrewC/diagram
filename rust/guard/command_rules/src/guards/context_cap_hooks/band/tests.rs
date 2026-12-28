@@ -127,6 +127,8 @@ fn each_stop_point_step_is_let_through() {
     assert!(allowed(&judge("Agent", &review)));
     assert!(allowed(&judge("Task", &review)));
     assert!(allowed(&judge("Agent", &rule)));
+    rule["subagent_type"] = json!("plan-review");
+    assert!(allowed(&judge("Agent", &rule)));
 }
 
 #[test]

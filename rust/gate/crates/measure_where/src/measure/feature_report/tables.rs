@@ -19,7 +19,12 @@ use super::super::task_phases::{by_sid, foreground_spans, in_span};
 // The check categories the cascade ratio counts.
 pub const CHECK_CATS: [&str; 3] = ["record check", "claims check", "review check"];
 // The returns that are a task's decision points: a ruling on its plan, or the round arbiter's on its process.
-pub const DECISION_AGENTS: [&str; 3] = ["spec-fidelity", "spec-fidelity-verify", "round-arbiter"];
+pub const DECISION_AGENTS: [&str; 4] = [
+    "plan-review",
+    "spec-fidelity",
+    "spec-fidelity-verify",
+    "round-arbiter",
+];
 
 static SUBJECT: LazyLock<Regex> = LazyLock::new(|| {
     re(

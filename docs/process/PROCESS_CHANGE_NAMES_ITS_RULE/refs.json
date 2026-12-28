@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/plan-review.md",
+      "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart -->"
+    },
+    {
       "file": ".claude/agents/rule-check.md",
       "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look -->"
     },
@@ -375,6 +379,7 @@
     }
   ],
   "named_by": [
+    ".claude/agents/plan-review.md",
     ".claude/agents/rule-check.md",
     ".claude/agents/spec-fidelity.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
@@ -3073,6 +3078,10 @@
     }
   ],
   "rules": [
+    {
+      "file": ".claude/agents/plan-review.md",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart"
+    },
     {
       "file": ".claude/agents/rule-check.md",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look"

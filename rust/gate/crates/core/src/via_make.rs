@@ -264,6 +264,7 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("builder-tree layout restore", "layout-restore"),
     ("plan record", "plan-verdict"),
     ("plan record-task", "plan-verdict"),
+    ("plan record-task-second", "plan-verdict"),
     ("plan record-rule", "plan-verdict"),
     ("plan record-blocks", "plan-verdict"),
     ("plan arbiter-accept", "plan-verdict"),

@@ -12,6 +12,7 @@ last-audited: 2026-12-28
 cadence-days: 30
 ---
 
-- **Taken**: `session-desk` stays on Sonnet; the plan review of a section goes there once three more cases pass (S2609).
+- **Taken**: `session-desk` stays on Sonnet; the plan review of a section went there on 2026-12-28 ahead of more cases, as `plan-review`, at the GM's word
+  (S2609); S2645 reads what it lets by.
 - **Turned down**: `note-mark-check` and `builder-step-check` on Sonnet (S2610). A new model, or a check steadier run to run, would reopen it.
 - **Not tried**: `pace-look`, which acts on the live lane and whose work is finding causes.

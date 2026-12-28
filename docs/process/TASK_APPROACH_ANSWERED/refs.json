@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/plan-review.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->"
+    },
+    {
       "file": ".claude/agents/spec-fidelity.md",
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->"
     },
@@ -255,6 +259,7 @@
     }
   ],
   "named_by": [
+    ".claude/agents/plan-review.md",
     ".claude/agents/spec-fidelity.md",
     ".tooling/logs/review-ledger/2026-12-135.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
@@ -578,6 +583,10 @@
     }
   ],
   "rules": [
+    {
+      "file": ".claude/agents/plan-review.md",
+      "rule": "TASK_APPROACH_ANSWERED.line_remedy_weighed"
+    },
     {
       "file": ".claude/agents/spec-fidelity.md",
       "rule": "TASK_APPROACH_ANSWERED.line_remedy_weighed"
