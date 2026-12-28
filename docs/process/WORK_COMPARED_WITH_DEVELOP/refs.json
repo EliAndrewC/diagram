@@ -520,6 +520,10 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
       "name": "S1774"
     },
     {
@@ -529,6 +533,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
       "name": "S2048"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
+      "name": "S2062"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
@@ -544,7 +552,19 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
+      "name": "S2159"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
       "name": "S2258"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
+      "name": "S2360"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
+      "name": "S2396"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/results/2026-12-25T05-29-19Z/commands.txt",

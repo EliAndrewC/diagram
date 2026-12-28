@@ -219,7 +219,27 @@
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/looks.jsonl",
+      "name": "S1111"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/looks.jsonl",
+      "name": "S1413"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/looks.jsonl",
       "name": "S2034"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/looks.jsonl",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/looks.jsonl",
+      "name": "S2312"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/looks.jsonl",
+      "name": "S2333"
     }
   ],
   "rules": [
