@@ -715,6 +715,7 @@ mod register;
 mod replay;
 mod request;
 mod scale;
+mod set_twice;
 mod settled_alone;
 mod shelf;
 mod tick;

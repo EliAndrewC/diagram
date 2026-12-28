@@ -21,9 +21,10 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   other file that both sides changed stops, prose as code, though their words do not meet.
 - `keyed_files_by_key`: a file a tool writes as records under keys (the claims' indexes and their stores, the guard messages' verdicts,
   the task map, the glossary and its variants, a feature's `measurements.json`,
-  `rust/Cargo.lock`) is merged record by record in the carry and in every
+  `rust/Cargo.lock`, `.settings/switches.toml` and `step-back.toml`) is merged record by record in the carry and in every
   `git merge`: a record one side changed is that side's, and one both changed differently stops, its key named and the path left
-  unmerged. Of two answers to one claim, the one that leaves it owed a check wins, else the later. A new file must have a rule or a
+  unmerged. Of two answers to one claim, the one that leaves it owed a check wins, else the later. Of two entries giving a setting one
+  value, the later wins; two values stop. A new file must have a rule or a
   stated reason (`rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs`). The driver is set by `make git-settings`.
 - `carry_verified`: a carry ends by checking that nothing is in progress, unmerged or staged and that each non-spec file of the
   commit is held; a failed check exits 1. A hand-in is not asked for staged paths.

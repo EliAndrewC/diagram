@@ -5,7 +5,8 @@
 // `make git-settings` sets in the git config every tree shares. Which file is of which kind: [`kind`].
 //
 // A record that only one side added, changed or removed is that side's, and one both changed alike is taken. One both changed differently
-// stops, its key named, but a claims index's row, which has a rule of its own (`rust/gate/crates/claims/src/claims/process/merge.rs`).
+// stops, its key named, but a claims index's row, which has a rule of its own (`rust/gate/crates/claims/src/claims/process/merge.rs`),
+// and a setting given one value twice, whose later entry is taken ([`settings`]).
 
 use std::collections::{BTreeMap, HashSet};
 use std::process::Command;
@@ -16,6 +17,9 @@ use l7r_gate_core::Reply;
 use l7r_os::tempdir::TempDir;
 use l7r_records::features::moved::MAP;
 use l7r_records::features::rulings;
+use l7r_text::settings_file::{STEP_BACK, SWITCHES};
+
+mod settings;
 
 // The form of a file merged by key.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -34,6 +38,8 @@ enum Kind {
     Entries,
     // Cargo's lock file, a `[[package]]` table a package.
     Packages,
+    // A settings file its command writes, an entry a setting ([`settings`]).
+    Settings,
 }
 
 fn kind(path: &str) -> Option<Kind> {
@@ -45,6 +51,7 @@ fn kind(path: &str) -> Option<Kind> {
         "research/assets/glossary-variants.txt" => Some(Kind::Rows { heading: false }),
         "rust/Cargo.lock" => Some(Kind::Packages),
         MAP => Some(Kind::Entries),
+        SWITCHES | STEP_BACK => Some(Kind::Settings),
         _ if path.starts_with("specs/") => match path.rsplit('/').next() {
             // a feature's figures, which its later tasks add to
             Some("measurements.json") => Some(Kind::Object),
@@ -87,6 +94,7 @@ pub fn merged(path: &str, sides: [&str; 3]) -> Option<Result<String, String>> {
         Kind::Rows { heading } => rows(sides, heading),
         Kind::Entries => entries(sides),
         Kind::Packages => packages(sides),
+        Kind::Settings => settings::merged(path, sides),
     })
 }
 

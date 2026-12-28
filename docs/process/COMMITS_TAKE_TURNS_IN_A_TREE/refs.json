@@ -70,6 +70,7 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/kept_commits.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/locked.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/set_twice.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/verified.rs",
     "rust/gate/crates/land_filing/src/file_staged/tick.rs",
     "rust/gate/crates/lane_dispatch/src/review/own.rs",
@@ -188,6 +189,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/locked.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/set_twice.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/verified.rs",

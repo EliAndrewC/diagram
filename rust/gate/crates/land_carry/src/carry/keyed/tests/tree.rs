@@ -26,7 +26,7 @@ const NO_RULE_NEEDED: &[(&str, &str)] = &[
     (".tooling/logs/review-ledger-r0.json", "a frozen record"),
     (
         ".settings/",
-        "a person's decisions: two that differ must stop",
+        "a person's, edited by hand; the two that commands write have a rule",
     ),
     ("research/questions/", "a page a person writes, a file each"),
     (

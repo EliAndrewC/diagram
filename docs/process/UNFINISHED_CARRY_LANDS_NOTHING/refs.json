@@ -62,6 +62,10 @@
       "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/carry/keyed/settings.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/carry/once.rs",
       "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
@@ -172,6 +176,8 @@
     "rust/gate/crates/land_carry/src/carry/apply.rs",
     "rust/gate/crates/land_carry/src/carry/decided.rs",
     "rust/gate/crates/land_carry/src/carry/keyed.rs",
+    "rust/gate/crates/land_carry/src/carry/keyed/settings.rs",
+    "rust/gate/crates/land_carry/src/carry/keyed/settings/tests.rs",
     "rust/gate/crates/land_carry/src/carry/keyed/tests.rs",
     "rust/gate/crates/land_carry/src/carry/keyed/tests/git.rs",
     "rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs",
@@ -204,6 +210,7 @@
     "rust/gate/crates/land_filing/src/fast_track/tests/done_files.rs",
     "rust/gate/crates/land_filing/src/file_staged.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/set_twice.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/withdrawn.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/others.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/relocated.rs",
@@ -229,6 +236,10 @@
   "names": [
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
       "name": "rust/Cargo.lock"
     },
     {
@@ -242,6 +253,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
       "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": ".settings/switches.toml"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -294,6 +309,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "S1879"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "S1976"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -473,6 +492,10 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
       "name": "docs/process"
     },
     {
@@ -570,6 +593,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
       "name": "S1879"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "S1976"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
@@ -1442,6 +1469,14 @@
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/carry/keyed/settings.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/keyed/settings/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/carry/keyed/tests.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
     },
@@ -1596,6 +1631,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/set_twice.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/withdrawn.rs",

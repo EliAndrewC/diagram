@@ -147,3 +147,15 @@
 - **Rejected**: the withdrawal leaving its move unstaged: the closed file, untracked, would then be left out of the filing. Every staged path
   of a task passed: a deletion with no closed file beside it would be filed as a withdrawal.
 - **Reopens**: a filing takes a staged task file nobody withdrew, or refuses a withdrawal's move.
+
+## One setting given one value twice takes the later entry (2026-12-28, S1976)
+
+- **Weighed**: `make tiers small-change-lines=100` ran twice on 2026-12-26, at 15:27:09Z (fddb30206e, on `staging`) and 15:28:24Z
+  (7c445c4725, on the coordinator's tree, whose record lacked the first). The two differ in the reason and the time, and the second
+  stopped the filing of that tree's later commit, 6631c42208, until a merge by hand.
+- **Taken**: `keyed_files_by_key` covers the two settings files that commands write, `.settings/switches.toml` and `step-back.toml`. Two
+  entries that differ in `why`, `who` or `utc` alone are one decision, and the later is taken. Two different values still stop, and two
+  settings added side by side are both kept.
+- **Rejected**: `make tiers` reading `staging`'s value first: the reason given second would be lost, the switches with commands of their own
+  would need the same, and two trees that set a value before either files would still stop.
+- **Reopens**: a filing stops on a settings file whose two sides hold one value, or a merge leaves a setting at a value nobody gave last.
