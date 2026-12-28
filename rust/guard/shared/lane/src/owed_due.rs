@@ -3,15 +3,16 @@
 // asks the same rule, at its start and each poll: the Stop rule names a due item only at a Stop, so one that comes due while the
 // coordinator is stopped would wait for its next prompt.
 
-use std::io::Write as _;
 use std::path::Path;
 
-use serde_json::{json, Value};
+use serde_json::Value;
 
 use l7r_base::state::field;
 use l7r_os::iso::gm_utc_offset_hours;
 use l7r_os::log::civil;
 use l7r_os::os_lock;
+
+pub mod news;
 
 // The owed list's file, in the git common directory.
 pub const FILE: &str = "l7r-owed.jsonl";
@@ -30,29 +31,6 @@ pub fn locked<T>(common: &Path, f: impl FnOnce() -> T) -> T {
         let _ = os_lock::asked(l, os_lock::LOCK_EX);
     });
     f()
-}
-
-// Writes `news`, a helper's words for the GM, on the list at `now` as due at once; news that stands there open in the same words is not
-// written twice, so a runner cut short may write it again.
-//
-// # Errors
-// The list cannot be written.
-// PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
-pub fn keep_news(common: &Path, now: u64, news: &str) -> Result<(), String> {
-    locked(common, || {
-        if open(common).iter().any(|(_, r)| field(r, GM_NEWS) == news) {
-            return Ok(());
-        }
-        let utc = stamp(now);
-        let row = json!({"utc": utc, "at": now, "note": format!("news for the GM: {news}"), "when": utc, "state": "open", "reminded": 0, (GM_NEWS): news});
-        let path = common.join(FILE);
-        std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(&path)
-            .and_then(|mut f| f.write_all(format!("{row}\n").as_bytes()))
-            .map_err(|e| format!("{}: {e}", path.display()))
-    })
 }
 
 // `secs` since the epoch as the list's stamp, `YYYY-MM-DDTHH:MM:SSZ`.
@@ -203,8 +181,8 @@ fn open(common: &Path) -> Vec<(usize, Value)> {
         .collect()
 }
 
-// The open items that may wake the session or go to its helper: all but news for the GM, which woke it as it came, and which a helper could
-// only hand back.
+// The open items that may wake the session or go to its helper: all but news for the GM, which waits for their next message ([`news`]) and
+// which a helper could only hand back.
 fn waking(common: &Path) -> Vec<(usize, Value)> {
     let mut out = open(common);
     out.retain(|(_, r)| field(r, GM_NEWS).is_empty());

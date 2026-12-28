@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use l7r_hooks::protocol::{Answer, Event};
-use l7r_lane::owed_due::keep_news;
+use l7r_lane::owed_due::news::keep;
 use l7r_os::session::Session;
 use serde_json::{json, Value};
 
@@ -26,7 +26,7 @@ impl World {
         std::fs::create_dir_all(d.join(".git")).unwrap();
         let held = d.canonicalize().unwrap();
         let w = Self(d.hold(held));
-        keep_news(&w.0.join(".git"), 1000, SPLIT).unwrap();
+        keep(&w.0.join(".git"), 1000, SPLIT, true).unwrap();
         w
     }
 
@@ -227,4 +227,28 @@ fn it_is_named_first_at_a_prompt_and_holds_a_stop_after_an_hour() {
     };
     assert!(why.contains("OWED, DUE"), "{why}");
     assert!(why.contains("#5 news for the GM"), "{why}");
+}
+
+// Would catch news told in a turn the GM did not start before it is due, or left out of their own prompt, some of it or all.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn news_not_yet_due_is_named_at_the_gm_s_own_prompt_alone_and_all_of_it() {
+    let w = World::new("waits");
+    let common = w.0.join(".git");
+    std::fs::remove_file(common.join(l7r_lane::owed_due::FILE)).unwrap();
+    let all = [
+        "the map is up",
+        "builds are slower",
+        "a disk is full",
+        "the page moved",
+    ];
+    for text in all {
+        keep(&common, 1000, text, false).unwrap();
+    }
+    let reads = owed::reads::Reads::default();
+    let woken = owed::note(&w.0, &reads, false).unwrap();
+    assert_eq!(woken, "owed: 4 open, none due - `make owed`");
+    let his = owed::note(&w.0, &reads, true).unwrap();
+    assert!(all.iter().all(|t| his.contains(t)), "{his}");
+    assert!(!his.contains("more due"), "{his}");
 }

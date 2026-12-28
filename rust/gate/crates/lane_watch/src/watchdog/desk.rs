@@ -8,9 +8,9 @@
 //   together, each with a file that names it and its asks ([`RUN`]). Past that many an ask waits for a place, and wakes the session once it
 //   has waited [`WAIT_S`].
 // - An ask that judges the desk itself ([`judges`]) goes to a reader that did none of its work ([`READER`], `.claude/agents/desk-read.md`).
-// - Its final message is its report ([`news`]). A line that opens [`GM`] or [`SESSION`] wakes the session with its words; a report with
-//   neither wakes nobody. News for the GM is on the owed list before the session is woken with it
-//   (`l7r_lane::owed_due::keep_news`), since a session that thinks it can wait would else be the only one to know of it. Either way the watchdog's log keeps it, as an [`EVENT`] line. What is to wake it stands in a file ([`TOLD`]) until
+// - Its final message is its report ([`news`]). A line that opens [`GM_NOW`] or [`SESSION`] wakes the session with its words; a report with
+//   neither wakes nobody. News for the GM is on the owed list first (`l7r_lane::owed_due::news`), since a session that thinks it can wait
+//   would else be the only one to know of it; what opens [`GM`] stops no work and waits there ([`super::kept`]). Either way the watchdog's log keeps it, as an [`EVENT`] line. What is to wake it stands in a file ([`TOLD`]) until
 //   the wake's own line is written ([`told`]).
 // - An ask no helper answered wakes the session as it stands: none could be started, or it died, said nothing or passed [`BOUND_S`].
 //
@@ -34,8 +34,10 @@ use crate::dispatch::run::restart::{agent_command, At};
 
 // The log's line of a helper's end: its asks and its report.
 pub const EVENT: &str = "desk";
-// What opens a line of a report that the GM is to be told, and one that only their session can act on.
+// What opens a line of a report that the GM is to be told, one they are to be told at once since work stands still, and one that only their
+// session can act on.
 pub const GM: &str = "GM:";
+pub const GM_NOW: &str = "GM NOW:";
 pub const SESSION: &str = "SESSION:";
 // How long a helper may take before it is ended and the session woken with its asks.
 // PROCESS: GUESS
@@ -44,14 +46,14 @@ pub const BOUND_S: f64 = 1800.0;
 // PROCESS: GUESS
 pub const STANDING_S: f64 = 1800.0;
 // The findings that wake the session at once: an agent's start that it alone can make, an urgent question of the GM's not yet put
-// to them, a priority of theirs that is lost, a process change that goes on doing damage, and the watchdog's guard gone, which the end of
-// the session's own turn alone starts again.
+// to them, a priority of theirs that is lost, news for them that has waited its time, and the watchdog's guard gone
+// an hour ([`super::kept`]), which the end of the session's own turn alone starts again.
 // PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
 pub const AT_ONCE: &[&str] = &[
     "dispatch",
     "gm-urgent",
     "priority-gone",
-    super::looks::DAMAGE,
+    super::kept::NEWS,
     super::guard::KIND,
 ];
 // How many helpers may work together: each holds a session's memory, and a day's wakes came three at a time only in its busiest minutes.
@@ -124,20 +126,18 @@ fn read(common: &Path, file: &str) -> Option<String> {
     std::fs::read_to_string(dir(common).join(file)).ok()
 }
 
-// The lines of the report `said` that wake the session, each as the watchdog says it.
+// The words of the report `said` for the GM or the session, each with what opened its line.
 #[must_use]
-pub fn news(said: &str) -> Vec<String> {
+pub fn news(said: &str) -> Vec<(&'static str, String)> {
     let plain = |l: &str| l.trim().trim_start_matches(['-', '*', ' ']).to_owned();
-    said.lines()
-        .map(plain)
-        .filter_map(|l| {
-            let told = l.strip_prefix(GM).map(|w| (state::NEWS, w.to_owned()));
-            let own = || l.strip_prefix(SESSION).map(|w| (OWN, w.to_owned()));
-            told.or_else(own)
-        })
-        .filter(|(_, words)| !words.trim().is_empty())
-        .map(|(head, words)| format!("{head} {}", words.trim_matches(['*', ' '])))
-        .collect()
+    let opened = |l: String| {
+        let head = [GM, GM_NOW, SESSION]
+            .into_iter()
+            .find(|h| l.starts_with(h))?;
+        let words = l[head.len()..].trim().trim_matches(['*', ' ']);
+        (!words.is_empty()).then(|| (head, words.to_owned()))
+    };
+    said.lines().map(plain).filter_map(opened).collect()
 }
 
 // How the watchdog opens a line of a report for the session alone; [`state::NEWS`] opens one for the GM.
@@ -178,21 +178,37 @@ fn ended(common: &Path, now: f64, r: &Value, over: bool) -> Result<(), String> {
     } else {
         "it ended with no report"
     };
-    let lines = if said.trim().is_empty() {
-        vec![unanswered(asks, &format!("{why}; its output {log}"))]
-    } else {
-        news(&said)
-    };
-    // before the wake: a runner that ends between the two reads the report again
-    // PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
-    for words in lines.iter().filter_map(|l| l.strip_prefix(state::NEWS)) {
-        #[allow(
-            clippy::cast_possible_truncation,
-            clippy::cast_sign_loss,
-            reason = "a clock's seconds, never negative"
-        )]
-        owed_due::keep_news(common, now as u64, words.trim())?;
+    let mut lines = Vec::new();
+    if said.trim().is_empty() {
+        lines.push(unanswered(asks, &format!("{why}; its output {log}")));
     }
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a clock's seconds, never negative"
+    )]
+    let at = now as u64;
+    let mut waits = Vec::new();
+    // on the list before the wake: a runner that ends between the two reads the report again
+    // PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
+    for (head, words) in news(&said) {
+        if head == SESSION {
+            lines.push(format!("{OWN} {words}"));
+            continue;
+        }
+        owed_due::news::keep(common, at, &words, head == GM_NOW)?;
+        let line = format!("{} {words}", state::NEWS);
+        if head == GM_NOW {
+            lines.push(line);
+        } else {
+            waits.push(Finding {
+                kind: super::kept::NEWS,
+                line,
+                evidence: json!({}),
+            });
+        }
+    }
+    super::kept::log(common, now, &waits)?;
     if !lines.is_empty() {
         put(common, now, TOLD, &lines.join("\n"))?;
     }
@@ -404,7 +420,7 @@ pub fn cli(common: &Path, cwd: &Path, asked: [Option<String>; 2], now: f64) -> R
     let kept = dir(common).join(STANDING);
     let done = match (ask, every.as_deref()) {
         (Some(ask), None) => lay(common, now, &format!("{BY_HAND} {ask}")).map(|()| {
-            "desk: laid - a helper takes it within the minute; it wakes the session only with news for the GM or what the session alone can do\n"
+            "desk: laid - a helper takes it within the minute; it wakes the session only with what the session alone can do or news that work stands still\n"
         }),
         (None, Some("none")) => {
             let _ = std::fs::remove_file(kept);

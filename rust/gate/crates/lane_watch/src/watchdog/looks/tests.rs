@@ -3,7 +3,6 @@ use std::cell::Cell;
 use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
-use super::super::desk::AT_ONCE;
 use super::*;
 
 const T0: f64 = 1_800_000_000.0;
@@ -40,10 +39,10 @@ fn the_looks_are_asked_for_every_ten_minutes_and_their_silence_is_said() {
     assert!(at(&said, 11_500.0).is_empty());
 }
 
-// Would catch ongoing damage handed to the desk's helper, whose report may wake nobody, or said twice.
-// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at, COORDINATOR_KEPT_AWAKE.desk_answers_first.
+// Would catch ongoing damage that wakes the session, or that is logged at each check.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at, COORDINATOR_KEPT_AWAKE.asks_nothing_kept.
 #[test]
-fn ongoing_damage_wakes_the_session_at_once_and_once() {
+fn ongoing_damage_is_logged_once_and_wakes_nobody() {
     let dir = TempDir::new("watch-damage");
     let lane = l7r_text::names::lane_dir(dir.path());
     std::fs::create_dir_all(&lane).unwrap();
@@ -57,15 +56,9 @@ fn ongoing_damage_wakes_the_session_at_once_and_once() {
         (kinds(&found), found[0].line.as_str()),
         (vec![DAMAGE], "watchdog: worse")
     );
-    assert!(AT_ONCE.contains(&DAMAGE));
-    let desk = super::super::desk::Desk {
-        common: dir.path(),
-        proc: dir.path(),
-        start: &|_, _| panic!("no helper is asked"),
-    };
-    let woke = super::super::desk::step(&desk, T0, found).unwrap();
-    assert_eq!(kinds(&woke), [DAMAGE]);
-    let log = [wake(DAMAGE, &json!("k"))];
+    let rest = super::super::kept::left(dir.path(), T0, found).unwrap();
+    assert!(rest.is_empty());
+    let log = super::super::lines(dir.path());
     assert!(step(dir.path(), &log, T0, 3_600.0, &|| ()).is_empty());
 }
 

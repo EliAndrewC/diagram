@@ -31,7 +31,7 @@ const REF: &str = "refs/l7r/looks";
 // In the lane's directory: the lock one run holds, and when the last good end was.
 const LOCK: &str = "looks.lock";
 pub const DONE: &str = "looks.json";
-// The misses that are ongoing damage, one a line, which the watchdog wakes the session with.
+// The misses that are ongoing damage, one a line, which the watchdog's log keeps.
 pub const DAMAGE: &str = "looks-damage.jsonl";
 
 // What a run reads and calls, handed in so that a test can drive it.

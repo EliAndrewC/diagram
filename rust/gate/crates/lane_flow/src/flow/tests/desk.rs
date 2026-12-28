@@ -13,7 +13,7 @@ use crate::dispatch::PROGRAM;
 // Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
 // Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
 #[test]
-fn a_word_to_the_session_is_answered_by_a_helper_whose_news_alone_wakes_it() {
+fn a_word_to_the_session_is_answered_by_a_helper_whose_urgent_news_alone_wakes_it() {
     let w = World::new("flow-desk");
     let now = utc_now();
     let by = By {
@@ -23,7 +23,10 @@ fn a_word_to_the_session_is_answered_by_a_helper_whose_news_alone_wakes_it() {
     };
     set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
     let stub = w.root.join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho 'Noted.'\necho 'GM: it is live'\n");
+    l7r_gate_core::write_executable(
+        &stub,
+        "#!/bin/sh\necho 'Noted.'\necho 'GM: the page is up'\necho 'GM NOW: it is live'\n",
+    );
     let env = |k: &str| match k {
         PROGRAM => Some(stub.to_string_lossy().into_owned()),
         "ASK" => Some("S5: tell the GM it is live".to_owned()),
@@ -48,6 +51,8 @@ fn a_word_to_the_session_is_answered_by_a_helper_whose_news_alone_wakes_it() {
     // and it stands on the owed list, which no wake that is let go takes it from
     let owed = std::fs::read_to_string(w.common.join(l7r_lane::owed_due::FILE)).unwrap();
     assert!(owed.contains(r#""state":"open""#) && owed.contains(r#""gm":"it is live""#));
+    // what stops no work stands there too, and woke nobody
+    assert!(owed.contains(r#""gm":"the page is up""#));
     told(&w.common);
     let after = step(&d, l7r_gate_lane_base::hold::now(), Vec::new()).unwrap();
     assert!(after.is_empty());

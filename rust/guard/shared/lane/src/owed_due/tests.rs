@@ -3,8 +3,8 @@
 use serde_json::json;
 
 use super::{
-    due, due_idle, due_open, gm_utc_offset_hours, held_open, keep_news, locked, open_ids, stamp,
-    AtWork, FILE,
+    due, due_idle, due_open, gm_utc_offset_hours, held_open, locked, news, open_ids, stamp, AtWork,
+    FILE,
 };
 use l7r_os::tempdir::TempDir;
 
@@ -175,7 +175,7 @@ fn an_item_on_the_desk_is_not_said_to_the_session() {
 fn news_for_the_gm_stands_on_the_list_once_and_wakes_nobody_again() {
     let d = TempDir::new("owed-news");
     for (at, news) in [(100, "it is live"), (160, "it is live"), (160, "keep it?")] {
-        keep_news(&d, at, news).unwrap();
+        news::keep(&d, at, news, true).unwrap();
     }
     assert_eq!(open_ids(&d), [1, 2]);
     let text = std::fs::read_to_string(d.join(FILE)).unwrap();
@@ -186,7 +186,68 @@ fn news_for_the_gm_stands_on_the_list_once_and_wakes_nobody_again() {
     assert!(due_idle(&d, 9_999, &Vec::new).is_empty());
     assert!(held_open(&d, 9_999, &Vec::new).is_empty());
     let nowhere = d.join("none");
-    assert!(keep_news(&nowhere, 1, "x").unwrap_err().contains(FILE));
+    assert!(news::keep(&nowhere, 1, "x", true)
+        .unwrap_err()
+        .contains(FILE));
+}
+
+// Would catch news that stops no work due at once; a matter told twice at the GM's next message, as at 2026-12-28T13:15Z; a second text that
+// starts the wait again; two matters taken for one; and a question lost to a text that does not ask it.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn one_matter_has_one_text_which_waits_its_hours_from_the_first() {
+    let d = TempDir::new("owed-news-matter");
+    std::fs::write(d.join(FILE), "not json").unwrap();
+    let keep = |at: u64, text: &str, urgent: bool| news::keep(&d, at, text, urgent).unwrap();
+    let rows = || -> Vec<(usize, String, String)> {
+        let of = |r: &serde_json::Value, k: &str| r[k].as_str().unwrap().to_owned();
+        let all = news::untold(&d);
+        all.iter()
+            .map(|(n, r)| (*n, of(r, "gm"), of(r, "when")))
+            .collect()
+    };
+    let first = "Builders finished twice the tasks overnight, but most tasks did not get quicker.";
+    let second = "Builders finished far more tasks overnight, but most tasks were not quicker.";
+    keep(0, first, false);
+    assert_eq!(rows(), [(2, first.to_owned(), stamp(news::TELL_S))]);
+    assert!(!due(&news::untold(&d)[0].1, news::TELL_S - 60));
+    keep(600, second, false);
+    assert_eq!(rows(), [(2, second.to_owned(), stamp(news::TELL_S))]);
+    let other = "The memory limit of the containers went back down. Shall it stay down?";
+    keep(700, other, false);
+    keep(
+        800,
+        "The memory limit of the containers went back down today.",
+        false,
+    );
+    assert_eq!(rows().len(), 3);
+    assert_eq!(rows()[1].1, other);
+    // what turns out to stop work is due from then
+    keep(900, second, true);
+    assert_eq!(rows()[0].2, stamp(900));
+    assert!(std::fs::read_to_string(d.join(FILE))
+        .unwrap()
+        .starts_with("not json\n"));
+}
+
+// Would catch late news not counted once it was told, or news counted that came before the time asked for or was told in time.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn news_is_late_past_six_hours_told_or_not() {
+    let d = TempDir::new("owed-news-late");
+    let h = 3600;
+    let row = |at: u64, done: &str| json!({"at": at, "gm": "x", "done": done}).to_string();
+    let chore = json!({"at": 10, "gm": "", "done": ""}).to_string();
+    let rows = [
+        row(10, &stamp(7 * h)),
+        row(10, &stamp(5 * h)),
+        row(10, ""),
+        chore,
+    ];
+    std::fs::write(d.join(FILE), rows.join("\n")).unwrap();
+    assert_eq!(news::late(&d, 0.0, 25_200.0), 2);
+    assert_eq!(news::late(&d, 0.0, 20_000.0), 1);
+    assert_eq!(news::late(&d, 11.0, 25_200.0), 0);
 }
 
 // Would catch a line dropped by a writer that rewrites the list from an older reading of it.
@@ -196,7 +257,7 @@ fn writers_at_once_lose_no_line() {
     let d = TempDir::new("owed-locked");
     let at = d.join(FILE);
     std::thread::scope(|s| {
-        s.spawn(|| (0..50).for_each(|n| keep_news(&d, n, &format!("news {n}")).unwrap()));
+        s.spawn(|| (0..50).for_each(|n| news::keep(&d, n, &format!("news {n}"), false).unwrap()));
         s.spawn(|| {
             for _ in 0..50 {
                 locked(&d, || {

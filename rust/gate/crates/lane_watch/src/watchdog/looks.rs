@@ -2,7 +2,8 @@
 // holds up the watch, by the session's watchdog and the stand-in alike. What such a run asks of an agent is started in `asked.rs`. Two
 // findings come of it:
 //
-// - [`DAMAGE`]: a figure marked as ongoing damage is far past its line. It wakes the session at once, past the desk's helper.
+// - [`DAMAGE`]: a figure marked as ongoing damage is far past its line. Its task is filed already, so it is logged and wakes nobody
+//   (`kept.rs`).
 // - [`KIND`]: the runs asked for have had no good end for [`STALE_S`], whether they fail, are killed or hang. It is said once, then hourly.
 
 use std::path::Path;

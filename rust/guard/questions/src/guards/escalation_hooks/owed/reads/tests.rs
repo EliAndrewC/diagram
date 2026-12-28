@@ -51,7 +51,7 @@ fn a_prompt_takes_what_was_kept_and_reads_the_small_files_itself() {
     // before any reading: the dates are read, and nothing is known of the rest
     let none = latest(&d, &t);
     assert_eq!(none, Reads::default());
-    let said = note(&d, &none).unwrap();
+    let said = note(&d, &none, false).unwrap();
     assert!(said.contains("#2 dated") && said.contains("#3 in hand"));
     assert_eq!(arbiter(&d, &none), None);
     make(&d, &t);
@@ -61,7 +61,7 @@ fn a_prompt_takes_what_was_kept_and_reads_the_small_files_itself() {
         (&kept.taken, &kept.rule),
         (&vec![3], &vec!["ask:x".to_owned()])
     );
-    let said = note(&d, &kept).unwrap();
+    let said = note(&d, &kept, false).unwrap();
     assert!(said.contains("#2 dated") && !said.contains("#3"), "{said}");
     assert!(arbiter(&d, &kept).unwrap().contains("ask:x"));
     // what another session's agents have in hand is not this one's
@@ -71,10 +71,10 @@ fn a_prompt_takes_what_was_kept_and_reads_the_small_files_itself() {
         held: vec![1],
         ..kept
     };
-    assert!(note(&d, &held).unwrap().contains("#1 words"));
+    assert!(note(&d, &held, false).unwrap().contains("#1 words"));
     std::fs::write(d.join(".git/arbiter-owed.json"), "{}").unwrap();
     std::fs::write(d.join(".git/l7r-owed.jsonl"), "").unwrap();
-    assert_eq!((note(&d, &held), arbiter(&d, &held)), (None, None));
+    assert_eq!((note(&d, &held, false), arbiter(&d, &held)), (None, None));
 }
 
 // A maker that is broken must not leave the prompt with old readings for good.

@@ -28,6 +28,7 @@ use l7r_os::log;
 
 use l7r_base::state::field;
 pub(crate) use l7r_lane::owed_due::due;
+use l7r_lane::owed_due::news::words;
 use l7r_lane::owed_due::stamp;
 use l7r_lane::owed_due::{locked, named, AtWork, GM_NEWS};
 use l7r_lane::wait_for;
@@ -50,33 +51,6 @@ const NOTED: usize = 3;
 // promise and the item that recorded it have been seen to share five.
 // PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 const SHARED: usize = 3;
-// CONVENTION: words of four letters or more that say nothing of what a promise is about.
-const PLAIN: [&str; 24] = [
-    "once",
-    "that",
-    "this",
-    "then",
-    "when",
-    "with",
-    "after",
-    "will",
-    "have",
-    "been",
-    "both",
-    "from",
-    "into",
-    "there",
-    "their",
-    "them",
-    "what",
-    "which",
-    "later",
-    "afterwards",
-    "each",
-    "lands",
-    "land",
-    "main",
-];
 const RULINGS: [&str; 4] = ["ALREADY-ENFORCED", "EXTEND", "FILE", "NOT-ENFORCED"];
 
 pub(crate) fn hold_minutes() -> u64 {
@@ -259,24 +233,6 @@ fn open_rows(clone: &Path) -> Vec<(usize, Value)> {
         .collect()
 }
 
-// A text's significant words, lowercased: four letters or more and not [`PLAIN`], or a word with a digit and a letter (a task
-// id, `t129`).
-fn words(text: &str) -> Vec<String> {
-    let lower = text.to_lowercase();
-    let mut out: Vec<String> = lower
-        .split(|c: char| !c.is_ascii_alphanumeric())
-        .filter(|w| {
-            let digit = w.chars().any(|c| c.is_ascii_digit());
-            let letter = w.chars().any(|c| c.is_ascii_alphabetic());
-            (digit && letter) || (!digit && w.len() >= 4 && !PLAIN.contains(w))
-        })
-        .map(str::to_owned)
-        .collect();
-    out.sort();
-    out.dedup();
-    out
-}
-
 // Whether `text` names `#<id>`, the id not the start of a longer number.
 fn names(text: &str, id: usize) -> bool {
     named(text, &format!("#{id}"))
@@ -411,7 +367,9 @@ fn wait_cmd(clone: &Path, what: &str, pace: Pace) -> Reply {
 // The prompt's note: one short count while no open item is due; else the due items on one line - [`NOTED`], then a count - and
 // the open count. Nothing while nothing is open. Which conditions hold, and which due items a running agent has in hand and so are not
 // named, is in `reads`.
-pub(crate) fn note(clone: &Path, reads: &Reads) -> Option<String> {
+// Where the prompt is the GM's own (`his`), all news for them is named, due or not: it is told then, all together.
+// PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
+pub(crate) fn note(clone: &Path, reads: &Reads, his: bool) -> Option<String> {
     let open = open_rows(clone);
     if open.is_empty() {
         return None;
@@ -421,7 +379,7 @@ pub(crate) fn note(clone: &Path, reads: &Reads) -> Option<String> {
     let mut dated: Vec<&(usize, Value)> = open
         .iter()
         .filter(|(_, r)| !named_under(r, capped.as_deref()))
-        .filter(|(id, r)| due(r, now) || reads.held.contains(id))
+        .filter(|(id, r)| due(r, now) || reads.held.contains(id) || (his && is_news(r)))
         .filter(|(id, _)| !reads.taken.contains(id))
         .collect();
     // what the GM waits to hear is not counted among the rest
@@ -430,13 +388,15 @@ pub(crate) fn note(clone: &Path, reads: &Reads) -> Option<String> {
         let ids: Vec<usize> = dated.iter().map(|(id, _)| *id).collect();
         mark_named(clone, &ids, utc);
     }
+    let news = dated.iter().filter(|(_, r)| his && is_news(r)).count();
+    let most = NOTED.max(news);
     let due: Vec<String> = dated.into_iter().map(|(id, r)| shown(*id, r)).collect();
     let n = open.len();
     if due.is_empty() {
         return Some(format!("owed: {n} open, none due - `make owed`"));
     }
-    let more = due.len().saturating_sub(NOTED);
-    let mut named: Vec<String> = due.into_iter().take(NOTED).collect();
+    let more = due.len().saturating_sub(most);
+    let mut named: Vec<String> = due.into_iter().take(most).collect();
     if more > 0 {
         named.push(format!("and {more} more due"));
     }

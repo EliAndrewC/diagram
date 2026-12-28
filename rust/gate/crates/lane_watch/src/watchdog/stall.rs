@@ -156,7 +156,7 @@ pub fn period(since: f64, now: f64, bound: f64, again: f64) -> Option<u64> {
 #[must_use]
 pub fn said(log: &[Value], kind: &str, key: &str) -> bool {
     log.iter()
-        .filter(|l| l["event"] == "wake")
+        .filter(|l| l["event"] == "wake" || l["event"] == super::kept::EVENT)
         .flat_map(|l| l["found"].as_array().into_iter().flatten())
         .any(|f| f["kind"] == kind && f["evidence"]["key"] == key)
 }

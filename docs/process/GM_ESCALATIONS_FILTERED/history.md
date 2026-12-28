@@ -88,3 +88,14 @@
 - **Rejected**: the facts told as enough: S1897's reviewer showed that it loses the question. A reason in `NOTE=`, as S1897 refused. Words from
   before the news came: any old "go ahead" would do.
 - **Reopens**: news closed by words that did not answer it, or answered news still named after its answer.
+
+## News waits for the GM's next message, one text for a matter (2026-12-28, S2441)
+
+- **Weighed**: a further attempt after S1897 and S2388, not enough because other: they kept news from being lost, and left each piece a wake
+  of its own; three came in 40 minutes on 2026-12-28, the last with one matter twice.
+- **Measurements**: of the 25 texts on the list, those on one matter shared 0.98, 0.68, 0.58 and 0.45 of the shorter one's words, those on
+  different matters 0.43 at most.
+- **Weighed**: two texts on one matter joined, the later one taken, or the helper told to write one.
+- **Rejected**: joined: it says the same thing twice. The helper told alone: two helpers may write on one matter.
+- **Taken**: `gm_news_kept`, as it now reads. An older text that asks a question stays beside a later one that asks none.
+- **Reopens**: news lost to a later text on another matter, or news told over six hours late.

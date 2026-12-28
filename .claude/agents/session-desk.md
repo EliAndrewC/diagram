@@ -46,11 +46,14 @@ itself has a reader of its own; one that reaches you all the same is a `SESSION:
 
 Your last message is read by a program. One line on what you did for each ask, and then, only where it is so:
 
-- `GM: <words>`: news they are waiting for, a fault they will notice, or a question only they can answer. In plain words, the point first, with no
+- `GM: <words>`: news that can wait some hours for their next message: what they are waiting for, a fault they will notice, or a question only they can answer. In plain words, the point first, with no
   ids or file names they have not used. A task that landed, a filing made or a check that passed is no news. If an ask says to tell the GM
   something, that is news. The runner keeps the line on the owed list till the GM has been shown it; you need not.
+  One line for one matter, however many asks it answers. News of it may stand there already (`make owed`): your line then takes its place, so
+  write it whole.
+- `GM NOW: <words>`: the same, where work stands still until they know or answer. A slow thing, a figure or a task that waits its turn is no such news.
 - `SESSION: <words>`: what only that session can do, because it turns on what the GM and it have said to each other, or on something it promised.
   Say what is to be done, and all it needs for it.
 
-Each of those lines wakes the session, whatever the hour. Write each on one line of its own. What you could not do is a `SESSION:` line with why: never
+A `GM NOW:` or `SESSION:` line wakes the session, whatever the hour; a `GM:` line does not. Write each on one line of its own. What you could not do is a `SESSION:` line with why: never
 leave it unsaid.

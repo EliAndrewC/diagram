@@ -796,7 +796,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
             part("questions", || {
                 questions::note_now(&clone, prompt, (his, unstarted))
             }),
-            part("owed", || owed::note(&clone, &reads)),
+            part("owed", || owed::note(&clone, &reads, his)),
             part("arbiter", || owed::arbiter(&clone, &reads)),
             unasked,
             day,

@@ -7,6 +7,10 @@
 //   commit time); or
 // - it made the dispatch the wake named (the clone's event logs hold it since the wake).
 //
+// The runner and its builders brief and file at all hours, so nearly every wake has one of those in its window: 5 of the 8 of 2026-12-28 from
+// 12:00Z to 14:00Z had a brief and nothing of the session's. The wakes an hour that nobody acted on ([`idle_rate`]) go by the first and
+// the last of the four alone, so a wake the session answered otherwise is counted there: it may read too high, never too low for that.
+//
 // A wake whose window has not passed is pending and not judged. A filing is seen only once it is committed (`make file-staged`),
 // so one committed after the window counts as no act, and the share reported is a lower bound.
 
@@ -60,14 +64,14 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
 }
 
 // Whether the session acted in `window` (epoch seconds, inclusive) under `common` (the event logs in `events`), `filed` the
-// filings' times, the wake's dispatch `bundle` (if any).
+// filings' times, the wake's dispatch `bundle` (if any); and whether by what is the session's alone, no brief and no filing.
 fn acted(
     common: &Path,
     events: &Path,
     window: (f64, f64),
     filed: &[f64],
     bundle: Option<&str>,
-) -> bool {
+) -> (bool, bool) {
     let (from, to) = (stamp(window.0), stamp(window.1));
     let within = |v: &Value, key: &str| {
         let at = v[key].as_str().unwrap_or_default();
@@ -89,21 +93,24 @@ fn acted(
     };
     let filing = || filed.iter().any(|&f| window.0 <= f && f <= window.1);
     let dispatched = || bundle.is_some_and(|b| l7r_lane::lane_wake::owed::logged(events, b, &from));
-    closed || briefed() || filing() || dispatched()
+    let own = closed || dispatched();
+    (own || briefed() || filing(), own)
 }
 
-// The report over the watchdog's log under `common` at `now`, with the event logs in `events` and `act_s` the window: the wakes
-// judged and the share correct, each kind's count, the wakes pending and the stops recorded.
+// The report over the watchdog's log under `common` from `since` to `now`, with the event logs in `events` and `act_s` the window: the wakes
+// judged and the share correct, how many an hour the session did not act on, each kind's count, the wakes pending, the stops recorded and
+// what was kept without a wake.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String> {
-    let all = lines(common);
+pub fn report(common: &Path, events: &Path, act_s: f64, (since, now): (f64, f64)) -> Vec<String> {
+    let mut all = lines(common);
+    all.retain(|l| since <= 0.0 || l["t"].as_f64().is_some_and(|t| t >= since));
     let stops = all.iter().filter(|l| l["event"] == "stop").count();
     let freed = all
         .iter()
         .filter(|l| l["event"] == super::heal::EVENT)
         .count();
-    let (mut judged, mut correct, mut pending) = (0_usize, 0_usize, 0_usize);
+    let (mut judged, mut correct, mut pending, mut idle) = (0_usize, 0_usize, 0_usize, 0_usize);
     let mut kinds: Vec<(String, usize, usize)> = Vec::new();
     // the stand-in's findings and those the desk's helper took woke no session, so none is judged
     let wakes: Vec<&Value> = all
@@ -124,9 +131,10 @@ pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String>
         }
         let found = w["found"].as_array().cloned().unwrap_or_default();
         let bundle = found.iter().find_map(|f| f["evidence"]["bundle"].as_str());
-        let right = acted(common, events, (t, t + act_s), &filed, bundle);
+        let (right, own) = acted(common, events, (t, t + act_s), &filed, bundle);
         judged += 1;
         correct += usize::from(right);
+        idle += usize::from(!own);
         for f in &found {
             let kind = f["kind"].as_str().unwrap_or("?").to_owned();
             match kinds.iter_mut().find(|(k, ..)| *k == kind) {
@@ -155,6 +163,9 @@ pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String>
             .iter()
             .map(|(k, n, c)| format!("  {k}: {c} of {n} correct")),
     );
+    let from = if since > 0.0 { since } else { first };
+    out.push(idle_rate(idle, now - from));
+    out.extend(super::kept::tally(common, &all, since, now));
     out.push("watchdog: correct = the session acted within the window (LANE_WATCHDOG_ACT_S) - an owed item closed, a builder briefed, a filing, or the owed dispatch made".to_owned());
     out.push(format!("watchdog: slow runs: {}", super::flag::tally(&all)));
     out.push(format!(
@@ -165,6 +176,21 @@ pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String>
     out.push(format!("watchdog: slow hooks: {slow}"));
     out.extend(restarts(common, &all));
     out
+}
+
+// The line of the wakes an hour that the session did not act on: `idle` of them in `secs`.
+fn idle_rate(idle: usize, secs: f64) -> String {
+    let hours = secs / 3600.0;
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "counts of wakes, far below 2^52"
+    )]
+    let rate = if hours > 0.0 {
+        idle as f64 / hours
+    } else {
+        0.0
+    };
+    format!("watchdog: UNACTED {rate:.2} wake(s) an hour acted on by nobody, {idle} in {hours:.1} hours")
 }
 
 // The runner restarts since the watch last started: a head line counting them, then one line for each `restart` and `gave-up`

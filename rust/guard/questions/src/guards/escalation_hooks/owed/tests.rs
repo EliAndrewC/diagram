@@ -471,25 +471,25 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
     };
     let common = d.join(".git");
     l7r_lane::pool_hold::pause_as(&common, &pause("2026-12-20T16:48:00Z")).unwrap();
-    let first = note(&d, &Reads::made(&d, "")).unwrap_or_default();
+    let first = note(&d, &Reads::made(&d, ""), false).unwrap_or_default();
     let both = first.contains("#1 first") && first.contains("#2 second");
     assert!(both, "{first}");
     assert_eq!(
-        note(&d, &Reads::made(&d, "")).unwrap_or_default(),
+        note(&d, &Reads::made(&d, ""), false).unwrap_or_default(),
         "owed: 2 open, none due - `make owed`"
     );
     assert!(remind(&d, 86_400 * 30, "", &Reads::made(&d, "")).is_empty());
     // the pause lifted, both are named again
     l7r_lane::pool_hold::resume(&common).unwrap();
     assert_eq!(remind(&d, 86_400 * 30, "", &Reads::made(&d, "")).len(), 2);
-    assert!(note(&d, &Reads::made(&d, ""))
+    assert!(note(&d, &Reads::made(&d, ""), false)
         .unwrap_or_default()
         .contains("#1 first"));
     // a new pause: named once more, at the Stop this time, and then not at the prompt
     l7r_lane::pool_hold::pause_as(&common, &pause("2026-12-21T10:00:00Z")).unwrap();
     assert_eq!(remind(&d, 86_400 * 60, "", &Reads::made(&d, "")).len(), 2);
     assert!(remind(&d, 86_400 * 90, "", &Reads::made(&d, "")).is_empty());
-    assert!(!note(&d, &Reads::made(&d, ""))
+    assert!(!note(&d, &Reads::made(&d, ""), false)
         .unwrap_or_default()
         .contains("#1"));
     l7r_text::env::unset("USAGE_CAP_DIR");

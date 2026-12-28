@@ -98,7 +98,7 @@ impl World {
 
 // Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
 #[test]
-fn a_finding_goes_to_a_helper_and_only_its_news_wakes_the_session() {
+fn a_finding_goes_to_a_helper_and_only_what_cannot_wait_wakes_the_session() {
     let w = World::new("desk-news");
     let owed = || vec![finding(find::LANE, "lane: T1 ended - file it")];
     assert!(w.step(10.0, owed()).is_empty());
@@ -119,14 +119,23 @@ fn a_finding_goes_to_a_helper_and_only_its_news_wakes_the_session() {
     assert!(w.step(40.0, owed()).is_empty());
     w.end(
         1,
-        "Done.\n- **GM: the move is live.**\nSESSION: name S5 when you put question 3\nGM:\n",
+        "Done.\n- **GM NOW: the lane stands still.**\n- **GM: the move is live.**\nSESSION: name S5 when you put question 3\nGM:\n",
     );
-    let news = "watchdog: news for the GM: the move is live.\nwatchdog: its helper leaves to this session: name S5 when you put question 3";
+    let news = "watchdog: news for the GM: the lane stands still.\nwatchdog: its helper leaves to this session: name S5 when you put question 3";
     assert_eq!(w.step(50.0, Vec::new()), [news]);
     // a watch that ended before its wake was written leaves the news to the next
     assert_eq!(w.step(60.0, Vec::new()), [news]);
     super::told(w.dir.path());
     assert!(w.step(70.0, Vec::new()).is_empty());
+    // news that stops no work woke nobody, and is on the log and the list
+    let log = lines(w.dir.path());
+    let kept: Vec<_> = log.iter().filter(|l| l["event"] == "kept").collect();
+    assert_eq!(kept.len(), 1);
+    assert_eq!(
+        kept[0]["found"][0]["line"],
+        "watchdog: news for the GM: the move is live."
+    );
+    assert_eq!(l7r_lane::owed_due::news::untold(w.dir.path()).len(), 2);
     assert!(super::news("All is well.").is_empty());
 }
 

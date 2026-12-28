@@ -160,3 +160,22 @@
 - **Rejected**: a longer `timeout`: it moves the hour and mends nothing.
 - **Taken**: `watchdog_guarded` as it now reads, and `desk_answers_first`: a waiter gone all the same wakes the session, whose turn's end starts one.
 - **Reopens**: a `guard-gone` finding with no kill of the session's processes behind it, or more than one `aged` line a day.
+
+## What asks nothing is kept, and news for the GM is told together (2026-12-28, S2441)
+
+- **Measurements**: from 12:00Z to 14:00Z on 2026-12-28, 8 of the 21 turns that the GM did not start were the watchdog's: three of a process change's
+  damage whose task was filed, one of its own waiter gone, three of news, the last with one matter told twice (`watchdog.jsonl`).
+- **Weighed**: a further attempt after 468 T129, 477 T486, T546, T547 and T558, 524 T13, 526 T20, 531 T02, S1509, S1532, S1780, S1793, S1828,
+  S1832, S1842, S1844, S1877, S1886, S1925, 529 T06 and S1993, not enough because too loose: each named what may skip the desk. 529 T06's
+  Reopens was met, a wake that asked nothing. S1993's one was foretold: a guard begun before it landed ran out its 24 hours.
+- **Weighed**: damage logged alone, or handed to a helper.
+- **Rejected**: a helper: the task is filed before the damage is said, so it would find nothing to do.
+- **Weighed**: the watchdog's waiter gone, logged or said after some hours.
+- **Rejected**: logged alone: with no turn the watchdog could then die unseen. Said once it has been gone an hour.
+- **Weighed**: which news waits: told by the helper's word, or by the kind of ask it had.
+- **Rejected**: none, since the GM said of S1780 "it's bad to wait!" and S1844 had it that "a true finding would wait": both are of findings that
+  somebody must act on, and those go at once still. Of news nothing is done while it waits. The GM was told that news would
+  be given together, and has not approved the 4 hours: a question on them was cut by `escalation-check`, as a setting.
+- **Rejected**: by the ask: one on a slow run may find a stopped lane.
+- **Taken**: `asks_nothing_kept`, and `desk_answers_first` and `GM_ESCALATIONS_FILTERED.gm_news_kept` as they now read.
+- **Reopens**: work that stood still told late since its helper wrote `GM:`, or a watchdog that died unseen with its waiter gone.

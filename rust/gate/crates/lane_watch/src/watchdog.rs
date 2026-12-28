@@ -20,6 +20,7 @@
 // - A held tree with nothing left in it, whose builder ended with its report written or whose repair is closed, is freed by the
 //   watch itself, which then goes on ([`heal`]).
 // - A finding whose only answer is a filing is left for promotion's runner to file, and the watch goes on ([`filing`]).
+// - A finding that asks nothing of the session is logged alone, and news for the GM that stops no work waits ([`kept`]).
 // - What would wake the session goes to a helper first, and wakes it only with news, what it alone can do, or no answer ([`desk`]).
 // - One runs for a clone: its lock ([`l7r_lane::lane_wake::WATCHDOG_LOCK`]) refuses a second, and the pool-idle Stop reads the
 //   lock as a sign that something will wake the session.
@@ -50,6 +51,7 @@ pub mod heal;
 pub mod hooks;
 pub mod idle;
 pub mod judge;
+pub mod kept;
 pub mod line;
 pub mod looks;
 pub mod needless;
@@ -168,7 +170,7 @@ fn said(found: &[Finding]) -> Vec<Value> {
 }
 
 // The watch: writes its start line, then steps the wait every `poll_s` and makes a check every `every_s`. Each check first frees
-// the trees that can be freed (`heal`) and then leaves what only has to be filed ([`filing`]), waking no one. The watch ends, giving the lines to print, where
+// the trees that can be freed (`heal`) and then leaves what only has to be filed ([`filing`]) or logged ([`kept`]), waking no one. The watch ends, giving the lines to print, where
 //
 // - a stop was recorded since it started;
 // - a restart was ([`restart`]), its line then [`restart::TAKEN`];
@@ -228,6 +230,7 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
             record(w.common, &line)?;
         }
         let found = filing::left(w.common, now, (w.find)())?;
+        let found = kept::left(w.common, now, found)?;
         let idle = idle();
         if found.is_empty() || idle.is_some_and(|i| i < w.idle_s) {
             continue;
@@ -626,6 +629,7 @@ fn watched(
                     let mut found = find::find(readers);
                     let active = find::last_write(live.transcript);
                     found.extend(guard::gone(common, &guarded, now(), active));
+                    found.extend(kept::due(common, now()));
                     found.extend(urgent::found(
                         common,
                         env,
@@ -726,12 +730,22 @@ pub fn stop(common: &Path, reason: Option<&str>, minutes: Option<&str>, now: f64
     }))
 }
 
-// `l7r-gate lane watchdog report` (`make watchdog-report`): [`judge::report`] over the log at `now`, the window its knob's.
+// `l7r-gate lane watchdog report` (`make watchdog-report [SINCE=<utc>]`): [`judge::report`] over the log at `now`, the window its knob's; a
+// `SINCE` that is no time is refused (exit 2).
 #[must_use]
 pub fn report_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: f64) -> Reply {
+    let from = env("SINCE").filter(|s| !s.trim().is_empty());
+    let Some(since) = from
+        .as_ref()
+        .map_or(Some(0.0), |s| l7r_os::iso::parse(s.trim()))
+    else {
+        let said = "watchdog: SINCE= is no time: give it as 2026-12-28T12:00:00Z\n";
+        return reply(String::new(), said.to_owned(), 2);
+    };
     match knobs(env) {
         Ok((_, _, act_s)) => {
-            lines_reply(Ok(judge::report(common, &events_dir(common), act_s, now)))
+            let events = events_dir(common);
+            lines_reply(Ok(judge::report(common, &events, act_s, (since, now))))
         }
         Err(e) => reply(String::new(), e, 2),
     }
