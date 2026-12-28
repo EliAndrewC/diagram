@@ -244,6 +244,10 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "docs/process/BUILDER_STEP_WEIGHED"
     },
     {
@@ -301,6 +305,10 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "S2157"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "S2603"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
@@ -597,6 +605,42 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s139-notices/results.md",
       "name": "S139"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s2603-check-agents/results.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s2603-check-agents/results.md",
+      "name": "research/STYLE.md"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s2603-check-agents/results.md",
+      "name": "specs/closed/features/292-research-presentation-style/request.md"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s2603-check-agents/results.md",
+      "name": "S2603"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s2603-check-agents/results.md",
+      "name": "S2611"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s2603-check-agents/results.md",
+      "name": "S2613"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s2603-check-agents/results.md",
+      "name": "S2615"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s2603-check-agents/results.md",
+      "name": "S2616"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s2603-check-agents/runs.py",
+      "name": ".claude/agents"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/CLAUDE.md",

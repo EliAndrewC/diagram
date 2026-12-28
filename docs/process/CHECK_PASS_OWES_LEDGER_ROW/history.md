@@ -160,3 +160,14 @@
 - **Reopens**: `make file-staged` refused under `push_refuses` more often than before, for passes of a session that was told once.
 - **Measurements**: F494's `measurements/2026-12-25/494-t15-hook-output-cost/results.md`;
   `measurements/2026-12-28/s139-notices/results.md`.
+
+## 2026-12-28: which check agents need to exist (S2603)
+
+- **Weighed**: the GM asked which of the agents need to exist at all. Each of the 51 files of `.claude/agents` was judged on its runs,
+  its price, who asks for it and what the records hold of what it changed.
+- **Taken**: none is ended on our own reading. Three become scripts or are renamed by tasks of their own (close-out-runner,
+  spec-cycle, coverage-check), the arbiter's first part is measured, and `record-style`, its feature closed, is a question to the GM.
+- **Rejected**: ending an agent for running 0 times, where maps and research are on hold; joining pairs that differ in model or in
+  what they are blind to.
+- **Reopens**: an agent started on no occasion for 30 days after maps and research are back on.
+- **Measurements**: `measurements/2026-12-28/s2603-check-agents/results.md`: the table of the 51, with `runs.py`.
