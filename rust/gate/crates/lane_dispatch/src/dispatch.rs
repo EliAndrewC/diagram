@@ -49,9 +49,9 @@ pub const TEST: &str = "L7R_TEST";
 pub const DIR: &str = "agents";
 // The variable that has Claude Code write its prompt cache for 5 minutes, at 1.25 of a token's price, and not for an hour, at 2.
 pub const SHORT_CACHE: &str = "FORCE_PROMPT_CACHING_5M";
-// The agents whose cache is kept an hour ([`keep_cache`]): the two that wait minutes on a check or an agent of their own. A builder's
-// gaps cost it as much as the cheaper writes would save, or more; a tier-cycle's were not measured.
-const HOUR_KEPT: [&str; 2] = [l7r_lane_facts::builder_brief::AGENT, crate::review::CYCLE];
+// The agents whose cache is kept an hour ([`keep_cache`]): the one that waits minutes on an agent of its own, its gaps not measured. A
+// builder's are few since its checks and reviews got short (`measurements/2026-12-28/builders-cache-life/` of the ident).
+const HOUR_KEPT: [&str; 1] = [crate::review::CYCLE];
 // The move a dispatch logs.
 pub const DISPATCH: &str = "dispatch";
 // The move a wake logs: the runner's agent ended with no reply recorded.

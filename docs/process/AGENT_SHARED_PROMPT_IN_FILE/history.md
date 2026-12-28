@@ -146,3 +146,12 @@
 - **Rejected**: the flags for a model trial's run (`model_trial/runs.rs`): it stands for the launch it replays and is compared with earlier runs.
 - **Reopens**: a further headless launch outside the lane.
 - **Measurements**: `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s1635-other-launches/results.md`.
+
+## Builders at 5 minutes (2026-12-28, the GM's question)
+
+- **Weighed**: an hour, kept for them by S2556 the same day, against 5 minutes. The GM: "a builder is presumably doing things pretty continuously until
+  it stops work forever, right? So shouldn't it use the cheaper 5-minute cache?"
+- **Taken**: 5 minutes. 156 of the 168 builders since 15:00Z had no gap over 4.5 minutes, and their cache would have cost 20% less.
+- **Rejected**: an hour for its safety: it paid from 12-04 to 12-26 and in the slow hours of 12-28, when compiles took long, and not since.
+- **Reopens**: builders with a gap over 4.5 minutes past one in four (it was one in three in the slow hours), as after a rise in their count.
+- **Measurements**: `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/builders-cache-life/results.md`.

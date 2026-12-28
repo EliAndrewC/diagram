@@ -14,8 +14,8 @@ measured then was of the 5-minute kind, and a proxy capture of the requests show
   23% off a tier review's; for a page session, whose user's file alone was moved, 19% (2026-12-28). Nothing refuses a launch in another
   order, so the rule has no escape. The working directory and the git status are placed by Claude Code, after that point, and are left there.
 - **`cache_kept_as_needed`: a write kept an hour costs 2, one kept 5 minutes 1.25, and a cache that ran out is written again whole.** So the
-  longer life pays only where an agent waits. Of 253 past runs of the other agents 226 would have cost less at 5 minutes; builders, which wait
-  on checks and reviews, would have lost a third of their price from 12-04 to 12-26. A tier-cycle waits on its reviewer, and none ran to be
+  longer life pays only where an agent waits. Of 253 past runs of the other agents 226 would have cost less at 5 minutes; builders would have
+  lost a third of their price from 12-04 to 12-26, when they waited long on checks and reviews; since 12-28 they save by it. A tier-cycle waits on its reviewer, and none ran to be
   counted, so it is left as it was. A shell hands the variable on to what it starts, so each launch that keeps an hour takes it off.
 - **`builder_listed_its_agents`: Claude Code writes every agent's description into each opening**, 20,563 characters, and a builder started
   nine kinds in 876 starts. Denying the rest takes them off the list. It names what is let through, so that a new agent is left out until a builder

@@ -2,8 +2,9 @@ What agents' launches share stands first, in the agent file or system prompt; a 
 
 - `unchanging_first`: every launch, an `Agent` call's, a workflow's or any headless `claude -p` one, puts what is the same each time in the
   system prompt, and what is particular to it (its tree, its task, the date) last.
-- `cache_kept_as_needed`: an agent that the lane's runner starts keeps its prompt cache 5 minutes, and a builder or a tier-cycle, which wait
-  long between calls, an hour. The runner sets it at the launch; a page session and the coordinator keep theirs an hour too. No escape.
+- `cache_kept_as_needed`: an agent that the lane's runner starts, a builder among them, keeps its prompt cache 5 minutes; a tier-cycle,
+  which waits long between calls, an hour. The runner sets it at the launch; a page session and the coordinator keep theirs an hour too. A
+  builder goes back to an hour where its gaps grow (`history.md`, "Builders at 5 minutes"). No escape.
 - `builder_listed_its_agents`: a builder that the runner starts is listed only the agents builders start (`STARTS`, in
   `rust/gate/crates/lane_dispatch/src/dispatch/builder.rs`), and Claude Code refuses it any other. No escape: a kind of agent that a
   builder's work comes to need is added there.

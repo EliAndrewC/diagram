@@ -219,8 +219,8 @@ fn only_an_agent_that_waits_long_keeps_its_cache_an_hour() {
         super::keep_cache(&mut c, &["--agent".to_owned(), agent.to_owned()]);
         String::from_utf8(c.output().unwrap().stdout).unwrap()
     };
-    assert_eq!(["builder", "tier-cycle"].map(kept), ["an hour\n"; 2]);
-    let short = ["session-desk", "pace-look", "spec-fidelity", "x"].map(kept);
+    assert_eq!(kept("tier-cycle"), "an hour\n");
+    let short = ["builder", "session-desk", "pace-look", "x"].map(kept);
     assert_eq!(short, ["1\n"; 4]);
     // and the launch itself sets it
     let (t, common) = stand::repo("s2556-start");
