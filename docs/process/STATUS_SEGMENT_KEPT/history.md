@@ -44,3 +44,16 @@
   - `2026-12-26T20-46-43Z`: 153 timeouts on 2026-12-25. Of 39 redraws taken apart, 4 passed 0.5 s; in 3 the gate and its refresh took
     507 to 642 ms. By turns, the middle run fell from 54 to 23 ms, and 1 of 111 old runs and none of 112 new ones passed 0.5 s, too few
     to tell the two apart on that
+
+## The timeouts left, and who can end them (2026-12-28, S2031)
+
+- **Weighed**: a further attempt after 470 T162 and S1248, not enough because the shell's own start still stands in the redraw: leaving
+  it so, against the status program reading the kept line itself, with no script waited for.
+- **Taken**: `kept_line_shown` stands as S1248 wrote it. For the program: a patch, tried on a copy alone. The file is the GM's and every
+  project's, so S2238 asks them. How far S1248 lowered the count is not shown: no day of builder load could be read, since a new
+  container came without the older log.
+- **Reopens**: the count of a loaded day that S2238 takes.
+- **Measurements**: what the log held after S1248
+  - `2026-12-28T03-46-26Z`: 3 timeouts in 16.8 hours, 2.0 of them at a load of 20 or more, against 153 on 2026-12-25 with 17.2 such
+    hours. Two fell at load 57 and 36, and nothing shows the kept line as too old then. The third followed a line 2,808 s old, which
+    the patch would not mend

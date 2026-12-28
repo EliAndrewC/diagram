@@ -53,6 +53,10 @@
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "S2238"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
       "name": "470 T162"
     },
     {
@@ -101,6 +105,10 @@
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/results/2026-12-26T20-46-43Z/commands.txt",
+      "name": "S1248"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/results/2026-12-28T03-46-26Z/commands.txt",
       "name": "S1248"
     }
   ],
