@@ -85,7 +85,7 @@ impl Run<'_> {
             Ok(id) => id,
             Err(why) => return Ok(outcome(Verdict::Failed(why), String::new())),
         };
-        let began = SystemTime::now();
+        let began = l7r_event_log::guards::event_log_hooks::began();
         match self.check(m, &id)? {
             None => {
                 self.phase(m, "cached", (began, SystemTime::now()), 0);

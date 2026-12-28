@@ -777,7 +777,7 @@ pub fn main_held(
     // from here on a stopped landing stops the runs it started
     catch_term();
     // from here every exit is a landing's, refused or not, and writes an `end` line
-    let began = std::time::SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let root = base.at(l7r_gate_task_base::place::repo_root(cwd));
     let refused = |code: i32| {
         let make = run_target(Path::new("/proc"), std::process::id());

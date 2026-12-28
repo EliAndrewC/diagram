@@ -687,7 +687,7 @@ pub(super) fn around_small(
         return Some(held);
     }
     target_first(world, args, env);
-    let began = SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let wide = (world.slots.count > 0).then_some(&world.slots);
     let (hold, overflowed) = around_of(world, args, env, &mut |who, say| {
         take_or(&world.small, wide, who, say)
@@ -723,7 +723,7 @@ fn around_of(
     env: &mut BTreeMap<String, String>,
     take: &mut Taker<'_>,
 ) -> (Option<Hold>, bool) {
-    let began = SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let tree = world.root.file_name().unwrap_or_default().to_string_lossy();
     let what: Vec<&str> = args.iter().take(2).map(String::as_str).collect();
     let who = format!(
@@ -754,7 +754,7 @@ fn joined(
     env: &mut BTreeMap<String, String>,
     hold: Option<Hold>,
 ) -> Option<Hold> {
-    let began = SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let lock = super::target_lock::lock_of(args, env, &world.target);
     let (join, waited) = jobs::bound(env, slots, &lock);
     if let (Some(j), Some(p)) = (&join, &slots.pool) {

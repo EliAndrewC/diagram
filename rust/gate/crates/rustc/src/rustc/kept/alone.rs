@@ -363,7 +363,7 @@ impl Told {
         if world.small.count == 0 {
             return Self::wide();
         }
-        let began = SystemTime::now();
+        let began = l7r_event_log::guards::event_log_hooks::began();
         let target = world
             .target_override
             .as_ref()

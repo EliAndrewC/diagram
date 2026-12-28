@@ -513,7 +513,7 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
             .write_all(format!("{sid} {brief}\n").as_bytes())
             .map_err(|e| format!("{index}: {e}"))?;
         say(&mut log, &format!("started {sid} {}", basename(brief)))?;
-        let began = std::time::SystemTime::now();
+        let began = l7r_event_log::guards::event_log_hooks::began();
         let (rc, stop) = run_session(run, &item, &env, &mut log, &asked)?;
         phase_line(run, &item, began, rc);
         say(&mut log, &format!("ended {sid} rc={rc}"))?;

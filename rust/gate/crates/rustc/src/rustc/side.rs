@@ -170,7 +170,7 @@ fn run_built(world: &World, job: &Job) -> Ran {
     // a red of a program that may be old is no failure yet: its tests are not run again, nor is its output kept
     let again = again::asked(world) && !job.standing;
     let dir = manifest.parent().unwrap_or(Path::new("."));
-    let began = std::time::SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     // each binary watched: a run past its bound is recorded while alive, and the first record is named on the line (`alive.rs`)
     let bound = alive::Bound::of(world, manifest);
     let mut caught = None;

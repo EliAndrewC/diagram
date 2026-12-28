@@ -265,7 +265,7 @@ fn test_built(world: &World, cmd: &str, manifest: &Path, told: &Told) -> Ran {
     // counted (`phase::counted`): its JSON is read and taken out, so a failure still reads as cargo's
     words.extend(own(&[phase::JSON, run::TESTS]));
     let args: Vec<&str> = words.iter().map(String::as_str).collect();
-    let began = std::time::SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     // a link that fails on the mixed state a killed build left is healed and asked once more (`stale.rs`)
     let (built, count) = phase::counted(stale::built(world, &args, manifest, told));
     phase::wrote_compiled(world, "build", &[manifest], (began, built.code), &count);
@@ -297,7 +297,7 @@ fn stepped(
             return built;
         }
     }
-    let began = std::time::SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     if cmd == "lint" {
         let (done, count) = lint::linted(world, manifest, inputs);
         // a red lint names its lints on its line (`lint::named`)
@@ -558,7 +558,7 @@ fn answer_wide(
                 ..read.clone()
             };
         }
-        let began = std::time::SystemTime::now();
+        let began = l7r_event_log::guards::event_log_hooks::began();
         let read = Kept::read(world, cmd, r, &[&found[..], &beside[..]].concat());
         phase::wrote_long(world, "kept-read", &found, began);
         read
@@ -845,7 +845,7 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
     if parse(&words).is_none() {
         return dispatch(world, args);
     }
-    let began = std::time::SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let held = runlock::take(&runlock::dirs_of(world), taker, &args[0], &mut |line| {
         eprint!("{line}");
     });

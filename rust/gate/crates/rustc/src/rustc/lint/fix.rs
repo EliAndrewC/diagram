@@ -302,7 +302,7 @@ type Found<'a> = (&'a [PathBuf], Option<Wrote>);
 // tree's content ids (`inputs`, of every crate `found`) are read again, so a later crate built on it is asked by what it now reads.
 fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Kept, out: &mut Out) {
     let dir = shown(world, manifest);
-    let began = SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let at = manifest.parent().unwrap_or(&world.root);
     let before = sources(at);
     let stands = pre.is_none() && Verdict::ask(world, "lint", manifest, Some(inputs)).1;

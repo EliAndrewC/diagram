@@ -81,7 +81,7 @@ fn line(
 // `l7r-gate check <name> [args]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let rest = args.get(1..).unwrap_or(&[]);
-    let began = std::time::SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let (tool, outcome) = match args.first().map(String::as_str) {
         Some("file-scale") => (file_scale::USAGE_LOG_TOOL, file_scale::cli(rest)),
         Some("stale-dirs") => (stale_dirs::USAGE_LOG_TOOL, stale_dirs::cli(rest)),

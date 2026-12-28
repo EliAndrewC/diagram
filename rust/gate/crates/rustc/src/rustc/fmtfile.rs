@@ -182,7 +182,7 @@ fn one(
     }
     let (manifest, edition) = owner(&world.root, &file).map_err(|why| format!("{named}: {why}"))?;
     let text = std::fs::read_to_string(&file).map_err(|e| format!("{named}: {e}"))?;
-    let began = std::time::SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let dir = file.parent().unwrap_or(&world.root);
     let (got, stood) = answer(world, known, dir, &edition, &text);
     let changes = got.as_ref().is_ok_and(|g| *g != text);

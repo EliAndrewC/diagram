@@ -135,7 +135,7 @@ pub(in crate::rustc) fn linted_side_by_side(
             let (crates, answers, queue, each) = (&crates, &answers, &queue, &each);
             s.spawn(move || {
                 while let Some((c, p, words)) = next(queue) {
-                    let began = SystemTime::now();
+                    let began = l7r_event_log::guards::event_log_hooks::began();
                     let red = {
                         let mut all = lock(crates);
                         all[c].0.get_or_insert(began);

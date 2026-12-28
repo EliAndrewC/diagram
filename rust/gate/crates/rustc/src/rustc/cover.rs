@@ -225,7 +225,7 @@ fn build(
     } else {
         super::slot::around_as(world, "cover-build", group, &args, &mut env)
     };
-    let at = std::time::SystemTime::now();
+    let at = l7r_event_log::guards::event_log_hooks::began();
     let mut ask = || run_in(Some(&world.root), &world.cargo, &args, &env);
     let mut built = ask();
     let heal = heal && built.code != 0 && built.stderr.contains(stale::SIGN);
@@ -505,7 +505,7 @@ fn run_job(world: &World, job: Result<Job, (PathBuf, Ran)>) -> Done {
                 .work
                 .join(format!("lcov-{}.info", kept_as(&job.manifest)));
             let mut said = String::new();
-            let began = std::time::SystemTime::now();
+            let began = l7r_event_log::guards::event_log_hooks::began();
             // a run green at its report and red after it is red by the leak pin alone
             let mut step = Step::Left;
             let done = leak_checked(&world.tmpfs, &job.manifest, |tmp| {

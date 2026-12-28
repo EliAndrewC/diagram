@@ -43,7 +43,7 @@ impl Land {
         step: &str,
         go: impl FnOnce() -> Result<i32, String>,
     ) -> Result<i32, String> {
-        let began = SystemTime::now();
+        let began = l7r_event_log::guards::event_log_hooks::began();
         let done = go();
         self.phase_line(step, began, code_of(&done));
         done
@@ -193,7 +193,7 @@ impl Land {
         name: &str,
         go: impl FnOnce() -> Result<T, String>,
     ) -> Result<T, String> {
-        let began = SystemTime::now();
+        let began = l7r_event_log::guards::event_log_hooks::began();
         let done = go();
         self.pass_line(name, began, i32::from(done.is_err()));
         done

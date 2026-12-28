@@ -4,7 +4,6 @@ use std::os::unix::process::CommandExt as _;
 use std::path::PathBuf;
 use std::process::{Child, Command};
 use std::sync::LazyLock;
-use std::time::SystemTime;
 
 use fancy_regex::Regex;
 use l7r_records::features::splitlines;
@@ -94,13 +93,13 @@ impl Land {
         }
         // The cohort runs beside the gate because they share no work. None is owed while the port switch stands at rust-only
         let mut cohort = None;
-        let mut began = SystemTime::now();
+        let mut began = l7r_event_log::guards::event_log_hooks::began();
         if targets.iter().any(|t| t == "done")
             && self.engine_delta()?
             && self.port()? != "rust-only"
             && self.run(&[&self.gate(), "cohort", "check"], &[])?.0 != 0
         {
-            began = SystemTime::now();
+            began = l7r_event_log::guards::event_log_hooks::began();
             cohort = Some(self.start_cohort()?);
         }
         let ran = self.gates_and_cohort(&targets, &mut cohort);

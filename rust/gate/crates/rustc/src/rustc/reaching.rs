@@ -65,7 +65,7 @@ pub(super) const WORDS: [&str; 3] = ["check", "--all-targets", "--quiet"];
 // build (`kept/joined.rs`) it has nothing left to compile. Where none was joined, the first crate after an edit compiles the edited one
 // too and is wide, and each after it compiles itself alone and need not wait for a wide slot.
 pub(super) fn compiled(world: &World, manifest: &Path, inputs: Option<&Kept>) -> Ran {
-    let began = std::time::SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let told = inputs
         .filter(|k| !k.git_dir.is_empty())
         .map_or_else(Told::wide, |k| {
@@ -215,7 +215,7 @@ fn tested(
     };
     let dirs: Vec<String> = found.iter().map(|m| shown(world, m)).collect();
     let pick = || {
-        let began = std::time::SystemTime::now();
+        let began = l7r_event_log::guards::event_log_hooks::began();
         let got = picked(world, &found);
         phase::wrote_long(world, "reach-pick", &found, began);
         got

@@ -141,7 +141,7 @@ fn past_the_cache(target: &Path) -> Vec<PathBuf> {
 // The libraries of a task's tree compiled past the cache that are none of the task's `own` crates and that `notes` tell of, taken away, so
 // that cargo asks the cache for them: with them the short lane's keys, which say that they stand.
 pub(super) fn given_back(world: &World, notes: &Path, own: &dyn Fn() -> String) {
-    let began = SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let mut found = past_the_cache(&world.target);
     // the usual run ends here, or at the next: nothing is read of the crates
     if found.is_empty() || !notes.is_dir() {

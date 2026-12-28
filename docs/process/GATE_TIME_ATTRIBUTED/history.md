@@ -199,3 +199,13 @@
   stands as it was. The pointer to RN-243 stands at the speed-up list alone.
 - **Rejected**: the words taken out whole: a task on task handling alone is never asked the other list.
 - **Reopens**: an answer to question 3 that gives minutes and does not say whether the work waits on them.
+
+## A suspend is told in the line it falls in (2026-12-27, S2204)
+
+- **Weighed**: a first attempt. A test build's line said 2,797 s and nothing compiled; the sampler, which writes every 10 s, has no line from
+  19:40:29Z to 20:27:13Z that day, and no other tool wrote one: the machine was suspended. So: a limit on a build with no output, a record
+  of suspends by the sampler, or the seconds written in the step's own line.
+- **Rejected**: the limit: nothing hung, and the build had worked for a few seconds.
+- **Rejected**: the sampler's record: each reader would have to join it to the lines, and the sampler can be off.
+- **Taken**: `suspend_told`. The readers' minutes still count the suspend, which S2241 is to mend.
+- **Reopens**: a step's line over 5 minutes across a gap in the sampler's record, with no `asleep`.

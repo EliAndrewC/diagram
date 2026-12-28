@@ -21,7 +21,6 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
 
 use super::super::cover::package_name;
 use super::super::run::{cargo_call, run_in};
@@ -101,7 +100,7 @@ fn built(world: &World, cmd: &str, group: &[Owed<'_>]) -> bool {
     let (words, mut env) = cargo_call(world, &args, crates[0], &[], None);
     let slot = slot::around_as(world, step, &crates, &words, &mut env);
     world.shared.wrap(world, &words, &mut env);
-    let began = SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let ran = keeping(&tolds, &mut || {
         run_in(Some(&world.root), &world.cargo, &words, &env)
     });

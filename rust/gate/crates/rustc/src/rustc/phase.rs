@@ -32,6 +32,10 @@
 //
 // WHICH CRATES, AND WHY EACH: the same lines carry `units` (`rustc_base`'s `why.rs`), a red build's too.
 //
+// PROCESS: GATE_TIME_ATTRIBUTED.suspend_told
+// WHETHER THE MACHINE SLEPT: a line whose span holds a suspend says its seconds, `asleep` (`event_log_hooks/asleep.rs`), and the run's
+// output says it at the step's end ([`suspended`]).
+//
 // WHICH LINTS A RED LINT NAMED: a `lint` line whose code is not 0 carries `lints`, the clippy lints its red pass named, each with its
 // count (`{"similar_names": 2}`; read from the rendered diagnostics by `lint::named`, which says why and what it misses). It is empty
 // where the pass named none (a compile error, a lint of the compiler's own) and left out of a green line, so a reader tells a red with
@@ -167,7 +171,7 @@ pub(super) fn asked_under(
     step: &str,
     go: impl FnOnce(&Path) -> crate::Reply,
 ) -> crate::Reply {
-    let began = SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let said = go(root);
     if goal == Some(TIMED) && said.code != 2 {
         let span = (began, SystemTime::now());
@@ -279,6 +283,20 @@ fn scratched(world: &World, step: &str, row: &mut serde_json::Map<String, Value>
     }
 }
 
+// What a step's line says of a suspend, said in the run's output too: whoever reads it sees a step of an hour that did no work.
+pub(super) fn suspended(step: &str, row: &serde_json::Map<String, Value>) -> Option<String> {
+    let slept = row.get("asleep")?.as_u64()?;
+    Some(format!("rust-checks: the machine was suspended for {} min {} s of this {step} step - it did not hang, and its work took the rest of its time", slept / 60, slept % 60))
+}
+
+// `row` told ([`suspended`]) and written.
+fn put(world: &World, step: &str, row: serde_json::Map<String, Value>) {
+    suspended(step, &row)
+        .iter()
+        .for_each(|said| eprintln!("{said}"));
+    let _ = append_row_with(&world.root, None, row, world.root.reader());
+}
+
 // One step's line with its own fields beside the common ones, such as the runs, red count and loads of `under_load.rs`.
 pub(super) fn wrote_with(
     world: &World,
@@ -295,7 +313,7 @@ pub(super) fn wrote_with(
         &world.root,
     );
     row.extend(fields);
-    let _ = append_row_with(&world.root, None, row, world.root.reader());
+    put(world, step, row);
 }
 
 fn write<P: AsRef<Path>>(
@@ -331,5 +349,5 @@ fn write<P: AsRef<Path>>(
         row.insert("failed".into(), json!(failed.display().to_string()));
     }
     compiled.write(&mut row);
-    let _ = append_row_with(&world.root, None, row, world.root.reader());
+    put(world, step, row);
 }

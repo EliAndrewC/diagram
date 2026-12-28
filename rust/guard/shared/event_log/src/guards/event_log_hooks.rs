@@ -733,6 +733,8 @@ pub fn append_row_with(
 // exit, `make` the run's make target and `clone` the tree it ran in. `t` is its end, since the readers order lines by it. A writer
 // adds its own fields and appends the row with [`append_row_with`].
 //
+// `asleep` is the seconds of the span in which the machine was suspended and nothing ran, told where the start came from [`began`].
+//
 // `run` is the pid of the outermost make it ran under, absent where there is none: steps of one run go side by side, so their minutes
 // overlap, and a reader needs to know which steps share a run to tell the time they took from their sum.
 #[must_use]
@@ -759,6 +761,7 @@ pub fn phase_row(
     ] {
         row.insert(k.into(), v);
     }
+    row.extend(asleep::during(span).map(|s| ("asleep".to_owned(), Value::from(s))));
     static RUN: OnceLock<Option<u32>> = OnceLock::new();
     let run = RUN.get_or_init(|| make::outermost(Path::new("/proc"), std::process::id()));
     row.extend(run.map(|pid| ("run".to_owned(), Value::from(pid))));
@@ -814,6 +817,7 @@ fn decide(event: &Event, _session: &Session) -> Vec<Answer> {
     Vec::new()
 }
 
+mod asleep;
 mod buckets;
 mod dispatches;
 mod fields;
@@ -824,6 +828,7 @@ mod reversal;
 mod soft_cap;
 mod summary;
 
+pub use asleep::began;
 pub use buckets::{bucket_of, BUCKETS};
 pub use fields::{blocks_line, own_task, review_bundle, session_names};
 pub use filed::{brief_feature, every_start, in_force, started, starts, Start};

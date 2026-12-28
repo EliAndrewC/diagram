@@ -19,6 +19,7 @@ mod again;
 mod alive;
 mod alone;
 mod alone_units;
+mod asleep;
 mod assertline;
 mod borrow;
 mod built_first;

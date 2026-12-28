@@ -430,7 +430,7 @@ fn binary_key(
     passed: &mut bool,
 ) -> Option<(String, Option<String>, Vec<String>)> {
     let args = binary_args(cmd);
-    let began = std::time::SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     // in the lane it was told: a build of this crate alone takes the small lane, never a place in the wide queue
     let built = told.cargo(world, &args, manifest);
     // its JSON says whether cargo compiled anything (`phase::Compiled`)

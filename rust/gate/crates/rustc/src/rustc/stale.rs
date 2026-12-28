@@ -24,7 +24,6 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
 
 use super::{cargo, phase, Ran, Told, World};
 
@@ -142,7 +141,7 @@ pub(super) fn healed_under(
     if built.code == 0 || !built.stderr.contains(SIGN) {
         return built;
     }
-    let began = SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let mut note = "l7r-gate rust: the link failed on a mixed incremental session (rust-lld: undefined hidden symbol) - a build of this crate was killed while rustc compiled it (feature 451 T336)".to_owned();
     let found = named(target, &built.stderr);
     let held: Vec<_> = found

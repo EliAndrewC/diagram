@@ -206,7 +206,7 @@ struct Lay {
 impl Lay {
     fn of(root: &Path, sha: &str, onto: &str) -> Result<Self, String> {
         Ok(Self {
-            began: std::time::SystemTime::now(),
+            began: l7r_event_log::guards::event_log_hooks::began(),
             base: git(root, &["rev-parse", onto])?.1.trim().to_owned(),
             owner: super::overlap::owner(root, sha)?,
             sha: super::relaid::onto(root, sha, onto)?,

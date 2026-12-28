@@ -306,7 +306,7 @@ impl Land {
         }
         for g in groups {
             // one row, though several features owe it: the refusal names no feature
-            let began = std::time::SystemTime::now();
+            let began = l7r_event_log::guards::event_log_hooks::began();
             let owed = self.ledger_refusal(&g.d, &g.tasks);
             self.pass_line("ledger", began, 0);
             if !owed.is_empty() && !stops.contains(&owed) {
@@ -470,7 +470,7 @@ impl Land {
                 (DELTA_BASE, base.unwrap_or("")),
                 (l7r_gate_core::pending_message::VAR, pending.as_str()),
             ];
-            let began = std::time::SystemTime::now();
+            let began = l7r_event_log::guards::event_log_hooks::began();
             let (rc, out) = self.run(&cmd, &told)?;
             self.pass_line(gate, began, rc);
             if rc == 0 {

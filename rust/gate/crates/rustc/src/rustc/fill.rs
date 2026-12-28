@@ -114,7 +114,7 @@ fn family_filled(world: &World, group: &[&Path]) -> (i32, BTreeMap<String, Strin
     let (words, mut env) = cargo_call(world, &args, group[0], &[], None);
     let slot = slot::around_as(world, "build", group, &words, &mut env);
     world.shared.wrap(world, &words, &mut env);
-    let began = SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let ran = run_in(Some(&world.root), &world.cargo, &words, &env);
     drop(slot);
     let count = phase::Compiled::of(&ran);

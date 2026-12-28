@@ -74,6 +74,10 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.noop_told"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.suspend_told"
+    },
+    {
       "file": "rust/gate/crates/rustc_base/src/why.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.units_named"
     },
@@ -93,6 +97,7 @@
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
@@ -128,6 +133,7 @@
     "rust/gate/crates/measure_where/src/measure/where_time/columns/waits_tests.rs",
     "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/asleep.rs",
     "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
     "rust/gate/crates/rustc_base/src/why.rs",
     "rust/gate/crates/rustc_base/src/why/tests.rs",
@@ -185,6 +191,14 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S2005"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S2204"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S2241"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -337,6 +351,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "S1452"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S2204"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
@@ -515,6 +533,14 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
       "rule": "GATE_TIME_ATTRIBUTED.noop_told"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.suspend_told"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/asleep.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.suspend_told"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",

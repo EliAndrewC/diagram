@@ -25,6 +25,7 @@
       "tests": "rust/gate/crates/rustc/src/rustc/tests/operations.rs",
       "why": "which commands ask whether make started them, which EVERYTHING_RUNS_THROUGH_MAKE holds"
     },
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/asleep.rs", "why": "a suspend told in the line of the step it falls in, GATE_TIME_ATTRIBUTED's rule, asserted there"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/specs.rs", "why": "that a change under specs/ runs no crate's tests, CHECKS_RERUN_ONLY_WHAT_CHANGED's rule, asserted there"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs", "why": "which crates naming an altered item promotion tests, CHECK_RUN_AT_LATEST_STAGE's rule, asserted there"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/given_back.rs", "why": "which libraries a builder's tree takes from the compiler cache, RUST_BUILD_SETTINGS's rule, asserted there"},

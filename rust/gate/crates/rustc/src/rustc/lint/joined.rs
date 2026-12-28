@@ -15,7 +15,6 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
 
 use super::super::cover::package_name;
 use super::super::kept::joined::keeping;
@@ -68,7 +67,7 @@ fn together(
     (found, say): (&[PathBuf], &mut String),
     inputs: &mut Kept,
 ) -> BTreeMap<PathBuf, Wrote> {
-    let began = SystemTime::now();
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let crates: Vec<&Path> = members.iter().map(|(m, _)| *m).collect();
     let (words, mut env) = cargo_call(world, &["clippy"], crates[0], &[], None);
     // one hold over every pass, so the family waits once
