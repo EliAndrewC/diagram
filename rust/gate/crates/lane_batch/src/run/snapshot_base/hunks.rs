@@ -155,14 +155,16 @@ pub fn rust_compiles(tree: &Path, crates: &[String], booked: &Path) -> bool {
         return true;
     }
     let words = format!("CRATE={}", crates.join(" "));
-    in_tree(
+    let mut run = in_tree(
         tree,
         &["--no-print-directory", "rust-compiles", &words],
         &[("L7R_COMPILES_ROOT", &booked.to_string_lossy())],
-    )
-    .stdout(std::process::Stdio::null())
-    .status()
-    .is_ok_and(|s| s.success())
+    );
+    let ended = l7r_os::spawn::given(&run, "").map_or_else(
+        || run.stdout(std::process::Stdio::null()).status(),
+        |given| Ok(given.status),
+    );
+    ended.is_ok_and(|s| s.success())
 }
 
 // Resolves conflicted path `p`, HEAD's side where the two conflict and the fix-up's where only it changed, and stages it.

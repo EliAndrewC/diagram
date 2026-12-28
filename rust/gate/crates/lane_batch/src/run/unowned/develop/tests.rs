@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use l7r_os::tempdir::TempDir;
+use l7r_gate_core::ci::fixtures::no_repo;
 
 use super::*;
 use crate::lines::MODE;
@@ -48,7 +48,7 @@ fn owed(l: &Lane) -> Vec<String> {
 // Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_pathless_row_waits_for_develop_and_the_tip_that_answers_it_re_forms_the_batch() {
-    let dir = TempDir::new("lane-develop-answers");
+    let dir = no_repo("lane-develop-answers");
     let l = lane(dir.path());
     let stop = refused(&l, "lane-1");
     assert!(stop.contains("waits for develop to move past its snapshot"));
@@ -72,7 +72,7 @@ fn a_pathless_row_waits_for_develop_and_the_tip_that_answers_it_re_forms_the_bat
 // Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_tip_refusing_the_row_too_wakes_the_session_once_and_the_batch_waits_on() {
-    let dir = TempDir::new("lane-develop-refuses");
+    let dir = no_repo("lane-develop-refuses");
     let l = lane(dir.path());
     refused(&l, "lane-1");
     let stop = asked(&l, "d2", false).unwrap_err();
@@ -95,7 +95,7 @@ fn a_tip_refusing_the_row_too_wakes_the_session_once_and_the_batch_waits_on() {
 // Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_re_formed_batch_refused_again_is_not_re_formed_twice_and_its_answer_wakes_the_session_once() {
-    let dir = TempDir::new("lane-develop-rebuilt");
+    let dir = no_repo("lane-develop-rebuilt");
     let l = lane(dir.path());
     refused(&l, "lane-1");
     asked(&l, "d2", true).unwrap();
@@ -136,7 +136,7 @@ fn a_re_check_passes_only_where_it_was_read_and_none_of_the_rows_checks_refused(
 // Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_re_check_whose_tip_does_not_merge_is_refused_and_a_first_pass_that_cannot_run_is_no_0() {
-    let dir = TempDir::new("lane-develop-recheck");
+    let dir = no_repo("lane-develop-recheck");
     let l = lane(dir.path());
     let tree: PathBuf = dir.path().join("tree");
     std::fs::create_dir_all(tree.join("specs/open/features/461-x")).unwrap();
@@ -158,7 +158,7 @@ fn a_re_check_whose_tip_does_not_merge_is_refused_and_a_first_pass_that_cannot_r
 // Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_poll_asks_the_tip_develop_has_moved_to() {
-    let dir = TempDir::new("lane-develop-poll");
+    let dir = no_repo("lane-develop-poll");
     let l = lane(dir.path());
     refused(&l, "lane-1");
     for still in ["", "d1"] {

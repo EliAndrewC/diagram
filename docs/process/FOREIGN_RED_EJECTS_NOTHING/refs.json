@@ -118,7 +118,7 @@
     "rust/gate/crates/lane_batch/src/run/unowned/past.rs",
     "rust/gate/crates/lane_batch/src/run/unowned/past/tests.rs",
     "rust/gate/crates/lane_batch/src/run/unowned/tests.rs",
-    "rust/gate/crates/lane_batch/src/tests/e2e.rs",
+    "rust/gate/crates/lane_batch/src/tests/unowned.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/fixup_owner.rs",
     "rust/gate/crates/lane_snapshot/src/run/resumed.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs"
@@ -218,7 +218,7 @@
     },
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/tests/e2e.rs"
+      "name": "rust/gate/crates/lane_batch/src/tests/unowned.rs"
     },
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
@@ -383,23 +383,23 @@
       "rule": "FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
+      "file": "rust/gate/crates/lane_batch/src/tests/unowned.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
+      "file": "rust/gate/crates/lane_batch/src/tests/unowned.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
+      "file": "rust/gate/crates/lane_batch/src/tests/unowned.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
+      "file": "rust/gate/crates/lane_batch/src/tests/unowned.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch"
     },
     {
-      "file": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
+      "file": "rust/gate/crates/lane_batch/src/tests/unowned.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms"
     },
     {

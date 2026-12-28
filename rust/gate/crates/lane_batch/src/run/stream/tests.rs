@@ -1,7 +1,7 @@
 // The stream's reader and actor on a bare directory, its log and its attempt's file written by hand and the gate a real `true` or
 // `sleep`. What the stream decides is tested in `step/tests.rs`.
 
-use l7r_os::tempdir::TempDir;
+use l7r_gate_core::ci::fixtures::no_repo;
 use serde_json::json;
 
 use super::super::fixup::tests::{entry, lane, of, strings};
@@ -40,7 +40,7 @@ fn paced(key: &str) -> Option<String> {
 #[test]
 fn the_paces_are_the_environment_s_main_s_beside_the_review_alone_and_a_halving_or_a_spent_fix_up_reads_nothing(
 ) {
-    let t = TempDir::new("lane-stream-described");
+    let t = no_repo("lane-stream-described");
     let l = Lane {
         env: &paced,
         ..lane(t.path())
@@ -64,7 +64,7 @@ fn the_paces_are_the_environment_s_main_s_beside_the_review_alone_and_a_halving_
 
 #[test]
 fn a_green_gate_is_waited_for_and_its_status_given_back_with_nothing_written() {
-    let t = TempDir::new("lane-stream-wait");
+    let t = no_repo("lane-stream-wait");
     let l = Lane {
         env: &paced,
         ..lane(t.path())
@@ -79,7 +79,7 @@ fn a_green_gate_is_waited_for_and_its_status_given_back_with_nothing_written() {
 // load.
 #[test]
 fn a_reading_of_an_attempt_with_no_red_yet_owes_nothing() {
-    let t = TempDir::new("lane-stream-none-yet");
+    let t = no_repo("lane-stream-none-yet");
     let l = Lane {
         env: &paced,
         ..lane(t.path())
@@ -92,7 +92,7 @@ fn a_reading_of_an_attempt_with_no_red_yet_owes_nothing() {
 // The `sleep` that is stopped is this test's own child, its pid from the spawn.
 #[test]
 fn a_gate_still_running_at_the_second_asked_is_due_and_stopped_it_is_reaped() {
-    let t = TempDir::new("lane-stream-stop");
+    let t = no_repo("lane-stream-stop");
     let l = lane(t.path());
     let w = watch(t.path(), t.path());
     let mut gate = std::process::Command::new("sleep")
@@ -113,7 +113,7 @@ fn a_gate_still_running_at_the_second_asked_is_due_and_stopped_it_is_reaped() {
 #[test]
 fn a_later_reading_amends_the_early_fix_up_s_one_repair_and_its_wake_names_the_reds_and_their_root()
 {
-    let t = TempDir::new("lane-stream-later");
+    let t = no_repo("lane-stream-later");
     let l = lane(t.path());
     let attempt = t.path().join("lane-9-1.log");
     std::fs::write(&attempt, "lib/a.txt - lines no test reaches: 3\n").unwrap();
@@ -154,7 +154,7 @@ fn a_later_reading_amends_the_early_fix_up_s_one_repair_and_its_wake_names_the_r
 // names its kept log, which names the change's file.
 #[test]
 fn a_red_static_step_is_read_by_its_kept_log_though_the_attempt_shows_none_of_it() {
-    let d = TempDir::new("lane-stream-static");
+    let d = no_repo("lane-stream-static");
     let tree = d.path().to_string_lossy().into_owned();
     std::fs::create_dir_all(d.path().join("l7r-static-failed")).unwrap();
     let kept = "rust-checks: cover FAILED on lib\nlib/a.txt - lines no test reaches: 3\n";
@@ -171,7 +171,7 @@ fn a_red_static_step_is_read_by_its_kept_log_though_the_attempt_shows_none_of_it
 
 #[test]
 fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
-    let d = TempDir::new("lane-stream-findings");
+    let d = no_repo("lane-stream-findings");
     let tree = d.path().to_string_lossy().into_owned();
     let events = [
         json!({"ev": "Phase", "step": "static", "t0": A, "t1": B, "code": 1, "clone": tree, "log": "l7r-static-failed/gone.log",
@@ -190,7 +190,7 @@ fn a_red_static_step_whose_kept_log_is_gone_is_read_by_its_first_findings() {
 // repair.
 #[test]
 fn a_hooks_test_ended_mid_run_leaves_its_red_suite_in_the_one_repair() {
-    let t = TempDir::new("lane-stream-ended");
+    let t = no_repo("lane-stream-ended");
     let l = lane(t.path());
     let attempt = t.path().join("lane-9-1.log");
     std::fs::write(&attempt, "lib/a.txt - lines no test reaches: 3\nmake[2]: *** [Makefile:368: hooks-test] Terminated\n\u{1b}[1mGATE FAILED: static hooks-test\u{1b}[0m (every phase ran)\n").unwrap();
@@ -224,7 +224,7 @@ fn a_wait_that_failed_says_its_error() {
 
 #[test]
 fn a_pace_that_is_no_finite_number_is_the_default() {
-    let t = TempDir::new("lane-stream-seconds");
+    let t = no_repo("lane-stream-seconds");
     let endless = |_: &str| Some("inf".to_owned());
     let l = Lane {
         env: &endless,

@@ -90,8 +90,14 @@ fn body(message: &str) -> String {
     })
 }
 
-// The row of the change `c` from `a` to `b`, in the words of `w`: its path, its letter too, or its modes and ids in full.
+// The row of the change `c` from `a` to `b`, in the words of `w`: its path, its letter too, or its modes and ids, these cut to git's
+// least length but with `--no-abbrev`: a test's repository is too small for git to print more.
 pub(super) fn row(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
+    row_of(c, w, (a, b), if w.has("--no-abbrev") { 40 } else { 7 })
+}
+
+// [`row`], an id in its raw form `long` letters.
+fn row_of(c: &Change, w: &Words, (a, b): (&Tree, &Tree), long: usize) -> String {
     let id = |text: Option<&String>| text.map_or_else(|| "0".repeat(40), |t| blob_id(t));
     let mode = |text: Option<&String>| if text.is_some() { "100644" } else { "000000" };
     let gap = if w.has("-z") { '\0' } else { '\t' };
@@ -107,8 +113,6 @@ pub(super) fn row(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
         how if w.has("--name-status") => format!("{how}{gap}{path}"),
         how => {
             let (was, now) = (a.get(&c.old), b.get(&c.path));
-            // cut to git's least length: a test's repository is too small for git to print more
-            let long = if w.has("--no-abbrev") { 40 } else { 7 };
             let ids = [was, now].map(|t| id(t)[..long].to_owned());
             let modes = [mode(was), mode(now)];
             let (modes, ids) = (modes.join(" "), ids.join(" "));
@@ -656,7 +660,8 @@ impl Repo {
         if let Some(letter) = flags.find_map(|f| f.strip_prefix("--diff-filter=")) {
             found.retain(|c| letter.contains(c.how));
         }
-        let rows = found.iter().map(|c| row(c, w, &a, &b));
+        // made for a program to read, it prints its ids whole, as `log` and `diff` do not
+        let rows = found.iter().map(|c| row_of(c, w, (&a, &b), 40));
         listed(w, &rows.collect::<Vec<_>>())
     }
 

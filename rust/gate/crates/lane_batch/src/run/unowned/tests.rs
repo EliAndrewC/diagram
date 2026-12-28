@@ -3,13 +3,14 @@
 
 use super::*;
 use crate::run::fixup::tests::{lane, of, phase, reds, row, strings};
+use l7r_gate_core::ci::fixtures::no_repo;
 use l7r_os::tempdir::TempDir;
 
 const FILED: &str = "0123456789abcdef";
 
 // A bare directory holding `files`.
 fn holding(tag: &str, files: &[&str]) -> TempDir {
-    let dir = TempDir::new(tag);
+    let dir = no_repo(tag);
     for f in files {
         let at = dir.path().join(f);
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();

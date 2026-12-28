@@ -39,6 +39,10 @@ pub fn bare(tag: &str) -> Bare {
     ] {
         std::fs::create_dir_all(d).unwrap();
     }
+    // a `git` asked of a directory here is told that it is in no repository, with none started: without it the run's unit tests
+    // started one for each such question
+    // PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started
+    l7r_gate_core::ci::fixtures::held(&dir.path().join(".held"), &[]);
     Bare {
         dir,
         clone,

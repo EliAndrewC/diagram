@@ -26,6 +26,14 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
     },
     {
+      "file": "rust/gate/crates/lane_batch/src/run/bare.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/tests/held.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started, TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/memory_tests.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
@@ -96,6 +104,8 @@
     "docs/process/question-lists/checks.md",
     "docs/process/rust-code.md",
     "rust/gate/crates/lane/src/asks/tests.rs",
+    "rust/gate/crates/lane_batch/src/run/bare.rs",
+    "rust/gate/crates/lane_batch/src/tests/held.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/memory_tests.rs",
     "rust/gate/crates/pace/src/pace/starts.rs",
     "rust/gate/crates/pace/src/pace/tests/starts_tests.rs",
@@ -162,6 +172,14 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2314"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2346"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "133 T22"
     },
     {
@@ -218,6 +236,18 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane_batch"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/fixup_carry/tests/carried.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane_batch/src/tests/unowned.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/measure_time"
     },
     {
@@ -263,6 +293,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S2313"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S2314"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/assign.rules",
@@ -2033,6 +2067,18 @@
       "name": "rust/guard"
     },
     {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-batch-starts/results.md",
+      "name": "S2314"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-batch-starts/results.md",
+      "name": "S2346"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/CLAUDE.md",
+      "name": "S2314"
+    },
+    {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "rust/gate/crates/land_run/src/lib.rs"
     },
@@ -2171,14 +2217,6 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
       "name": "rust/gate/crates/lane/src/lane/tests/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/lane_batch/src/fixup_carry/stands/tests/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/lane_batch/src/fixup_carry/tests/e2e.rs"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
@@ -2481,6 +2519,18 @@
     {
       "file": "rust/gate/crates/lane/src/asks/tests.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/bare.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/tests/held.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/tests/held.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
     {
       "file": "rust/gate/crates/measure_time/src/measure/task_time/memory_tests.rs",

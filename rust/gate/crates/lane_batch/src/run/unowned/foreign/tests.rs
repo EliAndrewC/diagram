@@ -1,5 +1,5 @@
 // A red on content no change of the batch wrote, its lines and deltas held in memory. The reader and the ends on a real repository are
-// in `src/tests/e2e.rs`.
+// in `src/tests/unowned.rs`.
 
 use super::*;
 use crate::run::fixup::tests::strings;

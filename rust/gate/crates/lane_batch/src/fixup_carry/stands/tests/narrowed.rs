@@ -1,10 +1,10 @@
-// The one test of the narrowing that runs git: [`narrowed`] reads a delta's files, their blobs and both sides' hunks from git, and
+// The one test of the narrowing that asks git, held in memory: [`narrowed`] reads a delta's files, their blobs and both sides' hunks from git, and
 // writes the narrowed texts as blobs and one commit on the delta's parent, which no value given in a test can stand in for. Which
 // hunks are held is decided by [`super::super::unheld`], tested in `stands/tests.rs` on hunks as given.
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{commit, git, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo};
 
 use super::super::narrowed;
 use super::lines;

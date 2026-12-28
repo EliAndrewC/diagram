@@ -1,6 +1,6 @@
 // A stop on a stale snapshot, on a bare directory's log, `develop`'s tip given.
 
-use l7r_os::tempdir::TempDir;
+use l7r_gate_core::ci::fixtures::no_repo;
 
 use super::*;
 use crate::lines::MODE;
@@ -36,7 +36,7 @@ fn last(l: &Lane) -> Batch {
 // Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn an_attempt_refused_with_develop_past_its_snapshot_ends_the_batch_to_re_form_on_the_tip() {
-    let dir = TempDir::new("lane-stale-attempt");
+    let dir = no_repo("lane-stale-attempt");
     let l = lane(dir.path());
     formed(&l, "lane-1");
     let line = stop(&l, "lane-1", Some("d2")).unwrap();
@@ -55,7 +55,7 @@ fn an_attempt_refused_with_develop_past_its_snapshot_ends_the_batch_to_re_form_o
 // Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn a_stop_with_develop_at_the_snapshot_is_ended_at_a_resume_once_develop_has_moved() {
-    let dir = TempDir::new("lane-stale-resume");
+    let dir = no_repo("lane-stale-resume");
     let l = lane(dir.path());
     formed(&l, "lane-1");
     assert!(stop_of(&last(&l)).is_none());
@@ -93,7 +93,7 @@ fn develop_is_past_a_snapshot_only_on_another_tip_that_holds_it() {
 // Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn a_stale_stop_a_later_attempt_followed_is_spent() {
-    let dir = TempDir::new("lane-stale-spent");
+    let dir = no_repo("lane-stale-spent");
     let l = lane(dir.path());
     formed(&l, "lane-1");
     assert_eq!(stop(&l, "lane-1", None), None);
@@ -107,7 +107,7 @@ fn a_stale_stop_a_later_attempt_followed_is_spent() {
 // Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn a_re_formed_batch_stopped_so_re_forms_again_and_tells_the_session() {
-    let dir = TempDir::new("lane-stale-again");
+    let dir = no_repo("lane-stale-again");
     let l = lane(dir.path());
     for id in ["lane-1", "lane-2"] {
         formed(&l, id);
@@ -129,7 +129,7 @@ fn a_re_formed_batch_stopped_so_re_forms_again_and_tells_the_session() {
 // Asserts FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms.
 #[test]
 fn a_bisection_s_stop_ended_at_a_resume_names_what_its_green_parts_landed() {
-    let dir = TempDir::new("lane-stale-parts");
+    let dir = no_repo("lane-stale-parts");
     let l = lane(dir.path());
     formed(&l, "lane-1");
     for fields in [
@@ -150,7 +150,7 @@ fn a_bisection_s_stop_ended_at_a_resume_names_what_its_green_parts_landed() {
 // Asserts FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms.
 #[test]
 fn a_whole_red_on_content_no_change_wrote_ends_the_batch_in_its_own_words() {
-    let dir = TempDir::new("lane-past-red");
+    let dir = no_repo("lane-past-red");
     let l = lane(dir.path());
     formed(&l, "lane-1");
     let rows = strings(&["preflight check-x (docs/a.md)"]);

@@ -1,8 +1,7 @@
 // A taking's readings on rows, lines and indexes held in memory, and its actors on a bare directory: there every git call fails,
 // and the tests check what is written then.
 
-use l7r_gate_core::ci::fixtures::{commit, git, held_repo};
-use l7r_os::tempdir::TempDir;
+use l7r_gate_core::ci::fixtures::{commit, git, held_repo, no_repo};
 
 use super::*;
 use crate::lines::MODE;
@@ -66,7 +65,7 @@ fn a_struck_part_leaves_every_list_and_a_task_it_alone_filled() {
 // A dropped part its feature's index does not list leaves the index unwritten and names no path; a feature with no index is passed.
 #[test]
 fn a_dropped_part_the_index_does_not_list_leaves_it_unwritten() {
-    let dir = TempDir::new("lane-struck-unlisted");
+    let dir = no_repo("lane-struck-unlisted");
     let rel = "specs/open/features/465-a/archive/index.json";
     let text = "{\"parts\": {\"tasks-done.md\": [\"b.md\"]}}";
     let at = dir.path().join(rel);
@@ -93,7 +92,7 @@ fn the_frozen_tip_is_a_snapshot_batch_s_last_cut_and_an_origin_batch_has_none() 
 
 #[test]
 fn rows_read_where_the_repository_shows_no_ref_take_nothing() {
-    let dir = TempDir::new("lane-spec-bare");
+    let dir = no_repo("lane-spec-bare");
     let l = lane(dir.path());
     let rows = [format!("first-pass push-checks: /{PART}:3: T01 is taken")];
     // no batch line, then a snapshot's whose ref names nothing
@@ -115,7 +114,7 @@ fn rows_read_where_the_repository_shows_no_ref_take_nothing() {
 // Where the commit cannot be made, here for want of a repository, nothing is taken; one that is made writes its line.
 #[test]
 fn a_taking_whose_commit_fails_takes_nothing_and_one_made_writes_its_line() {
-    let dir = TempDir::new("lane-spec-taken");
+    let dir = no_repo("lane-spec-taken");
     let l = lane(dir.path());
     let index = dir
         .path()
@@ -170,7 +169,7 @@ fn a_prefix_s_rows_are_fixed_later_only_where_every_one_is() {
     assert!(!later(&[&part, "the clone's lock is held"], true));
     assert!(!later(&[], true));
     // a batch that froze no snapshot has no later commit to look in
-    let t = TempDir::new("lane-spec-later");
+    let t = no_repo("lane-spec-later");
     assert!(!fixed_later(
         &lane(t.path()),
         "lane-1",
@@ -206,7 +205,7 @@ fn a_path_ends_at_a_row_s_punctuation_and_its_counterpart_is_a_bare_name() {
 
 #[test]
 fn two_parts_dropped_of_one_index_name_it_once() {
-    let dir = TempDir::new("lane-struck-two");
+    let dir = no_repo("lane-struck-two");
     let rel = "specs/open/features/465-a/archive/index.json";
     let at = dir.path().join(rel);
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();

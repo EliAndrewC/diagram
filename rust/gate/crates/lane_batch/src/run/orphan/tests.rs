@@ -1,7 +1,7 @@
 // An attempt its runner left, adopted from the log and the attempt's file alone: no repository and no gate. How the tree is found
 // and its lock read is tested end to end in `rust/gate/crates/lane_snapshot/src/run/tests/e2e/stream.rs`.
 
-use l7r_os::tempdir::TempDir;
+use l7r_gate_core::ci::fixtures::no_repo;
 
 use super::super::fixup::tests::{entry, lane, of};
 use super::*;
@@ -49,7 +49,7 @@ fn left(l: &Lane, name: &str, text: &str) -> (Batch, Value) {
 #[test]
 fn a_dead_runner_s_attempt_is_ended_from_its_file_its_fix_up_s_ended_line_after_its_run_line() {
     for (text, held, code) in [(RED, true, 2), ("first lines\n", false, -1)] {
-        let t = TempDir::new("lane-orphan-run");
+        let t = no_repo("lane-orphan-run");
         let l = lane(t.path());
         let (b, line) = left(&l, "lane-9-1.log", text);
         assert_eq!(take(&l, &b, (t.path(), held), (&line, 1, false)), Ok(true));
@@ -83,7 +83,7 @@ fn a_dead_runner_s_attempt_is_ended_from_its_file_its_fix_up_s_ended_line_after_
 // Asserts DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log.
 #[test]
 fn an_attempt_whose_gate_still_holds_the_tree_is_left_for_a_later_poll() {
-    let t = TempDir::new("lane-orphan-held");
+    let t = no_repo("lane-orphan-held");
     let l = lane(t.path());
     let (b, line) = left(&l, "lane-9-1.log", "first lines\n");
     let before = log::read(t.path()).len();
@@ -94,7 +94,7 @@ fn an_attempt_whose_gate_still_holds_the_tree_is_left_for_a_later_poll() {
 // Asserts DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log.
 #[test]
 fn a_gate_beside_the_review_is_ended_by_its_beside_line_alone() {
-    let t = TempDir::new("lane-orphan-beside-line");
+    let t = no_repo("lane-orphan-beside-line");
     let l = lane(t.path());
     let (b, line) = left(&l, "lane-9.beside-1.log", "first lines\ngate green\n");
     let before = log::read(t.path()).len();
@@ -164,7 +164,7 @@ fn an_attempt_of_this_runner_or_none_early_or_of_another_file_is_no_orphan() {
 // Asserts DEAD_RUNNER_RESTARTS_ITSELF.left_attempt_ended_from_its_log.
 #[test]
 fn an_orphan_with_no_lane_tree_in_the_pool_is_left_for_a_later_poll() {
-    let t = TempDir::new("lane-orphan-no-tree");
+    let t = no_repo("lane-orphan-no-tree");
     let l = lane(t.path());
     let (b, _) = left(&l, "lane-9-1.log", RED);
     assert_eq!(adopt(&l, &b, std::process::id()), Ok(false));

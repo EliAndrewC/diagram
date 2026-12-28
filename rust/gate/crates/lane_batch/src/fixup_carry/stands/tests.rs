@@ -1,10 +1,10 @@
 // A fix-up hunk that `staging` already holds, decided on the three texts. Each side's hunks are given as `git diff -U0` writes them
-// for those texts, so the decision runs with no git; the reading of a repository and the commit made are tested in `e2e`.
+// for those texts, so the decision runs with no git; the reading of a repository and the commit made are tested in `narrowed`.
 
 use super::{at, hunks, unheld, whole, Hunk};
 use std::fmt::Write as _;
 
-mod e2e;
+mod narrowed;
 
 // Lines `a..=b` numbered, one a line.
 fn lines(a: usize, b: usize) -> String {

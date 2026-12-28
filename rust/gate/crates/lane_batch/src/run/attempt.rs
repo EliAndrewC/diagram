@@ -108,12 +108,8 @@ pub fn land(
     // every attempt is told its own name, and a fix-up's what it keeps (`fixup/across.rs`)
     let told = fixup::across::told(l, id, tree, &shas, n);
     let env: Vec<(&str, &str)> = told.iter().map(|(k, v)| (*k, v.as_str())).collect();
-    let status = args
-        .command(tree, id, &env)
-        .stdout(file)
-        .stderr(err)
-        .spawn()
-        .and_then(|child| stream::wait(l, &watch, child));
+    let run = args.command(tree, id, &env);
+    let status = crate::ask::ran(run, (file, err), |child| stream::wait(l, &watch, child));
     let t1 = now_stamp(SystemTime::now());
     // a make that cannot be started, or one killed, is exit -1: no change's fault, so nothing is ejected - the runner stops, the batch
     // open

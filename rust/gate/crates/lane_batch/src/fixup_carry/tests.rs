@@ -1,9 +1,11 @@
 // The carry of an ended batch's fix-up onto `staging`, its decisions on values already read: the road, the words, what
 // `origin/main` holds but for the ejected files, and the repair that a stopped carry files. The carry's own steps are tested in
-// [`put`], the conflicts' in [`tasks`], and what needs a repository in [`e2e`].
+// [`put`], the conflicts' in [`tasks`], and what needs a repository in [`carried`].
 
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
+
+use l7r_gate_core::ci::fixtures::no_repo;
 
 use super::Ended;
 
@@ -102,7 +104,7 @@ fn recorded<T>(f: impl FnOnce(&super::At) -> T) -> (T, Vec<String>) {
 // [`recorded`]'s one place to stand, its record of the refs kept out of the generic function, so the recording closure is one
 // function every test calls: `run` given the place, each ref kept as `<name> <commit>`.
 fn kept_by(run: &mut dyn FnMut(&super::At)) -> Vec<String> {
-    let dir = l7r_os::tempdir::TempDir::new("lane-end-recorded");
+    let dir = no_repo("lane-end-recorded");
     let refs = RefCell::new(Vec::new());
     let keep = |name: &str, commit: &str| refs.borrow_mut().push(format!("{name} {commit}"));
     run(&super::At {
@@ -189,7 +191,7 @@ fn a_stopped_carry_that_cannot_be_filed_keeps_the_hand_words() {
 // the commit kept and said.
 #[test]
 fn an_ended_batch_s_fix_up_is_said_and_one_never_asked_is_not() {
-    let dir = l7r_os::tempdir::TempDir::new("lane-end-carried");
+    let dir = no_repo("lane-end-carried");
     assert_eq!(
         super::carried(dir.path(), &[], "lane-13", "ask:lane-13"),
         ""
@@ -202,7 +204,7 @@ fn an_ended_batch_s_fix_up_is_said_and_one_never_asked_is_not() {
 }
 
 // A fix-up that a run of the batch dropped, the batch having landed nothing, is kept at the batch's end and said, never carried.
-// The batch's end read against a repository is `e2e`'s.
+// The batch's end read against a repository is `carried`'s.
 #[test]
 fn a_dropped_fix_up_is_kept_at_its_batch_s_end_and_said() {
     let fix = Ended {
@@ -293,7 +295,7 @@ fn a_fix_up_staging_holds_already_is_not_carried_again() {
     }
 }
 
-mod e2e;
+mod carried;
 mod put;
 mod stands;
 mod tasks;

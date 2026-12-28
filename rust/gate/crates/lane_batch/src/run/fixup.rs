@@ -346,7 +346,8 @@ impl Fix {
         };
         let before = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
         let arg = format!("COMMIT={commit}");
-        let carry = in_tree(tree, &["--no-print-directory", "carry", &arg], &[]).output();
+        let mut carry = in_tree(tree, &["--no-print-directory", "carry", &arg], &[]);
+        let carry = l7r_os::spawn::output(&mut carry);
         let (code, out, err) = outcome(carry);
         let conflict = git(tree, &["diff", "--name-only", "--diff-filter=U"]).1;
         let came = state::carried(code, &format!("{out}{err}"), &conflict);

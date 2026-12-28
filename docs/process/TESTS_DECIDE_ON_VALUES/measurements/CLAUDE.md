@@ -4,3 +4,5 @@
   module is not seen by the count.
 - The real `git` each test program starts, its processor seconds, and three crates before and after they were mended:
   `docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/`.
+- The real `git` that `lane_batch`'s tests start, by group, before and after S2314:
+  `docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-batch-starts/`.

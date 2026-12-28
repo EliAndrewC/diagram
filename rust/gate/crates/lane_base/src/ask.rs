@@ -4,7 +4,7 @@
 use std::fs::File;
 use std::io::Write as _;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, ExitStatus, Stdio};
 
 use l7r_gate_land_base::branches;
 
@@ -169,15 +169,27 @@ pub fn outcome(o: std::io::Result<std::process::Output>) -> (i32, String, String
 // `run` run to its end, its output on `out` and `err`: its exit, -1 where it has none or could not start. An answer given in its place
 // (`l7r_os::spawn::answering`) is written there the same, so that a test says what a `make` of the lane's tree would.
 #[must_use]
-pub fn ended(mut run: Command, (mut out, mut err): (File, File)) -> i32 {
-    let came = if let Some(given) = l7r_os::spawn::given(&run, "") {
+pub fn ended(run: Command, kept: (File, File)) -> i32 {
+    ran(run, kept, |mut c| c.wait()).map_or(-1, |s| s.code().unwrap_or(-1))
+}
+
+// [`ended`]'s run, its child waited for by `wait`, which an answer given in its place has none for.
+//
+// # Errors
+//
+// The start's, `wait`'s, or the answer's that could not be written.
+pub fn ran(
+    mut run: Command,
+    (mut out, mut err): (File, File),
+    wait: impl FnOnce(Child) -> std::io::Result<ExitStatus>,
+) -> std::io::Result<ExitStatus> {
+    if let Some(given) = l7r_os::spawn::given(&run, "") {
         let kept = out.write_all(&given.stdout);
-        kept.and_then(|()| err.write_all(&given.stderr))
-            .map(|()| given.status)
-    } else {
-        run.stdout(out).stderr(err).status()
-    };
-    came.map_or(-1, |s| s.code().unwrap_or(-1))
+        return kept
+            .and_then(|()| err.write_all(&given.stderr))
+            .map(|()| given.status);
+    }
+    run.stdout(out).stderr(err).spawn().and_then(wait)
 }
 
 // `make arbiter-ask SUBJECT= WHY= FILES=` run in `tree` under the spec directory `spec`, its output kept beside `attempt`

@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 
+use l7r_gate_core::ci::fixtures::no_repo;
 use serde_json::json;
 
 use super::{form, next_id, LANE_MAX};
@@ -200,7 +201,7 @@ fn an_open_batch_s_end_lands_a_later_hand_in_of_its_task_on_top_or_has_it_supers
     assert_eq!(state(&ejected, ONE), log::HandInState::Superseded);
     assert_eq!(formed(&all, &ejected, LANE_MAX), [TWO]);
     // ...and its repair entry is closed by the later hand-in, though that was made while the batch ran, before the eject
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-batch-supersede");
+    let dir = no_repo("lane-batch-supersede");
     let common = dir.path();
     let entry = crate::repairs::Entry {
         feature: "461-landing-lane".into(),

@@ -3,6 +3,7 @@
 
 use std::path::PathBuf;
 
+use l7r_gate_core::ci::fixtures::no_repo;
 use l7r_os::tempdir::TempDir;
 
 use super::*;
@@ -82,7 +83,7 @@ fn a_first_pass_row_over_the_fix_up_s_delta_is_its_own_whoever_else_holds_the_fi
 // The delta is read only where the batch has a commit not dropped.
 #[test]
 fn a_batch_with_no_fix_up_has_no_red_of_its_own_and_one_whose_delta_cannot_be_read_has_none() {
-    let t = TempDir::new("lane-fixup-own-none");
+    let t = no_repo("lane-fixup-own-none");
     let l = lane(t.path());
     let set = changes(&["a.txt"]);
     let red = reds(&[], &gap("fixed.txt"));
@@ -93,7 +94,7 @@ fn a_batch_with_no_fix_up_has_no_red_of_its_own_and_one_whose_delta_cannot_be_re
 
 #[test]
 fn the_fix_up_s_own_red_drops_its_commit_with_its_units_and_a_later_read_finds_it_dropped() {
-    let t = TempDir::new("lane-fixup-own-red");
+    let t = no_repo("lane-fixup-own-red");
     let l = lane(t.path());
     recorded(&l);
     let mut fix = Fix::read(&l, ID);
@@ -114,7 +115,7 @@ fn the_fix_up_s_own_red_drops_its_commit_with_its_units_and_a_later_read_finds_i
 
 #[test]
 fn a_drop_writes_one_line_and_a_drop_with_no_commit_none() {
-    let t = TempDir::new("lane-fixup-drop-off");
+    let t = no_repo("lane-fixup-drop-off");
     let l = lane(t.path());
     let mut fix = Fix {
         spent: true,
@@ -131,7 +132,7 @@ fn a_drop_writes_one_line_and_a_drop_with_no_commit_none() {
 // A ref that cannot be kept owes nothing while the gate runs: the attempt's end asks.
 #[test]
 fn an_early_fix_up_whose_ref_cannot_be_kept_owes_nothing() {
-    let t = TempDir::new("lane-fixup-early-none");
+    let t = no_repo("lane-fixup-early-none");
     let l = lane(t.path());
     let units = strings(&["a.txt cover-run"]);
     let at = ("/a/lane-9-1.log", "t0", None);
@@ -143,7 +144,7 @@ fn an_early_fix_up_whose_ref_cannot_be_kept_owes_nothing() {
 // An ended batch's fix-up whose commit no line records is read at its ref, which holds none here.
 #[test]
 fn an_ended_batch_s_fix_up_that_never_arrived_is_none() {
-    let t = TempDir::new("lane-fixup-ended-none");
+    let t = no_repo("lane-fixup-ended-none");
     let l = lane(t.path());
     let asked = json!({"batch": ID, "repair": "r1", "base": "b0", "ref": "refs/l7r/batch/lane-9"});
     l.append(KIND, &asked).unwrap();
@@ -155,7 +156,7 @@ fn an_ended_batch_s_fix_up_that_never_arrived_is_none() {
 #[test]
 fn a_carry_that_stops_drops_the_fix_up_and_one_on_the_lane_s_own_tree_stops_the_runner_and_keeps_it(
 ) {
-    let t = TempDir::new("lane-fixup-topped");
+    let t = no_repo("lane-fixup-topped");
     let l = lane(t.path());
     let asked = || Fix {
         spent: true,
@@ -218,7 +219,7 @@ pub(in crate::run) struct Dispatching {
 }
 
 pub(in crate::run) fn dispatching(tag: &str, claude: &str) -> Dispatching {
-    let dir = TempDir::new(tag);
+    let dir = no_repo(tag);
     let common = dir.path().join("repo/.git");
     let pool = dir.path().join("pool-t1");
     std::fs::create_dir_all(&common).unwrap();
@@ -271,7 +272,7 @@ mod wake;
 // entry's text the row whole, which the unit cuts. A row of the attempt that is not among the units is left out.
 #[test]
 fn a_cut_spec_lint_row_is_the_one_fix_up_s_and_its_entry_takes_it_whole() {
-    let t = TempDir::new("lane-fixup-refused");
+    let t = no_repo("lane-fixup-refused");
     let l = lane(t.path());
     let spec_lint = "push-checks:  that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)` | spec-lint: 1 finding(s). Each is a thing a review round would otherwise spend itself on (feature 236, the GM: mistakes caught early and cheaply). | audit-register: 77 entries well formed; the delta's 0 mechanism(s) each named by one | conflict-markers: none in 22343 tracked file(s) | record: builds cleanly (4426 page(s)) | money-candidates: 0 amount(s) owed a decision | glossary: in sync (2889 terms) | sync-with-main: spec-lint found something a review round would otherwise spend itself on (above) - feature 236, the GM: mistakes caught early and cheaply - it said: ot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)` | spec-lint: 1 finding(s). Each is a thing a review round would otherwise spend itself on (feature 236, the GM: mistakes caught early and cheaply).";
     let text = row(&format!("{spec_lint}\n  entry-gate.sh: another row"));
@@ -292,7 +293,7 @@ fn a_cut_spec_lint_row_is_the_one_fix_up_s_and_its_entry_takes_it_whole() {
 // Only this batch's own line of this same commit says the arrival is recorded.
 #[test]
 fn a_fix_up_s_arrival_on_the_candidate_is_recorded_once_and_none_with_no_commit() {
-    let t = TempDir::new("lane-fixup-on-candidate");
+    let t = no_repo("lane-fixup-on-candidate");
     let l = lane(t.path());
     let fix = |commit: Option<&str>| Fix {
         spent: true,
@@ -321,7 +322,7 @@ fn a_fix_up_s_arrival_on_the_candidate_is_recorded_once_and_none_with_no_commit(
 // Would catch a later fix-up line of another batch, attempt or attempt file taken as the one owed while this gate ran.
 #[test]
 fn the_early_line_read_is_its_own_batch_s_attempt_s_and_file_s() {
-    let t = TempDir::new("lane-fixup-early-at");
+    let t = no_repo("lane-fixup-early-at");
     let l = lane(t.path());
     let own = json!({"batch": ID, "n": 1, EARLY: true, "repair": "r1", "attempt": "/a/1.log"});
     let read = || early_at(t.path(), ID, 1, "/a/1.log").map(|x| x["repair"].clone());

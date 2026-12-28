@@ -38,7 +38,7 @@
       "why": "the mark a bisection of such a red would read, a search the lane no longer makes"
     },
     {
-      "tests": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
+      "tests": "rust/gate/crates/lane_batch/src/tests/unowned.rs",
       "why": "a spec row that staging has fixed, taken from it; the rules of the card are stated where they are asserted"
     },
     {

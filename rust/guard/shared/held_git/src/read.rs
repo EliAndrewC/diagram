@@ -409,9 +409,35 @@ impl Repo {
         })
     }
 
+    // `diff <blob> <blob>`: the patch from one text to the other, each named by its id; none where the two are not blobs' ids.
+    fn blobs(&self, w: &Words) -> Option<String> {
+        let [old, path] = w.free[..] else {
+            return None;
+        };
+        let text = |id: &str| self.text_of(id).filter(|_| !id.contains(':'));
+        let (was, now) = (text(old)?, text(path)?);
+        let plain = |f: &&str| f.starts_with("-U") || f.starts_with("--no-");
+        assert!(w.flags.iter().all(plain), "two blobs compared so");
+        if was == now {
+            return Some(String::new());
+        }
+        let c = Change {
+            how: 'M',
+            old: old.to_owned(),
+            path: path.to_owned(),
+        };
+        let one = |id: &str, text| Tree::from([(id.to_owned(), text)]);
+        let (a, b) = (one(old, was), one(path, now));
+        let patch = patch(&c, &a, &b, about(w));
+        Some(patch.trim_end_matches('\n').to_owned())
+    }
+
     pub fn diff(&self, from: &str, w: &Words) -> Said {
         if w.has("--diff-filter=U") {
             return listed(w, &self.stages.keys().cloned().collect::<Vec<_>>());
+        }
+        if let Some(patch) = self.blobs(w) {
+            return said(patch);
         }
         // the index against a commit names an unmerged path `U`, and no text of it is known here
         let named = ["--name-only", "--name-status", "--quiet"];

@@ -1,4 +1,4 @@
-// What is said of a kept ref, by git's exit and words. A write that git refuses is tested in `fixup_carry/tests/e2e.rs`.
+// What is said of a kept ref, by git's exit and words. A write that git refuses is tested in `fixup_carry/tests/carried.rs`.
 
 use super::unkept;
 

@@ -82,7 +82,12 @@ pub(super) const ASK: &str = concat!(
 // the runner reads its `specs/`, rulings and `origin/main` where the session keeps them. The coordinator's tree is
 // `l7r_gate_core::ci::layout_world::coordinator_tree`'s, then put on `main`, which the checkout left.
 pub(in super::super) fn world(tag: &str) -> World {
-    let dir = scratch(tag);
+    made(scratch(tag))
+}
+
+// [`world`] made in `dir`, on the real git, or on the one in memory where the thread's `git` is answered from it (`lane_batch`'s
+// `src/tests/held.rs`).
+pub(in super::super) fn made(dir: TempDir) -> World {
     let origin = dir.path().join("origin.git");
     let clone = dir.path().join("repo");
     std::fs::create_dir_all(&clone).unwrap();

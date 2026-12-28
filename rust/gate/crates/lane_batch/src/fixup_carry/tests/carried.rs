@@ -1,10 +1,14 @@
-// The carry's tests that run git, five of them, each on work of git's own that no value given in a test can stand in for. The
-// carry's decisions are those of [`super::super::onto::next`] and [`super::super::conflicts::next`], tested in the files beside
-// this one on outcomes as given. Each test says why it runs git.
+// The carry over a repository held in memory, whose commits, refs and merges are git's own work that no value given in a test can
+// stand in for. The carry's decisions are those of [`super::super::onto::next`] and [`super::super::conflicts::next`], tested in the
+// files beside this one on outcomes as given. Each test says what it asks of git.
 
+use std::cell::RefCell;
+use std::os::unix::process::ExitStatusExt as _;
 use std::path::Path;
+use std::process::{Command, ExitStatus, Output};
+use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo, put};
 
 use super::super::{Ended, STAGING};
 
@@ -35,7 +39,7 @@ fn ten(edits: &[(usize, &str)]) -> String {
         .collect()
 }
 
-// Runs git for the readers' and actors' calls at once: `staging` read and moved by the swap, the outside delta made in a scratch
+// Asks git for the readers' and actors' calls at once: `staging` read and moved by the swap, the outside delta made in a scratch
 // index, the kept ref written, and the batch's end reading `origin/main` and `staging`.
 //
 // The fix-up is carried onto `staging` whole, or but for the ejected change's files, the commit then
@@ -103,7 +107,7 @@ fn a_fix_up_is_carried_whole_or_but_for_the_ejected_files() {
     );
 }
 
-// Runs git because the failure is git's own: a ref standing at `refs/l7r/fixup-ended` lets it write none below that name.
+// Asks git because the failure is git's own: a ref standing at `refs/l7r/fixup-ended` lets it write none below that name.
 //
 // A commit that could not be kept is said, with git's reason and the command that keeps it, since the batch's ref is deleted next and
 // the `owed` line would else name a ref that is not there.
@@ -126,7 +130,7 @@ fn a_fix_up_that_could_not_be_kept_is_said_with_the_command_that_keeps_it() {
     assert!(said.ends_with(&by_hand), "{said}");
 }
 
-// Runs git because `diff-tree` reads the ejected change's files and the fix-up's own, and `merge-base` reads `staging`.
+// Asks git because `diff-tree` reads the ejected change's files and the fix-up's own, and `merge-base` reads `staging`.
 //
 // A batch that landed nothing and ejected a change, its fix-up mending none of that change's files, in a clone with no `staging`:
 // the fix-up is kept whole and said so. Once `staging` holds the fix-up, the batch ended on a
@@ -159,7 +163,7 @@ fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_ca
     assert!(said.starts_with(on) && said.ends_with(standing), "{said}");
 }
 
-// Runs git for its own reading of three sides: merge-tree's conflicts as git stages them (a path that `staging` deleted, a hunk
+// Asks git for its own reading of three sides: merge-tree's conflicts as git stages them (a path that `staging` deleted, a hunk
 // that each side changed), and `git merge-file`'s hunk take.
 //
 // A carry with `hunks` takes each hunk of the fix-up that applies and leaves `staging`'s side where the two conflict, a path that
@@ -228,21 +232,51 @@ fn a_carry_outside_the_ejected_files_takes_the_fix_up_hunk_by_hunk() {
     assert_eq!(git(p, &["show", &format!("{to}:x.txt")]), "x");
 }
 
+// What `make rust-compiles` runs, which the scratch repository must hold: the target stands in a file the Makefile includes (S1813).
+const RUN: [(&str, &str); 5] = [
+    ("Makefile", "include scripts/make/x.mk\n"),
+    ("scripts/make/x.mk", "rust-compiles:\n"),
+    ("scripts/gates/rust-compiles.sh", "g\n"),
+    ("scripts/hooks/lib/build-slot.sh", "s\n"),
+    ("scripts/hooks/lib/build-slot-pool.sh", "p\n"),
+];
+
+// `make rust-compiles` answered from here on with the exit `code`, no `make` started, once its tree is seen to hold all it runs
+// ([`RUN`]): the words of each ask, and the tree its line is booked to.
+fn compiling(code: i32) -> Rc<RefCell<Vec<String>>> {
+    let asked = Rc::new(RefCell::new(Vec::new()));
+    let kept = Rc::clone(&asked);
+    l7r_os::spawn::answering(Some(Rc::new(move |cmd: &Command, _: &str| {
+        if cmd.get_program() != "make" {
+            return None;
+        }
+        let tree = cmd.get_current_dir().unwrap();
+        for (rel, text) in RUN {
+            assert_eq!(std::fs::read_to_string(tree.join(rel)).unwrap(), text);
+        }
+        let booked = cmd.get_envs().find(|(k, _)| *k == "L7R_COMPILES_ROOT");
+        let words = cmd.get_args().chain(booked.unwrap().1);
+        kept.borrow_mut()
+            .extend(words.map(|w| w.to_string_lossy().into_owned()));
+        Some(Output {
+            status: ExitStatus::from_raw(code << 8),
+            stdout: Vec::new(),
+            stderr: Vec::new(),
+        })
+    })));
+    asked
+}
+
 // A crate `rust/c` whose file the fix-up mends at lines 1 and 9: with `conflict`, `staging` rewrote line 9 (so the carry stops on
 // it and is taken hunk by hunk); without, `staging` changed only an unrelated `notes.txt` (so the fix-up is carried whole). The
-// carried tree's `make rust-compiles` as `rule` gives it: the repository and the fix-up.
-fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_os::tempdir::TempDir, Ended) {
+// carried tree holds the files that `make rust-compiles` runs: the repository and the fix-up.
+fn crate_carry(tag: &str, conflict: bool) -> (l7r_os::tempdir::TempDir, Ended) {
     let dir = repo(tag);
     let p: &Path = dir.path();
     l7r_gate_core::ci::fixtures::put(p, "rust/c/Cargo.toml", "[package]\nname = \"c\"\n");
-    // the target stands in a file the Makefile includes (S1813), which the scratch repository must hold too
-    let parts = "MAKE_PARTS := scripts/make/\ninclude $(MAKE_PARTS)x.mk\n";
-    l7r_gate_core::ci::fixtures::put(p, "Makefile", parts);
-    let piece = format!("rust-compiles:\n\t{rule}\n");
-    l7r_gate_core::ci::fixtures::put(p, "scripts/make/x.mk", &piece);
-    l7r_gate_core::ci::fixtures::put(p, "scripts/gates/rust-compiles.sh", "g\n");
-    l7r_gate_core::ci::fixtures::put(p, "scripts/hooks/lib/build-slot.sh", "s\n");
-    l7r_gate_core::ci::fixtures::put(p, "scripts/hooks/lib/build-slot-pool.sh", "p\n");
+    for (rel, text) in RUN {
+        l7r_gate_core::ci::fixtures::put(p, rel, text);
+    }
     commit(p, "rust/c/src/lib.rs", &ten(&[]));
     let base = git(p, &["rev-parse", "HEAD"]);
     if conflict {
@@ -265,7 +299,7 @@ fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_os::tempdir::TempD
     (dir, fix)
 }
 
-// Runs git, and `make rust-compiles` in the scratch repository the carried tree is checked out into, because the decider reads that
+// Asks git, and `make rust-compiles` in the scratch repository the carried tree is checked out into, because the decider reads that
 // check only as its outcome.
 //
 // A carry onto `staging` taken hunk by hunk is committed only where the crates of the fix-up's `.rs` files compile in the carried
@@ -274,7 +308,8 @@ fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_os::tempdir::TempD
 #[test]
 fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
     let quiet = || ();
-    let (dir, fix) = crate_carry("lane-end-carry-red", "@exit 1", true);
+    let red = compiling(1);
+    let (dir, fix) = crate_carry("lane-end-carry-red", true);
     let p: &Path = dir.path();
     let tip = git(p, &["rev-parse", STAGING]);
     let why = super::super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap_err();
@@ -283,26 +318,30 @@ fn a_carry_taken_hunk_by_hunk_that_does_not_compile_is_not_committed() {
         "its carry onto staging, taken hunk by hunk, does not compile (make rust-compiles CRATE=\"rust/c\")"
     );
     assert_eq!(git(p, &["rev-parse", STAGING]), tip);
-    let checked = l7r_gate_core::ci::fixtures::scratch("lane-end-carry-checked");
-    let out = checked.path().join("checked");
-    // the scratch repository holds what the check runs under one build slot, and its line is booked to the lane's tree
-    let rule = format!(
-        "@cat scripts/gates/rust-compiles.sh scripts/hooks/lib/build-slot.sh scripts/hooks/lib/build-slot-pool.sh >> '{0}'; printf '%s\\n' '$(CRATE)' \"$$L7R_COMPILES_ROOT\" >> '{0}'",
-        out.display()
-    );
-    let (dir, fix) = crate_carry("lane-end-carry-green", &rule, true);
+    assert_eq!(red.borrow().len(), 4);
+    let checked = compiling(0);
+    let (dir, fix) = crate_carry("lane-end-carry-green", true);
     let p: &Path = dir.path();
     let to = super::super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap();
     assert_eq!(git(p, &["rev-parse", STAGING]), to);
+    // checked once, its line booked to the lane's tree
+    let booked = p.to_string_lossy();
     assert_eq!(
-        std::fs::read_to_string(&out).unwrap(),
-        format!("g\ns\np\nrust/c\n{}\n", p.display())
+        *checked.borrow(),
+        [
+            "--no-print-directory",
+            "rust-compiles",
+            "CRATE=rust/c",
+            &*booked
+        ]
     );
     // no stop: the fix-up whole, never checked
-    let (dir, fix) = crate_carry("lane-end-carry-whole", "@exit 1", false);
+    let whole = compiling(1);
+    let (dir, fix) = crate_carry("lane-end-carry-whole", false);
     let p: &Path = dir.path();
     let to = super::super::put(p, &fix, &fix.commit, true, "lane-9", "t", &quiet).unwrap();
     assert_eq!(git(p, &["rev-parse", STAGING]), to);
+    assert!(whole.borrow().is_empty());
 }
 
 const TASKS: &str = "specs/open/features/468-x/tasks.md";
@@ -352,7 +391,7 @@ fn tasks_world(
     (dir, fix)
 }
 
-// Runs git because merge-tree's stages are read, and the union is written by `git merge-file`.
+// Asks git because merge-tree's stages are read, and the union is written by `git merge-file`.
 //
 // `staging` archived one task and filed another where the fix-up edited the first one's open box and filed one of its own. The
 // union takes the archive over the edit, both filed boxes, and the fix-up's code. With no `hunks` (a carry of the whole fix-up)
@@ -373,7 +412,7 @@ fn a_tasks_md_conflict_is_carried_as_the_union() {
     assert_eq!(git(p, &["show", &format!("{to}:rust/b.rs")]), "b mended");
 }
 
-// Runs git for the merge of a delta cut before the features moved, onto a `staging` that has the move: its file arrives in the feature's
+// Asks git for the merge of a delta cut before the features moved, onto a `staging` that has the move: its file arrives in the feature's
 // new place, and an unknown tip's git is said.
 #[test]
 fn a_fix_up_cut_before_the_features_moved_is_carried_into_the_new_layout() {

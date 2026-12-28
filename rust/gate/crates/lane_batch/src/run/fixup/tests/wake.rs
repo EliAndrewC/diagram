@@ -2,6 +2,7 @@
 // repository. The early ask's ref is tested end to end (`lane_snapshot/src/run/tests/e2e/stream.rs`).
 
 use super::*;
+use l7r_gate_core::ci::fixtures::no_repo;
 
 const AT: &str = "/a/lane-9-1.log";
 
@@ -23,7 +24,7 @@ fn owed_early(l: &Lane, lint: Option<&head::Lint>) -> Value {
 
 #[test]
 fn the_early_line_says_the_gate_still_runs_and_wakes_the_session_at_the_knob_s_session() {
-    let t = TempDir::new("lane-early-session");
+    let t = no_repo("lane-early-session");
     let owed = owed_early(&lane(t.path()), None);
     assert_eq!(
         owed["line"],
@@ -57,7 +58,7 @@ fn at_lane_dispatch_runner_the_early_line_starts_the_builder_unless_its_head_sta
 // A red reply recorded while the fix-up owed beside its review is still waited for joins that one repair, with one wake.
 #[test]
 fn a_red_reply_joins_the_early_fix_up_still_waited_for_with_one_wake_and_no_other() {
-    let t = TempDir::new("lane-reply-after");
+    let t = no_repo("lane-reply-after");
     let l = lane(t.path());
     let r = entry(t.path(), &["lib lint", "lib/a.txt cover-run"]);
     let asked = |early: bool| Batch {

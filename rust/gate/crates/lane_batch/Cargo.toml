@@ -7,7 +7,7 @@ publish = false
 
 [features]
 # the run's test lane and hand-ins (`run::bare`), for `l7r_gate_lane_snapshot`'s tests (499 T99)
-testkit = []
+testkit = ["l7r_gate_core/testkit"]
 
 [dependencies]
 l7r_gate_claims = { path = "../claims" }

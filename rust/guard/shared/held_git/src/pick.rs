@@ -349,8 +349,16 @@ pub fn merge_file(at: &Path, args: &[&str]) -> Said {
     } else {
         runs
     };
+    // asked outside a repository, no other place has looked at its options
+    let known = super::state::known("merge-file").unwrap();
+    let strange = args
+        .iter()
+        .find(|a| a.starts_with('-') && !known.contains(a));
+    assert!(strange.is_none(), "merge-file {strange:?} is not known");
     let style = if args.contains(&"--diff3") {
         Style::Base
+    } else if args.contains(&"--ours") {
+        Style::Ours
     } else if args.contains(&"--union") {
         Style::Union
     } else {

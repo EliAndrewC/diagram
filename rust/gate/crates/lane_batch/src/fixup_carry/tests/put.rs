@@ -1,6 +1,6 @@
 // The decider of the carry onto `staging`, on outcomes as given: where the carry cannot be made (no `staging`, a merge or a commit
 // git refuses, a conflict left to a hand, a red compile, a swap lost on every try), and the road of a clean one and of a conflicted
-// one to the swap. Its calls against a repository are [`super::e2e`]'s.
+// one to the swap. Its calls against a repository are [`super::carried`]'s.
 
 use l7r_gate_land_base::branches::Swap;
 

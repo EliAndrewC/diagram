@@ -463,7 +463,14 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-m",
             "-n",
         ],
-        "merge-file" => &["--diff-algorithm", "--diff3", "--union", "-p", "-q"],
+        "merge-file" => &[
+            "--diff-algorithm",
+            "--diff3",
+            "--ours",
+            "--union",
+            "-p",
+            "-q",
+        ],
         "commit-tree" => &["-F", "-m", "-p"],
         "diff-tree" => &[
             "--diff-filter=A",

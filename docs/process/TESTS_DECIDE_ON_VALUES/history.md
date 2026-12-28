@@ -103,3 +103,16 @@
 - **Rejected**: the script answered by a copy of it in the tests: every line of it would be written twice, and only the lines are read.
 - **Measurements**: `measurements/2026-12-28/git-starts/land-hand-in.md` - 3,821 git starts to 1,343, 87.1 processor seconds to 70.7.
 - **Reopens**: a hand-in refused or let through for a line the live script writes otherwise than the tests' own.
+
+## The batch run's tests on the git in memory (2026-12-28, S2314)
+
+- **Weighed**: a further attempt after S2301, not enough because it was left for later: its check gave each module past the cap its own
+  number, `lane_batch`'s four among them. The cause: the run started its `make` where no answer could be given in its place, so a test of
+  a whole run needed a real repository for a real `make` to read.
+- **Taken**: `real_git_tests_kept_few` and `no_process_started`, unchanged. The landing, the carry and the compile check ask for a given
+  answer first, as the lane's other runs of `make` do, so a test says in Rust what they would do. `lane_batch`'s four modules leave the list.
+- **Taken**: `unknown_git_stops_test`: the git in memory had passed over `merge-file --ours` outside a repository and cut the ids of a raw
+  `diff-tree`. Both now answer as the real git does, and an option of `merge-file` it does not know stops the test there too.
+- **Rejected**: `lane_snapshot`'s five end-to-end tests moved here as well: they need the rest of its Makefile in Rust, and go on in S2346.
+- **Measurements**: `measurements/2026-12-28/lane-batch-starts/` - 4,363 starts of git before, 2,779 after, 2,753 of them those five.
+- **Reopens**: a fault in the batch's run that its tests on the git in memory let through.

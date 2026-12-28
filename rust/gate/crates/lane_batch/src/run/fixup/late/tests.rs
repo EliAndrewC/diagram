@@ -1,7 +1,7 @@
 // The reply after the fix-up's commit on a bare directory: what is owed again, what is refused, and the batch read again after. The
 // two commits made one are tested end to end (`lane_snapshot/src/run/tests/e2e/stream.rs`).
 
-use l7r_os::tempdir::TempDir;
+use l7r_gate_core::ci::fixtures::no_repo;
 
 use super::super::tests::{entry, lane, of};
 use super::*;
@@ -34,7 +34,7 @@ fn early(r: &str) -> Value {
 
 #[test]
 fn a_red_reply_after_the_commit_owes_the_same_repair_again_on_it_with_one_wake_and_once() {
-    let t = TempDir::new("lane-late-again");
+    let t = no_repo("lane-late-again");
     let l = lane(t.path());
     let r = entry(t.path(), &["lib lint"]);
     let b = batch(&l, true);
@@ -61,7 +61,7 @@ fn a_red_reply_after_the_commit_owes_the_same_repair_again_on_it_with_one_wake_a
 #[test]
 fn a_commit_arrived_is_left_to_the_step_where_the_reply_is_clear_or_its_fix_up_was_not_owed_beside_it(
 ) {
-    let t = TempDir::new("lane-late-left");
+    let t = no_repo("lane-late-left");
     let l = lane(t.path());
     let r = entry(t.path(), &["lib lint"]);
     let clear = batch(&l, false);
@@ -86,7 +86,7 @@ fn a_commit_arrived_is_left_to_the_step_where_the_reply_is_clear_or_its_fix_up_w
 
 #[test]
 fn a_second_commit_that_cannot_be_made_one_with_the_first_is_refused_and_the_batch_stays_open() {
-    let t = TempDir::new("lane-late-refused");
+    let t = no_repo("lane-late-refused");
     let l = lane(t.path());
     let line = again(&early("r1"), "c1c1c1c1c1c1");
     let said = arrived_at(&l, &batch(&l, false), &line, "d2d2d2d2d2d2").unwrap_err();
@@ -102,7 +102,7 @@ fn a_second_commit_that_cannot_be_made_one_with_the_first_is_refused_and_the_bat
 // A log that reads as nothing (a byte no UTF-8 holds) gives no batch, so the caller stops.
 #[test]
 fn a_batch_settle_wrote_of_is_read_again_and_is_none_where_the_log_reads_as_nothing() {
-    let t = TempDir::new("lane-late-after");
+    let t = no_repo("lane-late-after");
     let l = lane(t.path());
     let was = batch(&l, false);
     assert_eq!(after(&l, &was, false).as_ref(), Some(&was));

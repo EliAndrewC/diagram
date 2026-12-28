@@ -1,8 +1,7 @@
 // The head start's actor where there is no repository to act on: nothing made, nothing taken, no line written. Its decisions are
 // tested in `step/tests.rs`; the commit, its ref and the side tree end to end (`lane_snapshot/src/run/tests/e2e/stream.rs`).
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
-use l7r_os::tempdir::TempDir;
+use l7r_gate_core::ci::fixtures::{git, no_repo, put, repo};
 use serde_json::json;
 
 use super::super::tests::{entry, lane, of as lines, strings};
@@ -11,7 +10,7 @@ use crate::log::BatchState;
 
 #[test]
 fn no_red_crate_or_no_side_tree_makes_no_head_start() {
-    let t = TempDir::new("lane-head-none");
+    let t = no_repo("lane-head-none");
     let l = lane(t.path());
     let none = Ok(Head::Words(String::new()));
     let on = |lint: &Lint| {
@@ -42,7 +41,7 @@ fn batch() -> log::Batch {
 
 #[test]
 fn a_held_head_start_is_the_batch_s_turn_while_its_gate_runs_and_none_where_its_ref_cannot_move() {
-    let t = TempDir::new("lane-head-held");
+    let t = no_repo("lane-head-held");
     let l = lane(t.path());
     assert_eq!(held(&l, &batch()), Ok(false));
     let r = entry(t.path(), &["x lint"]);
@@ -90,7 +89,7 @@ fn a_head_start_made_comes_to_its_end() {
 
 #[test]
 fn the_cap_is_the_environment_s_where_it_is_a_count() {
-    let t = TempDir::new("lane-head-cap");
+    let t = no_repo("lane-head-cap");
     let with = |value: Option<&'static str>| {
         let env = move |_: &str| value.map(str::to_owned);
         let l = Lane {
@@ -108,7 +107,7 @@ fn the_cap_is_the_environment_s_where_it_is_a_count() {
 // A take whose ref cannot move took nothing: the head start stays the builder's first pick.
 #[test]
 fn a_take_where_the_ref_cannot_move_is_not_taken() {
-    let t = TempDir::new("lane-head-take");
+    let t = no_repo("lane-head-take");
     let l = lane(t.path());
     let d = desc();
     let mut making = Making {

@@ -48,6 +48,10 @@ const SCRIPT: &[Step] = &[
     Git("commit -q -m one"),
     Git("diff-tree -r --root --no-commit-id --name-only --no-renames -z HEAD"),
     Git("diff-tree -r --no-commit-id --name-only HEAD"),
+    // its row in full, and two of its files by their ids alone
+    Git("diff-tree -r --root --no-commit-id HEAD"),
+    Git("diff -U0 --no-ext-diff --no-color f384549cbeb481e437091320de6d1f2e15e11b4a 83126302079c10762b29692dc322e430472a5360"),
+    Git("diff -U0 f384549cbeb481e437091320de6d1f2e15e11b4a f384549cbeb481e437091320de6d1f2e15e11b4a"),
     Git("branch at HEAD"),
     Git("branch at HEAD"),
     Git("branch -f at HEAD"),

@@ -1,7 +1,7 @@
 // A carry onto `staging` that meets a conflict in a feature's `tasks.md` takes the union and does not stop, since the two sides
 // often edit neighboring boxes: one archives a box where the other edits it, or files others beside it. These tests run the
 // conflicts' decider on outcomes as given. The union's own rules are tested in `land_carry`, and a union carried against a
-// repository in [`super::e2e`].
+// repository in [`super::carried`].
 
 use crate::run::snapshot_base::hunks::Taken;
 

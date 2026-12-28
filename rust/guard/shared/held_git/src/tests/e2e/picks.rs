@@ -70,13 +70,14 @@ const SCRIPT: &[Step] = &[
     Git("reset -q --hard"),
     Git("rev-parse -q --verify MERGE_HEAD"),
     Git("status --porcelain"),
-    // `merge-file` in its three forms
+    // `merge-file` in each of its forms
     Write("o.txt", "a\nOURS\nc\nd\ne\nf\ng\nx\n"),
     Write("b.txt", "a\nb\nc\nd\ne\nf\ng\n"),
     Write("t.txt", "a\nTHEIRS\nc\nd\ne\nf\ng"),
     Git("merge-file -p -q o.txt b.txt t.txt"),
     Git("merge-file -p --diff3 o.txt b.txt t.txt"),
     Git("merge-file -p --union o.txt b.txt t.txt"),
+    Git("merge-file -p --ours o.txt b.txt t.txt"),
     Git("merge-file -p --diff-algorithm histogram o.txt b.txt b.txt"),
     Git("merge-file -p o.txt b.txt none.txt"),
     Remove("o.txt"),

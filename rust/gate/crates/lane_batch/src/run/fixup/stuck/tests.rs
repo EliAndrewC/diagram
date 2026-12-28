@@ -4,7 +4,7 @@
 
 use std::cell::RefCell;
 
-use l7r_os::tempdir::TempDir;
+use l7r_gate_core::ci::fixtures::no_repo;
 
 use super::*;
 use crate::log::BatchState;
@@ -46,7 +46,7 @@ fn owed(common: &Path) -> Vec<Value> {
 
 #[test]
 fn a_batch_with_no_change_left_is_not_superseded_and_a_fix_up_no_tree_was_briefed_for_says_so() {
-    let t = TempDir::new("lane-stuck-none-left");
+    let t = no_repo("lane-stuck-none-left");
     let l = lane_at(t.path());
     assert_eq!(superseded(&l, &batch(&[], Vec::new())), Ok(false));
     assert!(owed(t.path()).is_empty());
@@ -58,7 +58,7 @@ fn a_batch_with_no_change_left_is_not_superseded_and_a_fix_up_no_tree_was_briefe
 // Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn the_unbuilt_line_waits_on_a_fixup_line_that_reads_and_names_the_default_ref_and_brief() {
-    let t = TempDir::new("lane-stuck-unbuilt-edges");
+    let t = no_repo("lane-stuck-unbuilt-edges");
     let l = lane_at(t.path());
     // no `fixup` line of the batch: nothing to count from
     assert_eq!(reowe(&l, &batch(&["c1"], Vec::new())), Ok(()));
@@ -101,7 +101,7 @@ fn dispatched() -> Batch {
 // Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_dispatched_builder_alive_past_the_ceiling_is_said_at_work_with_its_make_and_wakes_no_one() {
-    let t = TempDir::new("lane-stuck-alive");
+    let t = no_repo("lane-stuck-alive");
     let proc = t.path().join("proc");
     fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
     fake(&proc, 4250, 4242, "", "/bin/bash -c y");
@@ -127,7 +127,7 @@ fn a_dispatched_builder_alive_past_the_ceiling_is_said_at_work_with_its_make_and
 // Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_dispatched_builder_alive_with_no_make_under_it_says_none() {
-    let t = TempDir::new("lane-stuck-alive-idle");
+    let t = no_repo("lane-stuck-alive-idle");
     let proc = t.path().join("proc");
     fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
     fake(&proc, 4250, 4242, "", "git status");
@@ -143,7 +143,7 @@ fn a_dispatched_builder_alive_with_no_make_under_it_says_none() {
 // Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
-    let t = TempDir::new("lane-stuck-gone");
+    let t = no_repo("lane-stuck-gone");
     let proc = t.path().join("proc");
     let l = lane_at(t.path());
     for env in [None, Some("L7R_LANE_AGENT=lane-8")] {
@@ -170,7 +170,7 @@ fn a_dispatched_builder_gone_past_the_ceiling_is_the_unbuilt_line_as_before() {
 // Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_dispatched_builder_whose_only_process_is_its_stop_wait_is_idle_and_owes() {
-    let t = TempDir::new("lane-stuck-stop-wait");
+    let t = no_repo("lane-stuck-stop-wait");
     let proc = t.path().join("proc");
     fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
     fake(
@@ -204,7 +204,7 @@ fn a_dispatched_builder_whose_only_process_is_its_stop_wait_is_idle_and_owes() {
 // Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_stop_wait_beside_a_make_is_still_at_work() {
-    let t = TempDir::new("lane-stuck-stop-wait-make");
+    let t = no_repo("lane-stuck-stop-wait-make");
     let proc = t.path().join("proc");
     fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
     fake(&proc, 4250, 4242, "", "bash /h/memwatch-hook.sh wait");
@@ -227,7 +227,7 @@ fn briefed(common: &Path, tree: &Path, utc: &str) -> Value {
 // free.
 #[test]
 fn the_fix_up_s_tree_is_said_held_with_how_to_free_it_or_no_longer_held() {
-    let t = TempDir::new("lane-stuck-kept");
+    let t = no_repo("lane-stuck-kept");
     let l = lane_at(t.path());
     let tree = t.path().join("fixup-tree");
     let brief = briefed(t.path(), &tree, "2026-11-28T00:00:02Z");
@@ -245,7 +245,7 @@ fn the_fix_up_s_tree_is_said_held_with_how_to_free_it_or_no_longer_held() {
 
 #[test]
 fn a_batch_holding_a_change_main_lacks_is_not_superseded() {
-    let t = TempDir::new("lane-stuck-lacks");
+    let t = no_repo("lane-stuck-lacks");
     let l = lane_at(t.path());
     assert_eq!(superseded(&l, &batch(&["c1"], Vec::new())), Ok(false));
     assert!(crate::log::read(t.path()).is_empty());
@@ -278,7 +278,7 @@ fn a_batch_whose_every_change_main_holds_in_the_coordinator_s_tree_is_superseded
 // stands, the gate main overtook. A batch with no fix-up asked is owed its review no more.
 #[test]
 fn a_superseded_batch_s_end_names_its_fix_up_its_ejections_and_the_gate_main_overtook() {
-    let t = TempDir::new("lane-stuck-end");
+    let t = no_repo("lane-stuck-end");
     let l = lane_at(t.path());
     let lines = vec![
         json!({"event": "run", "batch": "lane-9", "n": 1, "minutes": 2.0}),
@@ -309,7 +309,7 @@ fn a_superseded_batch_s_end_names_its_fix_up_its_ejections_and_the_gate_main_ove
 // Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_fix_up_owed_past_the_ceiling_is_said_again_each_ceiling_and_a_new_brief_restarts_its_clock() {
-    let t = TempDir::new("lane-stuck-ceiling");
+    let t = no_repo("lane-stuck-ceiling");
     let asked = "2026-11-28T00:00:00Z";
     let t0 = l7r_os::iso::parse(asked).unwrap();
     let mut b = batch(
@@ -351,7 +351,7 @@ fn a_fix_up_owed_past_the_ceiling_is_said_again_each_ceiling_and_a_new_brief_res
 // Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_repair_s_brief_is_its_own_newest_and_a_tree_held_for_another_is_not_its_own() {
-    let t = TempDir::new("lane-stuck-brief-of");
+    let t = no_repo("lane-stuck-brief-of");
     let tree = t.path().join("fixup-tree");
     let own = briefed(t.path(), &tree, "2026-11-28T00:00:02Z");
     let others = [
@@ -383,7 +383,7 @@ fn a_repair_s_brief_is_its_own_newest_and_a_tree_held_for_another_is_not_its_own
 // Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
 #[test]
 fn a_move_that_dispatches_nothing_does_not_hide_the_builder_at_work() {
-    let t = TempDir::new("lane-stuck-moves");
+    let t = no_repo("lane-stuck-moves");
     let proc = t.path().join("proc");
     fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
     let mut b = dispatched();

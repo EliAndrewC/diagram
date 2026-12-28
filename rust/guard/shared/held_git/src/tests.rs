@@ -526,3 +526,30 @@ fn a_history_it_does_not_work_out_stops_the_test() {
     ask("merge -q -s ours --no-edit left");
     stops("rev-list --topo-order HEAD");
 }
+
+// Catches an option of `merge-file` read as none where it is asked outside a repository (`--ours` was, until 2026-12-28), and two
+// blobs compared in a form that no answer here is made for.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
+#[test]
+fn an_option_it_would_pass_over_stops_the_test() {
+    let held = top("passed-over");
+    let at = held.as_str();
+    run(at, &["init", "-q"]);
+    let blob = |name: &str| {
+        std::fs::write(Path::new(at).join(name), name).unwrap();
+        run(at, &["hash-object", "-w", name]).out
+    };
+    let (a, b) = (blob("a"), blob("b"));
+    let away = Path::new(at).parent().unwrap();
+    let stops = |dir: &Path, words: &[&str]| {
+        let ask = std::panic::AssertUnwindSafe(|| given(dir, words, ""));
+        std::panic::catch_unwind(ask).is_err()
+    };
+    assert!(stops(
+        away,
+        &["merge-file", "-p", "--zdiff3", "a", "b", "a"]
+    ));
+    assert!(!stops(away, &["merge-file", "-p", "--ours", "a", "b", "a"]));
+    assert!(stops(Path::new(at), &["diff", "--name-only", &a, &b]));
+    assert!(!stops(Path::new(at), &["diff", "-U0", &a, &b]));
+}

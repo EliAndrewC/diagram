@@ -1,8 +1,7 @@
 // The superseded fix-ups that the next one asked takes: those ended since the last fix-up asked, a folded one left out.
 
+use l7r_gate_core::ci::fixtures::no_repo;
 use serde_json::{json, Value};
-
-use l7r_os::tempdir::TempDir;
 
 use super::super::tests::{lane, of, strings};
 use super::{answered, entry_of, fold, pending, remeasured, Folded};
@@ -107,7 +106,7 @@ fn a_fold_s_words_say_the_reds_taken_those_left_and_what_became_of_the_commit() 
 // written; folded once.
 #[test]
 fn the_next_fix_up_takes_a_superseded_one_s_review_finding_and_leaves_its_measured_reds() {
-    let t = TempDir::new("lane-fold");
+    let t = no_repo("lane-fold");
     let l = lane(t.path());
     for (batch, units) in [
         ("lane-1", &["a.txt cover-run", "review f1 edge"][..]),
@@ -161,7 +160,7 @@ fn the_next_fix_up_takes_a_superseded_one_s_review_finding_and_leaves_its_measur
 // Would catch another repair's commit, or a line that is no hand-in, taken for the fix-up's answer.
 #[test]
 fn a_fix_up_s_answer_is_its_own_last_hand_in_alone() {
-    let t = TempDir::new("lane-fold-answered");
+    let t = no_repo("lane-fold-answered");
     let line = |event: &str, r: &str, c: &str| {
         format!("{}\n", json!({"event": event, "repair_of": r, "commit": c}))
     };

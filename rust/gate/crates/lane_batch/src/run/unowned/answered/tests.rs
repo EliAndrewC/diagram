@@ -1,4 +1,4 @@
-// What the wait on a check reads, on given lines. The tip asked for real is in `src/tests/e2e.rs`.
+// What the wait on a check reads, on given lines. The tip asked in a whole run is in `src/tests/unowned.rs`.
 
 use super::*;
 use crate::lines::MODE;
