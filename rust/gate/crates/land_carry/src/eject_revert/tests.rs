@@ -702,6 +702,7 @@ mod lists;
 mod moved;
 mod put_back;
 mod settled;
+mod swapped;
 mod task_branch;
 mod untick;
 mod untick_line;

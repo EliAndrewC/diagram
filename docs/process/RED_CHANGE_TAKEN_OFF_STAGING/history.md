@@ -133,3 +133,17 @@
   and check-4208 stop on a Rust source alone. Of the other three, check-4182 and check-4263 are made, and check-2897, a decision put
   in the new form, still stops. Whether the reverted trees pass the gate was not run.
 - **Reopens**: a revert refused with a `refs.json` or the page of make targets named as its stop, or a later hand-in's entry lost by one.
+
+## A revert laid on the tip that moved under it (2026-12-28, S2342)
+
+- **Weighed**: a further attempt after S1964, not enough because a plain bug: it made the revert faster and did not look at the swap after it.
+  On 2026-12-27 the revert of S2093's change lost three swaps in 33 seconds to hand-ins, and the promotion runner stopped with it.
+- **Weighed**: more tries, the hand-ins held while a revert is made, or the finished revert laid on the new tip.
+- **Rejected**: more tries: each makes the whole revert again while `staging` moves as fast, so it only stops later.
+- **Rejected**: the hand-ins held: they stood in such a line for a day and waited 3,467 minutes in it (`docs/process/audits/hand-in-tries.md`).
+- **Taken**: the third, in `ejected_by_revert`, and for a change carried back too. Where the move touched the commit's own files, a feature it
+  changes or the ejected task's tick, it is made again as before.
+- **Measurements**: of the 9 moves from 02:20:33Z to 02:22:40Z one touched a file of that revert, two generated lists; the merge of the trees
+  took 0.04 s at a load of 97 (2026-12-28). Of the 43 reverts since 2026-12-21, each set against the next commit on `staging`, 35 can be laid as
+  they are, and each gave the tree `staging` then had.
+- **Reopens**: an ejection stopped by lost swaps, or a revert that takes out a file neither its change nor one reverted with it had touched.

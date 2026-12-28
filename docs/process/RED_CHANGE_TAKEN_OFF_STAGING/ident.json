@@ -76,6 +76,27 @@
       }
     },
     {
+      "kind": "looks",
+      "task": "S2342",
+      "rule": "ejected_by_revert",
+      "past_cases": "caught 35 of 43, stopped 0 of 35",
+      "figures": {
+        "works": {
+          "by_hand": "the session: stop lines in lane.jsonl that say a swap was lost while a change was reverted or carried back, 1 before (2026-12-27T02:22:46Z), above 0 is a miss",
+          "no_command": "no target reads the words of the lane's stop lines"
+        },
+        "unbroken": {
+          "by_hand": "the session: for each revert line in lane.jsonl, the files its commit `to` changed outside specs/, the review ledger and the refs.json lists that neither `reverted` nor a change of `with` had changed, 0 from 2026-12-21 to 2026-12-28, above 0 is a miss",
+          "ongoing": true,
+          "no_command": "no target sets a revert's files beside its change's"
+        },
+        "used": {
+          "by_hand": "the session: `to` commits of revert lines that .git/worktrees/check/logs/HEAD first names on a checkout line and not a commit line, each laid on a moved tip, one or more",
+          "no_command": "only the tree's reflog tells a laid revert from one made whole"
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "a snapshot held red for a lane's revert of what develop holds, or a batch cargo refuses for a directory only a held change made"
     }

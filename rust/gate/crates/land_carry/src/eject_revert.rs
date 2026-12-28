@@ -17,7 +17,8 @@
 // - An unmerged file whose two changes come apart by a rule is no stop ([`apart`]), and the revert goes on: a file a tool writes, a
 //   Rust file that differs only by the form of its comments, a decision's history and its `ident.json`.
 // - One commit moves the branch. It names the tasks, the snapshot and each change reverted with the failing one. Where the swap is
-//   lost to another writer, the revert is built again on the new tip, at most [`TAKE_TRIES`] times.
+//   lost to another writer, the revert is laid on the new tip as it is, or built again where the move reaches its files ([`swapped`]). It
+//   gives up at [`TAKE_TRIES`] lost swaps.
 // - Each change reverted with the failing one is then carried back onto the new tip by the carry's no-commit form
 //   ([`carry::apply`]), oldest first. Where it applies clean it is committed under its own message, and its hand-in refs move to the
 //   new commit. Where it stops it truly rests on the failing change's lines, and it is ejected `why` `with` under the failing
@@ -65,7 +66,7 @@ use l7r_lane::repair_type::{INTEGRATE, ON_TOP, WHY_ON_TOP};
 use l7r_lane_facts::ref_names::TASK_BRANCHES;
 use serde_json::{json, Value};
 
-use super::branches::{self, short, Swap};
+use super::branches::{self, short};
 use super::carry::apply::{apply, Applied};
 use super::carry::ledger::NO_UNION;
 use super::carry::refs_ident;
@@ -75,6 +76,7 @@ use develop::develop_holds;
 use lists::lists;
 use put_back::put_back;
 use recorded::recorded;
+use swapped::swapped;
 use untick::Untick;
 
 // The review ledger's folder of month files, the one part of the record outside `specs/`.
@@ -491,7 +493,7 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
     with.sort_unstable();
     let withs: Vec<String> = with.iter().map(|i| later[*i].clone()).collect();
     let named: Vec<String> = withs.iter().map(|s| short(s)).collect();
-    let msg = message(e, tip, &named, &undone);
+    let msg = message(e, &named, &undone);
     must(
         tree,
         &["-c", "core.editor=true", "commit", "-q", "-m", &msg],
@@ -513,15 +515,14 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
 
 // The message of the revert commit: what it reverts, that the record is kept, the hand-ins reverted with it (`named`) and the ticks
 // taken back (`undone`).
-fn message(e: &Ejection, tip: &str, named: &[String], undone: &Untick) -> String {
+fn message(e: &Ejection, named: &[String], undone: &Untick) -> String {
     let mut msg = format!(
-        "eject: revert {} {} ({}) of snapshot {} - {}\n\nThe record (specs/, {LEDGER}) kept as {} has it",
+        "eject: revert {} {} ({}) of snapshot {} - {}\n\nThe record (specs/, {LEDGER}) kept as this commit's parent has it",
         e.feature,
         e.tasks.join(" "),
         short(&e.change),
         short(&e.snapshot),
         e.why,
-        short(tip)
     );
     if !e.record_red.is_empty() {
         let _ = write!(msg, ", but {}, reverted", e.record_red.join(", "));
@@ -595,7 +596,8 @@ fn carried_back(
     sha: &str,
     under: &Value,
 ) -> Result<Back, String> {
-    for _ in 0..TAKE_TRIES {
+    let mut tries = 0;
+    while tries < TAKE_TRIES {
         let tip = branch_tip(tree, e)?;
         back_to(tree, &tip)?;
         let stops = match stopped(apply(tree, sha, false)?) {
@@ -603,18 +605,17 @@ fn carried_back(
                 lists(tree, &tip)?;
                 must(tree, &["-c", "core.editor=true", "commit", "-q", "-C", sha])?;
                 let moved_to = branches::tip(tree, "HEAD")?.unwrap_or_default();
-                between();
-                match branches::advance(tree, &e.branch, &moved_to, &tip)? {
-                    Swap::Moved => {
+                match swapped(tree, &e.branch, (moved_to, tip), &mut tries, &|_| false)? {
+                    Ok(new) => {
                         for name in done_refs(tree, sha)? {
-                            must(tree, &["update-ref", &name, &moved_to, sha])?;
+                            must(tree, &["update-ref", &name, &new, sha])?;
                         }
                         return Ok(Back::Carried {
                             old: sha.to_owned(),
-                            new: moved_to,
+                            new,
                         });
                     }
-                    Swap::Lost(_) => continue,
+                    Err(_) => continue,
                 }
             }
             Ok(Some(stops)) => stops,
@@ -843,7 +844,6 @@ fn taken_off(tree: &Path, common: &Path, now: &str, e: &Ejection) -> Result<Ejec
                 short(&old)
             ));
         }
-        tries += 1;
         let (to, withs, undone) = match made(tree, e, &old)? {
             Ok(made) => made,
             Err(Unmade::Cannot(no)) => return cannot(common, now, e, no),
@@ -856,10 +856,12 @@ fn taken_off(tree: &Path, common: &Path, now: &str, e: &Ejection) -> Result<Ejec
             }
             Err(Unmade::Settled(revert)) => return Ok(Ejected::Settled { revert }),
         };
-        between();
-        match branches::advance(tree, &e.branch, &to, &old)? {
-            Swap::Moved => break (to, withs, undone),
-            Swap::Lost(now_at) => old = now_at,
+        // a tick that came with the move is taken back with the work, so that revert is made anew
+        let ticked = ticked_at(tree, &old, e);
+        let whole = |tip: &str| ticked_at(tree, tip, e) != ticked;
+        match swapped(tree, &e.branch, (to, old), &mut tries, &whole)? {
+            Ok(to) => break (to, withs, undone),
+            Err(now_at) => old = now_at,
         }
     };
     recorded(tree, common, now, e, revert, &withs, undone)
@@ -904,6 +906,7 @@ mod develop;
 mod lists;
 mod put_back;
 mod recorded;
+mod swapped;
 mod untick;
 
 #[cfg(test)]

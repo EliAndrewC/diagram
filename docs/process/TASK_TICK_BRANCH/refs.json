@@ -200,6 +200,7 @@
     "rust/gate/crates/land/src/verbs.rs",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
     "rust/gate/crates/land_carry/src/carry/union.rs",
+    "rust/gate/crates/land_carry/src/eject_revert/tests/swapped.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick_line.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick_plan.rs",
@@ -1292,6 +1293,10 @@
     {
       "file": "rust/gate/crates/land_carry/src/carry/union.rs",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/swapped.rs",
+      "rule": "TASK_TICK_BRANCH.eject_unticks"
     },
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/untick.rs",

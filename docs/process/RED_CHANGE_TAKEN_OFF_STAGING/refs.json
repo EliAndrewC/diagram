@@ -62,6 +62,10 @@
       "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/swapped.rs",
+      "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert, RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back"
+    },
+    {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/rests.rs",
       "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too"
     },
@@ -100,6 +104,7 @@
     "rust/gate/crates/land_carry/src/eject_revert/apart.rs",
     "rust/gate/crates/land_carry/src/eject_revert/develop.rs",
     "rust/gate/crates/land_carry/src/eject_revert/put_back.rs",
+    "rust/gate/crates/land_carry/src/eject_revert/swapped.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/apart.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/carry_back.rs",
@@ -111,8 +116,10 @@
     "rust/gate/crates/land_carry/src/eject_revert/tests/moved.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/put_back.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/settled.rs",
+    "rust/gate/crates/land_carry/src/eject_revert/tests/swapped.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/task_branch.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick_line.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/eject.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/eject_lists.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/out/rests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/out/step/tests.rs",
@@ -122,6 +129,10 @@
     "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
+      "name": "docs/process/audits/hand-in-tries.md"
+    },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
       "name": "docs/process/audits/ref-lock-wait.md"
@@ -144,6 +155,10 @@
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
+      "name": "S2093"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
       "name": "S2289"
     },
     {
@@ -153,6 +168,10 @@
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
       "name": "S2327"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
+      "name": "S2342"
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
@@ -259,6 +278,10 @@
       "name": "S2327"
     },
     {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
+      "name": "S2342"
+    },
+    {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/measurements/2026-11-28/461-t126-three-branches/results.md",
       "name": "rust/gate/crates/rustc/src/rustc/slot.rs"
     },
@@ -327,6 +350,14 @@
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/put_back.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/swapped.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/swapped.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back"
     },
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests.rs",
@@ -405,12 +436,24 @@
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/swapped.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/swapped.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/task_branch.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back"
     },
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/untick_line.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/eject.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert"
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/eject_lists.rs",

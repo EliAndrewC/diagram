@@ -4,7 +4,8 @@ The branch is `staging`, or `develop` where the ejection is asked of `develop` i
 out (`built_on_leaves_too`).
 
 - `ejected_by_revert`: the change is taken out by one revert commit on the branch's tip, and the branch moves forward onto it. No branch
-  is rewritten. A change whose code is out already is not reverted again.
+  is rewritten. Where the branch moves meanwhile, the revert is laid on the new tip as it is, or made again where the move touched its files,
+  a feature it changes or its task's tick. A change whose code is out already is not reverted again.
 - `record_stays`: the revert takes back code alone. Everything under `specs/` and the review ledger stay as the tip has them, but for two
   things: a record file the red was placed on, which is reverted too, and a task's tick with the arbiter's fix rows it wrote, which
   `TASK_TICK_BRANCH.eject_unticks` takes back.

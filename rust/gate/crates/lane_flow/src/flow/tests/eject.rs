@@ -2,7 +2,8 @@
 // (`eject_revert::eject`), in the lane's tree. The ejection of a promoted task, its revert read whole, is `fix.rs`'s walk.
 
 use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_land_carry::eject_revert::{eject, Ejection};
+use l7r_gate_land_base::testkit::hook;
+use l7r_gate_land_carry::eject_revert::{eject, Ejected, Ejection};
 
 use super::{World, STAGING, WORK};
 
@@ -102,4 +103,46 @@ fn the_folder_of_the_record_a_task_moved_stays_moved_when_the_task_is_ejected() 
     eject(&lane, "2026-12-26T14:42:48Z", &e).unwrap();
     let changed = ["diff", "--name-only", &change, STAGING];
     assert_eq!(git(&w.root, &changed), WORK);
+}
+
+// A hand-in reaches `staging` while the revert of a red one is made: the revert goes on top of it and takes out the red one's work alone.
+// Would catch an ejection that gives up, or takes the later hand-in out with the red one, where the branch moves under it.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert.
+#[test]
+fn a_hand_in_that_moves_staging_under_an_ejection_stays_and_the_revert_goes_on_top_of_it() {
+    use l7r_gate_core::ci::fixtures::put;
+
+    let w = World::new("flow-eject-moved");
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    let before = w.tip(&format!("{STAGING}^{{tree}}"));
+    let commit = |file: &str| {
+        put(&lane, file, "handed in\n");
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", file]);
+        git(&lane, &["rev-parse", "HEAD"])
+    };
+    let change = commit("notes/red.txt");
+    git(&w.root, &["update-ref", STAGING, &change]);
+    let beside = commit("notes/beside.txt");
+    let e = Ejection {
+        branch: STAGING.to_owned(),
+        change: change.clone(),
+        feature: "900-flow".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        snapshot: change.clone(),
+        batch: "check-4225".to_owned(),
+        why: "red".to_owned(),
+        units: vec!["hooks-changed".to_owned()],
+        ..Ejection::default()
+    };
+    // the hand-in lands between the revert's commit and its swap, once
+    let act = format!("git update-ref {STAGING} {beside} {change}");
+    hook(&w.root, "post-commit", "standing", &act);
+    std::fs::write(w.common.join("standing"), "").unwrap();
+    let out = eject(&lane, "2026-12-27T02:22:46Z", &e);
+    assert!(matches!(out, Ok(Ejected::Reverted { .. })), "{out:?}");
+    assert_eq!(w.tip(&format!("{STAGING}^1")), beside);
+    let changed = git(&w.root, &["diff", "--name-only", &before, STAGING]);
+    assert_eq!(changed, "notes/beside.txt");
 }
