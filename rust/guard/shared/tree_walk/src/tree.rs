@@ -19,6 +19,7 @@ mod git_run;
 mod make_dir;
 mod marks;
 mod moves;
+mod options;
 mod posix;
 pub mod program;
 mod py_c;
@@ -67,7 +68,7 @@ fn re(pattern: &str) -> Regex {
 const FILE_TOOLS_ALL: [&str; 12] = [
     "vim", "vi", "nano", "emacs", "tee", "touch", "mkdir", "rmdir", "rm", "mv", "chmod", "chown",
 ];
-// The tools whose last argument is what they write.
+// The tools that write where they put what they copy, and none of their sources (`options`).
 const FILE_TOOLS_LAST: [&str; 4] = ["cp", "ln", "install", "rsync"];
 
 // Each pattern of the walk is built only for a text that could match it (`Lazy`): its gate is a literal every match holds.
@@ -442,9 +443,8 @@ fn words(seg: &str) -> Vec<&str> {
 // target it cannot resolve.
 type Write = (Option<String>, &'static str, Known);
 
-// The paths a file tool writes: `sed`'s files past its script, the last argument of a copy, else every argument.
+// The paths a file tool writes: the files its words name (`options`), its redirects' apart.
 fn tool_paths<'a>(tool: &str, toks: &[&'a str]) -> Vec<&'a str> {
-    let blank = |t: &str| matches!(t, "''" | "\"\"");
     // a redirect's words are the redirect's (`redirects` reads them), no file of the tool's: an operator, with its target the next
     // word where the operator stands alone (`tee -a a >> b` writes no file named `>>`)
     let mut target_next = false;
@@ -468,58 +468,11 @@ fn tool_paths<'a>(tool: &str, toks: &[&'a str]) -> Vec<&'a str> {
                     false
                 }
                 Some(_) => false,
-                None => *t != "--" && !t.contains("<<"),
+                None => !t.contains("<<"),
             }
         })
         .collect();
-    if tool == "sed" {
-        let (mut keep, mut skip_next) = (Vec::new(), false);
-        let mut script_seen = args.contains(&"-e") || args.contains(&"--expression");
-        // a quoted script that held a space or a shell character reaches here as one held word. It is still the script, or the
-        // argument of -e: dropped before this loop, it would make the file the script
-        for t in args {
-            if skip_next {
-                skip_next = false;
-            } else if matches!(t, "-e" | "--expression" | "-f" | "--file") {
-                skip_next = true;
-            } else if t.starts_with('-') {
-            } else if !script_seen {
-                script_seen = true; // the first bare argument is the sed script, not a file
-            } else if !blank(t) {
-                keep.push(t);
-            }
-        }
-        return keep;
-    }
-    // `chmod`'s mode and `chown`'s owner are its first operand, not a file, unless `--reference` stands for it; a mode may lead with
-    // `-` (`chmod -x F`), which no option of chmod's spells
-    let mut args = args;
-    if matches!(tool, "chmod" | "chown") && !args.iter().any(|t| t.starts_with("--reference")) {
-        if let Some(k) = args
-            .iter()
-            .position(|t| !t.starts_with('-') || (tool == "chmod" && CHMOD_MODE.is_match(t)))
-        {
-            args.remove(k);
-        }
-    }
-    // `truncate -s 0 F` and `-r REF F` empty or resize F: the size and the reference file are its options' values, not files written.
-    // So are the values of `touch -d DATE`, `-t STAMP` and `-r REF`
-    let mut value_next = false;
-    let args: Vec<&str> = args
-        .into_iter()
-        .filter(|t| {
-            let value = std::mem::replace(
-                &mut value_next,
-                (tool == "truncate" && matches!(*t, "-s" | "-r"))
-                    || (tool == "touch" && matches!(*t, "-d" | "-t" | "-r")),
-            );
-            !value && !t.starts_with('-') && !blank(t)
-        })
-        .collect();
-    if FILE_TOOLS_LAST.contains(&tool) {
-        return args.last().copied().into_iter().collect();
-    }
-    args
+    options::written(tool, &args)
 }
 
 fn path_write(p: &str, env: &Env, home: &str, eff: Option<&str>) -> Write {
@@ -600,7 +553,7 @@ fn writes_in(
             || (base == "perl" && toks[1..].iter().any(|t| perl_in_place(t)))
         {
             found_writes.extend(
-                tool_paths("sed", &toks)
+                tool_paths(base, &toks)
                     .into_iter()
                     .map(|p| path_write(p, env, home, eff)),
             );
@@ -995,6 +948,7 @@ fn place(
 
 mod head;
 pub use head::{command_head, realpath, HEAD_WRAPPERS};
+pub use options::operands;
 
 #[cfg(test)]
 mod tests;

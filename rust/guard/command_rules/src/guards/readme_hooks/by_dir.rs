@@ -9,7 +9,7 @@ use std::path::Path;
 
 use l7r_text::shape::shlex;
 use l7r_text::spelled::name_of;
-use l7r_tree_walk::tree::{glob_is, normpath, GitRun, Target};
+use l7r_tree_walk::tree::{glob_is, normpath, operands, GitRun, Target};
 
 use super::named;
 
@@ -50,56 +50,17 @@ fn taken(path: &str, deep: bool, main: &str, tree: &dyn Fn(&str) -> bool) -> Opt
     holds.then(|| listed(path, &KEPT, &[], tree)).flatten()
 }
 
-// The directory a copy's or a move's own option names for what it takes (`-t d`, `-td`, `--target-directory=d`; a `rsync` has none), with
-// the words that are neither an option nor its value.
-fn operands<'a>(tool: &str, words: &'a [String]) -> (Option<&'a str>, Vec<&'a str>) {
-    let valued: &[&str] = match tool {
-        "install" => &["-m", "-o", "-g"],
-        "rsync" => &["-e"],
-        _ => &[],
+// The README of the tree that a copy or a move by `tool` puts into a directory, or None: `words` are its own, `to` where the walk
+// has it put what it takes. `made` says whether the command itself makes a directory, not on disk yet.
+fn put(tool: &str, words: &[String], to: Option<&str>, made: &dyn Fn(&str) -> bool) -> Vec<String> {
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    let (into, mut ops) = operands(tool, &words);
+    // a directory by its own option, its `/`, its several sources, the disk, or the command's own `mkdir`
+    let known = into.is_some() || ops.pop().is_some_and(|last| last.ends_with('/'));
+    let is_dir = |to: &&str| known || ops.len() > 1 || Path::new(to).is_dir() || made(to);
+    let Some(dir) = to.filter(is_dir) else {
+        return Vec::new();
     };
-    let (mut into, mut ops, mut it) = (None, Vec::new(), words.iter().map(String::as_str));
-    while let Some(w) = it.next() {
-        let short = w
-            .strip_prefix('-')
-            .filter(|s| tool != "rsync" && !s.starts_with('-'));
-        if valued.contains(&w) {
-            it.next();
-        } else if let Some(d) = w.strip_prefix("--target-directory=") {
-            into = Some(d);
-        } else if w == "--target-directory" {
-            into = it.next();
-        } else if let Some((_, d)) = short.and_then(|s| s.split_once('t')) {
-            into = if d.is_empty() { it.next() } else { Some(d) };
-        } else if !w.starts_with('-') {
-            ops.push(w);
-        }
-    }
-    (into, ops)
-}
-
-// The README of the tree that a copy or a move by `tool` puts into a directory, or None: `words` are its own, `to` the place of its last
-// one, `at` where the shell stands. `made` says whether the command itself makes a directory, not on disk yet.
-fn put(
-    tool: &str,
-    words: &[String],
-    to: Option<&str>,
-    at: Option<&str>,
-    made: &dyn Fn(&str) -> bool,
-) -> Vec<String> {
-    let (into, mut ops) = operands(tool, words);
-    let dir = match into {
-        // the option's own directory, which the walk does not place
-        Some(d) if d.starts_with('/') => Some(normpath(d)),
-        Some(d) => at.map(|at| normpath(&format!("{at}/{d}"))),
-        // a directory by its `/`, its several sources, the disk, or the command's own `mkdir`
-        None => {
-            let slash = ops.pop().is_some_and(|last| last.ends_with('/'));
-            let is_dir = |to: &&str| slash || ops.len() > 1 || Path::new(to).is_dir() || made(to);
-            to.filter(is_dir).map(str::to_owned)
-        }
-    };
-    let Some(dir) = dir else { return Vec::new() };
     ops.iter()
         .filter(|o| named(o))
         .filter_map(|o| o.rsplit('/').next())
@@ -137,7 +98,7 @@ pub(super) fn hit(
     }
     // an `mv`'s sources are written too, and none of them is where it goes
     let to = path.filter(|_| tool != "mv" || t.into);
-    let puts = put(tool, words, to, t.at.as_deref(), made);
+    let puts = put(tool, words, to, made);
     puts.into_iter().find(|f| tree(f))
 }
 

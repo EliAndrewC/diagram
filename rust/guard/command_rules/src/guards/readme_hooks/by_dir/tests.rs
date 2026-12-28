@@ -76,6 +76,7 @@ fn a_readme_reached_through_a_directory_is_a_hit() {
         ("mkdir far && cp /tmp/README.md far", "far/README.md"),
         ("cp -t docs /tmp/README.md", "docs/README.md"),
         ("cp -vtdocs /tmp/README.md", "docs/README.md"),
+        ("D=docs; cp -t $D /tmp/README.md", "docs/README.md"),
         (
             "cp --target-directory docs /tmp/README.md",
             "docs/README.md",
@@ -129,6 +130,8 @@ fn a_readme_reached_through_a_directory_is_a_hit() {
         "git clean -fd --exclude 'READ*'",
         "git merge-file docs/a.md b.md c.md",
         "cp docs/sub/README.md /tmp/",
+        "cp -t /tmp docs/sub/README.md",
+        "install -ostaff /tmp/README.md notes.md",
         "cp /tmp/README.md notes.md",
         "install -m 644 /tmp/README.md notes.md",
         "rsync -e ssh h:README.md notes.md",

@@ -121,3 +121,16 @@
 - **Rejected**: one more form: a shell script file is not read at all, and the ways to build a name have no end. A look by a pathspec that finds
   a README in any case: 0.79 processor seconds a time against 0.71 for the whole tree (measured 2026-12-28).
 - **Reopens**: a README of the tree changed by a script and not told; or one told of that the command did not write.
+
+## What an option of a file tool takes (S2074)
+
+- **Weighed**: a further attempt after 451 T67, 451 T79, 451 T295, 524 T88 and S1466, not enough because each taught the walk the forms
+  seen until then, and none asked what the options of the tools it reads take. The README guard's own reading of `-t` (S1466) kept
+  beside the walk's, or one reader; and that reader for the copying tools alone, or for each tool whose files the walk names.
+- **Taken**: one table of the options that take a value, for each such tool, and one reader. For `destination_judged`,
+  `cp -t /tmp docs/README.md` writes `/tmp` and passes, `cp -t docs /tmp/README.md` writes in `docs` and is refused, `mkdir -m 755 d`
+  writes no `755`, and `sed -i -f prog README.md` writes the README, which the walk had missed. Over the week's 37,400 different
+  commands that hold such a tool the reading changed for 15, each wrong before and right now.
+- **Rejected**: two readers: they disagreed, and the guard's took the `t` of `install -ostaff` for the option. The copying tools alone:
+  the plan review found `mkdir -m 755`, `touch --date` and `truncate --size` misread the same way.
+- **Reopens**: a command judged by a word that is an option's value, or a README of the tree written by a file tool the guard passed.

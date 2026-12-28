@@ -196,13 +196,14 @@ fn the_walk_reads_each_tool_and_its_paths() {
             .len(),
         2
     );
+    // the script given by an option, every bare word is a file
     assert_eq!(
         walk("sed -i --expression=x 's/a/b/' /tmp/f", None, &m, h)
             .targets
             .len(),
-        1
+        2
     );
-    assert_eq!(walk("sed -i -f prog /tmp/f", None, &m, h).targets.len(), 0);
+    assert_eq!(walk("sed -i -f prog /tmp/f", None, &m, h).targets.len(), 1);
     // `perl -i` and `sed --in-place=SUFFIX` rewrite a file in place too
     for (cmd, n) in [
         ("perl -pi -e s/a/b/ /tmp/f", 1),

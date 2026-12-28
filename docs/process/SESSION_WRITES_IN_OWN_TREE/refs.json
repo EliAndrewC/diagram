@@ -38,6 +38,10 @@
       "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.git_forms_read"
     },
     {
+      "file": "rust/guard/shared/tree_walk/src/tree/options.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.destination_judged, SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/py_c.rs",
       "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.program_judged"
     },
@@ -91,6 +95,7 @@
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/results/2026-12-28T04-30-00Z/results.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/REVIEWED_TREE_FROZEN/refs.json",
     "docs/process/REVIEWED_TREE_FROZEN/why.md",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
@@ -103,6 +108,7 @@
     "rust/guard/shared/tree_walk/src/tree/bind.rs",
     "rust/guard/shared/tree_walk/src/tree/class.rs",
     "rust/guard/shared/tree_walk/src/tree/git.rs",
+    "rust/guard/shared/tree_walk/src/tree/options.rs",
     "rust/guard/shared/tree_walk/src/tree/py_c.rs",
     "rust/guard/shared/tree_walk/src/tree/py_c/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/quoted.rs",
@@ -308,6 +314,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/README_WRITTEN_BY_GM/refs.json",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "SESSION_WRITES_IN_OWN_TREE.escape_reasoned"
     },
@@ -390,6 +400,10 @@
     {
       "file": "rust/guard/shared/tree_walk/src/tree/git.rs",
       "rule": "SESSION_WRITES_IN_OWN_TREE.git_forms_read"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/options.rs",
+      "rule": "SESSION_WRITES_IN_OWN_TREE.landing_judged"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/py_c.rs",

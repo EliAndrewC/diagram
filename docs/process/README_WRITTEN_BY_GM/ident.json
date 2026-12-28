@@ -22,7 +22,27 @@
         }
       }
     },
-    {"kind": "looks", "task": "S2063", "rule": "script_judged_after", "figures": {"works": {"by_hand": "the session: READMEs of the tree that a script of the transcripts' Bash calls since the landing changed, with no README_OK, and that were not told, or told and not undone; 1 known on 2026-12-26 (its name built from variables), above 0 is a miss", "no_command": "whether a script wrote a file is read from its transcript", "ongoing": true}, "unbroken": {"by_hand": "the session: script-write firings (`make guard-log GUARD=readme`) that name a file the command did not write; above 0 is a miss", "no_command": "which command wrote a file is read from its transcript"}, "used": {"by_hand": "the session: Bash calls in the same transcripts that started a script, each of which the look marks; below 1 is a miss", "no_command": "no log counts the marks"}}}
+    {"kind": "looks", "task": "S2063", "rule": "script_judged_after", "figures": {"works": {"by_hand": "the session: READMEs of the tree that a script of the transcripts' Bash calls since the landing changed, with no README_OK, and that were not told, or told and not undone; 1 known on 2026-12-26 (its name built from variables), above 0 is a miss", "no_command": "whether a script wrote a file is read from its transcript", "ongoing": true}, "unbroken": {"by_hand": "the session: script-write firings (`make guard-log GUARD=readme`) that name a file the command did not write; above 0 is a miss", "no_command": "which command wrote a file is read from its transcript"}, "used": {"by_hand": "the session: Bash calls in the same transcripts that started a script, each of which the look marks; below 1 is a miss", "no_command": "no log counts the marks"}}},
+    {
+      "kind": "looks",
+      "task": "S2074",
+      "rule": "destination_judged",
+      "figures": {
+        "works": {
+          "by_hand": "the session: refusals by make guard-log GUARD=readme EVENT=blocked FULL=1 of a file tool (cp, ln, install, rsync, sed -i, touch and the like) for a README it only reads, or for an option's value; 0 is right, above 0 since S2074 landed is a miss",
+          "no_command": "whether a refused copy read or wrote the README is told only by reading the command"
+        },
+        "unbroken": {
+          "by_hand": "the session: READMEs of the tree that a commit since the last look added or changed through a file tool with no README_OK row in the guard log (git log --diff-filter=AM over README names, beside make guard-log GUARD=readme); 0 is right, above 0 is a miss",
+          "no_command": "no log ties a committed file to the command that wrote it",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: refusals by make guard-log GUARD=readme EVENT=blocked FULL=1 of a file tool one of whose options holds a value (cp -t, sed -i -f); 0 is no miss while few commands are written so",
+          "no_command": "the log keeps the command whole, not which of its words the walk judged"
+        }
+      }
+    }
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/command_rules/src/guards/readme_hooks/after.rs tells a README that a script left changed"},

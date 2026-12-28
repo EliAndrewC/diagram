@@ -76,6 +76,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/by_git.rs",
       "citation": "// PROCESS: README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/options.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.destination_judged, SESSION_WRITES_IN_OWN_TREE.landing_judged"
     }
   ],
   "named_by": [
@@ -87,6 +91,7 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/why.md",
+    "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/audits/citation-trials/523-T87.md",
     "docs/process/claims-blocks.json",
@@ -98,6 +103,8 @@
     "rust/guard/command_rules/src/guards/readme_hooks/by_dir/tests.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_git.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
+    "rust/guard/shared/tree_walk/src/tree/moves.rs",
+    "rust/guard/shared/tree_walk/src/tree/options.rs",
     "tests/hooks/test-readme-hooks.sh"
   ],
   "names": [
@@ -115,6 +122,10 @@
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "S2074"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
       "name": "451 T67"
     },
     {
@@ -124,6 +135,10 @@
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
       "name": "451 T79"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "451 T295"
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
@@ -162,6 +177,10 @@
       "name": "S2063"
     },
     {
+      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
+      "name": "S2074"
+    },
+    {
       "file": "docs/process/README_WRITTEN_BY_GM/measurements/looks.jsonl",
       "name": "S1466"
     },
@@ -179,6 +198,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
+      "rule": "README_WRITTEN_BY_GM.destination_judged"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "README_WRITTEN_BY_GM.destination_judged"
@@ -282,6 +305,14 @@
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
       "rule": "README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/moves.rs",
+      "rule": "README_WRITTEN_BY_GM.destination_judged"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/options.rs",
+      "rule": "README_WRITTEN_BY_GM.destination_judged"
     },
     {
       "file": "tests/hooks/test-readme-hooks.sh",
