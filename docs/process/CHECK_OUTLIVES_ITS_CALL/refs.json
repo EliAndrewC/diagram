@@ -274,6 +274,10 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",
       "name": "S1937"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",
+      "name": "S2325"
     }
   ],
   "rules": [

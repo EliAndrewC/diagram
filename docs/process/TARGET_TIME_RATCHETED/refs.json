@@ -773,6 +773,14 @@
       "name": "S2227"
     },
     {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "S2296"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "S2329"
+    },
+    {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-26T23-55-00Z/commands.txt",
       "name": "scripts/gates/l7r-gate.sh"
     },
