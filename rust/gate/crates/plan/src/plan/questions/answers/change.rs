@@ -16,6 +16,7 @@ use super::super::{ANSWER, CHANGE, CHANGED, CHANGED_PROMPT};
 use super::{fault, read, said_in, Asked, Block};
 
 mod damage;
+mod earlier;
 mod left_out;
 pub mod past_cases;
 pub use damage::damage_named;
@@ -179,6 +180,19 @@ fn left(root: &Path, dir: &Path, task: &str, host: Option<&str>) -> Option<left_
 #[must_use]
 pub fn change_note(root: &Path, dir: &Path, task: &str) -> String {
     left(root, dir, task, None).map_or_else(String::new, |l| l.note(task))
+}
+
+// What `make plan-section` shows of the earlier attempts at the rule of `task`, whose section or stub is `section`; "" for a finished task and for
+// one that names no rule.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed
+#[must_use]
+pub fn earlier_attempts(root: &Path, dir: &Path, task: &str, section: &str) -> String {
+    let boxes = once::text(&dir.join("tasks.md"));
+    let line = line_of(&boxes, task).filter(|l| l.starts_with("- [ ]") && tooling_line(l));
+    let said = line.and_then(rule::of_line).map(rule::read);
+    said.and_then(Result::ok).map_or_else(String::new, |s| {
+        earlier::shown(root, dir, (task, section), &s)
+    })
 }
 
 #[cfg(test)]

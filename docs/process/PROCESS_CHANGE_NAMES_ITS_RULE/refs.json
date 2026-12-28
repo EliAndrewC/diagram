@@ -111,11 +111,23 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused, PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/left_out.rs",
@@ -212,6 +224,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/rule_first/rounds.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_verdicts_kept"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_history.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule_history.rs",
@@ -380,6 +396,8 @@
     "rust/gate/crates/plan/src/plan/histories.rs",
     "rust/gate/crates/plan/src/plan/histories/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/change/earlier/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change/left_out.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change/left_out/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change/past_cases.rs",
@@ -545,7 +563,19 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2454"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2474"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "529 T01"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "529 T03"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -1138,6 +1168,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S2367"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2474"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
@@ -2583,11 +2617,27 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/left_out.rs",

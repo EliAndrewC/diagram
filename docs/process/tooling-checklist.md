@@ -67,15 +67,16 @@ thing, one answer serves both: write it once and name it in the other (`as quest
 
 ## 2. Is this a further attempt at something tried before?
 
-- **SETTLED BY**: `make rule-history RULE=<IDENT>.<rule> FILES="<the files the work touches>"`: the entries under TO READ FIRST opened, and each
-  that tried to mend the same trouble named by its task or date. None is an answer, with the command that showed it.
+- **SETTLED BY**: the entries that `make plan-section` prints as tried before at the rule, opened before the approach is chosen, and each
+  that tried to mend the same trouble named by its task or date. None is an answer, with the command that showed it. A fix made by hand has no
+  task to print them for: `make rule-history RULE=<IDENT>.<rule>`.
 - The same trouble means that what is complained of now is what the earlier work set out to mend, whatever its means. A trouble that the earlier
   work brought with it, or left aside and said so, is a new one: a first attempt, with that entry named beside it, even where its `Reopens`
   line foresaw it.
 - Work that puts back what an earlier entry took out, or takes out what one put in, is always a further attempt at that entry's trouble, whatever
   it is wanted for now: that trouble comes back with it.
 - **DEEPER WHEN**: an entry on the same trouble has had its `Reopens` case come true, which makes this a further attempt; or someone has
-  complained of this trouble before and the command shows no attempt. Then search the histories (`docs/process/*/history*`) in the words of the complaint. An attempt still being built,
+  complained of this trouble before and the list shows no attempt. Then search the histories (`docs/process/*/history*`) in the words of the complaint. An attempt still being built,
   or landed less than an hour ago, is named with why this work does not wait for it.
 
 ## 3. Why was each earlier attempt not enough, and what in this work mends that?

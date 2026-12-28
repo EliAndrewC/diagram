@@ -60,7 +60,9 @@ fn an_attempt_no_answer_names_is_told_before_the_review() {
     assert!(said.ends_with(same) && said.matches("Beside (S6)").count() == 1);
     let many: String = (0..SHOWN + 2).map(|n| format!("## e{n}\n")).collect();
     let said = ask("A", &many).1;
-    assert!(said.contains("- A: e11 docs/process/A/history.md:12\n(2 older: make rule-history)\n"),);
+    assert!(
+        said.contains("- A: e11 docs/process/A/history.md:12\n(2 older: in the same history)\n"),
+    );
     std::fs::remove_dir_all(tree.join("docs/process")).unwrap();
     let said = change_note(&tree, &dir, "T07");
     assert!(said.starts_with("decide: the earlier attempts at A.one were NOT READ"));

@@ -99,7 +99,7 @@ fn newest(lines: &[String], how: &str) -> String {
 
 impl Left {
     fn nearby(&self) -> String {
-        newest(&self.near, "make rule-history")
+        newest(&self.near, "in the same history")
     }
 
     // What is said of the entries that name the same files, "" for none.

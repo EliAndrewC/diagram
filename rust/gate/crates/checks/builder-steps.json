@@ -1638,7 +1638,7 @@
     },
     {
       "step": "make plan-section",
-      "does": "prints a task's own plan section",
+      "does": "prints a task's own plan section and, until question 2 of a process change is answered, the history entries to read first for its rule (S2474)",
       "catches": "a builder reading the whole plan",
       "seen": "not counted: the step stood before this list",
       "minutes_day": 32.3,
@@ -1652,9 +1652,9 @@
         "make plan-section"
       ],
       "logged_only": true,
-      "should": 0.15,
-      "should_sum": "make and a start 0.12, one file of 20 KB read 0.03 (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
-      "takes": 0.2,
+      "should": 0.2,
+      "should_sum": "make and a start 0.12, one file of 20 KB read 0.03, 377 history files of 2.7 MB read and parted 0.05 (GUESS from measured parts, S2311 and S2474, 2026-12-28; takes: 0.28 before by hand, 5 runs, and 0.33 for the histories, make rule-history less a bare start). It takes the place of make rule-history, 273 calls and 40.2 minutes on 2026-12-28 to 15:08Z",
+      "takes": 0.6,
       "judged": {
         "verdict": "adopt",
         "by": "a57186d92c607c715",

@@ -26,7 +26,8 @@ attempts. A program's filing, left `unsettled`, waits for it in the same way.
 one such step and no more: a second reaches entries that have nothing to do with the trouble. It prints headings and `Reopens` lines alone,
 which are enough to choose what to read, and says of each why it is there. It judges nothing: whether an entry's `Reopens` case has come
 true is for the reader. The plan's reviewer is that reader, so the earlier attempts are put in the review's bundle, once a
-review, for each rule the work names: the reviewer compares it with the one it found.
+review, for each rule the work names: the reviewer compares it with the one it found. The builder is shown them where it reads its task, since a history
+read after the first edit is read too late to change the approach.
 
 `block_asked` goes by the domain and not by a task's types, since a process change can be of any type. It is written into the file, for a
 list nobody attached was the reason "Have we tried this before?" went unasked: it stood on the hooks' list and in no task. The questions were

@@ -27,7 +27,9 @@ use super::{
 mod change;
 pub mod should;
 mod unfinished;
-pub use change::{change_note, change_refusal, damage_named, past_cases, six_answered};
+pub use change::{
+    change_note, change_refusal, damage_named, earlier_attempts, past_cases, six_answered,
+};
 
 // What an answer names that can be looked up: code in backquotes, a link, a path, a file, a task, a ruling, a decision or a requirement by
 // its id, a commit, a date, a make target, a quotation, or the question whose answer serves this one.

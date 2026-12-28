@@ -108,3 +108,19 @@
 - **Taken**: `FILES` in the Makefile's `FREE_TEXT`, read as `$$FILES` by every recipe, split with globbing off where it is a list. Given up: a
   glob in `FILES=` is no longer opened by the shell.
 - **Reopens**: a `make` command printed for a reviewer that its shell or make's cannot read.
+
+## The builder is shown the earlier attempts where it reads its task (2026-12-28, S2474, `earlier_attempts_printed`)
+
+- **Weighed**: a further attempt after 529 T12, not enough because other: it kept the attempts from the builder for what a command at its start cost, and
+  question 2 then sent each builder to run that command. **The cause**: the page asked for a command where a page the builder reads
+  already could hold its answer. 273 calls and 40.2 minutes on 2026-12-28 to 15:08Z, and 24 of 50 builders ran it only after their first code edit (S2454).
+- **Weighed**: S2095, S2304 and 529 T03 (what `make decide` refuses and what the reviewer is given): both stand. S2066 (a path the shell
+  misread): another trouble.
+- **Taken**: `make plan-section` shows the entries to read first, with their `Reopens` lines, while question 2 is open. The command stays for the
+  plan's reviewer, a filing and a fix made by hand.
+- **Rejected**: the question's history dropped, `make decide` alone naming what is left out: it first runs when the approach is built, and the GM asked that
+  the change begin by "consulting the history" (feature 529's request, 2026-12-25).
+- **Rejected**: the decision's other entries shown too: up to 32 for this rule, most of other troubles, and `make decide` shows them. They are counted.
+- **Rejected**: a row for the command as a step of its own: refused by its reader, `BUILDER_STEP_WEIGHED`'s entry of S2454.
+- **Rejected**: a task with no rule yet asked for one there: 529 T12 took that out.
+- **Reopens**: builders still running `make rule-history` 50 times a day or more, or an attempt shown at the start and still left out at the review.

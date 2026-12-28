@@ -18,6 +18,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   history entry to look at, newest first. To read first: those that name the rule, and those of any decision whose heading shares a reviewer
   note or a task with the heading of one of them, a note counting the tasks its own text names. Near: the decision's others, and those that name a rule the files
   cite. A plan review's bundle holds the same for each rule its tasks name, in the file opened last.
+  A builder runs nothing for it: `make plan-section` shows those to read first for each rule its task names, and how many others the decision holds, until
+  question 2 is answered. A field with no rule yet is told so, and nobody is sent to find one there.
 - `block_asked`: a tooling task's file carries six questions, written there by `make task-add` from `docs/process/tooling-checklist.md`: the
   rule; whether this is a further attempt; why each earlier one was not enough and what mends that; three figures; whether the first
   could look good while the trouble goes on; which would mean damage that goes on. "No rule" and why ends them, and so does

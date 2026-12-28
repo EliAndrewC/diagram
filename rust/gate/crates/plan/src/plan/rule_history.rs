@@ -235,6 +235,22 @@ fn parted<'e>(
     (first, near)
 }
 
+// The entries to read first for the rule, as they are printed, and how many others its decision holds, the entry of the task `own` left out;
+// None where the tree holds no decisions.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed
+pub(super) fn first(root: &Path, rule: (&str, &str), own: &str) -> Option<(Vec<String>, usize)> {
+    root.join(HOME).is_dir().then(|| {
+        let entries = of_tree(root);
+        let (first, near) = parted(root, &entries, rule, &[]);
+        let others = |e: &Entry| !e.sources.contains(own);
+        let first = first.iter().filter(|(e, _)| others(e));
+        (
+            first.map(|(e, why)| printed(e, why)).collect(),
+            near.iter().filter(|(e, _)| others(e)).count(),
+        )
+    })
+}
+
 // What is printed of the earlier attempts at a rule, the decisions under `from` in place of the tree's where it is another folder.
 pub(super) fn report(
     root: &Path,

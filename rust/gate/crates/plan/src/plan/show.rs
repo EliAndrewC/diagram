@@ -321,6 +321,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     let mut out = String::new();
     // tasks.md's lines and the tasks that are files
     let open = super::once::tasks(dir);
+    let root = l7r_records::features::lookup::place_of(dir).0;
     let mut found: Vec<(&str, Vec<String>)> = Vec::new();
     if by_heading {
         by_heading_section(dir, query, feature, &mut out, &mut printed, &mut found);
@@ -357,9 +358,11 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                         out += &section(&format!("{task} ({file})"), &block, &mut printed);
                     }
                 }
+                out += &super::questions::earlier_attempts(&root, dir, task, &text);
             }
             Some((file, text)) => {
                 out += &section(&format!("{task} ({file})"), &text, &mut printed);
+                out += &super::questions::earlier_attempts(&root, dir, task, &text);
                 found.push((task, cited(&text, feature, &tasks)));
             }
             None => {
@@ -416,7 +419,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
             measurements::OLD
         );
     }
-    super::questions::shown(&l7r_records::features::lookup::place_of(dir).0, &out)
+    super::questions::shown(&root, &out)
 }
 
 // `task`'s unfilled stub as it stands in the task's own file, or in plan.md or a part of it where it has no open one, each run of its blocks under
