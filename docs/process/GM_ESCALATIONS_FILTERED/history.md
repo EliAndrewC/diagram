@@ -218,3 +218,14 @@
 - **Rejected**: question 6, which asks whether two sides are alike: both sides stood at today's cost there.
 - **Taken**: the page was full, so its trial on five past cases went to `docs/process/question-lists/measurements-tried.md`.
 - **Reopens**: a later row of `make question-misses` that names question 1 for a choice weighed at a cost we were bringing down.
+
+## A ruling of the GM's is asked whether it covers the case (2026-12-28, S2115)
+
+- **Weighed**: a first attempt at row 5 of `make question-misses`, for `correction_names_question`: he kept plan
+  reviews because the measurements supported them, and that was read as every change needing one. The lists asked only whether he had
+  ruled. Where to ask it: a fourth question of `docs/process/question-lists/aim.md`, the second one's words, or each list that asks for his rulings.
+- **Taken**: the second question's words, and the small change's `**Aims.**` form in `docs/instructions/builder/fix.md`. That question already
+  asks whether a thing should be there at all, which "the GM ruled it" was taken to settle.
+- **Rejected**: a fourth question: `**Aims.**` paragraphs, the tools and their tests count three, for one more line of the same thought.
+- **Rejected**: the lists that ask for his rulings: ten copies, and a small change answers none of them.
+- **Reopens**: a ruling of his applied to a case that he says it did not cover, in work whose Aim list was answered.

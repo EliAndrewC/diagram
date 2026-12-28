@@ -32,8 +32,8 @@ A CHANGE UNDER 100 CODE LINES (the setting `small-change-lines`; tests, comments
 it FIRST, since `make decide` counts the tree's diff, then write its section: two lines of their own, a blank line between, and nothing
 more but what a process rule adds (below).
 `**Small change.** <what changed and why>`
-`**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away>`
-The stub's Aim list holds the aims' questions, `aim.md` what settles each; the paragraph names what shows it (a log, a test, a path). Delete the
+`**Aims.** (1) <is the complaint right> (2) <is the thing counted right, why so much, does a GM ruling behind it cover this case> (3) <what takes the cause away>`
+`aim.md` says what settles each; the paragraph names what shows it (a log, a test, a path). Delete the
 stub's Approach block and its question lists, all but `Questions: Process change`: neither they nor labels are asked (S1912). Run `make decide`;
 send no plan review. At 100 lines the hand-in refuses: take the first line out, answer the rest and send the section. A section once ruled
 BLOCKED still needs its CLEAR. Under ten lines the report is three lines (S1839).

@@ -32,15 +32,25 @@ complaint: say which it is, name what shows it, and go on.
   isn't ... and seems chattier than it needs to be, but is he just wrong?' (I don't think I am wrong but I might be! Don't presume my
   complaints are valid when they are about something like 'this seems too chatty'.)"
 
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
 ## 2. Is the thing we count, speed up or soften itself right, and why is there so much of it?
 
+"The GM ruled it" does not end this question. Where a ruling of his is the reason for a step, whatever the work is about: do his words, and
+the reason he gave for them, cover this case?
+
 - **SETTLED BY**: the count or the time split by what causes it, the largest cause named with where it was read, and one sentence on
-  whether that cause should be there at all. Where the work is about no amount, say so and name what it is about.
+  whether that cause should be there at all. Where the work is about no amount, say so and name what it is about. Where a step rests on a
+  ruling of his, also his words and his reason, quoted with where they stand, and one sentence on whether both cover this case.
 - **DEEPER WHEN**: the largest cause should not be there, or nobody can say why it is. Then the task is that cause: find it before
-  anything is built on the number.
+  anything is built on the number. Or his words or his reason do not plainly cover this case. Then the ruling stands where it does, and
+  this case is open: look at what his reason rests on, a measurement say, for this case, and put to him what you found, as a question. Do
+  not drop the step on your own reading.
 - **What happened**: the GM, 2026-12-25, 7:23 PM ET: "In this case a good question would look something like 'If we were woken 19 times by
   background jobs or helpers finishing, then is that the rigfht number? Are we running too much stuff ourselves?'" About 40 of the 56
   that ended that evening were the coordinating session's own commands, work it should have handed out (S1783's file).
+  And on a ruling, 2026-12-25, 11:28 PM ET, when plan reviews were kept for a very small change because he had ruled that they stay:
+  "It wasn't "literally every change should get a plan review", it was that we were keeping it because the measurements support it. Do
+  they actually make sense for a change this small? Maybe! Maybe not." (row 5 of `make question-misses`, S2115)
 
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->
 ## 3. Does the change take the cause away, or leave it broken and hide it?
