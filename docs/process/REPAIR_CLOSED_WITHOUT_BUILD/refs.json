@@ -211,10 +211,6 @@
     },
     {
       "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
-      "name": "rust/gate/crates/lane_dispatch/src/moves/tests.rs"
-    },
-    {
-      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/repairs/tests/staged.rs"
     },
     {

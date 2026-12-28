@@ -16,13 +16,6 @@
     {"tests": "rust/guard/shared/text/src/shape.rs::a_command_is_split_as_shlex_splits_it", "why": "the word splitter many guards share; no rule of this card"},
     {"tests": "rust/guard/shared/text/src/shape.rs::a_heredoc_body_and_a_quoted_string_are_blanked_but_a_dash_c_string_is_kept", "why": "the blanking of quoted text many guards share; no rule of this card"},
     {"tests": "rust/guard/shared/text/src/shape.rs::a_heredoc_with_words_after_it_and_a_dash_c_no_interpreter_runs", "why": "the blanking of quoted text many guards share; no rule of this card"},
-    {"tests": "rust/guard/shared/text/src/shape/tests/", "why": "when the shared patterns are built and how the shared quote scans read and how fast; no rule of this card"},
-    {"tests": "rust/guard/src/guards/case_tables.rs::repo_safety_cases", "why": "a case of another guard's table, which this file holds beside this guard's; no rule of this card"},
-    {"tests": "rust/guard/src/guards/case_tables.rs::house_style_cases_hold", "why": "a case of another guard's table, which this file holds beside this guard's; no rule of this card"},
-    {"tests": "rust/guard/src/guards/case_tables.rs::source_block_cases", "why": "a case of another guard's table, which this file holds beside this guard's; no rule of this card"},
-    {"tests": "rust/guard/src/guards/case_tables.rs::source_block_cases_of_the_two_open_routes", "why": "a case of another guard's table, which this file holds beside this guard's; no rule of this card"},
-    {"tests": "rust/guard/src/guards/case_tables.rs::a_rewrite_row_holds_on_its_rewritten_command_alone", "why": "a case of another guard's table, which this file holds beside this guard's; no rule of this card"},
-    {"tests": "rust/guard/src/guards/case_tables.rs::the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts", "why": "a case of another guard's table, which this file holds beside this guard's; no rule of this card"},
-    {"tests": "rust/guard/src/guards/case_tables.rs::a_suites_corpus_keeps_what_a_table_renders", "why": "the replay's own keeping of what it rendered; no rule of this card"}
+    {"tests": "rust/guard/shared/text/src/shape/tests/", "why": "when the shared patterns are built and how the shared quote scans read and how fast; no rule of this card"}
   ]
 }

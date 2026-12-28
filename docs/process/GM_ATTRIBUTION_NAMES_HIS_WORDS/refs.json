@@ -159,14 +159,6 @@
       "name": "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs"
     },
     {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
-      "name": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
-      "name": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs"
-    },
-    {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
       "name": "docs/process/audits/build-slot/part-3.md"
     },

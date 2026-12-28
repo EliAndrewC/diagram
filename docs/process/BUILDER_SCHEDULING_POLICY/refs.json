@@ -271,7 +271,6 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/LANE_HOLD_RELEASED/history.md",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
-    "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
     "docs/process/MEASURED_MAX_BUILDERS/ident.json",
@@ -792,10 +791,6 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/lane/src/segment/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/tiers/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",

@@ -31,10 +31,6 @@
       "why": "the segment run outside a repository; a test that asserts a rule of this card names it"
     },
     {
-      "tests": "rust/gate/crates/lane/src/segment/tests/script.rs",
-      "why": "which verb the script asks of an older or a newer build; a test that asserts a rule of this card names it"
-    },
-    {
       "tests": "rust/gate/crates/lane/src/segment/tests/active.rs",
       "why": "which builders are counted and which held trees are named; the one of a builder's question names its rule"
     }

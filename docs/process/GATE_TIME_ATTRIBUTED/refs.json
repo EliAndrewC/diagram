@@ -340,19 +340,7 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "rust/gate/crates/measure/src/measure.rs"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "rust/gate/crates/measure_time/src/measure/spent/tests.rs"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "rust/gate/crates/measure_time/src/measure/task_time/listed.rs"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -365,10 +353,6 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran.rs"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran_tests.rs"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -385,14 +369,6 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "rust/gate/crates/rustc_base/src/why.rs"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs"
-    },
-    {
-      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "tests/hooks/test-last-run-hooks.sh"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",

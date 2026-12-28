@@ -226,10 +226,6 @@
     },
     {
       "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
-      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/live.rs"
-    },
-    {
-      "file": "docs/process/AGENT_STALL_REPORTED/ident.json",
       "name": "scripts/hooks/agent-stall-hooks.sh"
     },
     {

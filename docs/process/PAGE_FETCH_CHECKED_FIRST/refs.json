@@ -179,10 +179,6 @@
     },
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
-      "name": "rust/gate/crates/archive/src/ops/tests.rs"
-    },
-    {
-      "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/ident.json",
       "name": "rust/gate/crates/bundle/src/record/helpers.rs"
     },
     {

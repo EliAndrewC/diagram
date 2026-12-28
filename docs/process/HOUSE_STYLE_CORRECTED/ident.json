@@ -111,10 +111,6 @@
       "why": "the caller's own behavior, another ident's or plumbing; its house-style step is asserted by the tests marked tool_writes_corrected"
     },
     {
-      "tests": "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
-      "why": "the spec-commit guard's other behaviors, WHO_MAY_WRITE_WHERE's paths and ledger; its house-style read is asserted by the tests marked spec_commit_read"
-    },
-    {
       "tests": "tests/hooks/test-spec-commit-hooks.sh",
       "why": "the spec-commit guard's other behaviors, WHO_MAY_WRITE_WHERE's paths and ledger; its house-style read is asserted by the tests marked spec_commit_read"
     }

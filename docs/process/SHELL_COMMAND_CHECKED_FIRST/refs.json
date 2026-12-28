@@ -281,10 +281,6 @@
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
-      "name": "rust/guard/src/guards/case_tables.rs"
-    },
-    {
-      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
       "name": "S1414"
     },
     {

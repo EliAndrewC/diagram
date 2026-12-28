@@ -314,7 +314,7 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/CLAUDE.md",
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
-    "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/history/01.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DECISION_SELF_ASSESSED/refs.json",
     "docs/process/DECISION_SELF_ASSESSED/why.md",
@@ -1002,10 +1002,6 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/repairs/set_aside.rs"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "rust/guard/shared/queue/src/builder_queue/repairs/tests/held.rs"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",

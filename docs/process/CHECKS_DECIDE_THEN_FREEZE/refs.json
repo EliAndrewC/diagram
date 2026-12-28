@@ -385,14 +385,6 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
-      "name": "rust/guard/run_state/src/guards/pair_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
-      "name": "rust/guard/shared/check_rounds/src/checks/handle/hold_writes.rs"
-    },
-    {
-      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs"
     },
     {

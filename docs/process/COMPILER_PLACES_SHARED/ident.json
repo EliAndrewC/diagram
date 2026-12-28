@@ -84,44 +84,12 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/joined.rs",
-      "why": "how a promotion tests one family while the other builds, and whose red or panic is the run's: the order of a promotion's tests, not how builds are joined"
-    },
-    {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs",
-      "why": "which passes a crate's lint takes, and that a repair's red crates are fixed first: the lint fix's own order"
-    },
-    {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/alone.rs",
-      "why": "how a build is told to be of one crate alone, by its key and its files' times: what the lane's rule is handed, not the rule"
-    },
-    {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/critical_wait.rs::a_waiters_line_names_each_holder_and_its_class",
-      "why": "the words of a waiter's notice"
-    },
-    {
       "tests": "rust/gate/crates/rustc/src/rustc/tests/nice.rs::an_empty_line_prints_nothing",
       "why": "a seam: where a run's words are printed"
     },
     {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/overflow.rs::a_wait_on_both_names_every_holder_of_each_and_the_lane_s_knob",
-      "why": "the words of a waiter's notice"
-    },
-    {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/pool.rs",
-      "why": "a directory or a queue that cannot be made: plumbing no card rule states"
-    },
-    {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/room.rs",
-      "why": "the name a hold's start mark carries, for the log's readers"
-    },
-    {
       "tests": "rust/gate/crates/rustc/src/rustc/tests/slot.rs",
       "why": "how a slot's lock, notice, ceiling and log lines work: the older bound's plumbing, which holds no build back"
-    },
-    {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/stay.rs",
-      "why": "the log line of each build on a kept place, and a run that panics: plumbing beside the kept place itself"
     },
     {
       "tests": "rust/gate/crates/rustc/src/rustc/tests/target_lock.rs",

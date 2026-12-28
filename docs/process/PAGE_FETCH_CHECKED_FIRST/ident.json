@@ -66,10 +66,6 @@
       "why": "the archive command's arguments and output; asserts no rule of this card but those its tests name"
     },
     {
-      "tests": "rust/gate/crates/archive/src/ops/tests.rs",
-      "why": "the archive's operations; asserts no rule of this card but those its tests name"
-    },
-    {
       "tests": "rust/gate/crates/uncited/src/lists/tests.rs",
       "why": "how the uncited filter's lists are kept; asserts no rule of this card but those its tests name"
     },

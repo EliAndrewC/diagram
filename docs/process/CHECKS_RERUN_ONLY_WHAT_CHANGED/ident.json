@@ -39,22 +39,6 @@
     {
       "tests": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs::a_red_test_fails_the_run_and_a_bare_or_unknown_name_is_read_as_any_run_s",
       "why": "how a run's red and a crate's name on the command line are read, as in any run"
-    },
-    {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/part.rs::the_coverage_flag_is_a_test_run_s_alone",
-      "why": "which subcommand takes the flag, a parser's corner"
-    },
-    {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/stood.rs::a_stand_names_when_its_green_was_kept_from_the_key_s_own_line",
-      "why": "how a standing green says when it was kept, not which green stands"
-    },
-    {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/stood.rs::a_stand_on_a_passed_binary_names_the_binary_s_green",
-      "why": "how a standing green says when it was kept, not which green stands"
-    },
-    {
-      "tests": "rust/gate/crates/rustc/src/rustc/tests/stood.rs::a_kept_time_s_age_reads_in_its_largest_whole_unit",
-      "why": "how a standing green says when it was kept, not which green stands"
     }
   ]
 }

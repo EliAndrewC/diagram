@@ -274,15 +274,7 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/part.rs"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/stood.rs"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-05/468-t205-partial-rerun/results.md",

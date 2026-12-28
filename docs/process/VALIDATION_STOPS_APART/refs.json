@@ -130,15 +130,7 @@
     },
     {
       "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/form/tests.rs"
-    },
-    {
-      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
       "name": "rust/gate/crates/lane_snapshot/src/run/tests"
-    },
-    {
-      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
-      "name": "rust/gate/crates/lane_watch/src/wake/tests"
     },
     {
       "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
@@ -151,10 +143,6 @@
     {
       "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
       "name": "rust/guard/shared/lane/src/lane_wake/heartbeat/tests.rs"
-    },
-    {
-      "file": "docs/process/VALIDATION_STOPS_APART/ident.json",
-      "name": "rust/guard/shared/lane/src/lane_wake/holds_tests.rs"
     },
     {
       "file": "docs/process/VALIDATION_STOPS_APART/ident.json",

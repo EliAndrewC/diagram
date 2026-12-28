@@ -77,10 +77,6 @@
       "why": "the briefing lock's own plumbing, its names, clock and failures"
     },
     {
-      "tests": "rust/gate/crates/task_base/src/run_held/held_tests.rs",
-      "why": "the briefing lock's own plumbing, its names, clock and failures"
-    },
-    {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
       "why": "the brief's repairs, picks, procedures and hand-offs, which other decisions rule or no rule of this card states"
     },

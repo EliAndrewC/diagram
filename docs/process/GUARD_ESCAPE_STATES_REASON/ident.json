@@ -24,7 +24,6 @@
     {"tests": "rust/gate/crates/measure/src/measure/audit/tests.rs", "why": "the rest of what make audit prints and how it reads its rows (GUARD_FIRINGS_LOGGED), not the escapes it lists"},
     {"tests": "rust/guard/questions/src/guards/escalation_hooks/tests.rs", "why": "what the filter for the GM holds and lets through (GM_ESCALATIONS_FILTERED), not its escape"},
     {"tests": "tests/hooks/test-escalation-hooks.sh", "why": "what the filter for the GM holds and lets through (GM_ESCALATIONS_FILTERED), not its escape"},
-    {"tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs", "why": "the pair guard's own rules on a gate or a review's dispatch, not how an escape is found or explained"},
     {"tests": "tests/hooks/test-pair-hooks.sh", "why": "the pair guard's own rules on a gate or a review's dispatch, not how an escape is found or explained"},
     {"tests": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs", "why": "the check rounds, holds and batches this file also keeps, not the escape it reads"},
     {"tests": "rust/guard/shared/records/src/records.rs", "why": "where the run records stand in a checkout and its trees, not what an escape writes"},

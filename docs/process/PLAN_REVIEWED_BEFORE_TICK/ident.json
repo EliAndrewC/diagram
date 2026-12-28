@@ -17,9 +17,7 @@
   ],
   "self_assessment": [{"kind": "tool", "what": "make guard-log GUARD=plan-gate counts each event since 2026-11-28, recorded under measurements/results/"}],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs::a_hand_in_adds_what_its_clear_section_names_and_nothing_where_its_own_tick_waits", "why": "which tasks a hand-in ticks, TASK_TICK_BRANCH.tick_in_hand_in, asserted there; the review the tick asks is asserted by the file's refused-tick test"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/decisions/tests.rs::a_list_is_a_decisions_line_and_an_item_or_words_on_its_own_line", "why": "a parser's corner: the Decisions list's form"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs", "why": "the hand-in's own mechanics (apply, conflict, resume, swap, carry, rollovers); the card is cited for the plan review it asks, asserted where a test cites a rule"},
     {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs", "why": "the Approach block's checklist and its owing; other_holds names it no rule of this decision's"},
     {"tests": "rust/gate/crates/plan/src/plan/history/index/tests.rs", "why": "the plan history's digest index, plumbing under blocks_judged"},
     {"tests": "rust/gate/crates/plan/src/plan/lint/tests.rs", "why": "make decide's lint, which other_holds names no rule of this decision's"},
@@ -37,10 +35,6 @@
     {"tests": "rust/gate/crates/plan/src/plan/tests/show.rs", "why": "make plan-section's printing of sections; a reader, no rule of this card"},
     {"tests": "rust/guard/shared/records/src/procedure/tests.rs", "why": "a procedure file's parts and a task line's tag read; a parser beneath the close-out hold"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs", "why": "the hand-in's own mechanics (apply, conflict, resume, swap, carry, rollovers); the card is cited for the plan review it asks, asserted where a test cites a rule"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs::two_hand_ins_racing_for_staging_each_tick_their_own_task", "why": "the hand-in's own mechanics (apply, conflict, resume, swap, carry, rollovers); the card is cited for the plan review it asks, asserted where a test cites a rule"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs::a_task_built_inside_the_hand_in_is_ticked_with_it", "why": "the hand-in's own mechanics (apply, conflict, resume, swap, carry, rollovers); the card is cited for the plan review it asks, asserted where a test cites a rule"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs::a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together", "why": "the hand-in's own mechanics (apply, conflict, resume, swap, carry, rollovers); the card is cited for the plan review it asks, asserted where a test cites a rule"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/wording.rs::a_base_git_cannot_diff_against_leaves_the_untracked_paths_alone", "why": "the hand-in's own mechanics (apply, conflict, resume, swap, carry, rollovers); the card is cited for the plan review it asks, asserted where a test cites a rule"},
     {"tests": "rust/gate/crates/plan/src/plan/task/tests.rs::the_archive_moves_ticked_cleared_sections_byte_for_byte", "why": "the archive of ticked sections to plan-done; plumbing beside the tick, no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/task/tests.rs::a_marker_written_beside_a_run_of_markers_takes_them_into_one_line", "why": "the archive of ticked sections to plan-done; plumbing beside the tick, no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/task/tests.rs::a_run_of_sections_leaves_one_line_and_a_second_archive_appends", "why": "the archive of ticked sections to plan-done; plumbing beside the tick, no rule of this card"},
@@ -72,7 +66,6 @@
     {"tests": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs::the_hook_records_the_background_rule", "why": "the builder-stop hold, which other_holds names no rule of this decision's"},
     {"tests": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs::the_new_layout_s_coordinator_tree_and_common_dir_are_read", "why": "the builder-stop hold, which other_holds names no rule of this decision's"},
     {"tests": "rust/gate/crates/plan/src/plan/tests/bundle.rs::decide_asks_the_approach_for_each_task_built_inside_the_section", "why": "the Approach make decide asks, which other_holds names no rule of this decision's"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs::a_procedure_task_s_questions_are_asked_at_its_hand_in", "why": "the question lists asked at a procedure task's hand-in, QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"},
     {"tests": "rust/gate/crates/plan/src/plan/tests/questions.rs", "why": "the question lists at make decide and in the bundle, QUESTIONS_ANSWERED_IN_PROPORTION's rules"}
   ]
 }

@@ -683,43 +683,11 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/alone.rs"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/critical_wait.rs"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/joined.rs"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/nice.rs"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/overflow.rs"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/pool.rs"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/room.rs"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/slot.rs"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/stay.rs"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",

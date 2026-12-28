@@ -1024,23 +1024,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/wording.rs"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",

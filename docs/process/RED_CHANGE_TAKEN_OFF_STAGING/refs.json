@@ -247,22 +247,6 @@
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/step/tests.rs"
-    },
-    {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/chain.rs"
-    },
-    {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs"
-    },
-    {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs"
-    },
-    {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
       "name": "S1245"
     },
     {

@@ -28,8 +28,5 @@
       "kind": "tool",
       "what": "measurements/fixup-merges.sh counts the fix-ups merged by their builders and the takings of main that stopped, recorded under measurements/results/"
     }
-  ],
-  "untested_by_design": [
-    {"tests": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs", "why": "the other lines of a repair's brief and the start of its tree; no rule of this card"}
   ]
 }

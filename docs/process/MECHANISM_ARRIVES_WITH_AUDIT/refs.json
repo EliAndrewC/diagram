@@ -337,14 +337,6 @@
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
-      "name": "rust/gate/crates/lane_flow/src/flow/tests/filing.rs"
-    },
-    {
-      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
-      "name": "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs"
-    },
-    {
-      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/direct.rs"
     },
     {

@@ -426,10 +426,6 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
-      "name": "rust/guard/run_state/src/guards/pair_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs"
     },
     {

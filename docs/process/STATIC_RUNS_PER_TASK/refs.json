@@ -215,10 +215,6 @@
     },
     {
       "file": "docs/process/STATIC_RUNS_PER_TASK/ident.json",
-      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/STATIC_RUNS_PER_TASK/ident.json",
       "name": "rust/guard/shared/records/src/features/marks/tests.rs"
     },
     {

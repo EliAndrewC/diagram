@@ -28,7 +28,6 @@
     {
       "tests": "rust/gate/crates/checks/src/checks/guard_deps/tests.rs::a_header_opens_its_section_and_a_comment_stops_outside_a_string",
       "why": "a corner of the manifest reader: how a header and a comment are read"
-    },
-    {"tests": "rust/gate/crates/checks/src/checks/tests.rs", "why": "the dispatch and the run records of every check, not this one's rule"}
+    }
   ]
 }

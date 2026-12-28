@@ -82,7 +82,6 @@
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-28/s2165-coverage-reruns/results.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/why.md",
-    "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/NO_POLLING/history.md",
@@ -217,19 +216,7 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_words.rs"
-    },
-    {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "rust/gate/crates/lane_flow/src/flow/tests/cut_call.rs"
-    },
-    {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "rust/guard/builders/src/guards/builder_confine_hooks/background.rs"
-    },
-    {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",

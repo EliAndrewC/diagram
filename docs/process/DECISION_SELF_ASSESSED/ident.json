@@ -25,8 +25,6 @@
     }
   ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs", "why": "the check's other rules on an ident's files, its label, values, triggers, retirement and citations, and the command line, not its two declarations"},
-    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/new_layout.rs", "why": "that a run is kept and that the card opens with the summary, the format's rules (docs/process/process-format.md), not the two declarations"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_self_assessment/tests.rs", "why": "how a checklist's lines are read and the command line, plumbing no card rule states"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/tests.rs", "why": "how a run is started, found and written, a dispute's hold on the close and the command line, which no card rule states"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/seed/tests.rs", "why": "what a seed or its close refuses when it is given a wrong name, a run already seeded or a place it cannot write, and the command line, which no card rule states"}

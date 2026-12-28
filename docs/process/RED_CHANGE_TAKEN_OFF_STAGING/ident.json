@@ -127,14 +127,6 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs::a_revert_whose_diff_stops_falls_back_to_the_ejected_commit_s_revert_and_else_names_both",
-      "why": "how a bisection applies an ejected change's revert at a prefix, plumbing no card rule states"
-    },
-    {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/chain.rs::a_candidate_its_ref_would_not_move_to_stops_the_run_with_no_line_written",
-      "why": "a git call that fails, plumbing no card rule states"
-    },
-    {
       "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::an_ejection_under_an_entry_already_filed_files_none_its_eject_line_naming_that_entry",
       "why": "what a held or joined ejection writes on its lines, ROUND_ARBITER_RULES_AT_TRIPWIRE's and EJECTED_COMMITS_ONE_REPAIR's"
     },
@@ -197,22 +189,6 @@
     {
       "tests": "rust/gate/crates/land_carry/src/eject_revert/tests/comment_form.rs::a_stop_on_a_file_that_is_not_rust_or_lacks_a_side_still_stops",
       "why": "the corners of the comment-form merge, where it does not apply"
-    },
-    {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/step/tests.rs::a_stopped_revert_is_passed_by_made_again_or_the_hold_out_s_error",
-      "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
-    },
-    {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs::git_reads_a_pick_as_its_commit",
-      "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
-    },
-    {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs::a_hold_out_makes_the_batch_s_revert_again_and_stops_where_it_cannot",
-      "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
-    },
-    {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/chain.rs::a_hold_out_keeps_the_chain_before_the_held_change_and_what_its_merges_bring",
-      "why": "how a hold-out makes the candidate again, its picks and its own reverts, and not what leaves with a held change"
     }
   ]
 }

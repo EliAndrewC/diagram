@@ -29,14 +29,6 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
-      "why": "the notes' id lines and the coverage ledger's rows, which say nothing of where his words stand"
-    },
-    {
-      "tests": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs",
-      "why": "how an item's words are cut from the notes, bundled and ruled on, whoever's they are"
-    },
-    {
       "tests": "rust/gate/crates/core/src/quoted.rs::each_lines_marks_go_and_the_whitespace_closes_up",
       "why": "how two texts are compared as plain words, no pointer read"
     }

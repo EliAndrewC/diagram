@@ -331,14 +331,6 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
-      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
-      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "rust/guard/shared/lane_facts/src/machine_load.rs"
     },
     {

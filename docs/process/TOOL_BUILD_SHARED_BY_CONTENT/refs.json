@@ -275,10 +275,6 @@
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
-      "name": "rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs"
-    },
-    {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/ident.json",
       "name": "rust/guard/shared/os/src/tool.rs"
     },
     {

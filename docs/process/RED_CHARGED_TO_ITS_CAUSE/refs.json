@@ -562,14 +562,6 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "rust/gate/crates/lane_base/src/attribute/tests/answers.rs"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "rust/gate/crates/lane_base/src/attribute/tests/located.rs"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "rust/gate/crates/lane_batch/src/eject_ask.rs"
     },
     {
@@ -582,10 +574,6 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/step/tests.rs"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/tests.rs"
     },
     {
@@ -594,15 +582,7 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
@@ -638,27 +618,7 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/beyond.rs"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/placed.rs"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/stray.rs"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/again.rs"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/only.rs"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",

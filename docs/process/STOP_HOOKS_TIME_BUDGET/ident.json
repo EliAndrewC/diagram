@@ -183,10 +183,6 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/guard/src/lib.rs",
-      "why": "the guard binary's command line, its links and the idle check, which every guard shares; the one test of the shared wakeup guard's marker names its rule"
-    },
-    {
       "tests": "tests/hooks/test-escalation-hooks.sh",
       "why": "other cards' rules; the case of a prompt that waits for no reading asserts prompt_reads_after, which owed/reads/tests.rs names"
     },
@@ -197,10 +193,6 @@
     {
       "tests": "rust/guard/shared/base/src/transcript/grown/tests.rs",
       "why": "which bytes the kept reading folds and when it starts afresh, the same at any size of step; no test times it"
-    },
-    {
-      "tests": "rust/guard/shared/hooks/src/protocol/tests.rs",
-      "why": "how the guards' answers to one event are merged and printed; the one test of the timing rows there names its rule"
     }
   ]
 }

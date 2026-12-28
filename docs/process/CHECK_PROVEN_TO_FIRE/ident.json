@@ -46,7 +46,6 @@
     {"tests": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs", "why": "the features a crate is built with, another decision's rule; the floor is asserted in tree_scans/tests.rs"},
     {"tests": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs", "why": "how the scan follows cargo's own resolver, no count of subjects"},
     {"tests": "rust/gate/crates/checks/src/checks/question_size/tests.rs", "why": "a page's size and its limit, another decision's rules"},
-    {"tests": "rust/gate/crates/checks/src/checks/run_plausible/history.rs", "why": "how the store's files are read, plumbing no card rule states"},
-    {"tests": "rust/gate/crates/checks/src/checks/tree_scans/tests.rs", "why": "how the scans are run and reported together, plumbing no card rule states"}
+    {"tests": "rust/gate/crates/checks/src/checks/run_plausible/history.rs", "why": "how the store's files are read, plumbing no card rule states"}
   ]
 }

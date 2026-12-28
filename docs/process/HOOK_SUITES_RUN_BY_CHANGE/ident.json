@@ -40,10 +40,6 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/guard/src/lib.rs",
-      "why": "the guard's command line and its row in the log suite; the one test that each guard has its link and its suite states its rule"
-    },
-    {
       "tests": "rust/guard/src/suite_tools/trace/tests.rs::a_stamp_keeps_the_files_dirs_and_recorder",
       "why": "the form a record is kept in"
     },

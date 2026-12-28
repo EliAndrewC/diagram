@@ -51,36 +51,12 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
-      "why": "how a check outlives its call and answers the next ask, the rules of CHECK_OUTLIVES_ITS_CALL; the one test of a rule here names it"
-    },
-    {
-      "tests": "tests/hooks/test-last-run-hooks.sh",
-      "why": "when a kept output answers, a rule of EXPENSIVE_RUN_NOT_REPEATED; its runs log no step"
-    },
-    {
-      "tests": "rust/gate/crates/measure_time/src/measure/spent/tests.rs::a_streamed_message_counts_once_and_transcripts_fold_together",
-      "why": "how a transcript's tokens are summed, which no rule of the card states"
-    },
-    {
-      "tests": "rust/gate/crates/measure_time/src/measure/spent/tests.rs::it_refuses_no_transcript_a_flag_and_a_missing_path",
-      "why": "the command's own refusals of a call it cannot read"
-    },
-    {
-      "tests": "rust/gate/crates/measure_time/src/measure/spent/tests.rs::a_task_s_builders_and_close_out_stages_are_found_and_summed_by_type",
-      "why": "which transcripts are a task's and their tokens by agent type, which no rule of the card states"
-    },
-    {
       "tests": "rust/gate/crates/core/src/measure/time_kind.rs::what_a_program_reads_is_left_whole",
       "why": "where a report's row of kinds is printed when a program reads the report, which no rule of the card states"
     },
     {
       "tests": "rust/gate/crates/core/src/measure/time_kind.rs::each_second_goes_to_the_span_that_ends_last",
       "why": "the arithmetic of overlapping spans"
-    },
-    {
-      "tests": "rust/gate/crates/measure/src/measure.rs",
-      "why": "the doors of l7r-gate measure and its small helpers; the one test of a rule here names it"
     },
     {
       "tests": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
@@ -91,16 +67,8 @@
       "why": "how a command line, a transcript's rows and a run's end are read, and the arithmetic of spans"
     },
     {
-      "tests": "rust/gate/crates/measure_where/src/measure/where_time/columns/ran_tests.rs",
-      "why": "which run or task a build-slot wait is told under, the slot's own record, and what a line's search costs"
-    },
-    {
       "tests": "rust/gate/crates/measure_where/src/measure/where_time/columns/flight/tests.rs",
       "why": "how an agent's spans are read where its start or stop line is missing"
-    },
-    {
-      "tests": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
-      "why": "how the report sums, ranks and lays out what the log holds"
     }
   ]
 }

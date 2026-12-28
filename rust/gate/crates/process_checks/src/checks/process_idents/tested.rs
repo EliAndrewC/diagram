@@ -255,7 +255,7 @@ pub(super) fn check(
                 covered |= *why;
             }
         }
-        // an entry of a file that owes none stands, since a tree handed out before S2312 still writes such entries
+        // an entry of a file that owes none passes unsaid; S2322 took out those there were, and S2353 is to refuse them
         if !covered && owing.contains(&t.file) && !states_another(root, t) {
             unstated
                 .entry(t.file.clone())

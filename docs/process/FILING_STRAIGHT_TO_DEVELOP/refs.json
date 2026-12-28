@@ -185,18 +185,6 @@
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
       "name": "rust/gate/crates/land_filing/src/fast_track/tests.rs"
-    },
-    {
-      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
-      "name": "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs"
-    },
-    {
-      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
-      "name": "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs"
-    },
-    {
-      "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
-      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs"
     }
   ],
   "rules": [

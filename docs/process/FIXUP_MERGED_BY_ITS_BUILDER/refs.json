@@ -86,10 +86,6 @@
     },
     {
       "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/ident.json",
-      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs"
-    },
-    {
-      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/ident.json",
       "name": "S1695"
     },
     {

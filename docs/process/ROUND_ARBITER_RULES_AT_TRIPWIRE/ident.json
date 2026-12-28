@@ -447,10 +447,6 @@
       "why": "the escalation guard's cases, GM_ESCALATIONS_FILTERED's and COORDINATOR_KEPT_AWAKE's; the one that prints the ARBITER OWED line asserts owed_trigger_named, as its Rust tests name it - its rule comment waits on 528 T103"
     },
     {
-      "tests": "rust/guard/shared/queue/src/builder_queue/repairs/tests/held.rs",
-      "why": "a repair held by its id or passed over by hand, BUILDER_SCHEDULING_POLICY's; those that assert work_a_fix_refuses_waits say so in their comments"
-    },
-    {
       "tests": "rust/guard/shared/queue/src/handout/tests.rs",
       "why": "the builder count, its words and what a handout reads, MEASURED_MAX_BUILDERS's and BUILDER_SCHEDULING_POLICY's; the one that asserts work_a_fix_refuses_waits says so in its comment"
     }

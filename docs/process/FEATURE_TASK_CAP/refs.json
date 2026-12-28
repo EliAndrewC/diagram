@@ -77,7 +77,6 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
-    "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
@@ -222,10 +221,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
-      "rule": "FEATURE_TASK_CAP.one_task_moved"
-    },
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
       "rule": "FEATURE_TASK_CAP.task_cap"

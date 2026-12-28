@@ -222,7 +222,6 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
-    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
@@ -506,10 +505,6 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
-      "name": "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs"
-    },
-    {
-      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "rust/gate/crates/plan/src/plan/bundle/tests.rs"
     },
     {
@@ -583,10 +578,6 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs"
-    },
-    {
-      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
-      "name": "rust/gate/crates/task_tick/src/tick/tests/procedure.rs"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
@@ -725,10 +716,6 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/CLAUDE.md",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",

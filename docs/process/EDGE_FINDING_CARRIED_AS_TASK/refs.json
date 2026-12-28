@@ -70,10 +70,6 @@
     },
     {
       "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/ident.json",
-      "name": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs"
-    },
-    {
-      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/ident.json",
       "name": "rust/gate/crates/reviews/src/reviews/tier_review.rs"
     },
     {

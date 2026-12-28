@@ -42,10 +42,6 @@
       "why": "the findings log, its classes and its readings, whichever classes are carried"
     },
     {
-      "tests": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs::a_carried_finding_names_its_commit_s_tasks_as_its_parents",
-      "why": "the follow-up's parents, for the run list"
-    },
-    {
       "tests": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs::a_carried_finding_is_filed_tagged_a_local_fix_in_the_domain_of_its_change",
       "why": "the kind tag the filed task carries, for the count by kind"
     }

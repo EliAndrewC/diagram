@@ -202,10 +202,6 @@
     },
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/attempt/tests.rs"
-    },
-    {
-      "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/gate_lock/tests.rs"
     },
     {
@@ -215,18 +211,6 @@
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/unowned/foreign/tests.rs"
-    },
-    {
-      "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/tests/unowned.rs"
-    },
-    {
-      "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/resumed.rs"
-    },
-    {
-      "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs"
     },
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",

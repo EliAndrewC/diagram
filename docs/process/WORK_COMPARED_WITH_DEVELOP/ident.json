@@ -54,10 +54,6 @@
       "why": "how a filing's checks are run and their failures read, beside the base they are handed"
     },
     {
-      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/develop.rs",
-      "why": "a handout refused where git or the filing door fails, and the start recorded: plumbing no card rule states"
-    },
-    {
       "tests": "rust/guard/shared/queue/src/builder_queue/staging_start/tests.rs::a_task_line_is_found_by_its_id_whatever_its_mark",
       "why": "a parser's corner: how a task's line is found"
     }

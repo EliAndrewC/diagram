@@ -494,10 +494,6 @@
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
-      "name": "rust/gate/crates/cohort/src/cohort/tests.rs"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "rust/gate/crates/core/src/change_kind.rs"
     },
     {
@@ -534,10 +530,6 @@
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
-      "name": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "rust/gate/crates/task_tick/src/set_down.rs"
     },
     {
@@ -547,14 +539,6 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
-      "name": "rust/gate/crates/task_tick/src/tick/tests.rs"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
-      "name": "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",

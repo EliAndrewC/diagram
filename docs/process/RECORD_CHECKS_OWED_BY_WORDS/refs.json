@@ -502,10 +502,6 @@
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
-      "name": "rust/gate/crates/bundle/src/record/bundle/check/tests.rs"
-    },
-    {
-      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "rust/gate/crates/bundle/src/record/bundle/owed.rs"
     },
     {
@@ -570,10 +566,6 @@
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
-      "name": "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs"
-    },
-    {
-      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "rust/gate/crates/record/src/record/merge_answers/tests.rs"
     },
     {
@@ -583,10 +575,6 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "rust/gate/crates/task_tick/src/tick/text/tests.rs"
-    },
-    {
-      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
-      "name": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",

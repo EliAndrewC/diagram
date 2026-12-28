@@ -169,19 +169,7 @@
     },
     {
       "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",
-      "name": "docs/process/process-format.md"
-    },
-    {
-      "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs"
-    },
-    {
-      "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",
-      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs"
-    },
-    {
-      "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",
-      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/new_layout.rs"
     },
     {
       "file": "docs/process/DECISION_SELF_ASSESSED/ident.json",

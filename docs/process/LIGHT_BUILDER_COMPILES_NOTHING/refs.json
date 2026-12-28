@@ -208,15 +208,7 @@
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
-      "name": "rust/gate/crates/comments/src/comment_form/tests.rs"
-    },
-    {
-      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/light.rs"
-    },
-    {
-      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
-      "name": "rust/gate/crates/lane_flow/src/flow/tests/light.rs"
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",

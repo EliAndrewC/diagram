@@ -681,34 +681,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/at_once.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/base.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/cap.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/filed.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
       "name": "rust/guard/shared/records/src/procedure/close_out.rs"
     },
     {

@@ -28,16 +28,8 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/lane_flow/src/flow/tests/bisect.rs",
-      "why": "a fix-up's file where a part lacks its directory; no rule of this card"
-    },
-    {
       "tests": "rust/gate/crates/lane_batch/src/run/red/tests.rs",
       "why": "a carried batch's other ends of a red: the re-run, the fix-up, a placed ejection, a split over a red that names a unit"
-    },
-    {
-      "tests": "rust/gate/crates/lane_batch/src/run/sets/tests.rs",
-      "why": "how a carried batch's end is carried out, whatever the end: its runs counted, its pushes, its refusals, its fix-up"
     },
     {
       "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/chains/tests.rs",
@@ -46,10 +38,6 @@
     {
       "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/step/tests.rs",
       "why": "the search over a candidate with no repair chain: its landings, spans, merges and the base asked"
-    },
-    {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
-      "why": "the red step's other ends, in their order: the re-run, the fix-up, a placed red, a review, the search's readings"
     },
     {
       "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests.rs",
@@ -62,10 +50,6 @@
     {
       "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests/ejection.rs",
       "why": "how an ejection is carried out once a change is charged"
-    },
-    {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/spent/tests.rs",
-      "why": "the same wait for a spent fix-up's repair, which is not a red in no unit"
     },
     {
       "tests": "rust/gate/crates/lane_tier/src/snapshot/red/bisect/tests.rs",

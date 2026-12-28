@@ -129,14 +129,6 @@
     },
     {
       "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/ident.json",
-      "name": "rust/gate/crates/downloads/src/record/downloads/parts/tests.rs"
-    },
-    {
-      "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/ident.json",
-      "name": "rust/gate/crates/downloads/src/record/downloads/tests.rs"
-    },
-    {
-      "file": "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/ident.json",
       "name": "rust/guard/tree_rules/src/guards/download_copy_hooks.rs"
     },
     {

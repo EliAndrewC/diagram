@@ -150,14 +150,6 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "rust/gate/crates/lane_batch/src/run/sets/tests.rs"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "rust/gate/crates/lane_flow/src/flow/tests/bisect.rs"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs"
     },
     {
@@ -170,10 +162,6 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests.rs"
     },
     {
@@ -183,10 +171,6 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/tests/ejection.rs"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/spent/tests.rs"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",

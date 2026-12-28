@@ -177,10 +177,6 @@
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",
-      "name": "rust/gate/crates/plan/src/plan/split/tests.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",
       "name": "rust/gate/crates/plan/src/plan/tests"
     },
     {
@@ -198,10 +194,6 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",
       "name": "rust/guard/builders/src/guards/builder_confine_hooks/plan.rs"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",
-      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/ident.json",

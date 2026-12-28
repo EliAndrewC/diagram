@@ -91,10 +91,6 @@
     {
       "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/repair_of.rs"
-    },
-    {
-      "file": "docs/process/EJECTED_COMMITS_ONE_REPAIR/ident.json",
-      "name": "rust/gate/crates/task_brief/src/builder_done/tests/e2e.rs"
     }
   ],
   "rules": [

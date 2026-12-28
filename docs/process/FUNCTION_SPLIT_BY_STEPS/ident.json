@@ -47,10 +47,6 @@
     {
       "tests": "rust/gate/crates/rustc/src/rustc/tests/lint.rs",
       "why": "the lint's passes, slots, keys and lint names; the one that asserts what a function too long is told says so"
-    },
-    {
-      "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs::builder_checks_runs_the_tests_the_change_reaches",
-      "why": "which tests a builder's own checks run, no function's length"
     }
   ]
 }

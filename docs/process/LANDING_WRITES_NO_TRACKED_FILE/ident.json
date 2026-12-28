@@ -31,10 +31,6 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
-      "why": "what a filing holds back and how it is said to a session, LANDING_TAKES_FINISHED_WORK's rule, and no landing's filing"
-    },
-    {
       "tests": "rust/gate/crates/land_filing/src/file_staged/plan_rows/tests.rs",
       "why": "the session's own plan-review rows written at its filing, which CHECK_PASS_OWES_LEDGER_ROW owns, and no landing's filing"
     },

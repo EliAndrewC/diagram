@@ -60,10 +60,6 @@
       "why": "where a ruling is filed and what its accept closes, and how a fix waits for its landing"
     },
     {
-      "tests": "rust/gate/crates/claims/src/claims/carry/more.rs",
-      "why": "where a known drift is read from, and the claims gate's other paths"
-    },
-    {
       "tests": "rust/gate/crates/claims/src/claims/carry/tests.rs",
       "why": "the carry record, its switch and the claims gate's verdict on a push"
     },
@@ -76,20 +72,12 @@
       "why": "the command's usage, a feature's name and path, the errors a broken queue raises, and FEATURE_CLOSES_WITH_REPORT's closing check"
     },
     {
-      "tests": "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
-      "why": "the filter on findings, asks and offers, which is GM_ESCALATIONS_FILTERED's"
-    },
-    {
       "tests": "rust/guard/shared/records/src/features/tests.rs",
       "why": "the state rule's other arms and the readers of the spec and the tasks"
     },
     {
       "tests": "tests/hooks/test-escalation-hooks.sh",
       "why": "the filter on findings, asks and offers, and the owed list, which are other decisions'"
-    },
-    {
-      "tests": "rust/gate/crates/task_add/src/closing_report/tests.rs",
-      "why": "when the report is written, which is FEATURE_CLOSES_WITH_REPORT's; the box is asserted beside it"
     },
     {
       "tests": "rust/gate/crates/task_add/src/task_withdraw/tests.rs",

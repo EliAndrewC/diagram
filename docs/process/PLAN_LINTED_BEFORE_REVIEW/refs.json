@@ -494,10 +494,6 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
-      "name": "rust/gate/crates/plan/src/plan/procedure/tests.rs"
-    },
-    {
-      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
       "name": "rust/gate/crates/plan/src/plan/template.rs"
     },
     {

@@ -39,7 +39,6 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/plan/src/plan/inside/tests.rs", "why": "how a tick finds the host of a task built inside another and what its box then says; the tick's, no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/lint/tests.rs", "why": "a speed bound: the label search linear in its sentence"},
-    {"tests": "rust/gate/crates/plan/src/plan/procedure/tests.rs", "why": "a procedure task held on its close-out record, PLAN_REVIEWED_BEFORE_TICK's; a test of the Approach block such a task owes cites block_owed"},
     {"tests": "rust/gate/crates/plan/src/plan/template.rs", "why": "the section template's stub known byte for byte and removed; plumbing of make task-add and the tick"},
     {"tests": "rust/gate/crates/plan/src/plan/tests.rs", "why": "the plan gate's verdicts, tick and push, PLAN_REVIEWED_BEFORE_TICK's, and its verbs' plumbing; a test of the lint cites its rule"},
     {"tests": "rust/gate/crates/plan/src/plan/tests/", "why": "what the plan gate owes and records, PLAN_REVIEWED_BEFORE_TICK's, and the reading and printing of plan sections; no rule of this card"},

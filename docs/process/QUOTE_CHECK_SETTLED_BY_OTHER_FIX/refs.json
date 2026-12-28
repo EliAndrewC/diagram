@@ -135,14 +135,6 @@
     },
     {
       "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
-      "name": "rust/gate/crates/owed/src/record/owed/tests.rs"
-    },
-    {
-      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
-      "name": "rust/gate/crates/owed/src/record/owed/tests/answer_modes.rs"
-    },
-    {
-      "file": "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/ident.json",
       "name": "rust/gate/crates/record/src/record/apply_edits/round.rs"
     },
     {

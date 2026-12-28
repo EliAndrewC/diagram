@@ -441,10 +441,6 @@
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/ident.json",
-      "name": "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs"
-    },
-    {
-      "file": "docs/process/HOUSE_STYLE_CORRECTED/ident.json",
       "name": "tests/hooks/test-spec-commit-hooks.sh"
     },
     {

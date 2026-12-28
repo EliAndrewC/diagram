@@ -30,8 +30,6 @@
   ],
   "self_assessment": [{"kind": "tool", "what": "the closed features the check asks that have no report.md, the carried keys that stand, and the closing-owes and close-ok rows of make guard-log, by the commands in a run's commands.txt"}],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/land_filing/src/file_staged/held/tests.rs", "why": "what a filing holds back in its other cases, which are LANDING_TAKES_FINISHED_WORK.filing_holds_back's"},
-    {"tests": "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs", "why": "the promotion's other cases: the move of develop, a repair waited for, a blocking hand-in's route to main"},
     {"tests": "rust/gate/crates/cohort/src/close_check/tests.rs", "why": "the path resolver and the process form of the command"},
     {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push table's runner and its other rows: each gate's own delta, the passes kept, the words of a refusal"},
     {"tests": "rust/gate/crates/land_run/src/cheap/tests.rs", "why": "the landing's first pass and its other refusals"},
@@ -41,12 +39,7 @@
     {"tests": "rust/gate/crates/task_tick/src/tick/tests.rs", "why": "the tick's other refusals, its archive and its ejected tasks"},
     {"tests": "rust/gate/crates/task_tick/src/tick/tests/", "why": "the tick at a filing, at a briefed tier, of a late note, of a split file and of a procedure task; the fix_ files are ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held's"},
     {"tests": "rust/guard/shared/records/src/features/tests.rs", "why": "the state rule's other arms and the readers of the spec, the vocabulary and the started tasks"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs", "why": "the hand-in's ticks themselves, which are TASK_TICK_BRANCH.tick_in_hand_in's"},
     {"tests": "rust/gate/crates/claims/src/claims/impl_check/tests.rs", "why": "what an implementation check asks and how it prints, which is RESEARCH_CLAIMS_CHECKED.closes_checked's; the filing of what is missing is asserted beside them"},
-    {"tests": "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs", "why": "the move of a closed feature's folder and its taking back; the lookups let go are asserted beside them"},
-    {"tests": "rust/gate/crates/cohort/src/open_features/tests.rs", "why": "the list's stages, tags and flags; the fault it ends with is asserted beside them"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs", "why": "how a task found built is withdrawn or ticked and what refuses it; the report of a feature's last box is asserted beside them"},
-    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/moot.rs", "why": "which tasks an answered repair ticks and what refuses it; the feature left unclosed is asserted beside them"},
-    {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests/one.rs", "why": "the move of one task, which is FEATURE_TASK_CAP.one_task_moved's"}
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs", "why": "how a task found built is withdrawn or ticked and what refuses it; the report of a feature's last box is asserted beside them"}
   ]
 }

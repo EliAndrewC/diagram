@@ -101,10 +101,6 @@
     },
     {
       "file": "docs/process/GATE_ASKS_FREE_DISK/ident.json",
-      "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs"
-    },
-    {
-      "file": "docs/process/GATE_ASKS_FREE_DISK/ident.json",
       "name": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs"
     },
     {

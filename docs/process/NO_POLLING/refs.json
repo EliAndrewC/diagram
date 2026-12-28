@@ -398,10 +398,6 @@
     },
     {
       "file": "docs/process/NO_POLLING/ident.json",
-      "name": "rust/gate/crates/wait_reply/src/wait_reply/tests.rs"
-    },
-    {
-      "file": "docs/process/NO_POLLING/ident.json",
       "name": "rust/guard/builders/src/guards/builder_confine_hooks/sleep.rs"
     },
     {

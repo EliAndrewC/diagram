@@ -397,10 +397,6 @@
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
-      "name": "rust/gate/crates/claims/src/claims/carry/more.rs"
-    },
-    {
-      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
       "name": "rust/gate/crates/claims/src/claims/carry/tests.rs"
     },
     {
@@ -425,10 +421,6 @@
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
-      "name": "rust/gate/crates/task_add/src/closing_report/tests.rs"
-    },
-    {
-      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
       "name": "rust/gate/crates/task_add/src/task_withdraw/tests"
     },
     {
@@ -442,10 +434,6 @@
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
       "name": "rust/guard/questions/src/guards/escalation_hooks/questions.rs"
-    },
-    {
-      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
-      "name": "rust/guard/questions/src/guards/escalation_hooks/tests.rs"
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",

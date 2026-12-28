@@ -159,10 +159,6 @@
     },
     {
       "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/tests.rs"
-    },
-    {
-      "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/ident.json",
       "name": "rust/guard"
     },
     {

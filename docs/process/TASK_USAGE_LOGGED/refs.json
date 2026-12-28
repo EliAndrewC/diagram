@@ -163,14 +163,6 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
-      "name": "rust/gate/crates/measure_sampler/src/measure/sampler/tests.rs"
-    },
-    {
-      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs"
     },
     {

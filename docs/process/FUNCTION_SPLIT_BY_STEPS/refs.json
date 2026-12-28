@@ -144,10 +144,6 @@
       "name": "rust/gate/crates/rustc/src/rustc/tests/lint.rs"
     },
     {
-      "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/ident.json",
-      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs"
-    },
-    {
       "file": "docs/process/FUNCTION_SPLIT_BY_STEPS/measurements.jsonl",
       "name": "497 T37"
     }

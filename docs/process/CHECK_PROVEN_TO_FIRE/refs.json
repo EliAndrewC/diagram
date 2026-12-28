@@ -180,10 +180,6 @@
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/tree_scans/tests.rs"
-    },
-    {
-      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
       "name": "rust/gate/crates/checks/tool-registry.json"
     },
     {

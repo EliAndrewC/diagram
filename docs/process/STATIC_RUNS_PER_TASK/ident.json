@@ -56,10 +56,6 @@
     {
       "tests": "tests/hooks/test-event-log-hooks.sh",
       "why": "what a line of the event log holds, HOOK_EVENTS_LOGGED's; the closing run's own mark is asserted in the writer's Rust tests"
-    },
-    {
-      "tests": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
-      "why": "what a line of the event log holds and where it is filed, HOOK_EVENTS_LOGGED's, but for the closing run's own mark"
     }
   ]
 }

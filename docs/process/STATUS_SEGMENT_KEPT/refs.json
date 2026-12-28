@@ -105,10 +105,6 @@
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
-      "name": "rust/gate/crates/lane/src/segment/tests/script.rs"
-    },
-    {
-      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
       "name": "scripts/statusline-segment"
     },
     {

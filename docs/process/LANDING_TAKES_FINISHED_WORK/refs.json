@@ -91,7 +91,6 @@
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
-    "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/why.md",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
@@ -101,7 +100,6 @@
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/history.md",
-    "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/CLAUDE.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
@@ -301,10 +299,6 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
       "name": "rust/gate/crates/land_run/src/ready/tests.rs"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
-      "name": "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
@@ -518,10 +512,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
-      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
-    },
-    {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
     {

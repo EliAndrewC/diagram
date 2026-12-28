@@ -54,10 +54,6 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/land_filing/src/fast_track/tests/moves.rs", "why": "a feature moved onto develop by a filing or a hand-in, FILING_STRAIGHT_TO_DEVELOP's rules"},
     {
-      "tests": "rust/gate/crates/land_base/src/tests.rs",
-      "why": "the crate's git helpers, scratch trees and fixtures; the spared staged path is stated where it is asserted"
-    },
-    {
       "tests": "rust/gate/crates/land_base/src/unfinished/tests.rs::a_directory_that_is_no_git_tree_is_said_so",
       "why": "the answer for a directory that is no git tree, no state of a tree"
     },
@@ -90,10 +86,6 @@
       "why": "the plan merge by section in detail: markers, repeated sections and doubled headings; the archived section is stated in sections/archived/tests.rs"
     },
     {
-      "tests": "rust/gate/crates/land_carry/src/pull_archive/tests.rs",
-      "why": "how a stopped pull of main is finished over the archive files, which this decision does not rule; its archived section is stated where it is asserted"
-    },
-    {
       "tests": "rust/gate/crates/land_filing/src/fast_track/tests.rs",
       "why": "what a filing may put onto develop, when it waits and how the refs are swapped; the merge of the two branches is stated where it is asserted"
     },
@@ -104,10 +96,6 @@
     {
       "tests": "rust/gate/crates/land_filing/src/fast_track/tests/refs.rs",
       "why": "how a refs.json is written again on each branch, which this decision does not rule"
-    },
-    {
-      "tests": "rust/gate/crates/lane_flow/src/flow/tests/onto_staging.rs::a_held_tree_is_brought_onto_staging_past_a_conflict_and_nothing_is_handed_in_until_its_own_hand_in",
-      "why": "the form of the hand-in that brings a tree onto staging and hands nothing in"
     }
   ]
 }
