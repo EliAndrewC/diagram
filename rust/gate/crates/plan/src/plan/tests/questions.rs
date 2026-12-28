@@ -155,6 +155,10 @@ fn an_answer_due_after_the_work_leaves_the_verdict_standing() {
     let delta = || run(&root, &["delta", "375"]);
     let said = delta();
     assert!(!said.stdout.contains("-blocks-"), "{}", said.stdout);
+    // and `make decide` sends the section to no reviewer again
+    let decided = run(&root, &["decide", "375", "T05"]);
+    let told = format!("{}{}", decided.stdout, decided.stderr);
+    assert!(decided.stdout.contains("T05's section stands"), "{told}");
     let changed = done.replace(
         "RN-213 waits for it.",
         "S12 will choose the cheaper of the two ways.",

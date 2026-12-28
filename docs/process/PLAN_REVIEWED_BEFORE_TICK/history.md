@@ -16,17 +16,6 @@
   the same tasks. A tree held for a repair, and one held by no builder, still judges all.
 - **Reopens**: a section that reached its tick with no review of its own having been asked.
 
-## A withdrawn task's tick in a feature with no plan review: held, or passed (2026-12-21, 501 T32)
-
-- **Weighed**: a withdrawal read as any tick, the filing holding it until the feature has a review, against a withdrawal
-  asking none.
-- **Rejected**: holding it: a withdrawal decides nothing for a review to read, and one held back still reaches `develop` by the
-  promotion, where the gate refused eight batches in a row for 501's withdrawn T10 (lane-635 to lane-642, 2026-12-21,
-  counted in the attempt logs by 501 T32's plan section).
-- **Taken**: `push_scope` leaves a withdrawn task out; a written section removed beside one still asks its review. Ruled
-  CLEAR by the plan review of 501 T32 (its D1 in 501's `plan-review.json`, 2026-12-24).
-- **Reopens**: a built task ticked in the withdrawal's form to pass the gate.
-
 ## A builder's plan review: after the work, or beside it (2026-12-23, 516 T28)
 
 - **Weighed**: the section written and sent once the work and its checks are done, against written and sent first, the work going on
@@ -228,3 +217,12 @@
 - **Rejected**: 125, past 5% by every reading. 75: no better borne out; 212 unreviewed changes brought 5 bugs in a day, none serious.
 - **Taken**: `small_change_unreviewed` as it stands.
 - **Reopens**: the second reading, S2260: a serious fault in 5% of a reviewed sample.
+
+## A section whose CLEAR stands, given to `make decide` again: sent to a review, or told that it stands (2026-12-28, S2323)
+
+- **Weighed**: a first attempt. `make decide` dispatched whatever section it was given, while `make plan-delta` said of S2304's that no
+  block was owed a review; against the same question asked by both.
+- **Rejected**: the dispatch kept with a line beside it: the builder is told by its instructions to send what is printed.
+- **Taken**: the verdict asked first, in `blocks_judged`, by the judgment the tick makes of a block; no bundle is built where it stands. A repair of an ejected
+  change, which owes its review again on an unchanged section (490 T45), is told to rewrite the section first, and then gets its dispatch.
+- **Reopens**: a section told that its verdict stands, then refused by the hand-in or the tick for a review.

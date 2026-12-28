@@ -67,6 +67,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
     },
     {
@@ -183,6 +187,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/sections.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/status.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
     },
     {
@@ -636,6 +644,14 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2304"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2323"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "451 T84"
     },
     {
@@ -657,6 +673,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "489 T90"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "490 T45"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -995,6 +1015,10 @@
       "name": "528 T68"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/08.md",
+      "name": "501 T32"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/decisions/tests.rs"
     },
@@ -1137,6 +1161,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "S2101"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S2323"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements.jsonl",

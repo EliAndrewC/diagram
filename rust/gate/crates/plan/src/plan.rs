@@ -387,6 +387,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
             Ok(done) => settled += &done.unwrap_or_default(),
         }
     }
+    let mut stands = false;
     let prompt = if let Some(task) = members.iter().find(rule_owed) {
         rule_first::alone::prompt(&dir, out_root, task, &section)
     } else if let Some(words) = &unasked {
@@ -395,6 +396,10 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         rule_first::alone::named::settle_plan(&dir, &lead, &section).transpose()
     {
         return done.map_or_else(|why| fail(format!("decide: refused - {why}\n"), 2), said);
+    } else if status::review_stands(&dir, &members, &section) {
+        // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
+        stands = true;
+        Ok(format!("decide: the CLEAR verdict on {shown}'s section stands - no block of it is owed another review, so no bundle is built and nothing is to be dispatched (a repair of an ejected change rewrites its section first, which owes the review again)"))
     } else if members.len() > 1 {
         bundle::task_prompt(&dir, out_root, &lead).map(|p| format!("{p} BUNDLE (451 T141): this one section is the plan of {shown}; judge every task in it - each of its items for each task where they differ, a finding naming the task it is about - and record its one verdict once, under {lead}: the record writes it under every task the section names."))
     } else {
@@ -402,7 +407,11 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     };
     match prompt {
         Ok(text) => {
-            let kept = if unasked.is_some() { "" } else { KEPT };
+            let kept = if stands || unasked.is_some() {
+                ""
+            } else {
+                KEPT
+            };
             let owed = rule::hand_in_owes(&once::text(&dir.join("tasks.md")), &members);
             let tried: String = members
                 .iter()

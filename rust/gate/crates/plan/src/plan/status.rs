@@ -607,6 +607,41 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
     keys
 }
 
+// Whether `make decide` has no review to ask for `section`, the one section of `members`: it is what `make plan-delta` owes nothing of,
+// every block of its own under a CLEAR verdict that stands and none taken out that a review ruled on. The rest of the plan is not read.
+// WHY: S2304's section, its answers due after the work filled in, was sent to a third review that nobody owed (2026-12-28).
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
+pub(super) fn review_stands(spec_dir: &Path, members: &[String], section: &str) -> bool {
+    let base = read_base(spec_dir, true);
+    let Base::Judged {
+        review,
+        text,
+        sections,
+        done,
+        splits,
+        ..
+    } = &base
+    else {
+        return false;
+    };
+    let history = History::new(&spec_dir.join("plan.md"), "HEAD");
+    let history = Some(&history);
+    let layout = Layout::of(review, text, sections, done);
+    let asked: Vec<&str> = members.iter().map(String::as_str).collect();
+    let scope = scope_of("", &asked);
+    let own: BTreeSet<String> = blocks(section).into_iter().map(|(k, ..)| k).collect();
+    let wanted = |k: &str| match k.strip_prefix(REMOVED) {
+        Some(gone) => {
+            !leading_tasks(&heading_text(gone)).is_empty()
+                && in_scope(k, review, &layout, &scope, &|_, _| false)
+        }
+        None => k != "preamble" && own.contains(k),
+    };
+    let ruled = |t: &str| section_current(review, text, t, &sections[t], history, splits);
+    let (owed, blocked) = block_status_of(text, &layout, &ruled, history, done, splits, &wanted);
+    owed.is_empty() && blocked.is_empty()
+}
+
 // [`scope::held_here`] of the feature whose directory is `spec_dir`.
 fn held_of(spec_dir: &Path) -> Option<BTreeSet<String>> {
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();

@@ -415,6 +415,47 @@ fn decide_says_what_plan_delta_would_answer() {
     assert!(told.contains("make plan-delta would add nothing: do not run it"),);
 }
 
+// Would catch: a section whose review stands sent to another, which plan-delta says nobody owes; and one that owes a review told that it
+// owes none - never reviewed, changed since, a block of it taken out, ruled BLOCKED.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn decide_dispatches_no_review_of_a_section_whose_verdict_stands() {
+    let root = repo();
+    let part = "### T05 The door\n\n- a door 3 ft wide by the tub (GUESS)\n\n";
+    let plan = PLAN_TASKS.replace("## T06", &format!("{part}## T06"));
+    let dir = feature_at(&root, Some(&plan), None, "375-x");
+    let asked = |plan: &str| {
+        std::fs::write(dir.join("plan.md"), plan).unwrap();
+        let said = run(&root, &["decide", "375", "T05"]);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        let sent = said.stdout.contains("MODE 4: PLAN REVIEW");
+        // the one or the other, and what voids a verdict told only to who asks for one
+        assert_eq!(sent, !said.stdout.contains("T05's section stands"));
+        assert_eq!(
+            sent,
+            said.stderr
+                .contains("any other edit of the section VOIDS it")
+        );
+        sent
+    };
+    let src = write_json(&root, "w.json", &current(&[], "CLEAR", &plan));
+    let words = ["record", "375", &src, "--as", "spec-fidelity"];
+    assert!(asked(&plan), "never reviewed");
+    assert_eq!(run(&root, &words).code, 0);
+    assert!(!asked(&plan));
+    // another task's block changed is none of this section's
+    let elsewhere = plan.replace("a well by the kitchen", "two wells by the stable gate");
+    assert!(!asked(&elsewhere));
+    assert!(asked(&plan.replace("10 x 8 ft", "20 x 9 ft")));
+    assert!(asked(&plan.replace(part, "")), "a block taken out");
+    let src = json!({"decisions": [narrow_bad()], "plan_sha256": digest(plan.as_bytes())});
+    let src = write_json(&root, "b.json", &src);
+    std::fs::write(dir.join("plan.md"), &plan).unwrap();
+    let words = ["record", "375", &src, "--as", "spec-fidelity"];
+    assert_eq!(run(&root, &words).code, 0);
+    assert!(asked(&plan), "ruled BLOCKED");
+}
+
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged and PLAN_LINTED_BEFORE_REVIEW.before_review.
 // Asserts TASK_APPROACH_ANSWERED.stamp_not_ahead.
 #[test]

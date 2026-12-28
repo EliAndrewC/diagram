@@ -774,3 +774,11 @@ fn an_archived_task_s_rewritten_block_is_owed_by_its_own_task_alone() {
     std::fs::remove_file(dir.join("plan-done.md")).unwrap();
     assert_eq!(held("511-x", &["T15"]), both);
 }
+
+// Would catch a section read as reviewed where there is no plan to read it in.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn no_review_stands_where_no_plan_does() {
+    let dir = scratch("no-plan");
+    assert!(!super::review_stands(&dir, &["T05".to_owned()], ""));
+}
