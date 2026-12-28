@@ -42,7 +42,7 @@
 
 use std::cell::OnceCell;
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -53,7 +53,7 @@ use super::{
 };
 use crate::agents::{agent_builder, page_session_brief, page_session_listed};
 use l7r_text::layout::common_git_dir;
-use l7r_text::layout::log_path_in;
+use l7r_text::layout::{events_dir, log_in};
 use l7r_text::shape::strip_heredocs;
 
 // GUESS knob: how old a task start may be and still name the feature of a brief that gives a bare task (`T47 plan review`). Without
@@ -107,9 +107,10 @@ pub fn brief_feature(
         })
 }
 
-// Where a line goes: its feature (the log), its task, and whether the feature was only the fallback's.
+// Where a line goes: its feature, that feature's log, its task, and whether the feature was only the fallback's.
 pub(super) struct Filed {
     pub feature: String,
+    pub log: PathBuf,
     pub task: Option<String>,
     pub fallback: bool,
 }
@@ -304,7 +305,7 @@ pub type Start = (String, String, Option<f64>);
 // is no starts. Read from what the tree's last call kept (`own_starts`).
 #[must_use]
 pub fn starts(root: &Path) -> Vec<Start> {
-    own_starts::read(root).0
+    own_starts::read(root, &common_git_dir(root)).0
 }
 
 // Every task start of the clone, whichever tree made it, for `make events-refile`, which files old lines again and does not ask
@@ -346,8 +347,8 @@ pub fn in_force(starts: &[Start], feature: &str) -> Option<String> {
 // does not write a start of its own, because other readers take a start to mean that someone began the task: the landing, the stall
 // check and the time breakdown. Taking it back at the tree's release would also erase the builder's own starts of the task.
 // PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
-fn pool_task(root: &Path, feature: &str, starts: &[Start]) -> Option<String> {
-    let held = l7r_text::builder_pool::read(&common_git_dir(root))
+fn pool_task(root: &Path, common: &Path, feature: &str, starts: &[Start]) -> Option<String> {
+    let held = l7r_text::builder_pool::read(common)
         .into_iter()
         .find(|t| l7r_records::features::marks::same_tree(&t.tree, root))
         .filter(|t| feature == t.feature || feature.starts_with(&format!("{}-", t.feature)))?;
@@ -368,8 +369,8 @@ fn pool_task(root: &Path, feature: &str, starts: &[Start]) -> Option<String> {
 // under no feature or the wrong one. It comes before the session's environment too, which every builder of the session shares,
 // where the registry names this tree's holder.
 // PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
-fn pool_feature(root: &Path, specs: &Specs) -> Option<String> {
-    l7r_text::builder_pool::read(&common_git_dir(root))
+fn pool_feature(root: &Path, common: &Path, specs: &Specs) -> Option<String> {
+    l7r_text::builder_pool::read(common)
         .into_iter()
         .find(|t| l7r_records::features::marks::same_tree(&t.tree, root))
         .filter(|t| !t.feature.trim().is_empty())
@@ -464,10 +465,11 @@ pub(super) fn filed(
                 first_group(&FEATURE_ARG, &command).and_then(|w| specs.named(&w))
             }
         });
-    let events = log_path_in(root, "", env);
-    let events = events.parent().unwrap_or(root);
-    let briefs = briefs(payload, events, now);
-    let starts = starts(root);
+    // read once a line and handed on: a gate run logs thousands of lines, and each reading resolves the path on the disk
+    let common = common_git_dir(root);
+    let events = events_dir(&|| common.clone(), env);
+    let briefs = briefs(payload, &events, now);
+    let starts = own_starts::read(root, &common).0;
     let briefed = agreed(briefs.iter().map(|b| {
         brief_feature(b, &|n| specs.named(n), &|f| {
             starts.iter().any(|(s, _, _)| s == f)
@@ -491,7 +493,7 @@ pub(super) fn filed(
         })
         .or_else(|| {
             dispatches::corrected(
-                events,
+                &events,
                 &text_of(payload.get("session_id")),
                 &text_of(payload.get("agent_id")),
             )
@@ -535,7 +537,7 @@ pub(super) fn filed(
         task.as_deref()
             .and_then(|t| started(&starts, t, l7r_os::iso::parse(now)))
     })
-    .or_else(|| pool_feature(root, &specs));
+    .or_else(|| pool_feature(root, &common, &specs));
     let (feature, fallback) = match feature {
         Some(f) => (f, false),
         // where the environment declares the session's feature, the whole session is that feature's and nothing is guessed, so the
@@ -546,10 +548,11 @@ pub(super) fn filed(
         if feature.is_empty() || !aid.is_empty() || page().is_some() {
             None
         } else {
-            pool_task(root, &feature, &starts).or_else(|| in_force(&starts, &feature))
+            pool_task(root, &common, &feature, &starts).or_else(|| in_force(&starts, &feature))
         }
     });
     Filed {
+        log: log_in(&events, &feature),
         feature,
         task,
         fallback,

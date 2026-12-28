@@ -1,6 +1,6 @@
 // The object store under a repository in memory: the files, trees and commits written by their own commands (`hash-object -w`, `mktree`).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
 use super::read::{below, blob_id, dir_id, id_of, tree_id};
@@ -70,12 +70,36 @@ impl Repo {
         if id.contains(':') {
             return self.blob(id);
         }
+        let held = self.files.get(id);
+        held.or_else(|| self.texts().find(|t| blob_id(t) == id))
+            .cloned()
+    }
+
+    // The text of every file of every tree held.
+    fn texts(&self) -> impl Iterator<Item = &String> {
         let trees = self.commits.iter().map(|c| &c.tree);
         // a tree no commit holds has files of its own, such as a merge's
         let trees = trees.chain(self.written.values().map(Arc::as_ref));
-        let mut all = trees.flat_map(|t| t.values());
-        let held = self.files.get(id);
-        held.or_else(|| all.find(|t| blob_id(t) == id)).cloned()
+        trees.flat_map(|t| t.values())
+    }
+
+    // The text of each file that `ids` names, by its id: every tree is gone through once for them all, and no text's id worked out twice.
+    fn texts_of(&self, ids: HashSet<&str>) -> HashMap<String, String> {
+        let named = |id: &&str| Some(((*id).to_owned(), self.files.get(*id)?.clone()));
+        let mut found: HashMap<String, String> = ids.iter().filter_map(named).collect();
+        let mut seen = HashSet::new();
+        for text in self.texts() {
+            if found.len() == ids.len() {
+                break;
+            }
+            if seen.insert(text) {
+                let id = blob_id(text);
+                if ids.contains(&*id) {
+                    found.insert(id, text.clone());
+                }
+            }
+        }
+        found
     }
 
     // `tree` kept as one no commit holds, its id said.
@@ -155,20 +179,23 @@ impl Repo {
 
     // `update-index -z --index-info`, fed `<mode> [<kind> ]<id>\t<path>` an entry: the path in the index, or of mode 0 out of it.
     fn set_paths(&mut self, rows: &str) -> Said {
-        for row in rows.split_terminator('\0') {
+        let rows = rows.split_terminator('\0').map(|row| {
             let (what, path) = row.split_once('\t').unwrap();
-            if !indexed(path) {
-                continue;
-            }
             // the id is the last word: `ls-tree` writes the kind between
             let (mode, id) = what.rsplit_once(' ').unwrap();
+            (mode, id, path)
+        });
+        let rows: Vec<_> = rows.filter(|(.., path)| indexed(path)).collect();
+        let set = rows.iter().filter(|(mode, ..)| *mode != "0");
+        let texts = self.texts_of(set.map(|(_, id, _)| *id).collect());
+        for (mode, id, path) in rows {
             // a path set or taken out is unmerged no more
             self.stages.remove(path);
             if mode == "0" {
                 self.index.remove(path);
             } else {
-                let text = self.text_of(id).expect("a file held in memory");
-                self.index.insert(path.to_owned(), text);
+                let text = texts.get(id).expect("a file held in memory");
+                self.index.insert(path.to_owned(), text.clone());
             }
         }
         fails(0)

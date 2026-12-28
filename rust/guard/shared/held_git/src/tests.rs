@@ -66,6 +66,79 @@ fn a_file_s_text_is_found_by_its_id() {
     assert_eq!(run(&held, &["cat-file", "-p", &id]).out, "one\ntwo");
 }
 
+// Would catch a placeholder that answers with another's words, each being worked out by its own name alone.
+#[test]
+fn each_placeholder_of_a_log_says_its_own() {
+    let held = top("placeholders");
+    run(&held, &["init", "-q"]);
+    let commit = |day: u64, words: &str| {
+        let made = || run(&held, &["commit", "-q", "--allow-empty", "-m", words]);
+        dated(Some(day * 86_400), made);
+        run(&held, &["rev-parse", "HEAD"]).out
+    };
+    let first = commit(1, "one");
+    let second = commit(2, "two\n\nWhy.\n\nLedger-rows: a b");
+    let says = |format: &str| {
+        let format = format!("--format={format}");
+        run(&held, &["log", "-1", &format]).out
+    };
+    assert_eq!(says("%H %h"), format!("{second} {}", &second[..7]));
+    assert_eq!(says("%P %p"), format!("{first} {}", &first[..7]));
+    let day = "1970-01-03T00:00:00Z";
+    assert_eq!(says("%aI %cI"), format!("{day} {day}"));
+    assert_eq!(
+        says("%as %cs %at %ct"),
+        "1970-01-03 1970-01-03 172800 172800"
+    );
+    assert_eq!(says("%ad"), "1970-01-03 00:00:00 +0000");
+    assert_eq!(says("%an %ae"), "t t@t");
+    assert_eq!(says("a%x00b%x01c%x09d%x1ee%x1ff"), "a\0b\x01c\td\x1ee\x1ff");
+    assert_eq!(says("%s%n%b"), "two\nWhy.\n\nLedger-rows: a b");
+    assert_eq!(says("%B"), "two\n\nWhy.\n\nLedger-rows: a b");
+    let rows = "%(trailers:key=Ledger-rows,separator=%x2C)";
+    assert_eq!(says(rows), "Ledger-rows: a b");
+}
+
+// Would catch a moved file no longer told from its neighbors: each of a directory moved with a line added is found at its own old
+// path, the first of two alike is taken, and one that shares a line but is not alike is new.
+#[test]
+fn a_moved_directory_s_files_are_each_found_by_the_lines_they_kept() {
+    use super::state::{changes, Tree};
+    let file = |n: u8| format!("fn a{n}() {{}}\nfn b{n}() {{}}\nshared\n");
+    let tree = |files: &[(&str, String)]| -> Tree {
+        let files = files.iter();
+        files.map(|(p, t)| ((*p).to_owned(), t.clone())).collect()
+    };
+    let was = tree(&[
+        ("old/1", file(1)),
+        ("old/2", file(2)),
+        ("old/2b", file(2)),
+        ("old/3", file(3)),
+    ]);
+    let now = tree(&[
+        ("new/2", file(2) + "// moved\n"),
+        ("new/3", file(3)),
+        (
+            "new/9",
+            "shared\nand much else that is new to it\n".to_owned(),
+        ),
+    ]);
+    let told = |renames: bool| -> Vec<(char, String, String)> {
+        let all = changes(&was, &now, renames).into_iter();
+        all.map(|c| (c.how, c.old, c.path)).collect()
+    };
+    let row = |how: char, old: &str, path: &str| (how, old.to_owned(), path.to_owned());
+    let moved = [
+        row('R', "old/2", "new/2"),
+        row('R', "old/3", "new/3"),
+        row('A', "new/9", "new/9"),
+        row('D', "old/1", "old/1"),
+        row('D', "old/2b", "old/2b"),
+    ];
+    assert_eq!(told(true), moved);
+    assert!(told(false).iter().all(|(how, ..)| *how != 'R'));
+}
+
 // A commit made under a date bears it, one made after it is made now, and a date inside another ends at its own.
 #[test]
 fn a_dated_commit_bears_its_date() {

@@ -164,3 +164,15 @@
   `lane_dispatch`'s tests have: more to keep than the few recipes.
 - **Measurements**: `measurements/2026-12-28/lane-batch-starts/` - 2,780 starts of git before, 26 after.
 - **Reopens**: a recipe changed in `lane_snapshot`'s Makefile and not in `lane_batch`'s `src/tests/held.rs`, which its tests let through.
+
+## Slow tests mended in what lies under them (2026-12-28, S2345)
+
+- **Weighed**: a further attempt after 491 T41 and T46 (of 491 T24's bars), which rewrote these tests, not enough because nothing enforced the
+  bar: S1924 added one of 5.7 s two days later (S1638 is to name such a test). And after S2313, not enough because the cause was not yet found: with the starts of the real git gone, 319 tests
+  still took 46 processor seconds. A profile of them all named it. The cause: an answer already held is asked again of the disk, or worked out
+  again, at every step, commit or file. The tests rewritten one by one, our crates optimized in tests, or that cause taken out.
+- **Taken**: `slow_test_rewritten`, unchanged, by the last: the walk up `/proc`, a git directory's real paths and its reading once a line logged, and the git in memory's
+  listings, renames, index rows and log patterns. No test was changed, and every crate that stands on them gains.
+- **Rejected**: our crates optimized: it slows every build, as `rust/Cargo.toml` says (477 T661, S1594).
+- **Measurements**: `measurements/2026-12-28/git-starts/land-hand-in.md`, its second part - 34.3 to 18.7 billion instructions, 3.64 to 1.81 million system calls, 55.4 to 47.9 processor seconds.
+- **Reopens**: the crate's tests above 25 s in the mean of promotion, or an answer kept that had changed.

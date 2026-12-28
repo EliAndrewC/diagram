@@ -241,12 +241,23 @@ pub fn common_dir(path: &Path) -> Option<PathBuf> {
         return Some(found);
     }
     let named = named_by(&found)?;
-    let dir = named.canonicalize().unwrap_or(named);
-    let common = match std::fs::read_to_string(dir.join("commondir")) {
-        Ok(common) => dir.join(common.trim()),
-        Err(_) => dir,
+    Some(match named.canonicalize() {
+        Ok(dir) => common_of(dir),
+        Err(_) => named,
+    })
+}
+
+// The common git directory that `dir`, a git directory by its real path, names in its `commondir`; `dir` itself where it has none.
+fn common_of(dir: PathBuf) -> PathBuf {
+    let Ok(named) = std::fs::read_to_string(dir.join("commondir")) else {
+        return dir;
     };
-    Some(common.canonicalize().unwrap_or(common))
+    // as git writes it for a linked worktree: two above a real path is a real path, and asks the disk nothing
+    if let Some(up) = dir.ancestors().nth(2).filter(|_| named.trim() == "../..") {
+        return up.to_path_buf();
+    }
+    let common = dir.join(named.trim());
+    common.canonicalize().unwrap_or(common)
 }
 
 // The git directory of exactly the tree whose top is `tree`, its own, where a per-tree state file is kept: `tree/.git` where that
@@ -280,15 +291,13 @@ fn named_by(dot: &Path) -> Option<PathBuf> {
 #[must_use]
 pub fn common_git_dir(root: &Path) -> PathBuf {
     let g = root.join(".git");
-    let names_one = std::fs::read_to_string(&g).is_ok_and(|t| {
-        t.trim()
-            .strip_prefix("gitdir:")
-            .is_some_and(|d| !d.is_empty())
-    });
-    if !names_one {
+    let Some(named) = named_by(&g).filter(|n| n.as_path() != root.join("")) else {
         return g;
+    };
+    match named.canonicalize() {
+        Ok(dir) => common_of(dir),
+        Err(_) => common_dir(root).unwrap_or(g),
     }
-    common_dir(root).unwrap_or(g)
 }
 
 // A feature's event log: under `L7R_EVENTS_DIR`, else under the git common directory; `_unassigned` for no feature.
@@ -300,10 +309,21 @@ pub fn log_path(root: &Path, feature: &str) -> PathBuf {
 // [`log_path`] with its environment given: a gate crate passes the reader its root carries ([`crate::env::Rooted`]).
 #[must_use]
 pub fn log_path_in(root: &Path, feature: &str, env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
-    let base = env("L7R_EVENTS_DIR")
+    log_in(&events_dir(&|| common_git_dir(root), env), feature)
+}
+
+// The directory of the event logs: `L7R_EVENTS_DIR`, else under the git common directory, which `common` is asked for only then.
+#[must_use]
+pub fn events_dir(common: &dyn Fn() -> PathBuf, env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
+    env("L7R_EVENTS_DIR")
         .filter(|d| !d.is_empty())
-        .map_or_else(|| common_git_dir(root).join("l7r-events"), PathBuf::from);
-    base.join(format!(
+        .map_or_else(|| common().join("l7r-events"), PathBuf::from)
+}
+
+// The log of `feature` in the directory of the event logs.
+#[must_use]
+pub fn log_in(events: &Path, feature: &str) -> PathBuf {
+    events.join(format!(
         "{}.jsonl",
         if feature.is_empty() {
             "_unassigned"

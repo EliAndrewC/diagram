@@ -188,22 +188,33 @@ pub fn answer(dir: &Path, args: &[&str]) -> Option<Said> {
     Some(said)
 }
 
-// Whether any of `repos` still stands. One whose directory is gone is let go, so a later test of the same thread meets nothing of it.
-fn standing(repos: &mut Vec<Repo>) -> bool {
+// Whether any of `repos` still stands: None where none does, else whether the git directory of one has left its place. One whose directory
+// is gone is let go, so a later test of the same thread meets nothing of it.
+fn standing(repos: &mut Vec<Repo>) -> Option<bool> {
     let checkouts = repos.iter().filter(|r| r.own == r.common);
+    let away: Vec<&Repo> = checkouts.filter(|r| !r.own.exists()).collect();
+    let left = !away.is_empty();
     // one inside another's files may only have had its git directory moved ([`moved::found`])
     let inside = |r: &Repo| {
         let mut others = repos.iter().filter(|o| o.top != r.top && o.own.exists());
         others.any(|o| r.top.starts_with(&o.top))
     };
-    let gone = checkouts.filter(|r| !r.own.exists() && !inside(r));
+    let gone = away.into_iter().filter(|r| !inside(r));
     let gone: Vec<PathBuf> = gone.map(|r| r.common.clone()).collect();
     if !gone.is_empty() {
         repos.retain(|r| !gone.contains(&r.common));
     }
     // and a tree made by hand, whose directory no list of the repository names
     repos.retain(|r| r.own.starts_with(&r.common) || r.own.exists());
-    !repos.is_empty()
+    (!repos.is_empty()).then_some(left)
+}
+
+// The real path of `at`, None where nothing stands there. The top of one of `repos`, where most questions are asked, is one already.
+fn real(repos: &[Repo], at: &Path) -> Option<PathBuf> {
+    let top = repos.iter().find(|r| r.top == at).map(|r| &r.top);
+    let stands = |top: &&PathBuf| top.symlink_metadata().is_ok_and(|m| m.is_dir());
+    let top = top.filter(stands).cloned();
+    top.or_else(|| at.canonicalize().ok())
 }
 
 // What `then` answers of this thread's repositories, the directory `args` are asked in and the words from their subcommand on; None where
@@ -216,14 +227,14 @@ fn placed_in(
     let repos = REPOS.with_borrow(Arc::clone);
     let mut repos = held(&repos);
     let (at, words) = placed(dir, args);
-    if !standing(&mut repos) {
-        return None;
-    }
-    let Ok(at) = at.canonicalize() else {
+    let left = standing(&mut repos)?;
+    let Some(at) = real(&repos, &at) else {
         let why = format!("fatal: cannot change to '{}'", at.display());
         return Some(refused(128, why));
     };
-    moved::found(&mut repos, &at);
+    if left {
+        moved::found(&mut repos, &at);
+    }
     if innermost(&mut repos, &at).is_none() {
         let by_hand = trees::by_hand(&repos, &at);
         repos.extend(by_hand);
@@ -405,7 +416,7 @@ pub fn given(dir: &Path, words: &[&str], input: &str) -> Option<Output> {
         // a thread that holds a repository makes each other one in memory too
         ["init", ..] => {
             let repos = REPOS.with_borrow(Arc::clone);
-            standing(&mut held(&repos)).then_some(())?;
+            standing(&mut held(&repos))?;
             run(&dir.to_string_lossy(), words)
         }
         _ if between(rest) => asked(dir, words)?,

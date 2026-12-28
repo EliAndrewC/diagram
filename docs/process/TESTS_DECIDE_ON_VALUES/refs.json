@@ -79,6 +79,10 @@
     },
     {
       "file": "rust/guard/shared/held_git/src/state.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/state.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
     },
     {
@@ -160,11 +164,27 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S1131"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S1433"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S1594"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S1638"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S1924"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -196,6 +216,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2345"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S2346"
     },
     {
@@ -216,11 +240,19 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "477 T661"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "491 T24"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "491 T37"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "491 T41"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -332,6 +364,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/guard/shared/held_git"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/guard/shared/held_git/src/state.rs"
     },
     {
@@ -373,6 +409,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S2333"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S2345"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -1452,11 +1492,19 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/land-hand-in.md",
+      "name": "S1924"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/land-hand-in.md",
       "name": "S2313"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/land-hand-in.md",
       "name": "S2345"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/land-hand-in.md",
+      "name": "491 T46"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/lane-tests.md",
@@ -2707,6 +2755,10 @@
     {
       "file": "rust/guard/shared/held_git/src/lib.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/state.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/guard/shared/held_git/src/state.rs",

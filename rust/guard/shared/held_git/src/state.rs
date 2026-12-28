@@ -2,7 +2,8 @@
 // changes between two trees.
 
 use std::borrow::Cow;
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::io::Read as _;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -139,10 +140,30 @@ fn alike(was: &str, now: &str) -> bool {
 
 // Each change from `a` to `b`; with `renames`, a file that left and one that came with the same text or much of it are one rename.
 pub(super) fn changes(a: &Tree, b: &Tree, renames: bool) -> Vec<Change> {
-    let mut gone: Vec<&String> = a.keys().filter(|p| !b.contains_key(*p)).collect();
-    let found = |gone: &[&String], text: &str| {
-        let same = gone.iter().position(|g| !text.is_empty() && a[*g] == *text);
-        let near = || gone.iter().position(|g| alike(&a[*g], text));
+    // each with its text at hand, which is asked for once for every file that came
+    let left = a.iter().filter(|(p, _)| !b.contains_key(*p));
+    let mut gone: Vec<(&String, &String)> = left.collect();
+    // PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+    // the files that left, by each line they hold: only one that shares a line can be alike, and a move of a whole directory would else
+    // compare every file with every other
+    let mut lines: HashMap<&str, HashSet<&String>> = HashMap::new();
+    if renames {
+        for (path, text) in &gone {
+            for line in text.lines() {
+                lines.entry(line).or_default().insert(path);
+            }
+        }
+    }
+    let found = |gone: &[(&String, &String)], text: &str| {
+        let same = gone
+            .iter()
+            .position(|(_, was)| !text.is_empty() && *was == text);
+        let near = || {
+            let sharing = text.lines().filter_map(|l| lines.get(l)).flatten();
+            let sharing: HashSet<&&String> = sharing.collect();
+            gone.iter()
+                .position(|(path, was)| sharing.contains(path) && alike(was, text))
+        };
         same.or_else(near).filter(|_| renames)
     };
     let mut out = Vec::new();
@@ -151,7 +172,7 @@ pub(super) fn changes(a: &Tree, b: &Tree, renames: bool) -> Vec<Change> {
             Some(was) if was == text => continue,
             Some(_) => ('M', path),
             None => match found(&gone, text) {
-                Some(at) => ('R', gone.remove(at)),
+                Some(at) => ('R', gone.remove(at).0),
                 None => ('A', path),
             },
         };
@@ -161,7 +182,7 @@ pub(super) fn changes(a: &Tree, b: &Tree, renames: bool) -> Vec<Change> {
             path: path.clone(),
         });
     }
-    out.extend(gone.into_iter().map(|p| Change {
+    out.extend(gone.into_iter().map(|(p, _)| Change {
         how: 'D',
         old: p.clone(),
         path: p.clone(),
@@ -222,24 +243,43 @@ pub(super) fn limited<'a>(tree: &'a Tree, specs: &[String]) -> Cow<'a, Tree> {
     Cow::Owned(held.map(|(p, t)| (p.clone(), t.clone())).collect())
 }
 
+// The bytes of the file `at`, nothing where it cannot be read: opened, read and closed, where `std::fs::read` asks its size first and
+// reads once more past its end. Some file or other is read by nearly every command.
+pub(super) fn bytes(at: &Path) -> Option<Vec<u8>> {
+    let mut file = std::fs::File::open(at).ok()?;
+    let mut all = vec![0; 8192];
+    let read = file.read(&mut all).ok()?;
+    let whole = read < all.len();
+    all.truncate(read);
+    if !whole {
+        file.read_to_end(&mut all).ok()?;
+    }
+    Some(all)
+}
+
 fn read(dir: &Path, prefix: &str, out: &mut Tree) {
-    for entry in std::fs::read_dir(dir).unwrap().flatten() {
+    let entries = std::fs::read_dir(dir).unwrap().flatten();
+    let entries: Vec<_> = entries.collect();
+    // a tree or a repository of its own below the top is no file of this one
+    if !prefix.is_empty() && entries.iter().any(|e| e.file_name() == ".git") {
+        return;
+    }
+    for entry in entries {
         let path = entry.path();
         let name = format!("{prefix}{}", entry.file_name().to_string_lossy());
-        let link = path
-            .is_dir()
-            .then(|| std::fs::read_link(&path).ok())
-            .flatten();
-        if let Some(to) = link {
+        // told by the listing itself: a question of the disk for each file took most of a listing's time
+        let kind = entry.file_type().unwrap();
+        if kind.is_symlink() && path.is_dir() {
             // a link to a directory is one entry whose text is where it leads: git goes past none
+            let to = std::fs::read_link(&path).unwrap();
             out.insert(name, to.to_string_lossy().into_owned());
-        } else if path.is_dir() {
-            // git's own directory, and a tree or repository of its own below the top, are no files of this one
-            if !name.ends_with(".git") && !path.join(".git").exists() {
+        } else if kind.is_dir() {
+            // git's own directory is no file either
+            if !name.ends_with(".git") {
                 read(&path, &format!("{name}/"), out);
             }
         } else if name != ".git" {
-            let bytes = std::fs::read(&path).unwrap_or_default();
+            let bytes = bytes(&path).unwrap_or_default();
             out.insert(name, String::from_utf8_lossy(&bytes).into_owned());
         }
     }

@@ -25,41 +25,50 @@ pub(super) fn formatted(format: &str, c: &Commit, who: &str) -> String {
     let mut rest = format;
     while let Some((before, after)) = rest.split_once('%') {
         out += before;
-        let known = [
-            ("n", "\n".to_owned()),
-            ("x00", "\0".to_owned()),
-            ("x01", "\x01".to_owned()),
-            ("x09", "\t".to_owned()),
-            ("x1e", "\x1e".to_owned()),
-            ("x1f", "\x1f".to_owned()),
-            ("H", c.id.clone()),
-            ("P", c.parents.join(" ")),
-            ("p", short(&c.parents)),
-            ("h", c.id[..7].to_owned()),
-            ("aI", dates::shown(c.authored)),
-            ("as", dates::shown(c.authored)[..10].to_owned()),
-            // as `--date=iso` has it, which every asker of it gives
-            ("ad", dates::spaced(c.authored)),
-            ("cI", dates::shown(c.when)),
-            ("cs", dates::shown(c.when)[..10].to_owned()),
-            ("ct", c.when.to_string()),
-            ("at", c.authored.to_string()),
-            ("ae", "t@t".to_owned()),
-            ("an", who.to_owned()),
-            ("B", format!("{}\n", c.message.trim_end())),
-            ("b", body(&c.message)),
-            ("s", c.message.lines().next().unwrap_or_default().to_owned()),
-            (LEDGER, trailers(&c.message, "Ledger-rows")),
-        ];
-        let named = known.iter().find(|(name, _)| after.starts_with(name));
-        let Some((name, text)) = named else {
+        let Some(name) = PLACES.iter().find(|name| after.starts_with(**name)) else {
             let start: String = after.chars().take(3).collect();
             panic!("the test's git in memory does not know `%{start}` of a log");
         };
-        out += text;
+        out += &placed(name, c, who);
         rest = &after[name.len()..];
     }
     out + rest
+}
+
+// The placeholders known here.
+const PLACES: [&str; 23] = [
+    "n", "x00", "x01", "x09", "x1e", "x1f", "H", "P", "p", "h", "aI", "as", "ad", "cI", "cs", "ct",
+    "at", "ae", "an", "B", "b", "s", LEDGER,
+];
+
+// What the placeholder `name`, one of [`PLACES`], says of `c`: that one alone is worked out.
+fn placed(name: &str, c: &Commit, who: &str) -> String {
+    match name {
+        "n" => "\n".to_owned(),
+        "x00" => "\0".to_owned(),
+        "x01" => "\x01".to_owned(),
+        "x09" => "\t".to_owned(),
+        "x1e" => "\x1e".to_owned(),
+        "x1f" => "\x1f".to_owned(),
+        "H" => c.id.clone(),
+        "P" => c.parents.join(" "),
+        "p" => short(&c.parents),
+        "h" => c.id[..7].to_owned(),
+        "aI" => dates::shown(c.authored),
+        "as" => dates::shown(c.authored)[..10].to_owned(),
+        // as `--date=iso` has it, which every asker of it gives
+        "ad" => dates::spaced(c.authored),
+        "cI" => dates::shown(c.when),
+        "cs" => dates::shown(c.when)[..10].to_owned(),
+        "ct" => c.when.to_string(),
+        "at" => c.authored.to_string(),
+        "ae" => "t@t".to_owned(),
+        "an" => who.to_owned(),
+        "B" => format!("{}\n", c.message.trim_end()),
+        "b" => body(&c.message),
+        "s" => c.message.lines().next().unwrap_or_default().to_owned(),
+        _ => trailers(&c.message, "Ledger-rows"),
+    }
 }
 
 // The one asking of trailers known here.

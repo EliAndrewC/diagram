@@ -44,7 +44,8 @@ impl Repo {
         if self.own == self.common {
             return false;
         }
-        let named = std::fs::read_to_string(self.top.join(".git"));
-        named.is_ok_and(|text| text.trim_end() != format!("gitdir: {}", self.own.display()))
+        let named = super::state::bytes(&self.top.join(".git"));
+        let own = format!("gitdir: {}", self.own.display());
+        named.is_some_and(|text| text.trim_ascii_end() != own.as_bytes())
     }
 }

@@ -137,6 +137,24 @@ fn the_run_is_the_outermost_make_s_first_goal() {
     assert_eq!(runs, [Some(31), None, None]);
 }
 
+// Would catch a process's own run, kept from its first reading, that differs from what `/proc` says, or that is given for another
+// place where its pid stands too.
+#[test]
+fn a_process_s_own_run_is_kept_and_answers_for_no_other_place() {
+    let (real, own) = (std::path::Path::new("/proc"), std::process::id());
+    let read = super::goal_above(real, own);
+    for _ in 0..2 {
+        assert_eq!(super::outermost_goal(real, own), read);
+    }
+    let d = l7r_os::tempdir::TempDir::new("make-proc-own");
+    let p = d.path();
+    let make = own + 1;
+    proc(p, make, 1, "make", &["make", "of-this-place"]);
+    proc(p, own, make, "l7r-gate", &["l7r-gate"]);
+    let other = super::outermost_goal(p, own);
+    assert_eq!(other.as_deref(), Some("of-this-place"));
+}
+
 // A running make's goals are its goal words alone: a gate named in a variable's text, a flag's value or another program is none
 // (S1218: a task-add whose TITLE spoke of the gate held a write in its tree).
 #[test]

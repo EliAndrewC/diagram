@@ -27,7 +27,7 @@ fn undo(task: &str, tree: &str) -> Value {
 // The tasks read as a new process reads them, and the bytes of the log it took.
 fn tasks(d: &Path) -> (Vec<String>, u64) {
     forget();
-    let (starts, bytes): (Vec<Start>, u64) = read(d);
+    let (starts, bytes): (Vec<Start>, u64) = read(d, &d.join(".git"));
     (starts.into_iter().map(|(_, t, _)| t).collect(), bytes)
 }
 
@@ -53,7 +53,7 @@ fn a_call_reads_only_the_starts_appended_since_the_last() {
     add(&d, &next);
     let more = next.to_string().len() as u64 + 1;
     assert_eq!(tasks(&d), (vec!["T1".to_owned(), "T3".to_owned()], more));
-    let at = |d: &Path| read(d).0[0].2;
+    let at = |d: &Path| read(d, &d.join(".git")).0[0].2;
     assert_eq!(at(&d), l7r_os::iso::parse("2026-11-25T01:00:00Z"));
     assert!(at(&d).is_some());
 }

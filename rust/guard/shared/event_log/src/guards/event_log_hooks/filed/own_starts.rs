@@ -6,10 +6,9 @@ use std::path::Path;
 
 use l7r_base::transcript::grown::{self, Kept};
 use l7r_records::features::marks;
-use l7r_text::layout::common_git_dir;
+use l7r_text::layout::own_git_dir;
 use serde_json::Value;
 
-use super::super::own_git_dir;
 use super::{text_of, Start};
 
 // The version of what is kept: a change to what [`Own`] keeps, or how, takes a new one, so that every older kept file reads as foreign.
@@ -56,9 +55,9 @@ fn fold(own: &mut Own, line: &[u8], root: &Path) {
     }
 }
 
-// The starts made in the tree at `root`, and the bytes of the log read for them; none where there is no log.
-pub(super) fn read(root: &Path) -> (Vec<Start>, u64) {
-    let log = common_git_dir(root).join(marks::STARTS);
+// The starts made in the tree at `root`, whose git common directory is `common`, and the bytes of the log read for them; none where there is no log.
+pub(super) fn read(root: &Path, common: &Path) -> (Vec<Start>, u64) {
+    let log = common.join(marks::STARTS);
     let dir = own_git_dir(root);
     let kept = dir.is_dir().then(|| dir.join("l7r-kept-starts"));
     let stamp = grown::stamp(&[VERSION, &root.to_string_lossy()]);

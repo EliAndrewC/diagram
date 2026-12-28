@@ -44,7 +44,6 @@ use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log::civil;
 use l7r_os::session::Session;
 use l7r_os::sha1;
-use l7r_text::layout::log_path_in;
 
 // PROCESS: HOOK_EVENTS_LOGGED.event_a_line
 pub const GUARD: Guard = Guard {
@@ -548,8 +547,7 @@ pub fn filed_at(
         &now_stamp(SystemTime::now()),
         env,
     );
-    let log = log_path_in(&root, &to.feature, env);
-    Some((root, to.feature, log, to.task))
+    Some((root, to.feature, to.log, to.task))
 }
 
 // Append the payload's line to its feature's log ([`filed`]) in the session's clone ([`tree_of`]); None outside any clone. A file
@@ -570,7 +568,7 @@ pub fn append(
     let mut row = line(payload, t);
     let carried = row.get("task").and_then(Value::as_str).map(str::to_owned);
     let to = filed::filed(payload, carried.as_deref(), None, &root, t, env);
-    let path = log_path_in(&root, &to.feature, env);
+    let path = to.log;
     let base = path.parent().map_or_else(PathBuf::new, Path::to_path_buf);
     std::fs::create_dir_all(&base).ok()?;
     // an agent's first start comes before its meta file exists, so the Agent call that started it is kept for that start to be
@@ -813,7 +811,7 @@ pub(crate) fn append_row_in(
     if to.fallback {
         row.insert("fallback".into(), Value::Bool(true));
     }
-    write_line(&log_path_in(root, &to.feature, env), row)
+    write_line(&to.log, row)
 }
 
 // The payload's line appended now, from the process's directory and environment; nothing for a payload that is no object.

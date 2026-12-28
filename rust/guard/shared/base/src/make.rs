@@ -3,7 +3,7 @@
 // "does this command run target T" read it, so that a timed, locked, backgrounded or subshelled run is seen alike by all of them.
 
 use std::collections::BTreeSet;
-use std::sync::LazyLock;
+use std::sync::{LazyLock, OnceLock};
 
 use fancy_regex::{Captures, Regex};
 
@@ -319,9 +319,24 @@ fn quick_swapped(seg: &str) -> String {
 
 // The run a process is part of, as every writer of a Phase line names it: the outermost `make` above `pid` under `proc_root`
 // ([`outermost`]), by its first goal. None where no `make` is above it or its command line names no goal. A word that holds a space
-// (`NOTE=two words`) is taken for an assignment, since a goal holds none.
+// (`NOTE=two words`) is taken for an assignment, since a goal holds none. This process's own is read once: every step it times asks
+// for it, and each reading opened two files for every process above (S2345).
 #[must_use]
 pub fn outermost_goal(proc_root: &std::path::Path, pid: u32) -> Option<String> {
+    static OWN: OnceLock<Option<String>> = OnceLock::new();
+    if is_own(proc_root, pid) {
+        return OWN.get_or_init(|| goal_above(proc_root, pid)).clone();
+    }
+    goal_above(proc_root, pid)
+}
+
+// Whether `pid` under `proc_root` is this process itself, whose place under its make never changes.
+fn is_own(proc_root: &std::path::Path, pid: u32) -> bool {
+    pid == std::process::id() && proc_root.as_os_str() == "/proc"
+}
+
+// [`outermost_goal`], read now.
+fn goal_above(proc_root: &std::path::Path, pid: u32) -> Option<String> {
     let cmdline = |p: u32| std::fs::read(proc_root.join(p.to_string()).join("cmdline"));
     outermost(proc_root, pid).and_then(|p| goal_of(&cmdline(p).unwrap_or_default()))
 }
