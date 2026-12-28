@@ -639,6 +639,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S863"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
       "name": "S1486"
     },
     {
@@ -692,6 +696,34 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
       "name": "S2298"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S2598"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S2604"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S2606"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S2615"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S2624"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S2632"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S2646"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
