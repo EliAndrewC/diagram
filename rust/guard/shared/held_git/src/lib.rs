@@ -228,6 +228,28 @@ fn real(repos: &[Repo], at: &Path) -> Option<PathBuf> {
     top.or_else(|| at.canonicalize().ok())
 }
 
+// The top of the one of `repos` whose top `at` is, where its files and its own git directory both stand: nothing has left its place there,
+// so the others are not looked at. Most questions are asked so (S2421). None where the command tells of other trees or repositories, for
+// which each one's place is looked at first.
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+fn settled(repos: &mut [Repo], at: &Path, words: &[&str]) -> Option<PathBuf> {
+    let of_others = ["for-each-ref", "gc", "worktree"].contains(words.first()?);
+    if of_others || between(words) {
+        return None;
+    }
+    let repo = repos
+        .iter_mut()
+        .find(|r| r.top.as_os_str() == at.as_os_str())?;
+    let held = if repo.mirrored {
+        repo.own.join("HEAD")
+    } else {
+        repo.own.clone()
+    };
+    let files = repo.top.symlink_metadata().is_ok_and(|m| m.is_dir());
+    repo.seen = files && !repo.apart() && held.exists();
+    repo.seen.then(|| repo.top.clone())
+}
+
 // What `then` answers of this thread's repositories, the directory `args` are asked in and the words from their subcommand on; None where
 // the thread holds no repository.
 fn placed_in(
@@ -238,6 +260,9 @@ fn placed_in(
     let repos = REPOS.with_borrow(Arc::clone);
     let mut repos = held(&repos);
     let (at, words) = placed(dir, args);
+    if let Some(at) = settled(&mut repos, &at, words) {
+        return Some(then(&mut repos, &at, words));
+    }
     let left = standing(&mut repos)?;
     let Some(at) = real(&repos, &at) else {
         let why = format!("fatal: cannot change to '{}'", at.display());
@@ -323,7 +348,9 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
     let below = below.map(|p| p.to_string_lossy().into_owned());
     repo.empty = below.filter(|p| !p.is_empty()).collect();
     // a tree whose HEAD file is gone is no repository to git
-    if (repo.mirrored && !repo.own.join("HEAD").exists()) || repo.points_away() {
+    let headless =
+        !std::mem::take(&mut repo.seen) && repo.mirrored && !repo.own.join("HEAD").exists();
+    if headless || repo.points_away() {
         return outside();
     }
     let ours = trees.into_iter().flatten();

@@ -96,10 +96,11 @@ impl World {
             );
         }
         git(&side, &["checkout", "-q", "--detach", STAGING]);
-        commit(&side, file, "x\n");
+        l7r_gate_core::ci::fixtures::put(&side, file, "x\n");
+        git(&side, &["add", file]);
         // a subject of its own: a commit of main's with the same second and subject would read as its copy
         let subject = format!("a hand-in of {file}");
-        git(&side, &["commit", "-q", "--amend", "-m", &subject]);
+        git(&side, &["commit", "-qm", &subject]);
         let sha = git(&side, &["rev-parse", "HEAD"]);
         git(&self.root, &["update-ref", STAGING, &sha]);
         sha
@@ -148,20 +149,30 @@ fn refreshes(w: &World) -> usize {
         .count()
 }
 
-// The tier's tree at `commit` as the pool brings it ([`tree`]). The pool makes it at the first ask and answers for a commit it cannot
-// be brought to; every other ask puts it there by the pool's own three commands, without its registry and settings read again.
+// The tier's tree at `commit`, standing as the pool brings it ([`tree`]): made at the first ask where the pool makes it, and brought at every
+// other, what a run left in it gone. The pool itself reads its registry, its settings and every tree's lines for that, an eighth of these tests'
+// time (S2421), so it is asked only for its own words of a commit the tree cannot be brought to.
 fn brought(common: &Path, commit: &str) -> Result<PathBuf, String> {
-    let at = common
-        .with_file_name(l7r_text::layout::WORKTREES)
-        .join("check");
-    let wanted = if commit.is_empty() { STAGING } else { commit };
-    let steps = [
-        &["cat-file", "-e", wanted][..],
-        &["reset", "-q", "--hard"],
-        &["clean", "-fdq"],
-        &["checkout", "-q", "--detach", wanted],
-    ];
-    if at.is_dir() && steps.iter().all(|a| crate::git::git(&at, a).is_some()) {
+    let root = common.parent().unwrap();
+    let at = root.join(l7r_text::layout::WORKTREES).join("check");
+    let asked = |dir: &Path, words: &[&str]| crate::git::git(dir, words).is_some();
+    let stands = |wanted: &&str| {
+        if at.is_dir() {
+            return asked(&at, &["checkout", "-q", "-f", "--detach", wanted])
+                && asked(&at, &["clean", "-fdq"]);
+        }
+        let to = at.to_string_lossy();
+        asked(root, &["worktree", "add", "-q", "--detach", &to, wanted])
+    };
+    // asked of no commit, the pool takes `staging`'s tip, or where that is gone the checkout's
+    let of_none = [STAGING, "refs/heads/main"];
+    let wanted = [commit];
+    let wanted = if commit.is_empty() {
+        &of_none[..]
+    } else {
+        &wanted
+    };
+    if wanted.iter().any(stands) {
         return Ok(at);
     }
     tree(common, commit)
@@ -680,17 +691,13 @@ fn one_bad_among(n: usize, bad: usize) {
     assert_eq!(repairs[0]["ejected"], serde_json::json!([shas[bad]]));
 }
 
+// Every place of the bad change among up to nine is tried on plain values, in `lane_base`'s `bisect/tests.rs`
+// (`one_bad_change_is_found_in_at_most_ceil_log2_n_runs`). The tier over it differs only at the chain's first change, before which `develop` is
+// run, and past it, where the changes ahead are promoted.
 #[test]
 fn one_bad_change_among_four_is_bisected_by_prefix_and_ejected() {
-    for bad in 0..4 {
+    for bad in [0, 2] {
         one_bad_among(4, bad);
-    }
-}
-
-#[test]
-fn one_bad_change_among_six_is_bisected_by_prefix_and_ejected() {
-    for bad in 0..6 {
-        one_bad_among(6, bad);
     }
 }
 

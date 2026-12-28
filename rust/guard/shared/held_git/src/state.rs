@@ -75,6 +75,8 @@ pub(super) struct Repo {
     pub config: BTreeMap<String, String>,
     // whether the refs and HEAD are written in the git directory too (`mirrored`)
     pub mirrored: bool,
+    // whether the question at hand has found its git directory standing ([`super::settled`])
+    pub seen: bool,
     // the branch HEAD names, or the commit it is detached at
     pub head: String,
     // what HEAD named before the last checkout moved it
@@ -244,10 +246,11 @@ pub(super) fn limited<'a>(tree: &'a Tree, specs: &[String]) -> Cow<'a, Tree> {
 }
 
 // The bytes of the file `at`, nothing where it cannot be read: opened, read and closed, where `std::fs::read` asks its size first and
-// reads once more past its end. Some file or other is read by nearly every command.
+// reads once more past its end. Some file or other is read by nearly every command, and most are shorter than what is asked for here: a
+// longer first read was cleared at each call, half the cost of the look at a linked tree's `.git` (S2421).
 pub(super) fn bytes(at: &Path) -> Option<Vec<u8>> {
     let mut file = std::fs::File::open(at).ok()?;
-    let mut all = vec![0; 8192];
+    let mut all = vec![0; 512];
     let read = file.read(&mut all).ok()?;
     let whole = read < all.len();
     all.truncate(read);
@@ -625,6 +628,7 @@ impl Repo {
             stood: Vec::new(),
             config: BTreeMap::new(),
             mirrored: false,
+            seen: false,
             failing: Vec::new(),
             trees: Vec::new(),
             empty: Vec::new(),

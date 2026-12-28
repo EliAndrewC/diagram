@@ -101,3 +101,17 @@
 - **Rejected**: every module's count kept from its last whole run: one more list to keep true, and wrong as soon as another change lands.
 - **Rejected**: a row for each of the ten: the number would stand for good where a line of the fixture mends it.
 - **Reopens**: a promotion red by the count over a module that one change alone took past it.
+
+## What stands around a question to the git in memory (2026-12-28, S2421)
+
+- **Weighed**: a further attempt after S2348, which mended the programs started and an answer worked out twice, and was not enough because it took the rest for the
+  tests' own work and left it here. The cause: a test of one decision runs whole steps of the tier, each step asks some 80 questions,
+  and each question paid for more than its answer. The tests rewritten on values, or what each question costs.
+- **Taken**: `slow_test_rewritten`, by the second and a part of the first. A question asked at a repository's own top looks at that one alone, where its files and git directory stand
+  there; `reset --hard` writes the files that differ; two commits compared are not looked for among the texts. The tier's tests make their tree by git alone, and one test holds that to the pool's.
+- **Taken**: one bad change's places among four and six, tried in ten worlds, are tried in two: every place among up to nine is tried on values by
+  `one_bad_change_is_found_in_at_most_ceil_log2_n_runs` of `lane_base`.
+- **Rejected**: a linked tree's `.git` file read again only where its times moved: two writes in one tick of the clock look alike, as S2370 found.
+- **Measurements**: `measurements/2026-12-28/lane-tier-questions/results.md` - 2,142 to 1,614 million instructions; the time by turns CANNOT TELL.
+  The tests stand 12.5 times above what they need. The cause under it, whole steps run for one decision, is left standing for S2457.
+- **Reopens**: the git in memory answering for a repository that had left its place, or a fault of the tier's tree that only the pool's own making shows.

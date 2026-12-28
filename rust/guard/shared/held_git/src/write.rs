@@ -447,10 +447,14 @@ impl Repo {
     // The files of `tree` written to disk. A link to a directory is left as it stands: its text is where it leads, no file's.
     pub fn write(&self, tree: &Tree) {
         for (path, text) in tree {
-            match super::put(&self.top.join(path), text) {
-                Err(e) if e.kind() == ErrorKind::IsADirectory => {}
-                wrote => wrote.unwrap(),
-            }
+            self.write_one(path, text);
+        }
+    }
+
+    fn write_one(&self, path: &str, text: &str) {
+        match super::put(&self.top.join(path), text) {
+            Err(e) if e.kind() == ErrorKind::IsADirectory => {}
+            wrote => wrote.unwrap(),
         }
     }
 
@@ -492,7 +496,14 @@ impl Repo {
         for path in left.filter(|p| !next.contains_key(*p)) {
             self.take_off(path);
         }
-        self.write(&next);
+        // a file is read for a third of what it costs to write, and most stand as HEAD has them
+        let changed = |path: &String, text: &String| {
+            let held = super::state::bytes(&self.top.join(path));
+            held.is_none_or(|held| held != text.as_bytes())
+        };
+        for (path, text) in next.iter().filter(|(p, t)| changed(p, t)) {
+            self.write_one(path, text);
+        }
         self.index = next;
         self.stages.clear();
     }

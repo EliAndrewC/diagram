@@ -414,6 +414,10 @@ impl Repo {
         let [old, path] = w.free[..] else {
             return None;
         };
+        // two commits, which most askers name: neither is looked for among the texts, whose every id that costs
+        if self.commits.iter().any(|c| c.id == old) {
+            return None;
+        }
         let text = |id: &str| self.text_of(id).filter(|_| !id.contains(':'));
         let (was, now) = (text(old)?, text(path)?);
         let plain = |f: &&str| f.starts_with("-U") || f.starts_with("--no-");

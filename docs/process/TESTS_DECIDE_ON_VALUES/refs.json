@@ -87,6 +87,10 @@
     },
     {
       "file": "rust/guard/shared/held_git/src/lib.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/lib.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
     },
     {
@@ -263,6 +267,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S2431"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2457"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -470,6 +478,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/guard/shared/held_git/src/lib.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/guard/shared/held_git/src/state.rs"
     },
     {
@@ -539,6 +551,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S2415"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S2421"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/assign.rules",
@@ -2393,6 +2409,18 @@
       "name": "rust/gate/crates/lane_tier"
     },
     {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-tier-questions/results.md",
+      "name": "S2348"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-tier-questions/results.md",
+      "name": "S2421"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-tier-questions/results.md",
+      "name": "S2457"
+    },
+    {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/CLAUDE.md",
       "name": "S2314"
     },
@@ -2933,6 +2961,10 @@
     {
       "file": "rust/guard/shared/held_git/src/lib.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/guard/shared/held_git/src/lib.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/guard/shared/held_git/src/lib.rs",

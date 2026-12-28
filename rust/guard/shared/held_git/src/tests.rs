@@ -159,6 +159,77 @@ fn a_question_is_placed_where_the_disk_has_its_directory() {
     assert_eq!(asked(at).out, at);
 }
 
+// A top asked again is answered with no look at the other repositories, so only while its own files and git directory stand there. Would catch
+// one answered for a git directory that is gone or lies elsewhere, for a tree whose files are gone, for a link put in a top's place, or for a
+// lost HEAD.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
+#[test]
+fn a_top_whose_git_directory_or_files_left_is_not_answered_from_memory_alone() {
+    let held = top("settled");
+    let made = |name: &str| {
+        let at = format!("{}/{name}", held.as_str());
+        std::fs::create_dir_all(&at).unwrap();
+        run(&at, &["init", "-q"]);
+        std::fs::write(format!("{at}/{name}.md"), "f\n").unwrap();
+        run(&at, &["add", "."]);
+        run(&at, &["commit", "-q", "-m", name]);
+        at
+    };
+    let (a, b) = (made("a"), made("b"));
+    let subject = |at: &str| answer(Path::new(at), &["log", "--format=%s"]).unwrap();
+    assert_eq!((subject(&a).out, subject(&b).out), ("a".into(), "b".into()));
+    // a linked tree's files gone, its directory in the repository left
+    let tree = format!("{a}-tree");
+    run(&a, &["worktree", "add", "-q", "--detach", &tree]);
+    assert_eq!(subject(&tree).out, "a");
+    std::fs::remove_dir_all(&tree).unwrap();
+    assert_eq!(subject(&tree).code, 128);
+    // a link in the place of a top leads to another repository
+    let away = format!("{b}-away");
+    std::fs::rename(&b, &away).unwrap();
+    std::os::unix::fs::symlink(&a, &b).unwrap();
+    assert_eq!(subject(&b).out, "a");
+    // a mirrored one without its HEAD, and one without its git directory while another stands
+    mirrored(Path::new(&a));
+    assert_eq!(subject(&a).out, "a");
+    std::fs::rename(format!("{a}/.git/HEAD"), format!("{a}/HEAD")).unwrap();
+    assert_eq!(subject(&a).code, 128);
+    let c = made("c");
+    std::fs::remove_dir_all(format!("{a}/.git")).unwrap();
+    assert_eq!(subject(&a).code, 128);
+    assert_eq!(subject(&c).out, "c");
+}
+
+// Would catch a `reset --hard` that leaves a file changed on disk as it is, or writes again one that stands as HEAD has it.
+#[test]
+fn a_hard_reset_writes_the_files_that_changed_alone() {
+    let held = top("reset-writes");
+    let at = held.as_str();
+    run(at, &["init", "-q"]);
+    for f in ["same.md", "changed.md", "gone.md"] {
+        std::fs::write(format!("{at}/{f}"), "f\n").unwrap();
+    }
+    run(at, &["add", "."]);
+    run(at, &["commit", "-q", "-m", "one"]);
+    std::fs::write(format!("{at}/changed.md"), "other\n").unwrap();
+    std::fs::remove_file(format!("{at}/gone.md")).unwrap();
+    let written = |f: &str| {
+        let m = std::fs::metadata(format!("{at}/{f}")).unwrap();
+        m.modified().unwrap()
+    };
+    let long_ago = std::time::SystemTime::UNIX_EPOCH;
+    let same = std::fs::File::options()
+        .write(true)
+        .open(format!("{at}/same.md"))
+        .unwrap();
+    same.set_modified(long_ago).unwrap();
+    assert!(run(at, &["reset", "-q", "--hard"]).ok());
+    assert_eq!(written("same.md"), long_ago);
+    for f in ["same.md", "changed.md", "gone.md"] {
+        assert_eq!(std::fs::read_to_string(format!("{at}/{f}")).unwrap(), "f\n");
+    }
+}
+
 // Would catch: a file written with no directory made for it, or a refusal of the disk's passed over.
 #[test]
 fn a_file_is_written_with_its_directory_and_read_whole() {

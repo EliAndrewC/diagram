@@ -36,12 +36,14 @@ pub(super) fn found(repos: &mut [Repo], at: &Path) {
 impl Repo {
     // Whether it is a checkout whose git directory stands away from its files, which git then finds by that directory alone.
     pub fn apart(&self) -> bool {
-        self.own == self.common && super::within(&self.own, &self.top).is_none()
+        // by their bytes, as [`super::within`]: asked of every repository at every question
+        self.own.as_os_str() == self.common.as_os_str()
+            && super::within(&self.own, &self.top).is_none()
     }
 
     // Whether it is a linked tree whose `.git` file names another place than its own directory.
     pub fn points_away(&self) -> bool {
-        if self.own == self.common {
+        if self.own.as_os_str() == self.common.as_os_str() {
             return false;
         }
         let named = super::state::bytes(&self.top.join(".git"));
