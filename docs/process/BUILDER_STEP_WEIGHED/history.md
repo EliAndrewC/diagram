@@ -163,3 +163,22 @@
 - **Rejected**: its passages on where a find is filed, `ONTO_STAGING=1`, a moot repair and `Rule unchanged:` moved to another page. The commands' own replies and
   `make builder-checks` say them, or `docs/process/feature-work/part-1.md` does.
 - **Reopens**: builders that take a turn more for the hand-in and after it than on 2026-12-28, or a report that names a task built inside its own and left open.
+
+## 2026-12-28: the fix builder's page keeps only what no command and no other page says (S2535)
+
+- **Weighed**: a further attempt after S2256 and S2279, not enough because other: the first only judged, and the second took out the repairs' passages and
+  left two rules that `common.md` or the brief say too, and a form that some fixes alone need. **The cause**: a rule was written into the
+  page of a builder's kind each time, whether or not a command that the builder runs anyway could say it at the time.
+- **Taken**: by `row_judged`, unchanged: the page goes from 4,512 bytes to 1,757. Said once now: the unseen fault's failing test and the wait for the
+  review. The line on a task built already stays, since S2532 took out the page that said it too.
+- **Taken**: the form of a small change's section is printed by `make builder-checks` beside the size, which such a builder runs before the section is
+  written. `make decide` prints it too.
+- **Taken**: what S2023 put in the page for a small change of our process goes too: `make builder-checks` names the entry, the citation and the trigger in one line.
+- **Rejected**: the form in `make decide` alone, as the reader named it. It would cost those builders a second run of it, which is dearer than the reading.
+- **Rejected**: the cause's three lines left to `make decide`. Its aims ask whether the cause goes, and not for the other sites that share it.
+- **Taken**: the two counts the reader missed stand in the row. 7 of 242 changes under 100 lines had a review (`measurements/2026-12-28/s2535-small-sent-to-review/`).
+- **Taken**: the page says "your checks", which the brief names, and not the command (repair r756): a refused row that names one more command than
+  it did asks more, and promotion refused it (check-4485). Cut so, the row asks less in everything, and its refusal stands until a reader is asked again.
+- **Taken**: by `own_page_told`, changed: such a row is told of in its builder's tree. Promotion's red was the first word of it.
+- **Rejected**: a refusal that falls once the answers change. A refused row could then be reworded past its reader (S2438).
+- **Reopens**: over 1 in 12 of the changes under the bound sent to a review, or a reader's refusal of the row as it stands now.

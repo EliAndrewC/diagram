@@ -11,10 +11,6 @@
     },
     {
       "file": "docs/instructions/builder/fix.md",
-      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed -->"
-    },
-    {
-      "file": "docs/instructions/builder/fix.md",
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->"
     },
     {
@@ -156,6 +152,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/small.rs",
@@ -418,6 +422,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S2303"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S2535"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -719,10 +727,6 @@
     },
     {
       "file": "docs/instructions/builder/fix.md",
-      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
-    },
-    {
-      "file": "docs/instructions/builder/fix.md",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
     },
     {
@@ -924,6 +928,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/tests.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/small.rs",

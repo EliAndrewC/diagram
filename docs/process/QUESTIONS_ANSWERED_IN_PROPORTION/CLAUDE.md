@@ -20,12 +20,12 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   `**Small change.**` (`PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`),
   so too where it changes tests, documents or comments alone, `specs/` apart. The tree's diff decides, at `make decide` and again at the
   hand-in, which asks for them all where the change grew. A refusal over a section with that word opens with the lines counted and the
-  setting, and the builder's checks print both on a green run. Under ten lines without that word a plan review runs, is given the diff, and
+  setting, and the builder's checks print both on a green run, with the form of such a section where the size allows it and none says so yet. Under ten lines without that word a plan review runs, is given the diff, and
   rules on the three aims by name from it and the task's line. A tick by hand has no such diff and asks.
 - `new_guard_asked_two`: a small change that makes a guard, or gives one a refusal it did not have, still answers questions 4 (what it costs
   on an ordinary day) and 6 (whether whoever it stops can do what it asks) of `hooks.md`, in one line of its section,
   `**Guard.** (4) ... (6) ...`. A small change to a guard that adds no refusal owes neither. Until `make decide` asks for the line, its
-  builder writes it by `fix.md`.
+  builder writes it by the form that `make builder-checks` prints with the size.
 - `aims_answered_unreviewed`: a small change whose section says `**Small change.**` has no plan review, so its builder answers the aim's
   three, in one paragraph `**Aims.** (1) ... (2) ... (3) ...` or in the list, asked at `make decide` and at the hand-in; a part left out,
   or a paragraph that names nothing to look up, is refused. The paragraph is the host's alone: a task built inside that section answers its

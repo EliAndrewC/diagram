@@ -357,11 +357,14 @@ pub fn aims_refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> O
         |h| format!("{task} is built in {h}'s section, which says small change"),
     );
     let form = host.map_or_else(
-        || "One paragraph does, `**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away>`, in place of every question list".to_owned(),
+        || format!("One paragraph does, {AIMS_FORM}, in place of every question list"),
         |h| format!("The `**Aims.**` paragraph there answers for {h} alone: {task}'s three are answered in {task}'s own list, {}", list_form()),
     );
     Some(format!("{lead}, so no plan review rules on its three aims and its builder answers them - {}. {form}. {}{sum}", whys.join("; "), an_answer()))
 }
+
+// The form of a small change's aims.
+pub(crate) const AIMS_FORM: &str = "`**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away>`";
 
 // How a question and its answer are written in a list, as [`titled`] and [`read`] know them.
 fn list_form() -> String {

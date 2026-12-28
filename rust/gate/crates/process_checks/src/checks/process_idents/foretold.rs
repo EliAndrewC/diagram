@@ -9,8 +9,8 @@ use std::path::Path;
 
 use l7r_gate_plan::plan::questions::{aims_refusal, refusal};
 use l7r_gate_plan::plan::{
-    approach_refusal, builds, not_small, replaces_plan_review, size_note, small_change,
-    task_section,
+    approach_refusal, builds, not_small, replaces_plan_review, says_small_change, size_note,
+    small_change, task_section,
 };
 use l7r_records::features::task_view;
 use l7r_text::names::{own, STANDALONE};
@@ -71,6 +71,8 @@ fn told_of(root: &Path, changed: &[String], hold: &builder_pool::Tree) -> String
             task_view::hold_named(&root.join(home), &ids);
         }
     }
+    // a section that says small change is told its size and not its form again
+    let mut said = false;
     let mut whys = finished::owed_of(root, changed, &hold.feature, &hold.tasks, "");
     for held in &hold.tasks {
         let (feature, task) = own(&hold.feature, held);
@@ -80,13 +82,17 @@ fn told_of(root: &Path, changed: &[String], hold: &builder_pool::Tree) -> String
             feature
         };
         let home = dirs.iter().find(|(f, _)| f == feature);
-        whys.extend(home.map_or_else(Vec::new, |(_, d)| section_owes(root, &root.join(d), task)));
+        let Some(dir) = home.map(|(_, d)| root.join(d)) else {
+            continue;
+        };
+        said |= task_section(&dir, task).is_some_and(|(_, s)| says_small_change(&s));
+        whys.extend(section_owes(root, &dir, task));
     }
     let told: String = whys.iter()
         .map(|why| format!("check-process-idents: not refused here, but the hand-in will refuse it unless this is a build half: {why}\n"))
         .collect();
     // past the builder's review tier no section is written
     let planned = l7r_lane_facts::knobs::review_tier_at(root).at_builder();
-    let size = Some(size_note(root)).filter(|s| planned && !s.is_empty());
+    let size = Some(size_note(root, said)).filter(|s| planned && !s.is_empty());
     size.map_or_else(String::new, |s| format!("check-process-idents: {s}\n")) + &told
 }

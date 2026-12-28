@@ -405,6 +405,21 @@ fn refused(r: &Value, before: Option<&Value>) -> Option<String> {
     })
 }
 
+// A line for each of `rows` that promotion will refuse so, against those of `before`.
+// PROCESS: BUILDER_STEP_WEIGHED.own_page_told
+pub(super) fn told_refused(rows: &[Value], before: &[Value]) -> Vec<String> {
+    let now = rows
+        .iter()
+        .filter(|r| refused(r, row(before, name(r))).is_some());
+    now.map(|r| {
+        format!(
+            "md-size: note - {:?} was refused by its reader, and its row in {LIST} now asks more than it did, which turns promotion red: take the step out, or have the row name no command, byte or minute it did not\n",
+            name(r)
+        )
+    })
+    .collect()
+}
+
 // What is said of a row that wants a reader and that nobody was asked of.
 fn unjudged(r: &Value) -> String {
     format!("{:?} is new or asks more than it did, and no reader has adopted the answers its row holds, nor was one asked: the coordinating session dispatches builder-step-check on it, then make builder-step-judged STEP={:?} VERDICT=adopt|refuse BY=<the reader>", name(r), name(r))

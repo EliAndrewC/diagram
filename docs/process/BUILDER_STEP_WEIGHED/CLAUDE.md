@@ -31,7 +31,7 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
   that runs on a day after its verdict is past the limit.
 - `own_page_told`: a change that itself asks more of builders than the rows say is told so in its builder's tree, by the size check, which
   runs there already: a page taken past its row by its bytes, with how much to cut, or by a command it names; a new page
-  with no row; a step of the two commands with no row; a command the brief names, or a file it points to, that its row lacks. It is a note: nothing turns red and no verdict is waited
+  with no row; a step of the two commands with no row; a command the brief names, or a file it points to, that its row lacks; a refused row made to ask more. It is a note: nothing turns red and no verdict is waited
   for. What another change added is not told, nor a row that waits for its reader's verdict.
 - `waits_apart`: each row says whether the builder waits on the step (`blocking`), works beside it (`parallel`, with what in the
   logs shows it) or that nobody measured which (`not measured`). A row that says none of the three, or `parallel` with nothing

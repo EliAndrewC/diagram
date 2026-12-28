@@ -9,7 +9,7 @@
 // green run, of which the correctness tier files a task (`lane_tier`'s `snapshot/ruled.rs`).
 //
 // One thing is told sooner: a change that takes a page builders read past its row, or adds a step or an ask of the brief that no row
-// covers, hears so from `check md-size`, which runs in its tree already ([`told`]). It is a note: no red, no verdict waited for.
+// covers, or has a refused row ask more, hears so from `check md-size`, which runs in its tree already ([`told`]). It is a note: no red, no verdict waited for.
 //
 // - `ran.rs`: the steps the tree's own recipe, hand-in, brief and builder files hold.
 // - `list.rs`: the list read, and what is wrong with it.
@@ -66,7 +66,20 @@ pub(super) fn told(root: &Path, since: &str, changed: &[(String, Option<String>)
     let anew =
         ran::added(root, since).and_then(|new| Ok(list::told_anew(&list::read(root)?, &new)));
     // what cannot be read is promotion's to say
-    pages_told(root, since, changed) + &anew.ok().flatten().unwrap_or_default()
+    pages_told(root, since, changed)
+        + &anew.ok().flatten().unwrap_or_default()
+        + &refused_told(root, since)
+}
+
+// The rows a reader refused that the change since `since` has ask more than they did, which turn promotion red: check-4485 was the first word of one.
+// PROCESS: BUILDER_STEP_WEIGHED.own_page_told
+fn refused_told(root: &Path, since: &str) -> String {
+    let before = l7r_gate_core::record::repo::git_show(root, since, LIST);
+    let Some(before) = before.and_then(|t| list::parsed(&t)) else {
+        return String::new();
+    };
+    let rows = list::read(root).unwrap_or_default();
+    list::told_refused(&rows, &before).concat()
 }
 
 // What `changed`, each document a change touches with the path a move took it from, asks of every builder past its row, a line a page.

@@ -188,3 +188,10 @@
   told that `any work` is no sort of work. A list with no question under its heading is now called that.
 - **Rejected**: a second paragraph: a section would hold two of one name, and which task each answers for would have to be read from it.
 - **Reopens**: a built-in task refused again for the form of its aims after it wrote what the refusal gave.
+
+## 2026-12-28: the form of a small change's section is printed with its size (S2535)
+
+- **Weighed**: the form in every fix builder's page, or printed to the builder whose work is under the bound.
+- **Taken**: the second, by `small_change_asked_none`: `make builder-checks` and `make decide` print it until a section says small change, for a change of
+  documents alone too. The page was refused by its reader as too much for every builder (`BUILDER_STEP_WEIGHED`, S2535).
+- **Reopens**: small changes sent to a review, or sections of the form refused for a line the printed form lacks.

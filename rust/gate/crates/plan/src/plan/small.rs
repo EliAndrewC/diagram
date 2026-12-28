@@ -28,6 +28,7 @@ use l7r_lane_facts::knobs;
 use l7r_os::plan_text::task_sections;
 
 use super::checklist::{builders, lands_code, says_small_change};
+use super::questions::AIMS_FORM;
 use super::sections::re;
 
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
@@ -292,15 +293,30 @@ fn why_not(lines: Option<usize>, most: usize) -> String {
     }
 }
 
-// What is said of the size of the work in the tree `root` before its section is written, "" where no code line is changed.
+// What is said of the size of the work in the tree `root` before its section is written, "" where nothing outside `specs/` is changed; with
+// the form of a small change's section where the size allows one and `said`, that a section says so already, does not hold.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
 #[must_use]
-pub fn size_note(root: &Path) -> String {
-    let lines = tree_lines(root).filter(|n| *n > 0);
-    let most = reviewed_from(root).max(UNDER);
-    lines.map_or_else(String::new, |n| {
-        format!("this tree changes {n} code lines ({COUNTED}); a section may say `**Small change.**` under {most} (`small-change-lines`)")
-    })
+pub fn size_note(root: &Path, said: bool) -> String {
+    let Some(work) = whole(root).filter(|w| !w.diff.is_empty()) else {
+        return String::new();
+    };
+    let (n, most) = (work.lines, reviewed_from(root).max(UNDER));
+    let form = if said || n >= most {
+        String::new()
+    } else {
+        format!("; {}", form())
+    };
+    format!("this tree changes {n} code lines ({COUNTED}); a section may say `**Small change.**` under {most} (`small-change-lines`){form}")
+}
+
+// The section of a small change, for a builder whose work is one and whose section does not say so yet. It stood in every fix builder's page
+// (S2535); what a process rule asks beside it, `make decide` says.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+fn form() -> String {
+    format!("such a section owes no plan review and is two lines, a blank line between, in place of the stub's Approach block and question lists (keep and answer `Questions: Process change` where the task's `rule` names a rule):\n`**Small change.** <what changed and why>`\n{AIMS_FORM}\nand where it applies: a new guard or refusal, `**Guard.** (4) <...> (6) <...>` by docs/process/question-lists/hooks.md; a speed-up, `**Should take.** <each thing with its size or count and its rate, and the sum in processor seconds>; <n> times above`")
 }
 
 // The tasks the pool's log holds the tree `root` for whose work is a small change, each by its own section of `plan`.

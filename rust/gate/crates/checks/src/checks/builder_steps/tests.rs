@@ -470,6 +470,29 @@ fn a_change_is_told_of_a_file_it_points_builders_to_and_of_a_step_taken_out() {
     assert!(!told(&w).contains("anew"));
 }
 
+// CHECK-4485 REPLAYED, small: a refused row cut in its minutes that names one more command. Would catch its builder told of nothing till promotion's red.
+// Asserts BUILDER_STEP_WEIGHED.own_page_told
+#[test]
+fn a_change_is_told_in_its_own_tree_of_a_refused_row_it_has_ask_more() {
+    let w = World::new("steps-own-refused");
+    let step = "builder-done: apply";
+    assert_eq!(w.ask(&["--judge", step, "refuse", "r1"]).code, 0);
+    git(w.root(), &["commit", "-qam", "refused"]);
+    let mut rows = w.rows();
+    assert_eq!(rows[1]["step"], step);
+    rows[1]["minutes_day"] = json!(0.5);
+    w.list(&rows);
+    assert_eq!(told(&w), "", "a refused row that asks less");
+    rows[1]["commands"] = json!(["anew"]);
+    w.list(&rows);
+    let said = told(&w);
+    let want = "\"builder-done: apply\" was refused by its reader, and its row in";
+    assert!(said.contains(want) && said.lines().count() == 1, "{said}");
+    w.refused(&["was refused by its reader (r1)"]);
+    git(w.root(), &["commit", "-qam", "another's row"]);
+    assert_eq!(told(&w), "", "what another left is no word to this change");
+}
+
 // CHECK-4212 REPLAYED, small: a page past its row by what others left and this change added to. The size check tells the change of its own
 // growth and its own new command, stays green, and says nothing of another's, of a page made smaller or of a list it cannot read.
 // Asserts BUILDER_STEP_WEIGHED.own_page_told
