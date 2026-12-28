@@ -30,7 +30,7 @@
 use std::path::Path;
 
 use l7r_text::regex::Lazy;
-use serde_json::Value;
+use serde_json::{Map, Value};
 
 use super::{backward, blank, get, matches_any, owed, re, read_state, short, write_fields};
 use super::{said, words, CODE, FENCE, FILTER, ITEM, QUOTED};
@@ -530,6 +530,16 @@ pub(crate) fn filter_out(clone: &Path, out: bool) {
     write_fields(clone, &[("filter_out", mark)]);
 }
 
+// When the `escalation-check` that is still out was dispatched, in seconds; none where none is.
+fn filter_since(state: &Map<String, Value>) -> Option<u64> {
+    get(state, "filter_out").parse().ok()
+}
+
+// Whether an `escalation-check` is out at `now` and not yet overdue: a Stop asks for no verdict that it is about to bring.
+pub(super) fn filter_awaited(state: &Map<String, Value>, now: u64) -> bool {
+    filter_since(state).is_some_and(|at| now < at + owed::wait_minutes() * 60)
+}
+
 fn clear(clone: &Path) {
     let none = String::new;
     write_fields(
@@ -583,12 +593,11 @@ fn promise_rule(
         Some(text)
     };
     let ruled = owed::rulings_since(clone, &get(&state, "promise_at"));
-    let out = get(&state, "filter_out").parse::<u64>().ok();
-    if let (true, true, Some(at)) = (ruled.is_empty(), filtered, out) {
-        let wait = owed::wait_minutes();
-        if owed::now() < at + wait * 60 {
+    if ruled.is_empty() && filtered && filter_since(&state).is_some() {
+        if filter_awaited(&state, owed::now()) {
             return None;
         }
+        let wait = owed::wait_minutes();
         return block("check-not-back", format!("STANDING PROMISE, ITS CHECK NOT BACK: escalation-check, dispatched over {wait} minutes ago, has returned no ruling on:\n{open}\nDispatch it again (`MODE: PROMISE`, each line) and record each ruling: make promise-ruled RULING=<its ruling> PROMISE=\"<its words>\" NAMED=\"<the guard or the task>\"\nNo standing change in it? A line of the final message starting `PROMISE_OK: <reason: 2+ words, 8+ characters>`."));
     }
     // a ruling recorded with no dispatch is named as such: told only that it is not ruled, the session would record the ruling again in

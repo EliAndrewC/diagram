@@ -4,7 +4,7 @@
 use serde_json::json;
 use std::path::{Path, PathBuf};
 
-use super::{may_answer, note, stop, RETURN};
+use super::{may_answer, note, stop, write_fields, RETURN};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::iso::epoch;
 use l7r_os::session::Session;
@@ -82,7 +82,7 @@ fn his_return_is_handed_the_whole_list_and_the_day_s_first_answer_the_rest() {
         assert!(ok, "{back}");
     }
     let refused = end(&root, "It went well.", t + 3.3 * HOUR);
-    assert!(refused.contains("Q1 (normal): which wall") && refused.contains("Q2 (know)"));
+    assert!(refused.contains("Q1 (normal): which wall") && !refused.contains("Q2"));
 }
 
 // Asserts GM_REVIEW_AFTER_LANDING.whole_list_on_return.
@@ -155,4 +155,72 @@ fn a_question_his_message_may_answer_is_closed_or_put_to_him_again() {
     let q = open(&root).remove(0);
     assert!(may_answer(&q, "make the doors of the granary taller") && may_answer(&q, "q2: tall"));
     assert!(!may_answer(&q, "the doors") && !may_answer(&q, "T1"));
+}
+
+// Q11 of 2026-12-28: each reworded end was refused, eight in 86 seconds, while the check that alone could settle it ran.
+// Asserts GM_REVIEW_AFTER_LANDING.said_until_answered.
+#[test]
+fn a_question_whose_check_is_out_is_not_refused_until_the_check_is_back_or_late() {
+    let (_d, root, common) = world("gmq-check");
+    let t = epoch(NOW);
+    let ask_owed = |question, level| {
+        let new = New {
+            question,
+            source: "s",
+            level,
+            about: "walls",
+            waits: "",
+        };
+        ask(&common, &new, NOW).unwrap()
+    };
+    ask_owed("which wall is his?", Level::Normal);
+    let _ = note(&root, "go", HIS, t);
+    assert!(end(&root, "One.", t + 1.0).contains("owed escalation-check"));
+    let out = |at: String| write_fields(&root, &[("filter_out", at)]);
+    out(stamp_s(t + 2.0));
+    for (i, said) in ["Two.", "Three.", "Four."].into_iter().enumerate() {
+        let at = t + 3.0 + f64::from(u8::try_from(i).unwrap());
+        assert_eq!(end(&root, said, at), "");
+    }
+    // an urgent one is said first and judged after
+    let urgent = ask_owed("stop the costly run?", Level::Urgent);
+    let refused = end(&root, "Five.", t + 9.0);
+    assert!(refused.contains("Q2 (urgent)") && !refused.contains("Q1"));
+    close(&common, &urgent, "overtaken", &[], NOW).unwrap();
+    // one his message may answer can be closed whether or not its check is out
+    let _ = note(&root, "the walls: west", HIS, t + 10.0);
+    assert!(end(&root, "Six.", t + 11.0).starts_with("HIS MESSAGE MAY ANSWER Q1"));
+    let _ = note(&root, "go", HIS, t + 12.0);
+    // a check that is late, and one that is back with no verdict recorded
+    assert!(end(&root, "Seven.", t + 700.0).contains("Q1 (normal)"));
+    out(String::new());
+    assert!(end(&root, "Eight.", t + 13.0).contains("Q1 (normal)"));
+    // a kept one is his, whatever other check is out
+    out(stamp_s(t + 14.0));
+    keep(&common, "Q1", "his", None, NOW).unwrap();
+    assert!(end(&root, "Nine.", t + 15.0).contains("Q1 (normal)"));
+}
+
+// The time `t` as the guards' state holds a dispatch's.
+fn stamp_s(t: f64) -> String {
+    format!("{t:.0}")
+}
+
+// Asserts GM_REVIEW_AFTER_LANDING.said_until_answered and GM_REVIEW_AFTER_LANDING.answer_closes.
+#[test]
+fn a_know_question_is_handed_over_at_his_message_and_refused_at_no_end() {
+    let (_d, root, common) = world("gmq-know");
+    let t = epoch(NOW);
+    asked(&common, "told: the gate is wider", Level::Know, "gates");
+    let handed = note(&root, "how wide are the gates?", HIS, t).unwrap();
+    let ok = handed.contains("Q1 (know)") && handed.contains("HIS MESSAGE MAY ANSWER Q1");
+    assert!(ok, "{handed}");
+    assert_eq!(end(&root, "Done.", t + 1.0), "");
+    // never said, so his next message hands it over again
+    assert!(note(&root, "go", HIS, t + 2.0)
+        .unwrap()
+        .contains("Q1 (know)"));
+    // said in passing, it is recorded as any other
+    assert_eq!(end(&root, "Q1: told, the gate is wider now", t + 3.0), "");
+    assert_eq!(read(&common)[0].times, 1);
 }

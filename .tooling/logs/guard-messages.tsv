@@ -770,6 +770,7 @@ dd92152dba951b3e	PASS	399	check-bundle-hooks	refuse	message-check aeb5890c3b0eee
 ddd9cf02b42d7d1c	PASS	587	guard-file-hooks	refuse	ad09236f2dad77e71		BLOCKED: <path> is the work budgets, written only by the budget targets
 ddfdbadff60e8d36	PASS	383	review-round-hooks	notice	ae982a05cc49f6ccd		review-round: this dispatch was rewritten into MODE N round N of feature
 de6a8a4caa5ba68b	BASELINE	686	download-copy-hooks	refuse	unreviewed - download-copy, its refusals reworded by S96 alone, a family of 1 keys: 1 shown in its busiest 7 days, 686 characters at most, under 1 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: writing the GM's copy of the download list. <path> is the
+de73750ff13c3226	PASS	502	escalation-hooks	refuse	message-check ae8c9ad3ff527d1a5		QUESTIONS WAIT ON THE GM and your final message does not put
 de8addf365912b8f	PASS	568	conflict-marker-hooks	refuse	a8813ce23088ac10d		BLOCKED: this would stage or commit a file that still carries a
 de9740eef17a429b	PASS	977	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: this builder's context is N tokens, past the cap of N:
 de9adc32fa0028d3	FAIL	1005	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: a backtick span that bash will EXECUTE: `make done`. Inside double

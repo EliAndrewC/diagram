@@ -19,10 +19,11 @@ Work lands before the GM reviews it, and what waits for him reaches one queue th
   carries the whole open list, most urgent first.
 - `said_until_answered`: an open question is said to him again, by its id with the question: an `urgent` one in every answer to him and
   at least hourly while he is about, any other in the first answer to him of each day. A final message that leaves out one that is due is
-  refused once.
+  refused once. Never refused: a `know` one, which waits for his next message; and, while an `escalation-check` is out, at most 10
+  minutes, one not yet judged that is not `urgent`.
 - `answer_closes`: when a message of his answers a question, close it with `make gm-answered ID= WORDS= WHERE=`, his words written first
   into the task or file they change. One that events have settled: `make gm-overtaken ID= REASON=`. A final message that neither closes
-  nor names a question his message may answer is refused once.
+  nor names a question his message may answer is refused once, a `know` one excepted.
 - `seen_by_his_word`: a question is not seen because it was sent. `make gm-seen IDS= WORDS=` closes `know` ones when he says that he has
   seen them; any other waits for his answer.
 - `ready_task_named`: a task held for the GM becomes his when the tasks it waits on have landed and his open question is all that holds

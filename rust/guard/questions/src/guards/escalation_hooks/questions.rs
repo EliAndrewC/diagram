@@ -4,7 +4,8 @@
 // - At his message the prompt hook hands the session the questions its answer must carry: the whole open list where he is back after hours
 //   away, else those due that day. It names too the ones his message may answer, for the session to close.
 // - At the Stop each question the final message puts to him is recorded as said, and the message is refused, once a message, while one that
-//   is due is not in it, or one his message may answer is neither closed nor in it.
+//   is due is not in it, or one his message may answer is neither closed nor in it. A `know` one is never refused: it waits for his next
+//   message. Nor is one refused as due whose `escalation-check` is out, since only the check's return can settle it.
 
 use std::path::Path;
 
@@ -12,10 +13,10 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::iso::{epoch, now, utc};
 use l7r_os::session::Session;
-use l7r_records::gm_questions::{self as list, Question, Turn};
+use l7r_records::gm_questions::{self as list, Level, Question, Status, Turn};
 use l7r_text::regex::Lazy;
 
-use super::{get, gm_last_at, message_key, re, read_state, refuse_stop, write_fields};
+use super::{get, gm_last_at, message_key, promise, re, read_state, refuse_stop, write_fields};
 
 // The guards' state's fields: whether the GM opened the turn, whether his message was a return, and the ids it may answer.
 const HIS: &str = "gm_turn";
@@ -43,14 +44,19 @@ fn knob(name: &str, default: f64) -> f64 {
         .unwrap_or(default)
 }
 
-// The time `t` as the list writes one.
+// The time `t` in whole seconds.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_sign_loss,
     reason = "a clock's seconds, never negative"
 )]
+fn whole(t: f64) -> u64 {
+    t as u64
+}
+
+// The time `t` as the list writes one.
 fn stamp(t: f64) -> String {
-    utc(t as u64)
+    utc(whole(t))
 }
 
 // The turn as the guards' state in `clone` has it, `since` the GM's last message.
@@ -181,7 +187,9 @@ pub(super) fn stop(event: &Event, session: &Session, clone: &Path, at: f64) -> V
     }
     let input = &event.input;
     let (said, key) = (field(input, "last_assistant_message"), message_key(input));
-    let (put, unput): (Vec<&Question>, Vec<&Question>) = open.iter().partition(|q| q.put_in(said));
+    let (put, mut unput): (Vec<&Question>, Vec<&Question>) =
+        open.iter().partition(|q| q.put_in(said));
+    unput.retain(|q| q.level != Level::Know);
     let ids: Vec<String> = put.iter().map(|q| q.id.clone()).collect();
     let _ = list::say(&common, &ids, &key, &stamp(at));
     let state = read_state(clone);
@@ -195,10 +203,13 @@ pub(super) fn stop(event: &Event, session: &Session, clone: &Path, at: f64) -> V
     }
     let now = turn(clone, since, at);
     let answers = get(&state, ANSWERS);
+    let judging = promise::filter_awaited(&state, whole(at));
+    // an urgent one is said to him first and judged after
+    let awaits = |q: &Question| judging && q.status == Status::Owed && q.level != Level::Urgent;
     let due: Vec<&Question> = unput
         .iter()
         .copied()
-        .filter(|q| list::due(q, &now))
+        .filter(|q| list::due(q, &now) && !awaits(q))
         .collect();
     let left: Vec<&str> = unput
         .iter()

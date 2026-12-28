@@ -201,3 +201,15 @@
 - **Rejected**: the list alone: the reading would still say that nothing but his answer holds a task which the day holds too.
 - **Taken**: the question asked last, `ready_task_named`, its words unchanged. Found by reading; no such task was open that day.
 - **Reopens**: a task told to him while something else its line names still holds it.
+
+## A refusal that only the running check could answer (2026-12-28, S2461)
+
+- **Weighed**: a further attempt after S1530, not enough because the rule was too loose: it refused a final message once for each wording,
+  over any question not yet said, so Q11, `know` and unjudged, was refused eight times from 14:48:17Z to 14:49:43Z, seven of them after its
+  `escalation-check` had been dispatched at 14:48:26Z. The check came back at 14:50Z and cut the question.
+- **Rejected**: one refusal a question for each message of his: a kept question left out of the next end too would then go unsaid.
+- **Rejected**: an unjudged question never refused: nothing would ask for its check.
+- **Taken**: `said_until_answered` and `answer_closes`: no refusal over a `know` question, and none over an unjudged one while a check is
+  out, for the 10 minutes a promise's check has. An `urgent` one is still refused, being said first and judged after. One his message may
+  answer is too, since the session can close it without the check.
+- **Reopens**: a `know` question that he was not told of on a day he wrote; or a refusal repeated over a question whose check is out.

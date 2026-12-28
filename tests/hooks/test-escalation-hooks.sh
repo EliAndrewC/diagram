@@ -651,7 +651,7 @@ printf '%s\n' '{"utc": "2026-12-01T00:00:00Z", "id": "Q1", "event": "asked", "qu
 out=$(prompted "I'm back. S77 looks fine.")
 seen out -q "THE GM IS BACK" && seen out -qF "Q1 (normal; waits on it: S78): which wall is his?" && seen out -q "Q2 (know)" && seen out -q "HIS MESSAGE MAY ANSWER Q1" && ok "his return hands the session the whole open list, and the question he may have answered" || no "his return was handed no list" "$out"
 rc=0; final_stop 'All of it landed.' || rc=$?
-[ "$rc" -eq 2 ] && grep -q "QUESTIONS WAIT ON THE GM" "$HOOK_ERR" && grep -q "HIS MESSAGE MAY ANSWER Q1. Close each" "$HOOK_ERR" && ok "...and an answer to him that leaves them out is refused" || no "an answer without the list passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+[ "$rc" -eq 2 ] && grep -q "QUESTIONS WAIT ON THE GM" "$HOOK_ERR" && grep -q "HIS MESSAGE MAY ANSWER Q1. Close each" "$HOOK_ERR" && ! grep -q "Q2" "$HOOK_ERR" && ok "...and an answer to him that leaves them out is refused, but not for the know one" || no "an answer without the list passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 rm -f "$FIXG/l7r-gm-questions.jsonl"
 rm -f "$TURNS"
 
