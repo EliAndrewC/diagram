@@ -1,18 +1,10 @@
 // The cohort's workers from the processors and the memory the gate leaves.
 
-use std::time::SystemTime;
-
 use l7r_gate_core::ci::fixtures::{put, scratch};
 
 use super::super::tests::fx;
-use super::{cpus_online, py_int, second, shared_free_mb};
-
-fn now() -> f64 {
-    SystemTime::now()
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .unwrap()
-        .as_secs_f64()
-}
+use super::{cpus_online, py_int, second};
+use l7r_gate_memory::mem_limit::{write, FILE, USED};
 
 #[test]
 fn the_processors_online_are_counted_from_the_kernel_s_list() {
@@ -39,52 +31,6 @@ fn an_int_is_read_as_python_reads_one() {
 }
 
 #[test]
-fn the_shared_cap_is_read_from_the_newest_fresh_notice_that_carries_it() {
-    let dir = scratch("mem-watch");
-    let mw = dir.join("mw");
-    assert_eq!(shared_free_mb(&mw, now()), Ok(None));
-    put(&mw, "latest", "\n");
-    assert!(shared_free_mb(&mw, now()).is_err());
-    put(&mw, "latest", "x\n");
-    assert_eq!(shared_free_mb(&mw, now()), Ok(None));
-    std::fs::write(mw.join("latest"), [0xff]).unwrap();
-    assert_eq!(shared_free_mb(&mw, now()), Ok(None));
-    put(&mw, "latest", "6 rest\n");
-    // a notice whose file is gone between the listing and its stat: passed over
-    std::fs::create_dir_all(mw.join("events")).unwrap();
-    std::os::unix::fs::symlink(mw.join("nowhere"), mw.join("events/6.txt")).unwrap();
-    put(
-        &mw,
-        "events/1.txt",
-        "working set is 8.5 of their shared 10 GB\n",
-    );
-    put(&mw, "events/2.txt", "memguard killed a process\n");
-    std::fs::create_dir_all(mw.join("events/3.txt")).unwrap();
-    put(
-        &mw,
-        "events/7.txt",
-        "working set is 1 of their shared 10 GB\n",
-    );
-    put(
-        &mw,
-        "events/x.txt",
-        "working set is 1 of their shared 10 GB\n",
-    );
-    put(&mw, "events/5.log", "");
-    assert_eq!(shared_free_mb(&mw, now()), Ok(Some(1536)));
-    assert_eq!(shared_free_mb(&mw, now() + 10_000.0), Ok(None));
-    put(
-        &mw,
-        "events/2.txt",
-        "working set is 1.2.3 of their shared 10 GB\n",
-    );
-    assert!(shared_free_mb(&mw, now()).is_err());
-    put(&mw, "events/2.txt", "nothing\n");
-    put(&mw, "events/1.txt", "nothing\n");
-    assert_eq!(shared_free_mb(&mw, now()), Ok(None));
-}
-
-#[test]
 fn the_memory_free_is_the_least_of_the_host_the_cgroup_and_the_shared_cap() {
     let mut fx = fx("mem-free");
     let cg = fx.land.cgroup.clone();
@@ -104,39 +50,21 @@ fn the_memory_free_is_the_least_of_the_host_the_cgroup_and_the_shared_cap() {
     std::fs::write(&fx.land.meminfo, "MemAvailable: 10240000 kB\n").unwrap();
     put(&cg, "memory.max", "max\n");
     assert_eq!(fx.land.memory_free_mb(), Ok(10000));
-    put(&cg, "memory.max", "4294967296\n");
-    assert_eq!(fx.land.memory_free_mb(), Ok(10000));
-    put(&cg, "memory.current", "1073741824\n");
-    assert_eq!(fx.land.memory_free_mb(), Ok(10000));
-    put(
-        &cg,
-        "memory.stat",
-        "active_file 1\ninactive_file 1073741824\n",
-    );
-    assert_eq!(fx.land.memory_free_mb(), Ok(4096));
-    put(&cg, "memory.stat", "anon 1\n");
-    assert_eq!(fx.land.memory_free_mb(), Ok(3072));
-    put(&cg, "memory.stat", "inactive_file x\n");
-    assert_eq!(fx.land.memory_free_mb(), Ok(10000));
-    put(&cg, "memory.stat", "inactive_file \n");
-    assert!(fx.land.memory_free_mb().is_err());
-    put(&cg, "memory.stat", "anon 1\n");
-    put(&cg, "memory.current", "lots\n");
-    assert_eq!(fx.land.memory_free_mb(), Ok(10000));
-    put(&cg, "memory.current", "1073741824\n");
-    put(&cg, "memory.max", "big\n");
-    assert_eq!(fx.land.memory_free_mb(), Ok(10000));
-    put(&fx.land.memwatch, "latest", "1\n");
-    put(
-        &fx.land.memwatch,
-        "events/1.txt",
-        "working set is 9 of their shared 10 GB\n",
-    );
-    assert_eq!(fx.land.memory_free_mb(), Ok(1024));
+    // the file cache, active too, is free: what S2044 found counted as in use
+    put(&cg, "memory.max", "8589934592\n");
+    let stat = "anon 1073741824\nactive_file 5368709120\ninactive_file 1\n";
+    put(&cg, "memory.stat", stat);
+    put(&cg, "memory.current", "6442450945\n");
+    assert_eq!(fx.land.memory_free_mb(), Ok(7168));
+    assert_eq!(fx.land.cohort_jobs(), Ok((7, 7168)));
+    // the shared limit and the containers' use of it, as the sampler wrote them
+    std::fs::create_dir_all(&fx.land.slots).unwrap();
+    write(&fx.land.slots, FILE, 8 << 30);
+    write(&fx.land.slots, USED, 7 << 30);
     assert_eq!(fx.land.cohort_jobs(), Ok((2, 1024)));
     fx.land.cpus = None;
-    std::fs::remove_file(fx.land.memwatch.join("latest")).unwrap();
-    assert_eq!(fx.land.cohort_jobs(), Ok((2, 10000)));
-    put(&fx.land.memwatch, "latest", "\n");
+    std::fs::remove_dir_all(&fx.land.slots).unwrap();
+    assert_eq!(fx.land.cohort_jobs(), Ok((2, 7168)));
+    std::fs::write(&fx.land.meminfo, "MemAvailable:\n").unwrap();
     assert!(fx.land.cohort_jobs().is_err());
 }

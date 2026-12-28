@@ -442,7 +442,7 @@ fn landing(dir: TempDir) -> Fx {
     land.claims_wait = Duration::from_millis(400);
     land.claims_poll = land.claims_wait / 2;
     land.cgroup = dir.join("cgroup");
-    land.memwatch = dir.join("memwatch");
+    land.slots = dir.join("slots");
     land.meminfo = dir.join("meminfo");
     land.cpus = Some(16);
     land.boxes = false;

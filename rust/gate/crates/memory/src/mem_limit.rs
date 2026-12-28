@@ -19,7 +19,7 @@
 // no fresh figure there is no room: that token is an extra, and a sampler that stopped must not leave it open.
 //
 // The lane's runner asks this container alone for room before it starts a builder ([`start_room`]), and reads its figures itself,
-// since a sampler that stopped must not hold every start up.
+// since a sampler that stopped must not hold every start up. The landing sizes its cohort by the same count ([`free_mib`]).
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -132,10 +132,33 @@ pub fn quick(cgroup: &Path, slots: &Path, now: SystemTime) -> bool {
         .is_some_and(|(limit, used)| (used >> 20) + QUICK_ROOM_MIB <= limit >> 20)
 }
 
+// The memory the container of `cgroup` holds and cannot drop, bytes: what its processes and the kernel hold, less what the kernel's
+// slab gives back. The file cache, active or not, is no part of it, since it is dropped where it is needed. None where `memory.stat`
+// gives none of the figures.
+fn held(cgroup: &Path) -> Option<u64> {
+    let stat = std::fs::read_to_string(cgroup.join("memory.stat")).ok()?;
+    let figure = |key: &str| {
+        let line = |l: &str| l.strip_prefix(key)?.strip_prefix(' ')?.parse::<u64>().ok();
+        stat.lines().find_map(line)
+    };
+    let used = ["anon", "shmem", "kernel"].into_iter().filter_map(figure);
+    let used = used.reduce(u64::saturating_add)?;
+    Some(used.saturating_sub(figure("slab_reclaimable").unwrap_or(0)))
+}
+
+// The memory free at `now`, MiB: the least of what the container of `cgroup` leaves under the live limit ([`held`]) and what all the
+// containers leave under the shared one, by the sampler's fresh [`FILE`] and [`USED`] under `slots`. None where neither is known.
+#[must_use]
+pub fn free_mib(cgroup: &Path, slots: &Path, now: SystemTime) -> Option<u64> {
+    let own = live(cgroup, slots, now).zip(held(cgroup));
+    let shared = sampled(slots, FILE, now).zip(sampled(slots, USED, now));
+    let free = |(limit, used): (u64, u64)| limit.saturating_sub(used) >> 20;
+    own.into_iter().chain(shared).map(free).min()
+}
+
 // GUARD_EDIT_OK: feature 511 T23 - adding an operation, the room a builder's start needs
 // Whether the container of `cgroup` has room for one more builder: its `memory.pressure` at most `stall_pct` percent, and the memory
-// its processes and the kernel hold, less what the kernel's slab gives back, at least `room_mib` MiB under its own limit. The
-// file cache is no part of that figure, since it is dropped where it is needed. What cannot be read refuses nothing.
+// it holds ([`held`]) at least `room_mib` MiB under its own limit. What cannot be read refuses nothing.
 #[must_use]
 pub fn start_room(cgroup: &Path, (room_mib, stall_pct): (u64, u32)) -> bool {
     let read = |name: &str| std::fs::read_to_string(cgroup.join(name)).unwrap_or_default();
@@ -147,15 +170,7 @@ pub fn start_room(cgroup: &Path, (room_mib, stall_pct): (u64, u32)) -> bool {
     if stalled.is_some_and(|pct| pct > f64::from(stall_pct)) {
         return false;
     }
-    let stat = read("memory.stat");
-    let held = |key: &str| {
-        let line = |l: &str| l.strip_prefix(key)?.strip_prefix(' ')?.parse::<u64>().ok();
-        stat.lines().find_map(line)
-    };
-    let used = ["anon", "shmem", "kernel"].into_iter().filter_map(held);
-    let used = used
-        .sum::<u64>()
-        .saturating_sub(held("slab_reclaimable").unwrap_or(0));
+    let used = held(cgroup).unwrap_or(0);
     own(cgroup).is_none_or(|limit| room_mib.saturating_mul(1 << 20).saturating_add(used) <= limit)
 }
 
@@ -169,7 +184,8 @@ pub fn write(slots: &Path, name: &str, bytes: u64) {
 #[cfg(test)]
 mod tests {
     use super::{
-        live, margin, of_row, quick, start_room, tokens, wide, write, FILE, FRESH_S, FULL, USED,
+        free_mib, live, margin, of_row, quick, start_room, tokens, wide, write, FILE, FRESH_S,
+        FULL, USED,
     };
     use l7r_os::tempdir::TempDir;
     use std::time::{Duration, SystemTime};
@@ -253,6 +269,46 @@ mod tests {
         assert!(!quick(&cg, &slots, late), "the sampler stopped");
         std::fs::remove_file(slots.join(USED)).unwrap();
         assert!(!quick(&cg, &slots, now), "never written");
+    }
+
+    // Catches the file cache counted as in use, and the shared limit or the other containers' use unseen.
+    #[test]
+    fn the_memory_free_is_the_least_the_container_and_the_shared_limit_leave_the_file_cache_not_counted(
+    ) {
+        let t = TempDir::new("mem-free");
+        let (cg, slots) = (t.join("cg"), t.join("slots"));
+        std::fs::create_dir_all(&cg).unwrap();
+        std::fs::create_dir_all(&slots).unwrap();
+        let now = SystemTime::now();
+        let free = || free_mib(&cg, &slots, now);
+        assert_eq!(free(), None);
+        std::fs::write(cg.join("memory.max"), format!("{}\n", 10 * GIB)).unwrap();
+        assert_eq!(free(), None, "no use read");
+        std::fs::write(cg.join("memory.stat"), "file 9\nanon x\n").unwrap();
+        assert_eq!(free(), None, "no figure of use in it");
+        let stat = format!(
+            "anon {}\nfile {}\nkernel {}\nshmem {}\nactive_file {}\ninactive_file {}\nslab_reclaimable {}\n",
+            4 * GIB,
+            5 * GIB,
+            GIB,
+            GIB / 2,
+            4 * GIB,
+            GIB,
+            GIB / 2,
+        );
+        std::fs::write(cg.join("memory.stat"), stat).unwrap();
+        assert_eq!(free(), Some(5 * 1024));
+        // the shared limit lowered, its use not known: the container's own use under it
+        write(&slots, FILE, 8 * GIB);
+        assert_eq!(free(), Some(3 * 1024));
+        // the other containers' use beside it, then past the limit
+        write(&slots, USED, 7 * GIB);
+        assert_eq!(free(), Some(1024));
+        write(&slots, USED, 9 * GIB);
+        assert_eq!(free(), Some(0));
+        // the sampler stopped: the container's own figures alone
+        let late = SystemTime::now() + Duration::from_secs(FRESH_S + 5);
+        assert_eq!(free_mib(&cg, &slots, late), Some(5 * 1024));
     }
 
     // The room and the stall a start asks, the settings' defaults (`l7r_lane::tiers::start_room`).

@@ -1144,6 +1144,7 @@ dependencies = [
  "l7r_gate_land_carry",
  "l7r_gate_land_filing",
  "l7r_gate_land_run",
+ "l7r_gate_memory",
  "l7r_gate_plan",
  "l7r_gate_registry",
  "l7r_gate_research",

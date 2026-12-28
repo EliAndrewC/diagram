@@ -4,7 +4,7 @@
 //
 // The figure is what the processes and the kernel hold, less what the kernel's slab gives back, as a builder's start reads it
 // (`rust/gate/crates/memory/src/mem_limit.rs`, `start_room`; repeated here because this crate is built from its own sources alone). It is
-// NOT `memory.current` less the inactive cache, as the landing's cohort reads it (`rust/gate/crates/land_run/src/memory.rs`): the
+// NOT `memory.current` less the inactive cache, as the landing's cohort read it until S2044: the
 // container's file cache fills whatever is left, so that figure said 0.7 to 2.5 GiB free where 6.2 were (2026-12-26), and a search would
 // seldom start.
 //

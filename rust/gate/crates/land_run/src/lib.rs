@@ -116,9 +116,9 @@ pub struct Land {
     // The claims wait's clock: the time now, and a poll's sleep. A test hands in one that moves only when the wait sleeps, since
     // a real bound short enough for a test can run out on a busy machine before the wait's first round is done.
     pub clock: std::rc::Rc<dyn Clock>,
-    // Where the container's memory is read (`/sys/fs/cgroup`, `~/.claude/memwatch`), and `/proc/meminfo`.
+    // Where the container's memory is read (`/sys/fs/cgroup`, and the sampler's figures beside the build slots), and `/proc/meminfo`.
     cgroup: PathBuf,
-    memwatch: PathBuf,
+    slots: PathBuf,
     meminfo: PathBuf,
     // The processors online, or `None` where they cannot be read.
     cpus: Option<i64>,
@@ -196,7 +196,7 @@ impl Land {
             claims_poll: Duration::from_secs_f64(CLAIMS_POLL_S),
             clock: std::rc::Rc::new(RealClock),
             cgroup: PathBuf::from("/sys/fs/cgroup"),
-            memwatch: PathBuf::from(root.var("HOME")).join(".claude/memwatch"),
+            slots: l7r_lane::compiler_places::dir(Path::new(&root.var("HOME"))),
             meminfo: PathBuf::from("/proc/meminfo"),
             cpus: memory::cpus_online(Path::new("/sys/devices/system/cpu/online")),
             boxes: set(root, "LAND_BOXES"),
