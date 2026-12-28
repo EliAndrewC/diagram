@@ -9,10 +9,11 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{handed, World, DEVELOP, STAGING, WORK};
 
-const MAKEFILE: &str = "check-tier:\n\t@:\nquick:\n\t@echo quick\ncompile:\n\t@cargo test\n";
+pub(super) const MAKEFILE: &str =
+    "check-tier:\n\t@:\nquick:\n\t@echo quick\ncompile:\n\t@cargo test\n";
 
 // `files` committed onto `staging` in the lane's tree: the commit.
-fn staged(w: &World, files: &[(&str, &str)], subject: &str) -> String {
+pub(super) fn staged(w: &World, files: &[(&str, &str)], subject: &str) -> String {
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
     for (file, text) in files {

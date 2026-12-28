@@ -102,3 +102,15 @@
   T03 times them; at more than half a minute in all (GUESS) they go between two builds instead.
 - D2's line tells a failure at once, so T03 waits on T01.
 
+<!-- plan-archive: archived 2026-12-28 -->
+### D6 A batch that fails only where `develop` does is promoted (T04; FR-010)
+
+- `lane_tier/src/snapshot/red.rs`, `red`: `develop` is asked first of all, before `on_top::take`, `beyond::stands` and the charge. The batch goes on to
+  `crate::snapshot::green`, the step a passed one ends by, with its failures on the `moved` row as `reported`, where all of this holds:
+  every failed test is failed there by name; every finding of a check is there (D4's row); and no build failed on either side.
+- A test that lists findings is one whose failure names files of the repository: `alike.rs` then compares those lines too, figures aside. The
+  `panicked at` line stays among them, or a list that names no file would be compared by name alone. Any other test goes by its name.
+- `owe_develop` files or joins the one repair before the batch moves. That repair still holds back `main`, by the queue's own rule, so such a failure
+  stops at `develop`.
+- Anything less: as today, `develop`'s own repair and the rest charged.
+

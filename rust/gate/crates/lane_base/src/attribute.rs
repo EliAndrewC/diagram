@@ -990,6 +990,7 @@ pub mod alike;
 mod another;
 mod cases;
 mod contested;
+pub mod failed;
 mod findings;
 pub mod phases;
 pub mod preflight;

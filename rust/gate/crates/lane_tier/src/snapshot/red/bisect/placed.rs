@@ -46,6 +46,7 @@ pub(in crate::snapshot::red) fn develops(
             stands: stands::on(t.common, snap.tree, snap.s, DEVELOP_RED, &own),
             units: own.clone(),
             attempt: attempt_of(snap, 0, run).to_string_lossy().into_owned(),
+            same: super::super::Shared::No,
         };
         owe_develop(t, snap, &repair)?;
     }

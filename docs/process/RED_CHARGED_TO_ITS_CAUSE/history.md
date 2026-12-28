@@ -211,3 +211,16 @@
 - **Taken**: `prefix_before_asked`, widened in promotion and validation. In promotion `check-3716` had put out 498 T07 for a red of 509 T19's,
   and `check-4258` put out S1059 for one of S1772's. Validation's gap was read in the code, and not seen to happen.
 - **Reopens**: a change ejected or refused by promotion or validation for a red that a later change of the set brought.
+
+## A batch red only where `develop` is (2026-12-27, 525 T04)
+
+- **Weighed**: a further attempt after S2032 and S2093, not enough because other: their hold spares a red snapshot run twice, and
+  held with it work that the red says nothing against. As before, held until `develop`'s repair is in; promoted where every failed test fails on `develop` by name; or by name and by
+  what it said, figures aside. And whether an open repair of such a red still holds the snapshots after it.
+- **Rejected**: held: no change of the batch brought the fault, and none mends it by waiting.
+- **Rejected**: by name alone: a test over a list of files fails on both sides, and in `check-4091` and `check-4092` the lists differed.
+- **Rejected**: by every word but figures: `check-4060` and `check-4257` failed the same but for a clock time and a scratch path.
+- **Rejected**: held after it: the next batch would wait for the same fault. It is held where the batch's own failure cannot be told from
+  `develop`'s, since nothing would be put out and each snapshot would be red again.
+- **Taken**: `develop_red_promoted`, and `known_red_not_run_again` narrowed by it. `main` still waits for the repair.
+- **Reopens**: a batch promoted with a failure that `develop` did not have; or a red of `develop`'s carried by promotions for a day.

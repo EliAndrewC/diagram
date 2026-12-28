@@ -55,6 +55,9 @@ What a check prints says where it is red, and the record says who edited the fil
     of it. A build, a hook suite's red or a review's finding goes on as it stands, because no such run answers it.
   - A red that an open repair answers, or one handed in since the snapshot was cut, joins that repair: a second builder would do the same
     work.
+- `develop_red_promoted`: such a batch makes `develop` no worse, and what waits behind it is good work.
+  - A build that fails hides what else would fail, so neither side's failures are then known whole.
+  - What a test said is compared too, since a list may have grown by a file of the batch's.
 - `hand_eject_on_ruling_alone`: a batch can stop on a refusal that names no change while the cure is to take one out. The task must follow a word
   for ejecting in the ruling, in one clause. The runner makes the ejection, under its own locks.
   - Validation's runner alone reads the request, so a snapshot of promotion's is refused. Why promotion was given no such command is

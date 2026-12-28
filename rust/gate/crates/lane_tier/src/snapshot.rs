@@ -168,12 +168,11 @@ pub struct Seen {
     pub since: f64,
 }
 
-// `sha` already ran red as a snapshot: a `run` line of the tier naming it with a code not 0, or a hold its tier review ended
-// spent (`review.rs`).
+// `sha` already ran red as a snapshot: a `run` line of the tier naming it with a code not 0, but for a red it is promoted with
+// (`red/shared.rs`), or a hold its tier review ended spent (`review.rs`).
 fn ran_red(own: &[Value], sha: &str) -> bool {
-    own.iter()
-        .any(|l| l["event"] == "run" && l["snapshot"] == sha && l["code"] != 0)
-        || review::spent_on(own, sha)
+    let red = |l: &Value| l["event"] == "run" && l["snapshot"] == sha && l["code"] != 0;
+    (own.iter().any(red) && !red::shared::promotes(own, sha)) || review::spent_on(own, sha)
 }
 
 // The first-parent chain `from`..`to`, oldest first.

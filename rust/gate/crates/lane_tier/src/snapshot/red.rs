@@ -103,6 +103,8 @@
 //    one after commits that took `develop`'s answer. The snapshot's red checks are run there, and a red found is owed as the same one
 //    repair, with nothing ejected (`red/bisect/base.rs`).
 //
+//    Asked before anything else of the red. Where every failure is `develop`'s too, the snapshot is promoted (`red/shared.rs`).
+//
 // 4a. The part of a red that no change was placed on and that `develop` does not show is searched for by itself, as in step 2, with its own
 //    crates' and suites' runs in place of the snapshot's checks: `develop`'s part is in every prefix, and would end the search on the first change.
 //    `develop` is not moved, since no prefix is asked the whole. Where no such run answers it, or the search strays, a line that owes
@@ -282,6 +284,11 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     let mut reds = attribute::reds(&events, snap.span, &place, &output);
     // a reported check's red is placed on no change
     reds.retain(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)));
+    // `develop` is asked first of all: a red that is all its own holds no batch
+    let probed = probed(t, snap, &reds)?;
+    if shared::all(t, snap, &reds, &probed) {
+        return shared::promoted(t, snap, &reds, &probed);
+    }
     // a unit whose failing cases an unreverted change's own red showed is that change's, no other's
     let unreverted = unreverted::standing(t.common, snap.chain, &pool, &lane);
     let theirs = on_top::take(t.common, &lane, &unreverted, &output, &mut reds);
@@ -325,7 +332,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         &json!({"id": snap.id, "snapshot": snap.s, "how": how, "candidates": named}),
     )?;
     // step 4: develop's own red owes its one repair, and nothing is ejected or bisected for its units
-    let own = develops(t, snap, &reds)?;
+    let own = develops(t, snap, &reds, &probed);
     if let Some(o) = &own {
         owe_develop(t, snap, o)?;
     }
@@ -677,6 +684,7 @@ fn develop_suites(t: &Tier, snap: &Snap, units: &[String]) -> Result<(), String>
             .to_string_lossy()
             .into_owned(),
         stands: stands::on(t.common, snap.tree, snap.s, DEVELOP_RED, units),
+        same: Shared::No,
     };
     owe_develop(t, snap, &own)
 }
@@ -686,14 +694,31 @@ struct Own {
     units: Vec<String>,
     attempt: String,
     stands: Option<stands::Stands>,
+    same: Shared,
 }
 
-// Step 4's probe: the red `test` and `build` units of the snapshot whose every crate is red on `develop` alone too, and the failing
-// tests' files of such a crate ([`shows`]), asked before placement and bisection alike. None where there is no such unit: a unit of no
-// crate's `test` or `build`, a crate `develop` does not hold, a probe green. Each crate is probed once a snapshot, in one tree brought
-// once, and afresh ([`probe`]): it asks whether `develop` is red now, on this machine, which no kept green says.
+// How much of a snapshot's red is `develop`'s to the word (`shared.rs`).
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Shared {
+    // Not known to be, so that `develop`'s repair holds every snapshot.
+    No,
+    // What the two share, beside failures of the snapshot's own: the repair holds none.
+    Part,
+    // All of it: the snapshot is promoted.
+    Whole,
+}
+
+// What `develop` answered of the crates a snapshot is red in: the probes' output, and each crate red there with its own part of it.
+struct Probed {
+    attempt: String,
+    red: Vec<(String, String)>,
+}
+
+// Step 4's probe: every crate a red `test` or `build` unit of the snapshot names, run on `develop` alone before anything else is asked of
+// the red. A crate `develop` does not hold is green there. Each is probed once a snapshot, in one tree brought once, and afresh
+// ([`probe`]): it asks whether `develop` is red now, on this machine, which no kept green says.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first
-fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> {
+fn probed(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Probed, String> {
     let attempt = snap
         .attempt
         .with_file_name(format!("{}-develop.log", snap.id));
@@ -708,7 +733,7 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> 
     }
     let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
     // each crate red there, with its probe's output
-    let mut red: Vec<(&String, String)> = Vec::new();
+    let mut red: Vec<(String, String)> = Vec::new();
     for dir in dirs {
         let before = read(&attempt).len();
         let here = match &tree {
@@ -730,25 +755,35 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> 
         )?;
         if code != 0 {
             let said = read(&attempt).get(before..).unwrap_or_default().to_owned();
-            red.push((dir, said));
+            red.push((dir.clone(), said));
         }
     }
-    let whole = read(snap.attempt);
+    Ok(Probed { attempt: at, red })
+}
+
+// The red `test` and `build` units of `reds` whose every crate is red on `develop` alone too, and the failing tests' files of such a crate
+// ([`shows`]), by what it answered. None where there is no such unit.
+fn develops(t: &Tier, snap: &Snap, reds: &[Red], probed: &Probed) -> Option<Own> {
+    let whole = std::fs::read_to_string(snap.attempt).unwrap_or_default();
     let mut units: Vec<String> = Vec::new();
     for r in reds {
-        if shows(r, &whole, &red) && !units.contains(&r.unit) {
+        if shows(r, &whole, &probed.red) && !units.contains(&r.unit) {
             units.push(r.unit.clone());
         }
     }
     if units.is_empty() {
-        return Ok(None);
+        return None;
     }
-    let stands = stands::on(t.common, snap.tree, snap.s, DEVELOP_RED, &units);
-    Ok(Some(Own {
+    Some(Own {
+        same: if shared::same(&whole, reds, probed, &units) {
+            Shared::Part
+        } else {
+            Shared::No
+        },
+        stands: stands::on(t.common, snap.tree, snap.s, DEVELOP_RED, &units),
         units,
-        attempt: at,
-        stands,
-    }))
+        attempt: probed.attempt.clone(),
+    })
 }
 
 // Whether the probes show the snapshot's red `r`, the `whole` its output, on `develop`: `red` is each crate red there, with its probe's
@@ -757,7 +792,7 @@ fn develops(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Option<Own>, String> 
 // A `test` unit is there where each of its crates is red, unless develop is red in another test of them alone, one the snapshot cures. A
 // `build` unit is where no case of its crates fails, since a crate that runs a test was built. A failing test's file, and a path its
 // message names, is where its crate fails a case of that file that the snapshot fails, or names none at all.
-fn shows(r: &Red, whole: &str, red: &[(&String, String)]) -> bool {
+fn shows(r: &Red, whole: &str, red: &[(String, String)]) -> bool {
     if let Some(file) = r.test_file() {
         let unit = format!("{file} test");
         let holds = |dir: &str| Path::new(file).starts_with(dir);
@@ -766,7 +801,7 @@ fn shows(r: &Red, whole: &str, red: &[(&String, String)]) -> bool {
             .any(|(dir, said)| holds(dir) && attribute::shown(whole, said, &unit));
     }
     let crates = r.probed_crates();
-    let of = |c: &String| red.iter().find(|(dir, _)| *dir == c);
+    let of = |c: &String| red.iter().find(|(dir, _)| dir == c);
     let Some(said) = crates
         .iter()
         .map(|c| of(c).map(|(_, said)| said.as_str()))
@@ -787,6 +822,8 @@ fn shows(r: &Red, whole: &str, red: &[(&String, String)]) -> bool {
 // handed in since the snapshot was cut ([`stands`]), already names one of its units, a line that owes nothing (`info`) is written
 // instead, so that no second builder is sent.
 fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
+    // by these the snapshots after it go on (`shared::goes_on`), and a promotion that was stopped is taken up again (`shared::promotes`)
+    let (same, promotes) = (own.same != Shared::No, own.same == Shared::Whole);
     let head = format!(
         "lane: the correctness tier's snapshot {} ({}) is red in {} - and develop {} is red there alone (develop's own red, {}): nothing ejected, nothing bisected",
         snap.id,
@@ -804,7 +841,7 @@ fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
         return line(
             t.common,
             "owed",
-            &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": r.id, "line": said, "info": true}),
+            &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": r.id, "same": same, "promotes": promotes, "line": said, "info": true}),
         );
     }
     let repair = write::file(
@@ -829,7 +866,7 @@ fn owe_develop(t: &Tier, snap: &Snap, own: &Own) -> Result<(), String> {
         t,
         snap,
         &own.units,
-        &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": repair, "line": said}),
+        &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": repair, "same": same, "promotes": promotes, "line": said}),
     )
 }
 
@@ -1153,6 +1190,7 @@ mod known;
 mod named;
 mod on_top;
 mod red_lines;
+pub(super) mod shared;
 mod stands;
 mod stray;
 pub(crate) mod stuck;

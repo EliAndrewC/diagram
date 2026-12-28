@@ -52,7 +52,7 @@ fn named(checks: &[&str]) -> Vec<String> {
     checks.iter().map(|c| (*c).to_owned()).collect()
 }
 
-fn tier<'a>(
+pub(super) fn tier<'a>(
     w: &'a World,
     checks: &'a [String],
     tree: &'a dyn Fn(&str) -> Result<PathBuf, String>,
@@ -201,8 +201,17 @@ fn a_quick_red_develop_has_too_is_told_before_the_first_compile_and_the_run_goes
     assert!(run["ended"].is_null(), "{run}");
     assert_eq!(run["checks"][0]["target"], "builder-steps");
     assert_eq!(run["checks"][1]["target"], "rust-changed");
-    // no change of the batch is ejected for develop's own fault
+    // no change of the batch is ejected for develop's own fault: the batch is promoted, and develop's repair filed for the check
     assert!(of(&w, "eject").is_empty());
+    assert_eq!(w.tip(DEVELOP), s);
+    assert_eq!(of(&w, "moved")[0]["reported"], json!(["builder-steps"]));
+    let owed = of(&w, "owed").remove(0);
+    let said = owed["line"].as_str().unwrap();
+    assert!(said.contains("check-1-asked.log"), "{said}");
+    let repairs = crate::repairs::read(&w.common);
+    assert_eq!(repairs.len(), 1, "{repairs:?}");
+    assert_eq!(repairs[0]["why"], "develop");
+    assert_eq!(repairs[0]["units"], json!(["builder-steps"]));
 }
 
 // A quick red of the batch's own ends the run with nothing compiled. The search finds its change by the quick check, compiling only

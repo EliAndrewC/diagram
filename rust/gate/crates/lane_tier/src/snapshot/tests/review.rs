@@ -6,7 +6,7 @@
 use super::*;
 
 // The clone's record at `review-tier` `staged-to-develop`.
-fn staged_to_develop(w: &World) {
+pub(super) fn staged_to_develop(w: &World) {
     let home = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_os::testkit::knobs::write(&home, r#"{"review-tier": {"state": "staged-to-develop"}}"#);
 }
@@ -39,7 +39,7 @@ fn at_staged_to_develop_a_green_snapshot_holds_develop_until_its_review_is_recor
 
 // The reply `text` recorded for snapshot `id` as the `tier-cycle` agent records it: `make tier-review DO=record BATCH=<id>
 // REPLY=<file>`, which reads the snapshot's changes from its `owed` line.
-fn record(w: &World, id: &str, text: &str) -> String {
+pub(super) fn record(w: &World, id: &str, text: &str) -> String {
     let reply = w.common.join(format!("{id}.reply"));
     std::fs::write(&reply, text).unwrap();
     let tree = l7r_lane_facts::knobs::clone_of(&w.common);

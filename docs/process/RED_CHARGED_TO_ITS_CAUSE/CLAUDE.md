@@ -6,8 +6,11 @@ set by running prefixes of it.
 - `develop_asked_first`: before a change is put out, `develop` is asked for the red. One it has is owed as one repair of `develop`, and
   promotion searches for the rest of the red alone, by its own crates' and suites' runs.
   Validation asks `origin/main` the same of a crate's or a hook suite's red.
+- `develop_red_promoted`: promotion asks that before anything else of the red. Where every failed test fails on `develop` by name and says
+  the same there, but for what each run words anew, and every finding of a quick check is there, figures aside, the batch is promoted, and `develop`'s one repair is filed or
+  joined. Not where a crate failed to build on either side, nor where one failure is the batch's alone.
 - `known_red_not_run_again`: promotion runs no snapshot while a red with an open repair, `develop`'s own or the hand-ins', stands on
-  `staging`'s tip. Its tests are run there again when `staging` moves in more than specs, while a builder works on the repair too, and a
+  `staging`'s tip, but for one of `develop`'s that `develop_red_promoted` lets through. Its tests are run there again when `staging` moves in more than specs, while a builder works on the repair too, and a
   pass lets the snapshots go on. A red that no short run answers holds nothing.
   - Nor is one run while a crate or suite of a red is unanswered because the search ended on others. It passes on the tip, or is searched
     for by its own runs. An open `[blocking]` `[bugfix]` task whose title names it is its repair, and holds until it passes or the task is

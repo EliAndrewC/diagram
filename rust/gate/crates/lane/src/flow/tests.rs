@@ -90,6 +90,7 @@ mod rows_again;
 mod rule_alone;
 mod run_dry;
 mod run_stop;
+mod shared_red;
 mod shelved;
 mod soft_cap;
 // `specs/` moved, a day's work after it, and the move undone

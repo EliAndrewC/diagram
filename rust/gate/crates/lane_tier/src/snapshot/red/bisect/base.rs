@@ -99,6 +99,7 @@ fn own(t: &Tier, snap: &Snap, with: &With) -> Result<Option<Own>, End> {
         stands: stood(t, snap, &units),
         units,
         attempt: attempt.to_string_lossy().into_owned(),
+        same: super::super::Shared::No,
     }))
 }
 

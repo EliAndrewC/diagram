@@ -34,7 +34,8 @@
 //
 // `develop`'s own red and the hand-ins' are asked so too, wherever `staging` has moved in more than specs, since they hold every snapshot
 // ([`stands`]) and a mend may lie in a crate theirs is built on. They are asked while a builder works on the repair as well: a green then lets the
-// snapshots go on, and the repair is left to its builder.
+// snapshots go on, and the repair is left to its builder. One of `develop`'s that a batch is promoted with holds none (`shared.rs`), and is
+// asked as a red change's is.
 //
 // [`left`] tells which runs of the red a search did not answer, [`asked`] asks those on the tip before they are searched for, and [`known`]
 // those an open task is filed for (`filed.rs`): red, the task is their repair, and they hold the snapshots as `develop`'s own red does.
@@ -49,7 +50,7 @@ use l7r_queue::builder_queue::repairs;
 use serde_json::{json, Value};
 
 use super::fixed::Fixed;
-use super::{events, filed, git, hand_ins, held, line, named, Snap, Tier, REPORTED_STEPS};
+use super::{events, filed, git, hand_ins, held, line, named, shared, Snap, Tier, REPORTED_STEPS};
 use crate::attribute::afresh::Afresh;
 use crate::attribute::{self, Red};
 use crate::dispatch::builder::tier;
@@ -191,7 +192,10 @@ pub(in crate::snapshot) fn reasked(t: &Tier, tree: &Path, chain: &[String]) -> R
             )
         })
         .collect();
-    open.extend(holding(t.common).map(|r| (r.id, format!("the red ({})", r.why), true)));
+    open.extend(holding(t.common).map(|r| {
+        let holds = !shared::goes_on(&lane, &r.id);
+        (r.id, format!("the red ({})", r.why), holds)
+    }));
     for (repair, what, holds) in open {
         let Some(last) = last_of(&lane, &repair) else {
             continue;
@@ -284,7 +288,7 @@ fn holding(common: &Path) -> impl Iterator<Item = repairs::Repair> {
 
 // Whether a snapshot of `at` would be red in a red that is known: one of [`holding`]'s, or one an open task is filed for ([`known`]), red when it
 // was last run on `staging`'s tip. The hand-ins' and a task's are only in a snapshot that holds the one it was found in. A line that owes nothing says so, once a repair. A red that no short run answers,
-// or whose repair is closed, holds nothing.
+// or whose repair is closed, holds nothing; nor does one of `develop`'s that a batch is promoted with (`shared.rs`).
 //
 // # Errors
 //
@@ -296,7 +300,8 @@ pub(in crate::snapshot) fn stands(
     own: &[Value],
     at: &str,
 ) -> Result<bool, String> {
-    let standing = holding(t.common).find(|r| {
+    let holds = |r: &repairs::Repair| !shared::goes_on(own, &r.id);
+    let standing = holding(t.common).filter(holds).find(|r| {
         last_of(own, &r.id).is_some_and(|l| {
             let found = l["snapshot"].as_str().unwrap_or_default();
             l["code"] != 0 && (r.why == DEVELOP_RED || held::holds(tree, at, found))

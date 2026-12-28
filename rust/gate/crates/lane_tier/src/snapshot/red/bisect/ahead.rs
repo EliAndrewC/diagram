@@ -193,7 +193,7 @@ fn by_crates(
 ) -> Result<Option<Stood>, End> {
     let units = units_of(crates);
     // each crate red there, with its probe's output, and the last such output's file
-    let mut red: Vec<(&String, String)> = Vec::new();
+    let mut red: Vec<(String, String)> = Vec::new();
     let mut attempt = None;
     let dirs = dirs(reds, crates).into_iter().filter(|d| held(snap, k, d));
     for (n, dir) in dirs.enumerate() {
@@ -207,7 +207,10 @@ fn by_crates(
         let (own, run) = shown(t, snap, &with, (k, runs), &|_, _, _| units.clone())?;
         if !own.is_empty() {
             let at = attempt_of(snap, k, run);
-            red.push((dir, std::fs::read_to_string(&at).unwrap_or_default()));
+            red.push((
+                dir.clone(),
+                std::fs::read_to_string(&at).unwrap_or_default(),
+            ));
             attempt = Some(at);
         }
     }

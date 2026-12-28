@@ -151,11 +151,16 @@ pub(super) fn poll(t: &Tier) -> Result<Poll, String> {
         State::Green => {
             let tree = (t.tree)(s)?;
             let minutes = run["minutes"].as_f64().unwrap_or_default();
-            let reported: Vec<String> = strings(&run["reported"]);
+            // a red it is promoted with too (`red/shared.rs`)
+            let mut reported: Vec<String> = strings(&run["red"]);
+            reported.extend(strings(&run["reported"]));
             super::moved_to(t, &tree, (id, s, d), (minutes, &reported), true).map(|_| Poll::Ended)
         }
         State::Red(open) => {
-            let reviewed = strings(&of("owed")["changes"]);
+            // the review's own line: `develop`'s repair may have been owed after it
+            let asked = |l: &&Value| l["id"] == id && l[FIELD].is_string();
+            let reviewed = own.iter().rfind(asked).map(|l| strings(&l["changes"]));
+            let reviewed = reviewed.unwrap_or_default();
             let chain = strings(&snapshot["changes"]);
             let tree = (t.tree)("")?;
             let attempt = run["attempt"].as_str().unwrap_or_default();
