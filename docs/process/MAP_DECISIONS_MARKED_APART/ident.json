@@ -27,6 +27,27 @@
           "no_command": "a make target for the one count would be longer than the change; jq prints it"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T02",
+      "rule": "mark_alone_places",
+      "figures": {
+        "works": {
+          "by_hand": "the session: of 50 open tasks drawn at random (ls specs/open/standalone-tasks/S*.md specs/open/features/*/tasks/F*.md, through shuf -n 50), each read by its title against the side that make split-count LIST= gives its file; and the row of unplaced under the open tasks; 0 of 50 on the wrong side and 17 of 749 unplaced on 2026-12-28, more than 2 of 50 wrong or more than 5 in 100 unplaced is a miss, minor",
+          "no_command": "which side a task's work is on is settled by reading it"
+        },
+        "unbroken": {
+          "target": "split-count",
+          "figure": "([0-9]+)  files git tracks",
+          "below": 1
+        },
+        "used": {
+          "target": "split-count",
+          "figure": "([0-9]+)  open tasks",
+          "below": 1
+        }
+      }
     }
   ],
   "enforcement": [
@@ -53,6 +74,18 @@
     {
       "tests": "rust/gate/crates/split/src/sides/tests.rs::a_list_of_the_wrong_form_is_refused_with_what_is_wrong",
       "why": "the form of the two lists, beside the mark"
+    },
+    {
+      "tests": "rust/gate/crates/split/src/count/tests.rs::every_file_is_counted_once_and_the_unplaced_by_folder",
+      "why": "how files are counted and grouped, in a tree with no decision"
+    },
+    {
+      "tests": "rust/gate/crates/split/src/count/tests.rs::one_list_is_printed_a_file_a_line",
+      "why": "how one list is printed, in a tree with no decision"
+    },
+    {
+      "tests": "rust/gate/crates/split/src/count/tests.rs::what_cannot_be_counted_is_refused",
+      "why": "a bad argument and an unreadable tree, before any mark is read"
     }
   ]
 }

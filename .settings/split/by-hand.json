@@ -1,1 +1,5 @@
-[]
+[
+  {"path": "specs/*/standalone-tasks/S1066.md", "side": "factory", "reason": "it changes the coverage step of the crate rustc; the map programs it names are what that step passes over"},
+  {"path": "specs/*/standalone-tasks/S1290.md", "side": "factory", "reason": "it changes the check of coverage marks; the map project's files it names are its examples"},
+  {"path": "specs/*/standalone-tasks/S2510.md", "side": "factory", "reason": "it adds a look and a trial to the lane; the settings file it names is one of its places"}
+]

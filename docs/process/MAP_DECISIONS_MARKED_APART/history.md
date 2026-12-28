@@ -45,3 +45,13 @@
 - **Measurements**: of the 25, 19 have files that cite them, and for 13 of those more than half of the citing files are the map project's; the other
   six and the six cited by none were judged by their cards. By `refs.json` against `make split-count LIST="map project"`, 2026-12-28.
 - **Reopens**: a decision found on the wrong side, or one of use to both projects.
+
+## The decisions counted by their marks (2026-12-28, F532.T02)
+
+- **Weighed**: a further attempt after 477 T651, 503 T28 and T44, and F532.T01, not enough because nothing enforced the rule until T01 had
+  `make split-count` read the mark; T01 then counted files alone, so the command did not say how many decisions go to each side.
+- **Rejected**: the decisions sided by the files that cite them, as plan D3 of F532 first had it: a second answer beside the mark.
+- **Taken**: `mark_alone_places` as it stands. The command prints a table of the decisions, each by its mark. It sides the open tasks too, by
+  F532's plan D3, which no rule here covers.
+- **Measurements**: 199 decisions the factory's and 98 the map project's, 297 in all, by `make split-count`, 2026-12-28.
+- **Reopens**: a decision found on the wrong side, or one of use to both projects.

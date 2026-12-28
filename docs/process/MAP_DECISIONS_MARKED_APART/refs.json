@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked -->"
     },
     {
+      "file": "rust/gate/crates/split/src/count.rs",
+      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.mark_alone_places"
+    },
+    {
       "file": "rust/gate/crates/split/src/sides.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.mark_alone_places"
     }
@@ -44,6 +48,8 @@
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/process-idents.md",
     "docs/process/process-idents/part-1.md",
+    "rust/gate/crates/split/src/count.rs",
+    "rust/gate/crates/split/src/count/tests.rs",
     "rust/gate/crates/split/src/sides.rs",
     "rust/gate/crates/split/src/sides/tests.rs"
   ],
@@ -77,6 +83,10 @@
       "name": "532 T01"
     },
     {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T02"
+    },
+    {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": ".settings/split"
     },
@@ -90,6 +100,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/split/src/count/tests.rs"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/split/src/sides.rs"
     },
     {
@@ -98,7 +112,15 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T01"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T02"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/commands.txt",
@@ -137,6 +159,14 @@
     {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
+    },
+    {
+      "file": "rust/gate/crates/split/src/count.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.mark_alone_places"
+    },
+    {
+      "file": "rust/gate/crates/split/src/count/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.mark_alone_places"
     },
     {
       "file": "rust/gate/crates/split/src/sides.rs",

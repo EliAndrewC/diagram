@@ -42,6 +42,16 @@ fn every_file_is_counted_once_and_the_unplaced_by_folder() {
       0  project settings
       3  unplaced
       6  files git tracks
+      0  factory
+      0  map project
+      0  project settings
+      0  unplaced
+      0  process decisions
+      0  factory
+      0  map project
+      0  project settings
+      0  unplaced
+      0  open tasks
 the unplaced, by folder (each file: LIST=unplaced):
       1  LICENSE
       2  x/1/2/
@@ -81,4 +91,39 @@ fn what_cannot_be_counted_is_refused() {
     assert!(gone
         .stderr
         .starts_with("split-count: git lists no files of "));
+}
+
+// Would catch a decision or an open task left out of its table, a decision counted once a file, and the two mixed up.
+// Asserts MAP_DECISIONS_MARKED_APART.mark_alone_places.
+#[test]
+fn the_decisions_and_the_open_tasks_are_counted_apart_from_the_files() {
+    let tree = tree("[]");
+    let task = "specs/open/standalone-tasks/S1.md";
+    let ident = |name: &str| format!("docs/process/{name}/ident.json");
+    let (drawn, hot) = (ident("DOORS_DRAWN"), ident("OVENS_HOT"));
+    let texts = [
+        (task, "---\nid: S1\ntitle: tools/a\ntype: Check\n---\n"),
+        (&drawn, r#"{"about": "maps"}"#),
+        (&hot, "{}"),
+    ];
+    for (path, text) in texts {
+        let at = tree.path().join(path);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    }
+    let deep = "docs/process/OVENS_HOT/measurements/ident.json";
+    let files = ["tools/a", task, &drawn, &hot, deep];
+    let tables = "      0  factory
+      1  map project
+      0  project settings
+      1  unplaced
+      2  process decisions
+      1  factory
+      0  map project
+      0  project settings
+      0  unplaced
+      1  open tasks
+";
+    let out = said(&[], tree.path(), &files);
+    assert!(out.contains(tables), "{out}");
 }

@@ -2100,6 +2100,7 @@ dependencies = [
  "l7r_gate_core",
  "l7r_gate_tree",
  "l7r_os",
+ "l7r_records",
  "serde_json",
 ]
 

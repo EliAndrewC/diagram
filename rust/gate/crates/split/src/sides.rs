@@ -19,7 +19,7 @@ use serde_json::Value;
 // The lists' folder in a tree.
 pub const DIR: &str = ".settings/split";
 // Where the process decisions stand, a folder each, which holds its `ident.json`.
-const DECISIONS: &str = "docs/process";
+pub(crate) const DECISIONS: &str = "docs/process";
 // What the field `about` of a decision of the map project says.
 const MARK: &str = "maps";
 
@@ -123,6 +123,11 @@ impl Lists {
             .into_iter()
             .find_map(|list| list.longest(path))
             .flatten()
+    }
+
+    // The one file at `path` placed on `side`, over any pattern.
+    pub(crate) fn place(&mut self, path: String, side: Side) {
+        self.patterns.plain.insert(path, side);
     }
 
     // The patterns of both lists that fit none of `paths`: what they placed has moved or gone.
