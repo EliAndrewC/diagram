@@ -549,6 +549,25 @@ fn a_second_read_holds_answers_that_make_decide_cleared() {
     assert_eq!(row["decisions"].as_array().map(Vec::len), Some(1));
 }
 
+// Would catch a moved task drawn for a second read by its new number, though its rule was judged under one that was not, or let off by it.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.
+#[test]
+fn a_moved_task_is_drawn_by_the_number_it_was_judged_under() {
+    let drawn = |task: &str, first: &str| {
+        let (_tmp, dir, section) = reviewed(task);
+        record(&dir, task, &on(task, &section, false), RULE_CHECK).unwrap();
+        let mut now = review_record::value(&dir).unwrap();
+        now[RULE_ROUNDS][0]["moved_from"] = json!([first, "S7"]);
+        std::fs::write(review_record::path(&dir), now.to_string()).unwrap();
+        owed(&dir, task, Some(&section), &[]).is_some()
+    };
+    assert!(!drawn("T10", "905 T03"));
+    assert!(drawn("T03", "901 T10"));
+    // its plan alone reviewed, the name stands there
+    let record = json!({"tasks": {"T03": {"moved_from": {"task": "901 T10"}}}});
+    assert_eq!(super::drawn_by(&record, "T03"), "T10");
+}
+
 // Would catch the rule of a task built inside another asked for by its tick and printed by no `make decide`, its verdict looked for in its own
 // stub, and one asked for where its host waits for no verdict, or once it is closed.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.

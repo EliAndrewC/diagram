@@ -8,7 +8,7 @@
 // - ITS FILE, whole (`tasks/F477.T241.md`), under its new id and name, with its header's waits renamed, `moved-from: F477.T241` and every
 //   bare reference qualified ([`rewrite::own_file`]);
 // - ITS REVIEW RECORD, under its text's new digest where it matched the old one, so that the plan gate finds a matching record and the
-//   move asks for no second review; its block reviews the same way;
+//   move asks for no second review; its block reviews the same way, and the verdicts on its process rule ([`ruled`]);
 // - ITS RUN-LIST PLACE, HOLDS, PRIORITY AND THE GM'S MARK: every `<closing> T<n>` of `pool-hold.json`, `pool-priority.json` and
 //   `pool-named.json` renamed;
 // - ITS RULINGS, REVIEWS AND OWED REPAIRS ([`records`]);
@@ -52,6 +52,7 @@ pub(crate) mod gather;
 pub(crate) mod one;
 pub(crate) mod records;
 pub(crate) mod rewrite;
+mod ruled;
 
 use rewrite::Moved;
 
@@ -229,11 +230,13 @@ struct Settled {
     crossing: BTreeMap<String, Vec<String>>,
 }
 
-// The closing feature's plan as the move reads it, its tasks' own files with it: its task sections, its blocks and its review record.
+// The closing feature's plan as the move reads it, its tasks' own files with it: its task sections, its blocks and its review record,
+// and the digest of the answers of each task whose process rule was judged ([`ruled::answers`]).
 struct OldPlan {
     sections: BTreeMap<String, String>,
     blocks: BTreeMap<String, String>,
     review: Value,
+    answers: BTreeMap<String, String>,
 }
 
 // The successors a move of feature `closing` into `n` of them fills: those named, `to`, then the further ones claimed and started.
@@ -358,10 +361,13 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
         }
     })?;
     let plan = plan_parts::full(d);
+    let review = review_record::value(d).unwrap_or_default();
+    let open = m.found.open.iter().map(|b| (b.id.as_str(), b.id.as_str()));
     let old = OldPlan {
+        answers: ruled::answers(d, &review, open),
         sections: task_sections(&plan),
         blocks: blocks(&plan).into_iter().map(|(k, b, _)| (k, b)).collect(),
-        review: review_record::value(d).unwrap_or_default(),
+        review,
     };
     let mut out = String::new();
     for k in 0..m.dirs.len() {
@@ -370,9 +376,7 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     let copied = records::copied(d, &m.dirs, &m.moved)?;
     let taken_out = s.one || to.first().is_some_and(|t| is_home_dir(t));
     closed(d, &m.found, &m.moved, (&s.date, taken_out))?;
-    if taken_out {
-        unreviewed(d, &m.moved)?;
-    }
+    unreviewed(d, &m.moved, taken_out)?;
     let mut repaired = 0;
     if let Some(common) = &s.common {
         // the run list and the holds, the priority's list and the GM's marks name their tasks alike
@@ -485,8 +489,18 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
     staged(dir, &files)?;
     // the reviews after the sections: each is recorded under its section's digest as the successor's whole plan now reads
     let now = task_sections(&plan_parts::full(dir));
+    let ids = pairs.iter().map(|(o, n)| (o.as_str(), n.as_str()));
+    let answers = ruled::answers(dir, &old.review, ids);
     for (pair, from) in pairs.iter().zip(&froms) {
-        reviewed(&mut rec, (old, &now), pair, (from, &num, closing), &m.moved);
+        let how = (from.as_str(), num.as_str(), closing.as_str());
+        reviewed(&mut rec, (old, &now), pair, how, &m.moved);
+        let way = ruled::Way {
+            ids: (&pair.0, &pair.1),
+            answers: old.answers.get(&pair.0).zip(answers.get(&pair.0)),
+            how,
+            moved: &m.moved,
+        };
+        way.carry(&old.review, &mut rec);
     }
     review_record::store(dir, &was, &rec)?;
     for (_, n) in pairs {
@@ -510,14 +524,17 @@ fn reviewed(
     };
     let hex = |text: &str| sha256::hex(text.as_bytes());
     let old_ref = rewrite::said(closing, o);
-    if let Some(entry) = old.review["tasks"].get(o) {
+    for map in ["tasks", review_record::PLAN_SECONDS] {
+        let Some(entry) = old.review[map].get(o) else {
+            continue;
+        };
         let recorded = entry["section_sha256"].as_str().unwrap_or_default();
         let was = if is_of(recorded, was, hex) {
             recorded.to_owned()
         } else {
             hex(was)
         };
-        rec["tasks"][n] = rewrite::record(entry, &old_ref, o, n, &was, &hex(now));
+        rec[map][n] = rewrite::record(entry, &old_ref, o, n, &was, &hex(now));
     }
     let new_blocks: BTreeMap<String, String> =
         blocks(now).into_iter().map(|(k, b, _)| (k, b)).collect();
@@ -568,14 +585,25 @@ fn closed(
     staged(d, &gone)
 }
 
-// The reviews of the moved tasks taken out of `d`'s record: they went with their tasks.
-fn unreviewed(d: &Path, moved: &Moved) -> Result<(), String> {
+// The reviews of the moved tasks taken out of `d`'s record: they went with their tasks. Where its files stay, closed (`taken_out` false), the
+// plan reviews do too, and the verdicts on a process rule and the second reads go all the same: those of every record are counted together.
+fn unreviewed(d: &Path, moved: &Moved, taken_out: bool) -> Result<(), String> {
     let was = review_record::value(d).unwrap_or_default();
     let mut rec = was.clone();
-    let Some(tasks) = rec["tasks"].as_object_mut() else {
+    let plans = taken_out.then_some("tasks");
+    let gone = [
+        review_record::RULES,
+        review_record::SECONDS,
+        review_record::PLAN_SECONDS,
+    ];
+    for map in gone.into_iter().chain(plans) {
+        if let Some(rows) = rec.get_mut(map).and_then(Value::as_object_mut) {
+            rows.retain(|id, _| !moved.contains_key(&id_key(id)));
+        }
+    }
+    if rec == was {
         return Ok(());
-    };
-    tasks.retain(|id, _| !moved.contains_key(&id_key(id)));
+    }
     review_record::store(d, &was, &rec)
 }
 

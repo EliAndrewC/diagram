@@ -26,7 +26,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_records::features::review_record::{
-    self, ALONE, ARBITER, RULES, RULE_CHECK, RULE_ROUNDS, SECONDS,
+    self, ALONE, ARBITER, MOVED_FROM, RULES, RULE_CHECK, RULE_ROUNDS, SECONDS,
 };
 use serde_json::{json, Value};
 
@@ -98,6 +98,16 @@ pub(in crate::plan) fn answered_in(spec_dir: &Path, task: &str) -> String {
     let own = || super::super::once::sections(spec_dir).get(task).cloned();
     let host = host_of(spec_dir, task).map(|h| h.section);
     host.or_else(own).unwrap_or_default()
+}
+
+// The digest that a verdict on the process rule of `task` holds where it judged the task's own answers as they stand in `spec_dir`; none for a
+// task that is not there, or was built inside another.
+#[must_use]
+pub fn answers_now(spec_dir: &Path, task: &str) -> Option<String> {
+    let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
+    let line = line_of(&boxes, task)?;
+    let own = host_of(spec_dir, task).is_none();
+    own.then(|| answers_sha(line, &answered_in(spec_dir, task)))
 }
 
 // Why `task` of `spec_dir` has its process rule still to be judged, by its `section` and the files its work `changed`: None where it changes
@@ -183,6 +193,16 @@ fn pairs(spec_dir: &Path, map: &str) -> usize {
     texts.filter_map(kept).sum()
 }
 
+// The name by whose number `task` is drawn for a second read: the first it had, where it was judged before it was moved, so that a move draws no
+// task anew.
+fn drawn_by<'v>(record: &'v Value, task: &'v str) -> &'v str {
+    let mut rows = record[RULE_ROUNDS].as_array().into_iter().flatten();
+    let first = rows.find_map(|r| r[MOVED_FROM][0].as_str().filter(|_| r["task"] == task));
+    // one whose plan alone was reviewed has the name in that review
+    let first = first.or_else(|| record["tasks"][task][MOVED_FROM]["task"].as_str());
+    first.and_then(|f| f.split(' ').next_back()).unwrap_or(task)
+}
+
 // Is the rule of `task` still to be read a second time, on Opus? Once a task, whatever its answers become.
 fn second_owed(spec_dir: &Path, record: &Value, task: &str) -> bool {
     drawn(spec_dir, record, task, (SECONDS, EVERY, PAIRS))
@@ -195,7 +215,8 @@ pub(in crate::plan) fn drawn(
     task: &str,
     (map, every, most): (&str, u32, usize),
 ) -> bool {
-    let number: String = task.chars().filter(char::is_ascii_digit).collect();
+    let name = drawn_by(record, task);
+    let number: String = name.chars().filter(char::is_ascii_digit).collect();
     let drawn = number.parse::<u32>().is_ok_and(|n| n % every == 0);
     drawn && record[map][task].is_null() && pairs(spec_dir, map) < most
 }

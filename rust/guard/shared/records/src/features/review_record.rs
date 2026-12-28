@@ -39,6 +39,8 @@ pub const PLAN_SECONDS: &str = "second_plan_reads";
 pub const RULE_CHECK: &str = "rule-check";
 // The log of the verdicts on a process rule, a row a task and verdict: what a later verdict on the same answers would have replaced.
 pub const RULE_ROUNDS: &str = "rule_rounds";
+// The names a moved task had before, oldest first, as `9001 T05` or `S12`, in each verdict on its process rule.
+pub const MOVED_FROM: &str = "moved_from";
 // Who writes a clear row of its own: the round arbiter, whose accept ends the rounds before it.
 pub const ARBITER: &str = "round-arbiter";
 // Who clears a block whose findings named no harm, once each is mended: no review, so no round of any count.

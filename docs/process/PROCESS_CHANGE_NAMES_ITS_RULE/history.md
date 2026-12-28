@@ -1,3 +1,16 @@
+## A moved task keeps the verdicts on its rule (2026-12-28, S2617, `rule_judged_apart`)
+
+- **Weighed**: a further attempt after S2054 and S2639, not enough because a plain bug: they kept a CLEAR whose task got a new neighbor, or which
+  `make decide` had given, and `make task-move`,
+  which renames the task inside its answers, went on carrying the plan review alone (529 T03 gave the rule a verdict of its own, S2592 every
+  task's). S2026, S2117 and S2586 are other causes of a verdict asked again. **The cause**: a verdict stands for a digest of text that
+  other tools rewrite, and nothing told them of it.
+- **Taken**: the verdicts, the second read and the rounds go with the task, under the digest of the answers as the move rewrote them. One that was
+  stale stays so.
+- **Taken**: a moved task is drawn for a second read by the number it was first judged under, and `make process-changes` counts its rounds once.
+- **Rejected**: the task's id left out of the digest: every verdict kept would have been stale at once, and an answer that names another task moves too.
+- **Reopens**: a moved task whose rule is judged again on answers that only the move changed, or a verdict that the move made current on answers nobody judged.
+
 ## A row that `make decide` cleared is not settled again (2026-12-28, S2639, `judged_without_a_plan_review`, `rule_judged_apart`)
 
 - **Weighed**: a further attempt after S2054 and S2026, not enough because other: they mended the digest of the answers. S2117 and S2586

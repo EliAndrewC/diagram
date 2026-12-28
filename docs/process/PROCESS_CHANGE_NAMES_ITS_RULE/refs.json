@@ -342,6 +342,10 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing, PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card, PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move/ruled.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start"
     },
@@ -503,6 +507,8 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/finished.rs",
     "rust/gate/crates/task_add/src/task_add/change.rs",
     "rust/gate/crates/task_add/src/task_add/rule.rs",
+    "rust/gate/crates/task_add/src/task_add/task_move/ruled.rs",
+    "rust/gate/crates/task_add/src/task_add/task_move/tests/one.rs",
     "rust/gate/crates/task_add/src/task_add/tests/change.rs",
     "rust/gate/crates/task_add/src/task_add/tests/rule.rs",
     "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
@@ -684,6 +690,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2605"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2617"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -1307,6 +1317,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "specs/task-map.tsv"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S1154"
     },
     {
@@ -1472,6 +1486,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S2605"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2617"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
@@ -3722,6 +3740,14 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/rule.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move/ruled.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/task_move/tests/one.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/change.rs",

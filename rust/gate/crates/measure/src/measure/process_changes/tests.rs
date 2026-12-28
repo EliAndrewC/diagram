@@ -77,6 +77,8 @@ fn world() -> TempDir {
     ];
     put(root, "git/l7r-events/usage/usage.jsonl", &log.join("\n"));
     let who = "spec-fidelity";
+    let mut moved = verdict("T1", who, "a", &[]);
+    moved["moved_from"] = json!(["529 T9"]);
     for (name, rows) in [
         (
             "standalone-tasks",
@@ -86,7 +88,15 @@ fn world() -> TempDir {
                 verdict("S2", who, "a", &["Reasons"])
             ]),
         ),
-        ("529-x", json!([verdict("T4", who, "a", &[])])),
+        (
+            "529-x",
+            json!([
+                verdict("T4", who, "a", &[]),
+                verdict("T9", who, "a", &["Reasons"])
+            ]),
+        ),
+        // T9 moved, its row copied with it
+        ("530-y", json!([moved])),
     ] {
         let id = if name == "529-x" { "T4" } else { "S1" };
         let second = json!({id: {"answers_sha256": "a"}});
@@ -119,7 +129,8 @@ fn world() -> TempDir {
 // Would catch a finished change left out, or one that never answered the six, or an open one, counted; one whose field is
 // in an older form left out; a repeat or its reason missed; the questions' share taken over tasks whose cost was never kept, or work
 // after the hand-in put in the place of the task's own; a block told as the wrong
-// end; and a review counted twice, for its findings or its tasks, or another's.
+// end; and a review counted twice, for its findings or its tasks, or another's; and a moved
+// task's block counted under its old name too.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted.
 #[test]
 fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
@@ -139,7 +150,7 @@ fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
         "found by the reviewer: S1\n",
         "told by a later entry: S3\n",
         "no repeat said: B.two (S3 S4)\n",
-        "3 tasks had their rule judged",
+        "4 tasks had their rule judged",
         "borne out, the answers then changed: 1\n",
         "no clear verdict yet: 1\n",
         "blocked on: Attempts 1, Reasons 1\n",

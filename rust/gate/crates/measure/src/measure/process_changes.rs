@@ -25,7 +25,7 @@ use fancy_regex::Regex;
 use l7r_gate_plan::plan::questions::six_answered;
 use l7r_gate_plan::plan::rule::{self, Said};
 use l7r_records::features::lookup::{features, At, Which};
-use l7r_records::features::review_record::{DIR as REVIEWS, RULE_ROUNDS, SECONDS};
+use l7r_records::features::review_record::{DIR as REVIEWS, MOVED_FROM, RULE_ROUNDS, SECONDS};
 use l7r_records::features::task_file::listed;
 use l7r_records::ledger::folder;
 use serde_json::Value;
@@ -266,7 +266,7 @@ fn blocks(rows: &[Value]) -> Vec<(End, Vec<String>)> {
     out
 }
 
-// The kept verdicts of every feature, by task.
+// The kept verdicts of every feature, by task. A moved task's rows were copied with it, so those under a name it had before are left out.
 #[derive(Default)]
 struct Kept {
     rounds: BTreeMap<String, Vec<Value>>,
@@ -276,6 +276,7 @@ struct Kept {
 
 fn kept(common: &Path) -> Kept {
     let mut out = Kept::default();
+    let mut left = BTreeSet::new();
     for file in std::fs::read_dir(common.join(REVIEWS))
         .into_iter()
         .flatten()
@@ -299,12 +300,15 @@ fn kept(common: &Path) -> Kept {
         };
         for row in record[RULE_ROUNDS].as_array().into_iter().flatten() {
             let task = named(row["task"].as_str().unwrap_or_default());
+            let names = row[MOVED_FROM].as_array().into_iter().flatten();
+            left.extend(names.filter_map(Value::as_str).map(str::to_owned));
             out.rounds.entry(task).or_default().push(row.clone());
         }
         for (task, second) in record[SECONDS].as_object().into_iter().flatten() {
             out.seconds.insert(named(task), second.clone());
         }
     }
+    out.rounds.retain(|task, _| !left.contains(task));
     out
 }
 

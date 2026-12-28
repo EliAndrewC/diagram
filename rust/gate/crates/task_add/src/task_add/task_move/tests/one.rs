@@ -290,3 +290,69 @@ fn moving_a_feature_s_last_open_task_away_closes_it() {
         said.stderr
     );
 }
+
+// Would catch the verdicts on a moved task's process rule, or the second read of its plan, left behind, or carried under the digest of answers that name it by its old id, so that
+// the same answers are judged again; a stale verdict made current; a name it had lost at a second move; and another task's verdicts taken along.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.
+#[test]
+fn the_verdicts_on_its_process_rule_go_with_a_moved_task() {
+    use l7r_gate_plan::plan::rule_answers;
+    use l7r_os::plan_text::task_sections;
+    use l7r_records::features::archive::plan_parts;
+    let (_dir, root) = world("one-ruled");
+    let d = root.join("specs/open/features/9001-x");
+    let asked = "\n### T05 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. T05 serves it, after T06.\n";
+    let own = task("F9001.T05", "five", "rule: serves A.one, as T06 does\n");
+    put(&d.join("tasks/F9001.T05.md"), &(own + asked));
+    let sha = rule_answers(&d, "T05").unwrap();
+    let section = task_sections(&plan_parts::full(&d))["T05"].clone();
+    let row = |sha: &str| json!({"answers_sha256": sha, "verdict": "CLEAR", "rule": "serves A.one, as T06 does", "section": section, "process_rule": [{"task": "T05"}]});
+    let round = |task: &str, sha: &str| json!({"task": task, "answers_sha256": sha, "blocked": []});
+    let review = json!({
+        "process_rules": {"T05": row(&sha), "T06": row("six")},
+        "second_reads": {"T05": row("stale")},
+        "second_plan_reads": {"T05": {"section_sha256": l7r_base::sha256::hex(section.as_bytes()), "verdict": "CLEAR"}},
+        "rule_rounds": [round("T05", "stale"), round("T06", "six"), round("T05", &sha)],
+    });
+    l7r_records::features::testkit::review(&d, review.to_string());
+    let record = |dir: &Path| l7r_records::features::review_record::value(dir).unwrap();
+    let holds = |dir: &Path, id: &str, names: Value| {
+        let (now, sha) = (record(dir), rule_answers(dir, id).unwrap());
+        let first = &now["process_rules"][id];
+        assert_eq!(first["answers_sha256"], sha);
+        assert_eq!(first["moved_from"], names);
+        assert_eq!(first["process_rule"][0]["task"], id);
+        assert_eq!(first["rule"], "serves A.one, as 9001 T06 does");
+        assert_eq!(now["second_reads"][id]["answers_sha256"], "stale");
+        let text = task_sections(&plan_parts::full(dir))[id].clone();
+        // the blank line at its end is the next task's
+        let kept = first["section"].as_str().unwrap();
+        assert_eq!(kept.trim_end(), text.trim_end());
+        let plan = &now["second_plan_reads"][id]["section_sha256"];
+        assert_eq!(*plan, l7r_base::sha256::hex(text.as_bytes()));
+        let rounds = now["rule_rounds"].as_array().unwrap();
+        let said: Vec<[&Value; 3]> = rounds
+            .iter()
+            .map(|r| [&r["task"], &r["answers_sha256"], &r["moved_from"]])
+            .collect();
+        let id = json!(id);
+        assert_eq!(
+            said,
+            [[&id, &json!("stale"), &names], [&id, &json!(sha), &names]]
+        );
+        sha
+    };
+    let done = moved(&root, &["T05", "9001", "standalone"]);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    let home = root.join(HOME);
+    assert_ne!(holds(&home, "S3", json!(["9001 T05"])), sha);
+    let left = record(&d);
+    assert_eq!(left["process_rules"], json!({"T06": row("six")}));
+    assert_eq!(left["second_reads"], json!({}));
+    assert_eq!(left["second_plan_reads"], json!({}));
+
+    let done = moved(&root, &["S3", "standalone", "9002"]);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    let to = root.join("specs/open/features/9002-y");
+    holds(&to, "T04", json!(["9001 T05", "S3"]));
+}
