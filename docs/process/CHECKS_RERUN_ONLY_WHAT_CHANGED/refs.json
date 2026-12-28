@@ -1114,7 +1114,15 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "rust/gate/crates/lane_snapshot"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
       "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "rust/guard/builders"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
