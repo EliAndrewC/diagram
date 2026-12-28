@@ -268,7 +268,7 @@
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
-    "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/09.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-12T16-15-08Z/answers-no-history.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-12T16-52-30Z/grades.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/questions.md",
@@ -587,7 +587,7 @@
       "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
     },
     {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/09.md",
       "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
     },
     {

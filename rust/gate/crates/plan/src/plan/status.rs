@@ -22,7 +22,7 @@ mod unbegun;
 pub(super) use kept::{at_texts, reviewed};
 use places::Places;
 use scope::cited_scope;
-pub(super) use scope::{push_scope, scope_of, Scope};
+pub(super) use scope::{push_scope, rewritten_scope, scope_of, Scope};
 use unbegun::Unbegun;
 
 // Whether `review` holds nothing past its feature's name, as a filing opened the checked-in record: judged as a missing one is.

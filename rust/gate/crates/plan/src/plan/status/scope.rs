@@ -123,6 +123,18 @@ pub(super) fn cited_scope(
     }
 }
 
+// The scope of the archived sections of `tasks`, judged apart from the plan of the push whose scope is `push`: their own blocks and no other.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`
+pub(in super::super) fn rewritten_scope(push: &Scope, tasks: BTreeSet<String>) -> Scope {
+    Scope {
+        deciding: Some(tasks.clone()),
+        tasks,
+        withdrawn: push.withdrawn.clone(),
+        outside: Some(BTreeSet::new()),
+        procedures: super::super::procedure::Replacing::default(),
+    }
+}
+
 // The scope of a push, `tasks` and `plan` at the reference, `was` the tasks and the plan at the range's base (None: no base read, the whole
 // of [`scope_of`]): what the push LANDS - each task it ticks, its section and what it cites ([`cited_scope`]) - and what it CHANGES that a
 // ticked task or no task owns - a ticked task's section, a block outside every task's section, either one it removes. A block the push
@@ -159,7 +171,8 @@ pub(in super::super) fn push_scope(
             .filter(|(t, s)| wide.tasks.contains(*t) && then.get(*t) != Some(*s))
             .map(|(t, _)| t.clone()),
     );
-    // a ticked task's section the push takes out whole is in `then` alone; one the archive holds has only moved
+    // a ticked task's section the push takes out whole is in `then` alone; one the archive holds has moved, and is
+    // judged where its text changed on the way ([`super::super::task`]'s `pushed::Side::rewritten`)
     let archived = super::archived_tasks(done);
     let gone = |t: &String| !sections.contains_key(t) && !archived.contains(t);
     scope.tasks.extend(

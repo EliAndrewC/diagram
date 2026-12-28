@@ -1,9 +1,10 @@
 // Whether a push asks a feature's plan review at all, and the features it brings that hold no record of one. WHY: a feature whose plan was
 // never reviewed would otherwise hold a push, and every other change in it, where the push only rewords an open task's line.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
+use l7r_os::plan_text::{led_spans, section_places};
 use l7r_records::features::{archive, review_record, spec_dir, task_view, tasks::joined};
 
 use super::super::git_line;
@@ -108,6 +109,34 @@ impl Side {
         self
     }
 
+    // The sections of tasks ticked before the push that it moves from the plan to the archive at another text than they had in `then`:
+    // their tasks, those sections alone, and the archive without them, since a section is judged beside the rest of what is written. A
+    // section moved as it was is not among them, nor one edited where the archive holds it already.
+    // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`
+    pub(super) fn rewritten(&self, then: &Self) -> Option<(BTreeSet<String>, String, String)> {
+        let before = scope_of(&then.tasks, &[]);
+        let (here, had) = (own_blocks(&self.plan), own_blocks(&then.plan));
+        let (archive, archived) = (own_blocks(&self.done), own_blocks(&then.done));
+        let mut tasks = BTreeSet::new();
+        let (mut moved, mut rest) = (String::new(), self.done.clone());
+        for (task, was) in had {
+            let Some(now) = archive.get(&task).filter(|_| !here.contains_key(&task)) else {
+                continue;
+            };
+            let mut stood = archived.get(&task).cloned().unwrap_or_default();
+            stood.extend(was);
+            if !before.tasks.contains(&task) || before.withdrawn.contains(&task) || *now == stood {
+                continue;
+            }
+            for (from, to) in section_places(&rest, &task).into_iter().rev() {
+                moved.insert_str(0, &rest[from..to]);
+                rest.replace_range(from..to, "");
+            }
+            tasks.insert(task);
+        }
+        (!tasks.is_empty()).then_some((tasks, moved, rest))
+    }
+
     // Each block of the plan and its archive as it reads, wherever it stands: the archive's markers and own head aside, and an unfilled
     // `make task-add` stub, which decides nothing.
     fn written(&self) -> BTreeSet<String> {
@@ -125,6 +154,24 @@ impl Side {
             .filter(|body| !body.is_empty())
             .collect()
     }
+}
+
+// Each task that a heading of `text` opens with, and the texts of the blocks in its section, the archive's markers aside.
+fn own_blocks(text: &str) -> BTreeMap<String, BTreeSet<String>> {
+    let mut own: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for (tasks, (from, to)) in led_spans(text) {
+        let bodies: BTreeSet<String> = blocks(&text[from..to])
+            .into_iter()
+            .map(|(_, body, _)| strip_archive(&body).trim().to_owned())
+            .filter(|body| !body.is_empty())
+            .collect();
+        for task in tasks {
+            own.entry(task.to_owned())
+                .or_default()
+                .extend(bodies.clone());
+        }
+    }
+    own
 }
 
 // The headings of the blocks that the plan of `dir` and its archive hold at HEAD, or None where no commit holds the plan.

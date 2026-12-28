@@ -11,7 +11,10 @@ use serde_json::Value;
 use super::history::History;
 use super::lint;
 use super::sections::{leading_tasks, ordered_sections, re, task_sections, TASK_ID};
-use super::status::{judge_held, owed, owed_for, push_scope, section_clear, task_current};
+use super::status::{
+    judge_held, owed, owed_for, push_scope, rewritten_scope, section_clear, task_current, Held,
+    Scope,
+};
 use super::today;
 
 // A file's text, or ""; a plan.md read whole, its rolled-over parts too.
@@ -440,12 +443,7 @@ pub(super) fn push_held(
 // What a push from `base` to `reference` is held on for the one `feature` it touches; None where it has no ticked task, or where the push
 // asks it no review ([`pushed::asks`]).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
-fn held_row(
-    root: &Path,
-    base: Option<&str>,
-    reference: &str,
-    feature: &str,
-) -> Option<super::status::Held> {
+fn held_row(root: &Path, base: Option<&str>, reference: &str, feature: &str) -> Option<Held> {
     // the standalone tasks' home has no list and no plan: each of its tasks is a file, its section in it
     let home = lookup::is_home_dir(Path::new(feature));
     if !home {
@@ -489,13 +487,54 @@ fn held_row(
     let plan = (home || show(root, reference, &format!("{feature}/plan.md")).is_some())
         .then_some(now.plan.as_bytes());
     let history = History::new(&root.join(feature).join("plan.md"), reference);
-    judge_held(
+    let held = judge_held(
         plan,
         now.review.as_deref(),
         Some(&history),
         &now.done,
         Some(&scope),
-    )
+    );
+    let moved = then
+        .as_ref()
+        .and_then(|then| rewritten_held(&now, then, &scope, &history));
+    both(held, moved)
+}
+
+// What a push is held on for the sections of already ticked tasks that it rewrites as it archives them ([`pushed::Side::rewritten`]): each is
+// judged as a live section is. WHY: the archive is read as settled, its tasks having answered at their ticks, so a new text would pass
+// unread. A task that `scope`'s procedures close on a record of their own owes none.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`
+fn rewritten_held(
+    now: &pushed::Side,
+    then: &pushed::Side,
+    scope: &Scope,
+    history: &History,
+) -> Option<Held> {
+    let (mut tasks, text, rest) = now.rewritten(then)?;
+    tasks.retain(|t| !scope.procedures.tasks.contains_key(t));
+    let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
+    let how = format!("the archived section of {} is not the one that was reviewed: put the reviewed text back there, or put the section back in plan.md, have it reviewed by `make plan-delta` and archive it as reviewed", names.join(", "));
+    let scope = rewritten_scope(scope, tasks);
+    let review = now.review.as_deref();
+    let (rule, reason, keys) = judge_held(
+        Some(text.as_bytes()),
+        review,
+        Some(history),
+        &rest,
+        Some(&scope),
+    )?;
+    Some((rule, format!("{reason}; {how}"), keys))
+}
+
+// Two holds of one push as one, which lists the blocks of both; a plan with no review recorded lists none and says all there is to say.
+fn both(held: Option<Held>, moved: Option<Held>) -> Option<Held> {
+    match (held, moved) {
+        (Some((rule, reason, mut keys)), Some((_, more, others))) if !keys.is_empty() => {
+            keys.extend(others);
+            Some((rule, format!("{reason}; and {more}"), keys))
+        }
+        (held, moved) => held.or(moved),
+    }
 }
 
 // The path from `root` of the feature directory named `name`, wherever it stands; its path directly under `specs/` where it stands nowhere,

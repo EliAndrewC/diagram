@@ -218,3 +218,72 @@ fn the_push_asks_a_ticked_task_s_section_it_removes_whole() {
     let found = removed(wells, None);
     assert!(found.is_empty(), "{found:?}");
 }
+
+// Would catch a ticked task's section rewritten on its way to the archive passing the push unread, where no tick of the push asks it; and a
+// sound move held: the section as it was, a typo mended, or an open task's.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
+#[test]
+fn the_push_asks_a_ticked_task_s_section_it_rewrites_as_it_archives_it() {
+    let drain = "## T04 the drain\n\n- one drain a tub\n\n";
+    let wells = "## T06 the wells\n\n- a well by the kitchen, its depth to be measured\n";
+    let archived = |cut: &str, done: &str, summary: &str| {
+        let (root, dir, base) = base_of(T05);
+        std::fs::write(dir.join("plan-done.md"), format!("# done\n\n{done}")).unwrap();
+        landed(&root, &dir, &base, |p| {
+            assert!(p.contains(cut));
+            p.replace(cut, "").replace("one compound", summary)
+        })
+    };
+    let two = drain.replace("one drain a tub", "two drains a tub, one to the garden");
+    let found = archived(drain, &two, "one compound");
+    assert!(
+        found.len() == 1
+            && found[0].contains("1 block(s)")
+            && found[0].contains("## T04 the drain")
+            && found[0].contains("the archived section of T04 is not the one that was reviewed"),
+        "{found:?}"
+    );
+    // a block written under the moved section is new, though each reviewed one stands
+    let more = format!("{drain}### T04 Approach\n\n1. dig it by the gate\n\n");
+    let found = archived(drain, &more, "one compound");
+    assert!(
+        found.len() == 1 && found[0].contains("### T04 Approach"),
+        "{found:?}"
+    );
+    // beside a block the push changes in the plan, both are listed
+    let found = archived(drain, &two, "one compound and its farms");
+    assert!(
+        found.len() == 1
+            && found[0].contains("## Summary")
+            && found[0].contains("; and 1 block(s)")
+            && found[0].contains("## T04 the drain"),
+        "{found:?}"
+    );
+    let typo = drain.replace("one drain a tub", "one drian a tub");
+    for (cut, done) in [
+        (drain, drain.to_owned()),
+        (drain, typo),
+        (wells, wells.replace("measured", "asked")),
+    ] {
+        let found = archived(cut, &done, "one compound");
+        assert!(found.is_empty(), "{found:?}");
+    }
+}
+
+// Would catch the hold reaching text that the archive held before the push, which sweeps of moved paths edit.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
+#[test]
+fn a_section_edited_where_the_archive_holds_it_is_asked_nothing() {
+    let (root, dir, _) = base_of(T05);
+    let drain = "## T04 the drain\n\n- one drain a tub\n\n";
+    std::fs::write(dir.join("plan-done.md"), format!("# done\n\n{drain}")).unwrap();
+    let text = whole_plan(&dir);
+    plan_files(&dir, text.replace(drain, ""));
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "archived"]);
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let two = drain.replace("one drain a tub", "two drains a tub, one to the garden");
+    std::fs::write(dir.join("plan-done.md"), format!("# done\n\n{two}")).unwrap();
+    let found = landed(&root, &dir, &base, str::to_owned);
+    assert!(found.is_empty(), "{found:?}");
+}
