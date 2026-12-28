@@ -38,6 +38,7 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+    "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
