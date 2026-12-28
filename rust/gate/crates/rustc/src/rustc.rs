@@ -263,7 +263,7 @@ fn test_args(cmd: &str, manifest: &Path, no_run: bool) -> Vec<String> {
 fn test_built(world: &World, cmd: &str, manifest: &Path, told: &Told) -> Ran {
     let mut words = test_args(cmd, manifest, true);
     // counted (`phase::counted`): its JSON is read and taken out, so a failure still reads as cargo's
-    words.push(phase::JSON.to_owned());
+    words.extend(own(&[phase::JSON, run::TESTS]));
     let args: Vec<&str> = words.iter().map(String::as_str).collect();
     let began = std::time::SystemTime::now();
     // a link that fails on the mixed state a killed build left is healed and asked once more (`stale.rs`)

@@ -42,6 +42,7 @@
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
     "docs/process/PROCESS_CITATION_FORM/history.md",
     "docs/process/PROCESS_CITATION_FORM/refs.json",
+    "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/rust-code.md",
     "rust/Cargo.toml",
     "rust/gate/crates/checks/src/checks/comment_form.rs",
@@ -54,6 +55,14 @@
     "scripts/make/builder-checks.mk"
   ],
   "names": [
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
+      "name": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2213-small-change/results.md"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
+      "name": "S2213"
+    },
     {
       "file": "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
       "name": "477 T574"
@@ -69,6 +78,10 @@
     {
       "file": "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
       "name": "528 T10"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/ident.json",
+      "name": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2213-small-change"
     },
     {
       "file": "docs/process/CODE_COMMENT_SAYS_WHY/ident.json",
@@ -89,6 +102,10 @@
     {
       "file": "docs/process/CODE_COMMENT_SAYS_WHY/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/side.rs"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/ident.json",
+      "name": "S2213"
     },
     {
       "file": "docs/process/CODE_COMMENT_SAYS_WHY/measurements/CLAUDE.md",

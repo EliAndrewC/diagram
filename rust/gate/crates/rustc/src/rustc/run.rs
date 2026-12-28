@@ -204,14 +204,18 @@ pub(super) fn cargo_seen(
     run_seen(Some(&world.root), &world.cargo, &all, &env, bound)
 }
 
+// The word that names a crate's test targets to `cargo test`, in a build and in its run alike, so that cargo looks for no doctest: none can
+// stand, since one lives in a `///` or `//!` comment and this repository allows only plain `//`. A build without it compiles the crate's own
+// library beside its test program, for those doctests alone.
+// PROCESS: CODE_COMMENT_SAYS_WHY.no_doctest
+pub(super) const TESTS: &str = "--tests";
+
 // A crate's `cargo test`, watched (`alive.rs`): its result, and the record of a run past its bound.
 //
 // THE SLOT ONLY WHILE CARGO COMPILES: where its test build is already `built` (`stepped` asks it first, under the slot, or the binary
 // key's build did) the run compiles nothing, so it runs without a slot; held through such runs, the slots spent about a sixth of their
 // time on tests while other trees waited to compile. A run whose build was not asked first (`built` false, as `check` in `rustc.rs`
-// calls it) compiles, so it holds the slot for its length. The run names its test targets (`--tests`), so cargo looks for no doctest:
-// none can stand, since a doctest lives in a `///` or `//!` comment and this repository allows only plain `//`.
-// PROCESS: CODE_COMMENT_SAYS_WHY.no_doctest
+// calls it) compiles, so it holds the slot for its length. The run names its test targets ([`TESTS`]).
 pub(super) fn tested(
     world: &World,
     cmd: &str,
@@ -219,7 +223,7 @@ pub(super) fn tested(
     built: bool,
 ) -> (Ran, Option<PathBuf>) {
     let mut words = test_args(cmd, manifest, false);
-    words.insert(1, "--tests".to_owned());
+    words.insert(1, TESTS.to_owned());
     // promotion runs every program of the crate, so that each failed test is named and may be run again (`again.rs`)
     if again::asked(world) {
         words.insert(1, "--no-fail-fast".to_owned());

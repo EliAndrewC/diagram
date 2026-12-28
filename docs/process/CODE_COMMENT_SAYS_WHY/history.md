@@ -42,3 +42,15 @@
   - `measurements/results/2026-12-25T05-18-35Z/` - the search finds 3,440 of 117,156 comment lines, 296 outside the tests hold a
     date, 20 still hold a guard edit's reason, and no doc comment stands outside a string.
 - **Reopens**: a rule on comments found in the code that this card does not hold.
+
+## A test build names the test targets too (2026-12-27, S2213)
+
+- **Weighed**: a further attempt after 477 T574, not enough because of a plain bug: it gave `--tests` to the run and not to the build before it.
+  The word in the build as well; `doctest = false` in each crate's manifest; or the build left
+  as it was.
+- **Rejected**: the manifests: a line in each of them, which a new crate would lack.
+- **Rejected**: left: 477 T574 gave the word to the run alone, and the build before it went on compiling each asked crate's library for doctests:
+  6.0% of builders' compile minutes in 27.75 hours
+  (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2213-small-change/results.md`).
+- **Taken**: `no_doctest`, unchanged, now kept by the build as well: one constant names the word for the run and its three builds.
+- **Reopens**: a crate's test that needs a library or an example built that its test targets do not name.

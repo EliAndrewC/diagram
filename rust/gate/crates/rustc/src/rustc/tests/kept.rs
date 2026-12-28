@@ -320,7 +320,7 @@ fn a_moved_binary_or_a_failed_build_runs_and_a_fresh_run_runs_every_crate() {
         calls(&world)
             .iter()
             .filter(|c| c.starts_with(
-                "test --no-run --quiet --message-format=json-render-diagnostics --manifest"
+                "test --no-run --quiet --message-format=json-render-diagnostics --tests --manifest"
             ))
             .count(),
         1

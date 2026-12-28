@@ -16,6 +16,7 @@ use l7r_os::tempdir::TempDir;
 
 use super::cover::package_name;
 use super::kept::test_targets;
+use super::run::TESTS;
 use super::tmpfs::Tmpfs;
 use super::{cargo_in, crates, own, run_in, rust_sources, tests_tmp, Ran, World};
 use crate::Reply;
@@ -153,7 +154,13 @@ fn time_binary(
 
 // One crate: its tests built, listed and timed, with the wrap's cost taken off each; the build's failure as a `Ran`.
 fn time_crate(world: &World, manifest: &Path, runs: usize) -> Result<(Vec<Timed>, f64), Ran> {
-    let args = ["test", "--no-run", "--message-format=json", "--quiet"];
+    let args = [
+        "test",
+        "--no-run",
+        "--message-format=json",
+        "--quiet",
+        TESTS,
+    ];
     let built = cargo_in(world, &args, manifest, &[], None);
     if built.code != 0 {
         return Err(built);

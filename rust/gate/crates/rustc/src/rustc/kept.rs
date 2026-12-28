@@ -458,7 +458,13 @@ fn binary_key(
 
 // The binary key's build: the crate's test build, its binaries named as JSON; the counting build's with every feature.
 fn binary_args(cmd: &str) -> Vec<&'static str> {
-    let mut args = vec!["test", "--no-run", "--message-format=json", "--quiet"];
+    let mut args = vec![
+        "test",
+        "--no-run",
+        "--message-format=json",
+        "--quiet",
+        run::TESTS,
+    ];
     if cmd == "test-counters" {
         args.push("--all-features");
     }

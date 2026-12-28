@@ -7,7 +7,7 @@ use crate::rustc::times::{test_times, BAR, CALIBRATE, END_TO_END};
 
 // A fake cargo whose `--no-run` build names one test binary, `<target>/a-lib`, and fails for a crate whose manifest says `broken`.
 fn one_binary(c: &fakes::Call) -> Ran {
-    if !c.opens("test --no-run") {
+    if !c.opens("test --no-run --message-format=json --quiet --tests ") {
         return fakes::says(0, "");
     }
     let manifest = std::fs::read_to_string(c.words.last().unwrap()).unwrap();
