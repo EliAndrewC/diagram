@@ -35,6 +35,7 @@ mod activity;
 pub mod after;
 mod parts;
 mod phases;
+pub mod price;
 mod read;
 pub mod report;
 mod rule_block;

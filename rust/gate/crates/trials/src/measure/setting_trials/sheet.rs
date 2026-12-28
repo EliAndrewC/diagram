@@ -11,11 +11,13 @@ use crate::measure::how_sure::known::Figure;
 // The sheet of a setting with none of its own.
 pub const GENERAL: &str = "general";
 const AFFECTS: &str = "## Other settings that do affect a trial of it";
+// The part of a figure that does not judge a value and must not get worse.
+const NOT_WORSE: &str = "must not get worse";
 const LOOK_AFTER: &str = "Look after: ";
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Sheet {
-    // Each figure a value is judged by, with the smallest difference that matters, as `MATTERS=` takes it.
+    // Each figure a value is judged by, and each that must not get worse, with the smallest difference that matters, as `MATTERS=` takes it.
     pub judged: Vec<(Figure, String)>,
     // Every command of the table, once, its hours open as `<from>` and `<to>`, or as `<before>` and `<after>`.
     pub commands: Vec<String>,
@@ -33,6 +35,8 @@ fn figure(cell: &str) -> Option<Figure> {
         ("documentation tasks landed an hour", Figure::Documentation),
         ("research tasks landed an hour", Figure::Research),
         ("middle minutes of a compiled task", Figure::Minutes),
+        ("price of a finished task", Figure::Price),
+        ("reds of a hundred handed in", Figure::Reds),
     ]
     .into_iter()
     .find_map(|(name, f)| cell.starts_with(name).then_some(f))
@@ -85,7 +89,7 @@ impl Sheet {
             let [_, name, part, command, counts, _] = cells[..] else {
                 continue;
             };
-            if !matches!(part, "judged by" | "explains") {
+            if !matches!(part, "judged by" | NOT_WORSE | "explains") {
                 continue;
             }
             let command = command
@@ -96,9 +100,9 @@ impl Sheet {
             if !sheet.commands.iter().any(|c| c == command) {
                 sheet.commands.push(command.to_owned());
             }
-            if part == "judged by" {
+            if part != "explains" {
                 let judged = figure(name).zip(matters(counts));
-                sheet.judged.push(judged.ok_or_else(|| format!("the row \"{name}\" is judged by a figure make how-sure does not reckon, or its difference \"{counts}\" does not begin with a number"))?);
+                sheet.judged.push(judged.ok_or_else(|| format!("the row \"{name}\" is to be reckoned by a figure make how-sure does not reckon, or its difference \"{counts}\" does not begin with a number"))?);
             }
         }
         sheet.hours = text
@@ -107,7 +111,7 @@ impl Sheet {
             .and_then(|l| l.split_whitespace().next()?.parse().ok())
             .filter(|h: &f64| *h > 0.0)
             .ok_or_else(|| format!("no line \"{LOOK_AFTER}<n> hours\""))?;
-        if sheet.judged.is_empty() {
+        if !text.contains("| judged by |") {
             return Err("no row is \"judged by\"".to_owned());
         }
         Ok(sheet)

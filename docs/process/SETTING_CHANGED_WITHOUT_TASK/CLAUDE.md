@@ -21,13 +21,16 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 - `judged_by_kind`: a value is judged on the tasks landed an hour, read by kind: compiled, documentation, research, and beside them the
   minutes a compiled task takes. A total that holds while compiled tasks fall or take longer is a squeeze, told as one and no gain; as a
   possible one where they got worse by what matters and `make how-sure` cannot tell. Which figure judges follows the kind put first for now, none unless whoever sets the value says so. No wait and no kill sends a value back.
+  What must not get worse stands beside it: the price of a finished task and the reds of a hundred handed in. Either one worse by what matters,
+  sure or possible, is written after the word whatever is put first, as a trade and no gain (`NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated`): a sure
+  one is told, a possible one beside BETTER alone.
   The trial's look applies it from the setting's sheet (`.settings/sheets/CLAUDE.md`); `make tasks-landed` prints the figures.
 - `trial_looked_at`: every command that sets a setting opens a trial of the value and never holds the set. It starts the sheet's commands
   over the hours before, and shows whoever sets it each trial running on another setting, with the command that says whether the change
   spoils it (`make trials SET= CHANGE= IS=<spoils|goes-on> WHY=`); unanswered, the sheet's own answer stands. `FIRST="<kinds>"` on the
   set says which kinds of task are put first. The lane's runner takes the look once the sheet's hours have passed; its line, with every
   other change of those hours, goes to `.tooling/logs/setting-trials.jsonl`. The session is told once, and only of a figure that judges
-  called WORSE or of a squeeze nobody asked for. A spoiled trial is not judged. A set of a `never moved` setting makes its place
+  called WORSE, of a squeeze nobody asked for, or of a higher price or more reds. A spoiled trial is not judged. A set of a `never moved` setting makes its place
   `general`; a second set through the general sheet files the task for a sheet of its own. `make trials` lists them.
 - `result_stands_while_near`: a trial's answer, or a measurement's that something rests on, is kept with the figures it held under: the settings
   beside it, the waits for processor, disk and memory, the memory in use, the processors' speed, the minutes of compiling a task. The look keeps them for a

@@ -143,3 +143,20 @@
 - **Rejected**: a date: it asks for a trial where nothing changed, and none where all did a day later.
 - **Rejected**: a refusal of a set that no trial supports: `trial_looked_at` never holds a set, and a guess is often cheaper to try.
 - **Reopens**: an answer relied on that `make settled` calls SETTLED and that proves false, or more than one line a day to the session of answers moved.
+
+## What must not get worse stands beside the tasks landed (2026-12-28, S2626)
+
+- **Weighed**: a further attempt after 529 T10, not enough because the rule was too loose: it asked for tasks and minutes, so a value that landed more
+  at a higher price each, or with more put out for a red, read BETTER. S2622 found it, reading the open trials by `NO_SINGLE_MEASURE_IS_THE_AIM`.
+- **Taken**: the price of a finished task and the reds of a hundred handed in, on each sheet as `must not get worse`, reckoned by `make how-sure` and the
+  look. They choose no value; one that rose is written after the word, as a squeeze is.
+- **Taken**: a research session's price from its own transcripts: `research-trees` moves the number of just those tasks, and without it more of them at a
+  higher price would read plain BETTER still.
+- **Taken**: the mean price, which the week pays and which moves less from one stretch to the next than the middle one.
+- **Rejected**: every possible rise told. By chance alone the price gives one in 7 of 35 pairs of 4 hours; told beside BETTER alone, none of six past trials
+  would have been told of wrongly.
+- **Rejected**: the reds an hour: more tasks landed bring more of them. The price against the usual one of each kind: no steadier.
+- **Rejected**: a value set back by itself on either: what a trade is worth is a judgment.
+- **Measurements**: `measurements/2026-12-28/s2626-price-and-reds/results.md`.
+- **Reopens**: a value kept on BETTER that is found to have cost more a task or put more out, with nothing said of it; or three possible rises told that a
+  longer run does not bear out.

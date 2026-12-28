@@ -130,6 +130,13 @@ pub fn write(
     owed.len()
 }
 
+// Each model call that the transcripts under the project directory `dir` made from `from` to `to`: its model and its counts.
+pub fn within(dir: &Path, (from, to): (f64, f64)) -> Vec<(String, Counts)> {
+    let all = spent(&Index::of_project(dir, from)).into_iter();
+    let mine = all.filter(|m| (from..=to).contains(&m.at));
+    mine.map(|m| (m.model, m.counts)).collect()
+}
+
 // Every message of `index`'s transcripts, once.
 fn spent(index: &Index) -> Vec<Message> {
     let heads: HashMap<&Path, &Head> = index.all.iter().map(|(p, h)| (p.as_path(), h)).collect();

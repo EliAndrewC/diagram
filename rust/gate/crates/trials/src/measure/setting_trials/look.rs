@@ -14,7 +14,7 @@ use super::sheet::Sheet;
 use super::Place;
 use crate::measure::how_sure::known::{Figure, Period};
 use crate::measure::how_sure::sums::Word;
-use crate::measure::how_sure::{compared, held, stamp, week_before, Compared, Squeeze};
+use crate::measure::how_sure::{compared, held, stamp, week_before, Compared, Loss};
 
 // The seconds past its look after which a trial that still cannot be read is closed, not judged. GUESS.
 // PROCESS: GUESS
@@ -28,6 +28,8 @@ const fn name(figure: Figure) -> &'static str {
         Figure::Documentation => "documentation",
         Figure::Research => "research",
         Figure::Minutes => "minutes",
+        Figure::Price => "price",
+        Figure::Reds => "reds",
     }
 }
 
@@ -49,23 +51,25 @@ fn word(figures: &Figures, figure: Figure) -> Word {
         .map_or(Word::CannotTell, |c| c.word)
 }
 
-// The squeeze of compiled work, by its tasks or its minutes.
-fn squeezed(figures: &Figures) -> Squeeze {
-    let each: Vec<Squeeze> = figures
+// The worst that any of the figures `of` lost.
+fn lost(figures: &Figures, of: &[Figure]) -> Loss {
+    let each: Vec<Loss> = figures
         .iter()
-        .filter_map(|(_, c)| c.as_ref().ok().map(|c| c.squeeze))
+        .filter(|(f, _)| of.contains(f))
+        .filter_map(|(_, c)| c.as_ref().ok().map(|c| c.loss))
         .collect();
-    [Squeeze::Sure, Squeeze::Possible]
+    [Loss::Sure, Loss::Possible]
         .into_iter()
         .find(|s| each.contains(s))
-        .unwrap_or(Squeeze::No)
+        .unwrap_or(Loss::No)
 }
 
 // The verdict with the kinds `first` put first: compiled work's own figures where it is among them, else the total, beside which a squeeze
-// is always written and told where no kind was put first.
-// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind
+// is always written and told where no kind was put first. What must not get worse, the price a task and the reds, is written whichever kind was
+// put first; it is told where it is sure, and a possible one beside a gain alone, since one evening in five shows one by chance.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind, NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated
 pub fn verdict(figures: &Figures, first: &[String]) -> Verdict {
-    let squeeze = squeezed(figures);
+    let squeeze = lost(figures, &[Figure::Compiled, Figure::Minutes]);
     let compiled = first.iter().any(|k| k == "compiled");
     let judged = if compiled {
         let both = [Figure::Compiled, Figure::Minutes].map(|f| word(figures, f));
@@ -78,18 +82,32 @@ pub fn verdict(figures: &Figures, first: &[String]) -> Verdict {
     };
     let mut said = judged.said().to_owned();
     // a total that fell too is a loss, not a squeeze
-    let pressed = squeeze != Squeeze::No && (compiled || judged != Word::Worse);
+    let pressed = squeeze != Loss::No && (compiled || judged != Word::Worse);
     if pressed {
-        said += if squeeze == Squeeze::Sure {
+        said += if squeeze == Loss::Sure {
             ", a squeeze of compiled work"
         } else {
             ", a possible squeeze of compiled work"
         };
     }
-    Verdict {
-        word: said,
-        tell: judged == Word::Worse || pressed && (compiled || first.is_empty()),
+    let mut tell = judged == Word::Worse || pressed && (compiled || first.is_empty());
+    for (figure, what) in [
+        (Figure::Price, "a higher price a task"),
+        (Figure::Reds, "more put out for a red"),
+    ] {
+        match lost(figures, &[figure]) {
+            Loss::Sure => {
+                said += &format!(", {what}");
+                tell = true;
+            }
+            Loss::Possible => {
+                said += &format!(", possibly {what}");
+                tell |= judged == Word::Better;
+            }
+            Loss::No => {}
+        }
     }
+    Verdict { word: said, tell }
 }
 
 fn shown(figures: &Figures) -> Value {
@@ -214,7 +232,7 @@ fn told(set: &Value, first: &[String], word: &str, figures: &Figures) -> String 
         }
     }
     format!(
-        "the trial of {}, set {}: {word} ({put}; tasks an hour and a compiled task's minutes, {}). Nothing is set back by itself: keep the value, or set it with its reason. All of it: make trials SET={}",
+        "the trial of {}, set {}: {word} ({put}; tasks an hour, a compiled task's minutes, a task's price in thousands of tokens and the reds of a hundred handed in, {}). Nothing is set back by itself: keep the value, or set it with its reason. All of it: make trials SET={}",
         said(set),
         text(set, "utc"),
         parts.join(", "),

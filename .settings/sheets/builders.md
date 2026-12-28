@@ -9,6 +9,8 @@ Load this file when: you set `builders`, or judge a value of it.
 | documentation tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
 | research tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
 | middle minutes of a compiled task, take to hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
+| price of a finished task, in thousands of tokens weighed by price | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
+| reds of a hundred handed in: put out of promotion for a red | must not get worse | `make tasks-landed SINCE=<from> UNTIL=<to>` | 5 (GUESS) |
 | anonymous memory, memory stall and kills | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | processor stall and load against the cores | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | waits on the disk, its "io full avg60" and "io full avg300" | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
@@ -17,7 +19,7 @@ Load this file when: you set `builders`, or judge a value of it.
 | hand-in to `develop`, and `develop` to `main` | explains | `make tier-counts SINCE=<from> UNTIL=<to>` | not measured |
 | builders' trees held against the count, the `held` column | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 
-How the five are read together, and what a kind put first changes: [CLAUDE.md](CLAUDE.md), "How a value is judged".
+How the seven are read together, and what a kind put first changes: [CLAUDE.md](CLAUDE.md), "How a value is judged".
 
 A longer wait for a compiler place is no fault of the count by itself: a builder past the places reads and writes while another compiles
 (RN-252). A longer middle task takes no count back by itself either, but it is told, as a squeeze or a possible one. A count that is never reached while tasks wait has not been tried.

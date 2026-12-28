@@ -15,7 +15,7 @@ use super::{cli, Place};
 use crate::checks::{scratch, TempDir};
 use crate::measure::how_sure::known::Figure;
 use crate::measure::how_sure::sums::Word;
-use crate::measure::how_sure::{Compared, Squeeze};
+use crate::measure::how_sure::{Compared, Loss};
 use crate::{write_executable, Reply};
 
 mod settled;
@@ -27,16 +27,20 @@ const SET: &str = "2026-12-20T12:00:00Z";
 const DUE: &str = "2026-12-20T16:00:00Z";
 
 fn sheet(affects: &str) -> String {
-    let row = |name: &str, counts: &str| {
-        format!("| {name} | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | {counts} (GUESS) |\n")
+    let of = |part: &str, name: &str, counts: &str| {
+        format!("| {name} | {part} | `make tasks-landed SINCE=<from> UNTIL=<to>` | {counts} (GUESS) |\n")
     };
+    let row = |name: &str, counts: &str| of("judged by", name, counts);
+    let kept = |name: &str, counts: &str| of("must not get worse", name, counts);
     format!(
-        "# a\n\n| figure | part | command | counts from |\n|---|---|---|---|\n{}{}{}{}{}| waits | explains | `make sampler-report SINCE=<from>`, for hours since | not measured |\n| both | explains | `make both A=<before> B=<after>` | not measured |\n\n## Span\n\nLook after: 4 hours (GUESS).\n\n## Other settings that do affect a trial of it\n\n{affects}\n## Past trials\n",
+        "# a\n\n| figure | part | command | counts from |\n|---|---|---|---|\n{}{}{}{}{}{}{}| waits | explains | `make sampler-report SINCE=<from>`, for hours since | not measured |\n| both | explains | `make both A=<before> B=<after>` | not measured |\n\n## Span\n\nLook after: 4 hours (GUESS).\n\n## Other settings that do affect a trial of it\n\n{affects}\n## Past trials\n",
         row("tasks landed an hour, in all", "2 an hour"),
         row("compiled tasks landed an hour", "2 an hour"),
         row("documentation tasks landed an hour", "2 an hour"),
         row("research tasks landed an hour", "2 an hour"),
         row("middle minutes of a compiled task, take to hand-in", "20%"),
+        kept("price of a finished task", "20%"),
+        kept("reds of a hundred handed in", "5"),
     )
 }
 
@@ -479,21 +483,21 @@ fn one_trial_that_cannot_be_read_keeps_no_other_from_its_look() {
 
 fn figures(
     all: Word,
-    compiled: (Word, Squeeze),
-    minutes: (Word, Squeeze),
+    compiled: (Word, Loss),
+    minutes: (Word, Loss),
 ) -> Vec<(Figure, Result<Compared, String>)> {
-    let c = |(word, squeeze)| {
+    let c = |(word, loss)| {
         Ok(Compared {
             word,
             before: 1.0,
             after: 1.0,
             low: 0.0,
             high: 0.0,
-            squeeze,
+            loss,
         })
     };
     vec![
-        (Figure::All, c((all, Squeeze::No))),
+        (Figure::All, c((all, Loss::No))),
         (Figure::Compiled, c(compiled)),
         (Figure::Minutes, c(minutes)),
         (Figure::Research, Err("none".to_owned())),
@@ -504,10 +508,10 @@ fn figures(
 // Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
 #[test]
 fn the_kind_put_first_chooses_the_figure_that_judges() {
-    let quiet = (Word::CannotTell, Squeeze::No);
-    let likely = (Word::CannotTell, Squeeze::Possible);
-    let sure = (Word::Worse, Squeeze::Sure);
-    let same = (Word::Same, Squeeze::No);
+    let quiet = (Word::CannotTell, Loss::No);
+    let likely = (Word::CannotTell, Loss::Possible);
+    let sure = (Word::Worse, Loss::Sure);
+    let same = (Word::Same, Loss::No);
     for (figs, first, word, tell) in [
         (figures(Word::Better, quiet, quiet), "", "BETTER", false),
         (
@@ -558,6 +562,74 @@ fn the_kind_put_first_chooses_the_figure_that_judges() {
     }
 }
 
+// Catches a trial counted as weighed whose sheet asks no price or no reds.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
+#[test]
+fn the_looks_that_read_the_price_and_the_reds_are_counted() {
+    let looks = [
+        json!({"figures": {"price": {"after": 900.0}, "reds": {"after": 0.0}}}),
+        json!({"figures": {"price": {"none": "no log"}, "reds": {"after": 0.0}}}),
+        json!({"figures": {"all": {"after": 6.0}}}),
+        json!({"word": "NOT JUDGED"}),
+    ];
+    let said = super::weighed(&looks);
+    let counts = "PRICE AND REDS READ 1 NOT ASKED 1 NO FIGURES 1:";
+    assert!(said.contains(counts), "{said}");
+}
+
+// Catches a value that lands more at a higher price, or with more put out, told as a plain gain.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind, NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated.
+#[test]
+fn a_gain_at_a_higher_price_or_with_more_reds_is_written_and_told_whatever_is_put_first() {
+    let quiet = (Word::CannotTell, Loss::No);
+    for (all, price, reds, first, word, tell) in [
+        (Word::Better, Loss::No, Loss::No, "", "BETTER", false),
+        (
+            Word::Better,
+            Loss::No,
+            Loss::Possible,
+            "",
+            "BETTER, possibly more put out for a red",
+            true,
+        ),
+        // unsure beside unsure is written and wakes nobody
+        (
+            Word::CannotTell,
+            Loss::Possible,
+            Loss::No,
+            "",
+            "CANNOT TELL, possibly a higher price a task",
+            false,
+        ),
+        (
+            Word::Better,
+            Loss::Sure,
+            Loss::No,
+            "documentation",
+            "BETTER, a higher price a task",
+            true,
+        ),
+        (
+            Word::Better,
+            Loss::Possible,
+            Loss::Sure,
+            "",
+            "BETTER, possibly a higher price a task, more put out for a red",
+            true,
+        ),
+    ] {
+        let mut figs = figures(all, quiet, quiet);
+        for (figure, loss) in [(Figure::Price, price), (Figure::Reds, reds)] {
+            let mut one = figs[0].1.clone().unwrap();
+            one.loss = loss;
+            figs.push((figure, Ok(one)));
+        }
+        let first: Vec<String> = first.split_whitespace().map(str::to_owned).collect();
+        let word = word.to_owned();
+        assert_eq!(verdict(&figs, &first), Verdict { word, tell });
+    }
+}
+
 // Catches a sheet the tool cannot read, which would cost its next trial its look.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
 #[test]
@@ -571,7 +643,7 @@ fn every_sheet_kept_can_be_read_by_the_tool() {
         if file.extension().is_some_and(|e| e == "md") && !file.ends_with("CLAUDE.md") {
             let sheet = Sheet::read(&std::fs::read_to_string(&file).unwrap())
                 .unwrap_or_else(|e| panic!("{}: {e}", file.display()));
-            assert_eq!(sheet.judged.len(), 5, "{}", file.display());
+            assert_eq!(sheet.judged.len(), 7, "{}", file.display());
             read += 1;
         }
     }

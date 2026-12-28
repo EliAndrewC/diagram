@@ -11,10 +11,12 @@ the word come and go together. A setting whose row says `general` is judged by [
 
 | figure | part | command | counts from |
 |---|---|---|---|
-| what is measured, with its unit | `judged by` or `explains` | the exact command, its hours left open as `<from>` and `<to>`; or, of one that takes both sides at once, as `<before>` and `<after>`, run at the look alone | the smallest difference that counts as one, first in the cell as a number or `<n>%`, with `GUESS` or where it was measured |
+| what is measured, with its unit | `judged by`, `must not get worse` or `explains` | the exact command, its hours left open as `<from>` and `<to>`; or, of one that takes both sides at once, as `<before>` and `<after>`, run at the look alone | the smallest difference that counts as one, first in the cell as a number or `<n>%`, with `GUESS` or where it was measured |
 
 - `judged by`: a value is kept or taken back on these figures alone, the five that `make how-sure` reckons, named as on the other sheets. A
   setting that does not bear on tasks landed names another figure, and why; the tool learns to reckon it in the same task.
+- `must not get worse`: the price of a finished task and the reds of a hundred handed in, on every sheet. They choose no value, and a gain that
+  costs one of them is told as a trade.
 - `explains`: what tells you what to mend. No wait and no kill sends a value back by itself.
 
 Under the table, in this order, each a heading of its own:
@@ -47,16 +49,22 @@ it. The lane's runner takes the look after the hours named, and tells the sessio
 ## How a value is judged
 
 <!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind -->
-`make tasks-landed SINCE= UNTIL=` prints the five figures: tasks landed an hour in all, compiled, documentation and research, and the middle
-minutes of a compiled task. Two sides are compared by `make how-sure MATTERS=2 BEFORE= AFTER= COUNTS="<old> <new>"`, once with each `FIGURE=`.
+`make tasks-landed SINCE= UNTIL=` prints the seven figures: tasks landed an hour in all, compiled, documentation and research, the middle
+minutes of a compiled task, the price of a finished task and the reds of a hundred handed in. Two sides are compared by `make how-sure MATTERS=2 BEFORE= AFTER= COUNTS="<old> <new>"`, once with each `FIGURE=`.
 
 - **No kind put first**: the total judges. Where it is not WORSE but compiled tasks or their minutes (`FIGURE=compiled`, `FIGURE=minutes`)
   are, that is a squeeze and not a gain, and is told as one. Where that word is CANNOT TELL and either got worse by the smallest difference or
   more, the command prints A POSSIBLE SQUEEZE, and it is told as that: the higher value still stands. Few trials are long enough to be surer.
 - **Documentation or research put first**: the value stands as long as the total is fine. The split is still told.
 - **Compiled work put first**: compiled tasks and their minutes judge, whatever the total did.
+<!-- PROCESS: NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated -->
+- **Whatever is put first**: a higher price a task (`FIGURE=price`) or more reds (`FIGURE=reds`), sure or possible, is written after the
+  word. A sure one is told, a possible one beside BETTER alone. The value is not set back by it: whoever set it writes down the trade, or sets the value back.
 
-The smallest differences, 2 an hour and a fifth of the minutes, are GUESSES to be changed on a sheet as trials show more. One hour read alone
+The price is the mean, for a few dear tasks are most of what the week pays; a compiled task costs about half as much again as a documentation
+one, so read beside it how many were compiled. Reds are told by when the task was handed in, so the last half hour's may still come.
+
+The smallest differences, 2 an hour, a fifth of the minutes or of the price, and 5 reds of a hundred, are GUESSES to be changed on a sheet as trials show more. One hour read alone
 settles nothing: `make tasks-landed` prints how much a figure moves from one hour to the next. The minutes' scatter is read from stretches
 of 8 compiled tasks or more (GUESS): the middle of one or two is those tasks' own time, days for one that was held.
 

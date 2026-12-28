@@ -19,6 +19,8 @@ pub enum Middle {
     Rate,
     // The middle value.
     Median,
+    // The sum over the count: what one costs where a few cost most of it, and a share.
+    Mean,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -91,6 +93,9 @@ fn middle_of<'a>(blocks: impl Iterator<Item = &'a Block>, middle: Middle) -> Opt
     match middle {
         Middle::Rate => (hours > 0.0).then(|| num(values.len()) / hours),
         Middle::Median => median(&values),
+        Middle::Mean => {
+            (!values.is_empty()).then(|| values.iter().sum::<f64>() / num(values.len()))
+        }
     }
 }
 

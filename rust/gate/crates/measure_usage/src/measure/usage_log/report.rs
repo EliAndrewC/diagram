@@ -512,7 +512,7 @@ fn prices(model: &str) -> ([f64; 5], bool) {
 }
 
 // `n` of `model` as fresh tokens of [`BASE`], by price.
-fn weigh(model: &str, n: &Counts) -> f64 {
+pub(super) fn weigh(model: &str, n: &Counts) -> f64 {
     let each = n[1..].iter().zip(prices(model).0);
     each.map(|(n, p)| float(*n) * p).sum::<f64>() / PRICES[0].1[0]
 }

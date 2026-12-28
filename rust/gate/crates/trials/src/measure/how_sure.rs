@@ -30,7 +30,7 @@ use known::{cut, hours, Figure, Known, Period, BLOCK_H, RUNS_H};
 use pool::{HandIn, Kind};
 use sums::{median, middle, num, range, word, Block, Middle, Range, Word, FEWEST};
 
-const USAGE: &str = "usage: make how-sure MATTERS=<n>|<n>% BEFORE=\"<from>..<to> ...\" AFTER=\"<from>..<to> ...\" [FIGURE=all|compiled|documentation|research|minutes] [SCATTER=<from>..<to>] [COUNTS=\"<before> <after>\"]\n   or: make how-sure MATTERS=<n>|<n>% BEFORE=\"<figures>\"|<file> AFTER=\"<figures>\"|<file> [LESS=1]   (a file's line: [<ISO UTC>] <figure>)\n   or, before a trial: make how-sure MATTERS=<n>|<n>% [FIGURE=] [SCATTER=]\n   MATTERS= is the smallest difference that would matter, named before the trial; an end is <N>h ago or an ISO UTC time";
+const USAGE: &str = "usage: make how-sure MATTERS=<n>|<n>% BEFORE=\"<from>..<to> ...\" AFTER=\"<from>..<to> ...\" [FIGURE=all|compiled|documentation|research|minutes|price|reds] [SCATTER=<from>..<to>] [COUNTS=\"<before> <after>\"]\n   or: make how-sure MATTERS=<n>|<n>% BEFORE=\"<figures>\"|<file> AFTER=\"<figures>\"|<file> [LESS=1]   (a file's line: [<ISO UTC>] <figure>)\n   or, before a trial: make how-sure MATTERS=<n>|<n>% [FIGURE=] [SCATTER=]\n   MATTERS= is the smallest difference that would matter, named before the trial; an end is <N>h ago or an ISO UTC time";
 
 // The days before the first period that the known scatter is read from. GUESS: a week holds each hour of the day and each day.
 // PROCESS: GUESS
@@ -181,40 +181,49 @@ fn told(
     })
 }
 
-// A squeeze: compiled tasks fewer, or longer, by what matters or more, whatever the total did. It is told where the word is unsure too,
-// since the minutes of one evening are seldom sure.
+// A figure that got worse by what matters or more, whatever the total did: compiled tasks fewer or longer, which is a squeeze, a higher price
+// a task, or more put out for a red. It is told where the word is unsure too, since one evening's figures are seldom sure.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Squeeze {
+pub enum Loss {
     No,
     Possible,
     Sure,
 }
 
-fn pressed(figure: Figure, told: &Told) -> Squeeze {
+fn lost(figure: Figure, told: &Told) -> Loss {
     let worse = match figure {
         Figure::Compiled => -told.drawn.diff,
-        Figure::Minutes => told.drawn.diff,
-        _ => return Squeeze::No,
+        _ if figure.less() => told.drawn.diff,
+        _ => return Loss::No,
     };
     match told.word {
-        Word::Worse => Squeeze::Sure,
-        Word::CannotTell if worse >= told.matters => Squeeze::Possible,
-        _ => Squeeze::No,
+        Word::Worse => Loss::Sure,
+        Word::CannotTell if worse >= told.matters => Loss::Possible,
+        _ => Loss::No,
     }
 }
 
-fn squeeze(figure: Figure, told: &Told) -> String {
+fn loss(figure: Figure, told: &Told) -> String {
     let worse = told.drawn.diff.abs();
-    let how = if figure == Figure::Minutes {
-        "more minutes for a compiled task"
-    } else {
-        "fewer compiled tasks an hour"
+    let how = match figure {
+        Figure::Minutes => "more minutes for a compiled task",
+        Figure::Price => "thousand tokens more a finished task, by price",
+        Figure::Reds => "more of a hundred put out for a red",
+        _ => "fewer compiled tasks an hour",
     };
-    match pressed(figure, told) {
-        Squeeze::Sure => format!("A SQUEEZE of compiled work, {worse:.1} {how}: where the total is not WORSE, tell it as one and as no gain.\n"),
-        Squeeze::Possible => format!("A POSSIBLE SQUEEZE of compiled work, {worse:.1} {how}, past the {:.1} that would matter but not sure: tell it as one beside the total's word. It takes no value back by itself.\n", told.matters),
-        Squeeze::No => String::new(),
+    // what must not get worse is told as a trade, never as a squeeze
+    if matches!(figure, Figure::Price | Figure::Reds) {
+        return match lost(figure, told) {
+            Loss::Sure => format!("IT MUST NOT GET WORSE AND DID, {worse:.1} {how}: tell it beside the total's word, as a trade and no gain.\n"),
+            Loss::Possible => format!("IT MUST NOT GET WORSE AND MAY HAVE, {worse:.1} {how}, past the {:.1} that would matter but not sure: tell it as that beside the total's word.\n", told.matters),
+            Loss::No => String::new(),
+        };
+    }
+    match lost(figure, told) {
+        Loss::Sure => format!("A SQUEEZE of compiled work, {worse:.1} {how}: where the total is not WORSE, tell it as one and as no gain.\n"),
+        Loss::Possible => format!("A POSSIBLE SQUEEZE of compiled work, {worse:.1} {how}, past the {:.1} that would matter but not sure: tell it as one beside the total's word. It takes no value back by itself.\n", told.matters),
+        Loss::No => String::new(),
     }
 }
 
@@ -298,6 +307,7 @@ pub(super) fn held(root: &Path, periods: &[Period]) -> Result<Vec<HandIn>, Strin
     let mut all = pool::read(&common_git_dir(root))?;
     all.retain(|h| periods.iter().any(|p| p.0 <= h.at && h.at < p.1));
     pool::mark(root, &mut all);
+    pool::researched_for(&super::home().join(".claude/projects"), &mut all);
     Ok(all)
 }
 
@@ -324,7 +334,7 @@ pub(super) struct Compared {
     pub after: f64,
     pub low: f64,
     pub high: f64,
-    pub squeeze: Squeeze,
+    pub loss: Loss,
 }
 
 // The week before `first`, which the known scatter is read from.
@@ -347,7 +357,7 @@ pub(super) fn compared(
     let ask = Ask {
         matters,
         counts: Vec::new(),
-        less: figure == Figure::Minutes,
+        less: figure.less(),
         now: after.1,
     };
     let sides = (
@@ -362,7 +372,7 @@ pub(super) fn compared(
         after: told.sides.1,
         low: told.range.low,
         high: told.range.high,
-        squeeze: pressed(figure, &told),
+        loss: lost(figure, &told),
     })
 }
 
@@ -386,7 +396,7 @@ fn periods(p: &Parsed, ask: &mut Ask, root: &Path) -> Result<String, String> {
         figure,
         all: &all,
     };
-    ask.less |= figure == Figure::Minutes;
+    ask.less |= figure.less();
     let name = format!(
         "{}; the known scatter: {} to {}",
         figure.said(),
@@ -399,7 +409,7 @@ fn periods(p: &Parsed, ask: &mut Ask, root: &Path) -> Result<String, String> {
     );
     let half = known.half(&before, &after);
     let mut told = told(ask, &name, figure.middle(), sides, half)?;
-    told.text += &squeeze(figure, &told);
+    told.text += &loss(figure, &told);
     if told.word == Word::CannotTell {
         let longest = |ps: &[Period]| ps.iter().map(|p| hours(*p)).sum::<f64>();
         let least = longest(&before).max(longest(&after)) * told.longer();

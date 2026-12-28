@@ -74,12 +74,20 @@
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/how_sure/pool.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/setting_trials.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
-      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind, NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
@@ -194,11 +202,13 @@
     "rust/gate/crates/lane_tier/src/tiers.rs",
     "rust/gate/crates/lane_tier/src/tiers/off_staging/tests.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/price.rs",
     "rust/gate/crates/rustc/src/rustc/cache_servers.rs",
     "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
     "rust/gate/crates/rustc/src/rustc/tests/cache_servers.rs",
     "rust/gate/crates/trials/src/measure/how_sure.rs",
     "rust/gate/crates/trials/src/measure/how_sure/known.rs",
+    "rust/gate/crates/trials/src/measure/how_sure/pool.rs",
     "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
     "rust/gate/crates/trials/src/measure/setting_trials.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
@@ -305,6 +315,14 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "S2518"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2622"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2626"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -496,6 +514,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "S2626"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "470 T118"
     },
     {
@@ -585,6 +607,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-28/s2265-cache-servers/results.md",
       "name": "S2265"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-28/s2626-price-and-reds/results.md",
+      "name": "S2626"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
@@ -725,6 +751,10 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
     {
+      "file": "docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/refs.json",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
       "file": "docs/process/audits/setting-trials.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher"
     },
@@ -781,6 +811,10 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/price.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/cache_servers.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers"
     },
@@ -805,12 +839,20 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/how_sure/pool.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
       "file": "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/setting_trials.rs",

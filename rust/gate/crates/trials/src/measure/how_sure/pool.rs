@@ -8,6 +8,7 @@ use std::io::{BufRead, BufReader};
 use std::path::Path;
 
 use l7r_gate_core::record::repo::git_out;
+use l7r_gate_measure_usage::measure::usage_log::price;
 use l7r_os::iso::epoch;
 use l7r_text::builder_pool::is_light;
 use l7r_text::names::POOL_LOG;
@@ -15,6 +16,8 @@ use serde_json::Value;
 
 // The lane's log under the git common directory.
 const LANE_LOG: &str = "l7r-lane/lane.jsonl";
+// The log of finished tasks there, by the name that the `pace` crate reads it by.
+const FINISHED: &str = "l7r-events/usage/usage.jsonl";
 
 // What a task's work was.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,6 +36,12 @@ pub struct HandIn {
     pub kind: Kind,
     // Its tree was a light one.
     pub light: bool,
+    // Whose work it was, `<feature> <tasks>`; of a research session the tree it worked in.
+    pub task: String,
+    // The tokens it took, weighed by price; none where no log holds them.
+    pub price: Option<f64>,
+    // Promotion put it out for a red.
+    pub red: bool,
 }
 
 // The event of a log line, read without parsing the rest.
@@ -67,6 +76,9 @@ pub fn hand_ins(lines: impl Iterator<Item = String>) -> Vec<HandIn> {
                 minutes,
                 kind: Kind::Documentation,
                 light: is_light(Path::new(&tree)),
+                task: text("detail"),
+                price: None,
+                red: false,
             });
         }
     }
@@ -76,11 +88,21 @@ pub fn hand_ins(lines: impl Iterator<Item = String>) -> Vec<HandIn> {
 // The research tasks of the lane log's lines: each session the runner started on a named task, at its end. One started on a pages tree
 // (`<tree> at <commit>`) finishes work an earlier session is counted for.
 pub fn researched(lines: impl Iterator<Item = String>) -> Vec<HandIn> {
+    // the end names no tree, and its start does
+    let mut trees: HashMap<(String, String), String> = HashMap::new();
     lines
-        .filter(|l| l.contains("\"research-ended\""))
+        .filter(|l| l.contains("\"research-"))
         .filter_map(|l| serde_json::from_str::<Value>(&l).ok())
         .filter_map(|v| {
             let text = |k: &str| v[k].as_str().unwrap_or("");
+            let of = |k: &str| (text(k).to_owned(), text("work").to_owned());
+            if text("move") == "research-started" {
+                trees.insert(of("utc"), text("tree").to_owned());
+            }
+            if text("move") != "research-ended" {
+                return None;
+            }
+            let tree = trees.remove(&of("started")).unwrap_or_default();
             let (at, from) = (epoch(text("utc")), epoch(text("started")));
             (at > 0.0 && !text("work").contains(" at ")).then(|| HandIn {
                 at,
@@ -88,9 +110,29 @@ pub fn researched(lines: impl Iterator<Item = String>) -> Vec<HandIn> {
                 minutes: (from > 0.0).then(|| (at - from) / 60.0),
                 kind: Kind::Research,
                 light: false,
+                task: tree,
+                price: None,
+                red: false,
             })
         })
         .collect()
+}
+
+// Gives each hand-in its price and says which of them the lane's lines put out for a red. A task handed in twice cost what it cost once, and
+// that is its last hand-in's.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind
+pub fn weighed(hand_ins: &mut [HandIn], mut prices: HashMap<String, f64>, lane: &[String]) {
+    let out: HashSet<String> = lane
+        .iter()
+        .filter(|l| event(l) == "eject")
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|v| v["why"] == "red")
+        .filter_map(|v| v["change"].as_str().map(str::to_owned))
+        .collect();
+    for h in hand_ins.iter_mut().rev() {
+        h.price = prices.remove(&h.task);
+        h.red = out.contains(&h.commit);
+    }
 }
 
 fn lines(file: std::fs::File) -> impl Iterator<Item = String> {
@@ -100,7 +142,8 @@ fn lines(file: std::fs::File) -> impl Iterator<Item = String> {
         .map(|l| String::from_utf8_lossy(&l).into_owned())
 }
 
-// The tasks handed in under the git directory `common`, by the pool's log and the lane's; a clone with no lane log has no research.
+// The tasks handed in under the git directory `common`, by the pool's log and the lane's; a clone with no lane log has no research
+// and no reds, and one with no log of finished tasks no prices.
 //
 // # Errors
 //
@@ -109,10 +152,25 @@ pub fn read(common: &Path) -> Result<Vec<HandIn>, String> {
     let path = common.join(POOL_LOG);
     let file = std::fs::File::open(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut out = hand_ins(lines(file));
-    if let Ok(lane) = std::fs::File::open(common.join(LANE_LOG)) {
-        out.extend(researched(lines(lane)));
-    }
+    let wanted = |l: &String| l.contains("\"research-") || event(l) == "eject";
+    let lane: Vec<String> = std::fs::File::open(common.join(LANE_LOG))
+        .map(|f| lines(f).filter(wanted).collect())
+        .unwrap_or_default();
+    let prices = std::fs::File::open(common.join(FINISHED))
+        .map(|f| price::of_tasks(lines(f)))
+        .unwrap_or_default();
+    weighed(&mut out, prices, &lane);
+    out.extend(researched(lane.into_iter()));
     Ok(out)
+}
+
+// Gives each research session of `hand_ins` its price, by its transcripts under `projects`.
+pub fn researched_for(projects: &Path, hand_ins: &mut [HandIn]) {
+    for h in hand_ins.iter_mut().filter(|h| !h.task.is_empty()) {
+        if let (Kind::Research, Some(minutes)) = (h.kind, h.minutes) {
+            h.price = price::of_session(projects, &h.task, (h.at - minutes * 60.0, h.at));
+        }
+    }
 }
 
 // The commits that change a `.rs` or a Cargo file, of `git show`'s answer: a `commit <sha>` line, then the paths.

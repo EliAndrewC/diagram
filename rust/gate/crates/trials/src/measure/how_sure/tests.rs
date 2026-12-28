@@ -7,7 +7,7 @@ use l7r_gate_core::record::testkit::{git, put};
 use l7r_os::iso::epoch;
 
 use super::known::{cut, Figure, Known};
-use super::pool::{hand_ins, read, researched, HandIn, Kind};
+use super::pool::{hand_ins, read, researched, researched_for, weighed, HandIn, Kind};
 use super::sums::{median, middle, range, spread, word, Block, Middle, Range, Word};
 use super::{cli, stamp};
 use crate::checks::scratch;
@@ -129,6 +129,9 @@ fn hand_in(at: f64, compiled: bool) -> HandIn {
             Kind::Documentation
         },
         light: false,
+        task: String::new(),
+        price: None,
+        red: false,
     }
 }
 
@@ -155,6 +158,122 @@ fn a_period_is_cut_into_even_blocks_that_hold_what_the_figure_counts() {
     }
     assert_eq!(cut((0.0, 60.0), 0.5, Figure::All, &all).len(), 1);
     assert!(Figure::of("tokens").is_err());
+}
+
+// Catches a price given to no hand-in or to two, a change taken out for another's red charged with it, and a rate read where a mean is meant.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
+#[test]
+fn a_task_costs_once_and_only_its_own_red_is_charged_to_it() {
+    let of = |at: f64, task: &str, commit: &str| HandIn {
+        task: task.to_owned(),
+        commit: commit.to_owned(),
+        ..hand_in(at, true)
+    };
+    let mut all = vec![
+        of(0.0, "standalone S1", "aa"),
+        of(1.0, "standalone S2", "bb"),
+        of(2.0, "standalone S1", "cc"),
+        of(3.0, "530 T01", "dd"),
+    ];
+    let eject = |change: &str, why: &str| {
+        format!(r#"{{"event":"eject","change":"{change}","why":"{why}"}}"#)
+    };
+    let lane = [
+        eject("aa", "red"),
+        eject("bb", "with"),
+        r#"{"event":"eject","#.to_owned(),
+        r#"{"event":"move","change":"dd","why":"red"}"#.to_owned(),
+    ];
+    let prices = [("standalone S1", 900_000.0), ("standalone S2", 300_000.0)];
+    weighed(
+        &mut all,
+        prices.map(|(k, p)| (k.to_owned(), p)).into(),
+        &lane,
+    );
+    let told: Vec<(Option<f64>, bool)> = all.iter().map(|h| (h.price, h.red)).collect();
+    assert_eq!(
+        told,
+        [
+            (None, true),
+            (Some(300_000.0), false),
+            (Some(900_000.0), false),
+            (None, false)
+        ]
+    );
+    let mean = |figure: &str| {
+        let figure = Figure::of(figure).unwrap();
+        assert!(figure.less());
+        middle(&cut((0.0, 3600.0), 1.0, figure, &all), figure.middle())
+    };
+    assert_eq!((mean("price"), mean("reds")), (Some(600.0), Some(25.0)));
+    assert_eq!(middle(&[block(0)], Middle::Mean), None);
+    // a research session hands in nothing that a red could put out
+    all.iter_mut().for_each(|h| h.kind = Kind::Research);
+    assert!(cut((0.0, 3600.0), 1.0, Figure::Reds, &all)
+        .iter()
+        .all(|b| b.values.is_empty()));
+}
+
+// Catches a research session left with no price, though the setting tried is the one that starts such sessions.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
+#[test]
+fn a_research_session_is_priced_by_what_its_tree_spent_while_it_ran() {
+    let moved = |utc: &str, more: &str| {
+        format!(r#"{{"utc":"{utc}","event":"move","move":"research-{more}}}"#)
+    };
+    let start = "2026-12-26T01:00:00Z";
+    let lines = [
+        moved(start, r#"started","work":"521 T03","tree":"/t/pages3""#),
+        moved(
+            "2026-12-26T01:30:00Z",
+            &format!(r#"ended","work":"521 T03","started":"{start}""#),
+        ),
+        moved(
+            "2026-12-26T01:40:00Z",
+            r#"ended","work":"521 T04","started":"2026-12-26T01:10:00Z""#,
+        ),
+        moved("2026-12-26T01:50:00Z", r#"refused","work":"521 T05""#),
+    ];
+    let mut all = researched(lines.into_iter());
+    let trees: Vec<&str> = all.iter().map(|h| h.task.as_str()).collect();
+    assert_eq!(trees, ["/t/pages3", ""]);
+    let projects = scratch("research-price");
+    let call = r#"{"type":"assistant","timestamp":"2026-12-26T01:10:00Z","message":{"id":"m","model":"claude-opus-5-5","usage":{"output_tokens":20}}}"#;
+    put(&projects, "-t-pages3/a.jsonl", call);
+    researched_for(&projects, &mut all);
+    let prices: Vec<Option<f64>> = all.iter().map(|h| h.price).collect();
+    assert_eq!(prices, [Some(100.0), None]);
+}
+
+// Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
+#[test]
+fn a_higher_price_or_more_reds_are_told_as_a_trade_sure_or_not() {
+    let side = |values: &[f64]| {
+        let one = |v: &f64| Block {
+            hours: 0.5,
+            values: vec![*v],
+        };
+        values.iter().map(one).collect::<Vec<Block>>()
+    };
+    let said = |figure: Figure, matters: &str, before: &[f64], after: &[f64]| {
+        let ask = super::Ask {
+            matters,
+            counts: Vec::new(),
+            less: figure.less(),
+            now: 0.0,
+        };
+        let sides = (&side(before)[..], &side(after)[..]);
+        let told = super::told(&ask, "", figure.middle(), sides, None).unwrap();
+        super::loss(figure, &told)
+    };
+    let sure = said(Figure::Price, "20%", &[900.0; 8], &[1200.0; 8]);
+    let did = sure.contains("AND DID, 300.0 thousand tokens more");
+    assert!(did, "{sure}");
+    // two sides too short to be sure
+    let unsure = said(Figure::Reds, "5", &[0.0; 2], &[0.0, 100.0]);
+    let may = unsure.contains("AND MAY HAVE, 50.0 more of a hundred");
+    assert!(may, "{unsure}");
+    assert_eq!(said(Figure::Price, "20%", &[1200.0; 8], &[900.0; 8]), "");
 }
 
 #[test]

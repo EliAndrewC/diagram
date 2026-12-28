@@ -33,17 +33,21 @@ pub enum Figure {
     Documentation,
     Research,
     Minutes,
+    Price,
+    Reds,
 }
 
 impl Figure {
     // Every figure, in the order `make tasks-landed` prints them.
     // PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind
-    pub const EACH: [Self; 5] = [
+    pub const EACH: [Self; 7] = [
         Self::All,
         Self::Compiled,
         Self::Documentation,
         Self::Research,
         Self::Minutes,
+        Self::Price,
+        Self::Reds,
     ];
 
     // The figure `FIGURE=` names.
@@ -58,8 +62,10 @@ impl Figure {
             "documentation" => Ok(Self::Documentation),
             "research" => Ok(Self::Research),
             "minutes" => Ok(Self::Minutes),
+            "price" => Ok(Self::Price),
+            "reds" => Ok(Self::Reds),
             other => Err(format!(
-                "FIGURE={other}: all, compiled, documentation, research or minutes"
+                "FIGURE={other}: all, compiled, documentation, research, minutes, price or reds"
             )),
         }
     }
@@ -72,19 +78,27 @@ impl Figure {
             Self::Documentation => "documentation tasks an hour, the other hand-ins",
             Self::Research => "research tasks an hour, by the end of the session the runner started on each",
             Self::Minutes => "minutes from take to hand-in, the middle one of the compiled tasks (less is better)",
+            Self::Price => "thousands of tokens a finished task took, weighed by price, the mean of them (less is better)",
+            Self::Reds => "tasks of a hundred handed in that promotion put out for a red (less is better)",
         }
     }
 
     #[must_use]
     pub fn middle(self) -> Middle {
-        if self == Self::Minutes {
-            Middle::Median
-        } else {
-            Middle::Rate
+        match self {
+            Self::Minutes => Middle::Median,
+            Self::Price | Self::Reds => Middle::Mean,
+            _ => Middle::Rate,
         }
     }
 
-    // The figure over `blocks`; none where it is a middle value and they hold fewer than `tasks` of them.
+    // Whether less of it is better.
+    #[must_use]
+    pub const fn less(self) -> bool {
+        matches!(self, Self::Minutes | Self::Price | Self::Reds)
+    }
+
+    // The figure over `blocks`; none where it is no rate and they hold fewer than `tasks` of them.
     #[must_use]
     pub fn over(self, blocks: &[Block], tasks: usize) -> Option<f64> {
         let held: usize = blocks.iter().map(|b| b.values.len()).sum();
@@ -99,6 +113,9 @@ impl Figure {
             Self::Documentation => (h.kind == Kind::Documentation).then_some(1.0),
             Self::Research => (h.kind == Kind::Research).then_some(1.0),
             Self::Minutes => h.minutes.filter(|_| h.kind == Kind::Compiled),
+            Self::Price => h.price.map(|tokens| tokens / 1000.0),
+            // a research session hands in no commit that promotion carries
+            Self::Reds => (h.kind != Kind::Research).then_some(if h.red { 100.0 } else { 0.0 }),
         }
     }
 }

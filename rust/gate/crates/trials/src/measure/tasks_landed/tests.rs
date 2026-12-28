@@ -62,6 +62,9 @@ fn each_kind_is_counted_by_itself_and_a_session_on_a_pages_tree_is_no_task() {
         (Figure::Documentation, "| 2 | 1.0 |"),
         (Figure::Research, "| 1 | 0.5 |"),
         (Figure::Minutes, "| 1 | 40.0 |"),
+        // no log of finished tasks, and three commits handed in, none of them put out
+        (Figure::Price, "| 0 | - |"),
+        (Figure::Reds, "| 3 | 0.0 |"),
     ] {
         let wanted = format!("| {} {row}", figure.said());
         assert!(said.contains(&wanted), "{wanted}: {said}");
@@ -79,6 +82,9 @@ fn the_movement_from_hour_to_hour_leaves_out_the_hours_a_setting_moved_in() {
         minutes: None,
         kind: Kind::Compiled,
         light: false,
+        task: String::new(),
+        price: None,
+        red: false,
     };
     // 2 and 4 an hour in turn for ten hours, then 40 in the last
     let all: Vec<HandIn> = (0..11)
@@ -115,6 +121,9 @@ fn an_hour_of_too_few_tasks_tells_nothing_of_the_minutes() {
                 minutes: Some(took),
                 kind: Kind::Compiled,
                 light: false,
+                task: String::new(),
+                price: None,
+                red: false,
             })
         })
         .collect();

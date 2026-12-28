@@ -166,6 +166,19 @@ fn changed(line: &Value) -> String {
     }
 }
 
+// How many of the looks `lines` compared the price and the reds, how many were judged by a sheet that lacks one of them, and how many closed
+// with no figure at all. A look at idle hours has both on its sheet and nothing to compare, and is in none of the three.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind
+fn weighed(lines: &[Value]) -> String {
+    let of = |is: &dyn Fn(&Value) -> bool| lines.iter().filter(|l| is(l)).count();
+    let each =
+        |l: &Value, is: fn(&Value) -> bool| ["price", "reds"].iter().all(|k| is(&l["figures"][k]));
+    let read = of(&|l| each(l, |f| f["after"].is_number()));
+    let bare = of(&|l| l["figures"].is_null());
+    let lacks = of(&|l| !l["figures"].is_null() && !each(l, Value::is_object));
+    format!("\nPRICE AND REDS READ {read} NOT ASKED {lacks} NO FIGURES {bare}: where they were not asked, the word says nothing of them.\n")
+}
+
 // The trials, of `setting` alone where one is named: those running, those looked at, and those ended with no look.
 fn list(place: &Place, setting: &str, now: f64) -> String {
     let rows = record::lines(&record::log(&place.common));
@@ -198,11 +211,10 @@ fn list(place: &Place, setting: &str, now: f64) -> String {
     if none {
         out += "- none\n";
     }
-    out += "\nLooked at (tasks an hour; a compiled task's minutes):\n\n| set | value | first | figures | meanwhile | word |\n|---|---|---|---|---|---|\n";
-    for l in record::lines(&record::kept(&place.tree))
-        .iter()
-        .filter(|r| wanted(r))
-    {
+    out += "\nLooked at (tasks an hour; a compiled task's minutes; a task's price in thousands of tokens; the reds of a hundred handed in):\n\n| set | value | first | figures | meanwhile | word |\n|---|---|---|---|---|---|\n";
+    let mut looked = record::lines(&record::kept(&place.tree));
+    looked.retain(|r| wanted(r));
+    for l in &looked {
         let first: Vec<&str> = l["first"]
             .as_array()
             .into_iter()
@@ -242,6 +254,7 @@ fn list(place: &Place, setting: &str, now: f64) -> String {
             text(l, "word")
         );
     }
+    out += &weighed(&looked);
     if !left_out.is_empty() {
         let _ = write!(out, "\nCommands of a sheet that gave no figure, for time, memory or an error of their own:\n{left_out}");
     }

@@ -235,6 +235,16 @@ impl Index {
         }
     }
 
+    // Those of the one project directory `dir`.
+    pub fn of_project(dir: &Path, since: f64) -> Self {
+        let mut all = Vec::new();
+        walk(dir, since, &mut all);
+        let all = all.into_iter().map(|p| (head(&p), p));
+        Self {
+            all: all.map(|(h, p)| (p, h)).collect(),
+        }
+    }
+
     // The transcripts the tasks' lines are read from, each last written at or after `since`, a time no transcript of theirs is older
     // than. A builder's workflow is read whole whatever its times: whose fix round the builder is, an agent done before it may say.
     pub fn with_flows(projects: &Path, since: f64) -> Self {
