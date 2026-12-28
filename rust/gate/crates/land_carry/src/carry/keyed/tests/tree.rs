@@ -47,6 +47,10 @@ const NO_RULE_NEEDED: &[(&str, &str)] = &[
         "a crate's own table or a test's fixture, written by hand",
     ),
     ("tests/", "a test's fixture"),
+    (
+        "scripts/git-hooks/",
+        "a hook of git's a person writes, a file each",
+    ),
 ];
 
 // The other files a person writes, or a migration wrote once: named one by one.
@@ -92,7 +96,6 @@ const BY_HAND: &[&str] = &[
     "scripts/container/sccache.pin",
     "scripts/gates/last-run/make",
     "rust/gate/crates/cohort/room-table.json",
-    "scripts/git-hooks/pre-commit",
     "scripts/hooks/l7r-hook",
     "scripts/statusline-segment",
     "rust/gate/crates/checks/tool-registry.json",

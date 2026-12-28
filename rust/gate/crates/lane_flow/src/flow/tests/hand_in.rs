@@ -4,6 +4,7 @@
 
 use l7r_gate_core::ci::fixtures::{git, plan_files, put, whole_plan};
 use l7r_gate_plan::plan::folded::{FOLDED, LATE};
+use l7r_gate_process_checks::checks::process_idents::WRITER;
 use l7r_records::features::task_view::with_notes;
 use l7r_records::gm_questions::{self, Level, New, Status};
 use std::fmt::Write as _;
@@ -347,9 +348,8 @@ fn a_hand_in_stopped_in_conflict_goes_on_by_what_its_builder_left_in_the_tree() 
     assert_eq!(git(&w.root, &kept), "");
 }
 
-// `staging` holding the `checks` crate's manifest, FLOW_RULE and an older test stating no rule, the gate's tools `tool` there; the
-// pool tree brought to it.
-fn with_checks(tag: &str, tool: &str) -> World {
+// `staging` holding FLOW_RULE and an older test stating no rule, the gate's tools `tool` there; the pool tree brought to it.
+fn with_rule(tag: &str, tool: &str) -> World {
     let w = World::new(tag);
     let own = "docs/process/FLOW_RULE";
     let card = "the summary\n\n- `bites`: it bites.\n";
@@ -357,13 +357,11 @@ fn with_checks(tag: &str, tool: &str) -> World {
     put(&w.root, &format!("{own}/why.md"), "Why.\n");
     put(&w.root, &format!("{own}/ident.json"), "{}\n");
     put(&w.root, STATED, OLDER);
-    let manifest = "[package]\nname = \"l7r_gate_checks\"\n";
-    put(&w.root, "rust/gate/crates/checks/Cargo.toml", manifest);
     l7r_gate_core::write_executable(&w.root.join(super::TOOL), tool);
     l7r_gate_process_checks::checks::process_idents::regenerate_refs(&w.root, &["FLOW_RULE"])
         .unwrap();
     git(&w.root, &["add", "-A"]);
-    git(&w.root, &["commit", "-qm", "the ident and the checks"]);
+    git(&w.root, &["commit", "-qm", "the ident and its tool"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
     w
@@ -371,10 +369,9 @@ fn with_checks(tag: &str, tool: &str) -> World {
 
 const STATED: &str = "rust/a/src/q/tests.rs";
 const OLDER: &str = "#[test]\nfn an_older_case() {}\n";
-const CHECK: &str = "rust/gate/crates/checks/src/reader.rs";
 
-// A hand-in whose work changes the lists' writer (a source of the `checks` crate) has its idents' `refs.json` written by its own tree's
-// build, and its commit carries them as that build wrote them: the hand-in's older writer would put back what the work changed. Its swap
+// A hand-in whose work changes the lists' writer (a source WRITER names) has its idents' `refs.json` written by its own tree's build,
+// and its commit carries them as that build wrote them: the hand-in's older writer would put back what the work changed. Its swap
 // is lost to a filing that build's run lets in, and the carry asks for the lists no second time: built and scanned again at each carry,
 // they would take so long that `staging` moved again under it. T02's hand-in keeps its commit on its task branch meanwhile, and T01's,
 // which read that branch at its start, leaves it there: deleted by name alone, T02's work would be lost and done again.
@@ -386,7 +383,7 @@ fn a_hand_in_that_changes_the_lists_writer_has_its_own_tree_write_them_once() {
     let tool = format!(
         "#!/bin/sh\n[ \"$3\" = --refresh-work ] || exit 0\ncd \"$5\"\necho asked >> \"$(git rev-parse --git-common-dir)/asked\"\ngit update-ref {branch} refs/l7r/test/half\ngit update-ref {STAGING} refs/l7r/test/filing\necho '{{\"by\": \"the own build\"}}' > '{refs}'\necho 'check-process-idents: written: {refs}'\n"
     );
-    let w = with_checks("flow-hand-in-own-writer", &tool);
+    let w = with_rule("flow-hand-in-own-writer", &tool);
     let was = w.tip(STAGING);
     git(&w.root, &["update-ref", branch, &was]);
     let msg = "900 T02: its build half";
@@ -399,7 +396,7 @@ fn a_hand_in_that_changes_the_lists_writer_has_its_own_tree_write_them_once() {
     let filing = git(&w.root, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", "refs/l7r/test/filing", &filing]);
     git(&w.root, &["reset", "-q", "--hard", &was]);
-    put(&w.tree, CHECK, "fn writes_otherwise() {}\n");
+    put(&w.tree, WRITER[0], "fn writes_otherwise() {}\n");
     let said = w.hand_in();
     handed(&said);
     let carried = "(carried onto its new tip 1 time(s) after a lost swap)";
