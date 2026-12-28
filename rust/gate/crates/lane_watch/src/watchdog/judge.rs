@@ -16,6 +16,7 @@
 
 use std::path::Path;
 
+use l7r_gate_core::scatter;
 use l7r_records::features::task_diff;
 use serde_json::Value;
 
@@ -190,7 +191,7 @@ fn idle_rate(idle: usize, secs: f64) -> String {
     } else {
         0.0
     };
-    format!("watchdog: UNACTED {rate:.2} wake(s) an hour acted on by nobody, {idle} in {hours:.1} hours")
+    format!("watchdog: UNACTED {rate:.2}{} wake(s) an hour acted on by nobody, {idle} in {hours:.1} hours", scatter::behind(scatter::rate(idle, hours)))
 }
 
 // The runner restarts since the watch last started: a head line counting them, then one line for each `restart` and `gave-up`

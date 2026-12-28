@@ -10,6 +10,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_gate_core::scatter;
 use l7r_gate_plan::plan::questions::past_cases::{said_of, Past, LOG};
 use l7r_gate_plan::plan::questions::{changes_a_rule, CHANGE};
 use l7r_gate_plan::plan::rule;
@@ -128,7 +129,8 @@ pub fn report(root: &Path, count: bool) -> Outcome {
     let percent = (100 * twice + n / 2) / n.max(1);
     let rest = if count { "" } else { &md };
     Outcome::out(format!(
-        "UNANSWERED {unanswered} REASKED {percent} COUNTED {counted}, of {n} landed since {}\n{rest}",
+        "UNANSWERED {unanswered} REASKED {percent}{} COUNTED {counted}, of {n} landed since {}\n{rest}",
+        scatter::behind(scatter::share(twice, n)),
         utc(since)
     ))
 }

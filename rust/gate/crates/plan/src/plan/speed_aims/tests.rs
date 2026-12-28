@@ -38,7 +38,7 @@ fn the_figures_tell_judged_from_unjudged_and_waiting() {
     for part in [
         "\nUNJUDGED 33% (1 of 3; 1 more landed and wait for their judge, 1 small ones owe none)",
         "\nUNSOUND not read",
-        "\nSTOPPED 20% (1 of 5)",
+        "\nSTOPPED 20% ± 17.07 (1 of 5)",
         "\nJUDGED 2\n",
     ] {
         assert!(said.contains(part), "{said}");

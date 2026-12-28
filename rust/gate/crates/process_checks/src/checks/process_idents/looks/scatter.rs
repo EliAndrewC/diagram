@@ -1,5 +1,5 @@
 // A FIGURE THAT IS A MEAN OF FEW, which chance moves as well as a change does. A command that knows its number for one prints the number's
-// standard error behind it, `138.92 ± 21.70`; a look then calls a miss that near its line neither a miss nor a pass, and files nothing.
+// standard error behind it, `138.92 ± 21.70` or `2.1% ± 0.31`; a look then calls a miss that near its line neither a miss nor a pass, and files nothing.
 // S2538's first look read 138.92 against 130 over the 17 builders of one hour; over 105 the same command gave 84.62 (S2620).
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
 
@@ -18,8 +18,11 @@ const SURE: f64 = 2.0;
 // The standard error printed right behind the number that `pattern`'s first group finds in `out`; none where the command prints none.
 pub(super) fn beside(out: &str, pattern: &str) -> Option<f64> {
     let caps = l7r_text::regex::build(pattern).ok()?.captures(out).ok()??;
-    let rest = out[caps.get(1)?.end()..].strip_prefix(" ± ")?;
-    rest.split_whitespace().next()?.parse().ok()
+    let rest = &out[caps.get(1)?.end()..];
+    let rest = rest.strip_prefix('%').unwrap_or(rest).strip_prefix(" ± ")?;
+    // a list goes on with a comma: `news 1.0 ± 0.71, session 0.0`
+    let error = rest.split_whitespace().next()?;
+    error.trim_end_matches(',').parse().ok()
 }
 
 // How the figure `f` that stands as `how` at look `n` is judged, its number `x` having the standard error `error`. The last look's miss

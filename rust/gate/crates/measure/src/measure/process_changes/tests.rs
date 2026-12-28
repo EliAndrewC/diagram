@@ -138,8 +138,8 @@ fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
     let got = report(dir.path(), &dir.path().join("git")).unwrap();
     for want in [
         "It was used: 5 changes answered the six questions (1 more named",
-        "It works: 20.0% of them were tried again, 1 (",
-        "the six took 2.0% of the tokens of the 2 whose cost was kept",
+        "It works: 20.0% ± 17.07 of them were tried again, 1 (",
+        "the six took 2.0% ± 1.00 of the tokens of the 2 whose cost was kept",
         "| S1 | A.one | 3.0 | 2, 3 | S2: the rule was too loose |",
         "| S2 | A.one | 1.0 | none | none |",
         "| S3 | B.two | not kept | not said | none |",

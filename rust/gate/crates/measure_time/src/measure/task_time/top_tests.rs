@@ -5,7 +5,7 @@ use super::super::super::events::ts;
 use super::super::book::tier::{Attempt, CHECK_TIER, TIER};
 use super::super::book::{Batch, Cell, Key, Ledger, Pick};
 use super::super::Sides;
-use super::second_tier;
+use super::{errors, second_tier, side_table};
 
 fn at(hm: &str) -> f64 {
     ts(&format!("2026-11-26T{hm}:00Z")).unwrap()
@@ -99,4 +99,43 @@ fn rows_go_by_blocking_and_then_by_minutes() {
     assert_eq!(names(cats), want);
     let targets: Vec<String> = targets.into_iter().map(|t| t.0).collect();
     assert_eq!(targets, want.map(|c| format!("make {c}")));
+}
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+// Would catch an error taken over cells and not over tasks, and a task with none of the category left out of it.
+#[test]
+fn a_category_s_share_has_its_error_over_the_tasks() {
+    let mut l = Ledger::default();
+    let key = |t: &str| ("451-x".to_owned(), t.to_owned());
+    // of 100 s each: T1 has 20 of tests, T2 none
+    put(&mut l, &key("T1"), 20.0, 0.0);
+    for (task, target, min) in [("T1", "a", 50.0), ("T1", "b", 30.0), ("T2", "a", 100.0)] {
+        let cell = Cell {
+            min,
+            block: 0.0,
+            fg: 0.0,
+        };
+        l.cells
+            .insert((key(task), "git".to_owned(), target.to_owned()), cell);
+    }
+    let of = Cell {
+        min: 200.0,
+        block: 0.0,
+        fg: 0.0,
+    };
+    let row = |min: f64| Cell {
+        min,
+        block: 0.0,
+        fg: 0.0,
+    };
+    let rows = [
+        ("git".to_owned(), row(180.0)),
+        ("tests".to_owned(), row(20.0)),
+    ];
+    let mut out = String::new();
+    let error = errors(&l, &|_, _| true);
+    side_table(&mut out, "x", (&rows, of, &*error), "x");
+    let want =
+        "| git | 3.0 | 90.0% ± 10.00 | 0.0 | - |\n| tests | 0.3 | 10.0% ± 10.00 | 0.0 | - |\n";
+    assert!(out.ends_with(want), "{out}");
 }

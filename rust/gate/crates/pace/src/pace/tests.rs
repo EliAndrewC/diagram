@@ -970,7 +970,7 @@ fn the_limits_are_the_settings_and_a_row_cut_short_is_refused() {
 #[test]
 fn the_report_says_the_last_looks_and_an_unknown_word_the_usage() {
     let w = World::new("pace-report");
-    let look = |n: u32| json!({"utc": format!("2026-12-{n:02}T00:00:00Z"), "since": "x", "tasks": [{}, {}], "totals": {MOVED: 61.0, WAIT: 8.0}, "past": {MOVED: 1}, "turns": {"rate": 1.0}});
+    let look = |n: u32| json!({"utc": format!("2026-12-{n:02}T00:00:00Z"), "since": "x", "tasks": [{"figures": {MOVED: 61.0, WAIT: 4.0}}, {"figures": {WAIT: 4.0}}], "totals": {MOVED: 61.0, WAIT: 8.0}, "past": {MOVED: 1}, "turns": {"rate": 1.0}});
     for n in 1..=13 {
         keep(&w.place.common, &look(n)).unwrap();
     }
@@ -978,7 +978,7 @@ fn the_report_says_the_last_looks_and_an_unknown_word_the_usage() {
     assert!(said.starts_with("x to 2026-12-02"), "{said}");
     assert_eq!(
         line(&look(3)),
-        "x to 2026-12-03T00:00:00Z: 2 tasks; a task, moved-s 30.5 (past its limit in 1)  wait-s 4.0  turns-an-hour 1.0"
+        "x to 2026-12-03T00:00:00Z: 2 tasks; a task, moved-s 30.5 ± 30.50 (past its limit in 1)  wait-s 4.0 ± 0.00  turns-an-hour 1.0"
     );
     let (said, code) = w.cli(&["look"]);
     assert!(code == 0 && said.contains("0 tasks"), "{said}");

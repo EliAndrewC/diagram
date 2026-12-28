@@ -104,7 +104,8 @@ fn a_turn_counts_where_it_drew_a_line_and_carried_no_marked_news() {
             "2026-12-25T12:04:00.000Z session: 0 texts shown, 1 tool calls",
             "2026-12-25T12:07:00.000Z command: 1 texts shown, 0 tool calls",
             "3 of the 5 turns the GM did not start drew a line on their screen, in 1.0 hours",
-            "BY CAUSE, an hour: command 2.0, agent 0.0, hook 0.0, watchdog 0.0, news 0.0, session 1.0, check 0.0, other 0.0",
+            "BY CAUSE, an hour: command 2.0 ± 1.41, agent 0.0 ± 1.00, hook 0.0 ± 1.00, watchdog 0.0 ± 1.00, news 0.0 ± 1.00, session 1.0 ± 1.00, check 0.0 ± 1.00, other 0.0 ± 1.00",
+            "NUMBER 3.0 ± 1.73, with its standard error",
             "NUMBER 3.0 WORK 3",
         ]
     );
@@ -130,7 +131,7 @@ fn the_turns_that_news_opened_have_a_rate_of_their_own() {
         ],
     );
     let said = cli(&d, (NOON, "2026-12-25T14:00:00Z"), "");
-    assert!(said.stdout.contains("\nBY CAUSE, an hour: command 0.5, agent 0.0, hook 0.0, watchdog 0.5, news 1.0, session 0.0, "));
+    assert!(said.stdout.contains("\nBY CAUSE, an hour: command 0.5 ± 0.50, agent 0.0 ± 0.50, hook 0.0 ± 0.50, watchdog 0.5 ± 0.50, news 1.0 ± 0.71, session 0.0 ± 0.50, "));
     assert!(said.stdout.ends_with("\nNUMBER 2.0 WORK 1\n"));
 }
 

@@ -181,6 +181,7 @@ fn a_start_is_laid_to_the_weightiest_task_alone() {
     ];
     let said = asked(&repo, &briefs, None);
     assert_eq!(number(&said), "NUMBER 40.0 WORK 5");
+    assert!(said.contains("\nNUMBER 40.0 ± 18.70, with its standard error\n"));
     let lines: Vec<&str> = said.lines().collect();
     assert_eq!(lines[0], "standalone S3: 90 min/day (its benefit, GUESS); filed 2026-12-26T00:00:00Z, started 2026-12-28T05:30:00Z, 53.5 h of waiting; 2 starts went before it, 1 of them laid to it");
     assert_eq!(lines[1], "502 T4: it blocks other work; filed before 2026-12-28T00:00:00Z, started 2026-12-28T03:30:00Z, over 3.5 h of waiting; 1 starts went before it, 1 of them laid to it");

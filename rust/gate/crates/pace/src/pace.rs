@@ -22,6 +22,7 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use l7r_gate_core::scatter;
 use l7r_gate_core::Reply;
 use l7r_lane_facts::machine_load;
 use l7r_lane_facts::watch_filing::Filing;
@@ -347,7 +348,7 @@ fn past(place: &Place, from: &str, to: &str) -> Result<String, String> {
     shown(place, &[], (time(from)?, time(to)?))
 }
 
-// A look on one line, each figure as its mean a task.
+// A look on one line, each figure as its mean a task with the standard error behind it.
 fn line(row: &Value) -> String {
     let word = |k: &str| row[k].as_str().unwrap_or_default();
     let n = row["tasks"].as_array().map_or(0, Vec::len);
@@ -361,7 +362,11 @@ fn line(row: &Value) -> String {
             format!(" (past its limit in {})", row["past"][k])
         };
         let mean = mends::of(row, k).map_or(0.0, |(sum, n)| sum / n);
-        let _ = write!(out, "{lead}{k} {mean:.1}{up}");
+        let _ = write!(
+            out,
+            "{lead}{k} {mean:.1}{}{up}",
+            scatter::behind(mends::error(row, k))
+        );
     }
     for name in WHOLE {
         if let Some(v) = whole(row, name) {

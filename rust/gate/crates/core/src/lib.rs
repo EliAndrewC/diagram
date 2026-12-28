@@ -22,6 +22,7 @@ pub mod program;
 pub mod quoted;
 pub mod record;
 pub mod regresses;
+pub mod scatter;
 pub mod split_doc;
 pub mod via_make;
 pub mod word_origin;

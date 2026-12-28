@@ -18,6 +18,7 @@ Every crate of the gate but `pool` builds on it, and so does `rust/building_maps
 | `codeid.rs`, `build.rs`, `own_tool.rs` | a file's id less its comments; which build gave an answer; a refusal by `develop`'s kept build and not the tree's own |
 | `via_make.rs` | the refusal of an operation not run through `make`, and the list of them: a new verb that compiles or writes state gets its row |
 | `difflib.rs` | two texts compared |
+| `scatter.rs` | the standard error behind a report's mean, share, median or rate, by which a look tells a miss from chance |
 | `word_origin.rs` | which commit brought a word in; any search of the history by content (`git log -S`), bounded and one at a time |
 | `logs.rs`, `logs/` | the logs the shell writes through the gate |
 | `page_queue.rs`, `checks_door.rs` | a page-session queue's mark; the pop-up batches the dispatch guard reads |

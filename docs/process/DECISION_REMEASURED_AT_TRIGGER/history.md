@@ -9,6 +9,19 @@
   and a rule named rightly may be retired the day after. Every file under `measurements/` let off: the other records are written by hand.
 - **Reopens**: a filing of `make process-looks` refused for words that an agent or a figure wrote.
 
+## Every mean, share, median and rate a look judges comes with its error (2026-12-28, S2714, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S2620, not enough because other: it gave the error to one command, `make builder-turns`, and left the rest to this
+  task. Five of the six misses filed from `make pace-report` were within two errors of their line, S2002's and S2209's among them.
+- **Taken**: `scatter.rs` of the gate's `core` works out the error of a mean, a ratio, a median, a share and an hourly rate, and eleven commands print it.
+  `screen-turns` and `passed-over` print it on a `NUMBER` line of its own, above the last, whose form the complaint's reader and `make pace` take.
+  Five triggers' patterns are mended: three would have read nothing past the error, and two (S1836, S1839) had read nothing since the report's words changed.
+- **Rejected**: the error worked out by the look, which has the printed text alone; a bootstrap for the median, slower and drawn by lot; an error for
+  `call-cost`'s KEPT, a share of some 7,000 calls that all hang on one file's last write.
+- **Reopens**: a miss that chance explains, filed for a figure whose command prints no error (`make process-looks COUNT=1` counts only those that do).
+- **Measurements**:
+  - `measurements/2026-12-28/scatter-of-other-figures/` - the past misses with their errors, and what each command's figure is: `past.py`, `results.md`
+
 ## A mean's miss is weighed by its scatter (2026-12-28, S2620, `process_change_looked_at`)
 
 - **Weighed**: a first attempt. S2620 was filed as a further attempt at `BUILDER_CONTEXT_CAP.call_reads_barred`, whose S2538 needed none:

@@ -166,7 +166,7 @@ fn a_pool_tree_s_build_is_its_holder_s_whatever_task_its_line_names() {
     assert!(two.contains("| tests | 1.5 | "), "{two}");
     // the window's compile is the same 40 s whatever the attribution, its share the tasks' side's alone (the carries and the
     // landing are out of the total)
-    let window = "| compile | 0.7 | 10.8% | 0.7 | 10.8% |";
+    let window = "| compile | 0.7 | 10.8% ± 11.18 | 0.7 | 10.8% ± 11.18 |";
     assert!(out.contains(window), "{out}");
     assert!(out.contains("0 phases tied to no run"), "{out}");
 }

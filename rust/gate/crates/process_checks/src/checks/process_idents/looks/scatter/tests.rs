@@ -11,12 +11,15 @@ use super::*;
 // Would catch the error of another number taken for this one's, and one read out of a line that prints none.
 #[test]
 fn the_error_is_read_right_behind_its_own_number() {
-    let row = "| a | 1.25 | 84.62 ± 7.91 |\n| b | 2.00 | 3.00 |\n";
+    let row = "| a | 1.25 | 84.62 ± 7.91 |\n| b | 2.00 | 3.00 |\n| c | 2.1% ± 0.31 |\n";
     assert_eq!(beside(row, r"a \| [0-9.]+ \| ([0-9.]+)"), Some(7.91));
+    assert_eq!(beside(row, r"c \| ([0-9.]+)%"), Some(0.31));
+    let list = "BY CAUSE: news 1.0 ± 0.71, session 0.0 ± 0.50\n";
+    assert_eq!(beside(list, "news ([0-9.]+)"), Some(0.71));
     for none in [
         r"a \| ([0-9.]+)",
         r"b \| [0-9.]+ \| ([0-9.]+)",
-        "c ([0-9]+)",
+        "d ([0-9]+)",
         "(",
     ] {
         assert_eq!(beside(row, none), None, "{none}");

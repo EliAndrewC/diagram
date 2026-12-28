@@ -14,6 +14,7 @@ use std::io::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::plan::git_line;
+use l7r_gate_core::scatter;
 use l7r_records::features::lookup::{features, At, Which};
 use l7r_records::features::task_file::listed;
 use l7r_text::layout::common_dir;
@@ -169,8 +170,8 @@ fn count(common: &Path, all: &[Aim]) -> String {
         )
     };
     format!(
-        "speed-aims: {} finished speed-up(s) filed since {SINCE}\nUNJUDGED {}% ({} of {due}; {waits} more landed and wait for their judge, {let_off} small ones owe none)\n{second}\nSTOPPED {}% ({stopped} of {}) refused for the line more than once\nJUDGED {judged}\n",
-        all.len(), percent(due - judged, due), due - judged, percent(stopped, all.len()), all.len()
+        "speed-aims: {} finished speed-up(s) filed since {SINCE}\nUNJUDGED {}% ({} of {due}; {waits} more landed and wait for their judge, {let_off} small ones owe none)\n{second}\nSTOPPED {}%{} ({stopped} of {}) refused for the line more than once\nJUDGED {judged}\n",
+        all.len(), percent(due - judged, due), due - judged, percent(stopped, all.len()), scatter::behind(scatter::share(stopped, all.len())), all.len()
     )
 }
 

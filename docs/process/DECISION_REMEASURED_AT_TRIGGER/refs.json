@@ -34,6 +34,10 @@
       "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at -->"
     },
     {
+      "file": "rust/gate/crates/core/src/scatter.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/looks.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
@@ -169,11 +173,14 @@
     "docs/process/process-idents/part-2.md",
     "docs/process/question-lists/CLAUDE.md",
     "docs/process/tooling-checklist.md",
+    "rust/gate/crates/core/src/scatter.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/looks.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs",
+    "rust/gate/crates/measure_time/src/measure/task_time/top_tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/finished.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
@@ -234,7 +241,19 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S1916"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2002"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -279,6 +298,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2208"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2209"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -363,6 +386,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2713"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2714"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -642,6 +669,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2714"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "503 T75"
     },
     {
@@ -687,6 +718,42 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-a-mean/results.md",
       "name": "S2620"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-other-figures/past.py",
+      "name": "S2714"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-other-figures/results.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-other-figures/results.md",
+      "name": "S2002"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-other-figures/results.md",
+      "name": "S2038"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-other-figures/results.md",
+      "name": "S2209"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-other-figures/results.md",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-other-figures/results.md",
+      "name": "S2296"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-other-figures/results.md",
+      "name": "S2329"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-other-figures/results.md",
+      "name": "S2714"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/speed-beside-load/speed.py",
@@ -1031,6 +1098,10 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
+      "file": "rust/gate/crates/core/src/scatter.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/looks.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
@@ -1056,6 +1127,14 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/top_tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {

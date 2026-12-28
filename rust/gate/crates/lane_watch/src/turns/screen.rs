@@ -8,16 +8,19 @@
 //
 // What the session said of a wake, needed or not, stands at the end of its line (the look at finished tasks counts by it, the `pace` crate).
 //
-// The line before the last gives the turns of each cause by the hour, every cause named: a change that takes away the wakes of one kind is judged
+// `BY CAUSE` gives the turns of each cause by the hour, every cause named: a change that takes away the wakes of one kind is judged
 // by that kind, since most of all the turns are the ends of the session's own commands, which it cannot move (S2574).
 //
 // The last line is what a complaint's number is read by (the escalation guard's `complaint.rs`): `NUMBER <a figure> WORK <a count>`. The work
 // is the jobs and agents that ended, since a night with none is quiet with nothing mended.
+// The line before it gives the same figure with its standard error, for the looks at landed changes, which read the first `NUMBER` (S2714): the last
+// keeps the form its other readers take.
 
 use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
+use l7r_gate_core::scatter;
 use l7r_gate_core::Reply;
 use l7r_lane_facts::shown;
 use serde_json::Value;
@@ -189,21 +192,24 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
     }
     #[allow(clippy::cast_precision_loss)]
     let rate = |n: usize| n as f64 / hours;
+    let error = |n: usize| scatter::behind(scatter::rate(n, hours));
     // all but the GM's own, which are none of these
     // PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
     let causes: Vec<String> = CAUSES[1..]
         .iter()
         .map(|(by, _)| {
             let of = drew.iter().filter(|t| t.by == *by).count();
-            format!("{by} {:.1}", rate(of))
+            format!("{by} {:.1}{}", rate(of), error(of))
         })
         .collect();
     let _ = writeln!(
         said,
-        "{} of the {} turns the GM did not start drew a line on their screen, in {hours:.1} hours\nBY CAUSE, an hour: {}\nNUMBER {:.1} WORK {}",
+        "{} of the {} turns the GM did not start drew a line on their screen, in {hours:.1} hours\nBY CAUSE, an hour: {}\nNUMBER {:.1}{}, with its standard error\nNUMBER {:.1} WORK {}",
         drew.len(),
         turns.len(),
         causes.join(", "),
+        rate(drew.len()),
+        error(drew.len()),
         rate(drew.len()),
         turns.iter().filter(ended).count()
     );

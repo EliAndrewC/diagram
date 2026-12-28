@@ -18,11 +18,13 @@ fn line(task: &str, step: &str, (t0, t1): (&str, &str), code: i32) -> Event {
     .into()
 }
 
+// A row of one line, or of two, whose median errs by half the way between them.
 fn r(step: &str, n: usize, (median, lo, hi, sum): (f64, f64, f64, f64)) -> Row {
     Row {
         step: step.to_owned(),
         n,
         median,
+        error: (n > 1).then_some((hi - lo) / 2.0),
         lo,
         hi,
         sum,
@@ -74,9 +76,9 @@ fn a_hand_ins_lines_are_one_row_a_step() {
     for want in [
         "2 hand-ins ended in the window, 1 of them refused or stopped (a nonzero code).",
         "| step | lines | median s | fewest s | most s | sum s |",
-        "| found | 2 | 2.0 | 1.0 | 3.0 | 4.0 |",
-        "| between the steps (no line) | 2 | 1.5 | 1.0 | 2.0 | 3.0 |",
-        "| end | 2 | 7.0 | 4.0 | 10.0 | 14.0 |",
+        "| found | 2 | 2.0 ± 1.00 | 1.0 | 3.0 | 4.0 |",
+        "| between the steps (no line) | 2 | 1.5 ± 0.50 | 1.0 | 2.0 | 3.0 |",
+        "| end | 2 | 7.0 ± 3.00 | 4.0 | 10.0 | 14.0 |",
     ] {
         assert!(out.contains(want), "{want}\n---\n{out}");
     }

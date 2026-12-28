@@ -10,6 +10,7 @@ use super::book::tier::{CHECK_TIER, TIER};
 use super::book::{is_tier, Batch, Cell, Key, Ledger, Pick};
 use super::cross::{self, Cross};
 use super::{is_gm, landing_side, m, pct, sums, tables, total, Sides};
+use l7r_gate_core::scatter;
 
 // The window's categories over the cells `pick` takes, largest first.
 pub(super) fn folded(l: &Ledger, pick: &dyn Fn(&Key, &str) -> bool) -> Vec<(String, Cell)> {
@@ -32,16 +33,44 @@ pub(super) fn folded(l: &Ledger, pick: &dyn Fn(&Key, &str) -> bool) -> Vec<(Stri
     rows
 }
 
-// One side's table: its rows, each a percentage of the side's own working time `of`.
-fn side_table(out: &mut String, heading: &str, (rows, of): (&[(String, Cell)], Cell), name: &str) {
+// The standard errors of a category's two percentages, over the keys (tasks, or batches) that it is summed from.
+type Errors<'a> = dyn Fn(&str) -> [Option<f64>; 2] + 'a;
+
+// [`Errors`] over the cells `pick` takes.
+fn errors<'a>(l: &'a Ledger, pick: &dyn Fn(&Key, &str) -> bool) -> Box<Errors<'a>> {
+    let mut by: HashMap<&Key, HashMap<&str, [f64; 2]>> = HashMap::new();
+    for ((k, cat, _), c) in l.cells.iter().filter(|((k, cat, _), _)| pick(k, cat)) {
+        let e = by.entry(k).or_default().entry(cat.as_str()).or_default();
+        e[0] += c.min;
+        e[1] += c.block;
+    }
+    Box::new(move |cat| {
+        [0, 1].map(|i| {
+            let each = by.values().map(|cats| {
+                let own = cats.get(cat).map_or(0.0, |c| c[i]);
+                (own, cats.values().map(|c| c[i]).sum::<f64>())
+            });
+            scatter::ratio(&each.collect::<Vec<_>>()).map(|e| 100.0 * e)
+        })
+    })
+}
+
+// One side's table: its rows, each a percentage of the side's own working time `of`, its standard error behind it.
+fn side_table(
+    out: &mut String,
+    heading: &str,
+    (rows, of, errors): (&[(String, Cell)], Cell, &Errors<'_>),
+    name: &str,
+) {
     let _ = write!(
         out,
         "## The window: {heading}\n\n| category | minutes | % of {name} | blocking | % of {name} |\n|---|---|---|---|---|\n"
     );
     for (cat, c) in rows {
+        let [min, block] = errors(cat).map(scatter::behind);
         let _ = writeln!(
             out,
-            "| {cat} | {} | {} | {} | {} |",
+            "| {cat} | {} | {}{min} | {} | {}{block} |",
             m(c.min),
             pct(c.min, of.min),
             m(c.block),
@@ -54,8 +83,14 @@ fn side_table(out: &mut String, heading: &str, (rows, of): (&[(String, Cell)], C
 // the tasks' side - what is booked to a task or to the session's own, and the minutes a task waited on a landing (`cross`) - and the
 // landings' side - every batch's time and every carry. The GM's rows stand apart, of the whole.
 pub(super) fn window_table(out: &mut String, l: &Ledger, d: &Sides, cross: &Cross) {
-    let tasks = folded(l, &|k, c| !landing_side(k, c) && !is_gm(c));
-    side_table(out, "the tasks' side", (&tasks, d.tasks), "the tasks'");
+    let own = |k: &Key, c: &str| !landing_side(k, c) && !is_gm(c);
+    let tasks = folded(l, &own);
+    side_table(
+        out,
+        "the tasks' side",
+        (&tasks, d.tasks, &*errors(l, &own)),
+        "the tasks'",
+    );
     let _ = writeln!(
         out,
         "| a task waited on a landing (cross-blocking, at {} builder places) | - | | {} | {} |\n\
@@ -71,7 +106,7 @@ pub(super) fn window_table(out: &mut String, l: &Ledger, d: &Sides, cross: &Cros
     side_table(
         out,
         "the landings' side (the second tier)",
-        (&landings, d.landings),
+        (&landings, d.landings, &*errors(l, &landing_side)),
         "the landings'",
     );
     let _ = writeln!(

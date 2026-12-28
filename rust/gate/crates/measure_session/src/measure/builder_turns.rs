@@ -11,6 +11,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_core::scatter;
 use serde_json::Value;
 
 use super::events::re;
@@ -163,13 +164,6 @@ fn mean(of: &[&[f64; COUNTS]], i: usize) -> f64 {
     of.iter().map(|n| n[i]).fold(0.0, |a, b| a + b) / count(of.len().max(1))
 }
 
-// The standard error of the mean of row `i` over the builders `of`; none for fewer than two, which show no scatter.
-fn error(of: &[&[f64; COUNTS]], i: usize) -> Option<f64> {
-    let (n, middle) = (count(of.len()), mean(of, i));
-    let off = of.iter().map(|b| (b[i] - middle).powi(2)).sum::<f64>();
-    (of.len() > 1).then(|| (off / (n - 1.0) / n).sqrt())
-}
-
 // `measure builder-turns <root> <since, ISO UTC>`
 pub fn cli(args: &[String], projects: &Path) -> Reply {
     let [root, since] = args else {
@@ -219,7 +213,9 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
             "| {row} | {:.2} | {:.2}{} |",
             mean(&few, i),
             mean(&every, i),
-            error(&every, i).map_or_else(String::new, |e| format!(" ± {e:.2}"))
+            scatter::behind(scatter::mean(
+                &every.iter().map(|n| n[i]).collect::<Vec<_>>()
+            ))
         );
     }
     super::reply(out, String::new(), 0)

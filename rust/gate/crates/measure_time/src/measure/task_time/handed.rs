@@ -14,6 +14,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use super::super::events::{fixed, is, or_s, t_of, ts, Event, Raised};
+use l7r_gate_core::scatter;
 
 // The steps in the writer's order (`phase.rs`'s `HAND_IN` doc). A part is placed after the step it nests in, a step not named
 // here after `lane-start` ([`rank`]).
@@ -48,6 +49,8 @@ pub struct Row {
     pub step: String,
     pub n: usize,
     pub median: f64,
+    // The standard error of the median, none for one line.
+    pub error: Option<f64>,
     pub lo: f64,
     pub hi: f64,
     pub sum: f64,
@@ -98,6 +101,7 @@ fn row(step: &str, mut xs: Vec<f64>) -> Row {
         step: step.to_owned(),
         n,
         median,
+        error: scatter::median(&xs),
         lo: xs[0],
         hi: xs[n - 1],
         sum: xs.iter().sum(),
@@ -196,10 +200,11 @@ pub fn table(out: &mut String, h: &HandIns) {
     for r in &h.rows {
         let _ = writeln!(
             out,
-            "| {} | {} | {} | {} | {} | {} |",
+            "| {} | {} | {}{} | {} | {} | {} |",
             r.step,
             r.n,
             fixed(r.median, 1),
+            scatter::behind(r.error),
             fixed(r.lo, 1),
             fixed(r.hi, 1),
             fixed(r.sum, 1)

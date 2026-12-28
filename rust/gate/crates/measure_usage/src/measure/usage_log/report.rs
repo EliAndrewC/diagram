@@ -27,6 +27,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::change_kind;
 use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_gate_core::scatter;
 use l7r_records::features::tasks::id_key;
 use serde_json::{Map, Value};
 
@@ -425,14 +426,20 @@ fn task_row(out: &mut String, t: &Task) {
     line(out, &[&cells[..], &memory::cells(t)].concat());
 }
 
-// The minutes of `sum` by the categories of `make task-time`, the idle ones among them.
-fn categories(out: &mut String, sum: &Sum) {
+// The minutes of `sum`, all of `tasks` added, by the categories of `make task-time`, the idle ones among them; each share with its standard error over
+// the tasks.
+fn categories(out: &mut String, sum: &Sum, tasks: &[&Task]) {
     let _ = writeln!(out, "\n### Minutes by category\n");
     head(out, &["category", "min", "share"]);
     let mut by: Vec<_> = sum.by.iter().filter(|(_, m)| **m > 0.0).collect();
     by.sort_by(|a, b| b.1.total_cmp(a.1));
     for (cat, m) in by {
-        let cells = [cat.clone(), fixed(*m, 1), share(*m, sum.minutes)];
+        let each: Vec<_> = tasks
+            .iter()
+            .map(|t| (t.sum.by.get(cat).copied().unwrap_or(0.0), t.sum.minutes))
+            .collect();
+        let error = scatter::behind(scatter::ratio(&each).map(|e| 100.0 * e));
+        let cells = [cat.clone(), fixed(*m, 1), share(*m, sum.minutes) + &error];
         line(out, &cells);
     }
 }
@@ -803,9 +810,8 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
     );
     all().for_each(|t| task_row(&mut out, t));
     let mut sum = Sum::default();
-    all()
-        .filter(|t| t.known == Known::Whole)
-        .for_each(|t| sum.add(&t.sum));
+    let whole: Vec<&Task> = all().filter(|t| t.known == Known::Whole).collect();
+    whole.iter().for_each(|t| sum.add(&t.sum));
     let _ = writeln!(
         out,
         "\n## What they went on together\n\n{} min, {} million tokens, {} turns, {} builds.",
@@ -814,15 +820,19 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
         sum.turns,
         sum.builds
     );
-    categories(&mut out, &sum);
+    categories(&mut out, &sum, &whole);
+    let held: Vec<f64> = timed.iter().map(|t| t.sum.at_work()).collect();
     went(&mut out, &sum);
     for (name, t) in percentiles(&timed) {
+        // the 10th and 90th are read by no look and get none
+        let error = scatter::median(&held).filter(|_| name.contains("median"));
         let _ = writeln!(
             out,
-            "\n## The {name} task by the minutes that held it up: {} ({})\n\n{} min, {} million tokens, {} turns, {} builds.\n",
+            "\n## The {name} task by the minutes that held it up: {} ({})\n\n{}{} min, {} million tokens, {} turns, {} builds.\n",
             t.name,
             t.kind,
             fixed(t.sum.at_work(), 1),
+            scatter::behind(error),
             millions(float(t.sum.tokens)),
             t.sum.turns,
             t.sum.builds

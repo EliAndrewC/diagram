@@ -15,6 +15,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
+use l7r_gate_core::scatter;
 use l7r_gate_core::Reply;
 use l7r_lane::pool_hold;
 use l7r_os::iso;
@@ -319,7 +320,7 @@ fn report(
          {bugs} of them are bugs with no word of their harm, so one that loses work is not seen as passed over; {} of the bad starts were such a bug\n\
          {} of the bad starts were measurements, which have a class of their own in the queue\n\
          not known of the past: a hold lifted since, whose task counts as free, and an owed repair that waited\n\
-         {} of the {} tasks started from {} to {} passed over a weightier one\nNUMBER {share:.1} WORK {}",
+         {} of the {} tasks started from {} to {} passed over a weightier one\nNUMBER {share:.1}{}, with its standard error\nNUMBER {share:.1} WORK {}",
         open.len(),
         c.bad_bugs,
         c.bad_measures,
@@ -327,6 +328,7 @@ fn report(
         c.started,
         s.since,
         s.until,
+        scatter::behind(scatter::share(c.bad, c.started)),
         c.started
     );
     out

@@ -515,3 +515,24 @@ fn a_window_read_in_by_nobody_names_the_account_last_read_before_it() {
     let window = ("2026-12-19T12:00:00Z", "2026-12-19T13:00:00Z");
     assert_eq!(accounts(&readings, window), ["Eli"]);
 }
+
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+// Would catch a share or the median task's minutes told with no error behind them, which a look takes for certain.
+#[test]
+fn a_share_and_the_median_have_their_errors_over_the_tasks() {
+    let rows = rows(&[
+        line_of(NOW - 700, "494", &["T1"], 10.0, 1),
+        line_of(NOW - 600, "494", &["T2"], 30.0, 1),
+    ]);
+    let read = read_of(&rows, &["T1", "T2"]);
+    #[expect(clippy::cast_precision_loss, reason = "a time in seconds")]
+    let now = NOW as f64;
+    let said = render(&read, &rows, (now - 3600.0, now), now);
+    for want in [
+        "| compile | 4.0 | 10.0% ± 5.00 |\n",
+        "median task by the minutes that held it up: 494 T1 (local/tooling)\n\n9.0 ± 10.00 min, ",
+        "## The 90th percentile task by the minutes that held it up: 494 T2 (untagged)\n\n29.0 min, ",
+    ] {
+        assert!(said.contains(want), "{want}\n{said}");
+    }
+}

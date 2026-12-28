@@ -7,6 +7,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::lines;
+use l7r_gate_core::scatter;
 
 // The days read.
 // PROCESS: GUESS
@@ -35,27 +36,37 @@ pub fn report(common: &Path, now: f64) -> String {
     let all = lines::read(common, (now - DAYS * 86_400.0, now));
     let mut out = String::new();
     let (mut sum, mut most) = (Some(0.0), None);
+    // the squares of the two errors, added
+    let mut errors = Some(0.0);
     for krate in MENDED.into_iter().chain([SINCE]) {
         let own = all.iter().filter(|l| l.is("test") && l.of_one(krate));
         let counted: Vec<_> = own.filter_map(|l| Some((l, l.git_starts?))).collect();
         let took = counted.iter().filter(|(l, _)| l.in_promotion());
         let took: Vec<f64> = took.map(|(l, _)| l.took()).collect();
         let mean = mean(&took);
+        let error = scatter::mean(&took);
         let starts = counted.iter().map(|(_, n)| *n).max();
         if krate != SINCE {
             sum = sum.zip(mean).map(|(a, b)| a + b);
+            errors = errors.zip(error).map(|(a, b)| a + b * b);
             most = most.max(starts);
         }
         let _ = writeln!(
             out,
-            "{krate}: runs counted {}, at most {} git starts; {} s in the mean of {} at promotion",
+            "{krate}: runs counted {}, at most {} git starts; {}{} s in the mean of {} at promotion",
             counted.len(),
             said(starts),
             said(mean.map(|s| format!("{s:.1}"))),
+            scatter::behind(error),
             took.len()
         );
     }
     let sum = said(sum.map(|s| format!("{s:.1}")));
-    let _ = writeln!(out, "MENDED SECONDS {sum}\nMOST STARTS {}", said(most));
+    let _ = writeln!(
+        out,
+        "MENDED SECONDS {sum}{}\nMOST STARTS {}",
+        scatter::behind(errors.map(f64::sqrt)),
+        said(most)
+    );
     out
 }

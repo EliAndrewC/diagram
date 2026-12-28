@@ -210,7 +210,8 @@ fn shares(out: &str, heading: &str, n: usize) -> f64 {
             l.split('|')
                 .nth(n)?
                 .trim()
-                .strip_suffix('%')?
+                .split_once('%')?
+                .0
                 .parse::<f64>()
                 .ok()
         })

@@ -22,6 +22,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_core::scatter;
 use l7r_gate_plan::plan::questions::six_answered;
 use l7r_gate_plan::plan::rule::{self, Said};
 use l7r_records::features::lookup::{features, At, Which};
@@ -381,7 +382,9 @@ fn changed(done: &Finished, repeats: &Repeats, took: &BTreeMap<String, Took>) ->
         .iter()
         .fold((0.0, 0.0), |(a, b), (x, y)| (a + x, b + y));
     let part = 100.0 * six / f64::max(whole, 1.0);
-    let mut md = format!("# Process changes finished\n\nIt was used: {} changes answered the six questions ({} more named a rule before those were asked).\nIt works: {:.1}% of them were tried again, {again} (its line: 10%).\nIt broke nothing else: the six took {part:.1}% of the tokens of the {} whose cost was kept (its line: 5%).\n", all.len(), done.before, share(again, all.len()), kept.len());
+    let shares: Vec<_> = kept.iter().map(|(all, six)| (*six, *all)).collect();
+    let error = scatter::ratio(&shares).map(|e| 100.0 * e);
+    let mut md = format!("# Process changes finished\n\nIt was used: {} changes answered the six questions ({} more named a rule before those were asked).\nIt works: {:.1}%{} of them were tried again, {again} (its line: 10%).\nIt broke nothing else: the six took {part:.1}%{} of the tokens of the {} whose cost was kept (its line: 5%).\n", all.len(), done.before, share(again, all.len()), scatter::behind(scatter::share(again, all.len())), scatter::behind(error), kept.len());
     md.push_str("\n| change | rules | the six, % of its tokens | answers that changed the work | tried again by, and why it was not enough |\n|---|---|---|---|---|\n");
     for c in all {
         let cost = took

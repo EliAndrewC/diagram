@@ -160,10 +160,10 @@ fn the_five_figures_over_a_window_and_the_last_changes() {
     let s = said.stdout;
     for line in [
         "== window: 4 changes landed",
-        "    builder-filed boxes, all changes:        n=4 sum=13 mean=3.25 median=1.0 p90=11.0",
-        "    builder-filed boxes, changes adding <=10: n=3 sum=2 mean=0.67 median=0.0 p90=2.0  (over 10: ",
-        "    carried findings (deferred to a task):   n=4 sum=1 mean=0.25 median=0.0 p90=1.0",
-        "(2) tier-review findings per landed change: n=4 sum=2 mean=0.50 median=0.5 p90=1.0",
+        "    builder-filed boxes, all changes:        n=4 sum=13 mean=3.25 ± 2.63 median=1.0 p90=11.0",
+        "    builder-filed boxes, changes adding <=10: n=3 sum=2 mean=0.67 ± 0.67 median=0.0 p90=2.0  (over 10: ",
+        "    carried findings (deferred to a task):   n=4 sum=1 mean=0.25 ± 0.25 median=0.0 p90=1.0",
+        "(2) tier-review findings per landed change: n=4 sum=2 mean=0.50 ± 0.29 median=0.5 p90=1.0",
         "== last 3: 3 changes landed",
         "== window reviews: 1 batch reviews over 3 distinct changes; 2 findings (0.666 a reviewed change), 1 carried as tasks",
         "   by class: edge 1; prose 1; ",
@@ -172,10 +172,10 @@ fn the_five_figures_over_a_window_and_the_last_changes() {
         "    window lane batches: 4 batches, 1 landed nothing",
         " an hour (N-1 over the span from the first to the last landing)",
         "(4)(5) builders started in the window: 4 transcripts; by kind: build-half 1; fix 2; fixup 1; ",
-        "    fix wall min: n=2 sum=14 mean=7.00 median=7.0 p90=10.0",
-        "    fix tokens:   n=2 sum=4420 mean=2210.00 median=2210.0 p90=2210.0",
+        "    fix wall min: n=2 sum=14 mean=7.00 ± 3.00 median=7.0 p90=10.0",
+        "    fix tokens:   n=2 sum=4420 mean=2210.00 ± 0.00 median=2210.0 p90=2210.0",
         "    per task (non-fixup builders summed, 2 tasks):",
-        "      wall min: n=2 sum=20 mean=9.75 median=9.8 p90=14.0",
+        "      wall min: n=2 sum=20 mean=9.75 ± 4.25 median=9.8 p90=14.0",
         "    last 3: 2 tasks named by the 3 changes, 1 with a builder started in the window",
         "      wall min: n=1 sum=6 mean=5.50 median=5.5 p90=5.5",
     ] {
@@ -275,7 +275,7 @@ fn the_helpers_cut_and_count_as_the_baseline_did() {
     assert_eq!(stats(&[]), "n=0");
     assert_eq!(
         stats(&[3.0, 1.0, 2.0]),
-        "n=3 sum=6 mean=2.00 median=2.0 p90=3.0"
+        "n=3 sum=6 mean=2.00 ± 0.58 median=2.0 p90=3.0"
     );
     assert_eq!(cut(4.5357, 2), "4.53");
     assert_eq!(cut(0.32, 3), "0.320");

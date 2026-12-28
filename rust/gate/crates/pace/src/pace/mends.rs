@@ -10,6 +10,7 @@
 use std::path::Path;
 use std::process::Command;
 
+use l7r_gate_core::scatter;
 use l7r_lane_facts::figure::{FIELD, LIMITS};
 use serde_json::{json, Value};
 
@@ -54,12 +55,24 @@ pub fn of(row: &Value, figure: &str) -> Option<(f64, f64)> {
         let n = n.as_f64()?;
         return Some((each.as_f64()? * n, n));
     }
+    let n = u32::try_from(each(row, figure)?.len()).ok()?;
+    Some((row["totals"][figure].as_f64()?, f64::from(n)))
+}
+
+// `figure` of each finished task in the look `row` that [`of`] counts.
+fn each(row: &Value, figure: &str) -> Option<Vec<f64>> {
     let tasks = row["tasks"].as_array()?.iter();
     // a task without a sum has none of it, but one without a ratio says nothing of it
     let some = figure == EACH || minutes::sized(figure);
     let has = |t: &&Value| !some || t["figures"][figure].is_number();
-    let n = u32::try_from(tasks.filter(has).count()).ok()?;
-    Some((row["totals"][figure].as_f64()?, f64::from(n)))
+    let value = |t: &Value| t["figures"][figure].as_f64().unwrap_or_default();
+    Some(tasks.filter(has).map(value).collect())
+}
+
+// The standard error of a task's mean `figure` in the look `row`.
+#[must_use]
+pub fn error(row: &Value, figure: &str) -> Option<f64> {
+    scatter::mean(&each(row, figure)?)
 }
 
 // `figure` a task, an hour or a change, over all of `looks`; none where no one of them has it.

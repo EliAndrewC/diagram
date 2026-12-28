@@ -33,6 +33,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_check_rounds::checks::arbiter::epoch_iso;
 use l7r_gate_core::record::args::{parse, Spec};
+use l7r_gate_core::scatter;
 use l7r_records::features::task_diff;
 use l7r_text::names::STANDALONE;
 use serde_json::Value;
@@ -312,7 +313,10 @@ fn stats(values: &[f64]) -> String {
     let p90 = v[((0.9 * n as f64 + 0.999) as usize).clamp(1, n) - 1];
     #[expect(clippy::cast_precision_loss, reason = "counts far below 2^52")]
     let mean = sum / n as f64;
-    format!("n={n} sum={sum:.0} mean={mean:.2} median={median:.1} p90={p90:.1}")
+    format!(
+        "n={n} sum={sum:.0} mean={mean:.2}{} median={median:.1} p90={p90:.1}",
+        scatter::behind(scatter::mean(&v))
+    )
 }
 
 // `x` cut (not rounded) to `places`, as `bc`'s `scale` cuts.

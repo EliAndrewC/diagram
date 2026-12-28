@@ -123,7 +123,8 @@ fn the_changes_since_the_question_stood_are_counted_by_what_they_say() {
     let rows = ["S3", "S3", "S2", "901 T02"].map(|t| format!("{{\"task\":\"{t}\"}}\n"));
     put(&dir, &format!(".git/{LOG}"), &rows.concat());
     promoted(&dir, 3);
-    let head = "UNANSWERED 1 REASKED 25 COUNTED 2, of 4 landed since 2026-12-01T02:00:00Z\n";
+    let head =
+        "UNANSWERED 1 REASKED 25 ± 19.25 COUNTED 2, of 4 landed since 2026-12-01T02:00:00Z\n";
     assert_eq!(say("--past-cases-count"), head);
     let all = say("--past-cases");
     for row in [

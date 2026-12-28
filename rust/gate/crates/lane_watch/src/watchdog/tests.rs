@@ -433,7 +433,7 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     );
     let all = [pick, dispatch, stall].iter().all(|k| said.contains(k));
     assert!(all, "{said:?}");
-    let rate = "watchdog: UNACTED 0.40 wake(s) an hour acted on by nobody, 4 in 10.0 hours";
+    let rate = "watchdog: UNACTED 0.40 ± 0.20 wake(s) an hour acted on by nobody, 4 in 10.0 hours";
     assert!(said.iter().any(|l| l == rate), "{said:?}");
     // (a brief or a filing is not the session's own act: the runner makes them at all hours)
     // from a time on: the wakes of the 4th and the 5th hour alone
@@ -441,7 +441,7 @@ fn the_report_judges_each_wake_by_what_the_session_did_in_its_window() {
     let said = super::judge::report(common, &events, 600.0, later);
     let two = said[0].starts_with("watchdog: 2 wake(s) judged, 1 correct");
     assert!(two, "{said:?}");
-    let rate = "watchdog: UNACTED 1.00 wake(s) an hour acted on by nobody, 2 in 2.0 hours";
+    let rate = "watchdog: UNACTED 1.00 ± 0.71 wake(s) an hour acted on by nobody, 2 in 2.0 hours";
     assert!(said.iter().any(|l| l == rate), "{said:?}");
     let since =
         |s: &'static str| report_cli(common, &move |k| (k == "SINCE").then(|| s.to_owned()), base);
