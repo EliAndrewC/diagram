@@ -167,6 +167,38 @@ fn a_redirect_is_judged_by_its_resolved_path() {
     );
 }
 
+// Would catch a scratch file refused for a variable in its name (2026-12-28, `/tmp/standalone-s2256-$n.json` in a loop), and a
+// file of the repository let through because its path holds one.
+#[test]
+fn a_path_with_a_variable_is_judged_by_the_folder_written_before_it() {
+    let at = world("folder");
+    let in_loop = |path: &str| bash(&format!("for n in a b; do echo x > \"{path}\"; done"), &at);
+    for elsewhere in [
+        "/tmp/standalone-s2256-$n.json",
+        "/tmp/standalone-s2256-${n}.html",
+        "/no/such/run-$n/0300-a.json",
+        &format!("{at}/research/fields/0300-$n.json"),
+        &format!("{at}-other/{QUESTIONS}/0300-$n.html"),
+    ] {
+        assert_eq!(in_loop(elsewhere), None, "{elsewhere}");
+    }
+    assert_eq!(
+        bash("S=/tmp; echo x > $S/standalone-s2256-$n.json", &at),
+        None
+    );
+    let above = Path::new(&at).parent().unwrap().display().to_string();
+    for (path, kind, key) in [
+        (format!("{at}/{QUESTIONS}/0300-$n.html"), "question", "$n"),
+        (format!("{at}/$n/0300-a.json"), "glossary", "a"),
+        (format!("{above}/$n/0300-a.json"), "glossary", "a"),
+        ("$n/0300-a.json".to_owned(), "glossary", "a"),
+        ("questions/0300-$n.html".to_owned(), "registry", "$n"),
+        ("0300-$n.html".to_owned(), "registry", "$n"),
+    ] {
+        assert_eq!(in_loop(&path), Some(hit(kind, key)), "{path}");
+    }
+}
+
 #[test]
 fn each_kinds_depth_is_its_directorys() {
     for (kind, dir) in [

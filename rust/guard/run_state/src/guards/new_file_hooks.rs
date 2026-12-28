@@ -115,6 +115,23 @@ fn top(p: &Path) -> PathBuf {
         .map_or_else(|| p.to_path_buf(), Path::to_path_buf)
 }
 
+// Whether a path that holds a variable cannot be a new prefixed file of the repository `base` is in, by the folder written out before
+// the variable. A folder written in full is judged as a known path's is. Where the variable stands in the folder itself, what is
+// written must lie apart from the repository, neither in it nor above it. A relative path says nothing: a `cd` in the command may
+// have moved it.
+fn leads_elsewhere(raw: &str, base: &Path) -> bool {
+    let before = raw.split('$').next().unwrap_or(raw);
+    let Some(end) = before.rfind('/').filter(|_| before.starts_with('/')) else {
+        return false;
+    };
+    let (folder, rest) = raw.split_at(end + 1);
+    let (written, home) = (realpath(Path::new(folder)), top(base));
+    if rest.contains('/') {
+        return !written.starts_with(&home) && !home.starts_with(&written);
+    }
+    kind_of_path(folder).is_none() || top(&written) != home
+}
+
 fn shell_targets(cmd: &str, base: &Path) -> Vec<Target> {
     // a target is a redirect's or `tee`'s; a command with neither is spared compiling the patterns, about 2 ms
     if !cmd.contains('>') && !cmd.contains("tee") {
@@ -131,6 +148,9 @@ fn shell_targets(cmd: &str, base: &Path) -> Vec<Target> {
         let joined = base.join(&raw);
         let found = kind_of_path(&format!("/{}", joined.display()));
         if known && (found.is_none() || top(&joined) != top(base)) {
+            continue;
+        }
+        if !known && leads_elsewhere(&raw, base) {
             continue;
         }
         let by_ext = if group(4) == "json" {
