@@ -30,6 +30,8 @@ set by running prefixes of it.
 - `failed_test_run_again_alone`: in promotion a Rust test that fails is run once more at once, by name and alone, in the program already
   built. Where every failed test of a program passes, the program counts as passed, its crate keeps no green, and each test is filed as a
   task or noted in its open one, put first if it was reported within 7 days (a GUESS). One that fails again is a red like any other.
+  - The task names the commit each failed run was at and the changes that run held. Where a change the run did not hold has closed the
+    test's own task since, and not withdrawn it, none is filed, and the lane's row says so.
 - `asked_again_after_develop`: a test that failed twice and that `develop` holds and passes is run once more on the batch, alone, after its
   run. It passes: no change is charged with it, it is reported as a test that failed and passed, and the batch is promoted unless something
   else holds it. A test `develop` does not hold is not run again so.

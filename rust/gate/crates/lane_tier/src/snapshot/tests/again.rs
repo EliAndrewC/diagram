@@ -216,11 +216,12 @@ fn a_test_with_an_open_task_is_noted_in_it_and_its_outputs_go_with_the_task() {
     assert_eq!(asked("TASK_PRIORITY"), [own("no"), own("first"), own("no")]);
     let note = filer.told(1, "TASK_TITLE").unwrap();
     assert!(
-        note.starts_with("it failed and passed again in check-2: the failed output `"),
+        note.starts_with("it failed and passed again in check-2: at ")
+            && note.contains(", the failed output `"),
         "{note}"
     );
     assert!(
-        note.ends_with("the batch's changes to the crate: none"),
+        note.ends_with("the changes to the crate that the failed run held: none"),
         "{note}"
     );
     let tasks: Vec<Value> = of(&w, "test-again")
@@ -234,7 +235,7 @@ fn a_test_with_an_open_task_is_noted_in_it_and_its_outputs_go_with_the_task() {
     batch(&w, 15.5 * DAY, "a4.txt", "");
     let note = filer.told(3, "TASK_TITLE").unwrap();
     assert!(
-        note.ends_with(&format!("changes to the crate: {}", &change[..7])),
+        note.ends_with(&format!("the failed run held: {}", &change[..7])),
         "{note}"
     );
     // the task closed: every folder that names it alone goes at the next batch
@@ -326,10 +327,10 @@ fn a_test_that_failed_again_has_a_row_and_no_task() {
     batch(&w, 0.0, "bad.txt", &said(&w, &[], &["t::real"]));
     batch(&w, 1.0, "good.txt", "");
     let rows = of(&w, "test-again");
-    // one a batch: the reruns of its run and its search counted together, and those of the snapshot without the change
+    // one a batch: the line its run and its search both hold is one case, and that of the snapshot without the change another's
     let ids: Vec<&str> = rows.iter().filter_map(|r| r["id"].as_str()).collect();
     assert_eq!((ids, filer.count()), (vec!["check-1", "check-2"], 0));
-    assert_eq!(rows[0]["cases"], 2);
+    assert_eq!(rows[0]["cases"], 1);
     assert!(rows
         .iter()
         .all(|r| r["test"] == "t::real" && r["passed"] == false));
@@ -370,4 +371,141 @@ fn a_test_that_passed_only_the_third_time_is_filed_as_passed_and_says_so() {
     let text = std::fs::read_to_string(kept(&w, "check-1").join("0.md")).unwrap();
     assert!(text.contains("`develop` passed it"), "{text}");
     assert!(text.contains("the cause is likely the machine"), "{text}");
+}
+
+// The task of `t::held` in the tests of a mend.
+const HELD: &str = "---\nagain: rust/c t::held\n---\n";
+
+// A batch of six changes, the fifth red, whose fourth closes `task`, S9: its snapshot's run and each prefix's printed as failing and
+// passing again where `fails` says so of the tree, each at a load of its own. The six commits, once the next batch has reported it.
+fn mended_in_the_batch(w: &World, task: &str, fails: &dyn Fn(&Path) -> bool) -> Vec<String> {
+    let (open, closed) = (
+        format!("{TASKS}/S9.md"),
+        "specs/closed/standalone-tasks/S9.md",
+    );
+    commit_on_develop(w, &open, task);
+    let mut chain: Vec<String> = ["rust/c/a.rs", "b.txt", "c.txt"]
+        .map(|f| w.hand_in(f))
+        .to_vec();
+    let side = w.root.with_file_name("hand");
+    std::fs::create_dir_all(side.join("specs/closed/standalone-tasks")).unwrap();
+    git(&side, &["mv", &open, closed]);
+    git(&side, &["commit", "-q", "-m", "S9: mended"]);
+    chain.push(git(&side, &["rev-parse", "HEAD"]));
+    git(&w.root, &["update-ref", STAGING, &chain[3]]);
+    chain.extend(["bad.txt", "rust/c/late.rs"].map(|f| w.hand_in(f)));
+    let checks = checks();
+    let tree = |c: &str| brought(&w.common, c);
+    let make = |tree: &Path, target: &str, attempt: &Path| {
+        let had = std::fs::read_to_string(attempt).unwrap_or_default();
+        let tests = target.starts_with("rust-test");
+        let load = attempt.file_name().unwrap().to_string_lossy().into_owned();
+        let text = if tests && fails(tree) {
+            said(w, &["t::held"], &[]).replace("9.1 8.2 7.3", &load)
+        } else {
+            String::new()
+        };
+        std::fs::write(attempt, format!("{had}{text}ran {target}\n")).unwrap();
+        2 * i32::from(tests && tree.join("bad.txt").exists())
+    };
+    let tier = Tier {
+        common: &w.common,
+        now: &|| 0.0,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &tree,
+        make: &make,
+        push: &no_push,
+        mirror: &no_mirror,
+        refresh: &refreshed,
+        env: &no_env,
+        second: None,
+    };
+    assert!(step(&tier, &mut None).unwrap());
+    batch(w, 1.0, "next.txt", "");
+    chain
+}
+
+// Whether the tree holds the first change alone of those of [`mended_in_the_batch`] that matter: neither the mend nor the red.
+fn lacks_the_mend(tree: &Path) -> bool {
+    tree.join("rust/c/a.rs").exists() && !tree.join("specs/closed/standalone-tasks/S9.md").exists()
+}
+
+// Would catch a builder sent to a test that a later change of the same batch had mended already (S2079), or one failure told twice where a
+// prefix took another's answer.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
+#[test]
+fn a_failure_in_a_prefix_that_lacks_its_mend_is_filed_nowhere_and_its_row_says_why() {
+    let w = World::new("again-mended");
+    let filer = filer(&w);
+    let chain = mended_in_the_batch(&w, HELD, &lacks_the_mend);
+    let copied = prefix_runs(&w, "check-1");
+    assert!(copied.iter().any(|r| r["same"] == chain[2]), "{copied:?}");
+    let rows = of(&w, "test-again");
+    assert_eq!((rows.len(), filer.count()), (1, 0), "{rows:?}");
+    assert_eq!(
+        (&rows[0]["passed"], &rows[0]["task"], &rows[0]["cases"]),
+        (&json!(true), &Value::Null, &json!(1))
+    );
+    let why = format!(
+        "S9 was closed by {}, which the failed run, at {}, did not hold",
+        &chain[3][..10],
+        &chain[2][..10]
+    );
+    assert_eq!(rows[0]["why"], why);
+    assert!(!kept(&w, "check-1").exists());
+    assert!(of(&w, "owed").iter().all(|r| r["why"] != "test-again"));
+}
+
+// Would catch a failure that its mend did not end passed over, or told with the cases that the mend answers.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
+#[test]
+fn a_failure_in_a_run_that_holds_the_mend_is_filed_with_the_commit_that_ran() {
+    let w = World::new("again-unmended");
+    let filer = filer(&w);
+    let chain = mended_in_the_batch(&w, HELD, &|_| true);
+    // check-2 is the snapshot without the red change, in which the test fails too: a note in the task check-1 filed
+    let into = |n: usize| filer.told(n, "TASK_FOLD_INTO");
+    assert_eq!((into(0), into(1)), (None, Some("S1".to_owned())));
+    let text = std::fs::read_to_string(kept(&w, "check-1").join("0.md")).unwrap();
+    let at = |n: usize| format!("- In check-1: at {}, the failed output", &chain[n][..10]);
+    assert!(text.contains(&at(5)) && !text.contains(&at(2)), "{text}");
+    assert!(text.contains("a hand-in of rust/c/late.rs"), "{text}");
+}
+
+// Would catch a change named as a likely cause that the failed run did not hold.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
+#[test]
+fn the_changes_named_are_those_the_failed_run_held() {
+    let w = World::new("again-held");
+    let filer = filer(&w);
+    let chain = mended_in_the_batch(&w, HELD, &|tree| {
+        // the mend put out of `staging` since: its task is open again
+        let put_out = git(
+            &w.root,
+            &["ls-tree", "--name-only", STAGING, &format!("{TASKS}/S9.md")],
+        );
+        if put_out.is_empty() {
+            on_staging(&w.root, "specs/closed/standalone-tasks/S9.md", None);
+            on_staging(&w.root, &format!("{TASKS}/S9.md"), Some(HELD));
+        }
+        lacks_the_mend(tree)
+    });
+    assert_eq!(filer.told(0, "TASK_FOLD_INTO").as_deref(), Some("S9"));
+    let note = filer.told(0, "TASK_TITLE").unwrap();
+    assert!(note.contains(&format!("at {}", &chain[2][..10])), "{note}");
+    let held = format!("the failed run held: {}", &chain[0][..7]);
+    assert!(note.ends_with(&held), "{note}");
+}
+
+// Would catch a task withdrawn, which mended nothing, read as the mend.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
+#[test]
+fn a_failure_whose_earlier_task_was_withdrawn_is_filed() {
+    let w = World::new("again-withdrawn");
+    let filer = filer(&w);
+    let task = "---\nagain: rust/c t::held\nwithdrawn: 2026-12-27: already built\n---\n";
+    mended_in_the_batch(&w, task, &lacks_the_mend);
+    assert_eq!(filer.count(), 1);
+    assert_eq!(of(&w, "test-again")[0]["task"], "S1");
 }

@@ -57,7 +57,7 @@
     "docs/process/RED_BATCH_SEARCH/history.md",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
-    "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+    "docs/process/RED_CHARGED_TO_ITS_CAUSE/history/02.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "rust/gate/crates/lane_batch/src/run/declines.rs",

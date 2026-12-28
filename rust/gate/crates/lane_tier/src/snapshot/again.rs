@@ -6,8 +6,10 @@
 // - Its two outputs are copied to `l7r-lane/again/<batch>/`, since the runs keep only their last 50. The folder's [`TASKS`] names the tasks
 //   filed from it, and it goes when none of them is open on `staging` any more ([`swept`]). One whose filing failed keeps its folder.
 // - It is filed as a standalone task by the program behind `make task-add`, in the coordinator's tree: with the outputs, the load, whether
-//   `develop` holds the test and each change of the batch that touched its crate. The task's header names the test (`again: <crate>
+//   `develop` holds the test and each change the failed run held that touched its crate. The task's header names the test (`again: <crate>
 //   <test>`), by which an open task of the same test is found on `staging`; the new case is then a note in it (`FOLD_INTO=`).
+// - Each case names the commit its run was at, and the changes named are those that run held (`again/ran.rs`). Where the run lacked a change
+//   that has closed the test's own task since, no task is filed, and the row says so (`why`).
 // - A test reported within the last [`SOON_S`] goes to the front of the queue (`PRIORITY=first`).
 // - One `test-again` row a test goes into the lane's log, a test that failed again too, with `passed` false and no task. The rows count the
 //   reruns, and they show what was reported: a runner stopped before it filed leaves lines with no row, and the next batch takes them up.
@@ -19,16 +21,19 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::program::answering;
-use l7r_gate_land_base::branches::STAGING;
+use l7r_gate_land_base::branches::{short, STAGING};
 use l7r_os::tool::{ask, Said};
 use l7r_records::features::lookup::{home, Kind};
 use l7r_text::layout::Layout;
 use serde_json::{json, Value};
 
+use self::ran::{Case, Ran};
 use super::beside::Files;
 use crate::git::git;
 use crate::log;
 use crate::tier::{at, line, lines};
+
+mod ran;
 
 // What opens a rerun's line in an attempt's file.
 pub(super) const SAID: &str = "rust-checks: AGAIN ";
@@ -57,30 +62,6 @@ struct Batch<'a> {
 
 // A test of a crate, by the crate's directory and the test's name.
 type Test = (String, String);
-
-// Whether `name` is an attempt's file of the batch `id`: its run's, or one of its search's.
-fn is_of(name: &str, id: &str) -> bool {
-    name.strip_prefix(id)
-        .and_then(|rest| rest.strip_suffix(".log"))
-        .is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
-}
-
-// The reruns the attempts of the batch `id` say, in the files' order.
-fn records(common: &Path, id: &str) -> Vec<Value> {
-    let dir = common.join(log::DIR).join(crate::ask::ATTEMPTS);
-    let entries = std::fs::read_dir(dir).into_iter().flatten().flatten();
-    let mut files: Vec<PathBuf> = entries
-        .filter(|e| is_of(&e.file_name().to_string_lossy(), id))
-        .map(|e| e.path())
-        .collect();
-    files.sort();
-    let mut all = Vec::new();
-    for f in files {
-        let text = std::fs::read(f).unwrap_or_default();
-        all.extend(said(&String::from_utf8_lossy(&text)));
-    }
-    all
-}
 
 // The reruns' records in `text`, an attempt's output.
 pub(super) fn said(text: &str) -> Vec<Value> {
@@ -123,10 +104,10 @@ pub(super) fn names<'v>(record: &'v Value, key: &str) -> Vec<&'v str> {
     list.filter_map(Value::as_str).collect()
 }
 
-// The tests that `key` names over `records`, each with the places of the records that name it.
-fn tests(records: &[Value], key: &str) -> BTreeMap<Test, Vec<usize>> {
+// The tests that `key` names over `found`, each with the places of the cases that name it.
+fn tests(found: &[Case], key: &str) -> BTreeMap<Test, Vec<usize>> {
     let mut all: BTreeMap<Test, Vec<usize>> = BTreeMap::new();
-    for (n, r) in records.iter().enumerate() {
+    for (n, Case { record: r, .. }) in found.iter().enumerate() {
         let krate = r["crate"].as_str().unwrap_or_default();
         for test in names(r, key) {
             let test = (krate.to_owned(), test.to_owned());
@@ -144,7 +125,7 @@ fn tests(records: &[Value], key: &str) -> BTreeMap<Test, Vec<usize>> {
 pub(super) fn report(t: &Files, nth: usize) -> Result<(), String> {
     for n in [nth.saturating_sub(1), nth] {
         let id = format!("check-{n}");
-        let found = records(t.common, &id);
+        let found = ran::cases(t.common, &id);
         if !found.is_empty() {
             reported(t, &id, &found)?;
         }
@@ -159,7 +140,7 @@ fn names_test(r: &Value, (krate, test): &Test) -> bool {
 }
 
 // Each test of `found`, the reruns of the batch `id`, that has no row yet: filed where it passed, and given its row.
-fn reported(t: &Files, id: &str, found: &[Value]) -> Result<(), String> {
+fn reported(t: &Files, id: &str, found: &[Case]) -> Result<(), String> {
     let log = lines(t.common);
     let told = |test: &Test| log.iter().any(|r| names_test(r, test) && r["id"] == id);
     let row = log
@@ -182,21 +163,30 @@ fn reported(t: &Files, id: &str, found: &[Value]) -> Result<(), String> {
         if told(&test) {
             continue;
         }
+        let tree = Layout::from_common(t.common).coordinator();
+        let count = cases.len();
+        let (cases, why) = unmended(&tree, &batch, &test, (found, cases));
+        if cases.is_empty() {
+            let row = json!({"id": id, "crate": test.0, "test": test.1, "passed": true, "cases": count, "at": now,
+                             "task": null, "first": false, "why": why});
+            line(t.common, EVENT, &row)?;
+            continue;
+        }
         at(&dir, std::fs::create_dir_all(&dir))?;
+        let shas = held(&batch, found, &cases);
         let cases: Vec<String> = cases.iter().map(|r| case(&dir, *r, &found[*r])).collect();
         let soon = log.iter().any(|r| {
             let then = r["at"].as_f64().unwrap_or(f64::MIN);
-            names_test(r, &test) && r["passed"] == true && now - then < SOON_S
+            names_test(r, &test) && r["passed"] == true && r["why"].is_null() && now - then < SOON_S
         });
         let section = dir.join(format!("{n}.md"));
-        let filing = filing(t.common, &batch, &test, &cases, (soon, &section))?;
+        let filing = filing(t.common, &batch, &test, (&cases, &shas), (soon, &section))?;
         let filed = filing.filed(t.common);
         note(&dir, filed.as_ref().map_or("not filed", String::as_str))?;
-        let row = json!({"id": id, "crate": test.0, "test": test.1, "passed": true, "cases": cases.len(), "at": now,
+        let row = json!({"id": id, "crate": test.0, "test": test.1, "passed": true, "cases": count, "at": now,
                          "task": filed.as_ref().ok(), "first": soon});
         line(t.common, EVENT, &row)?;
         if let Err(why) = filed {
-            let tree = Layout::from_common(t.common).coordinator();
             let said = format!(
                 "lane: `{}` of {} failed in {id} and passed when run again alone, and could not be filed as a task ({why}) - file it from the coordinator's tree, {}: {}",
                 test.1,
@@ -211,9 +201,57 @@ fn reported(t: &Files, id: &str, found: &[Value]) -> Result<(), String> {
     Ok(())
 }
 
-// The record `r`, the `n`th of its batch, as its task tells it: its two outputs copied into `dir` and named there, the load and what the
-// failed run left behind.
-fn case(dir: &Path, n: usize, r: &Value) -> String {
+// Those of `cases`, places in `found`, whose run lacked no mend of `test`, and why the others are not filed, in words.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone
+fn unmended(
+    tree: &Path,
+    batch: &Batch,
+    test: &Test,
+    (found, mut cases): (&[Case], Vec<usize>),
+) -> (Vec<usize>, String) {
+    let mut why = Vec::new();
+    cases.retain(|n| {
+        let Some(ran) = &found[*n].ran else {
+            return true;
+        };
+        let Some((task, by)) = ran::mended(tree, batch, test, ran) else {
+            return true;
+        };
+        let (by, at) = (short(&by), short(&ran.sha));
+        why.push(format!(
+            "{task} was closed by {by}, which the failed run, at {at}, did not hold"
+        ));
+        false
+    });
+    (cases, why.join("; "))
+}
+
+// The commits `cases`, places in `found`, were run at; the snapshot for one whose run the lane's log does not name.
+fn held<'a>(batch: &Batch<'a>, found: &'a [Case], cases: &[usize]) -> Vec<&'a str> {
+    let ran = cases.iter().map(|n| found[*n].ran.as_ref());
+    ran.map(|r| r.map_or(batch.s, |r| r.sha.as_str())).collect()
+}
+
+// The commit a case ran at, in words.
+fn ran_at(ran: Option<&Ran>) -> String {
+    let Some(ran) = ran else {
+        return "at a commit the lane's log does not name".to_owned();
+    };
+    let mut said = format!("at {}", short(&ran.sha));
+    if !ran.with.is_empty() {
+        let with: Vec<String> = ran.with.iter().map(|c| short(c)).collect();
+        said.push_str(&format!(" with {} applied", with.join(" and ")));
+    }
+    if let Some(out) = &ran.without {
+        said.push_str(&format!(" with {} taken out", short(out)));
+    }
+    said
+}
+
+// The case `c`, the `n`th of its batch, as its task tells it: the commit that ran, its two outputs copied into `dir` and named there, the load
+// and what the failed run left behind.
+fn case(dir: &Path, n: usize, c: &Case) -> String {
+    let r = &c.record;
     let kept = |key: &str| {
         let to = dir.join(format!("{n}-{key}.txt"));
         let from = r[key].as_str().unwrap_or_default();
@@ -231,7 +269,8 @@ fn case(dir: &Path, n: usize, r: &Value) -> String {
         ""
     };
     format!(
-        "the failed output {}, the second one {}, the load {}{left}{third}",
+        "{}, the failed output {}, the second one {}, the load {}{left}{third}",
+        ran_at(c.ran.as_ref()),
         kept("first"),
         kept("second"),
         r["load"].as_str().unwrap_or_default()
@@ -252,12 +291,13 @@ pub(super) struct Filing {
     pub(super) into: Option<String>,
 }
 
-// The filing of `test`, put first where `soon`, its text written to `section` where it is a task of its own.
+// The filing of `test`, its `cases` told and the commits they ran at (`shas`), put first where `soon`, its text written to `section` where it
+// is a task of its own.
 fn filing(
     common: &Path,
     batch: &Batch,
     test: &Test,
-    cases: &[String],
+    (cases, shas): (&[String], &[&str]),
     (soon, section): (bool, &Path),
 ) -> Result<Filing, String> {
     let (krate, name) = test;
@@ -269,15 +309,9 @@ fn filing(
     } else {
         "`develop` does not hold the test: this batch brought it"
     };
-    let span = format!("{}..{}", batch.d, batch.s);
-    let log = [
-        "log",
-        "--first-parent",
-        "--format=%h %s",
-        &span,
-        "--",
-        krate,
-    ];
+    let not = format!("^{}", batch.d);
+    let log = ["log", "--first-parent", "--format=%h %s", &not];
+    let log = [&log[..], shas, &["--", krate]].concat();
     let changes = git(&tree, &log).unwrap_or_default();
     let place = if soon { "first" } else { "no" };
     let mut env = vec![("TASK_PRIORITY", place.to_owned())];
@@ -286,7 +320,7 @@ fn filing(
         let commits = changes.lines().filter_map(|l| l.split(' ').next());
         let commits = commits.collect::<Vec<_>>().join(", ");
         let title = format!(
-            "it failed and passed again in {}: {}; {held}; the batch's changes to the crate: {}",
+            "it failed and passed again in {}: {}; {held}; the changes to the crate that the failed run held: {}",
             batch.id,
             cases.join("; "),
             if commits.is_empty() { "none" } else { &commits }
@@ -330,10 +364,10 @@ fn filing(
 fn text(id: &str, (krate, name): &Test, cases: &[String], (held, changes): (&str, &str)) -> String {
     let cases: String = cases.iter().map(|c| format!("- In {id}: {c}.\n")).collect();
     let changes = if changes.is_empty() {
-        "No change of the batch touched the crate.\n".to_owned()
+        "No change of the batch that the failed run held touched the crate.\n".to_owned()
     } else {
         let list: String = changes.lines().map(|l| format!("- {l}\n")).collect();
-        format!("Start from the changes of the batch that touched the crate, the likeliest cause:\n\n{list}")
+        format!("Start from the changes the failed run held that touched the crate, the likeliest cause:\n\n{list}")
     };
     format!(
         "---\nagain: {krate} {name}\n---\n\n### {{T}} (a test that failed in promotion and passed when run again alone)\n\nThe test `{name}` of `{krate}`. {held}.\n\n{cases}\n{changes}\nThe task is closed by a cause found and mended, in the test or in the code, never by the test passing again.\n"
@@ -349,10 +383,14 @@ fn open_task(tree: &Path, (krate, name): &Test) -> Option<String> {
 pub(super) fn open_with(tree: &Path, header: &str) -> Option<String> {
     let dir = home(Kind::Standalone);
     let found = git(tree, &["grep", "-F", header, STAGING, "--", &dir])?;
-    // `<branch>:<path>:<line>`, the header's whole line: the name of one test may open another's
+    let path = whole_header(&found, header).next();
+    path.map(|p| id_of(p).to_owned())
+}
+
+// The `<branch>:<path>` of each line of `found`, what `git grep` said, that is `header` whole: the name of one test may open another's.
+fn whole_header<'f>(found: &'f str, header: &str) -> impl Iterator<Item = &'f str> {
     let whole = format!(":{header}");
-    let mut paths = found.lines().filter_map(|l| l.strip_suffix(&whole));
-    paths.next().map(|p| id_of(p).to_owned())
+    found.lines().filter_map(move |l| l.strip_suffix(&whole))
 }
 
 // The id of the task file at `path`.

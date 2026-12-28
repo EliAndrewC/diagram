@@ -104,6 +104,51 @@ fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
     assert!(!log.iter().any(|r| r["event"] == "owed"));
 }
 
+// A MEND HANDED IN WHILE THE TEST FAILS: S5, filed from check-1, is closed on `staging` as check-2's run fails the same test, so that run lacks
+// the mend. The batch after it files nothing, and its row says which change closed the task.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
+#[test]
+fn a_test_mended_on_staging_since_its_run_is_not_filed_again() {
+    let w = World::new("flow-again-mended");
+    let gate = w.root.parent().unwrap().join("gate.sh");
+    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    l7r_os::testkit::program("timeout", move |c, words| {
+        let said = file(c, &gate, words);
+        l7r_os::testkit::says(said.code, &said.stdout)
+    });
+    handed(&w.hand_in());
+    assert!(w.promote_saying(&|_, _| (0, SAID.to_owned())));
+    another(&w, "two");
+    let mend = std::cell::RefCell::new(String::new());
+    let closes = |_: &Path, _: &str| {
+        let lane = w.lane();
+        let closed = TASK.replace("/open/", "/closed/");
+        git(&lane, &["checkout", "-q", "--detach", STAGING]);
+        std::fs::create_dir_all(lane.join(&closed).parent().unwrap()).unwrap();
+        git(&lane, &["mv", TASK, &closed]);
+        git(&lane, &["commit", "-qm", "S5: mended"]);
+        git(&lane, &["update-ref", STAGING, "HEAD"]);
+        *mend.borrow_mut() = w.tip(STAGING);
+        (0, SAID.to_owned())
+    };
+    assert!(w.promote_saying(&closes));
+    another(&w, "three");
+    assert!(w.promote_saying(&|_, _| (0, String::new())));
+    let log = crate::log::read(&w.common).to_vec();
+    let rows: Vec<_> = log.iter().filter(|r| r["event"] == "test-again").collect();
+    assert_eq!(rows.len(), 2, "{rows:?}");
+    assert_eq!(
+        (&rows[0]["task"], &rows[1]["task"]),
+        (&"S5".into(), &().into())
+    );
+    let why = rows[1]["why"].as_str().unwrap();
+    let said = format!(
+        "S5 was closed by {}, which the failed run, at ",
+        &mend.borrow()[..10]
+    );
+    assert!(why.starts_with(&said), "{why}");
+}
+
 // AN INDEX LEFT BEHIND BETWEEN TWO NOTES OF ONE TASK: the coordinator's index is put back to the first note's copy by a program that read
 // it before the second was committed. The next note reaches `staging` with both before it, and nothing is left staged.
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick.
