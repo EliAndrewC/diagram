@@ -27,6 +27,8 @@ fn plan(count: usize, bytes: usize) -> String {
 
 fn scratch(tag: &str, text: &str) -> (TempDir, PathBuf) {
     let t = TempDir::new(&format!("plan-parts-{tag}"));
+    // in no repository, by the git in memory: a roll asks git where its feature stands
+    l7r_os::testkit::git::run(&t.join(".held").to_string_lossy(), &["init", "-q"]);
     let d = t.join("999-scratch");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join(PLAN), text).unwrap();

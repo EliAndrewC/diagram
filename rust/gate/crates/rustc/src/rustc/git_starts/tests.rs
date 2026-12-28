@@ -1,4 +1,4 @@
-use super::{judged, most, over, MOST, STANDING};
+use super::{judged, left_out, most, others, over, MOST, STANDING};
 use crate::rustc::Ran;
 
 const ROWS: &str = "# a comment\nrust/a m::old 7\nrust/flow * 99\n";
@@ -58,4 +58,45 @@ fn each_standing_row_is_read_and_allows_more_than_the_rule() {
         let (krate, module) = at.split_once(' ').unwrap();
         assert!(most(STANDING, krate, module) > MOST, "{row}");
     }
+}
+
+// Catches a module's other tests not asked for where they could take it past its number, and asked for where they could not: too few, no
+// start told of the module, or past its number already. A test that should panic is known by its own name, and another module's is no part.
+// Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
+#[test]
+fn the_tests_a_count_wants_are_those_that_could_take_their_module_past_its_number() {
+    let listed = |n: usize| -> String {
+        let own = (0..n).map(|i| format!("m::tests::t{i}: test\n"));
+        own.chain(["m::tests::deep::t9: test\nn::t9: test\n\n9 tests, 0 benchmarks\n".to_owned()])
+            .collect()
+    };
+    let ran = [
+        "test m::tests::t0 ... ok <0.010s>",
+        "test m::tests::t1 - should panic ... ok <0.010s>",
+        "no test's line",
+    ]
+    .map(str::to_owned);
+    let wanted = |krate: &str, told: &str, n: usize| left_out(ROWS, krate, told, &ran, &listed(n));
+    let one = told("m::tests", 1);
+    assert!(wanted("rust/a", &one, 6).is_empty());
+    let rest = [
+        "m::tests::t2",
+        "m::tests::t3",
+        "m::tests::t4",
+        "m::tests::t5",
+        "m::tests::t6",
+    ];
+    assert_eq!(wanted("rust/a", &one, 7), rest);
+    assert!(wanted("rust/flow", &one, 7).is_empty());
+    assert!(wanted("rust/a", "-\n", 7).is_empty());
+    assert!(wanted("rust/a", &told("m::tests", 6), 9).is_empty());
+}
+
+// Catches a program started again for a run that started no git.
+// Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
+#[test]
+fn a_run_that_started_no_git_asks_nothing_more() {
+    let dir = l7r_os::tempdir::TempDir::new("git-starts-none");
+    let none = |words: &[String]| -> Ran { panic!("asked {words:?}") };
+    others("rust/a", &dir.path().join("git"), &[], &none);
 }

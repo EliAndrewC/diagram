@@ -3,7 +3,7 @@
 use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git as run_git, put};
+use l7r_gate_core::ci::fixtures::{git as run_git, held, put};
 use l7r_os::tempdir::TempDir;
 
 use super::line;
@@ -30,7 +30,7 @@ fn world(tag: &str, fields: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(tag);
     let root = dir.join("tree");
     std::fs::create_dir_all(&root).unwrap();
-    run_git(&root, &["init", "-q"]);
+    held(&root, &[]);
     card(&root, "A", "- `one`: the first\n  rule.\n- `two`: b.\n");
     card(&root, "B", "- `old`: o.\n");
     put(

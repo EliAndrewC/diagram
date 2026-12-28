@@ -3,7 +3,7 @@ use serde_json::json;
 use super::GUARD;
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
-use l7r_os::testkit::clone_at;
+use l7r_os::testkit::memory_clone_at;
 
 fn run(name: &str, input: &serde_json::Value) -> Vec<Answer> {
     (GUARD.decide)(
@@ -17,7 +17,7 @@ fn run(name: &str, input: &serde_json::Value) -> Vec<Answer> {
 
 #[test]
 fn each_event_keeps_its_book() {
-    let root = clone_at("hook");
+    let root = memory_clone_at("hook");
     let path = root.join(".git/checks-open.json");
     std::fs::write(root.join("MANIFEST.md"), "unit: quote-check:0105 f\n").unwrap();
     assert!(run("PostToolUse", &json!({"cwd": root, "tool_name": "Agent", "tool_use_id": "t", "tool_response": {"status": "async_launched", "agentId": "a"}})).is_empty());
@@ -45,7 +45,7 @@ fn each_event_keeps_its_book() {
 // of. The tree named, the call is written back there; none named, the call reads no state, and the scratch state stands as it was.
 #[test]
 fn a_call_with_no_cwd_reads_only_the_tree_its_test_names() {
-    let root = clone_at("no-cwd");
+    let root = memory_clone_at("no-cwd");
     let state_file = root.join(".git/plan-holds.json");
     std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
     let planted = json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}}, "plan_snaps": {"": {"h": ["## T01 x\n\nbefore\n"]}}}).to_string();
@@ -82,7 +82,7 @@ fn a_call_with_no_cwd_reads_only_the_tree_its_test_names() {
 // would be written over the file's bytes.
 #[test]
 fn a_state_that_is_not_utf8_is_left_as_it_is() {
-    let root = clone_at("not-utf8");
+    let root = memory_clone_at("not-utf8");
     let path = root.join(".git/plan-holds.json");
     let mut planted = b"{\"feature\": \"\xff\", ".to_vec();
     planted.extend_from_slice(br#""plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}}, "plan_snaps": {"e": {"h": ["x"]}}}"#);
@@ -97,7 +97,7 @@ fn a_state_that_is_not_utf8_is_left_as_it_is() {
 // Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_write_back_is_refused_on_the_post_call() {
-    let root = clone_at("after");
+    let root = memory_clone_at("after");
     std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
     std::fs::write(
         root.join("specs/open/features/900-a/plan.md"),
@@ -130,7 +130,7 @@ fn a_write_back_is_refused_on_the_post_call() {
 // Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn two_held_sections_are_named_in_one_refusal() {
-    let root = clone_at("after-two");
+    let root = memory_clone_at("after-two");
     std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
     let plan = root.join("specs/open/features/900-a/plan.md");
     std::fs::write(&plan, "# p\n\n## T01 x\n\nnow\n\n## T02 y\n\nnow\n").unwrap();
@@ -156,7 +156,7 @@ fn two_held_sections_are_named_in_one_refusal() {
 // Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
 #[test]
 fn a_failed_call_is_written_back_and_a_failed_launch_keeps_its_hold() {
-    let root = clone_at("failure");
+    let root = memory_clone_at("failure");
     let state_file = root.join(".git/plan-holds.json");
     std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
     std::fs::write(
@@ -216,7 +216,7 @@ fn a_failed_call_is_written_back_and_a_failed_launch_keeps_its_hold() {
 #[test]
 fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     use std::os::unix::fs::MetadataExt;
-    let root = clone_at("two-guards");
+    let root = memory_clone_at("two-guards");
     let state_file = root.join(".git/plan-holds.json");
     let plan = root.join("specs/open/features/900-a/plan.md");
     std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();

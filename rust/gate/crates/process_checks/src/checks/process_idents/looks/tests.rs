@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::take::{counted, take, World, DAMAGE, DONE};
 use super::*;
-use crate::checks::tests::{git, put, repo};
+use crate::checks::tests::{git, held, put, repo};
 
 const AT: &str = "docs/process/SOME_RULE/ident.json";
 const RECORDS: &str = "docs/process/SOME_RULE/measurements/looks.jsonl";
@@ -31,7 +31,15 @@ pub(super) fn trigger(task: &str) -> Value {
 
 // A repository whose `develop` was promoted at T0 with the triggers `all`, `staging` beside it.
 pub(super) fn world(tag: &str, all: &[Value]) -> TempDir {
-    let dir = repo(tag);
+    promoted(repo(tag), all)
+}
+
+// [`world`], its repository held in memory: for what asks git nothing through another program (`timeout`).
+pub(super) fn held_world(tag: &str, all: &[Value]) -> TempDir {
+    promoted(held(tag), all)
+}
+
+fn promoted(dir: TempDir, all: &[Value]) -> TempDir {
     git(&dir, &["commit", "-q", "--allow-empty", "-m", "before"]);
     let list: Vec<String> = std::iter::once(EVENT.to_owned())
         .chain(all.iter().map(Value::to_string))
@@ -327,7 +335,7 @@ fn a_change_that_landed_before_its_trigger_starts_where_it_landed() {
 // Asserts DECISION_REMEASURED_AT_TRIGGER.owed_not_refused.
 #[test]
 fn the_command_stamps_its_end_and_the_listing_names_the_trigger() {
-    let dir = world("looks-cli", &[]);
+    let dir = held_world("looks-cli", &[]);
     let lane = l7r_text::names::lane_dir(&dir.join(".git"));
     let ask = |mode: &str| super::super::cli(&[mode.to_owned(), dir.display().to_string()]);
     let done = ask("--looks");

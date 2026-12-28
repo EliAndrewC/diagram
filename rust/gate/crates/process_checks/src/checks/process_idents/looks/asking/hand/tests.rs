@@ -22,7 +22,7 @@ fn file_once(c: &Clone) {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look.
 #[test]
 fn a_hand_fix_is_judged_at_its_first_look_and_what_blocks_it_is_filed() {
-    let c = Clone::new("asking-hand");
+    let c = Clone::held("asking-hand");
     let (one, two) = (
         c.head(),
         git(&c.dir, &["rev-parse", "HEAD~1"]).trim().to_owned(),
@@ -63,7 +63,7 @@ fn a_hand_fix_is_judged_at_its_first_look_and_what_blocks_it_is_filed() {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look.
 #[test]
 fn a_fix_left_unjudged_three_times_in_a_day_is_filed_and_waits_for_the_next() {
-    let c = Clone::new("asking-hand-fails");
+    let c = Clone::held("asking-hand-fails");
     c.fix(&c.head(), &Value::Null);
     for n in 0..3 {
         assert!(c.step(3.0 + f64::from(n)).unwrap().contains("to be judged"),);
@@ -81,7 +81,7 @@ fn a_fix_left_unjudged_three_times_in_a_day_is_filed_and_waits_for_the_next() {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look.
 #[test]
 fn a_fix_with_no_bundle_is_said_and_the_others_are_judged() {
-    let c = Clone::new("asking-unmade");
+    let c = Clone::held("asking-unmade");
     let old = git(&c.dir, &["rev-parse", "HEAD~1"]).trim().to_owned();
     c.fix(&c.head(), &Value::Null);
     c.fix(&old, &Value::Null);
@@ -107,7 +107,7 @@ fn a_fix_with_no_bundle_is_said_and_the_others_are_judged() {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look.
 #[test]
 fn a_pass_cut_short_after_filing_a_blocked_fix_files_it_once() {
-    let c = Clone::new("asking-hand-cut");
+    let c = Clone::held("asking-hand-cut");
     c.fix(&c.head(), &Value::Null);
     c.step(3.0).unwrap();
     c.fix(&c.head(), &blocked());

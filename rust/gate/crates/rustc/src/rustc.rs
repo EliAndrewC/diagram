@@ -311,10 +311,13 @@ fn stepped(
     if cmd == "check" {
         return reaching::compiled(world, manifest, inputs);
     }
-    let (mut done, caught) = match phase::step_of(cmd) {
+    let (mut done, caught, starts) = match phase::step_of(cmd) {
         // a test run past its bound is recorded alive, and its record named on its line (`alive.rs`)
-        Some("test") => tested(world, cmd, manifest, true),
-        _ => (check(world, cmd, manifest, formatting_check), None),
+        Some("test") => {
+            let (done, caught, starts) = tested(world, cmd, manifest, true);
+            (done, caught, Some(starts))
+        }
+        _ => (check(world, cmd, manifest, formatting_check), None, None),
     };
     if let Some(step) = phase::step_of(cmd) {
         // a red test run's output is kept and named (`failed.rs`)
@@ -326,7 +329,7 @@ fn stepped(
             step,
             &[manifest],
             (began, done.code),
-            (caught.as_deref(), failed.as_deref(), None),
+            (caught.as_deref(), failed.as_deref(), starts),
         );
     }
     done

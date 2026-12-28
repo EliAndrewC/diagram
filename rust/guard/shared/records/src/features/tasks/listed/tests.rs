@@ -9,6 +9,11 @@ fn run(root: &Path, args: &[&str]) {
     git(root, &[&name[..], args].concat()).unwrap();
 }
 
+// `root` made a repository held in memory.
+fn held(root: &Path) {
+    l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+}
+
 fn put(root: &Path, rel: &str, text: &str) {
     let path = root.join(rel);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -155,7 +160,7 @@ fn two_commits_read_in_turn_are_listed_and_read_once_each() {
 fn a_revision_with_no_listing_is_left_to_git() {
     let t = TempDir::new("specs-listed-none");
     let root = t.path();
-    run(root, &["init", "-q", "-b", "main"]);
+    held(root);
     put(root, "a.md", "a\n");
     for rev in ["main", "no-such-rev"] {
         assert!(read(root, rev, &many()).is_none(), "{rev}");
@@ -265,19 +270,16 @@ fn a_directory_outside_the_spec_root_is_left_to_git() {
     assert_eq!(own("specs").as_deref(), Some(""));
     assert_eq!(own("specs/open/").as_deref(), Some("open/"));
     assert_eq!((own("specs-old/open"), own("docs/specs")), (None, None));
-    let t = TempDir::new("specs-listed-outside");
-    let root = t.path();
-    run(root, &["init", "-q", "-b", "main"]);
-    put(root, "specs/open/a.md", "a\n");
-    put(root, "docs/specs/b.md", "b\n");
-    let asked = |d: &str| under(root, "main", &[d.to_owned()]);
-    assert_eq!(asked("specs/open/"), None, "nothing kept");
-    let _ = read(root, "main", &many());
-    assert_eq!(
-        asked("specs/open/"),
-        Some(vec!["specs/open/a.md".to_owned()])
-    );
-    assert_eq!(asked("docs/specs/"), None);
+    let made = over_turns(|dir| {
+        let at = whole("1");
+        let asked = |d: &str| under(dir, &at, &[d.to_owned()]);
+        assert_eq!(asked("specs/open/"), None, "nothing kept");
+        let _ = read(dir, &at, &many());
+        let file = "specs/open/features/9-x/tasks/F9.T1.md".to_owned();
+        assert_eq!(asked("specs/open/"), Some(vec![file]));
+        assert_eq!(asked("docs/specs/"), None);
+    });
+    assert_eq!(made, (1, 1), "the listing and the file read for it");
 }
 
 // Would catch: a ranking's reads each asking git where the branch stands, a text made in it asking again, and a branch that moves in it

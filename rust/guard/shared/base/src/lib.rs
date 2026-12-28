@@ -2,6 +2,10 @@
 // message said once, kept files, digests, diffs, settings and usage - the part that changes most, apart from the two below it, so
 // an edit here recompiles neither them nor `l7r_records` and `l7r_tree_walk` (S164).
 
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;
+
 pub mod cited_url;
 pub mod diff;
 pub mod difflib;

@@ -61,7 +61,7 @@ fn phase(
 // landed; a `spec-fidelity` cut off at 20:02.
 #[expect(clippy::too_many_lines, reason = "one moment's whole world, listed")]
 fn world() -> l7r_os::tempdir::TempDir {
-    let d = crate::checks::scratch("task-progress");
+    let d = l7r_gate_core::ci::fixtures::no_repo("task-progress");
     let lines = vec![
         json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit", "task": "T1"}),
         agent("SubagentStart", "02:00", "cutoff000", "spec-fidelity", "T7"),
@@ -414,7 +414,7 @@ fn the_command_line() {
 // phase of it naming T6; a builder `eeeeeeee3` of T6 no tree is held for, in a foreground `make builder-checks` whose build phase
 // its own checkout wrote; and the session's foreground `make land` of T3 open, its end line already written.
 fn gaps() -> l7r_os::tempdir::TempDir {
-    let d = crate::checks::scratch("task-progress-gaps");
+    let d = l7r_gate_core::ci::fixtures::no_repo("task-progress-gaps");
     let make = |v: Value, target: &str| with(v, &json!({"make": target}));
     let builder =
         |aid: &str, t: &str, task: &str| agent("SubagentStart", t, aid, "general-purpose", task);
@@ -556,7 +556,7 @@ fn a_foreground_landing_whose_end_line_is_written_is_named_by_its_run() {
 
 #[test]
 fn nothing_running_and_a_stop_that_names_no_list() {
-    let d = crate::checks::scratch("task-progress-none");
+    let d = l7r_gate_core::ci::fixtures::no_repo("task-progress-none");
     std::fs::create_dir_all(d.join("root/.git")).unwrap();
     crate::layout_world::coordinator_of(&d.join("root"));
     let v = seen(&d);
@@ -579,7 +579,7 @@ fn nothing_running_and_a_stop_that_names_no_list() {
 
 #[test]
 fn with_no_read_back_given_the_lines_are_read_from_the_earliest_held_tree() {
-    let d = crate::checks::scratch("task-progress-held");
+    let d = l7r_gate_core::ci::fixtures::no_repo("task-progress-held");
     std::fs::create_dir_all(d.join("root/.git")).unwrap();
     // h1 held longer than BACK_H hours; f1 free for longer still, and no free tree moves the read-back
     let pool = json!({"trees": [

@@ -138,6 +138,32 @@ fn a_crate_s_tests_on_the_real_git_are_counted_and_too_many_are_red() {
     assert_eq!((of("rust/a"), of("rust/b")), (json!(6), json!(5)));
 }
 
+// Would catch a fresh run that counts nothing: promotion asks `develop` by one whether a crate is red there too, and was told of a module
+// past its number that all is well, so the changes beside it were searched for the one that brought the red.
+// Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
+#[test]
+fn a_fresh_run_counts_the_starts_too() {
+    let (root, ..) = kept_crates();
+    let mut world = fakes::world_of(&root, |c| {
+        if c.is("test --tests", &["rust/a/Cargo.toml"]) {
+            let told: String = (0..6).map(|t| format!("m::tests::t{t}\n")).collect();
+            std::fs::write(c.var(crate::rustc::git_starts::TO), told).unwrap();
+        }
+        fakes::says(0, "test result: ok. 9 passed\n")
+    });
+    world.no_reuse = true;
+    let done = answer(&world, "test", &[], false);
+    let said = "rust-checks: rust/a: 6 tests of `m::tests` start the real git, 5 may\n  fix: ";
+    assert!(
+        done.code == 1 && done.stderr.contains(said),
+        "{}",
+        done.stderr
+    );
+    let lines = phases(&root);
+    let own = |l: &&Value| l["step"] == "test" && l["crates"] == json!(["rust/a"]);
+    assert_eq!(lines.iter().find(own).unwrap()["git_starts"], json!(6));
+}
+
 #[test]
 fn a_failing_binary_stops_its_crate_and_a_leak_fails_it() {
     let (root, world) = built("one");

@@ -8,7 +8,7 @@ use l7r_os::tempdir::TempDir;
 
 use super::super::kept::{read, write};
 use super::super::take::guarded;
-use super::super::tests::{records, trigger, world, HOUR, T0};
+use super::super::tests::{held_world, records, trigger, world, HOUR, T0};
 use super::*;
 use crate::checks::tests::{git, put};
 
@@ -22,6 +22,14 @@ impl Clone {
     pub(super) fn new(tag: &str) -> Self {
         Self {
             dir: world(tag, &[trigger("T1"), trigger("T2")]),
+            made: RefCell::default(),
+        }
+    }
+
+    // [`Clone::new`], its repository held in memory.
+    pub(super) fn held(tag: &str) -> Self {
+        Self {
+            dir: held_world(tag, &[trigger("T1"), trigger("T2")]),
             made: RefCell::default(),
         }
     }

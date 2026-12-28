@@ -20,8 +20,19 @@ fn put(root: &Path, names: &[&str]) {
 // way.
 fn tree(name: &str) -> TempDir {
     let root = TempDir::new(name);
+    assert!(git_z(root.path(), &["init", "-q"]).is_some());
+    filled(root)
+}
+
+// [`tree`], its repository held in memory.
+fn held_tree(name: &str) -> TempDir {
+    let root = TempDir::new(name);
+    l7r_os::testkit::git::run(&root.path().to_string_lossy(), &["init", "-q"]);
+    filled(root)
+}
+
+fn filled(root: TempDir) -> TempDir {
     let git = |args: &[&str]| assert!(git_z(root.path(), args).is_some(), "{args:?}");
-    git(&["init", "-q"]);
     git(&["config", "core.untrackedCache", "true"]);
     put(root.path(), &["a.rs", "docs/b.md", "docs/deep/c.md"]);
     std::fs::write(root.path().join(".gitignore"), "*.log\nbuilt/\n").unwrap();
@@ -100,6 +111,7 @@ fn a_caller_takes_the_paths_it_needs() {
 #[test]
 fn no_repository_is_no_answer() {
     let bare = TempDir::new("untracked-none");
+    let _none = l7r_os::testkit::git::elsewhere();
     assert_eq!(files(bare.path()), None);
     assert!(under(bare.path(), &[]).is_empty() && lines(bare.path()).is_empty());
     assert_eq!(with_tracked(bare.path(), &[]), None);
@@ -110,7 +122,7 @@ fn no_repository_is_no_answer() {
 
 #[test]
 fn a_hold_scans_a_tree_once_and_ends_with_its_call() {
-    let root = tree("untracked-held");
+    let root = held_tree("untracked-held");
     let count = || under(root.path(), &["docs"]).len();
     let _ = scans();
     assert_eq!((count(), count()), (3, 3));

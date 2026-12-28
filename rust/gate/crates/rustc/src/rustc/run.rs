@@ -11,7 +11,9 @@ use l7r_gate_rustc_base::why;
 use l7r_os::tempdir::TempDir;
 
 use super::tmpfs::{self, Tmpfs};
-use super::{again, alive, drain, left, only, own, own_writes, shown, slot, test_args, World};
+use super::{
+    again, alive, drain, git_starts, left, only, own, own_writes, shown, slot, test_args, World,
+};
 
 pub(super) struct Ran {
     pub(super) code: i32,
@@ -182,20 +184,17 @@ pub(super) fn cargo_in(
 ) -> Ran {
     // every cargo call that compiles holds a build slot for its length; `cargo fmt` compiles nothing
     let compiles = args.first() != Some(&"fmt");
-    cargo_seen(world, args, manifest, after, tmp, None, compiles).0
+    let call = cargo_call(world, args, manifest, after, tmp);
+    cargo_seen(world, call, None, compiles).0
 }
 
-// `cargo_in`, watched where a `bound` is given (`run_seen`); a build slot held for its length where it `compiles`.
-pub(super) fn cargo_seen(
+// A `call` of cargo ([`cargo_call`]), watched where a `bound` is given (`run_seen`); a build slot held for its length where it `compiles`.
+fn cargo_seen(
     world: &World,
-    args: &[&str],
-    manifest: &Path,
-    after: &[&str],
-    tmp: Option<&Path>,
+    (all, mut env): (Vec<String>, BTreeMap<String, String>),
     bound: Option<&alive::Bound>,
     compiles: bool,
 ) -> (Ran, Option<PathBuf>) {
-    let (all, mut env) = cargo_call(world, args, manifest, after, tmp);
     let _slot = compiles.then(|| {
         let slot = slot::around(world, &all, &mut env);
         world.shared.wrap(world, &all, &mut env);
@@ -210,7 +209,8 @@ pub(super) fn cargo_seen(
 // PROCESS: CODE_COMMENT_SAYS_WHY.no_doctest
 pub(super) const TESTS: &str = "--tests";
 
-// A crate's `cargo test`, watched (`alive.rs`): its result, and the record of a run past its bound.
+// A crate's `cargo test`, watched (`alive.rs`): its result, the record of a run past its bound, and how many real `git` its tests started,
+// red where a module holds too many that do (`git_starts.rs`): promotion asks `develop` by such a run whether it fails a test too.
 //
 // THE SLOT ONLY WHILE CARGO COMPILES: where its test build is already `built` (`stepped` asks it first, under the slot, or the binary
 // key's build did) the run compiles nothing, so it runs without a slot; held through such runs, the slots spent about a sixth of their
@@ -221,7 +221,7 @@ pub(super) fn tested(
     cmd: &str,
     manifest: &Path,
     built: bool,
-) -> (Ran, Option<PathBuf>) {
+) -> (Ran, Option<PathBuf>, usize) {
     let mut words = test_args(cmd, manifest, false);
     words.insert(1, TESTS.to_owned());
     // promotion runs every program of the crate, so that each failed test is named and may be run again (`again.rs`)
@@ -235,40 +235,29 @@ pub(super) fn tested(
     let mut only: Vec<&str> = world.only_of(manifest).iter().map(String::as_str).collect();
     only.extend(PRETTY);
     let bound = alive::Bound::of(world, manifest);
+    let told = TempDir::new("rust-git-starts");
+    let git = told.path().join("git");
+    let seen = |after: &[&str], tmp: &Path, compiles: bool| {
+        let (all, mut env) = cargo_call(world, &args, manifest, after, Some(tmp));
+        env.insert(git_starts::TO.to_owned(), git.display().to_string());
+        cargo_seen(world, (all, env), Some(&bound), compiles)
+    };
     let mut caught = None;
     let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {
-        let (ran, got) = cargo_seen(
-            world,
-            &args,
-            manifest,
-            &only,
-            Some(tmp),
-            Some(&bound),
-            !built,
-        );
+        let (ran, got) = seen(&only, tmp, !built);
         caught = got;
         ran
     });
     ran.stdout = only::read_of(world.only_of(manifest), &ran.stdout).0;
-    let ran = again::once(world, manifest, ran, |names| {
+    let mut ran = again::once(world, manifest, ran, |names| {
         let mut names: Vec<&str> = names.iter().map(String::as_str).collect();
         names.extend(PRETTY);
-        let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| {
-            cargo_seen(
-                world,
-                &args,
-                manifest,
-                &names,
-                Some(tmp),
-                Some(&bound),
-                false,
-            )
-            .0
-        });
+        let mut ran = leak_checked(&world.tmpfs, manifest, |tmp| seen(&names, tmp, false).0);
         ran.stdout = alive::split(&ran.stdout).0;
         ran
     });
-    (ran, caught)
+    let starts = git_starts::judged(&shown(world, manifest), &git, &mut ran);
+    (ran, caught, starts)
 }
 
 // libtest's pretty format, after cargo's `--quiet` (which hands the harness `-q`): the last format named stands.

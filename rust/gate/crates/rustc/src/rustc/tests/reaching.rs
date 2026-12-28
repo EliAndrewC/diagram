@@ -118,6 +118,62 @@ fn a_changed_function_runs_the_tests_that_reach_it_alone() {
     assert!(!done.stdout.contains("NOT kept"), "{}", done.stdout);
 }
 
+// Would catch a module taken past its number by a builder's change and let through, because the run counts the tests that the change reaches
+// and no other, so that promotion is the first to see it.
+// Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
+#[test]
+fn a_module_past_its_number_is_refused_in_the_run_of_the_tests_a_change_reaches() {
+    let (root, world) = shape();
+    // `beside` tests of the module stand with the one the change reaches, the first `on_git` of them on the real git, as it is
+    let run = |(from, to): (&str, &str), beside: usize, on_git: usize| {
+        let lib = world.target.join("a-lib");
+        fakes::binary(&lib, &format!("{beside} {on_git}"), move |c| {
+            if c.opens("--list") {
+                let rest: String = (0..beside)
+                    .map(|n| format!("tests::t{n}: test\n"))
+                    .collect();
+                return fakes::says(0, &format!("tests::holds: test\n{rest}"));
+            }
+            let starts = |t: &&String| {
+                let n = t.strip_prefix("tests::t").and_then(|n| n.parse().ok());
+                *t == "tests::holds" || n.is_some_and(|n: usize| n < on_git)
+            };
+            let told: String = c
+                .words
+                .iter()
+                .filter(starts)
+                .map(|t| format!("{t}\n"))
+                .collect();
+            let at = Path::new(c.var(crate::rustc::git_starts::TO));
+            let before = std::fs::read_to_string(at).unwrap_or_default();
+            std::fs::write(at, before + &told).unwrap();
+            fakes::says(
+                0,
+                "test tests::holds ... ok <0.001s>\ntest result: ok. 1 passed\n",
+            )
+        });
+        edit(&root, "rust/a/src/lib.rs", from, to);
+        let (done, exes, _) = reaching(&root, &world, "rust/a");
+        (done.code, done.stderr, exes)
+    };
+    let picked = "a-lib tests::holds";
+    let few = run(("x > 1", "x > 0"), 4, 4);
+    assert_eq!(
+        (few.0, few.2),
+        (0, own(&["a-lib --list", picked])),
+        "{}",
+        few.1
+    );
+    let whole = "a-lib tests::t0 tests::t1 tests::t2 tests::t3 tests::t4 --exact";
+    let all = own(&["a-lib --list", picked, whole]);
+    let in_memory = run(("x > 0", "x > 2"), 5, 4);
+    assert_eq!((in_memory.0, &in_memory.2), (0, &all), "{}", in_memory.1);
+    let past = run(("x > 2", "x > 3"), 5, 5);
+    assert_eq!((past.0, &past.2), (1, &all));
+    let said = "rust/a: 6 tests of `tests` start the real git, 5 may";
+    assert!(past.1.contains(said), "{}", past.1);
+}
+
 // Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
 fn a_changed_test_runs_and_a_changed_helper_runs_the_tests_that_call_it() {

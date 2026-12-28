@@ -88,3 +88,16 @@
 - **Measurements**: `measurements/2026-12-28/git-starts/land-hand-in.md`, its fourth part - 327 to 280 whole hand-ins, 16.3 to 14.3 billion
   instructions, 1.72 to 1.47 million system calls.
 - **Reopens**: a refusal that holds alone and is lost in a hand-in, or the crate's tests above 25 s in the mean of promotion.
+
+## The builder's own run counts a module whole (2026-12-28, S2415)
+
+- **Weighed**: a further attempt after S2301, not enough because its check counted only what a run ran, and a builder's runs the tests that
+  the change reaches: a module past the cap was green for every builder and red in promotion, which spent 19.4 minutes over 45 changes on it.
+  Ten modules stood past it with no row, as a crate's kept green was never counted. The cause: a count of a part was taken for the whole's.
+- **Taken**: `real_git_tests_kept_few`, unchanged. Where a reached test starts git and its module's others could take it past the cap, those run too, for the count alone.
+- **Taken**: a run through `cargo test` (`FRESH=1`) counts as well. Promotion asks `develop` by one whether a red crate is red there too; it
+  said all five were sound, so the 45 changes were searched for one to blame.
+- **Taken**: nine of the ten modules within the cap, most by the git in memory in place of a real repository or of none; S2412 mends the tenth.
+- **Rejected**: every module's count kept from its last whole run: one more list to keep true, and wrong as soon as another change lands.
+- **Rejected**: a row for each of the ten: the number would stand for good where a line of the fixture mends it.
+- **Reopens**: a promotion red by the count over a module that one change alone took past it.

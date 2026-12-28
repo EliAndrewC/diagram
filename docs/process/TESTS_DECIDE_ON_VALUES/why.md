@@ -17,7 +17,9 @@ decisions they checked take microseconds once what `git` said is a value.
     whole batches, are no module's and are not counted.
   - Where the code falls short: the modules named in `git_starts_standing.txt`. The fault is filed.
   - The check sees a `git` started through `l7r_os`, by the name of the test that started it. One started another way it does not see: a
-    test's own `Command`, a script, a `make`, or a thread that the test made. Nor does it count in a run asked `FRESH=1`, or in the coverage run.
+    test's own `Command`, a script, a `make`, or a thread that the test made. Nor does it count in the coverage run.
+  - A builder's run of the tests that a change reaches runs the rest of a module too where they could take it past the cap, for the count alone.
+    Two changes that each add a test to one module are each within it, and the second is refused only in promotion.
 - `slow_test_rewritten`: tests of 100 ms or more were 42% of the tests and 97% of their time (measured 2026-12-21). The two bars are the
   GM's ruling.
   - A time is read with one test running at once. A loaded machine doubles it, so a time near a bar is taken again before it is judged.

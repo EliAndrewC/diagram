@@ -261,6 +261,15 @@ fn run_built(world: &World, job: &Job) -> Ran {
                 all.stderr.push_str(&alive::slowest(&tests));
             }
             caught = caught.take().or(got);
+            // the tests a builder's change reaches, their modules counted whole (`git_starts.rs`)
+            if ran.code == 0
+                && !world.only_of(manifest).is_empty()
+                && world.each.contains_key(manifest)
+            {
+                git_starts::others(&super::shown(world, manifest), &git, &tests, &|words| {
+                    program(tmp, words).0
+                });
+            }
             all.stdout.push_str(&ran.stdout);
             if ran.code != 0 {
                 all.code = ran.code;

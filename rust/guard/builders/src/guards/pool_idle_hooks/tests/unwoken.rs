@@ -19,6 +19,8 @@ fn row(note: &str, when: &str, state: &str) -> String {
 // A clone (no pool, its lane quiet) whose owed list holds `rows`, and a `/proc` with no process.
 fn owed_world(tag: &str, rows: &[String]) -> (TempDir, PathBuf, PathBuf) {
     let dir = TempDir::new(&format!("guard-pool-idle-unwoken-{tag}"));
+    // the clone is no repository: git in memory answers so, with no process started
+    l7r_os::testkit::git::run(&dir.join(".held").to_string_lossy(), &["init", "-q"]);
     let clone = dir.join("c");
     put(
         &clone.join(".git/l7r-owed.jsonl"),
