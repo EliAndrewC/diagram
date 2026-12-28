@@ -230,6 +230,10 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "S2567"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "451 T435"
     },
     {
@@ -302,6 +306,10 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/reaching.rs"
     },
     {
@@ -323,6 +331,10 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "S2562"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "S2567"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-05/468-t205-partial-rerun/results.md",

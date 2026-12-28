@@ -168,3 +168,14 @@
   that leaves only a comma too. An edit of the same refusal now picks 25 of the 136.
 - **Rejected**: every blanked line: an edit of a comment would run its function's tests.
 - **Reopens**: a promotion red on a test that shows an edited string and was not picked for it.
+
+## A constant named inside a format string (2026-12-28, S2567)
+
+- **Weighed**: a further attempt after S2225, S2511 and S2562, not enough because each mended another part of the pick. A function's words
+  were read with its strings blanked, so `{WIDE}` in a `format!` was no word of it, and an edit of `WIDE` ran none of the tests that show it
+  by that string alone. Either every word of a string is its function's, or the names a format string captures.
+- **Taken**: the second, `builder_runs_reached_tests` served and unchanged: a `{NAME}`, and a width's or a precision's `NAME$`, in a
+  function, a constant or a macro. Over 8 constants captured in the gate's crates, 6 reached tests they had not, `split`'s `DIR` 13 of its
+  crate's 13 tests where it was 5; over all the gate's crates at most 15 of 10,396 tests more, and the pick took no longer.
+- **Rejected**: every word of a string: a message that says a constant's name in prose would run its tests.
+- **Reopens**: a promotion red on a test that shows a changed constant through a format string and was not picked for it.

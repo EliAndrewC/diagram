@@ -7,10 +7,10 @@
 // diff` against the merge base, the work tree included, and the untracked files - the start. Each crate is closed over its own functions
 // - one is reached where a call of its body resolves to a reached function (`scope.rs`: by its module, its `use` declarations and its
 // `impl` blocks, never by a bare name) or it names a changed or reached item, and an item (a `static`, a `const`, a type, a macro) is
-// reached where its own text does either - and passes on to the crates built on it only the names they can call: its reached `pub`
-// functions and the changed or reached `pub` items, met there through a method (`.x`, only for a function taking `self`), or for a
-// function a path or its module's `use` naming where it is - a segment of its module path or its crate's name - and for an item a path or
-// any `use` naming the crate. The tests among the reached are what runs.
+// reached where its own text does either, a name that a format string captures (`{WIDE}`) being named as any other - and passes on to the
+// crates built on it only the names they can call: its reached `pub` functions and the changed or reached `pub` items, met there through a
+// method (`.x`, only for a function taking `self`), or for a function a path or its module's `use` naming where it is - a segment of its
+// module path or its crate's name - and for an item a path or any `use` naming the crate. The tests among the reached are what runs.
 //
 // Label: the algorithmically easier route - modules, imports and blocks read by lines, not a type-checked call graph: a method call
 // reaches every like-named function taking `self`, and a path's word is matched, not resolved, so it errs toward running more; a test is
@@ -305,9 +305,10 @@ fn changed_name(source: &Source, i: usize, said: &str) -> Result<Option<Name>, (
     Err(())
 }
 
-// What a function's body names: every word; the words called (`x(`, `x::<`); each word named through a path or a method with what
-// it was named through - the path's segment before it (`plan` of `plan::x`), or `.` for a method (`.x`); and each call as written -
-// bare (`x(`), a method's (`.x(`) or through its path's segments (`a::b::x(`, a segment no word, as `>` of `T<u8>::x(`, as `<`).
+// What a function's body names: every word, those its format strings capture among them; the words called (`x(`, `x::<`); each word named
+// through a path or a method with what it was named through - the path's segment before it (`plan` of `plan::x`), or `.` for a method
+// (`.x`); and each call as written - bare (`x(`), a method's (`.x(`) or through its path's segments (`a::b::x(`, a segment no word, as `>`
+// of `T<u8>::x(`, as `<`).
 #[derive(Default)]
 struct Said {
     words: BTreeSet<String>,
@@ -358,7 +359,43 @@ fn put(set: &mut BTreeSet<String>, word: &str) {
     }
 }
 
+// The lines of `source` with their comments alone blanked, its strings as written.
+fn written(source: &Source) -> Vec<String> {
+    let text = uncommented(&source.lines.join("\n"));
+    text.lines().map(str::to_owned).collect()
+}
+
+// The names a line's format strings capture: a `{NAME}`'s, and a width's or a precision's (`{:>WIDE$}`); a doubled brace opens none. The
+// code's own braces are read too, as what they hold is a word of the line already.
+fn captures(line: &str) -> Vec<&str> {
+    let mut names = Vec::new();
+    let mut rest = line;
+    while let Some((_, past)) = rest.split_once('{') {
+        if let Some(doubled) = past.strip_prefix('{') {
+            rest = doubled;
+            continue;
+        }
+        let body = past.split(['{', '}']).next().unwrap_or_default();
+        let (name, spec) = body.split_once(':').unwrap_or((body, ""));
+        names.extend(word_before(name).filter(|word| *word == name));
+        let sized = spec.split_inclusive('$');
+        names.extend(sized.filter_map(|part| word_before(part.strip_suffix('$')?)));
+        rest = past;
+    }
+    names
+}
+
 impl Said {
+    // This with the names that the format strings of a source's lines `start` to `end` capture (`written`), which its blanked code lacks.
+    fn with(mut self, written: &[String], (start, end): (usize, usize)) -> Self {
+        for line in written.iter().take(end + 1).skip(start) {
+            for name in captures(line) {
+                put(&mut self.words, name);
+            }
+        }
+        self
+    }
+
     fn of(lines: &[String]) -> Self {
         let mut said = Said::default();
         for line in lines {
@@ -487,11 +524,10 @@ fn names_changed(
         let held = |i: &&usize| **i < source.code.len();
         lines.iter().filter(held).copied().collect()
     };
-    let written = uncommented(&source.lines.join("\n"));
-    let written: Vec<&str> = written.lines().collect();
+    let written = written(source);
     let mut names = Vec::new();
     for i in picked {
-        let said = written.get(i).copied().unwrap_or_default();
+        let said = written.get(i).map_or("", String::as_str);
         let name = changed_name(source, i, said).map_err(|()| format!("{path}:{}", i + 1))?;
         names.extend(name.map(|(name, mut kind, module)| {
             kind.public &= !in_tests(&module);
@@ -542,8 +578,8 @@ impl Fn {
 }
 
 // The items of `source` outside every function: each one's identity, whether another crate can name it, and what its text past its
-// own name says; never one named `_`, which nothing names.
-fn items_in(source: &Source) -> Vec<(Id, bool, Said)> {
+// own name says, its format strings' captures (`written`) with it; never one named `_`, which nothing names.
+fn items_in(source: &Source, written: &[String]) -> Vec<(Id, bool, Said)> {
     let mut items = Vec::new();
     let named = |l: &&String| opens(l, &NAMED_WORDS);
     let lines = source.code.iter().enumerate();
@@ -558,7 +594,11 @@ fn items_in(source: &Source) -> Vec<(Id, bool, Said)> {
         let mut text = source.code[i..=end].to_vec();
         text[0].drain(..caps[0].len());
         let id = (source.modules[i].clone(), caps[1].to_owned());
-        items.push((id, public(source, i), Said::of(&text)));
+        items.push((
+            id,
+            public(source, i),
+            Said::of(&text).with(written, (i, end)),
+        ));
     }
     items
 }
@@ -653,8 +693,9 @@ impl Unit {
         }
         let mut fns = Vec::new();
         for (s, members) in sources.iter().zip(&members) {
+            let written = written(s);
             for (f, member) in s.fns.iter().zip(members) {
-                let said = Said::of(&s.code[f.start..=f.end]);
+                let said = Said::of(&s.code[f.start..=f.end]).with(&written, (f.start, f.end));
                 let id = (f.module.clone(), f.name.clone());
                 if s.is_test(f.start) {
                     tests.push((id.clone(), joined(&f.module, &f.name)));
@@ -664,11 +705,15 @@ impl Unit {
                     ..Fn::of(id, said, member, &scope, upstream)
                 });
             }
-            fns.extend(items_in(s).into_iter().map(|(id, public, said)| Fn {
-                public,
-                item: true,
-                ..Fn::of(id, said, &None, &scope, upstream)
-            }));
+            fns.extend(
+                items_in(s, &written)
+                    .into_iter()
+                    .map(|(id, public, said)| Fn {
+                        public,
+                        item: true,
+                        ..Fn::of(id, said, &None, &scope, upstream)
+                    }),
+            );
         }
         Unit {
             fns,

@@ -524,6 +524,41 @@ fn a_line_inside_a_string_is_its_function_s_or_its_item_s_and_a_comment_s_nothin
     assert_eq!(changed_by(over, "\"a\"", "\"b\""), Ok(vec![]));
 }
 
+// Would catch a constant that a function or an item names inside a format string alone, as a capture, a width or a precision, taken for
+// one it does not name: its edit would run none of the tests that show it. A doubled brace, a comment and a plain word of a string
+// name nothing.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_constant_named_inside_a_format_string_reaches_what_holds_the_string() {
+    let root = shape();
+    let lib = [
+        ("plain", "format!(\"at {WIDE}\")"),
+        ("shown", "format!(\"é {{{WIDE:?}}}\")"),
+        ("lines", "format!(\n        \"a\n        {WIDE}\"\n    )"),
+        ("raw", "format!(r#\"\"{WIDE}\"\"#)"),
+        ("width", "format!(\"{:>WIDE$}\", 1)"),
+        ("precision", "format!(\"{0:1$.WIDE$}\", 1.0, 2)"),
+        ("escaped", "format!(\"{{WIDE}}\")"),
+        ("word", "\"WIDE {} WIDE$ {\".to_owned()"),
+        ("noted", "String::new() // {WIDE}"),
+    ]
+    .map(|(name, body)| format!("#[test]\nfn {name}() {{\n    {body};\n}}\n"))
+    .concat();
+    let user = format!("use plan::WIDE;\nmacro_rules! told {{\n    () => {{\n        format!(\"{{WIDE}}\")\n    }};\n}}\n#[test]\nfn through() {{\n    told!();\n}}\n{lib}");
+    add(&root, "user", &["plan"], &user);
+    let plan = root.join("rust/gate/crates/plan/src/lib.rs");
+    let was = std::fs::read_to_string(&plan).unwrap();
+    std::fs::write(&plan, format!("{was}\n{lib}")).unwrap();
+    commit(&root);
+    edit(&root, "WIDE: bool = true;", "WIDE: bool = false;");
+    let got = hit(&root, &["gate/crates/plan", "gate/crates/user"]);
+    let held = ["lines", "plain", "precision", "raw", "shown", "width"];
+    assert_eq!(got[0], held);
+    let met: Vec<&String> = got[1].iter().filter(|t| *t != "through").collect();
+    assert_eq!(met, held);
+    assert!(got[1].iter().any(|t| t == "through"));
+}
+
 // Would catch an added line that opens as a diff's header does taken for the next file's name, the file's later changes lost.
 // Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
 #[test]
