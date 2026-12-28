@@ -1,5 +1,7 @@
 // The tick, the starts and the wording-only check: see `Cargo.toml`.
 
+#[cfg(test)]
+use l7r_held_git as _;
 pub mod own_split;
 pub mod phase_sources;
 mod plan_hold;
