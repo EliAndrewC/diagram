@@ -110,3 +110,16 @@
   - `measurements/results/2026-12-28T04-30-00Z/` - the seven lists, each made whole; S2247, S2249, S2251, S2253, S2254, S2255 and S2256
     filed, ten structural decisions and most GUESS figures declined. The look is worth taking again.
 - **Reopens**: a look whose tasks all end with nothing changed, or a standing fault found by hand that one of the seven lists held.
+
+## The figures left to a person are read by an agent (2026-12-28, S2042, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after 529 T06, not enough because nothing enforced the rule: a trigger could leave a figure to a person,
+  and no person was told. An agent that reads them; the day's question made to turn each into a command; or refusing a figure with no command.
+- **Taken**: the agent, at the second and third look, and at the first where a miss goes on doing damage. It is an exception to 529 FR-013 and
+  FR-014, which give no other agent a part in a look, for two kinds alone: a figure no command can give (529 FR-011), and those already left
+  to a person. The GM wants looks measured "cheaply and largely mechanically", so the hand-in refuses a new trigger that leaves a figure to
+  a person and does not say why no command could print it. It asks that of the task handed in alone, so no work already landed is held.
+- **Rejected**: the day's question: its commands are git's and a few reports, and most of these figures are in the lane's logs and the
+  transcripts. The refusal alone: many figures have no command, and it would leave the 260 changes already looked at unread.
+- **Rejected**: every first look read: an hour after a landing most of these figures have nothing to count, and it adds half as many runs again.
+- **Reopens**: most misses it files found on a second reading to be none, or `UNREAD` of `make process-looks COUNT=1` above 20 (GUESS).

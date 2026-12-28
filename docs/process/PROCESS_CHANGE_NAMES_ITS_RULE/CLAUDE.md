@@ -75,7 +75,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   says serves it. Instead: one of the three ways, or `none: <why>`, saying of the nearest rule why it does not bear. No escape: that reason is one.
 - `finished_change_recorded`: the hand-in of a task that names a rule, where no file it changes cites the rule on a `PROCESS:` line, that
   decision's history has no entry naming the task, or the `ident.json` of the first rule has no `looks` trigger of it, or one that marks no figure
-  `ongoing` where the task's sixth answer names one whose miss is damage that goes on. Instead: write what the refusal lists. A rule taken off
+  `ongoing` where the task's sixth answer names one whose miss is damage that goes on, or that leaves a figure to a person with no word why no
+  command could print it (`DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at`). Instead: write what the refusal lists. A rule taken off
   its card owes the entry alone, a change of the decision's own pages no citation, and a build half nothing, its closing half owing it for the
   files of both. No escape: a rule the work does not bear on is taken out of the field.
 - `rule_on_a_card`: `serves` or `changes` with a rule that stands on no card, `adds` with one that stands already, and words of none of

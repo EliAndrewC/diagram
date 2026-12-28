@@ -43,3 +43,9 @@ again at a hundred changes with a cost, by the `figure` trigger in the decision'
 
 `BOUND_S`, 1800 s, a GUESS (`watchdog/looks/asked.rs`, S2255): how long 529 T07's agents may work before one is ended. Too short where a look is
 left unjudged because its agent was ended at work.
+
+S2042 adds a third: the figures a change leaves to a person, read by `measure-reader` 8 changes at a time (`looks/asking/by_hand.rs`). On 2026-12-28
+200 changes with 393 such figures waited, so about 25 runs at first; then about 33 for a day of 131 changes landed, fewer as new changes name
+commands. `UNREAD` and `READ` of `make
+process-looks COUNT=1` say whether it keeps up. Take it out, or mend how it is asked, where more than half of the first ten misses it files are
+found on a second reading to be none (GUESS).

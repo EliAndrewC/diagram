@@ -35,6 +35,10 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
     },
     {
@@ -56,6 +60,14 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/page.rs",
@@ -101,6 +113,7 @@
     "docs/process/NO_POLLING/assessments/2026-12-25/author.md",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/NO_POLLING/self-assessment.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
@@ -123,6 +136,8 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/page.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/kept.rs",
@@ -155,6 +170,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2019"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2042"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -255,6 +274,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2019"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2042"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -491,6 +514,10 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
     },
@@ -528,7 +555,15 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/looks/asked/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/looks/asked/tests.rs",
@@ -549,6 +584,14 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/page.rs",

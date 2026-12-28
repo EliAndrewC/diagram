@@ -20,6 +20,36 @@ fn at_work(proc: &Path, works: bool) {
     }
 }
 
+// Would catch the figures left to a person given to the agent that judges, or its end missed for the other's name.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at, PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look.
+#[test]
+fn the_figures_are_read_by_the_agent_that_measures() {
+    let dir = TempDir::new("looks-reader");
+    let (common, proc) = (dir.path(), dir.path().join("proc"));
+    let started = RefCell::new(Vec::new());
+    let start = |agent: &str, _: &str| {
+        started.borrow_mut().push(agent.to_owned());
+        Ok(Sent {
+            pid: PID,
+            log: "out".into(),
+        })
+    };
+    let asked = json!({"state": ASKED, "t": 0.0, "prompt": "how many?"});
+    for name in ALL {
+        kept::write(common, name, &asked).unwrap();
+    }
+    step(common, &proc, 1.0, &start);
+    assert_eq!(*started.borrow(), [AGENT, AGENT, READER]);
+    let at = proc.join(PID.to_string());
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(at.join("stat"), format!("{PID} (claude) S 1")).unwrap();
+    let env = format!("{}={READER}\0", l7r_lane_facts::agent::ENV);
+    std::fs::write(at.join("environ"), env).unwrap();
+    step(common, &proc, 2.0, &start);
+    assert_eq!(kept::read(common, READ)["state"], RUNNING);
+    assert_eq!(kept::read(common, DAY)["state"], ENDED);
+}
+
 // Would catch a second agent started on one asking, an end nobody notes, one left at work for ever, and one that never starts waited for
 // without end.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily, PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look.
@@ -28,7 +58,7 @@ fn an_asking_is_started_once_and_its_end_is_noted() {
     let dir = TempDir::new("looks-asked");
     let (common, proc) = (dir.path(), dir.path().join("proc"));
     let (prompts, room) = (RefCell::new(Vec::new()), Cell::new(false));
-    let start = |prompt: &str| {
+    let start = |_: &str, prompt: &str| {
         if !room.get() {
             return Err("no room".to_owned());
         }

@@ -1,12 +1,12 @@
 // WHAT IS ASKED OF AN AGENT AFTER A PROCESS CHANGE HAS LANDED, started and ended here (529 T07): `make process-looks` lays an asking down
-// (`process_checks`' `looks/asking.rs`), a step starts one headless [`AGENT`] on it, and notes the agent's end for the next `make
+// (`process_checks`' `looks/asking.rs`), a step starts one headless agent on it ([`agent`]), and notes the agent's end for the next `make
 // process-looks` to read. It wakes nobody: an asking that comes to nothing is filed there.
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily
 
 use std::path::Path;
 
 use l7r_gate_process_checks::checks::process_idents::looks::kept::{
-    self, moved, ALL, ASKED, ENDED, RUNNING,
+    self, moved, ALL, ASKED, ENDED, READ, RUNNING,
 };
 use l7r_lane_facts::agent::lives;
 use l7r_os::signal::{send, Target, SIGTERM};
@@ -16,6 +16,9 @@ use crate::dispatch::Sent;
 
 // The agent that judges a plan's fidelity: what a hand fix is judged by is its own criterion, and the day's question needs no more.
 pub const AGENT: &str = "spec-fidelity";
+// The agent that reads the figures no command prints: it measures and edits nothing.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
+pub const READER: &str = "measure-reader";
 // How long an agent may work before it is ended.
 // PROCESS: GUESS
 pub const BOUND_S: f64 = 1_800.0;
@@ -23,12 +26,21 @@ pub const BOUND_S: f64 = 1_800.0;
 // PROCESS: GUESS
 pub const WAIT_S: f64 = 7_200.0;
 
-// The asking `v` at `now`, moved on by what `proc` shows and `start` does; none where it stands as it was.
-fn next(v: &Value, proc: &Path, now: f64, start: Start) -> Option<Value> {
+// The agent that the asking `name` is for.
+fn agent(name: &str) -> &'static str {
+    if name == READ {
+        READER
+    } else {
+        AGENT
+    }
+}
+
+// The asking `v` of `agent` at `now`, moved on by what `proc` shows and `start` does; none where it stands as it was.
+fn next(agent: &str, v: &Value, proc: &Path, now: f64, start: Start) -> Option<Value> {
     let gone = now - v["t"].as_f64().unwrap_or(0.0);
     let end = |why: &str| Some(moved(v, ENDED, now, &[("why", json!(why))]));
     if v["state"] == ASKED {
-        return match start(v["prompt"].as_str().unwrap_or_default()) {
+        return match start(agent, v["prompt"].as_str().unwrap_or_default()) {
             Ok(s) => {
                 let log = json!(s.log.to_string_lossy());
                 let more = [("pid", json!(s.pid)), ("log", log), ("began", json!(now))];
@@ -46,7 +58,7 @@ fn next(v: &Value, proc: &Path, now: f64, start: Start) -> Option<Value> {
         return None;
     }
     let pid = v["pid"].as_u64().unwrap_or(0);
-    if !lives(proc, pid, AGENT) {
+    if !lives(proc, pid, agent) {
         return end("");
     }
     if gone <= BOUND_S {
@@ -56,13 +68,13 @@ fn next(v: &Value, proc: &Path, now: f64, start: Start) -> Option<Value> {
     end("it worked past its bound and was ended")
 }
 
-// How an agent is started on a prompt.
-pub type Start<'a> = &'a dyn Fn(&str) -> Result<Sent, String>;
+// How the agent named first is started on a prompt.
+pub type Start<'a> = &'a dyn Fn(&str, &str) -> Result<Sent, String>;
 
-// One step at `now` over both askings under `common`. One that cannot be written stands as it was, and is met again at the next check.
+// One step at `now` over the askings under `common`. One that cannot be written stands as it was, and is met again at the next check.
 pub fn step(common: &Path, proc: &Path, now: f64, start: Start) {
     for name in ALL {
-        if let Some(v) = next(&kept::read(common, name), proc, now, start) {
+        if let Some(v) = next(agent(name), &kept::read(common, name), proc, now, start) {
             let _ = kept::write(common, name, &v);
         }
     }

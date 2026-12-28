@@ -182,3 +182,21 @@ fn a_figure_called_ongoing_damage_is_marked_in_its_trigger() {
     assert!(marks("false").contains(wants));
     assert_eq!(marks("true"), "");
 }
+
+// Would catch a figure left to a person where a command could print it, which an agent must then read at each look, or one with its reason held.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded.
+#[test]
+fn a_figure_left_to_a_person_says_why_no_command_prints_it() {
+    let root = world("finished-by-hand", "changes NEW_RULE.bites");
+    entry(&root);
+    let ask = |more: &str| {
+        let text = format!("{{\"triggers\": [{{\"kind\": \"looks\", \"task\": \"F901.T01\", \"figures\": {{\"works\": {{\"target\": \"t\"}}, \"unbroken\": {{\"by_hand\": \"x\"{more}}}, \"used\": {{\"by_hand\": \"y\"{more}}}}}}}]}}");
+        put(&root, &format!("{DIR}/NEW_RULE/ident.json"), &text);
+        asked(&root, "fix")
+    };
+    let wants =
+        "a command for `unbroken`, `used` in its trigger in docs/process/NEW_RULE/ident.json";
+    assert!(ask("").contains(wants));
+    assert!(ask(", \"no_command\": \" \"").contains(wants));
+    assert_eq!(ask(", \"no_command\": \"it is in the transcripts\""), "");
+}

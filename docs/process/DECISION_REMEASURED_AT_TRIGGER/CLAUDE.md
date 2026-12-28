@@ -26,6 +26,10 @@ Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`
   week have passed, at the latest at three times the time (GUESSES), and records them in `measurements/looks.jsonl`, which restarts no count.
   A figure past its line, or whose command gives no number, files a task and undoes nothing. One marked `ongoing` at twice its line is put
   first and wakes the session. After the third look the trigger is taken out.
+  - A figure left to a person is read by an agent (`measure-reader`), at the second and the third look, and at the first where one is
+    marked `ongoing`: 8 changes at a time (GUESS), one agent after the other. What it finds is written into the look's record, and a miss is
+    a miss as above. Those that nobody could read are one task together. The hand-in refuses a new one with no `no_command`, the reason why
+    no command could print it: instead, name the command.
 - `unmeasured_asked_daily`: once a UTC day at most, one agent (`spec-fidelity`) is given the changes looked at since the last time, with
   their rules and figures, and names at most one thing a change that nobody thought to measure, with a command that would show it. It
   measures nothing itself. `make process-looks` runs the command, one that only reads, and files a task only where the number is past its line.

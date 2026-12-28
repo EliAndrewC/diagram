@@ -64,7 +64,7 @@ pub fn form(t: &Value, alone: bool) -> Option<String> {
             && regex::build(words(f, "figure")).is_ok_and(|r| r.captures_len() > 1)
             && (f["above"].is_number() != f["below"].is_number());
         let by = name != USED || f["by"].is_null() || matches!(f["by"].as_u64(), Some(1..=3));
-        (!by || (!read && words(f, "by_hand").is_empty())).then(|| format!("figures.{name}: target (a make target and its words), figure (a pattern whose first group is the number) and one of above or below, the line it crosses; or by_hand: who reads it and how; `used` may say by: 1, 2 or 3, the look that judges it"))
+        (!by || (!read && words(f, "by_hand").is_empty())).then(|| format!("figures.{name}: target (a make target and its words), figure (a pattern whose first group is the number) and one of above or below, the line it crosses; or by_hand: who reads it and how, with no_command: why no command prints it; `used` may say by: 1, 2 or 3, the look that judges it"))
     })
 }
 

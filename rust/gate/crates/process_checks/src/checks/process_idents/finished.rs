@@ -94,15 +94,34 @@ fn damage(dir: &Path, task: &str, tasks: &[String]) -> Option<String> {
     of(task, None).or_else(|| hosts.find_map(|host| of(host, Some(task))))
 }
 
-// What the first rule's `looks` trigger of the task `id` lacks in `ident`'s `ident.json`: itself, or the mark of the figure that `damage`, the
-// task's own answer, calls ongoing damage. A miss of an unmarked one waits its turn like any other task.
-fn look_owed(root: &Path, rule: &Named, id: &str, damage: Option<&str>) -> Option<String> {
+// The figures of `look` that are left to a person with no word on why no command prints them: a command's figure is read by a tool, at no cost.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded
+fn unexplained(look: &serde_json::Value) -> Vec<&str> {
+    let said =
+        |f: &serde_json::Value, key: &str| f[key].as_str().is_some_and(|s| !s.trim().is_empty());
+    let figures = look["figures"].as_object().into_iter().flatten();
+    figures
+        .filter(|(_, f)| said(f, "by_hand") && !said(f, "no_command"))
+        .map(|(name, _)| name.as_str())
+        .collect()
+}
+
+// What the first rule's `looks` trigger of the task `id` lacks in `ident`'s `ident.json`: itself; why no command prints a figure it leaves to a
+// person; or the mark of the figure that `damage`, the task's own answer, calls ongoing damage. A miss of an unmarked one waits its turn like
+// any other task.
+fn look_owed(root: &Path, rule: &Named, id: &str, damage: Option<&str>) -> Vec<String> {
     let at = format!("{DIR}/{}/ident.json", rule.ident);
     let Some(look) = look_of(root, &rule.ident, id) else {
-        return Some(format!("a trigger {{\"kind\": \"{}\", \"task\": \"{id}\", \"rule\": \"{}\", \"figures\": {{\"works\", \"unbroken\", \"used\"}}}} in {at}, the three figures of question 4, a figure no command prints as `by_hand` (docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json holds two)", looks::KIND, rule.rule));
+        return vec![format!("a trigger {{\"kind\": \"{}\", \"task\": \"{id}\", \"rule\": \"{}\", \"figures\": {{\"works\", \"unbroken\", \"used\"}}}} in {at}, the three figures of question 4, a figure no command prints as `by_hand`, with `no_command` saying why none does (docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json holds two)", looks::KIND, rule.rule)];
     };
-    let said = damage.filter(|_| !marked(&look))?;
-    Some(format!("`\"ongoing\": true` in its trigger in {at}, on the figure whose miss question 6 answers is damage that goes on (\"{said}\"); if none is, open that answer with `None`"))
+    let mut out = Vec::new();
+    let left = unexplained(&look);
+    if !left.is_empty() {
+        out.push(format!("a command for `{}` in its trigger in {at}: `target`, `figure` and `above` or `below`; where none can print it, `\"no_command\": \"<why>\"` beside its `by_hand`, which an agent then reads", left.join("`, `")));
+    }
+    let said = damage.filter(|_| !marked(&look));
+    out.extend(said.map(|said| format!("`\"ongoing\": true` in its trigger in {at}, on the figure whose miss question 6 answers is damage that goes on (\"{said}\"); if none is, open that answer with `None`")));
+    out
 }
 
 // What `named`, the rules of one task, owe: `(feature, n)` is the task, `id` its name in a trigger, `kind` its builder's, `damage` its answer

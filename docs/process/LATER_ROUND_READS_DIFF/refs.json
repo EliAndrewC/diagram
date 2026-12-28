@@ -114,7 +114,7 @@
     "docs/process/NO_POLLING/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
-    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/03.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
@@ -355,7 +355,7 @@
       "rule": "LATER_ROUND_READS_DIFF.routed_to_verify"
     },
     {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/03.md",
       "rule": "LATER_ROUND_READS_DIFF.mode_told_apart"
     },
     {

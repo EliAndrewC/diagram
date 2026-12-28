@@ -106,8 +106,9 @@ well: "<task> was a further attempt after <tasks>" (`make process-changes` count
 
 - **SETTLED BY**: one figure that shows it works, one that shows it broke nothing else, and a count that shows it was used at all. Each with the
   command that prints it, its value today, and the line it must stay on the right side of.
-- **DEEPER WHEN**: no command prints it. Then say so, and who reads it and how; or build the command where that is small. A change that owes an
-  audit entry writes its figures once, and the other place points to them.
+- **DEEPER WHEN**: no command prints it. Then build the command where that is small. Only where none could print it is it left to a person:
+  `by_hand` says what is counted, where, and its line, for the agent that reads it at the looks, and `no_command` why no command could; without
+  that the hand-in is refused. A change that owes an audit entry writes its figures once, and the other place points to them.
 - The change writes them itself, in its own commit, or its hand-in is refused: as a `looks` trigger in the `ident.json` of the rule it serves; three looks are then taken
   by themselves (`DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at`).
 - A stage that is fed by another is judged for each change it carries, never by its length alone: more changes in one promotion make it

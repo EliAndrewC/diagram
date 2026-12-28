@@ -1,10 +1,12 @@
-// WHAT IS ASKED OF AN AGENT ONCE CHANGES HAVE LANDED, beside the looks at their figures (`take.rs`). Two askings, each its own file on the way
+// WHAT IS ASKED OF AN AGENT ONCE CHANGES HAVE LANDED, beside the looks at their figures (`take.rs`). Three askings, each its own file on the way
 // to the agent and back (`kept.rs`), and each step of them a pass of `make process-looks`:
 //
 // - THE HAND FIXES (`hand.rs`): the process rule of each fix made by hand, and of each small change (`landed.rs`), is judged at its first look.
 // - THE DAY'S QUESTION ([`day`]). Once a UTC day at most, one agent is given the changes looked at since the last time, with their rules and
 //   figures (`page.rs`), and names at most one thing a change that nobody thought to measure, with the command that would show it. This runs
 //   the command (`reads.rs`) and files only what it shows to be a fault. Each answer is a row of [`ANSWERS`].
+//
+// - THE FIGURES LEFT TO A PERSON (`by_hand.rs`): an agent that measures reads them, since no command prints them and nobody else would.
 //
 // Before the day's question the commits that went round `make hand-fix` are looked for (`strays.rs`).
 //
@@ -26,6 +28,7 @@ use super::take::{number, rows, utc, World, COMMAND_S};
 use super::{line, stands, words, Stands};
 use crate::checks::git_text;
 
+mod by_hand;
 mod hand;
 mod landed;
 mod page;
@@ -51,13 +54,13 @@ fn day_of(t: f64) -> String {
     utc(t)[..10].to_owned()
 }
 
-// One pass of both askings: what was laid down or read, in words.
+// One pass of the askings: what was laid down or read, in words.
 //
 // # Errors
-// What could not be asked, filed or written, the other asking done all the same; it is tried again at the next pass.
+// What could not be asked, filed or written, the other askings done all the same; it is tried again at the next pass.
 pub fn step(w: &World) -> Result<String, String> {
     let (mut said, mut wrong) = (String::new(), Vec::new());
-    for done in [hand::pass(w), strays::list(w), day(w)] {
+    for done in [hand::pass(w), strays::list(w), day(w), by_hand::pass(w)] {
         match done {
             Ok(s) => said += &s,
             Err(e) => wrong.push(e),
@@ -274,7 +277,8 @@ fn value(w: &World, words: &[String], pattern: &str) -> Option<f64> {
 }
 
 // What was asked, for `make process-looks COUNT=1`: the hand fixes judged and the changes asked about; the things named that nobody had
-// measured, and those that were faults; the askings that came to nothing; and the hand fixes on `develop` for over a day with no verdict.
+// measured, and those that were faults; the askings that came to nothing; the hand fixes on `develop` for over a day with no verdict; and the
+// changes whose figures left to a person stand unread past their time, with the figures so read ([`by_hand::counted`]).
 #[must_use]
 pub fn counted(root: &Path) -> String {
     let common = git_text(
@@ -306,8 +310,9 @@ pub fn counted(root: &Path) -> String {
     let late = |s: &Option<(f64, String)>| s.as_ref().is_some_and(|(t, _)| now - t > hand::DAY_S);
     let missed = hand::unjudged(&w).iter().filter(|(_, s)| late(s)).count();
     format!(
-        "ASKED {} NAMED {named} FAULTS {faults} FAILED {failed} UNJUDGED {missed}",
-        judged + all.len()
+        "ASKED {} NAMED {named} FAULTS {faults} FAILED {failed} UNJUDGED {missed} {}",
+        judged + all.len(),
+        by_hand::counted(&w)
     )
 }
 

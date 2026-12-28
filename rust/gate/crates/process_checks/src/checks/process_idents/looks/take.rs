@@ -247,7 +247,7 @@ impl World<'_> {
                 row["beside"] = json!(beside);
             }
             if matches!(how, Stands::Unread | Stands::Missed | Stands::Damage) {
-                self.missed(one, (n, name), &row, how == Stands::Damage)?;
+                self.missed(&one.trigger, (n, name), &row, how == Stands::Damage)?;
             }
             figures[name] = row;
         }
@@ -265,17 +265,20 @@ impl World<'_> {
         Ok(record)
     }
 
-    // The figure `row`, called `name`, past its line or unread at look `n` of `one`: left for promotion's runner to file, and said at once
-    // where it is ongoing damage.
-    fn missed(
+    // The figure `row`, called `name`, past its line or unread at look `n` of the change `of`, a trigger or a record: left for promotion's
+    // runner to file, and said at once where it is ongoing damage.
+    pub(super) fn missed(
         &self,
-        one: &Standing,
+        of: &Value,
         (n, name): (usize, &str),
         row: &Value,
         damage: bool,
     ) -> Result<(), String> {
-        let (task, rule) = (words(&one.trigger, "task"), words(&one.trigger, "rule"));
-        let said = if row["value"].is_null() {
+        let (task, rule) = (words(of, "task"), words(of, "rule"));
+        let by_hand = words(row, "by_hand");
+        let said = if !by_hand.is_empty() {
+            format!("was read as {}, past its line", row["value"])
+        } else if row["value"].is_null() {
             format!("gives no number that `{}` matches", words(row, "figure"))
         } else {
             format!("is {}, {} its line", row["value"], line(row))
@@ -295,10 +298,14 @@ impl World<'_> {
         } else {
             format!("; the same figure was to be moved in this time by {} too, so neither is credited with it", beside.join(", "))
         };
-        let note = format!(
-            "look {n} at {task}: its figure `{name}` {said} (`make {}`){before}{beside}",
-            words(row, "ran")
-        );
+        let from = if by_hand.is_empty() {
+            format!("`make {}`", words(row, "ran"))
+        } else {
+            format!("{}; the figure: {by_hand}", words(row, "how"))
+        };
+        let note =
+            format!("look {n} at {task}: its figure `{name}` {said} ({from}){before}{beside}")
+                .replace('\n', " ");
         let mark = format!("look {task} {rule} {name}");
         let filing = Filing {
             key: format!("{mark} {n}"),
@@ -327,7 +334,7 @@ impl World<'_> {
         std::fs::write(&at, had).map_err(|e| format!("{}: {e}", at.display()))
     }
 
-    // The records `taken` written onto `staging` in one commit, each change's trigger cut out after its third look.
+    // The records `taken` written onto `staging`, each change's trigger cut out after its third look.
     fn record(&self, taken: &[(&Standing, Value)]) -> Result<(), String> {
         let staging = l7r_os::work_base::handed_in(self.tree);
         let mut files: Vec<(String, String)> = Vec::new();
@@ -363,6 +370,12 @@ impl World<'_> {
             "process-looks: {} taken (make process-looks)",
             names.join(", ")
         );
+        self.commit(&files, &subject)
+    }
+
+    // Each of `files`, its path and its whole text, written onto `staging` in one commit.
+    pub(super) fn commit(&self, files: &[(String, String)], subject: &str) -> Result<(), String> {
+        let staging = l7r_os::work_base::handed_in(self.tree);
         let base = self.git(&["rev-parse", staging]);
         let who = self.git(&["var", "GIT_COMMITTER_IDENT"]);
         let mut stream = format!(
@@ -371,7 +384,7 @@ impl World<'_> {
             subject.len(),
             base.trim()
         );
-        for (path, text) in &files {
+        for (path, text) in files {
             let _ = write!(
                 stream,
                 "M 100644 inline {path}\ndata {}\n{text}\n",

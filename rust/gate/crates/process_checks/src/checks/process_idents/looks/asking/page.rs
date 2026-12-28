@@ -38,7 +38,7 @@ pub fn since(w: &World, through: &str) -> Vec<Value> {
 }
 
 // The title of the task `id`; none where no file is of it, as of a change of a setting.
-fn title(w: &World, id: &str) -> Option<String> {
+pub fn title(w: &World, id: &str) -> Option<String> {
     if !id.chars().all(|c| c.is_ascii_alphanumeric() || c == '.') {
         return None;
     }

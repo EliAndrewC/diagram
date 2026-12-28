@@ -82,7 +82,7 @@ pub fn live(
     now: f64,
     again: f64,
 ) -> Vec<Finding> {
-    let agent = |prompt: &str| desk::live(common, env, asked::AGENT, prompt);
+    let agent = |agent: &str, prompt: &str| desk::live(common, env, agent, prompt);
     asked::step(common, &crate::real::proc(), now, &agent);
     let tree = l7r_text::layout::Layout::from_common(common).coordinator();
     let start = || {
