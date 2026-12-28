@@ -32,7 +32,7 @@ impl World {
         w.put("Makefile", MAKEFILE);
         w.put(
             "rust/gate/crates/land_hand_in/src/hand_in.rs",
-            "stepped(&f, \"apply\", began, 0);\n",
+            "fn stepped(f: &Found, step: &str, began: SystemTime, code: i32) {}\nstepped(&f, \"apply\", began, 0);\n",
         );
         w.put(
             "rust/gate/crates/land_hand_in/src/hand_in/turn.rs",
@@ -301,6 +301,32 @@ fn a_step_asked_through_a_function_of_the_recipe_is_read_as_one() {
     let by_path = "; \"$$top/scripts/gates/l7r-gate.sh\" selftest --all\n";
     w.put("Makefile", &(MAKEFILE.trim_end().to_owned() + by_path));
     w.filed(&["\"builder-checks: selftest\"", "has no row"]);
+}
+
+// S2403's `usage`: a step's line written through a function of the hand-in's own, which another file calls, went unread, and so did the
+// `lane-start` it took in, called idle while it ran.
+// Asserts BUILDER_STEP_WEIGHED.row_judged
+#[test]
+fn a_step_past_the_hand_in_s_end_is_read_through_the_function_that_writes_it() {
+    let w = World::new("steps-after-end");
+    w.put(
+        "rust/gate/crates/land_hand_in/src/hand_in.rs",
+        "fn stepped(f: &Found, step: &str) {}\nstepped(&f, \"apply\", began, 0);\n\
+         fn after_end((tasks, feature): (&str, &str), cwd: &Path, step: &str) {\n    phase::hand_in_line(&root, (&feature, &tasks), step, began, 0);\n}\n\
+         after_end((tasks, feature), cwd, \"lane-start\", began);\n",
+    );
+    let mut rows = w.rows();
+    rows.push(answered("builder-done: lane-start", 0.0));
+    w.list(&rows);
+    git(w.root(), &["add", "-A"]);
+    git(w.root(), &["commit", "-qm", "lane-start listed"]);
+    let said = w.ask(&[]).stdout;
+    assert!(!said.contains("no longer runs"), "{said}");
+    w.put(
+        "rust/gate/crates/land_hand_in/src/hand_in/used.rs",
+        "after_end((tasks, feature), cwd, \"usage\", began);\n",
+    );
+    w.filed(&["\"builder-done: usage\"", "has no row"]);
 }
 
 // Asserts BUILDER_STEP_WEIGHED.taken_out_stays_out

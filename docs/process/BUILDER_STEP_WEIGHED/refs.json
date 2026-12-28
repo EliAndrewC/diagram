@@ -154,6 +154,14 @@
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/ran.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/ran.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/readers.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.reader_asked_as_it_lands"
     },
@@ -356,6 +364,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S1913"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2084"
     },
     {
@@ -432,6 +444,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2403"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2408"
     },
     {
@@ -493,6 +509,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2509"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2530"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -825,6 +845,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2507"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2530"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",

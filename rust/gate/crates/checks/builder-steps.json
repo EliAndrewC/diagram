@@ -1152,6 +1152,25 @@
       }
     },
     {
+      "step": "builder-done: usage",
+      "does": "writes the finished task's line of the usage log once the hand-in has ended: the time, the week's percentage and its account",
+      "catches": "no fault: it is a record, the one that ties a task to the share of the week's usage it went on",
+      "seen": "every finished task gets its line here; what the GM asks of a task's tokens (make task-time-turns-and-tokens) is read from it",
+      "minutes_day": 0.02,
+      "gb_min_day": 0.0,
+      "runs_day": 592,
+      "waited": "blocking",
+      "measured": "GUESS: 0.002 s a run, the mean of the 2 lines written by 2026-12-28 16:30Z (3 ms and 1 ms), over the 592 hand-ins that ended 0 on 2026-12-26, the last full busy day (lines of step end, code 0, in the event log)",
+      "later": "The percentage is the week's as the task ends, and moves on: a line written at promotion would give another task's. What takes long, the task's turns and tokens, is left to the memory sampler already.",
+      "approved": "stood with no row since the usage log was written; seen since S2403 gave it a line of its own, and the row dates from S2530",
+      "logged": [
+        "builder-done:usage"
+      ],
+      "should": 0.001,
+      "should_sum": "4 small files of the login and its account read and parsed, at 0.1 ms each, 0.0004; at most the last 64 KB of the log read, 0.0002; one line put at its end and one event line written, 0.0002; together 0.0008, rounded up (GUESS of the rates, 2026-12-28)",
+      "takes": 0.002
+    },
+    {
       "step": "builder-done: direct",
       "does": "lands a [blocking] change of tests or scripts on main with the builder waiting",
       "catches": "a fix of the gate that waits behind the gate it mends",

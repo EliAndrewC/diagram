@@ -131,3 +131,14 @@
 - **Taken**: `make wait-reply` read again on what S2278 left, a single wait just before the hand-in. Its row states a busy day, 2026-12-26, from before S2278.
 - **Rejected**: a check at the tick that a refused step's task leaves no refusal standing. `steps-refused-a-day-on` tells of such a step a day later.
 - **Reopens**: a task closed with a refused row naming it, told of by that figure.
+
+## 2026-12-28: a hand-in's step is read through whatever function writes its line (S2530)
+
+- **Weighed**: a further attempt after S1913, not enough because the rule was too loose: it found the recipe's asking functions by what they do and left the
+  hand-in's as three names. After S2403 too, a plain bug: it moved the `lane-start` line into a new function, `after_end`, so the check called
+  `lane-start` idle while it ran, and said nothing of `usage`, written the same way. **The cause**: names written by hand of functions that
+  stand in another crate. A fourth name, or the functions found by what they are.
+- **Taken**: the second, by `row_judged`, unchanged: a function of the hand-in with a parameter `step: &str` writes a step's line. The next one needs no edit here.
+- **Taken**: `usage` has a row, which waits for its reader.
+- **Rejected**: rows for the parts of `tick` and `keep` that are timed through a closure or a loop: the rows of `tick` and `keep` hold their lines.
+- **Reopens**: a listed step called idle whose lines the day's log holds, or a step of the hand-in that only the day's telling names.

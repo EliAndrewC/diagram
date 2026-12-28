@@ -156,11 +156,30 @@ pub(super) fn steps(root: &Path) -> Result<Ran, String> {
 
 // The hand-in's steps, all its sources together.
 fn hand_ins(tree: Tree) -> Result<BTreeSet<String>, String> {
-    let mut out = BTreeSet::new();
+    let mut sources = Vec::new();
     for f in tree.files(HAND_IN, ".rs") {
-        out.extend(hand_in(&tree.text(&f)?, f.ends_with("/hand_in.rs")));
+        sources.push((spoken(&tree.text(&f)?), f.ends_with("/hand_in.rs")));
     }
-    Ok(out)
+    // a function of one source is called in another, so all are read for them first
+    let timers: BTreeSet<String> = sources.iter().flat_map(|(s, _)| timers(s)).collect();
+    let steps = sources
+        .iter()
+        .flat_map(|(s, asks)| hand_in(s, &timers, *asks));
+    Ok(steps.collect())
+}
+
+// The functions of a source of the hand-in that are given the name of a step, by their parameter `step: &str`: each writes that step's line,
+// or hands it on to one that does. A method is another log's (`Steps::begin`). They are found and not listed, since a line moved into a new one (`after_end`, S2403) went unread.
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+fn timers(code: &str) -> Vec<String> {
+    found(r"\bfn (\w+)(?:<\w+>)?\((?!&self)[^{;]*?\bstep: &str", code)
+}
+
+// The lines of a source that are no comment.
+fn spoken(text: &str) -> String {
+    text.lines()
+        .filter(|l| !l.trim_start().starts_with("//"))
+        .fold(String::new(), |a, l| a + l + "\n")
 }
 
 // What the brief tells a builder: the commands it names and the files it points to.
@@ -175,12 +194,8 @@ fn brief(tree: Tree) -> Result<Told, String> {
         points.extend(written(tree, &f, &text));
         all += &text;
     }
-    let spoken: String = all
-        .lines()
-        .filter(|l| !l.trim_start().starts_with("//"))
-        .fold(String::new(), |a, l| a + l + "\n");
     Ok(Told {
-        commands: commands(&spoken),
+        commands: commands(&spoken(&all)),
         bytes: None,
         points,
     })
@@ -369,24 +384,22 @@ fn bare(listed: &str) -> Vec<String> {
     outside.split_whitespace().map(str::to_owned).collect()
 }
 
-// The hand-in's steps one source holds: each it times, each part of one, and, in the file that asks them (`asks`), each refusal.
-fn hand_in(text: &str, asks: bool) -> BTreeSet<String> {
-    let code: String = text
-        .lines()
-        .filter(|l| !l.trim_start().starts_with("//"))
-        .fold(String::new(), |a, l| a + l + "\n");
+// The hand-in's steps one source, its comments left out, holds: each it times, by the event log's own `hand_in_line` or one of `timers`, each
+// part of one, and, in the file that asks them (`asks`), each refusal.
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+fn hand_in(code: &str, timers: &BTreeSet<String>, asks: bool) -> BTreeSet<String> {
+    let mut names = vec!["hand_in_line"];
+    names.extend(timers.iter().map(String::as_str));
+    let timed = format!(r#"\b(?:{})\([^";{{]*"([a-z-]+)""#, names.join("|"));
     let mut out = BTreeSet::new();
-    for step in found(
-        r#"\b(?:stepped|lined|hand_in_line)\([^";{]*"([a-z-]+)""#,
-        &code,
-    ) {
+    for step in found(&timed, code) {
         out.insert(format!("builder-done: {step}"));
     }
-    for part in found(r#"\.part\(\s*"([a-z-]+)""#, &code) {
+    for part in found(r#"\.part\(\s*"([a-z-]+)""#, code) {
         out.insert(format!("builder-done: part {part}"));
     }
     if asks {
-        for ask in found(r"\b([a-z_]+)::refusals?\(", &code) {
+        for ask in found(r"\b([a-z_]+)::refusals?\(", code) {
             out.insert(format!("builder-done: ask {ask}"));
         }
     }
@@ -435,8 +448,18 @@ mod tests {
             "builder-done: part sweep",
             "builder-done: lane-start",
         ];
-        assert_eq!(hand_in(text, false), set(&timed));
-        assert!(hand_in(text, true).contains("builder-done: ask md_size"));
+        let (code, by) = (spoken(text), set(&["stepped", "lined"]));
+        assert_eq!(hand_in(&code, &by, false), set(&timed));
+        assert!(hand_in(&code, &by, true).contains("builder-done: ask md_size"));
+    }
+
+    // Catches a step whose line a function of the hand-in's own writes, one no list names; one given no step's name is none of them.
+    // Asserts BUILDER_STEP_WEIGHED.row_judged.
+    #[test]
+    fn a_function_given_a_step_s_name_is_known_by_its_parameter() {
+        let text = "fn lined<T>(\n    f: &Found,\n    step: &str,\n) -> T {}\nfn log_feature(tree: &Path, feature: &str) -> String {}\n\
+            fn after_end((tasks, feature): (&str, &str), cwd: &Path, step: &str, began: SystemTime) {}\nfn begin(&self, step: &str) {}";
+        assert_eq!(timers(text), ["lined", "after_end"]);
     }
 
     // Asserts BUILDER_STEP_WEIGHED.row_judged.
