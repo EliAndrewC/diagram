@@ -251,6 +251,7 @@
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/builder-brief-sizing.md",
     "docs/process/audits/citation-trials/502-T63.md",
+    "docs/process/audits/declined-brief-names-code-files.md",
     "docs/process/audits/declined-test-run-levers.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -2828,6 +2829,930 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-01/470-t10-brief-sizing-week/results.md",
       "name": "470 T10"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/kinds.py",
+      "name": "S2552"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.py",
+      "name": "S2552"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S23"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S1162"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S1203"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S1251"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S1336"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S1422"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S1779"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S1871"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S1874"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S1935"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S1968"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S2035"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S2088"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S2114"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S2211"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S2314"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S2323"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S2403"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S2441"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/reads.txt",
+      "name": "S2528"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/results.md",
+      "name": "S2552"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.py",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.py",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.py",
+      "name": "S2552"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/checks/src/checks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/checks/src/checks/audit_register.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/checks/src/checks/builder_steps/list.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/checks/src/checks/coverage_marks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/checks/src/checks/guard_deps.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/checks/src/checks/pipe_race.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/checks/src/checks/rust_tooling.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/claims/src/claims/carry.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/claims/src/claims/carry/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/cohort/src/cohort/known.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/cohort/src/cohort/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/comments/src/comment_form/deletes.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/comments/src/comment_form/deletes/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/comments/src/comment_form/only.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/light.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/light.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/used.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/land_run/src/phase.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane/src/segment.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane/src/segment/tests/held.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_base/src/ask.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/Cargo.toml"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/batch/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/eject_ask.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/eject_ask/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/fixup_carry/keeping/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/fixup_carry/stands/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/fixup_carry/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/fixup_carry/tests/put.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/fixup_carry/tests/tasks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/attempt.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/bare.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/carry.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/fixup.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/fixup/fold/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/fixup/head/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/fixup/late/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/fixup/step/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/fixup/stuck/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/fixup/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/fixup/tests/wake.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/orphan/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/snapshot_base/hunks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/spec_taken/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/stream/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/unowned/answered/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/unowned/develop/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/unowned/foreign/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/unowned/past/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/unowned/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_batch/src/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/desk.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_snapshot/src/run/tests/world.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_tier/src/snapshot.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/mended.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/red.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/mends.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/wake/promotion.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/wake/promotion/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/wake/seen/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/desk.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/idle/live.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/judge.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/looks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/progress.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/progress/live.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/progress/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/progress/tests/live.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/stall.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure/src/measure/maps_moved.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure/src/measure/maps_moved/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure/src/measure/process_changes.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure/src/measure/process_changes/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_session/src/measure/reads.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_session/src/measure/reads/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time/compare.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time/cross_tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time/gathered.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time/handed.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time/handed_tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time/progress.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_where/src/measure/feature_report.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_where/src/measure/feature_report/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_where/src/measure/where_time.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/bundle.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/bundle/cited.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/bundle/cited/forms.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/bundle/cited/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/lint.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/lint/deferral.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/lint/deferral/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/lint/tests/text_held.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/status.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/status/scope.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/status/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/task/tests/push.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/plan/src/plan/tests/questions.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/capture.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/named.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/capture.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/left/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/left/whose.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/review_owed/src/reviews/glyph.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/review_owed/src/reviews/glyph/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/review_owed/src/reviews/owed/cli.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/comments.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/kept/same_code.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/comments.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/same_code.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/task_add/src/task_add/compiler.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/task_add/src/task_add/tests/compiler.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/task_brief/src/pool_hold/run/prioritize.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/task_brief/src/pool_hold/run/tests/prioritize.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/standing.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/lane.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/tree/Cargo.toml"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/tree/src/state.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/tree/src/state/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/interp.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/questions/src/guards/escalation_hooks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed/news.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed/news/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed/reads/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/owed/wait_tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/landing.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/promise/landing/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/woken/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/check_rounds/src/checks/arbiter/ruled.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/check_rounds/src/checks/arbiter/ruled/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/check_rounds/src/checks/arbiter/to_rule.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/held_git/src/lines.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/held_git/src/list.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/held_git/src/pick.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/held_git/src/read.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/held_git/src/state.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/held_git/src/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/held_git/src/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/held_git/src/tests/e2e/picks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/lane/src/lane_log/kept.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/lane/src/lane_wake/reading.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/lane/src/owed_due.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/lane/src/owed_due/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/lane/src/pool_hold/reviewer.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/lane/src/pool_hold/reviewer/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/lane/src/wait_for.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/lane/src/wait_for/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/ahead.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/designated.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/queue/src/builder_queue/readings.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/queue/src/builder_queue/readings/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/records/src/features/lookup.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/records/src/features/tasks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/records/src/features/tasks/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "scripts/make/lane.mk"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "tests/hooks/sync-with-main-cases.land.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "tests/hooks/test-pair-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S23"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S1162"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S1203"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S1251"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S1336"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S1422"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S1779"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S1871"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S1874"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S1935"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S1968"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S2035"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S2088"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S2114"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S2211"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S2314"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S2323"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S2403"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S2441"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-12-28/s2552-files-named/trial.txt",
+      "name": "S2528"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/looks.jsonl",
