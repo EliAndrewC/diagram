@@ -64,6 +64,3 @@ too, and its `research` field, `rendering`, keeps it in its feature. A hand-in m
 lookups before its ticks, since a refused one has its tree put back whole. `make tick` works in the coordinator's tree, which may hold
 uncommitted edits that a put-back would lose, so it judges the feature with the lookups counted as gone and moves them after. A lookup
 under a builder's hands is not renamed, because its hand-in would name a task that is no longer there.
-
-`withdrawn_unbuilt`: a report says where the work's time went, and the other checks read what the work left; a feature with no task has
-neither. What must outlast it is why it went, in the GM's words. A task filed under it, open or done, may stand for work, so it is asked as any other.

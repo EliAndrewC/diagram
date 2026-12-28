@@ -6,8 +6,7 @@
 //
 // What it asks for: the feature's `report.md`; every measurement another spec has carried to it (`Carried: SC-nnn -> NNN <key>`) as a
 // key of its `measurements.json`; the implementation check of a feature tagged `research record`; and no open tooling fix of the round
-// arbiter. The features that had closed before the report existed are not asked ([`closed_before_report`]), and one withdrawn with no
-// task ever filed is asked for the GM's words alone ([`withdrawn_unbuilt`]).
+// arbiter. The features that had closed before the report existed are not asked ([`closed_before_report`]).
 //
 // It is in this crate so that `gm_review`, which closes a feature on its last ticked box, calls it in process, and so that the crates
 // built on this one ask the same check. It is not in `core`, where an edit would rebuild every gate crate.
@@ -28,8 +27,6 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_records::features::lookup::{place_of, Folder};
-use l7r_records::features::spec_dir::has_tasks;
-use l7r_records::features::{read_text, tasks, STATUS};
 use l7r_text::py_text::strip;
 use serde_json::Value;
 
@@ -144,37 +141,6 @@ fn closed_before_report(d: &Path) -> bool {
     place_of(d).1.contains(&closed)
         && number.is_some_and(|n| n < REPORT_BROUGHT_BY)
         && !d.join("report.md").is_file()
-}
-
-// Was the feature at `d` withdrawn before any task was filed under it? Its status line opens `Withdrawn`, and it holds no task, open or
-// done. Nothing was built, so there is no time to report, no code to check and nothing to measure (S1814).
-// PROCESS: FEATURE_CLOSES_WITH_REPORT.withdrawn_unbuilt
-fn withdrawn_unbuilt(d: &Path) -> bool {
-    let spec = read_text(&d.join("spec.md")).unwrap_or_default();
-    let status = STATUS.captures(&spec).ok().flatten();
-    let withdrawn = status
-        .and_then(|c| c.get(1).or_else(|| c.get(2)))
-        .is_some_and(|v| strip(v.as_str()).to_lowercase().starts_with("withdrawn"));
-    withdrawn && !has_tasks(d) && !d.join(tasks::DONE).exists()
-}
-
-// What a feature withdrawn with no task owes: the GM's words in its `request.md`, on a blockquote's line, there or in a part under
-// `request/` that a long one is split into. One that closed with a report owes nothing more: 369 has a report and no words quoted.
-// PROCESS: FEATURE_CLOSES_WITH_REPORT.withdrawn_unbuilt
-fn words_owed(d: &Path) -> Vec<String> {
-    let parts = std::fs::read_dir(d.join("request")).into_iter().flatten();
-    let mut files = parts
-        .flatten()
-        .map(|p| p.path())
-        .chain([d.join("request.md")]);
-    let quotes = |l: &str| l.strip_prefix('>').is_some_and(|w| !strip(w).is_empty());
-    if d.join("report.md").is_file()
-        || files.any(|p| read_text(&p).unwrap_or_default().lines().any(quotes))
-    {
-        return Vec::new();
-    }
-    let n = name(d);
-    vec![format!("{n} is withdrawn and its request.md quotes no words of the GM's - write there, on lines opening `>`, those that withdraw it")]
 }
 
 // The keys `d`'s `measurements.json` holds; none where the file is unreadable or broken. A list's strings count as keys, and so does
@@ -390,28 +356,22 @@ fn unheld(d: &Path, missing: Vec<String>) -> Result<Vec<String>, String> {
 }
 
 // Why each of `dirs` may not close, in order: no report, a carried key missing from its `measurements.json`, its implementation check
-// owed, an open arbiter tooling fix. None for a feature closed before the report existed; one withdrawn with no task owes the GM's words
-// alone.
+// owed, an open arbiter tooling fix. None for a feature closed before the report existed.
 //
 // # Errors
 // An unreadable spec, a feature's number that is no number, a `measurements.json` whose value cannot be read as keys
 // ([`measured`]), or the implementation check failing.
 pub fn reasons(impl_check: ImplCheck, specs: &Path, dirs: &[PathBuf]) -> Result<Closing, String> {
     let mut carried = None;
-    // each one's first reasons, and whether the implementation check and the open fixes are asked of it
-    let mut firsts: Vec<(bool, Vec<String>)> = Vec::with_capacity(dirs.len());
+    let mut firsts: Vec<Option<Vec<String>>> = Vec::with_capacity(dirs.len());
     let mut failed = None;
     for d in dirs {
         if closed_before_report(d) {
-            firsts.push((false, Vec::new()));
-            continue;
-        }
-        if withdrawn_unbuilt(d) {
-            firsts.push((false, words_owed(d)));
+            firsts.push(None);
             continue;
         }
         match first_reasons(d, &mut carried, specs) {
-            Ok(r) => firsts.push((true, r)),
+            Ok(r) => firsts.push(Some(r)),
             Err(e) => {
                 failed = Some(e);
                 break;
@@ -421,7 +381,7 @@ pub fn reasons(impl_check: ImplCheck, specs: &Path, dirs: &[PathBuf]) -> Result<
     let asked: Vec<&Path> = dirs
         .iter()
         .zip(&firsts)
-        .filter(|(_, (asked, _))| *asked)
+        .filter(|(_, f)| f.is_some())
         .map(|(d, _)| d.as_path())
         .collect();
     // where one directory fails, those before it are still put to the implementation check, and an error of that check is the one
@@ -432,11 +392,11 @@ pub fn reasons(impl_check: ImplCheck, specs: &Path, dirs: &[PathBuf]) -> Result<
     }
     let mut missing = missing.into_iter();
     let mut each = Vec::with_capacity(dirs.len());
-    for (d, (asked, mut out)) in dirs.iter().zip(firsts) {
-        if !asked {
-            each.push(out);
+    for (d, first) in dirs.iter().zip(firsts) {
+        let Some(mut out) = first else {
+            each.push(Vec::new());
             continue;
-        }
+        };
         out.extend(unheld(d, missing.next().unwrap_or_default())?);
         let hold = fix_hold(d);
         if !hold.is_empty() {

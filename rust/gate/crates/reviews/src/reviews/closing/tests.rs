@@ -213,60 +213,6 @@ fn a_feature_closed_before_the_report_existed_is_not_asked() {
     assert_eq!(got[1], ["051-with owes"]);
 }
 
-// 459 was held for a report of where its time went, though no work was ever done under it (S1814).
-// Asserts FEATURE_CLOSES_WITH_REPORT.withdrawn_unbuilt.
-#[test]
-fn a_feature_withdrawn_with_no_task_owes_the_gm_s_words_alone() {
-    let d = dir("closing-withdrawn");
-    let withdrawn = "**Status**: Withdrawn 2026-12-25 on the GM's word\n";
-    for (n, spec) in [
-        ("459-words", withdrawn),
-        ("460-none", withdrawn),
-        ("461-parts", "**Status:** withdrawn\n"),
-        ("462-tasks", withdrawn),
-        ("463-done", withdrawn),
-        ("464-superseded", "**Status**: Superseded by 461\n"),
-    ] {
-        put(&d, &format!("specs/closed/features/{n}/spec.md"), spec);
-        let words = if n == "459-words" {
-            "> invalid\n"
-        } else {
-            "# Request\n\n>\n"
-        };
-        put(&d, &format!("specs/closed/features/{n}/request.md"), words);
-    }
-    put(
-        &d,
-        "specs/closed/features/461-parts/request/01-a.md",
-        "> his words\n",
-    );
-    task_files(&d.join("specs/closed/features/462-tasks"), "- [x] T1\n");
-    put(
-        &d,
-        "specs/closed/features/463-done/tasks-done.md",
-        "- [x] T1\n",
-    );
-    let at = |n: &str| format!("closed/features/{n}");
-    let free = [at("459-words"), at("460-none"), at("461-parts")];
-    let free: Vec<&str> = free.iter().map(String::as_str).collect();
-    // the implementation check is not asked of these
-    let got = ask(&d, raises, &free).unwrap();
-    assert!(got[0].is_empty() && got[2].is_empty(), "{got:?}");
-    assert_eq!(got[1].len(), 1, "{got:?}");
-    assert!(
-        got[1][0].contains("460-none is withdrawn and its request.md quotes no words of the GM's")
-    );
-    // closed with a report already, as 369 is: nothing more
-    put(&d, "specs/closed/features/460-none/report.md", "r");
-    assert!(ask(&d, raises, &[&at("460-none")]).unwrap()[0].is_empty());
-    // work was done under one that holds a task, and one superseded is no withdrawal: asked as ever
-    for n in ["462-tasks", "463-done", "464-superseded"] {
-        let got = ask(&d, owes, &[&at(n)]).unwrap();
-        assert!(got[0][0].contains("has no report.md"), "{got:?}");
-        assert_eq!(got[0].len(), 2, "{got:?}");
-    }
-}
-
 #[test]
 fn what_the_python_raised_fails_after_the_directories_before_it_are_asked() {
     let d = dir("closing-raise");

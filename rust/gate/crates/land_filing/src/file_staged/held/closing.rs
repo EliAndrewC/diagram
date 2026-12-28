@@ -35,7 +35,10 @@ pub fn held(tree: &Path, to: &str, scratch: &Path, dirs: &[String]) -> Result<Ve
         .into_iter()
         .map(|(dir, reasons)| Held {
             dir,
-            why: format!("it may not close: {}", reasons.join("; ")),
+            why: format!(
+                "what closing owes (feature 375), as the push would refuse it: {}",
+                reasons.join("; ")
+            ),
         })
         .collect())
 }

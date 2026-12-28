@@ -19,8 +19,6 @@ No route closes a feature without its report and the measurements other specs ca
   `measurements.json` has the key. Measure it and add the key, or amend the declaring spec, reviewed like any amendment.
 - `earlier_closed_exempt`: a feature that closed before the report existed is not asked: it stands in `specs/closed/features/`, its number is below 375 and
   it has no `report.md`. The folder alone lets nothing off, since a feature that closes now is moved there before the push asks.
-- `withdrawn_unbuilt`: a feature whose status line opens `Withdrawn` and that never had a task owes only the GM's words in its
-  `request.md`, on lines opening `>`: no report, carried key, implementation check or tooling fix is asked. Quote them there. One that has a `report.md` owes nothing more.
 - `push_escape`: `CLOSE_OK="<reason>"` on the push or on `make land` skips the check there; the push records it. The reason is
   two words or more and eight characters: both refuse a shorter one, so state it in full or leave `CLOSE_OK` out. The tick, `make gm-reviewed` and promotion have no escape.
 - `large_report_cut`: a report past 20,000 bytes is written as an index and parts under `report/`; a section past `INLINE`
