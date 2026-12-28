@@ -82,7 +82,8 @@ pub(super) const TAKEN_UP: &str = "TAKEN UP BY YOU: you are the builder already 
 
 // THE LINE THAT SENDS A FRESH BUILDER ON FROM THE ONE BEFORE IT in the hold `held`, for a task and a lane's fix-up alike: the
 // handoffs it left ([`left`]), newest first, or with none the tree's own changes. A fresh builder whose brief names no handoff does
-// not read it.
+// not read it, and one not told to stop there reads the whole diff over (S2546).
+// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit
 pub(super) fn go_on(common: &Path, held: &Tree) -> String {
     let files = left(common, held);
     let first = if files.is_empty() {
@@ -90,7 +91,7 @@ pub(super) fn go_on(common: &Path, held: &Tree) -> String {
     } else {
         let named: Vec<String> = files.iter().map(|f| f.display().to_string()).collect();
         format!(
-            "read its handoff first, before anything else: {}",
+            "read its handoff first, before anything else: {}. Do not read again what it tells you, nor the whole diff: `git diff HEAD --stat`, then the files your next step changes",
             named.join(", then ")
         )
     };

@@ -59,7 +59,7 @@ fn a_brief_again_in_a_held_tree_names_the_handoff_and_says_to_go_on() {
     let said = again(&root, &e, &["T01", "9001", "fix"]);
     let at = common.join("l7r-handoffs");
     let named = format!(
-        "read its handoff first, before anything else: {}, then {}. Go on from its next steps",
+        "read its handoff first, before anything else: {}, then {}. Do not read again what it tells you, nor the whole diff: `git diff HEAD --stat`, then the files your next step changes. Go on from its next steps",
         at.join("9001-T01-notes.md").display(),
         at.join("T01-a1.md").display()
     );
@@ -129,7 +129,7 @@ fn a_fix_up_s_hold_finds_the_handoff_its_session_named() {
         hold.tree.display()
     );
     handoff(common, "50703cc0.md", &text, 60);
-    assert!(go_on(common, &hold).contains("50703cc0.md. Go on"));
+    assert!(go_on(common, &hold).contains("50703cc0.md. Do not read again"));
 }
 
 // Catches a handoff missed for the file clock's lag: written just after the second its hold began in, its last write can read a tick
@@ -147,7 +147,10 @@ fn a_handoff_written_as_its_hold_s_second_turned_is_named() {
     handoff(common, "491-T19-late.md", "what is left\n", -0.01);
     handoff(common, "491-T19-old.md", "what is left\n", -1);
     let said = go_on(common, &hold);
-    assert!(said.contains("491-T19-late.md. Go on"), "{said}");
+    assert!(
+        said.contains("491-T19-late.md. Do not read again"),
+        "{said}"
+    );
 }
 
 // Would catch: notes an earlier builder wrote before this hold left unnamed, as r729's brief left 529 T01's; named twice; or another task's.

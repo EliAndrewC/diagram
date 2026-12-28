@@ -12,6 +12,9 @@ use super::not_before;
 // PROCESS: GUESS
 const HEAD: usize = 1_500;
 
+// How a standalone task's files open their names.
+const STANDALONE: &str = "standalone-";
+
 // The files the builders of the hold `held` left under `common`, each with its last write (epoch seconds), no order kept: each `.md`
 // of `l7r-handoffs/` written at `since` or later, but a conversion's source notes, named for one of its tasks ([`named`]) or naming
 // its tree in its opening. The opening is read because a context cap's exit is named by its session or by the task alone
@@ -55,10 +58,14 @@ fn name_of(p: &Path) -> String {
     name.to_string_lossy().into_owned()
 }
 
-// Whether the file name `name` is of one of `held`'s tasks: `<feature>-<task>`, then no further digit, so T01's is not T012's.
+// Whether the file name `name` is of one of `held`'s tasks: `<feature>-<task>`, then no further digit, so T01's is not T012's. A
+// standalone task's id is no other feature's, so the context cap's `<task>-<session>.md` is its own by the id alone.
 fn named(name: &str, held: &Tree) -> bool {
+    let name = name.strip_prefix(STANDALONE).unwrap_or(name);
+    let feature = format!("{}-", held.feature);
+    let keyed = if feature == STANDALONE { "" } else { &feature };
     held.tasks.iter().any(|t| {
-        name.strip_prefix(&format!("{}-{t}", held.feature))
+        name.strip_prefix(&format!("{keyed}{t}"))
             .is_some_and(|rest| !rest.starts_with(|c: char| c.is_ascii_digit()))
     })
 }
@@ -78,6 +85,43 @@ mod tests {
     use l7r_text::builder_pool::Tree;
 
     use super::{ended, written};
+
+    // Would catch S2304's handoff passed over, as both its next builders' briefs of 2026-12-28 said it had left none: the cap names it by the
+    // task alone, and it called its tree "tree b10".
+    #[test]
+    fn a_standalone_task_s_handoff_is_its_own_by_the_id_alone() {
+        // Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
+        let t = TempDir::new("run-held-standalone");
+        let common = t.path();
+        let held = Tree {
+            tree: common.join("b10"),
+            feature: "standalone".to_owned(),
+            tasks: vec!["S230".to_owned()],
+            since: String::new(),
+        };
+        let dir = common.join("l7r-handoffs");
+        std::fs::create_dir_all(&dir).unwrap();
+        for name in [
+            "S230-61056430.md",
+            "standalone-S230-notes.md",
+            "S2304-61056430.md",
+            "T230-61056430.md",
+        ] {
+            std::fs::write(dir.join(name), "# handoff (tree b10)\n").unwrap();
+        }
+        let mut found: Vec<_> = written(common, &held, 0.0)
+            .into_iter()
+            .map(|(_, p)| p)
+            .collect();
+        found.sort();
+        assert_eq!(
+            found,
+            [
+                dir.join("S230-61056430.md"),
+                dir.join("standalone-S230-notes.md")
+            ]
+        );
+    }
 
     // Catches a builder read as still at work once it wrote its context cap's handoff, named by the task and its session alone; or as
     // ended by a file that says no end or is another's.

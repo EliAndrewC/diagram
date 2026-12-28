@@ -206,3 +206,15 @@
 - **Rejected**: the first two, since four readers of that folder take a file named for the task as the builder's, and each would need
   the exception: the cap, the brief's `GO ON FROM IT`, the runner's `RESUME` line, and the check that a builder has ended.
 - **Reopens**: a handoff found in `l7r-task-rules/`, or a builder told at the cap to write to a file its brief gave it to read.
+
+## 2026-12-28: the handoff carries what was read (S2546)
+
+- **Weighed**: a further attempt after S2167, not enough because of other reasons: that one measured whether to hand off, never what a
+  handoff says. The cap raised; a code edit let through in the band where one step is left; or the handoff told what to hold.
+- **Taken**: the last, in `handoff_exit`. Of 67 second and later builders in a day 38 followed a stop at the cap, 32.8 M of their 50.3 M of
+  price. They did not begin from nothing: the middle one made its first edit at its fourth call. But no text asked a handoff for what was
+  read, and the whole diff and files read before cost them up to 3.8 M.
+- **Rejected**: raising the cap, which S2167 measured as dearer. An edit let through in the band: the seven successors with least left cost
+  126 k to 289 k each, about what 8 to 18 calls cost at 310,000 tokens of context, so little or nothing is saved.
+- **Reopens**: builders that go on from a handoff still spend over 8% of their price so (a GUESS).
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/results.md`.

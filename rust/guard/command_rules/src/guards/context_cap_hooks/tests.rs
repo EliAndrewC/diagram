@@ -527,6 +527,9 @@ fn the_bands_answers_and_records() {
         "MODE 4: PLAN REVIEW",
         &handoff.display().to_string(),
         "for a fresh builder",
+        // Would catch a handoff asked for with no word of what was read, which the next builder then reads again. Asserts
+        // BUILDER_CONTEXT_CAP.handoff_exit.
+        super::HOLDS,
         "CONTEXT_OK=\"<reason: 2+ words, 8+ characters>\"",
     ];
     let missing: Vec<&str> = kept.into_iter().filter(|k| !text.contains(k)).collect();
@@ -653,6 +656,7 @@ fn the_answers_and_their_records() {
     );
     // The reason is one clause.
     assert!(text.contains("Long contexts slow model calls, so the task goes on in a fresh builder:\n\n1. Write the handoff file"), "{text}");
+    assert!(text.contains(super::HOLDS), "{text}");
     let kept = [
         "Stop, and reply with that path; the main session dispatches a fresh builder from it.",
         "Escape: CONTEXT_OK=\"<reason: 2+ words, 8+ characters>\" in a Bash command",

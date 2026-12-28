@@ -675,6 +675,11 @@ fn real(d: &Path) -> PathBuf {
     std::fs::canonicalize(d).unwrap_or_else(|_| d.to_path_buf())
 }
 
+// What a handoff holds, said wherever a refusal names it: the next builder reads again whatever it leaves out.
+// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit
+const HOLDS: &str = "It holds what is left, in order, with the next command; each changed file, what its change does and what is open in it;\n\
+and what you read that the next step needs, as path:lines and what stands there, so that the next builder does not read it again.";
+
 // The refusal: the context against the cap, the handoff file, the next step, the escape. A code builder's (`code`) also
 // says that the claims round is not its own, since a builder that ran it could use up its context there.
 fn refusal(tokens: u64, cap: u64, handoff: &Path, code: bool) -> String {
@@ -687,8 +692,8 @@ fn refusal(tokens: u64, cap: u64, handoff: &Path, code: bool) -> String {
     format!(
         "\nBLOCKED: this builder's context is {tokens} tokens, past the cap of {cap}.\n\n\
 Long contexts slow model calls, so the task goes on in a fresh builder:\n\n\
-  1. Write the handoff file - what is done, what is left, the files touched and the next command - with the Write tool,\n\
-     the one call this guard lets through:\n\n       {path}{split}\n\n\
+  1. Write the handoff file with the Write tool, the one call this guard lets through:\n\n       {path}{split}\n\n\
+     {HOLDS}\n\n\
   2. Stop, and reply with that path; the main session dispatches a fresh builder from it.\n\n\
 Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in a Bash command, recorded in the guard log.\n"
     )
@@ -712,6 +717,7 @@ Still allowed: make {make}; git status or git diff; a Read or Grep; the reads he
 ls, wc, sort, tr, date, and sed or awk that write no file; cd and export; an Edit of its own plan section;\n\
 the one plan review `make decide` or `make plan-delta` prints (spec-fidelity, its prompt opening MODE 4: PLAN REVIEW);\n\
 and the handoff's Write:\n\n       {path}\n\n\
+{HOLDS}\n\n\
 Code or a fix still owed goes in the handoff, for a fresh builder. Past {ceiling} only the handoff's Write is let through.\n\n\
 Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in a Bash command, recorded in the guard log.\n"
     )

@@ -22,6 +22,10 @@
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.conversion_reads_in_parts -->"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit"
+    },
+    {
       "file": "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
     },
@@ -40,6 +44,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.cap"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.handoff_exit"
     },
     {
       "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
@@ -164,6 +172,7 @@
     "docs/process/RESEARCH_SESSION_LOAD_CAPPED/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
+    "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/TOOL_CALLS_BATCHED/history.md",
     "docs/process/TOOL_CALLS_BATCHED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
@@ -177,6 +186,7 @@
     "docs/process/process-decisions/part-3.md",
     "docs/process/process-decisions/part-7.md",
     "rust/gate/crates/measure_session/src/measure/builder_turns.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/whole.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
@@ -254,6 +264,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "S2225"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S2546"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -474,6 +488,14 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
       "name": "S2211"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "S2546"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements.jsonl",
@@ -2972,6 +2994,34 @@
       "name": "S2220"
     },
     {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/results.md",
+      "name": "S2"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/results.md",
+      "name": "S2000"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/results.md",
+      "name": "S2304"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/results.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/results.md",
+      "name": "S2546"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/why.py",
+      "name": "docs/instructions"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/why.py",
+      "name": "S2546"
+    },
+    {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/looks.jsonl",
       "name": "S1907"
     },
@@ -3084,6 +3134,10 @@
     {
       "file": "docs/process/procedures/process-decision-conversion.md",
       "rule": "BUILDER_CONTEXT_CAP.conversion_reads_in_parts"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
+      "rule": "BUILDER_CONTEXT_CAP.handoff_exit"
     },
     {
       "file": "rust/guard/builders/src/guards/builder_confine_hooks/tests/whole.rs",
