@@ -91,6 +91,8 @@ const WRITE_FORMS: &[&str] = &[
     // a delimiter is any word: its body is read whole, past a line that only begins as it does
     "bash <<'END-MSG'\nEND\nsed -i s/a/b/ {F}\nEND-MSG",
     "bash <<EOF.1\nEOF\nsed -i s/a/b/ {F}\nEOF.1",
+    // the word behind blanks ends no body, so a program's write past it is the program's
+    "ruby <<EOF\n  EOF\nFile.write('{F}', 'x')\nEOF",
     "cat <<\"END MSG\" | bash\necho x >> {F}\nEND MSG",
     "bash -c 'sed -i s/a/b/ {F}'",
     "sh -c \"echo x > {F}\"",

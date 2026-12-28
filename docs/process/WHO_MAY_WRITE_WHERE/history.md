@@ -211,3 +211,14 @@
   it is a file, built and taken out, since it hid main-tree's wrong rewrite.
 - **Reopens**: a correct command refused in one of these forms; or a write outside the tree that one of these readings let through.
 - **Measurements**: `measurements/2026-12-28/s2632-misread-commands/results.md`.
+
+## 2026-12-28: a heredoc's end word behind blanks (S2656)
+
+- **Weighed**: a further attempt after S2632, not enough because its test tried only what may stand behind the end word, never before it: the
+  readers took any blanks there, where bash 5.3 takes tabs, and only for a `<<-`. The three patterns that S2632's line named, or every reader.
+- **Taken**: every guard reader of a heredoc that had the fault, nine in all; the patterns of `shape.rs`, `python.rs` and `interp.rs`
+  share the opener and the line's start as constants. Of 20,971 commands with a heredoc in three days' transcripts to
+  2026-12-28 none held such a line (a scan of the outermost heredocs), so few commands, if any, read otherwise now.
+- **Rejected**: the three patterns alone, since a write of a guarded file passed by the others' reading too; a body no line ends read
+  to the text's end, as bash reads it with a warning, since what follows would then be hidden from every guard.
+- **Reopens**: a command misread by where its heredoc ends.

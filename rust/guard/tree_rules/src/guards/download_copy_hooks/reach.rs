@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 
 use l7r_text::braces::spread;
-use l7r_text::shape::{shlex, DELIMITER};
+use l7r_text::shape::{shlex, DELIMITER, DELIMITER_END};
 use l7r_text::spelled::name_of;
 use l7r_tree_walk::tree::written::written;
 use l7r_tree_walk::tree::{glob_is, walk_judged, Target};
@@ -44,10 +44,11 @@ static PIPED: LazyLock<Regex> = LazyLock::new(|| {
 // A here-string.
 static HERE_STRING: LazyLock<Regex> =
     LazyLock::new(|| super::re(&format!(r"{SHELL}{ARGS}[ \t]*<<<{ARGS}")));
-// A heredoc, the shell's own or piped to it by a `cat`: its marker, the rest of its line, its body.
+// A heredoc, the shell's own or piped to it by a `cat`: its marker, the rest of its line, its body, to
+// the line bash ends it at: the marker behind tabs for a `<<-`, behind nothing for a `<<`.
 static HEREDOC: LazyLock<Regex> = LazyLock::new(|| {
     super::re(&format!(
-        r#"(?:{SHELL}{ARGS}[ \t]*<<-?[ \t]*['"\\]?({DELIMITER})['"]?|(?<![\w./-])cat[ \t]*<<-?[ \t]*['"\\]?({DELIMITER})['"]?[ \t]*\|[ \t]*{WRAPPED}{SHELL}{ARGS})([^\n]*)\n((?s:.*?))\n[ \t]*(?:\2|\3)(?=\s|$)"#
+        r#"(?m)(?:{SHELL}{ARGS}[ \t]*<<(-)?+[ \t]*['"\\]?({DELIMITER})['"]?|(?<![\w./-])cat[ \t]*<<(-)?+[ \t]*['"\\]?({DELIMITER})['"]?[ \t]*\|[ \t]*{WRAPPED}{SHELL}{ARGS})([^\n]*)\n((?s:.*?))\n(?(2)\t*)(?(4)\t*)(?:\3|\5){DELIMITER_END}"#
     ))
 });
 // An inner script's own arguments: `$1`, `${1}`, `$@`, `$*`.
@@ -77,9 +78,9 @@ fn opened(cmd: &str) -> String {
     let mut text = cmd.to_owned();
     for _ in 0..DEEP {
         let mut next = swapped(&HEREDOC, &text, |c| {
-            let args = [1, 4].map(|n| script_args(group(c, n))).concat();
-            let body = numbered(group(c, 6), &args);
-            format!("true{}\n( {body}\n)\n", group(c, 5))
+            let args = [1, 6].map(|n| script_args(group(c, n))).concat();
+            let body = numbered(group(c, 8), &args);
+            format!("true{}\n( {body}\n)\n", group(c, 7))
         });
         next = swapped(&HERE_STRING, &next, |c| {
             subshell(&words(group(c, 2)).join(" "), &script_args(group(c, 1)))

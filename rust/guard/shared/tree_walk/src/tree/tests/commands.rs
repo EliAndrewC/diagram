@@ -346,10 +346,13 @@ fn a_heredoc_ends_at_its_word_alone() {
         let found = super::super::walk(cmd, Some("/s"), "", "/h").targets;
         found.into_iter().filter_map(|t| t.path).collect()
     };
-    for line in ["E\"", "E;", "E x", "E>"] {
+    for line in ["E\"", "E;", "E x", "E>", "  E", "\tE"] {
         let cmd = format!("cat > /s/a.py <<'E'\nrun \"bash -s <<'E'\necho x\n{line}\necho x >/build.sh\nE\ntouch b");
         assert_eq!(paths(&cmd), ["/s/a.py", "/s/b"], "{line}");
     }
+    // only `<<-` lets the word stand behind tabs, and never behind a blank
+    let dashed = "cat > /s/a <<-E\nx\n  E\necho x >/build.sh\n\t\tE\ntouch b";
+    assert_eq!(paths(dashed), ["/s/a", "/s/b"]);
     // the substitution's own close ends it too, as in bash 5.3
     assert_eq!(paths("x=$(cat <<E\necho > c\nE)\ntouch b"), ["/s/b"]);
 }

@@ -23,6 +23,11 @@ fn could_end_at_dash_c(text: &str) -> bool {
     bare.len() < text.len() && bare.ends_with('c')
 }
 
+// What opens a heredoc, its first group the `-` of a `<<-`; it is the first group of a pattern that also holds `HEREDOC_LINE`.
+pub const HEREDOC_OPENS: &str = r"<<(-)?+";
+// The start of the line that ends the body: bash takes tabs before the delimiter of a `<<-`, and never a blank, nor anything
+// before a plain `<<`'s (S2656).
+pub const HEREDOC_LINE: &str = r"^(?(1)\t*)";
 // A heredoc's delimiter, as every guard's pattern of one reads it: any word (`END-MSG`, `EOF.1`), or whatever its quotes hold, taken
 // whole, so that a body's line `END` does not end `END-MSG`. It stands in a pattern between `['"\\]?` and `['"]?`.
 pub const DELIMITER: &str = r#"(?>(?<=')[^'\n]+|(?<=")[^"\n]+|[^\s'"\\;&|<>()`]+)"#;
@@ -30,24 +35,24 @@ pub const DELIMITER: &str = r#"(?>(?<=')[^'\n]+|(?<=")[^"\n]+|[^\s'"\\;&|<>()`]+
 // stands in. Bash 5.3 ends no body at `E"`, `E;` or `E `, so a script a body holds, with a heredoc of its own, does not end it (S2632).
 pub const DELIMITER_END: &str = r"(?=[)`]|$)";
 
-// A heredoc: its opener's words after the delimiter (`cat <<'EOF' > f`, `python3 - <<'PY' | tee o`) kept as group 2, since they are
+// A heredoc: its opener's words after the delimiter (`cat <<'EOF' > f`, `python3 - <<'PY' | tee o`) kept as group 3, since they are
 // the command's own; a newline a backslash continues is among them, the body beginning at the line's own end.
 static HEREDOC: Lazy = Lazy::new(could_heredoc, || {
     crate::regex::build(&format!(
-        r#"(?sm)<<-?[ \t]*['"\\]?({DELIMITER})['"]?([^\n\\]*(?:\\.[^\n\\]*)*)\n.*?^[ \t]*\1{DELIMITER_END}"#
+        r#"(?sm){HEREDOC_OPENS}[ \t]*['"\\]?({DELIMITER})['"]?([^\n\\]*(?:\\.[^\n\\]*)*)\n.*?{HEREDOC_LINE}\2{DELIMITER_END}"#
     ))
     .expect("the heredoc pattern")
 });
 static QUOTED_HEREDOC: Lazy = Lazy::new(could_heredoc, || {
-    crate::regex::build(
-        r#"(?sm)<<-?\s*(?:'([^'\n]+)'|"([^"\n]+)"|\\((?>[^\s'"\\;&|<>()`]+)))(.*?)^[ \t]*(?:\1|\2|\3)[ \t]*$"#,
-    )
+    crate::regex::build(&format!(
+        r#"(?sm){HEREDOC_OPENS}\s*(?:'([^'\n]+)'|"([^"\n]+)"|\\((?>[^\s'"\\;&|<>()`]+)))(.*?){HEREDOC_LINE}(?:\2|\3|\4){DELIMITER_END}"#
+    ))
     .expect("the quoted heredoc pattern")
 });
 static UNQUOTED_HEREDOC: Lazy = Lazy::new(could_heredoc, || {
-    crate::regex::build(
-        r#"(?sm)<<-?\s*([A-Za-z_](?>[^\s'"\\;&|<>()`]*))[^\n]*\n(.*?)^[ \t]*\1[ \t]*$"#,
-    )
+    crate::regex::build(&format!(
+        r#"(?sm){HEREDOC_OPENS}\s*([A-Za-z_](?>[^\s'"\\;&|<>()`]*))[^\n]*\n(.*?){HEREDOC_LINE}\2{DELIMITER_END}"#
+    ))
     .expect("the unquoted heredoc pattern")
 });
 static BACKTICK_SPAN: Lazy = Lazy::new(
@@ -67,7 +72,7 @@ static INTERPRETER_C: Lazy = Lazy::new(could_end_at_dash_c, || {
 // `cmd` with each heredoc's body replaced by ` <<BODY `, the opener's words after its delimiter kept.
 #[must_use]
 pub fn strip_heredocs(cmd: &str) -> String {
-    HEREDOC.replace_all(cmd, " <<BODY $2").into_owned()
+    HEREDOC.replace_all(cmd, " <<BODY $3").into_owned()
 }
 
 // Whether `before` ends at an interpreter's `-c`, so the quote after it opens a string the interpreter runs; read over its last 64
@@ -88,7 +93,7 @@ pub fn run_by_interpreter(before: &str) -> bool {
 pub fn executing_backticks(text: &str, in_double: bool) -> Vec<String> {
     let mut spans = Vec::new();
     let (bare, _) = cut(&QUOTED_HEREDOC, text, 0);
-    let (rest, bodies) = cut(&UNQUOTED_HEREDOC, &bare, 2);
+    let (rest, bodies) = cut(&UNQUOTED_HEREDOC, &bare, 3);
     for body in &bodies {
         spans.extend(
             BACKTICK_SPAN
@@ -117,7 +122,7 @@ pub fn blank(text: &str, spans: &[(usize, usize)], fill: char) -> String {
 pub fn blank_heredocs(cmd: &str) -> String {
     let mut spans = Vec::new();
     for found in HEREDOC.captures_iter(cmd).map_while(Result::ok) {
-        if let (Some(all), Some(words)) = (found.get(0), found.get(2)) {
+        if let (Some(all), Some(words)) = (found.get(0), found.get(3)) {
             spans.extend([(all.start(), words.start()), (words.end() + 1, all.end())]);
         }
     }

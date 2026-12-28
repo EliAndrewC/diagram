@@ -95,3 +95,27 @@ fn a_text_body_is_blanked_in_place() {
     assert!(!blank_text_bodies(program, false).contains("x = 1"));
     assert_eq!(blank_text_bodies("echo 1", false), "echo 1");
 }
+
+// Catches a body ended by its word behind blanks, which bash 5.3 reads on past (S2656): the rest of the body, read as commands or as
+// text that runs, showed through each of these readers.
+#[test]
+fn an_indented_word_ends_no_body_but_a_dashed_one_behind_tabs() {
+    use super::super::{blank_heredocs, executing_backticks, strip_heredocs};
+    for (open, line, end) in [
+        ("<<E", "  E", "E"),
+        ("<<E", "\tE", "E"),
+        ("<<E", "E ", "E"),
+        ("<<-E", "  E", "\tE"),
+        ("<<-E", "\t E", "E"),
+    ] {
+        let cmd = format!("cat {open} > f\na\n{line}\nmake x\n{end}\nls");
+        assert_eq!(strip_heredocs(&cmd), "cat  <<BODY  > f\nls", "{cmd}");
+        assert!(!blank_heredocs(&cmd).contains("make"), "{cmd}");
+        let quoted = open.replace('E', "'E'");
+        let cmd = format!("cat {quoted}\n{line}\n`a`\n{end}\necho `b`");
+        assert_eq!(executing_backticks(&cmd, false), ["`b`"], "{cmd}");
+        // an unquoted body's quotes are literal to its end
+        let cmd = format!("cat {open}\n{line}\n'`a`'\n{end}\necho '`b`'");
+        assert_eq!(executing_backticks(&cmd, false), ["`a`"], "{cmd}");
+    }
+}

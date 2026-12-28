@@ -20,7 +20,7 @@ use l7r_text::regex::Lazy;
 
 use super::{edits, foreign};
 use crate::guards::guard_file_hooks::{held, named};
-use l7r_text::shape::{DELIMITER, DELIMITER_END};
+use l7r_text::shape::{DELIMITER, DELIMITER_END, HEREDOC_LINE, HEREDOC_OPENS};
 pub(super) use l7r_tree_walk::tree::changes_files;
 pub(crate) use l7r_tree_walk::tree::program::{code, joined, program_names};
 
@@ -48,12 +48,13 @@ static OTHER_E: Lazy = Lazy::new(
 );
 // What a backslash keeps as written inside a shell's double quotes.
 static ESCAPED: LazyLock<Regex> = LazyLock::new(|| re(r#"\\([$`"\\])"#));
-// A heredoc, its groups 1 the delimiter, 2 the opener's words after it, 3 the body (`l7r_tree_walk::tree::python`'s shape).
+// A heredoc, its groups 1 the `-` of a `<<-`, 2 the delimiter, 3 the opener's words after it, 4 the body (`l7r_tree_walk::tree::python`'s
+// shape).
 static HEREDOC: Lazy = Lazy::new(
     |t| t.contains("<<"),
     || {
         re(&format!(
-            r#"(?sm)<<-?[ \t]*['"\\]?({DELIMITER})['"]?([^\n]*)\n(.*?)^[ \t]*\1{DELIMITER_END}"#
+            r#"(?sm){HEREDOC_OPENS}[ \t]*['"\\]?({DELIMITER})['"]?([^\n]*)\n(.*?){HEREDOC_LINE}\2{DELIMITER_END}"#
         ))
     },
 );
@@ -223,8 +224,8 @@ pub(super) fn bodies(cmd: &str) -> Vec<Body> {
     );
     for c in HEREDOC.captures_iter(cmd).map_while(Result::ok) {
         let start = c.get(0).map_or(0, |m| m.start());
-        if let Some(lang) = fed(cmd, start, &text(&c, 2)) {
-            let text = text(&c, 3);
+        if let Some(lang) = fed(cmd, start, &text(&c, 3)) {
+            let text = text(&c, 4);
             out.push(if SHELLS.contains(&lang.as_str()) {
                 Body::Shell(text)
             } else {

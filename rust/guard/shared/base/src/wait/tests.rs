@@ -820,6 +820,9 @@ fn a_ceiling_in_an_expanded_here_document_is_worked_out_by_the_loops_own_shell()
             format!("cat > /dev/null <<E; cat > /dev/null <<'F'\n8\" $(echo ')')\nEE\nE\nit's\nF\n{one}"),
             format!("cat <<<G > /dev/null; : $((1<<2)) \"$((1<<2))\" $( (echo a) )\n{one}"),
             format!("bash <<F\n: $((1<<2)) \"it's\" \\\n8\n{script}\nF"),
+            // the word behind blanks ends no body, and behind tabs a dashed one alone
+            format!("bash <<F\n: \"\n  F\n\tF\n\"\n{script}\nF"),
+            format!("bash <<-F\n: \"\n  F\n\"\n{script}\n\tF"),
             one,
         ] {
             let ceiled = add_ceiling(&cmd, 60).unwrap();

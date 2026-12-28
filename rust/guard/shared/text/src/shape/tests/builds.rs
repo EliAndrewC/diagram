@@ -26,9 +26,9 @@ const BUILDS: &[(&str, &[&str])] = &[
 // The name a built pattern goes by in `shape.rs`, read from the start of its own text; another pattern by its text.
 fn name(pattern: &str) -> &str {
     [
-        ("(?sm)<<-?[ \\t]*", "HEREDOC"),
-        ("(?sm)<<-?\\s*(?:'", "QUOTED_HEREDOC"),
-        ("(?sm)<<-?\\s*([A-Za-z_]", "UNQUOTED_HEREDOC"),
+        ("(?sm)<<(-)?+[ \\t]*", "HEREDOC"),
+        ("(?sm)<<(-)?+\\s*(?:'", "QUOTED_HEREDOC"),
+        ("(?sm)<<(-)?+\\s*([A-Za-z_]", "UNQUOTED_HEREDOC"),
         ("(?<!\\\\)`", "BACKTICK_SPAN"),
         ("(?:^|[\\s/;&|(])(?:(?:ba", "INTERPRETER_C"),
     ]

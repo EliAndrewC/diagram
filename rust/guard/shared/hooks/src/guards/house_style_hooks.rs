@@ -22,7 +22,7 @@ use l7r_base::state::field;
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_text::regex::Lazy;
-use l7r_text::shape::{blank, blank_heredocs, quoted_spans, DELIMITER};
+use l7r_text::shape::{blank, blank_heredocs, quoted_spans, DELIMITER, DELIMITER_END};
 use l7r_text::spelled::{before, program_of, wrapper_words, GIT_VALUED};
 use l7r_tree_walk::tree::{walk, walk_judged};
 
@@ -217,7 +217,7 @@ static HEREDOC_TO: Lazy = Lazy::new(
     |c| c.contains("<<"),
     || {
         re(&format!(
-            r#"(?:\b(?:cat|tee)\s+(?:-a\s+)?(?:>>?\s*)?(?P<p1>[^\s<>|;&]+)\s*<<-?\s*['"\\]?(?P<t1>{DELIMITER})['"]?|\bcat\s*<<-?\s*['"\\]?(?P<t2>{DELIMITER})['"]?\s*>>?\s*(?P<p2>[^\s<>|;&]+))[^\n]*\n"#
+            r#"(?:\b(?:cat|tee)\s+(?:-a\s+)?(?:>>?\s*)?(?P<p1>[^\s<>|;&]+)\s*<<(?P<d1>-)?+\s*['"\\]?(?P<t1>{DELIMITER})['"]?|\bcat\s*<<(?P<d2>-)?+\s*['"\\]?(?P<t2>{DELIMITER})['"]?\s*>>?\s*(?P<p2>[^\s<>|;&]+))[^\n]*\n"#
         ))
     },
 );
@@ -571,10 +571,13 @@ fn held_heredocs(cmd: &str) -> Vec<Held> {
             continue;
         }
         let from = m.get(0).map_or(0, |g| g.end());
-        let end = re(&format!(r"(?m)^\s*{}\s*$", fancy_regex::escape(tag)))
-            .find_from_pos(cmd, from)
-            .ok()
-            .flatten();
+        let tabs = if named("d1", "d2").is_empty() {
+            ""
+        } else {
+            r"\t*"
+        };
+        let line = format!("(?m)^{tabs}{}{DELIMITER_END}", fancy_regex::escape(tag));
+        let end = re(&line).find_from_pos(cmd, from).ok().flatten();
         out.push((from, end.map_or(cmd.len(), |e| e.start()), Kind::Mention));
     }
     out

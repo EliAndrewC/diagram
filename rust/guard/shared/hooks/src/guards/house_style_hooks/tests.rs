@@ -108,7 +108,11 @@ fn a_heredoc_landing_outside_the_project_is_held_whole() {
         ("'END-MSG'", "END-MSG"),
         ("EOF.1", "EOF.1"),
         ("\\EOF", "EOF"),
+        // the word behind blanks ends no body
+        ("E", "  E\nthe {WORD}\nE"),
+        ("-E", "  E\nthe {WORD}\n\tE"),
     ] {
+        let end = &end.replace("{WORD}", WORD);
         for to in [
             format!("cat > /tmp/r.txt <<{opener}"),
             format!("cat <<{opener} > /tmp/r.txt"),
@@ -121,7 +125,8 @@ fn a_heredoc_landing_outside_the_project_is_held_whole() {
         }
         // a body's line is text, never a search that names the word
         let body = |word: &str| format!("cat > a.md <<{opener}\nit\ngrep the {word}\n{end}");
-        assert_eq!(run(&body(WORD)).0, body(WORD_FIXED));
+        let fixed = body(WORD_FIXED).replace(WORD, WORD_FIXED);
+        assert_eq!(run(&body(WORD)).0, fixed);
     }
     // ...a home typed with its `~` too
     let home = c.replace("/tmp/r.txt", "~/.claude/projects/p/memory/a.md");

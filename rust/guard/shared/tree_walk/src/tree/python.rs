@@ -8,7 +8,7 @@ use fancy_regex::Captures;
 
 use super::{program, py_c, re, resolve, words, Env};
 use l7r_text::regex::Lazy;
-use l7r_text::shape::{DELIMITER, DELIMITER_END};
+use l7r_text::shape::{DELIMITER, DELIMITER_END, HEREDOC_LINE, HEREDOC_OPENS};
 
 // Each pattern is built only for a text that could match it (`Lazy`): its gate is a literal every match holds.
 // The interpreter's name, a minor version included (`python3.12`).
@@ -30,12 +30,13 @@ pub(super) static PYTHON_C_BEFORE: Lazy = Lazy::new(
 // The word a `python3 -c` program is carried as through the walk: its index among the walk's programs.
 static PROGRAM: Lazy = Lazy::new(|t| t.starts_with("__py_c_"), || re(r"^__py_c_(\d+)__$"));
 // A heredoc, `shape::strip_heredocs`'s pattern with the opener's quote and the body captured, so a body standing at the same span is
-// carried out as a program: 1 the quote before the delimiter, 2 the delimiter, 3 the opener's words after it, 4 the body.
+// carried out as a program: 1 the `-` of a `<<-`, 2 the quote before the
+// delimiter, 3 the delimiter, 4 the opener's words after it, 5 the body.
 static HEREDOC: Lazy = Lazy::new(
     |t| t.contains("<<"),
     || {
         re(&format!(
-            r#"(?sm)<<-?[ \t]*(['"\\]?)({DELIMITER})['"]?([^\n\\]*(?:\\.[^\n\\]*)*)\n(.*?)^[ \t]*\2{DELIMITER_END}"#
+            r#"(?sm){HEREDOC_OPENS}[ \t]*(['"\\]?)({DELIMITER})['"]?([^\n\\]*(?:\\.[^\n\\]*)*)\n(.*?){HEREDOC_LINE}\3{DELIMITER_END}"#
         ))
     },
 );
@@ -53,10 +54,10 @@ pub(super) type Program = (char, String);
 pub(super) fn carry_heredocs(cmd: &str, programs: &mut Vec<Program>) -> String {
     HEREDOC
         .replace_all(cmd, |c: &Captures| {
-            let quoted = c.get(1).is_some_and(|m| !m.as_str().is_empty());
-            let body = c.get(4).map_or("", |m| m.as_str()).to_owned();
+            let quoted = c.get(2).is_some_and(|m| !m.as_str().is_empty());
+            let body = c.get(5).map_or("", |m| m.as_str()).to_owned();
             programs.push((if quoted { '\'' } else { 'h' }, body));
-            let rest = c.get(3).map_or("", |m| m.as_str());
+            let rest = c.get(4).map_or("", |m| m.as_str());
             format!(" <<__py_h_{}__ {rest}", programs.len() - 1)
         })
         .into_owned()

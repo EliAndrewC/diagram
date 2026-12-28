@@ -128,7 +128,7 @@ pattern!(
 // A here-document's word, behind its `<<`
 pattern!(
     HERE_WORD,
-    &format!(r#"^-?[ \t]*(?<quote>['"\\]?)(?<word>{DELIMITER})['"]?"#)
+    &format!(r#"^(?<dash>-?)[ \t]*(?<quote>['"\\]?)(?<word>{DELIMITER})['"]?"#)
 );
 pattern!(STMT_SEP, r"[;\n]");
 pattern!(LEAVES, r"\b(?:break|exit|return)\b");
@@ -242,9 +242,11 @@ enum Open {
     Body(HereDoc, String),
 }
 
-// A here-document as its opener gives it: the word that ends it, and whether the shell expands its body (the word is unquoted).
+// A here-document as its opener gives it: the word that ends it, whether tabs may stand before that word (`<<-`), and
+// whether the shell expands its body (the word is unquoted).
 struct HereDoc {
     word: String,
+    dashed: bool,
     expands: bool,
 }
 
@@ -252,17 +254,22 @@ struct HereDoc {
 fn here_doc(text: &str) -> Option<(HereDoc, usize)> {
     let c = HERE_WORD.captures(text).ok().flatten()?;
     let word = group(&c, "word").to_owned();
+    let dashed = !group(&c, "dash").is_empty();
     let expands = group(&c, "quote").is_empty();
-    Some((HereDoc { word, expands }, c.get(0)?.end()))
+    let doc = HereDoc {
+        word,
+        dashed,
+        expands,
+    };
+    Some((doc, c.get(0)?.end()))
 }
 
 // The length of the line start that ends the body of `doc`, where `text` opens with one.
 fn body_end(doc: &HereDoc, text: &str) -> Option<usize> {
-    let after = text
-        .trim_start_matches([' ', '\t'])
-        .strip_prefix(&doc.word)?;
-    let longer = |c: char| !c.is_whitespace() && !"'\"\\;&|<>()`".contains(c);
-    (!after.starts_with(longer)).then_some(text.len() - after.len())
+    let tabs = |c: char| doc.dashed && c == '\t';
+    let after = text.trim_start_matches(tabs).strip_prefix(&doc.word)?;
+    let ends = after.is_empty() || after.starts_with(['\n', ')', '`']);
+    ends.then_some(text.len() - after.len())
 }
 
 // The length of the arithmetic `text` opens with, `((` through `))`, or 0: a `<<` in it is a shift and opens no here-document.

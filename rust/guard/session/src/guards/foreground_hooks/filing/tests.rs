@@ -39,6 +39,7 @@ fn a_filing_is_known_wherever_its_make_stands_and_any_doubt_leaves_the_call_as_i
         format!("bash {at}/adds.sh KIND=docs/tooling TITLE=\"a\""),
         format!("J=\"{at}\"; bash -x ${{J}}/two.sh"),
         "bash adds.sh".to_owned(),
+        format!("cat > {at}/t.sh <<-E\n\tmake tick\n\tE\nbash {at}/t.sh"),
         "make tick; git fetch -q . ; if . ./adds.sh; then true; fi".to_owned(),
     ];
     for cmd in &filings {
@@ -51,6 +52,8 @@ fn a_filing_is_known_wherever_its_make_stands_and_any_doubt_leaves_the_call_as_i
         // a result beside the filing
         "make file-staged && make rust-test CRATE=x".to_owned(),
         wrote("make file-staged\nmake process-format-bundle"),
+        // the word behind a blank ends no script, so the check after it is the script's
+        wrote("make file-staged\n E\nmake process-format-bundle"),
         format!("make tick; bash {at}/test.sh"),
         // a wait, whose end is what the session sent it for
         "make tick; until [ -e /x/red ]; do sleep 20; done".to_owned(),

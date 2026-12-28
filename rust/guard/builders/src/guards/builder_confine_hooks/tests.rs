@@ -779,6 +779,7 @@ fn a_cd_that_may_fail_where_no_tree_stands_is_doubted_for_a_removal_alone() {
 
 // Catches the misread commands of 2026-12-22 to 12-28 (S2632) refused again, each by its form, and a write outside the tree in the same
 // form let through.
+// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
 // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_command_misread_as_a_write_outside_passes() {
@@ -795,6 +796,8 @@ fn a_command_misread_as_a_write_outside_passes() {
         format!("cd {tree}/d; cd {out}; a=$(grep -l x a.log | wc -l); cd - >/dev/null; echo $a | tee n.tsv"),
         format!("cd {out}; for f in a.log; do [ \"$(date -r $f +%F)\" \\> 2026-12-23 ] && cat $f; done"),
         format!("cat > {tree}/t.py <<'E'\nrun \"bash -s <<'E'\necho x\nE\"\necho x >{out}/new\nE"),
+        // the word behind blanks ends no body (S2656)
+        format!("cat > {tree}/t.sh <<'E'\ncat <<E\n  E\necho x >{out}/new\nE"),
         py(&format!("import subprocess\nf='{out}/a.log'\nx=subprocess.run(['tail','-c','9',f],capture_output=True)")),
         py(&format!("x=open('{out}/a.log' if n else '{out}/b.log').read()")),
         py(&format!("R='{out}/a.log'\nx=\"\"\"see %s\"\"\" % R")),
@@ -806,6 +809,7 @@ fn a_command_misread_as_a_write_outside_passes() {
         format!("cd {out}; cd {tree}/d; cd -; touch n.tsv"),
         format!("cd {out}; [ a \\> b ] && echo x > n"),
         format!("cat > {tree}/t.py <<'E'\nE\necho x >{out}/new"),
+        format!("cat > {tree}/t.sh <<-'E'\n\tE\necho x >{out}/new"),
         py(&format!(
             "x=1\nopen('{out}/a.log' if n else '{out}/b.log','a').write('x')"
         )),

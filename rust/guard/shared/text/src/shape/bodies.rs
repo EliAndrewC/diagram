@@ -179,7 +179,7 @@ pub(super) fn runs(before: &str, after: &str, later: &str) -> Runs {
 pub fn blank_text_bodies(cmd: &str, programs: bool) -> String {
     let mut out = String::with_capacity(cmd.len());
     for found in HEREDOC.captures_iter(cmd).map_while(Result::ok) {
-        if let (Some(all), Some(words)) = (found.get(0), found.get(2)) {
+        if let (Some(all), Some(words)) = (found.get(0), found.get(3)) {
             let from = words.end() + 1;
             // `out` is what stands before, its text bodies blanked, so an apostrophe in one opens no quote here
             out.push_str(&cmd[out.len()..all.start()]);

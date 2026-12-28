@@ -51,10 +51,11 @@ fn plain(word: &str, vars: &HashMap<String, String>) -> String {
     })
 }
 
-// The delimiter of the heredoc that `line` opens, and the word of the file its body goes to, empty where it goes to none.
-fn opened(line: &str) -> Option<(String, String)> {
+// The delimiter of the heredoc that `line` opens, whether tabs may stand before it (`<<-`), and the word of the file its body goes to, empty where it goes to none.
+fn opened(line: &str) -> Option<(String, bool, String)> {
     let (before, after) = line.split_once("<<")?;
-    let after = after.trim_start_matches('-').trim_start();
+    let dashed = after.starts_with('-');
+    let after = after.strip_prefix('-').unwrap_or(after).trim_start();
     let end = after.find(|c: char| c.is_whitespace() || ";&|<>()".contains(c));
     let (delimiter, rest) = after.split_at(end.unwrap_or(after.len()));
     let file = [before, rest].into_iter().find_map(|part| {
@@ -63,7 +64,7 @@ fn opened(line: &str) -> Option<(String, String)> {
     });
     let delimiter = delimiter.replace(['"', '\'', '\\'], "");
     let file = file.unwrap_or_default().trim_end_matches(';').to_owned();
-    (!delimiter.is_empty()).then_some((delimiter, file))
+    (!delimiter.is_empty()).then_some((delimiter, dashed, file))
 }
 
 impl Known {
@@ -83,8 +84,11 @@ impl Known {
         }
         let mut lines = text.lines();
         while let Some(line) = lines.next() {
-            if let Some((delimiter, file)) = opened(line) {
-                let body = lines.by_ref().take_while(|l| l.trim() != delimiter);
+            if let Some((delimiter, dashed, file)) = opened(line) {
+                let tabs = |c: char| dashed && c == '\t';
+                let body = lines
+                    .by_ref()
+                    .take_while(|l| l.trim_start_matches(tabs) != delimiter);
                 let body: Vec<&str> = body.collect();
                 all.files.insert(plain(&file, &all.vars), body.join("\n"));
             }
