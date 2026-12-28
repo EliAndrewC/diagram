@@ -111,3 +111,4 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - 2026-12-28, round 2: FAITHFUL.
 - 2026-12-28, after round 2: SC-007 added on the GM's words of that day; round 2's FAITHFUL does not cover it.
 - 2026-12-28, after round 2: comments named in Choices beside tests, by the coordinating session's ruling.
+- 2026-12-28, round 3: FAITHFUL on 6fab9802d5, SC-007 and the comments line covered.
