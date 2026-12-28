@@ -246,6 +246,10 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": ".tooling/logs/setting-trials.jsonl"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
       "name": ".tooling/templates"
     },
     {
@@ -263,6 +267,10 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
       "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "docs/settings"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",

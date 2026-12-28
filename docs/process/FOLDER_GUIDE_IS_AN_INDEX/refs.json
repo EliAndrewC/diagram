@@ -101,7 +101,27 @@
     },
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/looks.jsonl",
+      "name": ".settings/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/looks.jsonl",
+      "name": ".tooling/logs/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/looks.jsonl",
+      "name": "docs/process/question-lists/moves.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/looks.jsonl",
       "name": "map-data/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/looks.jsonl",
+      "name": "S2193"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/looks.jsonl",
+      "name": "S2194"
     },
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/results/2026-12-25T06-37-10Z/commands.txt",
