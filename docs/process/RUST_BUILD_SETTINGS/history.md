@@ -186,3 +186,12 @@
   the task does not change is taken away where such a note stands. Each is given up once.
 - **Measurements**: `measurements/2026-12-27/standalone-s2118-own-copies/results.md`.
 - **Reopens**: 60 s or more a day on a noted copy, by its `replay.js`, or `moved-s` higher than before it.
+
+## The guard's crates stay unoptimized, read over 36 hours (2026-12-27, S1917)
+
+- **Weighed**: the eight crates back at 2, if their suites lost more processor time than their builds saved.
+- **Rejected**: 2: builds from nothing saved some 315 minutes of processor time in 36.5 hours; the suites cost 7 more, 139 by the dearest trial.
+  The guard is 4 to 6% of the pool trees' compile seconds, where it was 21%.
+- **Taken**: `own_crates_unoptimized` stands as it is.
+- **Measurements**: `measurements/2026-12-27/standalone-s1917-guard-at-0/results.md`.
+- **Reopens**: guard crates compiled from nothing less than once in nine suite runs (once in 3.2 now), or a guard suite over twice its time at 2.

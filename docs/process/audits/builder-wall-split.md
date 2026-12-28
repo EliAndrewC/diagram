@@ -19,4 +19,5 @@ and 502 T35, already open, on the process-ident check. Weighed and not taken: mo
 
 S148 read those long builds on 2026-12-26 (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s148-long-builds/results.md`):
 an edit under some 50 crates and crates built from nothing share them about evenly, and the guard's crates, optimized in test builds, are
-30% of their compiler time. S1594 and S1906 take the optimizing out; S1917 reads the day after.
+30% of their compiler time. S1594 and S1906 took the optimizing out, and S1917
+read the 36 hours after: 4 to 6%, and the crates stay unoptimized.

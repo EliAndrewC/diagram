@@ -3,6 +3,7 @@
 - The bound: nothing is compiled, so a run says that the settings hold and not that they still pay. A setting's own trial is timed by the
   `bench.sh` under `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-opt-level-0/`.
 - `2026-11-26/feature-unify/` - compiler runs before and after each library had one feature set.
+- `2026-12-27/standalone-s1917-guard-at-0/` - the guard's eight crates at 0 over 36 hours: what the builds saved and the suites lost.
 - `2026-12-27/standalone-s2118-own-copies/` - why a tree missed libraries the cache held: a copy an earlier task had compiled itself.
 - `2026-12-26/standalone-s1947-filled-cache/` - a cold tree over the cache promotion fills: what it is served, and what the fill adds.
 - `2026-12-26/standalone-s2067-kept-state/` - why promotion missed in the cache what it had stored, and the cost of compiling without kept state.

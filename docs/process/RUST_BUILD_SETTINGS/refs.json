@@ -192,6 +192,10 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S1917"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S1947"
     },
     {
@@ -1369,6 +1373,54 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2067-kept-state/results.md",
       "name": "S2067"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/read.sh",
+      "name": "S148"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/results.md",
+      "name": "S148"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/results.md",
+      "name": "S1594"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/results.md",
+      "name": "S1906"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/results.md",
+      "name": "S1917"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/results.md",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/results.md",
+      "name": "S2033"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/results.md",
+      "name": "S2099"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/results.md",
+      "name": "S2118"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/results.md",
+      "name": "S2173"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/results.md",
+      "name": "S2204"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s1917-guard-at-0/suites.py",
+      "name": "rust/guard"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/missed.sh",
