@@ -1,5 +1,5 @@
 // The checked rule `tested_behaviors_stated`: each test of the code citing a new-layout ident - a Rust `#[test]` of the files found
-// from its citing code, or a guard suite's case - names a rule of the ident's card as `<IDENT>.<rule>`, or the ident's `ident.json`
+// from its citing code, or a guard suite's case - names a rule of the ident's card, or of another decision's, as `<IDENT>.<rule>`, or the ident's `ident.json`
 // lists it `untested_by_design` with why, or the shrink-only baseline counts it; else `check process-idents` refuses its file.
 
 use std::path::Path;
@@ -78,6 +78,28 @@ fn a_test_naming_no_rule_of_the_card_is_refused_at_its_file_and_one_citing_a_rul
     );
     let out = run(&root, &[]);
     assert_eq!(out.code, 0, "{}", out.stderr);
+}
+
+// Code citing two decisions has tests of either: one naming the other's rule passes, whether alone on its line or beside more
+// words, and one naming a rule no card has, or the other decision alone, is refused.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule.
+#[test]
+fn a_test_naming_another_decision_s_rule_passes_and_one_naming_a_rule_no_card_has_is_refused() {
+    let root = repo("pf-tested-another");
+    tested_ident(
+        &root,
+        "// Asserts OTHER_RULE.holds.\n#[test]\nfn of_the_other() {}\n\n// Asserts what it says, OTHER_RULE.holds and more.\n#[test]\nfn in_words() {}\n\n// Asserts OTHER_RULE.gone.\n#[test]\nfn of_no_rule() {}\n\n// Asserts NO_SUCH.holds.\n#[test]\nfn of_no_decision() {}\n\n// Asserts OTHER_RULE alone.\n#[test]\nfn of_no_name() {}\n\n// it holds, OTHER_RULE.holds\n#[test]\nfn in_no_asserts() {}\n",
+    );
+    put(
+        &root,
+        "docs/process/OTHER_RULE/CLAUDE.md",
+        "Another rule\n\n- `holds`: it holds.\n",
+    );
+    let got = tested_problems(&root);
+    assert_eq!(got.len(), 1, "{got:?}");
+    let named = "4 tests of the code citing NEW_RULE names no rule of its card: of_no_rule, of_no_decision, of_no_name, in_no_asserts - ";
+    assert!(got[0].contains(named), "{got:?}");
+    assert!(got[0].contains("or the rule of another decision it does assert"));
 }
 
 // Asserts DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule.

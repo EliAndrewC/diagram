@@ -197,3 +197,16 @@
 - **Rejected**: compiling at the hand-in, which the GM ruled out, and refusing one with no such build, which would cost every change of the
   checks a compile, though few touch what a list holds; the hand-in says it, with the command that mends a list.
 - **Reopens**: a stale list left by a hand-in that said the tree's own build wrote it.
+
+## A test may name another decision's rule (2026-12-28, S2309)
+
+- **Weighed**: a further attempt after S2221, whose line in the builders' rules left 33 of 113 sessions refused in the four hours after it. Not
+  enough, because a plain bug: the check asked a test for a rule of every decision its code cites, where the rule asks for the one it tests.
+- **Taken**: `tests_name_their_rule` counts a rule of any decision that its card names. The baseline fell from 660 tests to 122 by it.
+- **Rejected**: standing tests passed whatever they name: a new citation would then never have them read.
+- **Rejected**: a baseline row or an `untested_by_design` entry written by the check: the first grows what only shrinks, the second gives a
+  reason nobody weighed.
+- **Reopens**: a rule's behavior found tested and unstated under another decision's rule; or over 10 in 100 builder sessions still refused for a
+  test naming no rule (the bar is a GUESS).
+- **Measurements**: the tests refused, by which decision's rule they name.
+  - `measurements/2026-12-28/s2309-test-reds/` - 98 of 141 older tests refused in Rust files named another decision's rule alone.

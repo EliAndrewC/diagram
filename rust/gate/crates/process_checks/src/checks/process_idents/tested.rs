@@ -1,7 +1,8 @@
 // The checked rule `tested_behaviors_stated`: each test of the code citing a new-layout ident says which rule of the ident's card it
 // tests. It does so on a comment line opening `Asserts` (`// Asserts <IDENT>.<rule>.`): a Rust `#[test]` in its doc comment or a body
-// comment, a guard suite's case (`tested/suite.rs`) in a `#` comment of its section or, under no heading, directly above it. Else the
-// test must be listed in the ident's `untested_by_design` in `ident.json` (`{"tests": "<file>", "<file>::<test>" or "<directory>/",
+// comment, a guard suite's case (`tested/suite.rs`) in a `#` comment of its section or, under no heading, directly above it. Or the
+// test names a rule of another decision so, the one it does assert: a file often cites several, and a test of it seldom holds a rule of
+// each (S2309: of 153 older tests refused in four hours, 99 named another decision's rule already). Else the test must be listed in the ident's `untested_by_design` in `ident.json` (`{"tests": "<file>", "<file>::<test>" or "<directory>/",
 // "why": ...}`, which covers every test under it: `untested.rs`), or be counted by the baseline. The check refuses a file with any
 // other test, naming each. A program checks this, and not the `process-format` agent, because the tests' text would be most of the
 // bundle the agent reads, for this one rule.
@@ -142,6 +143,21 @@ pub(super) fn stated(name: &str, card: &[(String, usize)], t: &Listed) -> bool {
         .any(|said| named(name, card, said).is_some())
 }
 
+// Whether the test `t` states a rule of any decision whose card, as it stands under `root`, names it: a name no card has is no rule.
+fn states_another(root: &Path, t: &Listed) -> bool {
+    let word = |c: char| !(c.is_ascii_alphanumeric() || c == '_' || c == '.');
+    t.text
+        .lines()
+        .filter_map(ident_scope::asserted)
+        .flat_map(|said| said.split(word))
+        .filter_map(|w| Some((w.split_once('.')?.0, w)))
+        .filter(|(name, _)| crate::checks::process_coverage::ledger::ident_form(name))
+        .any(|(name, w)| {
+            let card = super::rules::card(root, name, &mut Vec::new());
+            named(name, &card, w).is_some()
+        })
+}
+
 // The line stating `rule` in the test file `file`, a comment of its kind.
 fn form(file: &str, rule: &str) -> String {
     let marker = if file.ends_with(".rs") { "//" } else { "#" };
@@ -216,7 +232,7 @@ pub(super) fn check(
                 covered |= *why;
             }
         }
-        if !covered {
+        if !covered && !states_another(root, t) {
             unstated
                 .entry(t.file.clone())
                 .or_default()
@@ -239,7 +255,7 @@ pub(super) fn check(
             },
             |first| {
                 format!(
-                    "state the rule each asserts on a comment line of its own, {} (one of {}), in a Rust test's doc or body, a suite case's section or, under no heading, the comment directly above it",
+                    "state the rule each asserts on a comment line of its own, {} (one of {}), in a Rust test's doc or body, a suite case's section or, under no heading, the comment directly above it, or the rule of another decision it does assert",
                     form(file, first),
                     rules.join(", ")
                 )

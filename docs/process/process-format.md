@@ -181,7 +181,7 @@ each says what breaks it.
 <!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule -->
 - `tested_behaviors_stated` (checked): each test of the code citing the ident - a Rust `#[test]` of the files found from
   its citing code as the tree stands, never the stored `refs.json` (the file's own tests, its module's `tests.rs` and `tests/`, its parent's `tests/<stem>.rs`, a guard's
-  suite `tests/hooks/test-<guard>.sh`, the guard in the guard crate or a shared one) or a suite's case - names the rule of the card it asserts on a comment line opening `Asserts`: a Rust
+  suite `tests/hooks/test-<guard>.sh`, the guard in the guard crate or a shared one) or a suite's case - names the rule it asserts, the card's or another's, on a comment line opening `Asserts`: a Rust
   test as `// Asserts <IDENT>.<rule>.` in its doc comment or a body comment, a suite case as `# Asserts <IDENT>.<rule>.` in its section (opened by `echo "<n>. ..."` or `# --- ...`). A suite's cases are the calls of the
   helpers it defines to count a pass (`ok`, `check`, `expect_block`) and the passes it counts in place. A test that states no
   rule (a seam, a parser's corner, plumbing) is listed in `ident.json`'s `untested_by_design`, `{"tests": "<file>",

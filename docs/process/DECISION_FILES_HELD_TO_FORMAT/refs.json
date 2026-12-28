@@ -196,6 +196,10 @@
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": "S2309"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "483 T09"
     },
     {
@@ -308,6 +312,10 @@
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs"
     },
     {
@@ -325,6 +333,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
       "name": "S2221"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "S2309"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",
@@ -421,6 +433,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-27/s2221-check-reds/results.md",
       "name": "S2221"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2309-test-reds/results.md",
+      "name": "S2309"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",

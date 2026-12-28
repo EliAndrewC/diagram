@@ -125,13 +125,6 @@
 {"file":"rust/gate/crates/measure/src/measure/sampler.rs","name":"MAX_BYTES","kind":"rust","init":"16 << 20"}
 {"file":"rust/gate/crates/measure/src/measure/sampler.rs","name":"ARGS_CAP","kind":"rust","init":"240"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"OTHER_CPU_CORES","kind":"rust","init":"2.0"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"HOST_DOWN_PCT","kind":"rust","init":"5.0"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"HOST_DOWN_S","kind":"rust","init":"600"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"HOST_UP_PCT","kind":"rust","init":"3.0"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_LINE","kind":"rust","init":"6.0"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_RATE_S","kind":"rust","init":"600"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_DOWN_S","kind":"rust","init":"600"}
-{"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SLOT_UP_S","kind":"rust","init":"600"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"PIDS_UP_S","kind":"rust","init":"600"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/adjust.rs","name":"SEED_BYTES","kind":"rust","init":"1 << 20"}
 {"file":"rust/gate/crates/measure/src/measure/sampler/others.rs","name":"TIMEOUT_MS","kind":"rust","init":"5000"}
