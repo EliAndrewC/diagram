@@ -16,19 +16,19 @@ use crate::rustc::kept::alone;
 use crate::rustc::run::cargo_call;
 use crate::rustc::shared::{own_crates, tool, version, Shared, FILE, ONE_PATH, STEP, WRAPPER};
 
-const SERVED: &str =
+pub(super) const SERVED: &str =
     r#"{"stats":{"cache_hits":{"counts":{"Rust":7}},"cache_misses":{"counts":{"Rust":2}}}}"#;
 
 // A tree with one crate, a home with the cache program installed, and the calls it was asked.
-struct Place {
+pub(super) struct Place {
     root: TempDir,
     home: TempDir,
-    exe: PathBuf,
+    pub(super) exe: PathBuf,
 }
 
 impl Place {
     // Its program exits `code` where it is asked to start, and says `stats` of itself.
-    fn new(code: i32, stats: &'static str) -> Self {
+    pub(super) fn new(code: i32, stats: &'static str) -> Self {
         let (root, home) = (scratch("shared-tree"), scratch("shared-home"));
         let krate = root.join("rust/a");
         std::fs::create_dir_all(krate.join("src")).unwrap();
@@ -59,6 +59,11 @@ impl Place {
         std::fs::write(self.root.join(".git/builder-pool.json"), text).unwrap();
     }
 
+    // The processes its runs see: none, but those a test puts there.
+    pub(super) fn proc(&self) -> PathBuf {
+        self.home.join("proc")
+    }
+
     // A directory of the cache that holds entries.
     fn shelf(&self) -> PathBuf {
         let shelf = self.home.join(".cache/l7r-sccache/cache/a/b");
@@ -67,10 +72,10 @@ impl Place {
     }
 
     fn shared(&self) -> Shared {
-        Shared::of(&self.root, &self.home, &self.home)
+        Shared::of(&self.root, &self.home, &self.home, &self.proc())
     }
 
-    fn world(&self) -> Held<World> {
+    pub(super) fn world(&self) -> Held<World> {
         let world = fakes::world_of(&self.root, fakes::passes);
         let shared = self.shared();
         world.map(|w| World { shared, ..w })
@@ -96,7 +101,7 @@ impl Place {
     }
 
     // Whether a run of the tree as it now stands has the cache.
-    fn has(&self, world: &World) -> bool {
+    pub(super) fn has(&self, world: &World) -> bool {
         let env = self.told(world, &self.shared(), &["check"]);
         env.contains_key("L7R_COMPILE_CACHE")
     }

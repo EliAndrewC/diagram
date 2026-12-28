@@ -23,6 +23,7 @@ mod across;
 mod again;
 mod alive;
 mod assertline;
+mod cache_servers;
 mod changed;
 mod comments;
 mod cover;
@@ -743,7 +744,7 @@ fn world_here(make: String) -> World {
     let [slots, small, critical] = slot::critical::sets(&root, &home);
     let set = std::env::var("CARGO_TARGET_DIR").ok();
     let target = target_of(&home, &name, set.as_deref());
-    let shared = shared::Shared::of(&tree, &slots.dir, &home);
+    let shared = shared::Shared::of(&tree, &slots.dir, &home, Path::new("/proc"));
     World {
         shared,
         slots,

@@ -46,6 +46,10 @@
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/cache_servers.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
     },
@@ -134,6 +138,8 @@
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
@@ -159,7 +165,9 @@
     "rust/gate/crates/lane_tier/src/tiers.rs",
     "rust/gate/crates/lane_tier/src/tiers/off_staging/tests.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/cache_servers.rs",
     "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/cache_servers.rs",
     "rust/gate/crates/trials/src/measure/how_sure.rs",
     "rust/gate/crates/trials/src/measure/how_sure/known.rs",
     "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
@@ -253,11 +261,19 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2151"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "S2158"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "S2175"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2265"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -404,6 +420,10 @@
       "name": "S1686"
     },
     {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "S2265"
+    },
+    {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t10-first-sheets/results.md",
       "name": "docs/settings/sheets"
     },
@@ -466,6 +486,18 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/s1861-how-sure/results.md",
       "name": "S1861"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-28/s2265-cache-servers/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc/cache_servers.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-28/s2265-cache-servers/results.md",
+      "name": "S2242"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-28/s2265-cache-servers/results.md",
+      "name": "S2265"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
@@ -602,8 +634,16 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/cache_servers.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/cache_servers.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/how_sure.rs",

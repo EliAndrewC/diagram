@@ -33,6 +33,7 @@
 // ONE SERVER A RUN, on a socket of its own, started by the first build that asks once it holds its place (0.04 s) and stopped as the
 // run ends: so its counts are the run's alone, written as one `Phase` line ([`STEP`], `hits` and `misses`). A task's are of the crates it did
 // not change, so `hits` of the two is the share of them served. Where the cache is not installed or does not start, a build is a plain one.
+// A run stopped by a signal stops no server: the next to start one ends it (`cache_servers.rs`).
 //
 // WHICH CRATES WERE SERVED (S2005): those counts name no crate, and the cache names one only in a log (any `SCCACHE_LOG`, `off` too, has its server compile and not
 // the wrapper: tried 2026-12-26). So the wrapper marks a unit as served, in its fingerprint's directory, before it asks the cache, and hands the cache [`COMPILER`],
@@ -60,7 +61,7 @@ use serde_json::{json, Value};
 
 use super::kept::{alone, built_from, rel_dir};
 use super::run::{run, Ran};
-use super::{changed, cover, crates, given_back, start, Reply, World};
+use super::{cache_servers, changed, cover, crates, given_back, start, Reply, World};
 
 pub(super) const STEP: &str = "shared-build";
 // The back-out's file, beside the build slots.
@@ -102,6 +103,8 @@ pub(super) struct Shared {
 
 struct Cache {
     exe: PathBuf,
+    // Where the processes are read from (`/proc`).
+    proc: PathBuf,
     dir: PathBuf,
     // Whether the tree is promotion's, which fills it.
     promotion: bool,
@@ -216,8 +219,8 @@ pub(super) fn own_crates(root: &Path) -> String {
 }
 
 impl Shared {
-    // What a run of `tree` has: the cache under `home`, where [`holder`] finds one.
-    pub(super) fn of(tree: &Path, slots: &Path, home: &Path) -> Self {
+    // What a run of `tree` has: the cache under `home`, where [`holder`] finds one. `proc` is where the machine's processes are read.
+    pub(super) fn of(tree: &Path, slots: &Path, home: &Path, proc: &Path) -> Self {
         let off = std::fs::read_to_string(slots.join(FILE)).is_ok_and(|w| w.trim() == "off");
         let base = home.join(".cache/l7r-sccache");
         let exe = base.join(version(PIN)).join("sccache");
@@ -229,6 +232,7 @@ impl Shared {
         Self {
             cache: holder.map(|t| Cache {
                 exe,
+                proc: proc.to_owned(),
                 dir: base.join("cache"),
                 promotion: t.check(),
                 task: !t.reserved(),
@@ -507,6 +511,7 @@ impl Cache {
     }
 
     fn start(&self) -> Option<Server> {
+        cache_servers::end_stranded(&self.proc, SOCKET);
         if self.promotion {
             used(&self.dir);
         }
@@ -517,7 +522,7 @@ impl Cache {
             held: Some(held),
             began: made.unwrap_or_else(|_| SystemTime::now()),
         };
-        let ran = self.ask(&server, &["--start-server"]);
+        let ran = cache_servers::started(&self.proc, &self.exe, &self.settings(&server), SOCKET);
         if ran.code == 0 {
             return Some(server);
         }

@@ -218,3 +218,14 @@
   the runner's among them, would otherwise take some settings for unset. On 2026-12-27 it refused this task's own hand-in so.
 - **Rejected**: the entry kept for its reason: a page of defaults hides the few that were chosen.
 - **Reopens**: a default changed in the code under a setting that had been put back to the old one on purpose.
+
+## The compiler cache's servers hold fewer threads (2026-12-28, S2265)
+
+- **Weighed**: a further attempt after S2151, which measured that these servers fill the process slots and changed nothing: the step down kept as
+  before; the server's threads limited; or the servers nobody can reach ended.
+- **Taken**: the last two, in `action_throttled_not_workers`. A server starts on four cores, so with 22 threads and not 46, then gets all; a run that starts one ends each
+  whose run was stopped by a signal: 7 of 10 were such.
+- **Rejected**: `TOKIO_WORKER_THREADS`: the server does not read it.
+- **Rejected**: a shorter idle time: a launcher's build may ask its server nothing for minutes.
+- **Measurements**: `measurements/2026-12-28/s2265-cache-servers/results.md`.
+- **Reopens**: these servers over 200 threads at one sample in ten of a day.

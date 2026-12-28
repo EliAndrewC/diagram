@@ -103,6 +103,11 @@ pub(in crate::rustc) fn answer(
     env: &BTreeMap<String, String>,
     input: &str,
 ) -> Option<Ran> {
+    // a program started on a few cores is asked as itself
+    let (program, words) = match words {
+        [_, _, exe, words @ ..] if program == "taskset" => (exe.as_str(), words),
+        _ => (program, words),
+    };
     let fake = fakes().get(program).cloned()?;
     if std::fs::read(program).is_ok_and(|b| b.starts_with(b"#!")) {
         return None;
