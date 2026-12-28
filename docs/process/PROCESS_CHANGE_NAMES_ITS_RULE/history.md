@@ -51,23 +51,6 @@
 - **Reopens**: a small change on `develop` for over a day unjudged, or one in ten of those judged there blocked for what should have changed the work, or their shared task
   taking a builder more than 200 minutes a day.
 
-## What the first round would find left out is told before it (2026-12-26, S2095)
-
-- **Weighed**: a further attempt after S2037, not enough because other: it mended the rounds after the first and left the first; after 529 T05, not
-  enough because nothing enforced the rule: an answer that left out what `make rule-history` prints passed `make decide`, and any reason stood for
-  `none`; and after 529 T12, not enough because other: it kept the earlier attempts from the builder for what they cost at its start. **The
-  cause**: what the reviewer checks by a command, the builder is not told before the review is sent.
-- **Weighed**: of 90 first rounds on a rule judged alone 39 were blocked: 32 for an attempt, 12 for `none` (observed 2026-12-26, method: `jq` over
-  `rule_rounds`). Of 111 attempts that the reviewers of 24 of those tasks noted, 40 stand in the part to read first and 35 in the part near
-  (observed 2026-12-26, method: `make rule-history` run again for each).
-- **Taken**: `block_asked` refuses answers that do not name each entry to read first; `another trouble:` before it is enough. The rest of the
-  decision's entries are shown and hold nothing back: most are of other troubles.
-- **Rejected**: the entries printed and nothing refused: question 2 names the command already, and was passed over.
-- **Rejected**: `none` refused outright where a cited rule's file changed: 11 of the 23 first rounds on a `none` passed. **Taken**: `unnamed_refused`
-  asks that the reason name the rule it was weighed against.
-- **Weighed**: the entries that are near by the files' citations. **Rejected**: up to 320 for one task.
-- **Reopens**: a real attempt named as another trouble to pass, or first rounds blocked as often as before for what stands in neither part.
-
 ## The first twenty changes read (2026-12-27, 529 T08)
 
 - **Weighed**: the first twenty by when they finished, or the first twenty whose cost and whose word on what changed were both kept. **Taken**: the
@@ -191,3 +174,12 @@
 - **Measurements**: `measurements/2026-12-28/s2304-decide/results.md`.
 - **Reopens**: a review refused for an attempt that names a file of the work and that `make decide` did not show, or a reviewer who met the change's
   own words in the tree.
+
+## A mark counts in any trigger of the task (2026-12-28, S2335, `finished_change_recorded`)
+
+- **Weighed**: a further attempt after 529 T18, not enough because of a plain bug: it read the first named rule's trigger alone. S2312 marked its
+  figure in `MARKDOWN_SIZE_CAPPED`, which its field did not name, was refused, and reworded its answer to `None` to pass. **The cause**: a work's
+  figures may stand in the triggers of several decisions, and the answer is one.
+- **Taken**: the triggers of the task in every decision are read for the mark. The three figures stay asked of the first rule's alone.
+- **Rejected**: the triggers of the rules the field names: S2312's would be refused still.
+- **Reopens**: a mark in one trigger while the answer names a figure of another.

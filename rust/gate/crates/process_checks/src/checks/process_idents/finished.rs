@@ -72,19 +72,29 @@ fn carried(root: &Path, rule: &Named, changed: &[String], (named, kind): (&str, 
     texts.is_empty() || texts.iter().any(cites)
 }
 
-// The `looks` trigger of the task `id` in `ident`'s `ident.json`.
-fn look_of(root: &Path, ident: &str, id: &str) -> Option<serde_json::Value> {
-    let text = std::fs::read_to_string(root.join(DIR).join(ident).join("ident.json"));
-    let file: serde_json::Value = serde_json::from_str(&text.ok()?).ok()?;
-    let mut all = file["triggers"].as_array()?.iter();
-    all.find(|t| t["kind"] == looks::KIND && t["task"] == id)
+// The `looks` triggers of the task `id` in the `ident.json` of the decision at `dir`.
+fn looks_of(dir: &Path, id: &str) -> Vec<serde_json::Value> {
+    let text = std::fs::read_to_string(dir.join("ident.json")).unwrap_or_default();
+    let file: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
+    let all = file["triggers"].as_array().into_iter().flatten();
+    all.filter(|t| t["kind"] == looks::KIND && t["task"] == id)
         .cloned()
+        .collect()
 }
 
 // Whether `look` marks a figure of its three as one whose miss is ongoing damage.
 fn marked(look: &serde_json::Value) -> bool {
     let mut figures = look["figures"].as_object().into_iter().flatten();
     figures.any(|(_, f)| f["ongoing"] == true)
+}
+
+// Whether any trigger of the task `id` marks a figure, whichever decision holds it: a work that changes two rules marks the figure where that
+// figure stands, and its field may name one of them alone.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded
+fn marked_anywhere(root: &Path, id: &str) -> bool {
+    let dirs = std::fs::read_dir(root.join(DIR)).into_iter().flatten();
+    dirs.flatten()
+        .any(|d| looks_of(&d.path(), id).iter().any(marked))
 }
 
 // What `read` finds in the answers of `task`: in its section of the feature at `dir`, or in that of another of `tasks`, in which it was built.
@@ -118,8 +128,8 @@ struct Answers {
 }
 
 // What the first rule's `looks` trigger of the task `id` lacks in `ident`'s `ident.json`: itself; why no command prints a figure it leaves to a
-// person; the mark of the figure that the task's own answer calls ongoing damage; or the share of past cases. A miss of an unmarked one waits
-// its turn like any other task.
+// person; the mark of the figure that the task's own answer calls ongoing damage, where no other trigger of the task holds it; or the share of
+// past cases. A miss of an unmarked one waits its turn like any other task.
 fn look_owed(root: &Path, rule: &Named, id: &str, answers: &Answers) -> Vec<String> {
     let at = format!("{DIR}/{}/ident.json", rule.ident);
     // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted
@@ -131,20 +141,22 @@ fn look_owed(root: &Path, rule: &Named, id: &str, answers: &Answers) -> Vec<Stri
             looks::PAST
         ))
     };
-    let Some(look) = look_of(root, &rule.ident, id) else {
+    let own = looks_of(&root.join(DIR).join(&rule.ident), id);
+    let Some(look) = own.first() else {
         let trigger = format!("a trigger {{\"kind\": \"{}\", \"task\": \"{id}\", \"rule\": \"{}\", \"figures\": {{\"works\", \"unbroken\", \"used\"}}}} in {at}, the three figures of question 4, a figure no command prints as `by_hand`, with `no_command` saying why none does (docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json holds two)", looks::KIND, rule.rule);
         let share = share(&serde_json::Value::Null);
         return std::iter::once(trigger).chain(share).collect();
     };
     let mut out = Vec::new();
-    let left = unexplained(&look);
+    let left = unexplained(look);
     if !left.is_empty() {
         out.push(format!("a command for `{}` in its trigger in {at}: `target`, `figure` and `above` or `below`; where none can print it, `\"no_command\": \"<why>\"` beside its `by_hand`, which an agent then reads", left.join("`, `")));
     }
-    let said = answers.damage.as_ref().filter(|_| !marked(&look));
-    out.extend(said.map(|said| format!("`\"ongoing\": true` in its trigger in {at}, on the figure whose miss question 6 answers is damage that goes on (\"{said}\"); if none is, open that answer with `None`")));
-    out.extend(share(&look));
-    out.extend(looks::clock::owed(&look).map(|o| format!("in its trigger in {at}, {o}")));
+    let damage = answers.damage.as_ref();
+    let said = damage.filter(|_| !marked_anywhere(root, id));
+    out.extend(said.map(|said| format!("`\"ongoing\": true` in its trigger in {at}, or in another `looks` trigger of the task, on the figure whose miss question 6 answers is damage that goes on (\"{said}\"); if none is, open that answer with `None`")));
+    out.extend(share(look));
+    out.extend(looks::clock::owed(look).map(|o| format!("in its trigger in {at}, {o}")));
     out
 }
 

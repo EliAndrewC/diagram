@@ -126,7 +126,7 @@ well: "<task> was a further attempt after <tasks>" (`make process-changes` count
 ## 6. Which of the figures, if missed, would mean damage that goes on?
 
 - **SETTLED BY**: for each of the three, "ongoing damage", with what would be lost each hour, or "a minor miss". The figure named is marked
-  `"ongoing": true` in its `looks` trigger, or the hand-in is refused: the mark settles how soon a miss is worked on. Where none is, the answer
+  `"ongoing": true` in the `looks` trigger that holds it, or the hand-in is refused: the mark settles how soon a miss is worked on. Where none is, the answer
   opens with "None".
 - **DEEPER WHEN**: work could be lost or stopped with no figure of the three showing it. Then the figure that shows it broke nothing else is the
   wrong one: take one that would.

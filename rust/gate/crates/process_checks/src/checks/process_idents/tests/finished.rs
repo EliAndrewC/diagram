@@ -209,7 +209,7 @@ fn a_figure_called_ongoing_damage_is_marked_in_its_trigger() {
     };
     let named = "The second: a refused hand-in stops work.";
     let why = ask(&sixth("T01", "", named));
-    let wants = "lacks: `\"ongoing\": true` in its trigger in docs/process/NEW_RULE/ident.json, on the figure whose miss question 6 answers is damage that goes on (\"The second: a refused hand-in stops work.\"); if none is, open that answer with `None`";
+    let wants = "lacks: `\"ongoing\": true` in its trigger in docs/process/NEW_RULE/ident.json, or in another `looks` trigger of the task, on the figure whose miss question 6 answers is damage that goes on (\"The second: a refused hand-in stops work.\"); if none is, open that answer with `None`";
     assert!(why.contains(wants), "{why}");
     assert_eq!(ask(&sixth("T01", "", "None: each is a minor miss.")), "");
     // built inside T02's section, whose own answers are not T01's
@@ -227,6 +227,33 @@ fn a_figure_called_ongoing_damage_is_marked_in_its_trigger() {
     // a time that is not said to be one is asked, whatever question 6 answers
     let timed = marks("true, \"target\": \"t\", \"figure\": \"([0-9]+) seconds\"");
     assert!(timed.contains("lacks: in its trigger in docs/process/NEW_RULE/ident.json, on its figure `unbroken`, which reads as a clock time, `\"clock\": true`"), "{timed}");
+}
+
+// Would catch a mark asked for again in the first rule's trigger where the task's other trigger holds it, in a decision its field does not
+// name (S2312 was refused so on 2026-12-28); or another task's mark taken for this one's.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded.
+#[test]
+fn a_mark_in_another_trigger_of_the_task_is_enough() {
+    let root = world("finished-ongoing-elsewhere", "changes NEW_RULE.bites");
+    entry(&root);
+    put(&root, CODE, &cite("// ", "NEW_RULE.bites"));
+    trigger(&root);
+    let plan = sixth("T01", "", "The second: a refused hand-in stops work.");
+    plan_files(&root.join(HOME), format!("# Plan\n\n{plan}"));
+    let other = |ident: &str, kind: &str, task: &str| {
+        let text = format!("{{\"triggers\": [{{\"kind\": \"looks\", \"task\": \"F901.T01\"}}, {{\"kind\": \"{kind}\", \"task\": \"{task}\", \"figures\": {{\"unbroken\": {{\"ongoing\": true}}}}}}]}}");
+        put(&root, &format!("{DIR}/{ident}/ident.json"), &text);
+        asked(&root, "fix")
+    };
+    let wants = "or in another `looks` trigger of the task";
+    assert!(asked(&root, "fix").contains(wants));
+    assert!(other("OTHER_RULE", "looks", "F901.T02").contains(wants));
+    assert!(other("OTHER_RULE", "date", "F901.T01").contains(wants));
+    assert_eq!(other("OTHER_RULE", "looks", "F901.T01"), "");
+    trigger(&root);
+    std::fs::remove_dir_all(root.join(DIR).join("OTHER_RULE")).unwrap();
+    assert!(asked(&root, "fix").contains(wants));
+    assert_eq!(other("NEW_RULE", "looks", "F901.T01"), "");
 }
 
 // Would catch a figure left to a person where a command could print it, which an agent must then read at each look, or one with its reason held.
