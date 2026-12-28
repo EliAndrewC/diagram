@@ -1114,11 +1114,19 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "S137"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
       "name": "S2443"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
       "name": "S2511"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/looks.jsonl",
+      "name": "S2562"
     }
   ],
   "rules": [
