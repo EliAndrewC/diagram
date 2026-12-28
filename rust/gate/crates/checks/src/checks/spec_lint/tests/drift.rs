@@ -12,7 +12,7 @@ use l7r_gate_core::ci::fixtures::task_files;
 const SPEC: &str = "# x\n\n## Summary\n\nA thing.\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n";
 
 // (1) The base's findings read the base's tree: withdrawn text the change itself puts back, whose marker main already holds, is the
-// change's finding under `--delta` and `--touched` alike, and text main already held stays main's.
+// change's finding under `--delta`, and text main already held stays main's.
 // Asserts SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta.
 #[test]
 fn withdrawn_text_the_change_puts_back_is_the_change_s() {
@@ -41,14 +41,12 @@ fn withdrawn_text_the_change_puts_back_is_the_change_s() {
         "specs/open/features/200-ours/spec.md",
         &SPEC.replace("A thing.\n\n## F", "Keep the cobbled lane rule.\n\n## F"),
     );
-    for flag in ["--delta", "--touched"] {
-        let done = cli(&owned(&[flag, &top]));
-        assert_eq!(done.code, 1, "{flag}: {}", done.stdout);
-        let named = done.stdout.contains("spec.md:5: withdrawn text");
-        assert!(named, "{flag}: {}", done.stdout);
-        let one = done.stdout.contains("spec-lint: 1 finding(s)");
-        assert!(one, "{flag}: {}", done.stdout);
-    }
+    let done = cli(&owned(&["--delta", &top]));
+    assert_eq!(done.code, 1, "{}", done.stdout);
+    let named = done.stdout.contains("spec.md:5: withdrawn text");
+    assert!(named, "{}", done.stdout);
+    let one = done.stdout.contains("spec-lint: 1 finding(s)");
+    assert!(one, "{}", done.stdout);
 }
 
 // (2) A criterion runs past the line its bold span closes on, to the next criterion or the paragraph's end.

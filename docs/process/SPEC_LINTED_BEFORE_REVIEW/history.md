@@ -179,3 +179,12 @@
 - **Taken**: the logs' folder by the constant every writer of a log reads, `l7r_text::logs_dir::DIR`, so a later move carries the scan with it.
 - **Rejected**: the new path written out beside the old one: the next move would leave it behind again.
 - **Reopens**: a finding of the check that names a log, or a verbatim record kept outside that folder and the hook fixtures.
+
+## 2026-12-28: the lint leaves the builders (S2274)
+
+- **Weighed**: a further attempt after 462 T629, not enough because other: it stopped a batch from stalling on a figure and no one weighed what
+  each builder paid for it. The lint kept in `make builder-checks`, or asked by validation alone.
+- **Taken**: validation alone, and `touched_files_whole` goes with its `--touched` and `BUILDER_SPEC_LINT`: `make static` already asked the
+  lint of the batch, and one fix-up now mends what once stopped it. 3 red runs in five days, 69.9 minutes of runs in the same days.
+- **Rejected**: kept: a figure with no label breaks nothing on `develop` for the others.
+- **Reopens**: validation's fix-up unable to label a figure, its writer's method lost, three times in a month (a GUESS).

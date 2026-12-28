@@ -54,3 +54,11 @@
   (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2213-small-change/results.md`).
 - **Taken**: `no_doctest`, unchanged, now kept by the build as well: one constant names the word for the run and its three builds.
 - **Reopens**: a crate's test that needs a library or an example built that its test targets do not name.
+
+## 2026-12-28: the form is asked at validation, of every file (S2274)
+
+- **Weighed**: a further attempt after 477 T576 and 477 T580, not enough because other: they asked a change's own lines in the builder, the tree not being swept
+  yet, and no one weighed what each builder paid. The form asked of each builder's own lines, as it stood; or of all of `rust/` by `make static`, once for a batch.
+- **Taken**: the second, for `one_comment_form`: 21 red runs in five days, 20 of them one task's, for 47.9 minutes of runs.
+- **Rejected**: the lines of the batch's own change: the whole tree is clean, and a whole read misses no line whose base is not known.
+- **Reopens**: a marker that a tool missed on `develop` because it stood in a `///`, twice in a month (a GUESS).

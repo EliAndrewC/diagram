@@ -9,7 +9,7 @@ It holds for every comment of every `.rs` file, the tests' included; the scripts
   - A reason is never dropped with the history around it: it stays as a sentence, or moves to the process decision the code cites.
   - `PROCESS:`, `Research:` and `Asserts` lines, and every other marker a tool reads, stay as they are.
 - `one_comment_form`: an item's doc is the `//` run directly above it, a module's header the file's top `//` block with a blank line
-  after it. `make builder-checks` refuses a `///` or `//!` on a line the change wrote; one it found, or one inside a string, passes.
-  Instead: `make comment-form-fix` rewrites exactly those lines (`ALL=1`, every `.rs` file under `rust/`). No escape.
+  after it. `make static` refuses a `///` or `//!` in any tracked `.rs` file under `rust/`; one inside a string passes.
+  Instead: `make comment-form-fix ALL=1` rewrites them all; with no `ALL=1`, those on the lines the change wrote. No escape.
 - `no_doctest`: every test is a `#[test]`; no run asks cargo for a doctest, so one written would never run. One in `///` or
   `//!` is refused by `one_comment_form`; one in `/** */` or `#[doc]` passes unseen.

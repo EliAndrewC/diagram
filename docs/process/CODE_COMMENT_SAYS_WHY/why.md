@@ -10,10 +10,9 @@ Comments were taking much space for little use, and most of what was too much in
     standard is open, the process reviewer's note RN-236.
 - `one_comment_form`: rustdoc's two forms said nothing the plain one does not, and every tool that reads a comment had to read all three.
   The tools now read `//` alone, so a marker written in another form would not be found.
-  - It is asked of the lines a change wrote, so nobody is refused for another's. The hand-in runs no check of its own: it takes only
-    work with a green `make builder-checks`.
-  - The check reads a saved measurement script's added lines as any other's; the rewrite of every file is of `rust/` alone, so the older
-    scripts keep their form. No source gives a reason for either.
+  - It is asked once for all, by validation, since the mend is a mechanical rewrite that needs nobody's judgment. Until then a marker
+    written in another form stands on `develop` unread.
+  - A saved measurement's script is not asked: the check and the rewrite are of `rust/` alone. No source gives a reason.
   - Clippy reads no doc from a `//` comment, so its two lints that ask for an errors and a panics section are off in `rust/Cargo.toml`.
   - A block doc comment (`/** */`) or a `#[doc]` attribute is not looked for. No source says why; none stood under `rust/` at the last run.
 - `no_doctest`: a second kind of test is more to keep for what a plain test does as well, and it runs where neither the coverage nor a

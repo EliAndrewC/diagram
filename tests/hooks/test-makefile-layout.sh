@@ -252,15 +252,15 @@ steps() { # <the delta's kind> <the exits> [a knob]
   ASKED=$(paste -sd, "$T/steps" 2>/dev/null)
 }
 # the delta's base is read first (`rust base`, 490 T43), a read and no check
-QUICK="rust base,rust format,check spec-lint,check md-size,check process-idents,check comment-form"
+QUICK="rust base,rust format,check md-size,check process-idents"
 BUILT="rust test"
 stops() { case $OUT in *"stopped before compiling"*) true ;; *) false ;; esac; }
 steps code ''
 ok "all green: every quick check, then every step that compiles" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
-steps code $'1 check spec-lint\n1 check process-idents'
+steps code $'1 check md-size\n1 check process-idents'
 ok "two quick reds: both printed, every quick check asked, nothing compiled" \
-   '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && case $OUT in *"the check spec-lint red"*"the check process-idents red"*) true ;; *) false ;; esac'
-for red in "rust format" "check spec-lint" "check md-size" "check comment-form"; do
+   '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops && case $OUT in *"the check md-size red"*"the check process-idents red"*) true ;; *) false ;; esac'
+for red in "rust format" "check md-size"; do
   steps code "1 $red"
   ok "$red red alone: the same" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops'
 done
@@ -278,7 +278,7 @@ ok "...a red run's too, its exit kept" '[ "$RC" != 0 ] && [ "$(wc -l < "$T/told"
 now() { echo "$(cd "$Q" && scripts/gates/builder-green.sh tree) $Q"; }
 rm -f "$T/read"; steps code ''
 ok "one reading is handed to every step that asks what changed, and to the test run for its pick alone" \
-   '[ "$RC" = 0 ] && [ "$(wc -l < "$T/read")" = 6 ] && [ "$(sort -u "$T/read")" = "$(now)" ] && [ "$(cat "$T/picked")" = "none $(now)" ]'
+   '[ "$RC" = 0 ] && [ "$(wc -l < "$T/read")" = 4 ] && [ "$(sort -u "$T/read")" = "$(now)" ] && [ "$(cat "$T/picked")" = "none $(now)" ]'
 WAS=$(now); echo 'echo x > "'"$Q"'/formatted.rs"; echo "rust-checks: format --changed: rewrote formatted.rs"' > "$T/formats"
 rm -f "$T/read"; steps code ''; rm -f "$T/formats"
 ok "a file the format rewrote: the steps after it are handed the tree as it then is, its line said" \
@@ -294,7 +294,7 @@ steps code '1 check md-size'
 ok "a red: it is told nothing, and no step after it runs" '[ "$RC" != 0 ] && [ ! -s "$T/word" ] && [ "$ASKED" = "$QUICK" ]'
 steps code '1 check audit-register' BUILDER_AUDIT_REGISTER=1
 ok "the audit register's, on its knob: the same" '[ "$RC" != 0 ] && [ "${ASKED%rust test*}" = "$ASKED" ] && stops'
-steps code $'2 check process-idents\n2 check comment-form'
+steps code '2 check process-idents'
 ok "a usage exit of an older binary is skipped, and the builds run" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && ! stops'
 # S164: a kept build without the tree's own edit of the feature sets' list refuses falsely, so its red is shown and not counted there alone
 unasked() { case $OUT in *"feature-sets (above) does not count here"*) true ;; *) false ;; esac; }
@@ -331,7 +331,7 @@ steps code '1 rust test' BUILDER_LINT=1
 ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'
 steps comments ''
 ok "a comment-only delta: the quick checks, nothing compiled" '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK" ]'
-steps comments '1 check spec-lint'
+steps comments '1 check md-size'
 ok "a comment-only delta's red: red, no build spoken of" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && ! stops'
 # 516 T01: each green is kept for the hand-in, which asks nothing again: the tree it read and its crates; a red keeps none
 GREEN=$(g -C "$Q" rev-parse --absolute-git-dir)/builder-green
@@ -347,21 +347,23 @@ OUT=$(cd "$Q" && BEGAN=$BEGAN PATH="$MV:$PATH" scripts/gates/builder-green.sh re
 ok "two greens recorded at once: neither fails" '[ "$RC" = 0 ] && [ -z "$OUT" ] && [ "$(tail -1 "$GREEN")" = "$BEGAN one" ]'
 # S1831: a plan section written while the tests run. Would catch a green of the code lost for it, and one kept over code that moved.
 # Asserts CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green.
-AGAIN="check spec-lint,check md-size,check process-idents,check comment-form"; mkdir -p "$Q/specs"
+AGAIN="check md-size,check process-idents"; mkdir -p "$Q/specs"
 kept_now() { [ "$(tail -1 "$GREEN")" = "$(cd "$Q" && scripts/gates/builder-green.sh tree) rust/gate" ]; }
 rm -f "$GREEN"; echo '[ "$step" != "rust test" ] || echo a >> specs/plan.md' > "$T/during"; steps code ''
 ok "a document moved while the tests ran: the quick checks asked again, the crate not, and the green is of what stands" \
    '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT,$AGAIN" ] && kept_now'
-rm -f "$GREEN"; echo 'case "$step" in "rust test") echo a >> specs/plan.md; echo "1 check spec-lint" > "'"$T"'/exits" ;; esac' > "$T/during"; steps code ''
+rm -f "$GREEN"; echo 'case "$step" in "rust test") echo a >> specs/plan.md; echo "1 check md-size" > "'"$T"'/exits" ;; esac' > "$T/during"; steps code ''
 ok "a red in the document then: red, the crate keeping its own green" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,$AGAIN" ] && [ "$(sed "s/^[0-9a-f]* //" "$GREEN")" = "--tests rust/gate" ]'
 rm -f "$GREEN"; echo 'case "$step" in "rust test" | "check md-size") echo a >> specs/plan.md ;; esac' > "$T/during"; steps code ''
 ok "a document that never stands still: red after three more looks" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,$AGAIN,$AGAIN,$AGAIN" ] && case $OUT in *"once the files stand still"*) true ;; *) false ;; esac'
 rm -f "$GREEN"; echo '[ "$step" != "rust test" ] || echo a >> rust/new.rs' > "$T/during"; steps code ''
 ok "code that moved: red, nothing asked again and no green" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && [ ! -e "$GREEN" ]'
 rm -f "$T/during" "$Q/rust/new.rs" "$Q/specs/plan.md"
-rm -f "$T/steps"; run "$Q" builder-checks; ASKED=$(paste -sd, "$T/steps")
+# S2274: would catch the kind of the change asked where nothing compiles whatever the answer
+rm -f "$T/steps" "$T/read"; run "$Q" builder-checks; ASKED=$(paste -sd, "$T/steps")
 ok "no crate named: the quick checks but the format, nothing compiled, said, and a green naming none" \
    '[ "$RC" = 0 ] && [ "$ASKED" = "${QUICK/rust format,/}" ] && case $OUT in *"nothing was compiled or tested"*) true ;; *) false ;; esac && [ "$(tail -1 "$GREEN" | wc -w)" = 1 ]'
+ok "...and what kind of change it is is not asked: the two checks alone read the tree" '[ "$(wc -l < "$T/read")" = 2 ]'
 # S2230: a green that still stands is said and nothing runs. Would catch a run of every check for a task's own section, or one left out.
 # Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
 again() { rm -f "$T/steps"; run "$Q" builder-checks "$@"; }

@@ -79,17 +79,17 @@
     },
     {
       "step": "builder-checks: rust comments",
-      "does": "tells a change of comments alone from one of code",
+      "does": "tells a change of comments alone from one of code, only where CRATE= is given",
       "catches": "a compile for a change that needs none",
       "seen": "not counted: the step stood before this list",
       "minutes_day": 4.0,
       "gb_min_day": 0,
       "gb_min_measured": 1.1,
-      "runs_day": 620,
+      "runs_day": 671,
       "waited": "not measured",
-      "measured": "2026-12-27, 620 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-27). Its 1.1 GB-min stand in gb_min_measured and not in gb_min_day, since this step was refused and a refused row that states more stops every promotion; a busy day took 44.0 min over 2153 runs, 2026-12-26 (S2084)",
-      "later": "The test run already reads the same delta and could answer this itself, only where CRATE= is named. With no CRATE= nothing compiles whatever the answer. The GM's wish of 2026-12-15 that comments compile nothing would still be met, and nothing is lost.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2274 acts on (S2256)",
+      "measured": "2026-12-28 to 14:50Z, by the clock: 5.9 minutes over the 671 runs given CRATE=; the 517 runs given none, 4.4 minutes more, ask it no longer (S2274). minutes_day is 2026-12-27's 4.0, since a refused row that states more stops every promotion",
+      "later": "Promotion compiles anyway: what is spared is the builder's own compile, on the GM's words of 2026-12-15, so only the builder's run can ask it. The test run cannot ask it for itself: starting that run may compile the tree's own l7r-rust, which a change of comments is not to do.",
+      "approved": "refused by its first reader (S2256) and narrowed by S2274 to the runs that would compile; the new answers wait for a reader",
       "logged": [
         "builder-checks:comments"
       ],
@@ -106,15 +106,15 @@
     {
       "step": "builder-checks: rust format",
       "does": "formats the changed Rust files",
-      "catches": "a red on format alone",
-      "seen": "3 of the six smallest tasks measured on 2026-11-28 ran again for format alone",
-      "minutes_day": 19.1,
+      "catches": "a file that does not parse, or that a mod line names and nobody wrote, before the run waits for a build slot; and it leaves the tests and lint a formatted text",
+      "seen": "39 red runs on 2026-12-28 to 14:50Z, 97 on 2026-12-26 (the event log, S2274)",
+      "minutes_day": 8,
       "gb_min_day": 16.1,
       "runs_day": 7668,
       "waited": "not measured",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22). 7668 runs. Left at that day, since this step was refused and a refused row that states more stops every promotion: 34.3 min and 20.0 GB-min over 10350 runs on 2026-12-26 (S2084)",
-      "later": "The commit hook already formats every staged Rust file at the hand-in, and validation runs format --check. Lost: a syntax error is told by the compile, after any slot wait, instead of in under a second, and the hook must format texts it now skips as known.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2274 acts on (S2256)",
+      "measured": "2026-12-28 to 14:50Z, by the clock from a run's first format line to its last: 5.0 minutes over 671 runs, some 8 a day; the 19.1 before added up crates formatted side by side (S2274). gb_min_day is 2026-12-22's",
+      "later": "The commit hook and validation could format. But the 39 runs would each have waited for a slot, 17 s in the mean, and compiled, 9 s at the median when red: about 17 minutes against 5. The hook skips the texts this found formatted, so it would pay for them.",
+      "approved": "refused by its first reader (S2256) on minutes since cut and summed twice; kept by S2274 on these, which wait for a reader",
       "logged": [
         "builder-checks:format"
       ],
@@ -126,33 +126,6 @@
         "by": "a54f09726edf69bb8",
         "on": "2026-12-28",
         "key": "0384b4480ea37797"
-      }
-    },
-    {
-      "step": "builder-checks: check spec-lint",
-      "does": "reads the spec files the change touches",
-      "catches": "an unlabeled figure in a spec",
-      "seen": "2 tasks, 14 figures, on 2026-12-01; 3 red runs of 6,064 from 2026-12-23 to 28, by the reader's count",
-      "minutes_day": 4.2,
-      "gb_min_day": 0,
-      "gb_min_measured": 1.5,
-      "runs_day": 652,
-      "waited": "not measured",
-      "measured": "2026-12-27, 652 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-27). Its 1.5 GB-min stand in gb_min_measured and not in gb_min_day, since this step was refused and a refused row that states more stops every promotion; a busy day took 21.8 min over 2184 runs, 2026-12-26 (S2084)",
-      "later": "Validation's make static already runs spec-lint --delta once for the batch, and the lane gives its findings to one fix-up instead of ejecting. Lost: an unlabeled figure stands on develop until then, and the mender must ask its writer how it was measured.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2274 acts on (S2256)",
-      "logged": [
-        "builder-checks:check:spec-lint"
-      ],
-      "should": 0.06,
-      "should_sum": "a start 0.05, one or two spec files of 20 KB read 0.01; what changed is asked once a run, on green-tree's row (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
-      "takes": 0.94,
-      "task": "S2274",
-      "judged": {
-        "verdict": "refuse",
-        "by": "a54f09726edf69bb8",
-        "on": "2026-12-28",
-        "key": "c379f985017c4fc4"
       }
     },
     {
@@ -254,33 +227,6 @@
         "by": "a8857759e39c40a4c",
         "on": "2026-12-28",
         "key": "ef071401e77f67ae"
-      }
-    },
-    {
-      "step": "builder-checks: check comment-form",
-      "does": "reads the changed lines' comment form",
-      "catches": "a /// or //! comment",
-      "seen": "1 red run of 2,835 on 2026-12-26 and 27 (the event log); 21 in 2 tasks from 2026-12-23 to 28, by the reader's count",
-      "minutes_day": 3.4,
-      "gb_min_day": 0,
-      "gb_min_measured": 1.9,
-      "runs_day": 652,
-      "waited": "not measured",
-      "measured": "2026-12-27, 652 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-27). Its 1.9 GB-min stand in gb_min_measured and not in gb_min_day, since this step was refused and a refused row that states more stops every promotion; a busy day took 13.7 min over 2183 runs, 2026-12-26 (S2084)",
-      "later": "Validation could run make comment-form-fix ALL=1 once for the batch, a mechanical rewrite that needs nobody's judgment; make static has no such step today and would need it. Lost: until then a marker written in a `///` comment is not seen by the tools that read `//` alone.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2274 acts on (S2256)",
-      "logged": [
-        "builder-checks:check:comment-form"
-      ],
-      "should": 0.06,
-      "should_sum": "a start 0.05, the changed lines read 0.01; what changed is asked once a run, on green-tree's row (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
-      "takes": 0.84,
-      "task": "S2274",
-      "judged": {
-        "verdict": "refuse",
-        "by": "a54f09726edf69bb8",
-        "on": "2026-12-28",
-        "key": "88f8c6c36417bad8"
       }
     },
     {

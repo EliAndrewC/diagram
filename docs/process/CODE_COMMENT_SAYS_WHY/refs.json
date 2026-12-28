@@ -26,6 +26,10 @@
       "citation": "// PROCESS: CODE_COMMENT_SAYS_WHY.no_doctest"
     },
     {
+      "file": "scripts/gates/static-run.sh",
+      "citation": "# PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form"
+    },
+    {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form"
     }
@@ -52,6 +56,7 @@
     "rust/gate/crates/rustc/src/rustc/run.rs",
     "rust/gate/crates/rustc/src/rustc/side.rs",
     "rust/gate/crates/rustc/src/rustc/tests/side.rs",
+    "scripts/gates/static-run.sh",
     "scripts/make/builder-checks.mk"
   ],
   "names": [
@@ -62,6 +67,10 @@
     {
       "file": "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
       "name": "S2213"
+    },
+    {
+      "file": "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
+      "name": "S2274"
     },
     {
       "file": "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
@@ -164,6 +173,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/side.rs",
       "rule": "CODE_COMMENT_SAYS_WHY.no_doctest"
+    },
+    {
+      "file": "scripts/gates/static-run.sh",
+      "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
     },
     {
       "file": "scripts/make/builder-checks.mk",

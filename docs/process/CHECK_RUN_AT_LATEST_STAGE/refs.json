@@ -87,6 +87,10 @@
     },
     {
       "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.earlier_only_if_develop_breaks"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {
@@ -182,15 +186,7 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "docs/process/audits/builder-checks-comment-skip.md"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "docs/process/audits/builder-dependents-tests.md"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "docs/process/audits/check-tier-checks.md"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -198,15 +194,7 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "docs/process/audits/declined-repository-questions-at-hand-in.md"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S862"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "S1513"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -246,7 +234,23 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "464 T153"
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S2320"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "462 T629"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "477 T576"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -254,15 +258,7 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "485 T59"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "496 T35"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "501 T01"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -274,26 +270,86 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "516 T19"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
-      "name": "516 T51"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "525 T02"
     },
     {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "docs/process/audits/builder-checks-comment-skip.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "docs/process/audits/builder-dependents-tests.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "docs/process/audits/check-tier-checks.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "docs/process/audits/declined-repository-questions-at-hand-in.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "S1513"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "S1747"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "S1831"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "464 T153"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "485 T58"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "485 T59"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "496 T35"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "501 T01"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "516 T03"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "516 T19"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "516 T51"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+      "name": "525 T02"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
       "name": "525 T03"
     },
     {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
       "name": "528 T08"
     },
     {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
       "name": "528 T96"
     },
     {
@@ -359,6 +415,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S2230"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S2274"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-15/485-t59-comment-cost/phases.sh",
@@ -737,6 +797,14 @@
       "name": "S2230"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s2274-four-steps/results.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s2274-four-steps/results.md",
+      "name": "S2274"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/builds.py",
       "name": "rust/gate"
     },
@@ -1029,6 +1097,10 @@
     {
       "file": "scripts/make/builder-checks.mk",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.earlier_only_if_develop_breaks"
     },
     {
       "file": "scripts/make/builder-checks.mk",

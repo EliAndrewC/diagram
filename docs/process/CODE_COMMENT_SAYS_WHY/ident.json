@@ -28,7 +28,7 @@
     }
   ],
   "enforcement": [
-    {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/comment_form.rs refuses a doc marker on a line the change wrote, and rewrites it"},
+    {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/comment_form.rs refuses a doc marker under rust/ in make static, and rewrites it"},
     {"kind": "tool", "what": "rust/gate/crates/rustc/src/rustc/run.rs and side.rs run a crate's test targets alone, so no doctest is asked for"}
   ],
   "self_assessment": [

@@ -66,6 +66,8 @@ step "rust dead"                      "$G" rust dead
 step "check spec-lint --selftest"     "$G" check spec-lint --selftest
 # PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
 step "check spec-lint --delta"        "$G" check spec-lint --delta .
+# PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form
+step "check comment-form --tree"      "$G" check comment-form --tree "$ROOT"
 step "check audit-register --selftest" "$G" check audit-register --selftest
 # PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
 step "check audit-register --delta"   "$G" check audit-register --delta "$ROOT"

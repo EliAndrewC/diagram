@@ -71,7 +71,7 @@
     },
     "check-comment-form": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/comment_form.rs (`l7r-gate check comment-form`, make builder-checks and make comment-form-fix) - a refusing check: a `///` or `//!` the delta adds; --fix rewrites it to `//`; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/comment_form.rs (`l7r-gate check comment-form`, a step of make static, and make comment-form-fix) - a refusing check: a `///` or `//!` in a Rust file under rust/; --all rewrites each to `//`, --fix those the delta adds; each run recorded passed or refused"
     },
     "check-pipe-race": {
       "kind": "check",

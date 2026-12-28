@@ -1,10 +1,11 @@
-// One Rust comment form, plain `//`, asked of what a change wrote: more than one way of doing a thing costs a project over time. A comment
+// One Rust comment form, plain `//`: more than one way of doing a thing costs a project over time. A comment
 // run directly above an item is its doc, and the block at the top of a file is the module's header (`l7r_gate_comments::comment_form`).
 //
-// - `--delta` refuses each real `///` or `//!` (never one in a string literal) on a line the delta adds to a `.rs` file. Its base is the
-//   hand-in's (`L7R_DELTA_BASE`), else the merge base with `develop`, so only the change's own lines are judged;
-// - `--fix` rewrites those lines to `//`, the fix the refusal names;
-// - `--all` rewrites every tracked `.rs` file under `rust/`.
+// - `--tree`, a step of `make static`, refuses each real `///` or `//!` (never one in a string literal) in a tracked `.rs` file under
+//   `rust/`;
+// - `--all` rewrites them all, the fix the refusal names;
+// - `--fix` rewrites those on a line the delta adds to a `.rs` file. Its base is the hand-in's (`L7R_DELTA_BASE`), else the merge base
+//   with `develop`, so only the change's own lines are touched.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -51,11 +52,10 @@ fn added(root: &Path) -> Added {
     out
 }
 
-// Each real `///` or `//!` on a line the change added: (path, line, marker).
-// PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form
-fn found(root: &Path) -> Vec<(String, usize, &'static str)> {
+// Each real `///` or `//!` on the lines `asked` of each path: (path, line, marker).
+fn found(root: &Path, asked: Added) -> Vec<(String, usize, &'static str)> {
     let mut out = Vec::new();
-    for (path, lines) in added(root) {
+    for (path, lines) in asked {
         let source = std::fs::read_to_string(root.join(&path)).unwrap_or_default();
         for (line, _, mark) in doc_marks(&source) {
             if lines.as_ref().is_none_or(|l| l.contains(&line)) {
@@ -97,7 +97,7 @@ fn rewritten(root: &Path, path: &str, rewrite: &dyn Fn(&str) -> String) -> bool 
     new != source && std::fs::write(&at, new).is_ok()
 }
 
-// `l7r-gate check comment-form --delta | --fix | --all [ROOT]`.
+// `l7r-gate check comment-form --tree | --fix | --all [ROOT]`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let root = std::fs::canonicalize(
         args.iter()
@@ -106,16 +106,17 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     )
     .unwrap_or_default();
     let has = |flag: &str| args.iter().any(|a| a == flag);
+    let tracked = || git_z(&root, &["ls-files", "-z", "--", "rust/*.rs"]).unwrap_or_default();
     if has("--all") {
-        let files = git_z(&root, &["ls-files", "-z", "--", "rust/*.rs"]).unwrap_or_default();
+        let files = tracked();
         let changed = files.iter().filter(|f| rewritten(&root, f, &swept)).count();
         return Outcome::out(format!(
             "check-comment-form: {changed} of {} Rust file(s) under rust/ swept to the one comment form, `//`\n",
             files.len()
         ));
     }
-    let bad = found(&root);
     if has("--fix") {
+        let bad = found(&root, added(&root));
         let mut by_file: BTreeMap<&str, BTreeSet<usize>> = BTreeMap::new();
         for (path, line, _) in &bad {
             by_file.entry(path).or_default().insert(*line);
@@ -129,24 +130,28 @@ pub(super) fn cli(args: &[String]) -> Outcome {
             by_file.len()
         ));
     }
-    if !has("--delta") {
+    if !has("--tree") {
         return Outcome::usage(
-            "usage: l7r-gate check comment-form --delta | --fix | --all [ROOT]\n",
+            "usage: l7r-gate check comment-form --tree | --fix | --all [ROOT]\n",
         );
     }
+    // PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form
+    let files = tracked();
+    let read = files.len();
+    let bad = found(&root, files.into_iter().map(|f| (f, None)).collect());
     if bad.is_empty() {
-        return Outcome::out(
-            "check-comment-form: no `///` or `//!` on a line this change wrote\n".to_owned(),
-        );
+        return Outcome::out(format!(
+            "check-comment-form: no `///` or `//!` in the {read} Rust file(s) under rust/\n"
+        ));
     }
     let named: Vec<String> = bad
         .iter()
         .map(|(path, line, mark)| format!("{path}:{line}: `{mark}`"))
         .collect();
     Outcome::refuse(format!(
-        "{}\n\ncheck-comment-form: {} line(s) this change wrote open with `///` or `//!`. One Rust comment form, plain `//` (477 T576, \
-         the GM 2026-12-15): an item's doc is the `//` run directly above it, a module's header the file's top `//` block with a \
-         blank line after it. Fix: make comment-form-fix (rewrites exactly these lines), then run this again.\n",
+        "{}\n\ncheck-comment-form: {} line(s) open with `///` or `//!`. One Rust comment form, plain `//` (477 T576, the GM 2026-12-15): \
+         an item's doc is the `//` run directly above it, a module's header the file's top `//` block with a blank line after it. \
+         Fix: make comment-form-fix ALL=1 (rewrites them all, a mechanical change), then run this again.\n",
         named.join("\n"),
         bad.len()
     ))

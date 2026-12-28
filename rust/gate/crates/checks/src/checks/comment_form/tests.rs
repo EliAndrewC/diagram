@@ -13,7 +13,7 @@ fn read(dir: &std::path::Path, rel: &str) -> String {
 
 // Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
 #[test]
-fn a_doc_marker_the_change_wrote_is_refused_and_one_it_found_or_quoted_is_not() {
+fn the_fix_rewrites_a_doc_marker_the_change_wrote_and_none_it_found_or_quoted() {
     let dir = repo("comment-form");
     put(
         &dir,
@@ -23,7 +23,6 @@ fn a_doc_marker_the_change_wrote_is_refused_and_one_it_found_or_quoted_is_not() 
     put(&dir, "notes.md", "/// not rust\n");
     commit(&dir);
     based(&dir);
-    assert_eq!(run(&dir, "--delta").code, 0);
     put(
         &dir,
         "rust/a.rs",
@@ -31,21 +30,8 @@ fn a_doc_marker_the_change_wrote_is_refused_and_one_it_found_or_quoted_is_not() 
     );
     put(&dir, "rust/new.rs", "//! a new file\nfn n() {}\n");
     put(&dir, "notes.md", "/// not rust\n/// still not\n");
-    let got = run(&dir, "--delta");
-    assert_eq!(got.code, 1);
-    assert!(
-        got.stderr.starts_with(
-            "rust/a.rs:5: `///`\nrust/new.rs:1: `//!`\n\ncheck-comment-form: 2 line(s)"
-        ),
-        "{}",
-        got.stderr
-    );
-    assert!(got.stderr.contains("make comment-form-fix"));
     let told = reading(&dir);
-    let by_read = l7r_base::untracked::given(&told, || run(&dir, "--delta"));
-    assert_eq!(by_read.stderr, got.stderr);
-    // the fix rewrites exactly those lines, and the check then passes
-    let fixed = run(&dir, "--fix");
+    let fixed = l7r_base::untracked::given(&told, || run(&dir, "--fix"));
     assert_eq!(
         fixed.stdout,
         "check-comment-form: 2 line(s) in 2 file(s) rewritten to `//`\n"
@@ -55,10 +41,9 @@ fn a_doc_marker_the_change_wrote_is_refused_and_one_it_found_or_quoted_is_not() 
         "//! the old header\n\n/// an old doc\nfn a() {}\n// a new doc\nfn b() {}\n// a plain one\nconst C: &str = \"/// quoted\";\n"
     );
     assert_eq!(read(&dir, "rust/new.rs"), "// a new file\nfn n() {}\n");
-    assert_eq!(
-        run(&dir, "--delta").stdout,
-        "check-comment-form: no `///` or `//!` on a line this change wrote\n"
-    );
+    // nothing is left of the change's own
+    let left = run(&dir, "--fix").stdout;
+    assert!(left.contains(" 0 line(s) in 0 file(s)"), "{left}");
 }
 
 // Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
@@ -75,14 +60,42 @@ fn the_hand_in_s_named_base_is_the_delta_s_and_a_flag_is_asked() {
     );
     commit(&dir);
     // no origin/main: the delta is read from HEAD, so a committed line is no change's
-    assert_eq!(run(&dir, "--delta").code, 0);
-    let named = l7r_gate_core::delta_base::with(at.trim(), || run(&dir, "--delta"));
-    assert!(
-        named.stderr.starts_with("rust/a.rs:3: `///`\n"),
-        "{}",
-        named.stderr
+    let none = run(&dir, "--fix").stdout;
+    assert!(none.contains(" 0 line(s) in 0 file(s)"), "{none}");
+    let named = l7r_gate_core::delta_base::with(at.trim(), || run(&dir, "--fix"));
+    assert!(named.stdout.contains(" 1 line(s) in 1 file(s)"));
+    assert_eq!(
+        read(&dir, "rust/a.rs"),
+        "/// before the base\nfn a() {}\n// after it\nfn b() {}\n"
     );
     assert_eq!(cli(&[]).code, 2);
+}
+
+// Would catch a marker that validation passes because no change of its batch is told of, and a quoted one refused.
+// Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
+#[test]
+fn every_tracked_rust_file_is_asked_and_the_sweep_answers_the_refusal() {
+    let dir = repo("comment-form-tree");
+    put(&dir, "rust/a.rs", "//! a header\n\n// plain\nfn a() {}\n");
+    put(
+        &dir,
+        "rust/b.rs",
+        "const B: &str = \"/// quoted\";\n/// a doc\nfn b() {}\n",
+    );
+    put(&dir, "docs/d.rs", "/// outside rust/\n");
+    commit(&dir);
+    let got = run(&dir, "--tree");
+    assert_eq!(got.code, 1);
+    let names = "rust/a.rs:1: `//!`\nrust/b.rs:2: `///`\n\ncheck-comment-form: 2 line(s)";
+    assert!(got.stderr.starts_with(names), "{}", got.stderr);
+    assert!(got.stderr.contains("make comment-form-fix ALL=1"));
+    run(&dir, "--all");
+    let clean = run(&dir, "--tree");
+    assert_eq!(clean.code, 0);
+    assert_eq!(
+        clean.stdout,
+        "check-comment-form: no `///` or `//!` in the 2 Rust file(s) under rust/\n"
+    );
 }
 
 // Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
@@ -127,16 +140,16 @@ fn a_file_that_cannot_be_read_is_left_and_counted_unchanged() {
     assert!(!dir.join("rust/missing.rs").exists());
 }
 
-// Would catch an added line that opens as a diff's header does taken for the next file's name, a doc marker after it passed.
+// Would catch an added line that opens as a diff's header does taken for the next file's name, a doc marker after it left.
 // Asserts CODE_COMMENT_SAYS_WHY.one_comment_form.
 #[test]
-fn a_doc_marker_after_a_line_that_opens_with_plus_signs_is_refused() {
+fn a_doc_marker_after_a_line_that_opens_with_plus_signs_is_rewritten() {
     let dir = repo("comment-form-plus");
     put(&dir, "rust/a.rs", "const A: &str = \"\n\";\nfn a() {}\n");
     commit(&dir);
     based(&dir);
     let text = "const A: &str = \"\n++ b/none\n\";\nfn a() {}\n/// a new doc\nfn b() {}\n";
     put(&dir, "rust/a.rs", text);
-    let got = run(&dir, "--delta").stderr;
-    assert!(got.starts_with("rust/a.rs:5: `///`\n\n"), "{got}");
+    let got = run(&dir, "--fix").stdout;
+    assert!(got.contains(" 1 line(s) in 1 file(s)"), "{got}");
 }

@@ -662,127 +662,6 @@ fn a_lint_reads_each_file_once_flat_and_split() {
     }
 }
 
-// `--touched ROOT` judges the whole of each spec file the delta touches. A builder's base (develop, staging) may already hold another
-// task's unlabeled figure in a research.md the work then edits and keeps it in: `--delta` subtracts it as the base's and says nothing,
-// and the push's checks then refuse it. A file the work does not touch is left alone, whether another feature's research.md or this
-// feature's while the work edits only its tasks.md.
-// Asserts SPEC_LINTED_BEFORE_REVIEW.touched_files_whole.
-#[test]
-fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
-    let root = scratch("spec-lint-touched");
-    for n in ["200-ours", "201-other"] {
-        task_files(
-            &root.join(format!("specs/open/features/{n}")),
-            "- [ ] T01 do the thing (FR-001)\n",
-        );
-        put(&root, &format!("specs/open/features/{n}/spec.md"), "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
-        put(
-            &root,
-            &format!("specs/open/features/{n}/research.md"),
-            "# R\n\nThe gate ran 40 s.\n",
-        );
-    }
-    git(&root, &["init", "-q", "-b", "main"]);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "the base, its figures unlabeled"]);
-    let base = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
-    let top = root.display().to_string();
-    let at = |args: &[&str]| l7r_gate_core::delta_base::with(base.trim(), || cli(&owned(args)));
-    // the work edits only ours' tasks.md: its research.md is not the work's
-    task_files(
-        &root.join("specs/open/features/200-ours"),
-        "- [ ] T01 do the thing (FR-001)\n- [ ] T02 another (FR-001)\n",
-    );
-    assert_eq!(at(&["--touched", &top]).code, 0);
-    // the work edits ours' research.md and keeps the base's figure: --delta is silent, --touched names it, and not the other's
-    put(
-        &root,
-        "specs/open/features/200-ours/research.md",
-        "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n",
-    );
-    assert_eq!(at(&["--delta", &top]).code, 0);
-    let done = at(&["--touched", &top]);
-    assert_eq!(done.code, 1, "{}", done.stdout);
-    assert!(
-        done.stdout.contains(
-            "open/features/200-ours/research.md:3: the figure '40 s' carries no `m:<key>`"
-        ),
-        "{}",
-        done.stdout
-    );
-    assert!(!done.stdout.contains("201-other"), "{}", done.stdout);
-    assert!(
-        done.stdout.contains("spec-lint: 1 finding(s)"),
-        "{}",
-        done.stdout
-    );
-}
-
-// `--touched` refuses the findings of a touched spec file less what `develop` already
-// holds in it. A figure `develop` holds, in a file the work edits, is not the work's, whatever main lacks. A figure on the builder's
-// base (`staging`) and not on `develop` still is, and so is the work's own.
-// Asserts SPEC_LINTED_BEFORE_REVIEW.touched_files_whole.
-#[test]
-fn touched_subtracts_what_develop_already_holds() {
-    let root = scratch("spec-lint-touched-main");
-    task_files(
-        &root.join("specs/open/features/200-ours"),
-        "- [ ] T01 do the thing (FR-001)\n",
-    );
-    put(&root, "specs/open/features/200-ours/spec.md", "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
-    put(
-        &root,
-        "specs/open/features/200-ours/research.md",
-        "# R\n\nNothing.\n",
-    );
-    git(&root, &["init", "-q", "-b", "main"]);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "main, with no figure"]);
-    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    let figure = "# R\n\nThe gate ran 40 s.\n";
-    put(&root, "specs/open/features/200-ours/research.md", figure);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "develop, its figure unlabeled"]);
-    git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
-    let top = root.display().to_string();
-    let touched = || cli(&owned(&["--touched", &top]));
-    // the work edits research.md and leaves develop's figure alone: nothing is the work's
-    put(
-        &root,
-        "specs/open/features/200-ours/research.md",
-        "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n",
-    );
-    let done = touched();
-    assert_eq!(done.code, 0, "{}", done.stdout);
-    // the builder's base (staging) adds a figure develop lacks: --touched still names it, and not develop's
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "staging, another figure"]);
-    let base = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
-    put(
-        &root,
-        "specs/open/features/200-ours/research.md",
-        "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n\nThe lane took 12 min.\n\nAnother.\n",
-    );
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "staging, another figure"]);
-    let base2 = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
-    assert_ne!(base.trim(), base2.trim());
-    put(
-        &root,
-        "specs/open/features/200-ours/research.md",
-        "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n\nThe lane took 12 min.\n\nAnother, edited.\n",
-    );
-    let done = l7r_gate_core::delta_base::with(base2.trim(), touched);
-    assert_eq!(done.code, 1, "{}", done.stdout);
-    assert!(done.stdout.contains("'12 min'"), "{}", done.stdout);
-    assert!(!done.stdout.contains("'40 s'"), "{}", done.stdout);
-    assert!(
-        done.stdout.contains("spec-lint: 1 finding(s)"),
-        "{}",
-        done.stdout
-    );
-}
-
 // Check 8, an archive index entry with no file: named once, at its first line, whether a record's parts or a task's list names it. No
 // index, or one that is not JSON, says nothing here.
 // Asserts SPEC_WORKING_FILES_WHOLE.archive_entry_has_file.
@@ -933,7 +812,7 @@ fn check_9_a_repair_section_in_another_part_is_no_second_section() {
 }
 
 // The touched files' feature directories are found in either layout, each once; a file of no feature gives none.
-// Asserts SPEC_LINTED_BEFORE_REVIEW.touched_files_whole: the features of the touched files, in the new layout.
+// Asserts SPEC_LINTED_BEFORE_REVIEW.run_before_round: the features of the touched files, in the new layout.
 #[test]
 fn the_touched_features_are_found_in_either_layout() {
     let root = crate::checks::scratch("spec-lint-dirs-of");
@@ -986,7 +865,7 @@ fn check_2_reaches_the_whole_tree_from_the_new_layout() {
 
 // A feature moved to another folder of `specs/` is judged on what the change adds to it, not on what it held at its old path: nothing
 // where it only moved, and the one new finding where the change adds one. The withdrawn text of a file that moved too is the base's.
-// Asserts SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta and SPEC_LINTED_BEFORE_REVIEW.touched_files_whole.
+// Asserts SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta.
 #[test]
 fn a_moved_feature_is_judged_against_the_folder_it_left() {
     let root = scratch("spec-lint-moved");
@@ -1014,15 +893,11 @@ fn a_moved_feature_is_judged_against_the_folder_it_left() {
     let ours = "specs/closed/features/200-ours";
     let whole = checks_one_to_four(&root.join(ours)).join("\n");
     assert!(whole.contains("FR-002") && whole.contains("still standing"));
-    for asked in ["--delta", "--touched"] {
-        let done = cli(&owned(&[asked, &top]));
-        assert_eq!(done.code, 0, "{asked}: {}", done.stdout);
-    }
+    let done = cli(&owned(&["--delta", &top]));
+    assert_eq!(done.code, 0, "{}", done.stdout);
     let more = format!("{spec}\n**FR-003** New, named by nothing.\n");
     put(&root, &format!("{ours}/spec.md"), &more);
-    for asked in ["--delta", "--touched"] {
-        let done = cli(&owned(&[asked, &top])).stdout;
-        assert!(done.contains("FR-003 is named by no"), "{asked}: {done}");
-        assert!(done.contains("spec-lint: 1 finding(s)"), "{asked}: {done}");
-    }
+    let done = cli(&owned(&["--delta", &top])).stdout;
+    assert!(done.contains("FR-003 is named by no"), "{done}");
+    assert!(done.contains("spec-lint: 1 finding(s)"), "{done}");
 }
