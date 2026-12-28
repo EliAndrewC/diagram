@@ -334,6 +334,10 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/measurements/looks.jsonl",
       "name": "S1205"
     },
     {

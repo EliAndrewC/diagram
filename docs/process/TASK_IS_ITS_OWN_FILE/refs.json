@@ -590,6 +590,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
       "name": "specs/open"
     },
     {
@@ -610,7 +614,15 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S1814"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
       "name": "S1850"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S1852"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
@@ -631,6 +643,14 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
       "name": "S2111"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S2228"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
+      "name": "S2298"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
