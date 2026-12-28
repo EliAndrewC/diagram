@@ -33,5 +33,3 @@ tokens against the 6,479 they replaced: 89% is read back, where the estimate sup
 typed for it the two are about even, so what the bar saves can only be in the reads builders narrow before they ask. The sum had been live
 2.75 days, not a week; the next audit, 30 days on, reads a longer stretch. Filed: S1506 (the builder rules' own `common-end.md` refused in
 274 sessions) and S1508 (this measurement as one `measure` subcommand).
-SINCE 2026-12-27 (S2211) the bar is three times the knob's while the builder's context is under a third of its cap; why, with its
-figures, is in `docs/process/BUILDER_CONTEXT_CAP/history.md`.

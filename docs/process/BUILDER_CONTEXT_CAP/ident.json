@@ -32,7 +32,6 @@
     }
   ],
   "triggers": [
-    {"kind": "looks", "task": "S2211", "rule": "call_reads_barred", "figures": {"works": {"by_hand": "the session: ref.py of measurements/2026-12-27/s2211-builder-turns over the builders started since: turns with a read refused, a task; 2.07 on 2026-12-27, above 1.2 is a miss"}, "unbroken": {"by_hand": "the session: sim.py of the same folder: builder sessions whose context passed 300,000 tokens; 35 of 353 (9.9%) on 2026-12-27, above 12% is a miss", "ongoing": true}, "used": {"by_hand": "the session: ref.py's cut outputs in turns 0-2, a task; 0.98 on 2026-12-27, above 0.3 is a miss: the opening's one message is not followed"}}},
     {
       "kind": "event",
       "case": "the data its knob row names moves a knob, or a tool citing it misfires, as make guard-log shows"

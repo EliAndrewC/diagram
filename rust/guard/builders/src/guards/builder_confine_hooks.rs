@@ -518,11 +518,7 @@ fn whole_verdict(
     read: &[(PathBuf, whole::Part)],
 ) -> Option<Vec<Answer>> {
     let b = builder(&event.input)?;
-    let bar = whole::bar_at(
-        l7r_lane::tiers::read_bar(&b.common)?,
-        &b.own,
-        l7r_lane_facts::knobs::context_cap_at(&b.home),
-    );
+    let bar = l7r_lane::tiers::read_bar(&b.common)?;
     let over = whole::over(read, bar, &b.brief);
     if over.is_empty() {
         return None;
