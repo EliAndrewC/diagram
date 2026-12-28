@@ -24,7 +24,8 @@ A plan section reaches its review only once what a script can find in it has bee
 - `task_line_held`: the GM's words on the task's own line of `tasks.md`, or in the title of its own file, that `request.md` does not hold;
 - `deferral_open`: a deferral naming a task no longer open;
 - `measurement_is_perf`: "Performance work?" answered no of a measurement;
-- `built_here_stands`: a `Built here:` line no tick could act on, or one naming a task another builder's tree holds.
+- `built_here_stands`: a `Built here:` line no tick could act on, or one naming a task another builder's tree holds
+  or whose section somebody has worked on: a template left unfilled, or the text its filing wrote in its own file, is nobody's work.
 
 **By `make plan-delta` alone:**
 

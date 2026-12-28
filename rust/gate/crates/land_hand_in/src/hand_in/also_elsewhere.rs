@@ -11,7 +11,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_gate_plan::plan::{replaces_plan_review, template::without_stub};
+use l7r_gate_plan::plan::{filed, replaces_plan_review, template::without_stub};
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tick::tick;
 use l7r_queue::builder_queue::policy::on_main;
@@ -38,18 +38,19 @@ pub fn refused(f: &Found) -> Option<Reply> {
         }
     }
     (!lines.is_empty()).then(|| {
-        said(format!("hand-in: refused - nothing done: ALSO= names a task of another feature whose plan section is its unfilled stub, and no tick closes it. Close it in this tree, then run this again without it in ALSO= or a `Built here:` line:{lines}\n"), 2)
+        said(format!("hand-in: refused - nothing done: ALSO= names a task of another feature whose plan section nobody has worked on, and no tick closes it. Close it in this tree, then run this again without it in ALSO= or a `Built here:` line:{lines}\n"), 2)
     })
 }
 
-// Whether the tick of `task` of `feature` in `tree` would ask its plan section, and that is its unfilled stub.
+// Whether the tick of `task` of `feature` in `tree` would ask its plan section, and that is its unfilled stub or the text its filing wrote.
 fn stub_asked(tree: &Path, feature: &str, task: &str) -> bool {
     let Some(dir) = tick::spec_dir(tree, feature) else {
         return false; // the tick says that it holds no box of it
     };
     let text = tasks::all_text(&dir).unwrap_or_default();
     !tasks::archived(&text, task)
-        && matches!(without_stub(&plan_parts::full(&dir), task), Ok(Some(_)))
+        && (matches!(without_stub(&plan_parts::full(&dir), task), Ok(Some(_)))
+            || filed::unchanged(&dir, task))
         && !replaces_plan_review(&dir, task)
         && tick::briefed::of(tree, feature, &[task.to_owned()]).at_builder()
 }

@@ -1,7 +1,7 @@
 // A TASK BUILT INSIDE ANOTHER TASK'S SECTION: a filed task whose work a builder did inside another task's reviewed section. Its own plan
-// stub stands unfilled, so its tick would be refused (no review, no Approach block), and `make task-withdraw` refuses it for its
+// stub stands unfilled, or its own file says only what its filing wrote (S2576), so its tick would be refused (no review, no Approach block), and `make task-withdraw` refuses it for its
 // carried code. Its way out: the host's section says so in a line of its own, `Built here: T<n> - <what>`, which `make decide` holds to
-// an open box with an unfilled stub ([`lint`](super::lint)'s `BuiltHere`) and which the host's plan review therefore reads and rules on.
+// an open box whose section nobody has worked on ([`lint`](super::lint)'s `BuiltHere`) and which the host's plan review therefore reads and rules on.
 // A landing of both (or of the task alone, its host already ticked) then ticks it with ` built inside T<host>` appended to its box, its
 // stub removed - the tick's own work, `l7r_gate_task_tick::tick`, which asks [`built_inside`] here.
 
@@ -11,10 +11,10 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_text::builder_pool;
 
+use super::filed::unworked;
 use super::history::History;
 use super::sections::{re, task_sections};
 use super::status::{section_clear, section_current};
-use super::template::without_stub;
 
 // Each `Built here:` line of a section ([`l7r_os::plan_text::built_here`], the form's one reading).
 pub(super) use l7r_os::plan_text::built_here as named;
@@ -277,7 +277,7 @@ fn held_elsewhere(spec_dir: &Path, task: &str, members: &[String]) -> Option<Pat
 }
 
 // What `make decide` says of each `Built here:` line of `section`, the plan of `members`: (its span, why it does not stand). A line
-// stands where it names an OPEN box of tasks.md whose plan section is its unfilled stub or none ([`without_stub`]) - or, the section
+// stands where it names an OPEN box of tasks.md whose plan section is its unfilled stub, none, or what its filing wrote ([`unworked`]) - or, the section
 // decided again later, a box already ticked built inside one of `members` ([`built_inside_box`]). WHY judged here: the host's review
 // is the only one the absorbed task's work gets, so the line must name a task whose landing would remove nothing anybody decided.
 // Nor does it stand where another builder's tree holds the task ([`held_elsewhere`]): its hand-in would tick the box under that builder.
@@ -308,10 +308,10 @@ pub(super) fn decide_findings(
             Some(line) if line.starts_with("- [ ] ") => {
                 if let Some(tree) = held_elsewhere(spec_dir, &task, members) {
                     format!("{task} is held by another builder's tree ({}), which would build it a second time - drop this line and leave {task} to that builder", tree.display())
-                } else if without_stub(&plan, &task).is_ok() {
+                } else if unworked(spec_dir, &plan, &task) {
                     continue;
                 } else {
-                    format!("{task}'s plan section has been filled in: a task built here keeps only its unfilled stub, which its landing removes - empty it back to its template, or decide it on its own and drop this line")
+                    format!("{task}'s plan section has been filled in: a task built here keeps only its unfilled stub or the text it was filed with - put that back, or decide it on its own and drop this line")
                 }
             }
             Some(line) => {

@@ -46,6 +46,10 @@
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/filed.rs",
+      "citation": "// PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/inside.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.built_here_stands`"
     },
@@ -265,9 +269,11 @@
     "docs/process/map-work-checklist.md",
     "docs/process/process-decisions/part-3.md",
     "map-data/CLAUDE.md",
+    "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/defer.rs",
     "rust/gate/crates/plan/src/plan/defer/tests.rs",
+    "rust/gate/crates/plan/src/plan/filed.rs",
     "rust/gate/crates/plan/src/plan/inside.rs",
     "rust/gate/crates/plan/src/plan/inside/tests.rs",
     "rust/gate/crates/plan/src/plan/lint.rs",
@@ -323,6 +329,10 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S2094"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "S2095"
     },
     {
@@ -331,11 +341,27 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S2542"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S2576"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "449 T159"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "451 T25"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "451 T307"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
@@ -523,11 +549,27 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
       "name": "S2002"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
       "name": "S2281"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "S2542"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "S2576"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-figures.py",
@@ -560,6 +602,42 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2281-decide-refusals/results.md",
       "name": "S2281"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2576-built-here/results.md",
+      "name": "S1637"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2576-built-here/results.md",
+      "name": "S1724"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2576-built-here/results.md",
+      "name": "S1742"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2576-built-here/results.md",
+      "name": "S1899"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2576-built-here/results.md",
+      "name": "S1919"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2576-built-here/results.md",
+      "name": "S2018"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2576-built-here/results.md",
+      "name": "S2058"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2576-built-here/results.md",
+      "name": "S2542"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-12-28/s2576-built-here/results.md",
+      "name": "S2576"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
@@ -664,6 +742,10 @@
       "rule": "PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched"
     },
     {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.built_here_stands"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.before_review"
     },
@@ -694,6 +776,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/defer/tests.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.escape_kept"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/filed.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.built_here_stands"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/inside.rs",

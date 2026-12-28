@@ -692,7 +692,6 @@ fn a_task_that_says_what_its_filing_wrote_is_withdrawn_and_one_written_in_since_
     assert!(!root.join(file).exists());
     // a task with no file of its own has no filing to be as
     assert!(!super::filed::unchanged(
-        &root,
         &root.join("specs/open/standalone-tasks"),
         "S9"
     ));

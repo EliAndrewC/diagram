@@ -434,8 +434,8 @@ fn inside_refusal(
     let name = ask.dir.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
     let mut whys = Vec::new();
-    if l7r_gate_plan::plan::template::without_stub(plan, task).is_err() {
-        whys.push(format!("its own plan section has been filled in, and a section somebody filled is a decision its landing would remove - decide it on its own and drop the `Built here: {task}` line from {h}'s section, or empty it back to its template"));
+    if !l7r_gate_plan::plan::filed::unworked(ask.dir, plan, task) {
+        whys.push(format!("its own plan section has been filled in, and a section somebody filled is a decision its host's review never read - decide it on its own and drop the `Built here: {task}` line from {h}'s section, or put back its template or the text it was filed with"));
     }
     // past the builder's review tier no section owes a verdict, since the tier's batched review reads the host's work; the tier is the one
     // the host's brief carried. A procedure host never has a verdict: its close-out row, asked in its place by [`refusal`], stands for it

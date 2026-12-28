@@ -105,20 +105,14 @@ fn an_also_word_that_is_no_task_id_is_refused_with_nothing_done() {
     assert_eq!(git(&root, &["for-each-ref", "refs/l7r/"]), "");
 }
 
-// Feature 902's task T87, finished where `done`, its unfilled plan stub beside it where `stub`, and T01's tree at that commit, T01 and T87 briefed
+// Feature 902's task T87, finished where `done`, its section `own`, none where that is empty, and T01's tree at that commit, T01 and T87 briefed
 // at review tier `tier`.
-fn elsewhere(
-    tag: &str,
-    done: bool,
-    stub: bool,
-    tier: &str,
-) -> (super::TempDir, std::path::PathBuf) {
+fn elsewhere(tag: &str, done: bool, own: &str, tier: &str) -> (super::TempDir, std::path::PathBuf) {
     let (dir, root, t01) = pool(tag);
     let home = "specs/open/features/902-y";
     l7r_gate_core::ci::fixtures::tasks(&root, home, &["T87 a fault", "T88 last"]);
-    if stub {
-        let own = l7r_gate_plan::plan::template::stubs("T87")[1].clone();
-        l7r_gate_core::ci::fixtures::task_text(&root, home, "T87", &own);
+    if !own.is_empty() {
+        l7r_gate_core::ci::fixtures::task_text(&root, home, "T87", own);
     }
     if done {
         l7r_gate_core::ci::fixtures::tick(&root, home, &["T87"]);
@@ -135,16 +129,17 @@ fn elsewhere(
 
 // It would catch a task of another feature let through to a tick that can only refuse it, after the whole apply, and a refusal that names
 // no way out (526 T18's ALSO=511:T87); and one refused that its tick would close: ticked already, with no stub, briefed past the
-// builder's tier, or of no feature there is.
+// builder's tier, or of no feature there is. So too of a task whose section is the finding its filing wrote (S2576).
 #[test]
 fn another_feature_s_task_with_an_unfilled_stub_is_refused_before_anything_is_done() {
     const REFUSED: &str = "ALSO= names a task of another feature";
+    let stub = &l7r_gate_plan::plan::template::stubs("T87")[1];
     let said =
         |also: &str| l7r_gate_task_brief::builder_done::also("9001 T01: the work", also).unwrap();
     let refused = |t01: &Path, also: &str| {
         super::super::also_elsewhere::refused(&found_saying(t01, &said(also))).is_some()
     };
-    let (_dir, t01) = elsewhere("also-elsewhere", false, true, "builder");
+    let (_dir, t01) = elsewhere("also-elsewhere", false, stub, "builder");
     let whole = handed(&t01, &said("902:T87"));
     assert_eq!((whole.code, whole.stdout.as_str()), (2, ""));
     has(&whole.stderr, REFUSED);
@@ -157,10 +152,13 @@ fn another_feature_s_task_with_an_unfilled_stub_is_refused_before_anything_is_do
     for also in ["T03", "777:T01"] {
         assert!(!refused(&t01, also), "{also}");
     }
+    let found = "### T87 (found by the watchdog)\n\nlook 1 at T1.\n";
+    let (_dir, t01) = elsewhere("also-found", false, found, "builder");
+    assert!(refused(&t01, "902:T87"));
     let closable = [
-        (true, true, "builder"),
-        (false, false, "builder"),
-        (false, true, "develop-to-main"),
+        (true, stub.as_str(), "builder"),
+        (false, found, "develop-to-main"),
+        (false, stub, "develop-to-main"),
     ];
     for (n, (done, stub, tier)) in closable.into_iter().enumerate() {
         let (_dir, t01) = elsewhere(&format!("also-closable-{n}"), done, stub, tier);
@@ -171,7 +169,8 @@ fn another_feature_s_task_with_an_unfilled_stub_is_refused_before_anything_is_do
 // A build half ticks nothing, so what it names is left to its closing half.
 #[test]
 fn a_build_half_naming_another_feature_s_task_is_not_refused_for_it() {
-    let (_dir, t01) = elsewhere("also-half", false, true, "builder");
+    let stub = &l7r_gate_plan::plan::template::stubs("T87")[1];
+    let (_dir, t01) = elsewhere("also-half", false, stub, "builder");
     let log = l7r_text::layout::common_dir(&t01)
         .unwrap()
         .join("builder-pool.log");

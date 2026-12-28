@@ -30,7 +30,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_base::escape::enough;
 use l7r_event_log::guards::event_log_hooks::append_row_with;
-use l7r_gate_plan::plan::template::without_stub;
+use l7r_gate_plan::plan::{filed, template::without_stub};
 use l7r_queue::builder_queue::policy::completes;
 use l7r_records::features::archive::plan_parts;
 use l7r_records::features::moved::{self, ids, Move};
@@ -178,9 +178,9 @@ fn reviewed(read: &Read, task: &str) -> bool {
     read.review["tasks"].get(task).is_some()
 }
 
-// Whether `task`'s plan section is more than its unfilled stub and than the text its filing wrote in its own file ([`filed::unchanged`]).
+// Whether `task`'s plan section is more than its unfilled stub and than the text its filing wrote in its own file ([`filed::unworked`]).
 fn filled(read: &Read, task: &str) -> bool {
-    without_stub(&read.plan, task).is_err() && !filed::unchanged(&read.root, &read.dir, task)
+    !filed::unworked(&read.dir, &read.plan, task)
 }
 
 fn hit(p: &fancy_regex::Regex, l: &str) -> bool {
@@ -559,6 +559,5 @@ pub fn in_own_tree(
         .map_err(|refused| refused.stderr)
 }
 
-mod filed;
 #[cfg(test)]
 mod tests;

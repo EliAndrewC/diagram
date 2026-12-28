@@ -279,8 +279,26 @@ fn a_small_change_is_handed_in_unreviewed_with_its_aims_answered() {
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
 #[test]
 fn a_task_built_inside_a_small_change_is_handed_in_with_it() {
-    let w = World::new("flow-standalone-small-inside");
     let stub = l7r_gate_plan::plan::template::stubs("S3")[1].clone();
+    built_inside("flow-standalone-small-inside", &stub);
+}
+
+// Would catch: a task the watchdog's look filed, its finding written in its file and no template, refused at the hand-in of the task it is
+// built inside (S2542 in S2538), or its finding lost at the close.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.built_here_stands.
+#[test]
+fn a_task_filed_with_its_finding_is_handed_in_inside_another() {
+    let found = "### S3 (found by the watchdog and filed by promotion's runner)\n\nlook 1 at S1.\n";
+    let closed = built_inside("flow-standalone-found-inside", found);
+    assert!(
+        closed.contains(found.trim_end()) && closed.contains("\nbuilt-inside: S2\n"),
+        "{closed}"
+    );
+}
+
+// S3, filed with the section `stub`, built inside S2's small change and handed in with it: S3's closed file.
+fn built_inside(tag: &str, stub: &str) -> String {
+    let w = World::new(tag);
     let head = OWN.replace("id: S2", "id: S3").replace("Why.\n", "");
     let other = format!("{head}{stub}");
     filed_beside(&w, &[("specs/open/standalone-tasks/S3.md", &other)]);
@@ -300,7 +318,9 @@ fn a_task_built_inside_a_small_change_is_handed_in_with_it() {
     put(&w.tree, WORK, &LARGE.repeat(20));
     handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
     let closed = [CLOSED, "specs/closed/standalone-tasks/S3.md"];
-    assert_eq!(files(&w, &w.tip(STAGING)), closed);
+    let tip = w.tip(STAGING);
+    assert_eq!(files(&w, &tip), closed);
+    git(&w.root, &["show", &format!("{tip}:{}", closed[1])])
 }
 
 // Would catch: a change to documents alone whose section says small change held at its hand-in for the lists it does not owe (S2009).

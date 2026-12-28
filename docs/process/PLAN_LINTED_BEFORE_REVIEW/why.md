@@ -77,8 +77,9 @@ judgment.
   task that measures nothing about time says no without that word. Asked at the decision alone; why not at `make plan-delta` is
   unexplained.
 - **`built_here_stands`: the host's review is the only one the absorbed task's work gets.** So `Built here: T<n> - <what>` must name an
-  open task whose plan section is unfilled or absent, or, the section decided again, one already ticked as built in it; a filled
-  section holds decisions its landing would remove unread. Nor may another builder's tree hold the task: ticked under a builder at
+  open task whose plan section is unfilled, absent or still what its filing wrote (a look of the watchdog writes its finding there, with no
+  template), or, the section decided again, one already ticked as built in it; a section worked on since holds decisions no review of the
+  host reads. Nor may another builder's tree hold the task: ticked under a builder at
   work, it is built twice. A host that owes no plan review holds the task as a CLEAR one does, its own
   tick checking what it says of its work. The line stands on its own, bare, as a list item or as a bold field:
   mid-line or indented no tick reads it, and the absorbed task's tick is refused at a later landing. A mention goes in a code span.

@@ -129,3 +129,18 @@
 - **Rejected**: letting it through: its reviewer returns an unlabeled figure unread, so a dispatch would be lost where a rerun of 15 seconds is.
 - **Taken**: the rule, the six questions and the entries to read are told in one refusal. A `rule` field written in quotes is read as its value.
 - **Reopens**: a second refusal for what the first could have told, or label-only refusals again above 1 in 50 runs (a GUESS).
+
+## 2026-12-28: a task filed with its finding may be built inside another (S2576, `built_here_stands`)
+
+- **Weighed**: a further attempt after 451 T307, not enough because the rule was too loose: it called a section filled in where it is no
+  template, and its `Reopens` came true in S2538. A look of the watchdog files its finding under the task's heading with no template, so
+  `Built here: S2542` was refused, and its builder deleted the finding by hand. S151 and S152 are about who holds a task and what a host owes.
+- **Weighed**: the filers writing a template under their finding; the finding moved to the header; or text unchanged since its filing read as nobody's work.
+- **Taken**: the last, asked by `make decide`, the tick, the hand-in's `ALSO=` and the withdrawal in one place (`plan/filed.rs`), which the
+  withdrawal alone had (S2094). Of the 125 open standalone tasks filed so, 124 still say what their filing wrote. The finding stays in the closed file.
+  Of the 8 lines on record as refused so, 5 named such a task, four of them filed by hand with a section already written.
+- **Rejected**: a template under the finding: the section would still be more than the template, and the open ones would stay refused.
+- **Rejected**: the finding in the header: a builder reads it where the section stands.
+- **Reopens**: a `Built here:` line refused for a task nobody has worked on, or a section worked on closed inside a host unread.
+- **Measurements**:
+  - `measurements/2026-12-28/s2576-built-here/` - each `Built here:` line refused so, and what the named task's section was

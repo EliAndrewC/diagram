@@ -232,6 +232,36 @@ fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
     );
 }
 
+// A task filed with its finding in its own file and no template stands as one built here while it says what its filing wrote. Would catch
+// `make decide` refusing the host's line for the text the watchdog wrote (S2542 in S2538, S2576), and one worked on since passed.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.built_here_stands.
+#[test]
+fn a_built_here_line_may_name_a_task_that_says_what_its_filing_wrote() {
+    let root = crate::plan::tests::repo();
+    let home = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let put = |id: &str, text: &str| {
+        let text = format!("---\nid: {id}\ntitle: one\ntype: Lane\n---\n\n{text}\n");
+        std::fs::write(home.join(format!("{id}.md")), text).unwrap();
+    };
+    let section = "### S1 (the host)\n\nBuilt here: S2 - its half\n";
+    let found = "### S2 (found by the watchdog and filed by promotion's runner)\n\nlook 1 at S9.";
+    put("S1", section);
+    put("S2", found);
+    let said = || super::decide_findings(&home, section, &["S1".to_owned()]);
+    // no commit holds it: nothing says it was filed so
+    assert_eq!(said().len(), 1);
+    crate::plan::tests::git(&root, &["add", "-A"]);
+    crate::plan::tests::git(&root, &["commit", "-qm", "filed"]);
+    assert_eq!(said(), []);
+    put("S2", &format!("      folded in: seen again\n\n{found}"));
+    assert_eq!(said(), []);
+    put("S2", &format!("{found}\n\n- **Approach**: its own."));
+    assert!(said()[0]
+        .1
+        .starts_with("S2's plan section has been filled in"));
+}
+
 // A task another builder's tree holds is refused, naming the tree; one held with the section's own task, or by nobody, stands. It would
 // catch a hand-in ticking a task under the builder at work on it (527 T77).
 // Asserts PLAN_LINTED_BEFORE_REVIEW.built_here_stands.
