@@ -5,6 +5,8 @@ use std::time::{Duration, Instant};
 
 use l7r_gate_core::record::repo::utc_now;
 use l7r_gate_lane_watch::watchdog::desk::{live, step, told, Desk};
+use l7r_gate_lane_watch::watchdog::find::Finding;
+use l7r_gate_lane_watch::watchdog::idle::IDLE;
 use l7r_lane::tiers::{set, By, RUN_DISPATCH};
 
 use super::World;
@@ -56,4 +58,36 @@ fn a_word_to_the_session_is_answered_by_a_helper_whose_urgent_news_alone_wakes_i
     told(&w.common);
     let after = step(&d, l7r_gate_lane_base::hold::now(), Vec::new()).unwrap();
     assert!(after.is_empty());
+}
+
+// Promotion idle for minutes alone starts no helper of the runner's, and idle still past them starts one.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
+#[test]
+fn promotion_idle_starts_a_helper_only_once_it_stands_still() {
+    let w = World::new("flow-desk-idle");
+    let started = std::cell::Cell::new(0);
+    let d = Desk {
+        common: &w.common,
+        proc: std::path::Path::new("/proc"),
+        start: &|_, _| {
+            started.set(started.get() + 1);
+            Err("the test starts none".to_owned())
+        },
+    };
+    let now = l7r_gate_lane_base::hold::now();
+    // the first stretch ends within a minute, the second stands
+    for (at, since, starts) in [
+        (0.0, "A", 0),
+        (240.0, "B", 0),
+        (300.0, "B", 0),
+        (541.0, "B", 1),
+    ] {
+        let idle = Finding {
+            kind: IDLE,
+            line: format!("idle since {since}"),
+            evidence: serde_json::json!({"key": format!("{since}#0")}),
+        };
+        let woke = step(&d, now + at, vec![idle]).unwrap();
+        assert_eq!((started.get(), woke.len()), (starts, starts));
+    }
 }

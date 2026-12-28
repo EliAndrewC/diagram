@@ -83,7 +83,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   left at once for promotion's runner, which beside the next batch's checks notes it in the open task that holds it, or files one, so that no change
   waits for a filing; one refused is said once a day and tried again an hour on. No escape.
 - `desk_answers_first`: what would wake the session, the lane's lines and the watchdog's findings, goes at once to a headless helper
-  (`session-desk`) that does it and reports once. A report's `SESSION:` line, or `GM NOW:` for work that stands still, wakes the session; any other wakes nobody. A `GM:`
+  (`session-desk`) that does it and reports once; but promotion idle only if it still stands 5 minutes
+  (GUESS) on, and an owed item only if it is open as the helper starts. A report's `SESSION:` line, or `GM NOW:` for work that stands still, wakes the session; any other wakes nobody. A `GM:`
   line waits on the owed list (`GM_ESCALATIONS_FILTERED.gm_news_kept`). An ask no helper
   answered, for want of one, by its death or past 30 minutes (GUESS), wakes it as it stood. With three helpers at work (GUESS) an ask waits for
   one, 10 minutes at most (GUESS), then wakes it. An ask that judges the desk goes to a reader that did none of its work (`desk-read`).

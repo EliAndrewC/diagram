@@ -35,9 +35,9 @@ fn process(proc: &Path, pid: u32, agent: Option<&str>) {
 }
 
 // A desk whose helpers are pids past any the machine gives, so that no signal could reach a process: started ones, their prompts kept.
-struct World {
-    dir: told::Told,
-    prompts: RefCell<Vec<String>>,
+pub(super) struct World {
+    pub(super) dir: told::Told,
+    pub(super) prompts: RefCell<Vec<String>>,
     agents: RefCell<Vec<String>>,
     refused: Cell<bool>,
 }
@@ -45,7 +45,7 @@ struct World {
 const FIRST: u32 = 3_000_000_000;
 
 impl World {
-    fn new(name: &str) -> Self {
+    pub(super) fn new(name: &str) -> Self {
         let dir = told::dir(name);
         std::fs::create_dir_all(l7r_text::names::lane_dir(dir.path())).unwrap();
         Self {
@@ -65,7 +65,7 @@ impl World {
     }
 
     // One step at `now` on `found`: the lines that wake the session.
-    fn step(&self, now: f64, found: Vec<Finding>) -> Vec<String> {
+    pub(super) fn step(&self, now: f64, found: Vec<Finding>) -> Vec<String> {
         let proc = self.dir.path().join("proc");
         let start = |agent: &str, prompt: &str| {
             if self.refused.get() {
@@ -90,7 +90,7 @@ impl World {
     }
 
     // The helper `n` ends with `said`.
-    fn end(&self, n: usize, said: &str) {
+    pub(super) fn end(&self, n: usize, said: &str) {
         std::fs::write(self.log(n), said).unwrap();
         process(&self.dir.path().join("proc"), Self::pid(n), None);
     }

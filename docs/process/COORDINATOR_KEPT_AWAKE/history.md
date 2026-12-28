@@ -90,3 +90,23 @@
 - **Rejected**: refused: most fixes made while promotion is red mend something else.
 - **Taken**: `standstill_owned` and `mend_owed_till_passed`; `progress_judged`, `lane_stall_said` and `desk_answers_first` as they now read.
 - **Reopens**: a standstill of an hour with no word to the session, or more than one wake a day by it with `develop` moved within 10 minutes.
+
+## A helper started for what was over within minutes (2026-12-28, S2555)
+
+- **Measurements**: 90 helpers in the day to 2026-12-28T16:00Z, 5.0% of its price; 7 of 14 read by hand had nothing left to do (S2536). Of the 13
+  times promotion went to a helper as idle, 2026-12-26 to 2026-12-28, its next snapshot began within 5 minutes in 9
+  (`watchdog.jsonl`, `lane.jsonl`).
+- **Measurements**: of 4 held trees with no builder given to a helper then, 1 had its next builder 9 seconds on, a gap S2199 holds; 3 needed the
+  helper. Of 5 reds none was over within 5 minutes. Of 29 helpers on owed items some 4 had one the session closed itself.
+- **Weighed**: a further attempt after 526 T20, not enough because other causes: it mended the idle clock where a hold or a repair ends. These
+  stretches began at a check's end or a red's: most ended as the runner had restarted onto newer tools, or tested again.
+- **Weighed**: 526 T20 rejected a second look: an alarm that is right would come later too. It does, by 5 minutes, for 4 of 13 idle stretches, 3
+  of them holds on purpose. A needless alarm then cost a turn and now costs a helper's 250 k tokens of price; `standstill_owned` waits on none of this.
+- **Weighed**: every stall waited on, promotion idle and held trees, or promotion idle alone.
+- **Rejected**: every stall, and held trees: the GM said of S1780's plan that something valid must not wait, and most of those were valid.
+- **Weighed**: an owed item held as long, or asked only as its helper starts.
+- **Rejected**: held: 25 of 29 were valid.
+- **Weighed**: a line of the lane's asked again too, over half of the helpers' starts.
+- **Rejected**: it tells of an event, which no reading finds again; what a program could tell of it is S2566's.
+- **Taken**: `desk_answers_first` as it now reads. What came to nothing is a `lapsed` line of `watchdog.jsonl`.
+- **Reopens**: promotion idle or an owed item that stood and reached no helper, or no `lapsed` line in a week.

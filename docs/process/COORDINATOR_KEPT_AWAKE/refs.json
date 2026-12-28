@@ -190,6 +190,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_deletes_nothing`"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk/settle.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/filing.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
     },
@@ -1000,6 +1004,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/apart.rs",
     "rust/gate/crates/lane_watch/src/watchdog/apart/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/desk/settle.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/desk/settle/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/filing.rs",
     "rust/gate/crates/lane_watch/src/watchdog/find.rs",
@@ -1202,6 +1208,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2199"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2441"
     },
     {
@@ -1215,6 +1225,18 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2497"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2555"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2566"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1971,6 +1993,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S2497"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S2555"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -2853,6 +2879,14 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.desk_deletes_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk/settle.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk/settle/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs",

@@ -7,6 +7,8 @@
 // - Each step starts a helper ([`AGENT`], `.claude/agents/session-desk.md`) with all that came since the last, up to [`MOST`] at work
 //   together, each with a file that names it and its asks ([`RUN`]). Past that many an ask waits for a place, and wakes the session once it
 //   has waited [`WAIT_S`].
+// - Promotion idle is given to a helper only if it still stands some minutes on, and an owed item only if it is open as
+//   the helper starts ([`settle`]).
 // - An ask that judges the desk itself ([`judges`]) goes to a reader that did none of its work ([`READER`], `.claude/agents/desk-read.md`).
 // - Its final message is its report ([`news`]). A line that opens [`GM_NOW`] or [`SESSION`] wakes the session with its words; a report with
 //   neither wakes nobody. News for the GM is on the owed list first (`l7r_lane::owed_due::news`), since a session that thinks it can wait
@@ -65,6 +67,8 @@ pub const MOST: usize = 3;
 // `watchdog.jsonl`), so with three at work a place is free sooner; what cannot wait even this skips the desk ([`AT_ONCE`]).
 // PROCESS: GUESS
 pub const WAIT_S: f64 = 600.0;
+pub mod settle;
+
 // The endings of an ask's file, of one for the reader, a helper's at work, and one of what the session is still to be woken with.
 // PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
 const ASK: &str = owed_due::DESK_ASKS[0];
@@ -253,9 +257,16 @@ fn judges(ask: &str) -> bool {
 // How a word laid by hand opens.
 const BY_HAND: &str = "asked by hand:";
 
-// Lays `lines` at `now`, those that judge the desk apart from the rest.
+// Lays `lines` at `now`, those that judge the desk apart from the rest, and each owed item in a file of its own, which is dropped by
+// itself ([`settle::owed`]).
 fn lay(common: &Path, now: f64, lines: &str) -> Result<(), String> {
-    let (judged, rest): (Vec<&str>, Vec<&str>) = lines.lines().partition(|l| judges(l));
+    let kind = |l: &str| if judges(l) { JUDGE } else { ASK };
+    let (owed, rest): (Vec<&str>, Vec<&str>) =
+        lines.lines().partition(|l| settle::owed(l).is_some());
+    for l in owed {
+        put(common, now, kind(l), l)?;
+    }
+    let (judged, rest): (Vec<&str>, Vec<&str>) = rest.into_iter().partition(|l| judges(l));
     for (kind, lines) in [(ASK, rest), (JUDGE, judged)] {
         if !lines.is_empty() {
             put(common, now, kind, &lines.join("\n"))?;
@@ -283,6 +294,7 @@ fn start_on(d: &Desk, now: f64, busy: usize, (kind, agent): (&str, &str)) -> Res
     let mut asks = files(d.common, kind);
     let full = busy >= MOST;
     asks.retain(|(f, _)| !full || waited(f, now));
+    let asks = settle::open(d.common, now, asks)?;
     if asks.is_empty() {
         return Ok(false);
     }
@@ -328,8 +340,8 @@ fn laid(log: &[Value], now: f64, f: &Finding) -> bool {
     f.kind != super::find::LANE && found.any(same)
 }
 
-// One step of the desk at `now`: `found`, what holds now, laid on it but for what cannot wait, each helper's end read and one
-// started on what is new. What wakes the session, which [`told`] forgets once it is said.
+// One step of the desk at `now`: `found`, what holds now, laid on it but for what cannot wait and a stall too young ([`settle::stood`]), each
+// helper's end read and one started on what is new. What wakes the session, which [`told`] forgets once it is said.
 //
 // # Errors
 // The desk or the watchdog's log cannot be written.
@@ -344,15 +356,29 @@ pub fn step(d: &Desk, now: f64, found: Vec<Finding>) -> Result<Vec<Finding>, Str
         let log = state::since(d.common, now - super::stall::AGAIN_S);
         asks.retain(|f| !laid(&log, now, f));
     }
+    let busy = helpers(d, now)?;
+    // while every place is taken a stall is not laid till the last, so that it is asked again as one comes free
+    let wait = if busy >= MOST {
+        WAIT_S
+    } else {
+        settle::SETTLE_S
+    };
+    let (asks, stalls) = settle::stood(d.common, now, wait, asks)?;
+    for (at, f) in &stalls {
+        lay(d.common, *at, &f.line)?;
+    }
+    let lines: Vec<&str> = asks.iter().map(|f| f.line.as_str()).collect();
+    lay(d.common, now, &lines.join("\n"))?;
+    let asks: Vec<Finding> = asks
+        .into_iter()
+        .chain(stalls.into_iter().map(|(_, f)| f))
+        .collect();
     if !asks.is_empty() {
-        let lines: Vec<&str> = asks.iter().map(|f| f.line.as_str()).collect();
-        lay(d.common, now, &lines.join("\n"))?;
         // as a wake's line, marked: what was found is then not found again before its time
         let line = json!({"utc": stamp(now), "t": now, "event": "wake", (state::DESK): true, "found": super::said(&asks)});
         record(d.common, &line)?;
     }
     standing(d.common, now)?;
-    let busy = helpers(d, now)?;
     start(d, now, busy)?;
     out.extend(files(d.common, TOLD).into_iter().map(|(_, line)| Finding {
         kind: EVENT,
