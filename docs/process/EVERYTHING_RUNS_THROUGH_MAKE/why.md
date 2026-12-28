@@ -18,7 +18,8 @@ impossible, but that none can pass for care: what is left is an edit that shows 
   `make static`, `make format FILE=<path>` or `make format CRATE=<dir>`. A bare `rustfmt` follows a file's `mod` children and
   rewrites them too, so it touches files nobody named; asking its version or its help formats nothing and passes. cargo is read by its
   path, behind a backslash and behind `command`, `exec`, `sudo` or `builtin`, and `rustfmt` also where `xargs` or `find -exec` runs
-  it; a name the shell builds, such as `$(which cargo)`, is not read. Of cargo, `metadata`, `tree`, `pkgid`,
+  it; a name the shell builds, such as `$(which cargo)`, is not read. A path bound to a name, as in `CARGO=/x/cargo $exe`, runs nothing
+  and passes, `$exe` being what is read. Of cargo, `metadata`, `tree`, `pkgid`,
   `locate-project`, `version`, `help` and `--list` pass: they build, format and install nothing, and no make target answers them.
 - `own_build_refused`: the setting starts the compiler as a bare cargo does, for a tool the task does not change. The launchers' own test is
   asked, so one that changed the tool is let through. A setting exported in a script the guard does not see, and the launchers pass it over.

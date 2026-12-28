@@ -29,6 +29,7 @@ fn a_command_that_starts_a_script_is_known() {
         "/tmp/x a",
         "tools/x.sh",
         "\"/a b/x\"; ruby x",
+        "X=/a/b.sh ./x",
     ] {
         assert!(STARTS.is_match(cmd), "{cmd}");
     }
@@ -39,6 +40,8 @@ fn a_command_that_starts_a_script_is_known() {
         "ls ./x",
         "grep python3 x",
         "echo x > /tmp/y.sh",
+        "PYTHON=/usr/bin/python3 ls",
+        "X=/a/b.sh ls a",
     ] {
         assert!(!STARTS.is_match(cmd), "{cmd}");
     }

@@ -85,6 +85,8 @@ fn the_runner_and_starter_patterns_are_built_only_for_a_text_that_names_them() {
         assert!(holds(run), "{run}");
     }
     assert!(!holds("git status") && !holds("ls make"));
+    // a path bound to a name runs nothing
+    assert!(!holds("CARGO=/x/cargo ls a") && holds("CARGO=/x/cargo /x/cargo test"));
     // the starter by its path or behind a `\` is one too
     for (span, started) in [
         ("nohup make a", true),
@@ -92,6 +94,7 @@ fn the_runner_and_starter_patterns_are_built_only_for_a_text_that_names_them() {
         ("timeout 5 \\setsid -w make a", true),
         ("ls nohup make a", false),
         ("x/mynohup make a", false),
+        ("N=/usr/bin/nohup make a", false),
     ] {
         assert_eq!(STARTER.is_match(span), started, "{span}");
     }

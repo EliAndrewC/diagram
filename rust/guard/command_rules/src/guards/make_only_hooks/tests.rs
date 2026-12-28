@@ -722,6 +722,33 @@ fn cargo_is_read_however_it_is_spelled() {
     assert_eq!(v("/tmp/mycargo test"), "ok");
 }
 
+// Would catch a path bound to a name read as the program run: a test binary started with `CARGO=<path>` in its environment was refused as
+// a cargo run (2026-12-28T10:45:59Z). What the words after such a binding run is still read.
+#[test]
+fn a_program_s_path_bound_to_a_name_is_no_run() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused.
+    for cmd in [
+        "env CARGO=$HOME/.cargo/bin/cargo CARGO_TARGET_DIR=$D/b7 timeout 110 $exe --skip e2e",
+        "CARGO=/x/cargo ls a",
+        "export CARGO=/x/cargo RUSTC=/x/rustc",
+        "C=$(pwd)/cargo ls",
+        "RUSTFMT=/x/rustfmt ls a",
+        "env RUSTFMT=$HOME/.cargo/bin/rustfmt $exe a.rs",
+    ] {
+        assert_eq!(v(cmd), "ok", "{cmd}");
+    }
+    for (cmd, want) in [
+        ("CARGO=/x/cargo cargo build", "bare-cargo"),
+        ("env CARGO=/x/cargo timeout 9 /x/cargo test", "bare-cargo"),
+        ("C=/x/cargo; ~/.cargo/bin/cargo doc", "bare-cargo"),
+        ("$(pwd)/bin/cargo build", "bare-cargo"),
+        ("RUSTFMT=/x/rustfmt /x/rustfmt a.rs", "bare-rustfmt"),
+        ("ls a.rs | xargs ~/.cargo/bin/rustfmt", "bare-rustfmt"),
+    ] {
+        assert_eq!(v(cmd), want, "{cmd}");
+    }
+}
+
 // Would catch a list of the subcommands refused, which lets through each one it leaves out: any word after cargo is refused, an alias, an
 // option or a variable too, but for the questions that compile and format nothing.
 #[test]

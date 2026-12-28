@@ -25,8 +25,8 @@ pub const POS: &str = concat!(
     r#"(?:^|[\n;|&(]|\{\s|(?:^|[\s/])(?:ba|da|z)?sh\s+(?:-[a-z]+\s+)*-[a-z]*c\s+["'])\s*(?:"#,
     r"[({]\s*",
     r"|(?:if|then|do|else|elif|while|until|!)\s+",
-    // a wrapper by its name, by its path or behind a `\` (`/usr/bin/env make static`)
-    r#"|\\?(?:[^\s;&|()'"]*/)?(?:"#,
+    // a wrapper by its name, by its path or behind a `\` (`/usr/bin/env make static`); no `=` in the path, as in [`DIRS`]
+    r#"|\\?(?:[^\s;&|()'"=]*/)?(?:"#,
     r"timeout\s+(?:-[ks]\s*\S+\s+|--?[a-z][\w-]*(?:=\S+)?\s+)*\S+\s+",
     r"|flock\s+(?:-[wE]\s*\S+\s+|-\S+\s+)*\S+\s+",
     r"|nice\s+(?:-n\s*\S+\s+|-\S+\s+)*",
@@ -49,8 +49,10 @@ pub const POS: &str = concat!(
     r"|[A-Za-z_][A-Za-z0-9_]*=\S*\s+",
     r")*"
 );
-// A Python interpreter, by any path.
-pub const PY: &str = r"(?:\S*/)?python3?";
+// The directories before a program's name, where it is run by its path. They hold no `=`: `CARGO=/x/cargo $exe` binds a path and runs
+// `$exe`. A whole `$(...)` can be part of a path, so `$(pwd)/x` is a run, but a bare `)` cannot: `POS` takes the `(` in `ls $(pwd)/x`
+// as a command's start, and the run would begin at `pwd` and cross the `)`.
+pub const DIRS: &str = r"(?:(?:[^\s=;&|()]|\$\([^\s()]*\))*/)?";
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
@@ -62,7 +64,7 @@ fn re(pattern: &str) -> Regex {
 // that character can open the next command.
 static CALL: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r"{POS}(?:(\$\(MAKE\)|\\?(?:[^\s;&|()=]*/)?make)(?:[\s;&|)`]|$)|(?:\S*/)?l7r-gate\.sh\s+rust\s+([a-z][\w-]*))"
+        r"{POS}(?:(\$\(MAKE\)|\\?(?:[^\s;&|()=]*/)?make)(?:[\s;&|)`]|$)|{DIRS}l7r-gate\.sh\s+rust\s+([a-z][\w-]*))"
     ))
 });
 // The gate's path quoted whole (`"$root/scripts/gates/l7r-gate.sh" rust test`), unquoted before the quotes are blanked.

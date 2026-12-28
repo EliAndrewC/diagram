@@ -16,7 +16,7 @@ use serde_json::{json, Value};
 use crate::guards::guard_file_hooks::{held, named, project_makefile};
 use l7r_base::escape::{enough, escape_or_refuse, reasons_used, Escape};
 use l7r_base::make::own_recipe::gives_own_recipe;
-use l7r_base::make::{POS, PY};
+use l7r_base::make::{DIRS, POS};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log;
@@ -112,14 +112,14 @@ static STORED_HEREDOC: Lazy = Lazy::new(
 );
 lazy!(
     ENTRY_MODULE,
-    format!(r"{POS}{PY}\s+(?:-\S+\s+)*-m\s+l7r\.diagram\.")
+    format!(r"{POS}{DIRS}python3?\s+(?:-\S+\s+)*-m\s+l7r\.diagram\.")
 );
 lazy!(
     CARGO,
     format!(
         // by its path or behind a `\` too: the shell runs `\cargo` as cargo. Any word after it counts, since a list of the subcommands
         // refused lets through each one it leaves out
-        r"{POS}\\?(?:\S*/)?cargo[ \t]+[^\s;&|()<>#=]"
+        r"{POS}\\?{DIRS}cargo[ \t]+[^\s;&|()<>#=]"
     )
 );
 // The questions of cargo that compile, format and install nothing, which no make target answers.
@@ -130,7 +130,7 @@ lazy!(
 lazy!(
     RUSTFMT,
     format!(
-        r"(?:{POS}|(?:^|\W){}|-exec(?:dir)?\s+)(?:\S*/)?rustfmt(?:[^\w.-]|$)",
+        r"(?:{POS}|(?:^|\W){}|-exec(?:dir)?\s+){DIRS}rustfmt(?:[^\w.-]|$)",
         l7r_text::spelled::wrapper_text("xargs")
     )
 );
@@ -141,13 +141,7 @@ lazy!(
 // Every program the workspace builds, the gate's one an area (`l7r-gate-land`, as `l7r_text::names::is_gate` reads them) by their form;
 // `tests/programs.rs` holds this to the workspace's manifests, so a program added outside that form is red there until it is named here.
 const BINARIES: &str = r"(?:l7r-guard|l7r-gate(?:-[a-z]+)?|l7r-pool|l7r-rust|l7r-browser|l7r-embed|l7r-building-maps|hamlet)(?:[^\w.-]|$)";
-// a path's directories hold no `=`: `b=$d/tool/l7r-guard` binds the path and runs nothing. A whole `$(...)` can be part of a path, so
-// `$(pwd)/tool/l7r-guard` is a run, but a bare `)` cannot: `POS` takes the `(` in `ls $(pwd)/x` as a command's start, and the run would
-// begin at `pwd` and cross the `)`
-lazy!(
-    BINARY,
-    format!(r"{POS}(?:(?:[^\s=;&|()]|\$\([^\s()]*\))*/)?{BINARIES}")
-);
+lazy!(BINARY, format!(r"{POS}{DIRS}{BINARIES}"));
 // a name bound to a binary's path; `bound_run` asks whether it is run at a command position
 lazy!(
     BOUND,

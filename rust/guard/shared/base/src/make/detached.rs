@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::{invoked, re, POS};
+use super::{invoked, re, DIRS, POS};
 use l7r_text::regex::Lazy;
 use l7r_text::shape::{strip_heredocs, strip_quotes};
 
@@ -19,7 +19,7 @@ static RUNNER: Lazy = Lazy::new(
     |t| t.contains("make") || t.contains("MAKE") || t.contains("cargo"),
     || {
         re(&format!(
-            r"{POS}(?:\$\(MAKE\)|make|\\?(?:[^\s;&|()]*/)?cargo)(?:[\s;&|)]|$)"
+            r"{POS}(?:\$\(MAKE\)|make|\\?{DIRS}cargo)(?:[\s;&|)]|$)"
         ))
     },
 );
@@ -29,7 +29,7 @@ static STARTER: Lazy = Lazy::new(
     // the wrapper by its path or behind a `\` too, as `POS` reads one that stands before another
     || {
         re(&format!(
-            r#"\A{POS}\\?(?:[^\s;&|()'"]*/)?(?:nohup|setsid)\s+(?:-\S+\s+)*"#
+            r#"\A{POS}\\?(?:[^\s;&|()'"=]*/)?(?:nohup|setsid)\s+(?:-\S+\s+)*"#
         ))
     },
 );

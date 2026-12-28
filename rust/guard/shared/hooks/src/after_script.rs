@@ -43,7 +43,7 @@ pub struct Changed {
 // call, so neither holds a `\b` (GUARD_EDIT_OK: S2299 the same commands matched, built as one engine and not over a hundred).
 static STARTS: Lazy = Lazy::new(could_start, || {
     re(&format!(
-        r#"{POS}(?:["']?(?:[^\s;&|()'"]*/)?(?:python[\d.]*|perl|ruby|node|bash|sh|dash|zsh)["']?\s|(?:source|\.)\s|["']?[^\s;&|()'"]+\.(?:sh|py|pl|rb|js)(?:\W|$)|["']?(?:\./|/tmp/))"#
+        r#"{POS}(?:["']?(?:[^\s;&|()'"=]*/)?(?:python[\d.]*|perl|ruby|node|bash|sh|dash|zsh)["']?\s|(?:source|\.)\s|["']?[^\s;&|()'"=]+\.(?:sh|py|pl|rb|js)(?:\W|$)|["']?(?:\./|/tmp/))"#
     ))
 });
 // A command that can write files it does not name: `sed -i` over any, since what lists them stands anywhere in the command; another

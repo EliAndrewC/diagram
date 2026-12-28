@@ -209,6 +209,8 @@ fn make_is_read_however_it_is_spelled() {
         "command -v make",
         "command -V make static",
         "X=/opt/make static",
+        "X=/opt/timeout 5 make static",
+        "X=/opt/l7r-gate.sh rust test",
         "ls /usr/bin/env make static",
     ] {
         assert_eq!(invoked(cmd), Vec::<String>::new(), "{cmd}");

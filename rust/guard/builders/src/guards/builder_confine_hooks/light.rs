@@ -8,7 +8,7 @@
 use std::path::Path;
 
 use l7r_base::light_builds::BUILDS;
-use l7r_base::make::{invoked, POS};
+use l7r_base::make::{invoked, DIRS, POS};
 use l7r_text::regex::Lazy;
 use l7r_text::shape::{strip_heredocs, strip_quotes};
 
@@ -16,7 +16,7 @@ use l7r_text::shape::{strip_heredocs, strip_quotes};
 static CARGO: Lazy = Lazy::new(
     |t| t.contains("cargo") || t.contains("rustc"),
     || {
-        let pattern = format!(r"{POS}\\?(?:\S*/)?(cargo|rustc)(?:\W|$)");
+        let pattern = format!(r"{POS}\\?{DIRS}(cargo|rustc)(?:\W|$)");
         l7r_text::regex::build(&pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
     },
 );
@@ -56,5 +56,11 @@ mod tests {
         assert_eq!(builds("cd a && \\cargo test").as_deref(), Some("cargo"));
         assert_eq!(builds("nice /x/rustc b.rs").as_deref(), Some("rustc"));
         assert_eq!(builds("ls cargo"), None);
+        // a path bound to a name is no run, and a run after it still is
+        assert_eq!(builds("CARGO=/x/cargo RUSTC=/x/rustc ls a"), None);
+        assert_eq!(
+            builds("RUSTC=/x/rustc /x/cargo b").as_deref(),
+            Some("cargo")
+        );
     }
 }
