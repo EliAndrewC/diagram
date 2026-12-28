@@ -32,6 +32,7 @@
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
     "docs/process/audits/builder-model.md",
     "docs/process/audits/small-changes-on-sonnet.md",
+    "docs/process/audits/sonnet-5-6-agents.md",
     "docs/process/feature-work/part-2.md",
     "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
@@ -173,6 +174,102 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/splits.py",
       "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/known.md",
+      "name": "S1788"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/known.md",
+      "name": "S2087"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/known.md",
+      "name": "S2532"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/known.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/known.md",
+      "name": "S2582"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/known.md",
+      "name": "489 T77"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/known.md",
+      "name": "501 T72"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/price.py",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/price.py",
+      "name": "S2582"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "docs/process/audits/builder-model.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "S1788"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "S2087"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "S2532"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "S2582"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "S2591"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "S2610"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "S2612"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "S2614"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "489 T77"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md",
+      "name": "501 T72"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/results/2026-12-23T17-31-51Z/commands.txt",
