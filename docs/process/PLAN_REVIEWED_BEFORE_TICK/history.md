@@ -220,3 +220,11 @@
 - **Weighed**: an entry kept there that says what the code does without it, or its reason kept in a record.
 - **Taken**: the record: who set `100`, when and why are in `F503/rulings-2026-12-27.md`. No rule's behavior changed.
 - **Reopens**: the setting moved off its default, which puts an entry with its own reason in the file.
+
+## The limit read at each size: 100 kept, or moved (2026-12-27, S1978)
+
+- **Weighed**: 100 lines, against more, as the GM asked, or 75: serious faults reach 5% at 84 to 112 lines as handed in, 60 to 91 at the
+  size of the block (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/results.md`).
+- **Rejected**: 125, past 5% by every reading. 75: no better borne out; 212 unreviewed changes brought 5 bugs in a day, none serious.
+- **Taken**: `small_change_unreviewed` as it stands.
+- **Reopens**: the second reading, S2260: a serious fault in 5% of a reviewed sample.

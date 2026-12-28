@@ -618,11 +618,19 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1978"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2101"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2117"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2260"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -2387,6 +2395,418 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1856-verdict-wait/verdict_wait.py",
       "name": "S1856"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/curve.py",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/curve.py",
+      "name": "S1978"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/growth.py",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/growth.py",
+      "name": "S1978"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.py",
+      "name": "S1978"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S23"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S26"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S39"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S50"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S57"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S63"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S70"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S84"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S162"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1104"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1123"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1127"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1161"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1259"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1263"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1277"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1370"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1517"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1532"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1535"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1568"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1572"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1575"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1581"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1586"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1588"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1611"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1644"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1711"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1747"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1771"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1779"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1791"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1799"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1802"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1803"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1809"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1815"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1817"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1828"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1853"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1854"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1861"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1874"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1888"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1889"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1890"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1895"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1897"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1912"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1915"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1925"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1939"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1946"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1948"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1961"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1966"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1985"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1986"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1992"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S1994"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2005"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2010"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2019"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2026"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2029"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2036"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2037"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2038"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2045"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2054"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2057"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2068"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2093"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2095"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "S2159"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "526 T99"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "529 T02"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "529 T04"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "529 T05"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "529 T08"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "529 T12"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "529 T17"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later.tsv",
+      "name": "529 T18"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later_show.py",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/later_show.py",
+      "name": "S1978"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/results.md",
+      "name": "S1265"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/results.md",
+      "name": "S1309"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/results.md",
+      "name": "S1310"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/results.md",
+      "name": "S1312"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/results.md",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/results.md",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/results.md",
+      "name": "S1972"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/results.md",
+      "name": "S1978"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/results.md",
+      "name": "S2037"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/results.md",
+      "name": "S2260"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-27/s1978-review-limit/results.md",
+      "name": "S2262"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
