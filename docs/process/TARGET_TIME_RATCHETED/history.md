@@ -170,3 +170,14 @@
 - **Rejected**: the first scripts kept beside it. They named one session's files and one night.
 - **Reopens**: a look whose reader finds a figure that falls while the minutes at work do not, or answers three times running that these limits
   only repeat what an open task holds (a GUESS).
+
+## 2026-12-28: what a small change's builds compiled, by why (S2227)
+
+- **Weighed**: a further attempt after S1927, S2120, S2209, S1516, S1811 and S2213, not enough because other: the first three tell the compiling
+  that was not needed, and all of it in minutes, and not what the rest is; the others split it, each by a script of its own that runs only by hand.
+- **Taken**: `finished_tasks_looked_at` tells, for a change of 1 to 10 code lines, the seconds of six parts, each compiled crate in one. Over
+  2026-12-26T22:00Z to 12-28T01:45Z (`make pace SINCE= UNTIL=`, 13 such tasks that built), seconds a task: its own crates' tests 42.6, crates the
+  base moved 39.9, crates above its own 30.9, libraries nothing used 11.1, its own crates 1.8, crates not ours 0.0.
+- **Taken**: S2213's two scripts out of the tree. S1516's and S1811's stay: their records rest on a split of every task's day.
+- **Rejected**: a limit for a part. A change needs some of most of them, and `moved-s` holds what none needs.
+- **Reopens**: a look whose reader finds a crate in the wrong part, or a week in which no answer or task names one of the six (a GUESS).

@@ -94,6 +94,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/small.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/turns.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.turns_counted_in_two"
     },
@@ -244,10 +248,12 @@
     "rust/gate/crates/pace/src/pace/page.rs",
     "rust/gate/crates/pace/src/pace/promotion.rs",
     "rust/gate/crates/pace/src/pace/slower.rs",
+    "rust/gate/crates/pace/src/pace/small.rs",
     "rust/gate/crates/pace/src/pace/tests.rs",
     "rust/gate/crates/pace/src/pace/tests/before_tests.rs",
     "rust/gate/crates/pace/src/pace/tests/minutes_tests.rs",
     "rust/gate/crates/pace/src/pace/tests/slower_tests.rs",
+    "rust/gate/crates/pace/src/pace/tests/small_tests.rs",
     "rust/gate/crates/pace/src/pace/turns.rs",
     "rust/gate/crates/pace/src/pace/usual.rs",
     "rust/gate/crates/process_checks/Cargo.toml",
@@ -288,6 +294,14 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S1436"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S1516"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S1811"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -352,6 +366,14 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S2209"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2213"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2227"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -539,6 +561,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S1961"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S1992"
     },
     {
@@ -576,6 +602,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S2209"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S2227"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
@@ -832,6 +862,10 @@
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/small.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
@@ -849,6 +883,10 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/tests/slower_tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/small_tests.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {

@@ -9,6 +9,7 @@ beyond what each one's change needed, by the logs they left. It builds nothing. 
 | `pace/figures.rs` | what a figure counts, and how a compiled crate is told as needed or not |
 | `pace/limits.rs` | the limits' file, `.settings/pace.json` |
 | `pace/finished.rs` | which tasks finished, their turns, and the commit and files of each |
+| `pace/small.rs` | what the builds of a change of 1 to 10 code lines compiled, by why |
 | `pace/crates.rs` | which crate a file is in, and which crates stand on which |
 | `pace/lines.rs` | the build lines of the event logs |
 | `pace/turns.rs` | the session's turns an hour, right and needless |

@@ -25,7 +25,7 @@ Your prompt names the page. Read it whole. For each figure on it, ask in this or
    `rust/gate/crates/pace/src/pace/figures.rs` and `minutes.rs`. Then ask whether it still measures the right thing: could it fall while builders
    get no faster, or rise with nothing wrong? And did minutes go to something that no figure counts? For minutes at work the page says where they
    went, by part: take the largest, and where it is `make-other-min` or `unnamed-min`, read `minutes` of those two tasks' rows in
-   `l7r-events/usage/usage.jsonl`. A count that is wrong or missing is a cause: file the task that mends or adds it.
+   `l7r-events/usage/usage.jsonl`. For the smallest changes it also says what their builds compiled, by why (`small.rs` there). A count that is wrong or missing is a cause: file the task that mends or adds it.
 2. **One task or many?** One task far past it, the others within, is that task's own story: a chance, unless the same thing would happen to the next
    task like it.
 3. **A cause or a chance?** The crates named and cargo's reasons say what was done again. Set the figure beside the looks before it. Two figures often

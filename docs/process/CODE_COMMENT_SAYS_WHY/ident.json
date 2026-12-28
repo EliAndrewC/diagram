@@ -9,7 +9,10 @@
       "rule": "no_doctest",
       "figures": {
         "works": {
-          "by_hand": "the session: needless.py of docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2213-small-change over the hours since, the builders' needless libraries, 6.0% of their compile minutes on 2026-12-27, to be under 1%"
+          "target": "pace-report",
+          "figure": "[\\s\\S]*small-unused-library-s ([0-9.]+)",
+          "above": 1,
+          "before": 11.1
         },
         "unbroken": {
           "by_hand": "the session: moved-s a task of the four-hourly look (make pace-report), 3.6 s on 2026-12-28T01:45Z, to be no higher than its limit of 60: libraries promotion's fill no longer had ready would show there"

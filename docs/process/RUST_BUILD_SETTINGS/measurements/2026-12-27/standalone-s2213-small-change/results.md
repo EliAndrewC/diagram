@@ -5,6 +5,9 @@ well, for doctests of which there are none: 597 libraries, 84 of builders' 1,407
 
 Minutes of single crates' compiles overlap, so they are more than a builder waited.
 
+The two scripts named below, `split.py` and `needless.py`, stand in git at 7c4b4e52b6. `make pace` counts both now (S2227): `small-own-tests-s` and the parts
+beside it, for finished tasks of 1 to 10 lines added and taken out together, in all code files. The scripts took the larger of the two, in Rust alone.
+
 ## Where the minutes go
 
 `split.py`, tasks with 1 to 10 code lines on `staging` or `develop`; the shares are of the crates' own minutes.

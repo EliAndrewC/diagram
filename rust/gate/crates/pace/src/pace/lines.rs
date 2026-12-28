@@ -40,6 +40,8 @@ pub struct Line {
     // why no kept build of the tool ran
     kept_why: Option<String>,
     units: Vec<Unit>,
+    // the directories of the crates it was asked for
+    crates: Vec<String>,
 }
 
 // A crate that a build compiled.
@@ -74,6 +76,12 @@ impl Unit {
     #[must_use]
     pub fn tests(&self) -> bool {
         self.kind.starts_with("test")
+    }
+
+    // Whether it is a crate's library.
+    #[must_use]
+    pub fn library(&self) -> bool {
+        self.kind.starts_with("lib")
     }
 
     #[must_use]
@@ -159,6 +167,12 @@ impl Line {
     #[must_use]
     pub fn in_promotion(&self) -> bool {
         self.make.as_deref() == Some("check-tier")
+    }
+
+    // The directories of the crates it was asked for, each with its slash.
+    #[must_use]
+    pub fn asked(&self) -> Vec<String> {
+        self.crates.iter().map(|c| format!("{c}/")).collect()
     }
 
     // The tree it ran in.

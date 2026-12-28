@@ -14,6 +14,14 @@ pub struct Crates {
     on: BTreeMap<String, BTreeSet<String>>,
     // those that its tests name beside them
     tests: BTreeMap<String, BTreeSet<String>>,
+    // those with a program of their own, or tests beside their source, which link their library
+    programs: BTreeSet<String>,
+}
+
+// Whether the file `path` is part of a program that links its crate's library.
+fn links(path: &str) -> bool {
+    let beside = path.contains("/tests/") && !path.contains("/src/");
+    beside || path.ends_with("/src/main.rs") || path.contains("/src/bin/")
 }
 
 impl Crates {
@@ -60,6 +68,13 @@ impl Crates {
                 }
             }
         }
+        let files = git(common, &["ls-tree", "-r", "--name-only", rev, "--", "rust"])?;
+        let files: Vec<String> = files
+            .lines()
+            .filter(|f| links(f))
+            .map(str::to_owned)
+            .collect();
+        all.programs = all.changed(&files);
         Ok(all)
     }
 
@@ -71,6 +86,12 @@ impl Crates {
             held.max_by_key(|(d, _)| d.len()).map(|(_, n)| n.clone())
         };
         files.iter().filter_map(of).collect()
+    }
+
+    // Whether `name` has a program of its own, or tests beside its source.
+    #[must_use]
+    pub fn has_program(&self, name: &str) -> bool {
+        self.programs.contains(name)
     }
 
     // Whether `name` is one of ours: only those have a change of ours to stand on.

@@ -11,6 +11,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::lines::Line;
+use super::small;
 
 // The minutes at work, a figure for each size of change: its name and the most code lines it holds.
 // PROCESS: GUESS
@@ -120,24 +121,45 @@ impl Clock {
 // Whether `figure` is one that a task may lack, so that its mean is over the tasks that have it.
 #[must_use]
 pub fn sized(figure: &str) -> bool {
-    AT_WORK.iter().any(|(name, _)| *name == figure)
+    AT_WORK.iter().any(|(name, _)| *name == figure) || small::PARTS.contains(&figure)
+}
+
+// Whether a change of `code` lines is of the smallest size of [`AT_WORK`].
+#[must_use]
+pub fn small(code: usize) -> bool {
+    (1..=AT_WORK[0].1).contains(&code)
 }
 
 // What the minutes of the tasks `of` one size went to, the mean of each part, the largest first.
 #[must_use]
 pub fn went_to(of: &[&Value]) -> String {
+    let parts: Vec<&str> = TOLD.into_iter().chain([REVIEW]).collect();
+    let mut out = format!(
+        "\nWhere their minutes went, a task of that size: {}\n",
+        means(of, &parts)
+    );
+    let built = |t: &&&Value| t["figures"][small::TESTS].is_number();
+    let built: Vec<&Value> = of.iter().filter(built).copied().collect();
+    if !built.is_empty() {
+        out += &format!(
+            "\nWhat their builds compiled, seconds a task of the {} that built: {}\n",
+            built.len(),
+            means(&built, &small::PARTS)
+        );
+    }
+    out
+}
+
+// The mean of each of `parts` over the tasks `of`, the largest first.
+fn means(of: &[&Value], parts: &[&str]) -> String {
     let mean = |part: &str| {
         let each = of.iter().filter_map(|t| t["figures"][part].as_f64());
         each.sum::<f64>() / f64::from(u32::try_from(of.len()).unwrap_or(u32::MAX))
     };
-    let parts = TOLD.iter().chain([&REVIEW]);
-    let mut parts: Vec<(&str, f64)> = parts.map(|p| (*p, mean(p))).collect();
+    let mut parts: Vec<(&str, f64)> = parts.iter().map(|p| (*p, mean(p))).collect();
     parts.sort_by(|a, b| b.1.total_cmp(&a.1));
     let words: Vec<String> = parts.iter().map(|(p, m)| format!("{p} {m:.1}")).collect();
-    format!(
-        "\nWhere their minutes went, a task of that size: {}\n",
-        words.join(", ")
-    )
+    words.join(", ")
 }
 
 // The code lines added and taken out by each of the commits `hashes`, its tests apart.

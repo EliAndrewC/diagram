@@ -37,6 +37,7 @@ pub mod minutes;
 pub mod page;
 pub mod promotion;
 pub mod slower;
+pub mod small;
 pub mod turns;
 pub mod usual;
 
@@ -142,7 +143,10 @@ fn past_in(row: &Value, limits: &[Limit]) -> BTreeMap<String, usize> {
 fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
     let mut out = serde_json::Map::new();
     let limited = limits.iter().map(|l| l.name.as_str());
-    let told = [figures::NEW_TEXT].into_iter().chain(minutes::TOLD);
+    let told = [figures::NEW_TEXT]
+        .into_iter()
+        .chain(minutes::TOLD)
+        .chain(small::PARTS);
     for name in limited.chain(told) {
         let of: Vec<f64> = tasks
             .iter()

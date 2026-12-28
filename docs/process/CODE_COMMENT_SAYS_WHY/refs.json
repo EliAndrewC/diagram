@@ -81,10 +81,6 @@
     },
     {
       "file": "docs/process/CODE_COMMENT_SAYS_WHY/ident.json",
-      "name": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2213-small-change"
-    },
-    {
-      "file": "docs/process/CODE_COMMENT_SAYS_WHY/ident.json",
       "name": "rust/gate/crates/checks/src/checks/comment_form.rs"
     },
     {

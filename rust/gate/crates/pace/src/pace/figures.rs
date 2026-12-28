@@ -16,6 +16,7 @@ use super::crates::Crates;
 use super::finished::Done;
 use super::lines::{Line, Unit};
 use super::minutes;
+use super::small;
 use super::usual::Usual;
 
 // The seconds one crate took under one figure: in how many tasks, and cargo's own reasons.
@@ -108,6 +109,9 @@ impl Work<'_> {
             return of;
         }
         self.compiled(&mine, &mut of, spent);
+        if minutes::small(self.code) {
+            of.extend(small::of(&mine, self.tree, self.own));
+        }
         let count = |n: usize| f64::from(u32::try_from(n).unwrap_or(u32::MAX));
         let red = |l: &Line| (l.is("build") || l.is("test")) && l.code != Some(0);
         let reds = mine.iter().enumerate().filter(|(_, l)| red(l));
