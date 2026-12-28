@@ -130,6 +130,10 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/repaired.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
       "file": "scripts/make/tasks.mk",
       "citation": "# PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
     }
@@ -248,6 +252,7 @@
     "rust/guard/shared/lane_facts/src/builder_brief.rs",
     "rust/guard/shared/queue/src/builder_queue/policy.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/repaired.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/moved.rs",
@@ -307,6 +312,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "S1765"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S1892"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
@@ -427,6 +436,14 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "503 T72"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "529 T01"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "529 T03"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -930,6 +947,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "S1892"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "461 T200"
     },
     {
@@ -1011,6 +1032,14 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "527 T09"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "529 T01"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "529 T03"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
@@ -1473,6 +1502,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/repaired.rs",
+      "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/half.rs",

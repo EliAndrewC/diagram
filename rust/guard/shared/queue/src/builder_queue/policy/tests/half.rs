@@ -64,3 +64,47 @@ fn a_task_whose_build_half_is_handed_in_is_offered_as_its_closing_half_whether_o
         r.passed
     );
 }
+
+// A build half ejected and mended on top of `staging`: the repair's `done` line is no hand-in, so the half still reads as the last one. Its
+// closing half offered while the repair waits for `develop` would find the work built and its tick refused (529 T01, 2026-12-26).
+// Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
+#[test]
+fn a_task_whose_repair_waits_on_staging_is_offered_again_only_once_develop_holds_the_repair() {
+    let (_dir, clone) = handed_in("half-repaired", "- [ ] T70 two halves\n", &[]);
+    git(&clone, &["add", "-A"]);
+    let base = commit(&clone, "the record");
+    git(&clone, &["update-ref", "refs/heads/develop", &base]);
+    let half = commit(&clone, "462 T70: a half\n\nLeaves open: T70\n");
+    git(&clone, &["update-ref", "refs/heads/staging", &half]);
+    let brief = "{\"utc\": \"2026-11-29T03:40:00Z\", \"event\": \"brief\", \"tree\": \"/t\", \"detail\": \"462 T70\", \"kind\": \"build-half\"}\n";
+    let mut log = format!("{brief}{}", done("462 T70", &half));
+    put(&clone.join(".git/builder-pool.log"), &log);
+    let lane = clone.join(".git/l7r-lane/lane.jsonl");
+    let eject = format!("{{\"event\": \"eject\", \"batch\": \"check-1\", \"change\": \"{half}\", \"repair\": \"r7\", \"why\": \"revert\"}}\n");
+    let before = std::fs::read_to_string(&lane).unwrap();
+    put(&lane, &(before + &eject));
+    // the closing half where it is offered, else why it is passed over
+    let said = || {
+        let r = ranked(&clone, "");
+        let own = r.work.iter().find(|w| w.work.tasks == ["T70"]);
+        let why = r.passed.iter().find(|p| p.name == "462 T70");
+        own.map(|w| w.work.command.clone())
+            .or_else(|| why.map(|p| p.why.clone()))
+            .unwrap()
+    };
+    let closing = "make builder-brief T=T70 F=462 KIND=closing-half";
+    // the repair not built: it holds nothing back here
+    assert_eq!(said(), closing);
+    let repair = commit(&clone, "462 T70 repair r7: mended on top");
+    let line = done("462 T70", &repair).replace("\"handed_in\": true", "\"repair_of\": \"r7\"");
+    log += &line;
+    put(&clone.join(".git/builder-pool.log"), &log);
+    // a repair on no branch holds nothing either, or its task would wait for good
+    assert_eq!(said(), closing);
+    git(&clone, &["update-ref", "refs/heads/staging", &repair]);
+    let short = &repair[..10];
+    assert_eq!(said(), format!("handed in by its repair r7, whose {short} is on staging, not yet on develop: no tick of it is taken before"));
+    git(&clone, &["update-ref", "refs/heads/develop", &repair]);
+    assert_eq!(said(), closing);
+}

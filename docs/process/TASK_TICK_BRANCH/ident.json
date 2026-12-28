@@ -60,6 +60,23 @@
           "by_hand": "the session: done lines of builder-pool.log with a feature's number in detail and an S<n> or standalone:S<n> in also, counted; 1 on 2026-12-26 before the change, below 2 is a miss"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "S1892",
+      "rule": "done_on_develop",
+      "figures": {
+        "works": {
+          "by_hand": "the session: brief lines of builder-pool.log that name no repair, for a task whose last hand-in was ejected, after the done line answering that eject's repair with no handed_in and before develop held its commit; 2 before the change (529 T01, 529 T03, 2026-12-26), above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: make builder-next prints in the transcripts that pass a task over as handed in by its repair after develop held that repair's commit; none before the change, above 0 is a miss",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: tasks that make builder-next prints in the transcripts pass over with the words handed in by its repair, counted; 0 before the change, below 1 is a miss"
+        }
+      }
     }
   ],
   "enforcement": [

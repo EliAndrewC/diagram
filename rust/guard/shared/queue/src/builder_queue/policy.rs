@@ -100,6 +100,7 @@ use spec_reads::{boxes, boxes_by, dir_of};
 mod blocked;
 mod half;
 mod ranked;
+mod repaired;
 pub use ranked::{ranked, ranked_in};
 mod departure;
 pub use departure::{asked, departs, departs_from, handout};
@@ -820,6 +821,7 @@ pub fn gather_passed(p: &Policy, g: &Ground) -> (Vec<Work>, Vec<Passed>) {
     unpromoted::held_back(&mut out, g, &mut passed); // a line its tree's start lacks
     fix_wait::held_back(&mut out, g, &mut passed); // a task waiting on its feature's tooling fix
     closing::held_back(&mut out, g, &mut passed);
+    repaired::held_back(&mut out, g, &mut passed); // a task whose repair waits for its promotion
     early::held_back(&mut out, g, &mut passed); // a task its builder found too early
     (out, passed)
 }

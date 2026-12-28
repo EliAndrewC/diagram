@@ -215,3 +215,15 @@
   task, as 503 T72 was with S1383 (2026-12-25). No feature has an `S` id, so the bare form is never in doubt.
 - **Taken**: the reading, for a hand-in's ticks and for the lane's list of tasks owed one; the rule's words are unchanged.
 - **Reopens**: a hand-in refused because the id of a task built inside it was read under the wrong feature.
+
+## A task whose repair waits on `staging`: offered again, or passed over until `develop` holds it (2026-12-27, S1892)
+
+- **Weighed**: a further attempt after 477 T261, not enough because a plain bug: the ranking reads a task's last hand-in, and an
+  integrate repair's commit is none, so an ejected build half was offered as its closing half while its repair waited (529 T01, 529 T03,
+  2026-12-26). Passing over a closing half alone, against any task so repaired.
+- **Rejected**: the closing half alone: the tick of any task so repaired is refused until `develop` holds the repair.
+- **Rejected**: a repair that no branch holds, or that is not built, read as a wait too: its task could wait for good.
+- **Taken**: the ranking passes the task over while `staging` alone holds the repair, and says so. It serves `done_on_develop`, whose words
+  are unchanged.
+- **Reopens**: a builder briefed for a task whose repair stands on `staging` alone, or a task still passed over for a repair that `develop`
+  holds; once.
