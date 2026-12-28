@@ -57,11 +57,13 @@ pub fn ended_batch(
         return Ok(());
     }
     // the landed line's own words owe the session nothing, since an ejection's repair says itself. A `said` names an action,
-    // except in two cases: a red merge whose repair duplicates one already open, and a stale snapshot, whose batch forms again by
-    // itself
+    // except in three cases: a red merge whose repair duplicates one already open, a stale snapshot, and a wait on `develop` that a tip
+    // answered, the last two's batches forming again by themselves
     let info = crate::moot::duplicate::owes_nothing(said.as_deref())
-        // the stale snapshot's end
-        || said.as_deref().is_some_and(|s| s.contains(super::unowned::past::PAST));
+        // the stale snapshot's end, and the answered wait's
+        || said.as_deref().is_some_and(|s| {
+            s.contains(super::unowned::past::PAST) || s.contains(super::unowned::develop::ANSWERS)
+        });
     // a red merge's repair whose builder the runner started wakes nobody (`moved`), and one whose own line asks for its builder
     // owes nothing here (`apart`)
     let has = |w: &str| said.as_deref().is_some_and(|s| s.contains(w));

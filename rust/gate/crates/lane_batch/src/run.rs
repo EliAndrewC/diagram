@@ -285,7 +285,9 @@ pub mod snapshot_base;
 pub mod spec_taken;
 pub mod stream;
 pub mod unowned;
-pub use attempt::{attempt_file, attempt_named, land, read_refusal, said, stopped, LandArgs};
+pub use attempt::{
+    attempt_file, attempt_named, land, read_refusal, said, stopped, stopped_quietly, LandArgs,
+};
 pub use eject::{conflicted, eject, file_groups, file_ruled, integrate, Group, REFUSAL};
 pub use landed::ended_batch;
 pub use names::{change_of, features, mixed, named, ticked, tokens};

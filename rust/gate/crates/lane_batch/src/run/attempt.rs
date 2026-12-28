@@ -442,11 +442,21 @@ pub fn read_refusal(
 // The runner stopped with batch `id` open: its own `owed` line, `"stopped": true` so no death line follows it (`wake::dead`), and
 // the line as the step's error.
 pub fn stopped<T>(l: &Lane, id: &str, line: String) -> Result<T, String> {
+    stop(l, id, line, false)
+}
+
+// [`stopped`] by a line that asks nothing of the session (`INFO`), so it wakes no one: an earlier line of the batch told it all.
+pub fn stopped_quietly<T>(l: &Lane, id: &str, line: String) -> Result<T, String> {
+    stop(l, id, line, true)
+}
+
+fn stop<T>(l: &Lane, id: &str, line: String, info: bool) -> Result<T, String> {
     let line = said(l, line);
-    l.append(
-        "owed",
-        &json!({"batch": id, crate::lines::STOPPED: true, "line": line}),
-    )?;
+    let mut owed = json!({"batch": id, crate::lines::STOPPED: true, "line": line});
+    if info {
+        owed[l7r_lane::lane_wake::INFO] = json!(true);
+    }
+    l.append("owed", &owed)?;
     Err(line)
 }
 

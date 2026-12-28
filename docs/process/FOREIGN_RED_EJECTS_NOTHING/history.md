@@ -116,3 +116,10 @@
 - **Taken**: `named_file_ends_batch` as it stands, its `owed` line naming the batch's own commit by kind, sha and subject where no filing
   wrote the file.
 - **Reopens**: an `owed` line of such an end naming as owner one that never wrote the file.
+
+## Where a wait says its way out (2026-12-28, S954, `ask:t572-followups`)
+
+- **Weighed**: the session's hold-and-ask given at the first tip that refuses the rows too, as before, or in the wait's first line.
+- **Rejected**: at that tip: its line wakes no one now (`COORDINATOR_KEPT_AWAKE`, S954's entry), so nobody would read it.
+- **Taken**: `no_file_waits_on_develop`, its first line naming the ruling to ask for and the `make lane-end` after it.
+- **Reopens**: a batch left waiting because the session was not told again.

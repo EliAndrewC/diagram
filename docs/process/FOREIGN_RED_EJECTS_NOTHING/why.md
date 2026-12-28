@@ -23,8 +23,8 @@ test reaches, a lint or a format, goes to the batch's one fix-up: one builder's 
   - A batch also forms where the first pass could not be read, the tip does not merge clean, or the end named no check: its own run
     deals with those.
 - `no_file_waits_on_develop`: with no file there is no owner to name, but `develop` may still answer the row (a lock, an owed round). The
-  rows' own checks answer it, a check known by its name and not its words. The stop at the first tip that refuses it too says how the
-  session can end the batch by ruling. The one time is the round arbiter's bound.
+  rows' own checks answer it, a check known by its name and not its words. The wait's first line says
+  how the session can end the batch by ruling, so a later tip's refusal or answer asks no new act and wakes no one. The one time is the round arbiter's bound.
   - Where `develop` is already past the snapshot there is nothing to wait for, and `stale_snapshot_reforms` ends the batch at once. A
     batch formed again already waits all the same, by the same bound; no source gives a further reason.
 - `stale_snapshot_reforms`: it takes the stop that has a row beside it naming a change, which the wait does not. Each end needs a `develop`

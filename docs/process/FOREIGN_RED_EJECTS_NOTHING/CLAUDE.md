@@ -14,6 +14,7 @@ taken there first.
   again. Each later tip is asked the rows' checks once. The first that refuses them stops the runner, and the tips after it are still
   asked; on the first that passes, the batch ends and its changes form again. This happens once: a batch formed again so and refused so
   again waits too, but the tip that passes wakes the session to end it.
+  The wait's first line wakes the session, and of the later ones only that last.
 - `stale_snapshot_reforms`: a batch the two rules above do not end or hold ends once `develop` is past its snapshot, at the stop or at the
   runner's next start, and its changes form again. The first end is only logged; a later one in a row wakes the session.
 - `whole_red_reforms`: a gate stopped at its preflight, every refusal on content no change of the batch wrote, ends the batch the same

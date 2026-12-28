@@ -58,6 +58,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said`"
     },
     {
+      "file": "rust/gate/crates/lane_batch/src/run/unowned/develop.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.restart_on_update`"
     },
@@ -896,6 +900,8 @@
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/history/01.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
+    "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
     "docs/process/GM_ESCALATIONS_FILTERED/history.md",
     "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -992,6 +998,8 @@
     "rust/gate/crates/lane_batch/src/run/declines/tests.rs",
     "rust/gate/crates/lane_batch/src/run/fixup/stuck.rs",
     "rust/gate/crates/lane_batch/src/run/fixup/stuck/tests.rs",
+    "rust/gate/crates/lane_batch/src/run/unowned/develop.rs",
+    "rust/gate/crates/lane_batch/src/run/unowned/develop/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/respawn/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/asks.rs",
@@ -1168,6 +1176,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S954"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1251"
     },
     {
@@ -1289,6 +1301,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "477 T486"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "477 T570"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1997,6 +2013,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "tests/hooks/test-escalation-hooks.sh"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S954"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -2831,6 +2851,14 @@
     {
       "file": "rust/gate/crates/lane_batch/src/run/fixup/stuck/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/unowned/develop.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
+      "file": "rust/gate/crates/lane_batch/src/run/unowned/develop/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/respawn.rs",

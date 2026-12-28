@@ -148,3 +148,14 @@
 - **Weighed**: only the calls whose end opens a turn counted. **Rejected**: that is known at the end alone, and it spares one refusal in three days for a record of each call's end.
 - **Taken**: `one_wake_kept` as it now reads. A refused job sent again in the foreground is known by its command, its token left out.
 - **Reopens**: a refused job reworded and sent in the foreground, its end opening a turn, more than once in a week (GUESS).
+
+## One refused batch, three wakes (2026-12-28, S954, `ask:t572-followups`)
+
+- **Measurements**: from 2026-12-12 to 12-18 the lane's log holds 10 lines of a batch waiting on `develop` that woke after the refusal's own: 3 of a
+  tip that refused it too, 7 of a tip that answered it (`lane.jsonl`). lane-508's came at 13:33 and 13:52 on 2026-12-15; the session had acted at 13:27.
+- **Weighed**: a further attempt after 468 T129, 477 T486, T546, T570, 526 T20, S1509, S1793, S2441 and S2566, not enough because too narrow: each
+  marked the lines it had met, and 477 T570 left these by name.
+- **Rejected**: a wake at the first tip that refuses it too: that tip may be any filing, so it says nothing of the session's own mend.
+- **Taken**: `woken_only_to_act` as it stands: both lines are `info`, as the round arbiter ruled on 2026-12-15. A batch formed again already still
+  wakes when a tip answers it, since only the session can end that one.
+- **Reopens**: a batch left waiting past an hour because the session was not told again.

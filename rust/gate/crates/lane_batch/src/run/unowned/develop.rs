@@ -7,8 +7,9 @@
 //
 // - Where none of those checks refuses there, the batch ends, nothing landed or ejected, with one [`REFORMED`] line naming the rows and
 //   the answering tip, and the next step forms its changes again on `develop`'s tip without a hand.
-// - Where one refuses there too (`refused`), it goes on waiting. The first such tip stops the runner with the session's hold-and-ask as
-//   its fallback; each later tip is checked once, and the batch forms again on the first that answers.
+// - Where one refuses there too (`refused`), it goes on waiting. The first such tip stops the runner, its line waking no one, since the
+//   wait's own first line woke the session with its hold-and-ask as the fallback; each later tip is checked once, and the batch forms
+//   again on the first that answers, whose line wakes no one either ([`ANSWERS`]).
 // - A batch that was itself formed again so, and is refused so once more (`rebuilt`), waits in the same way but is not formed again a
 //   second time: when a tip answers it, one `owed` line wakes the session (`answered`), which ends it with `make lane-end`.
 //
@@ -27,8 +28,8 @@ use serde_json::{json, Value};
 
 use super::super::snapshot_base::onto::onto_main;
 use super::super::{
-    all_hand_ins, attempt_named, bring, ended_batch, fixup, stopped, Attempt, HandIn, LandArgs,
-    Lane,
+    all_hand_ins, attempt_named, bring, ended_batch, fixup, stopped, stopped_quietly, Attempt,
+    HandIn, LandArgs, Lane,
 };
 use crate::attribute;
 use crate::log::{self, Batch};
@@ -39,6 +40,10 @@ pub const WAIT: &str = "develop-wait";
 // The lane log's event of a batch ended to form again on `develop`'s tip, which answered its rows or is only past its snapshot
 // ([`super::past`]).
 pub const REFORMED: &str = "reformed";
+// The words of the end line of a batch that a tip answered: it forms again by itself, so the line owes the session nothing (`landed.rs`'s
+// `ended_batch`).
+// PROCESS: COORDINATOR_KEPT_AWAKE.woken_only_to_act
+pub const ANSWERS: &str = "re-forms on it by itself once (477 T151)";
 const PENDING: &str = "pending";
 const REBUILT: &str = "rebuilt";
 const ANSWERED: &str = "answered";
@@ -89,7 +94,7 @@ pub fn waits(
     if again {
         return stopped(l, id, format!("{head} - it is the batch re-formed once on develop's tip for such a row (477 T151), so it is not re-formed again: it waits, no hand-in running it, each later tip of develop re-checked once and the session woken when one answers it; meanwhile {}: {at}", hold_and_ask(id)));
     }
-    stopped(l, id, format!("{head} - the runner stopped, the batch open, nothing ejected, and it waits for develop to move past its snapshot: no resume runs the snapshot again, and each tip of develop past it runs those rows' checks once, the batch re-forming by itself on the first where they pass (477 T151): {at}"))
+    stopped(l, id, format!("{head} - the runner stopped, the batch open, nothing ejected, and it waits for develop to move past its snapshot: no resume runs the snapshot again, and each tip of develop past it runs those rows' checks once, the batch re-forming by itself on the first where they pass (477 T151); should none, {}: {at}", hold_and_ask(id)))
 }
 
 // The session's hold-and-ask, the route a wait falls back to.
@@ -189,7 +194,7 @@ fn polled(
             REFORMED,
             &json!({"batch": b.id, "frozen": frozen, "develop": tip, "rows": rows, "attempt": recheck}),
         )?;
-        let line = format!("{head}, and develop's tip {} answers it (those rows' checks run there: {recheck}) - the batch ended, nothing landed, nothing ejected, and re-forms on it by itself once (477 T151): its changes wait for the next step's batch", short(tip));
+        let line = format!("{head}, and develop's tip {} answers it (those rows' checks run there: {recheck}) - the batch ended, nothing landed, nothing ejected, and {ANSWERS}: its changes wait for the next step's batch", short(tip));
         fixup::ended(l, &b.id);
         let runs = b.lines.iter().filter(|x| x["event"] == "run").count();
         ended_batch(l, &b.id, &set, &[], Some(line), runs, None)?;
@@ -198,11 +203,12 @@ fn polled(
     let now = if rebuilt { REBUILT } else { "refused" };
     let refused = json!({"batch": b.id, "n": n, "frozen": frozen, "develop": tip, "rows": rows, "state": now, "attempt": recheck});
     l.append(WAIT, &refused)?;
-    // the first tip refusing it wakes the session once; a later one is said by its line alone
+    // the first tip refusing it stops the runner, waking no one: the wait's first line gave the session its route; a later one is said
+    // by its line alone
     if wait["state"] != PENDING {
         return Ok(true);
     }
-    stopped(l, &b.id, format!("{head}, and develop's tip {} refuses it too (those rows' checks run there: {recheck}) - it waits, no hand-in running it again, each later tip of develop re-checked once and the batch re-forming on the first that answers it; should none, {}", short(tip), hold_and_ask(&b.id)))
+    stopped_quietly(l, &b.id, format!("{head}, and develop's tip {} refuses it too (those rows' checks run there: {recheck}) - it waits, no hand-in running it again, each later tip of develop re-checked once and the batch re-forming on the first that answers it; should none, {}", short(tip), hold_and_ask(&b.id)))
 }
 
 // The set of batch `b`'s refused attempt (its last `run` line's), as the pool's log's hand-ins.

@@ -25,6 +25,15 @@ fn refused(l: &Lane, id: &str) -> String {
         .unwrap()
 }
 
+// The lines that wake the session.
+fn wakes(l: &Lane) -> usize {
+    let info = l7r_lane::lane_wake::INFO;
+    of(l.common, "owed")
+        .iter()
+        .filter(|x| x[info] != true)
+        .count()
+}
+
 fn last(l: &Lane) -> Batch {
     log::batches(&log::read(l.common)).pop().unwrap()
 }
@@ -45,6 +54,7 @@ fn owed(l: &Lane) -> Vec<String> {
 }
 
 // The batch waits while `develop` stands, then ends to form again on the tip that answers its row.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 // Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
 fn a_pathless_row_waits_for_develop_and_the_tip_that_answers_it_re_forms_the_batch() {
@@ -52,6 +62,9 @@ fn a_pathless_row_waits_for_develop_and_the_tip_that_answers_it_re_forms_the_bat
     let l = lane(dir.path());
     let stop = refused(&l, "lane-1");
     assert!(stop.contains("waits for develop to move past its snapshot"));
+    // the one line that wakes carries the session's route
+    assert!(stop.contains("`make lane-end BATCH=lane-1`"), "{stop}");
+    assert_eq!(wakes(&l), 1);
     assert!(held(&last(&l)));
     // no tip of `develop` read here: nothing asked
     assert_ne!(poll(&l, &last(&l)), Ok(true));
@@ -64,20 +77,28 @@ fn a_pathless_row_waits_for_develop_and_the_tip_that_answers_it_re_forms_the_bat
     let said = owed(&l).pop().unwrap();
     assert!(said.contains("develop's tip d2 answers it"), "{said}");
     assert!(said.contains("re-forms on it by itself"), "{said}");
+    // Catches an end that owes the session nothing waking it.
+    assert_eq!(wakes(&l), 1);
     assert!(!last(&l).open());
     assert!(of(dir.path(), "eject").is_empty());
 }
 
-// `develop`'s tip refuses the rows too: the session is woken once, and each later tip is asked quietly.
+// `develop`'s tip refuses the rows too: the runner stops on a line that wakes no one, the wait's first line having woken the
+// session, and each later tip is asked quietly. Catches a second wake for the one refusal.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 // Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
 #[test]
-fn a_tip_refusing_the_row_too_wakes_the_session_once_and_the_batch_waits_on() {
+fn a_tip_refusing_the_row_too_stops_the_runner_quietly_and_the_batch_waits_on() {
     let dir = no_repo("lane-develop-refuses");
     let l = lane(dir.path());
     refused(&l, "lane-1");
     let stop = asked(&l, "d2", false).unwrap_err();
     assert!(stop.contains("develop's tip d2 refuses it too"), "{stop}");
     assert!(stop.contains("`make arbiter-ask`"), "{stop}");
+    assert_eq!(wakes(&l), 1);
+    // still the runner's own stop, so no death line follows it
+    let line = of(dir.path(), "owed").pop().unwrap();
+    assert_eq!(line[crate::lines::STOPPED], true);
     let n = owed(&l).len();
     assert_eq!(asked(&l, "d3", false), Ok(true));
     assert_eq!(owed(&l).len(), n);
@@ -105,7 +126,9 @@ fn a_re_formed_batch_refused_again_is_not_re_formed_twice_and_its_answer_wakes_t
     // a later tip refusing it: quiet
     assert_eq!(asked(&l, "d3", false), Ok(true));
     assert_eq!(owed(&l).len(), n);
+    let before = wakes(&l);
     assert_eq!(asked(&l, "d4", true), Ok(true));
+    assert_eq!(wakes(&l), before + 1);
     let woke = owed(&l).pop().unwrap();
     assert!(woke.contains("`make lane-end BATCH=lane-2`"), "{woke}");
     assert_eq!(of(dir.path(), REFORMED).len(), 1);
