@@ -19,6 +19,10 @@ Load this file when: you set `builders`, or judge a value of it.
 | hand-in to `develop`, and `develop` to `main` | explains | `make tier-counts SINCE=<from> UNTIL=<to>` | not measured |
 | builders' trees held against the count, the `held` column | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 
+Read too, before a value is kept: how many builders waited over 4.5 minutes between two calls, since a builder's prompt cache lives 5 minutes
+and all it holds is paid for again after such a wait. `life.py` in `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/builders-cache-life/` counts them:
+2 of 91 with 6 builders, 8 of 48 with 12, 84 of 254 in the slow hours of 2026-12-28. Past one in four the cache goes back to an hour, or the builders down.
+
 How the seven are read together, and what a kind put first changes: [CLAUDE.md](CLAUDE.md), "How a value is judged".
 
 A longer wait for a compiler place is no fault of the count by itself: a builder past the places reads and writes while another compiles

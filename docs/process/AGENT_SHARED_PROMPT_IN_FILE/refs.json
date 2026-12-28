@@ -123,6 +123,8 @@
     }
   ],
   "named_by": [
+    ".settings/sheets/builders.md",
+    ".settings/sheets/compiler-places.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-61.md",
     "docs/instructions/builder-brief.md",
