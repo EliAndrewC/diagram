@@ -1,4 +1,4 @@
-// The small changes, and those of documents alone, that came to `develop` since the last pass, kept to be judged with the fixes made by hand (`hand.rs`).
+// The small changes that came to `develop` since the last pass, kept to be judged with the fixes made by hand (`hand.rs`).
 
 use l7r_gate_plan::plan::hand_fix::unanswered::small::keep_landed;
 use serde_json::json;

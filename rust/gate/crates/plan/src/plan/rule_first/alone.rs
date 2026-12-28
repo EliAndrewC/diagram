@@ -1,14 +1,13 @@
 // THE PROCESS RULE OF WORK THAT HAS NO PLAN REVIEW. A task whose procedure replaces the review, one whose filing checklist stands in its
 // place, one of wording alone and a small change are read by no reviewer before they land, and each may change how our process behaves. So
-// for the first and the third `make decide` prints a dispatch for the rule alone, the verdict is recorded beside the plan's, under its own map, and the hand-in and the
+// for all but a small change `make decide` prints a dispatch for the rule alone, the verdict is recorded beside the plan's, under its own map, and the hand-in and the
 // tick ask for it ([`owed`]).
 //
 // Who owes it: work whose task names a rule, or whose answer to the first question on a process change does, and any other that lands code
 // or changes what our people and agents are told to do ([`shapes_process`]), "no rule" being judged like any other answer. What is left out can
 // change nothing of our process: records, measurements and prose that asks nothing.
 //
-// A SMALL CHANGE AND A FILING CHECKLIST WAIT FOR NO VERDICT: their six answers are asked for here, and their rule is judged once they have landed
-// (`hand_fix/unanswered/small.rs`).
+// A SMALL CHANGE WAITS FOR NO VERDICT: its six answers are asked for here, and its rule is judged once it has landed (`hand_fix/unanswered/small.rs`).
 //
 // A LATER ROUND IS NO NEW REVIEW ([`Alone::later`]). WHY: each round was given to a reviewer who was not told of the verdict before and searched
 // anew, so it blocked on attempts that the first could have named: 5 of the 6 second or later blocks of 7 tasks (2026-12-26, their transcripts).
@@ -70,7 +69,7 @@ pub(in crate::plan) fn changes_process(line: &str, section: &str, changed: &[Str
     named || !marked(&split(section).1).is_empty() || changed.iter().any(|p| shapes_process(p))
 }
 
-// Why `task`, a small change or one with a filing checklist, may not go on: nobody reads it before it lands, so what its later judge reads is asked for now.
+// Why the small change `task` may not go on: nobody reads it before it lands, so what its later judge reads is asked for now.
 fn unanswered(task: &str, line: &str, section: &str) -> Option<String> {
     let said = rule::of_line(line).and_then(|given| rule::read(given).ok());
     let whole = matches!(said, Some(Said::None(_)))
@@ -97,7 +96,7 @@ pub fn owed(
         return None;
     }
     // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look
-    if checklist::judged_landed(section) {
+    if checklist::says_small_change(section) {
         return unanswered(task, line, section);
     }
     let record = review_record::value(spec_dir).unwrap_or_default();

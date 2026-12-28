@@ -128,14 +128,9 @@ pub fn says_small_change(section: &str) -> bool {
     SMALL.is_match(section).unwrap_or(false)
 }
 
-// Does `section` stand in a form whose process rule is judged only once its work has landed: a small change, or a filing checklist answered?
-pub(super) fn judged_landed(section: &str) -> bool {
-    says_small_change(section) || answered(section)
-}
-
 // Is `section` one no plan review is owed for: wording alone, a small change, or its filing checklist answered?
 pub(super) fn unreviewed(section: &str) -> bool {
-    wording_only(section) || judged_landed(section)
+    wording_only(section) || says_small_change(section) || answered(section)
 }
 
 // What `make decide` says of `shown`'s `section` where no plan review is owed for it, or None.
