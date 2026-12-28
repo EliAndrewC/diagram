@@ -530,6 +530,10 @@
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "S1178"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "name": "S1208"
     },
     {
@@ -759,6 +763,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
       "name": "tests/hooks/test-scratch-sweep-hooks.sh"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "S1178"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",

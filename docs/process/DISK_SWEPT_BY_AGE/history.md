@@ -188,3 +188,12 @@
 - **Rejected**: another path in the code, since about 60 files and every saved reply name this one; and taking a bundle as its task lands.
 - **Reopens**: a guard or a tool that resolves the link and takes a bundle for a file of the repository; or the repository's disk
   short while these two folders hold much of it.
+
+## Loose cache files at 12 h in the day's sweep too (2026-12-28, S1178)
+
+- **Weighed**: a further attempt after 451 T523, not enough because of a plain bug: it judged the cache's loose files and shells by
+  the idle time each caller passed, which 451 T158 had split on purpose for old variants, 12 h in `make cache-clean` and 3 days in the
+  day's sweep. Variants go by no age since 497 T29; the split stayed. The day's sweep of 2026-12-28 left a shell 25 h idle.
+- **Taken**: the code brought to `scratch_by_age` as it stands: the cache's share reads its one idle time itself, and no caller passes one.
+- **Rejected**: the text brought to the code, 3 days in the day's sweep alone, since no build reads or writes these files.
+- **Reopens**: a build that fails for want of a loose file or a shell the sweep took.

@@ -7,7 +7,7 @@
 use std::fs::File;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime};
 
 use serde_json::json;
 
@@ -79,7 +79,6 @@ pub(in super::super) fn note(c: &Config) -> Option<String> {
 // PROCESS: DISK_SWEPT_BY_AGE.low_disk
 pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
     let short = short(c);
-    let cutoff = now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH);
     // the age shares first, then the cache's share
     let run = || -> (Vec<sweep::Item>, String) {
         let removed = |plan: Vec<sweep::Item>| -> Vec<sweep::Item> {
@@ -107,7 +106,7 @@ pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
         let dead = dead_builds(c, dry, "low-disk");
         let listed = if dry { total(&dead) } else { 0 };
         items.extend(dead);
-        let plan = sweep::cache_plan(c, cutoff, now, (self::short(c), listed));
+        let plan = sweep::cache_plan(c, now, (self::short(c), listed));
         items.extend(removed(plan));
         (items, verb)
     };

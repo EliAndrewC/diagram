@@ -142,8 +142,7 @@ fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
             hours(now, t.newest)
         ));
     }
-    let cutoff = now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH);
-    let plan = sweep::cache_plan(c, cutoff, now, (0, 0));
+    let plan = sweep::cache_plan(c, now, (0, 0));
     out.push(format!(
         "make cache-clean frees {} now ({} entries idle {} h or more, or stale in a live profile; DRY=1 lists them, HOURS=<n> moves \
          the threshold).",
@@ -163,10 +162,9 @@ fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
 // `cache` / `cache-dry`: the cache's share of the sweep, idle past `cache_age`, refused while another
 // sweep holds the lock; each removal and the total on the guard log; the scratch worktrees named after.
 pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
-    let cutoff = now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH);
     let run = || -> String {
         let mut gone = dead_builds(c, dry, "cache-clean");
-        let plan = sweep::cache_plan(c, cutoff, now, (0, if dry { total(&gone) } else { 0 }));
+        let plan = sweep::cache_plan(c, now, (0, if dry { total(&gone) } else { 0 }));
         if dry {
             gone.extend(plan);
             return report(&gone, "would remove");

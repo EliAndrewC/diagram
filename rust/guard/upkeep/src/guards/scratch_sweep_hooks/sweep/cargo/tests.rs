@@ -191,12 +191,8 @@ fn a_loose_file_and_a_stray_profile_go_while_a_build_runs() {
     let held = k.join("fixture.profdata");
     let _open = File::open(&held).unwrap();
     std::os::unix::fs::symlink(&held, c.proc.join("7/cwd")).unwrap();
-    let items = crate::guards::scratch_sweep_hooks::sweep::cache_plan(
-        &c,
-        cutoff(),
-        SystemTime::now(),
-        (0, 0),
-    );
+    let items =
+        crate::guards::scratch_sweep_hooks::sweep::cache_plan(&c, SystemTime::now(), (0, 0));
     let mut got: Vec<String> = items
         .iter()
         .map(|i| i.path.strip_prefix(&k).unwrap().display().to_string())
@@ -215,6 +211,38 @@ fn a_loose_file_and_a_stray_profile_go_while_a_build_runs() {
             |i| crate::guards::scratch_sweep_hooks::sweep::take(&c, i, SystemTime::now())
                 && !i.path.exists()
         ));
+}
+
+// The day's sweep takes what is loose at the cache's root at the cache's own idle age, as `make cache-clean` does, and not at the
+// longer scratch age: idle a day, a loose file, a stray profile and a shell go, while an entry of the scratch root as old stays.
+// It catches the day's sweep handing the cache's share the scratch age.
+// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
+#[test]
+fn the_days_sweep_takes_loose_cache_files_at_the_caches_age() {
+    let (base, mut c) = world();
+    let k = c.cargo.clone();
+    c.root = base.join("scratch");
+    c.tmp = base.join("tmp");
+    c.projects = base.join("projects");
+    c.sessions = base.join("sessions");
+    c.state = base.join("state");
+    for d in [&c.tmp, &c.projects, &c.sessions, &c.state] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    put(&c.root, &c.root.join("day-old.log"), 1);
+    put(&k, &k.join("old-shell/CACHEDIR.TAG"), 1);
+    put(&k, &k.join("b1/cover-gate/target/rust-1-2_3.profraw"), 1);
+    put(&k, &k.join("fixture.profdata"), 1);
+    put(&k, &k.join("fresh.profraw"), 0);
+    let items = crate::guards::scratch_sweep_hooks::sweep::plan(&c, SystemTime::now(), 0);
+    let mut got: Vec<PathBuf> = items.into_iter().map(|i| i.path).collect();
+    got.sort();
+    let want = [
+        "b1/cover-gate/target/rust-1-2_3.profraw",
+        "fixture.profdata",
+        "old-shell",
+    ];
+    assert_eq!(got, want.map(|w| k.join(w)));
 }
 
 // A build directory's top dep-info, `<target>/<profile>/<bin>.d`, naming the tree it was built from, `days` old.
@@ -399,12 +427,8 @@ fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_de
         names(&plan(&c, cutoff(), &held, within()), &c),
         ["wt", "wt64"]
     );
-    let items = crate::guards::scratch_sweep_hooks::sweep::cache_plan(
-        &c,
-        cutoff(),
-        SystemTime::now(),
-        (0, 0),
-    );
+    let items =
+        crate::guards::scratch_sweep_hooks::sweep::cache_plan(&c, SystemTime::now(), (0, 0));
     let mut got: Vec<PathBuf> = items.iter().map(|i| i.path.clone()).collect();
     got.sort();
     assert_eq!(got, [k.join("wt"), k.join("wt64")]);

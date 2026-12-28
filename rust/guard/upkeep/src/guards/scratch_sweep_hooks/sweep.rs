@@ -39,8 +39,7 @@ pub(crate) fn plan(c: &Config, now: SystemTime, listed: u64) -> Vec<Item> {
         return Vec::new();
     };
     let mut out = aged(c, &root, now);
-    let cutoff = now.checked_sub(c.age).unwrap_or(UNIX_EPOCH);
-    out.extend(share(c, &live, &budgeted(c, cutoff, now, (0, listed))));
+    out.extend(share(c, &live, budgeted(c, now, (0, listed))));
     items(out, &live)
 }
 
@@ -49,11 +48,11 @@ pub(crate) fn plan(c: &Config, now: SystemTime, listed: u64) -> Vec<Item> {
 // the share to wait until none ran anywhere, it would seldom get its turn, since one nearly always does, and nothing would hold the
 // cache to its budget.
 // PROCESS: DISK_SWEPT_BY_AGE.variants_last
-fn share(c: &Config, live: &[PathBuf], asked: &Asked) -> Vec<(PathBuf, &'static str)> {
-    let planned = cargo::plan(c, asked.cutoff, live, asked.budget);
+fn share(c: &Config, live: &[PathBuf], budget: cargo::Budget) -> Vec<(PathBuf, &'static str)> {
+    let planned = cargo::plan(c, budget.idle, live, budget);
     let mut out = merge(planned, prune::plan(c, live));
-    out.extend(cargo::loose(c, asked.cutoff));
-    out.extend(variants::plan(c, asked.budget.need, live, &out));
+    out.extend(cargo::loose(c, budget.idle));
+    out.extend(variants::plan(c, budget.need, live, &out));
     out
 }
 
@@ -183,26 +182,18 @@ pub(crate) fn landed_scratchpad(
     items(leftovers::scratchpad(c, feature, &ours, landed), &live)
 }
 
-// What a plan asks of the cache's share: loose files and shells idle since `cutoff`, and the budget's shortfall.
-struct Asked {
-    cutoff: SystemTime,
-    budget: cargo::Budget,
-}
-
 // The cache's size budget: past `L7R_CACHE_BUDGET_GB` in all, the cache's share takes live trees' idle profiles (`evict.rs`) and then
 // every crate's variants past its newest few (`variants.rs`) until the cache is back within it, or `short` more bytes are free (the
 // low-disk trigger's shortfall), whichever asks more - never one in a build directory in use. What a dry run `listed` and left on
 // the disk is counted as gone.
+// Its `idle` is the one age of the whole share, loose files and shells too, whichever sweep asks: never the scratch age (`Config::age`).
 // PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
-fn budgeted(c: &Config, cutoff: SystemTime, now: SystemTime, (short, listed): (u64, u64)) -> Asked {
+fn budgeted(c: &Config, now: SystemTime, (short, listed): (u64, u64)) -> cargo::Budget {
     let total: u64 = targets(c).iter().map(|t| t.bytes).sum();
     let need = total.saturating_sub(c.budget).max(short);
-    Asked {
-        cutoff,
-        budget: cargo::Budget {
-            need: need.saturating_sub(listed),
-            idle: now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH),
-        },
+    cargo::Budget {
+        need: need.saturating_sub(listed),
+        idle: now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH),
     }
 }
 
@@ -235,16 +226,11 @@ fn items(found: Vec<(PathBuf, &'static str)>, live: &[PathBuf]) -> Vec<Item> {
         .collect()
 }
 
-// `make cache-clean`'s share alone, idle since `cutoff`. Nothing where `/proc` cannot be read. `asked` is `budgeted`'s `short` and
+// `make cache-clean`'s share alone. Nothing where `/proc` cannot be read. `asked` is `budgeted`'s `short` and
 // `listed`.
-pub(crate) fn cache_plan(
-    c: &Config,
-    cutoff: SystemTime,
-    now: SystemTime,
-    asked: (u64, u64),
-) -> Vec<Item> {
+pub(crate) fn cache_plan(c: &Config, now: SystemTime, asked: (u64, u64)) -> Vec<Item> {
     live_paths(&c.proc).map_or_else(Vec::new, |live| {
-        items(share(c, &live, &budgeted(c, cutoff, now, asked)), &live)
+        items(share(c, &live, budgeted(c, now, asked)), &live)
     })
 }
 
