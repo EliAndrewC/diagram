@@ -11,7 +11,8 @@
 // brief is under [`GRACE_S`] old with no end recorded since: its builder is being started. But a brief of the runner's whose runner is
 // gone ([`cut_off`]) starts none, so it waits for nothing: the next runner briefs it at once. NOT YET either while the tree's own
 // hand-in or filing still runs ([`own_work`]), which a fresh builder would work over. NEVER where the builder's report says its
-// hand-in was refused (that is the session's to answer, as `resume` leaves it) or the task is held (`make pool-hold`).
+// hand-in was refused (that is the session's to answer, by the reading `resume` takes too, [`turned_back`]) or the task is held
+// (`make pool-hold`).
 //
 // THE LIMIT is the restart review's: after [`RESUMES`] briefs again in one hold no more is offered, and it is said as the session's
 // ([`Stopped::over`]), but one that only waited is no failed try; one the runner took meanwhile goes on to its reviewer, these briefs counted.
@@ -23,7 +24,7 @@ use l7r_lane::lane_wake::briefing;
 use l7r_text::builder_pool::Tree;
 use serde_json::Value;
 
-use super::{at_work, held_idle_in, own_work};
+use super::{at_work, held_idle_in, own_work, turned_back};
 use crate::builder_queue::policy::early;
 use crate::builder_queue::repairs::{self, Repair};
 
@@ -300,19 +301,16 @@ fn of(
     (over || cut(&s)).then_some(s)
 }
 
-// Whether the report `s`'s last builder wrote says its hand-in was refused.
+// Whether the report `s`'s last builder wrote leaves its task to the session, its hand-in refused ([`turned_back`]).
 fn refused(common: &Path, s: &Stopped) -> bool {
     let first = s.tree.tasks.first().map_or("", String::as_str);
     let repair = s.brief["repair"].as_str().unwrap_or_default();
     let name = report_name(&s.tree.feature, first, repair);
     let file = common.join("l7r-reports").join(format!("{name}.md"));
-    let briefed = s.brief["utc"].as_str().and_then(l7r_os::iso::parse);
-    let written = super::hand::moved(&file).filter(|m| Some(*m) >= briefed);
+    let briefed = at(&s.brief).unwrap_or(f64::MAX);
+    let written = super::hand::moved(&file).filter(|m| *m >= briefed);
     let text = written.and_then(|_| std::fs::read_to_string(&file).ok());
-    text.unwrap_or_default()
-        .lines()
-        .find_map(|l| l.trim().strip_prefix("STATE:"))
-        .is_some_and(|state| state.contains("refused"))
+    text.is_some_and(|t| turned_back::left_to_session(common, &t, briefed))
 }
 
 // Whether the session holds `s` (`make pool-hold`): its repair by its id, else one of its tasks.

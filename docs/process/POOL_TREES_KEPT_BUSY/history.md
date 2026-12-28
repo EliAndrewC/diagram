@@ -156,3 +156,13 @@
 - **Rejected**: lifting: a place in the order takes no reason away, and the next builder would stop for the same one.
 - **Taken**: `too_early_held_off` as it now reads.
 - **Reopens**: a task passed over for a hold older than its last brief, or a builder that stops for the same reason as the one before a hand's brief.
+
+## A stopped builder left to the session for the word `refused`: a reader of the word, or of the hand-in (2026-12-27, S1916, `runner_dispatches`)
+
+- **Weighed**: a further attempt after 477 T522 and 501 T68, not enough because of a plain bug: both took any `refused` in a report's STATE line
+  for a refused hand-in. S1475 (an edit refused past the context cap) and 503 T80 (its hand-in refused, then its cap) stood on 2026-12-26 until
+  a helper briefed them by hand. The outcome field alone read, or the field and the words that name the hand-in.
+- **Rejected**: the field alone: builders write the refusal in words too (485 T33, 501 T30), and those would be briefed round again.
+- **Taken**: one reading for both, `idle::turned_back`. A builder stopped at its cap that names a handoff written since its dispatch is
+  briefed again whatever was refused: 503 T80's next builder answered the refusal itself. The restart limit bounds it.
+- **Reopens**: a stopped task left to the session with no hand-in refused, or a refused hand-in briefed again with no cap reached; either once (a GUESS).

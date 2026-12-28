@@ -31,6 +31,7 @@ pub mod left;
 pub mod outside;
 pub mod own_work;
 pub mod stopped;
+pub mod turned_back;
 
 // The move the lane's runner logs for each run-list builder it started (the lane's `dispatch::run::DISPATCHED`).
 pub const DISPATCHED: &str = "run-dispatch";

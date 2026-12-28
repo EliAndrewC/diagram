@@ -372,6 +372,10 @@ fn a_refused_hand_in_and_a_held_task_are_left_to_the_session() {
     )
     .unwrap();
     assert_eq!(w.names(), ["491 T36"]);
+    // an edit refused is no hand-in's
+    let edit = "STATE: 491 T36; NOT met: red, the edit refused past the context cap\n";
+    std::fs::write(reports.join("491-T36.md"), edit).unwrap();
+    assert_eq!(w.names(), ["491 T36"]);
     // a report from before this brief is another builder's
     let f = std::fs::File::options()
         .append(true)

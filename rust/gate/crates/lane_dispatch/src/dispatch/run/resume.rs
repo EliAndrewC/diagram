@@ -9,8 +9,8 @@
 //
 // The task is not briefed again where:
 //
-// - Its report says a hand-in was refused: a refusal the builder could not answer, such as an owed claims round, is the
-//   session's.
+// - Its report says its hand-in was refused: a refusal the builder could not answer, such as an owed claims round, is the
+//   session's. One stopped at its context cap with a handoff goes on all the same ([`turned_back`]).
 // - Its tree is no longer its task's (handed in, or taken since).
 // - The run list it was dispatched under no longer stands.
 // - Its dispatch line keeps no brief command.
@@ -32,7 +32,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_task_base::run_held;
-use l7r_queue::handout::idle::outside::left_aside;
+use l7r_queue::handout::idle::{outside::left_aside, turned_back};
 use serde_json::{json, Value};
 
 use super::{dispatched, launch, one_path, restart, started, RESUMES};
@@ -104,11 +104,9 @@ pub fn again(
     (lines, d): (&[Value], &Value),
     text: Option<&str>,
 ) -> Again {
-    let refused = text
-        .into_iter()
-        .flat_map(str::lines)
-        .find_map(|l| l.trim().strip_prefix("STATE:"))
-        .is_some_and(|s| s.contains("refused"));
+    let since = d["utc"].as_str().and_then(l7r_os::iso::parse);
+    let refused =
+        text.is_some_and(|t| turned_back::left_to_session(common, t, since.unwrap_or(0.0)));
     if refused || !holds(common, d) {
         return Again::No;
     }

@@ -253,6 +253,26 @@ fn a_builder_s_end_still_wakes_where_its_task_is_not_resumed() {
     assert_eq!(woke(&h.common).len(), 1);
 }
 
+// Would catch: a builder stopped at its context cap left in its tree until the session briefs it by hand, for an edit refused past the
+// cap (S1475) or for a hand-in refused before it (503 T80, both 2026-12-26).
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_builder_stopped_at_its_cap_is_briefed_again_whatever_was_refused_before() {
+    for state in [
+        "477 T16; NOT met: its tests do not compile, the edit refused past the context cap; nothing staged or committed",
+        "477 T16; STOP POINT NOT met: the plan review is BLOCKED, and the builder is past its context cap; refused: the hand-in's first pass, a plan review owed; handoff /c/.git/l7r-handoffs/477-T16-rule.md",
+    ] {
+        let h = held("s1916-capped", state);
+        let handoffs = h.common.join("l7r-handoffs");
+        std::fs::create_dir_all(&handoffs).unwrap();
+        // written after the dispatch, whose hour is long past
+        std::fs::write(handoffs.join("477-T16-rule.md"), "x").unwrap();
+        let _ = swept(&h);
+        assert_eq!(moves_named(&h.common, DISPATCHED).len(), 2, "{state}");
+        assert!(woke(&h.common).is_empty(), "{state}");
+    }
+}
+
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_re_brief_that_does_not_start_wakes_the_session_with_its_end() {
