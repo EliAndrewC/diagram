@@ -42,6 +42,14 @@
       "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.census_rates"
     },
     {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.rule_named"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "citation": "// PROCESS: CONTAINER_KILL_REFUSED.keep_alive, GUARD_FIRINGS_LOGGED.rule_named"
+    },
+    {
       "file": "rust/guard/shared/os/src/log.rs",
       "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.act_logged"
     },
@@ -105,6 +113,7 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_FIRINGS_LOGGED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/CONTAINER_KILL_REFUSED/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/CLAUDE.md",
@@ -135,6 +144,9 @@
     "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
     "rust/gate/crates/measure_session/src/measure/guard_log.rs",
     "rust/gate/crates/measure_session/src/measure/guard_log/tests.rs",
+    "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
+    "rust/guard/run_state/src/guards/builder_pool_hooks/runner/tests.rs",
+    "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
     "rust/guard/shared/base/src/typed_cost.rs",
     "rust/guard/shared/os/src/log.rs",
     "rust/guard/shared/os/src/log/tests.rs",
@@ -160,6 +172,10 @@
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
       "name": "S1123"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "S1175"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
@@ -259,6 +275,14 @@
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/guard/run_state/src/guards/builder_pool_hooks/runner/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "rust/guard/run_state/src/guards/builder_pool_hooks/whole/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
       "name": "rust/guard/shared/base/src/typed_cost.rs"
     },
     {
@@ -279,11 +303,19 @@
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "tests/hooks/test-builder-pool-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
       "name": "tests/hooks/test-guard-log.sh"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
       "name": "tests/hooks/test-idle-tests-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "S1175"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
@@ -315,6 +347,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/CONTAINER_KILL_REFUSED/refs.json",
+      "rule": "GUARD_FIRINGS_LOGGED.rule_named"
+    },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/CLAUDE.md",
       "rule": "GUARD_FIRINGS_LOGGED.act_logged"
@@ -434,6 +470,18 @@
     {
       "file": "rust/gate/crates/measure_session/src/measure/guard_log/tests.rs",
       "rule": "GUARD_FIRINGS_LOGGED.census_rates"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.rule_named"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner/tests.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.rule_named"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.rule_named"
     },
     {
       "file": "rust/guard/shared/base/src/typed_cost.rs",

@@ -52,6 +52,10 @@ Otherwise append `# LANE_KILL_OK: <reason: 2+ words, 8+ characters>`.",
 // PROCESS: GUESS - a knob: enough of a command line to know the process by, the refusal still short.
 const SHOWN: usize = 60;
 
+// The rules the guard log records the two refusals under.
+const RUNNER_KILLED: &str = "lane-runner-killed";
+const GATE_PATTERN: &str = "lane-gate-pattern";
+
 // A live process, a runner or one of its gate: its pid, its command line (spaces for NULs) and its name (`comm`).
 pub(super) type Live = (String, String, String);
 
@@ -174,8 +178,9 @@ fn searched<'a>(asked: &Asked, some: &'a [Seen], lane: &Lane) -> Option<&'a Seen
 
 // PROCESS: LANE_STOPPED_BY_COMMAND.kill_refused
 // PROCESS: LANE_STOPPED_BY_COMMAND.gate_pattern
-// The refusal `cmd` earns where one of its commands kills a live lane runner under `proc`, or by a pattern its gate.
-pub(super) fn refusal(cmd: &str, proc: &Path) -> Option<String> {
+// The refusal `cmd` earns where one of its commands kills a live lane runner under `proc`, or by a pattern its gate, after the rule
+// the guard log records it under.
+pub(super) fn refusal(cmd: &str, proc: &Path) -> Option<(&'static str, String)> {
     let mut live: Option<Lane> = None;
     for piece in commands(cmd) {
         let piece = shown(&piece);
@@ -196,16 +201,16 @@ pub(super) fn refusal(cmd: &str, proc: &Path) -> Option<String> {
         }));
         if name == "kill" {
             if killed(targets(&rest), &live.runners) {
-                return Some(KILL.to_owned());
+                return Some((RUNNER_KILLED, KILL.to_owned()));
             }
             continue;
         }
         let asked = Asked::of(name, &rest);
         if searched(&asked, &live.runners, live).is_some() {
-            return Some(KILL.to_owned());
+            return Some((RUNNER_KILLED, KILL.to_owned()));
         }
         if let Some(p) = searched(&asked, &live.gate, live) {
-            return Some(gate_refusal(&p.live));
+            return Some((GATE_PATTERN, gate_refusal(&p.live)));
         }
     }
     None
@@ -233,8 +238,10 @@ pub(super) fn decide(cmd: &str, event: &Event, session: &Session) -> Option<Vec<
         Escape::None => {}
     }
     let proc = l7r_text::env::opt("BUILDER_POOL_PROC");
-    let text = refusal(cmd, Path::new(proc.as_deref().unwrap_or("/proc")))?;
-    fire("blocked", &shown, "lane-runner-killed");
+    // PROCESS: LANE_STOPPED_BY_COMMAND.kill_refused, LANE_STOPPED_BY_COMMAND.gate_pattern
+    // PROCESS: GUARD_FIRINGS_LOGGED.rule_named
+    let (rule, text) = refusal(cmd, Path::new(proc.as_deref().unwrap_or("/proc")))?;
+    fire("blocked", &shown, rule);
     Some(vec![Answer::Refuse(text)])
 }
 

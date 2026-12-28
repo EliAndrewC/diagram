@@ -156,6 +156,7 @@ fn a_gate_is_an_invocation_not_a_mention() {
     assert!(!is_gate_invocation("make -n done"));
     // a dry run however it is flagged, which would otherwise keep a gate key for a gate that never ran
     assert!(!is_gate_invocation("make -C /t -n done"));
+    assert!(!is_gate_invocation("make -sn done"));
     assert!(!is_gate_invocation("make done --dry-run"));
     // a dry run frees itself alone, never the gate beside it
     assert!(is_gate_invocation("make -n done && make done"));

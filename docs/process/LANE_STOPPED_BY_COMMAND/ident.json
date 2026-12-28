@@ -21,7 +21,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "make guard-log GUARD=builder-pool FULL=1: each firing of the rule lane-runner-killed, its command read for whether it could have reached a runner or its gate; recorded under measurements/results/"
+      "what": "make guard-log GUARD=builder-pool FULL=1: each firing of the rules lane-runner-killed and lane-gate-pattern, its command read for whether it could have reached a runner or its gate; recorded under measurements/results/"
     }
   ],
   "untested_by_design": [

@@ -15,6 +15,10 @@
     },
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
+      "citation": "// PROCESS: CONTAINER_KILL_REFUSED.keep_alive, GUARD_FIRINGS_LOGGED.rule_named"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
       "citation": "// PROCESS: CONTAINER_KILL_REFUSED.no_escape"
     },
     {
@@ -28,6 +32,7 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+    "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
     "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
@@ -56,9 +61,17 @@
     {
       "file": "docs/process/CONTAINER_KILL_REFUSED/ident.json",
       "name": "tests/hooks/test-builder-pool-hooks.sh"
+    },
+    {
+      "file": "docs/process/CONTAINER_KILL_REFUSED/measurements/CLAUDE.md",
+      "name": "S1175"
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
+      "rule": "CONTAINER_KILL_REFUSED.keep_alive"
+    },
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
       "rule": "CONTAINER_KILL_REFUSED.carried_kill"

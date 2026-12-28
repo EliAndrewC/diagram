@@ -54,6 +54,10 @@
       "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.kill_refused"
     },
     {
+      "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
+      "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.kill_refused, LANE_STOPPED_BY_COMMAND.gate_pattern"
+    },
+    {
       "file": "scripts/make/lane.mk",
       "citation": "# PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command"
     },
@@ -188,6 +192,10 @@
     {
       "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
       "name": "523 T67"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/measurements/CLAUDE.md",
+      "name": "S1175"
     }
   ],
   "rules": [

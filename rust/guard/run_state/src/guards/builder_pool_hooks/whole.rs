@@ -486,7 +486,12 @@ pub(super) fn decide(cmd: &str, event: &Event, session: &Session) -> Option<Answ
     let proc = l7r_text::env::opt("BUILDER_POOL_PROC");
     let text = refusal(cmd, Path::new(proc.as_deref().unwrap_or("/proc")))?;
     let shown: String = cmd.chars().take(200).collect();
-    let rule = "container-killed";
+    // PROCESS: CONTAINER_KILL_REFUSED.keep_alive, GUARD_FIRINGS_LOGGED.rule_named
+    let rule = if text == WHOLE {
+        "container-killed"
+    } else {
+        "keep-alive-killed"
+    };
     log::fire(
         "builder-pool",
         "blocked",

@@ -17,7 +17,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "make guard-log GUARD=builder-pool FULL=1: each firing of the rule container-killed, its command read for whether it could have reached process 1; recorded under measurements/results/"
+      "what": "make guard-log GUARD=builder-pool FULL=1: each firing of the rules container-killed and keep-alive-killed, its command read for whether it could have reached process 1; recorded under measurements/results/"
     }
   ],
   "untested_by_design": [

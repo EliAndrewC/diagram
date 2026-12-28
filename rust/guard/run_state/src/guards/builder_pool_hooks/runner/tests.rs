@@ -30,7 +30,7 @@ fn proc(tag: &str) -> l7r_os::tempdir::TempDir {
 }
 
 fn ask(cmd: &str, proc: &Path) -> Option<String> {
-    refusal(cmd, proc)
+    refusal(cmd, proc).map(|(_, text)| text)
 }
 
 // Asserts LANE_STOPPED_BY_COMMAND.kill_refused.
@@ -289,4 +289,46 @@ fn the_guard_refuses_a_runner_s_kill_and_takes_its_escape() {
     );
     assert!(run("kill 100  # LANE_KILL_OK: a fixture for a guard test").is_empty());
     assert!(run("kill 300").is_empty() && run("ls").is_empty());
+}
+
+// Each refusal of a kill is logged under a rule of its own: logged alike, they could not be counted apart in the guard log. The
+// container's keep-alive is pid 7, the child of pid 1.
+// Asserts GUARD_FIRINGS_LOGGED.rule_named.
+// Asserts LANE_STOPPED_BY_COMMAND.kill_refused.
+// Asserts LANE_STOPPED_BY_COMMAND.gate_pattern.
+#[test]
+fn the_guard_log_tells_each_refusal_of_a_kill_from_the_others() {
+    let p = proc("logged");
+    add(&p, "500", "100", "make\0hooks-test\0", "make");
+    add(&p, "1", "0", "tini\0--\0sleep\0infinity\0", "tini");
+    add(&p, "7", "1", "sleep\0infinity\0", "sleep");
+    l7r_text::env::set("BUILDER_POOL_PROC", &*p);
+    let cases = [
+        ("kill 100", "lane-runner-killed"),
+        ("pkill -f 'lane --work'", "lane-runner-killed"),
+        ("pkill -f hooks-test", "lane-gate-pattern"),
+        ("kill -9 -1", "container-killed"),
+        ("kill 7", "keep-alive-killed"),
+    ];
+    for (cmd, rule) in cases {
+        let dir = l7r_os::tempdir::TempDir::new("lane-kill-log");
+        l7r_text::env::set("GUARD_LOG_DIR", &*dir);
+        let input = serde_json::json!({"cwd": "/", "tool_input": {"command": cmd}});
+        let session = l7r_os::session::Session::from_input(&input);
+        let event = l7r_hooks::protocol::Event {
+            name: "PreToolUse".to_owned(),
+            input,
+        };
+        let said = super::super::decide(&event, &session);
+        l7r_text::env::unset("GUARD_LOG_DIR");
+        assert_eq!(said.len(), 1, "{cmd}");
+        let rows: String = std::fs::read_dir(&*dir)
+            .unwrap()
+            .flatten()
+            .map(|e| std::fs::read_to_string(e.path()).unwrap())
+            .collect();
+        for (_, name) in cases {
+            assert_eq!(rows.contains(name), name == rule, "{cmd}: {rows}");
+        }
+    }
 }

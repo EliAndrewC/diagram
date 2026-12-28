@@ -155,3 +155,12 @@
 - **Measurements**:
   - `measurements/results/2026-12-28T03-52-27Z/` - the refusals and escapes of each guard, 2026-12-20 to 12-26: 19 of 49 guards over 10 a
     day, `builder-confine` first with 914, 4,867 of its 6,396 for whole reads.
+
+## Two refusals logged under one name: each given its own (2026-12-28, S1175)
+
+- **Weighed**: `rule_named` as it stands, against four refusals of a kill in `builder_pool_hooks` logged under two names: a pattern reaching
+  the lane's gate as a kill of its runner, and a kill of the container's keep-alive as a target of 1 or -1. S1363 mended entries with no
+  rule; these had one, the wrong one, which its check of the writer cannot see. A name for each, or the refusal's text kept in the entry.
+- **Taken**: `rule_named`, its wording unchanged: `lane-gate-pattern` and `keep-alive-killed` beside the two old names.
+- **Rejected**: the text in the entry: a count goes by rule, and the text holds a pid and a command line that differ each time.
+- **Reopens**: a guard found logging two refusals under one rule. The other guards were not read for it.
