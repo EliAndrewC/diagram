@@ -221,3 +221,12 @@
 - **Rejected**: every file: a handoff of an earlier hold tells of a tree that is gone.
 - **Taken**: `notes_named`, for a task's brief and a repair's.
 - **Reopens**: a builder misled by notes its task has outgrown.
+
+## 2026-12-28: a context cap's handoff ends its builder (S1983)
+
+- **Weighed**: a further attempt after S2138, not enough because it lets the run list's brief pass where no builder is in the tree and left
+  the reading of the handoffs wrong: one named by the task and session alone counted for nothing, as when S1947 stood refused. The file's
+  name alone read more widely, against the tree's path in its opening, as the brief's own list of handoffs reads it.
+- **Rejected**: the name alone, which another feature's task of the same number shares.
+- **Taken**: one reading for both, `run_held::handoffs`: `one_builder_a_tree` stands as it was.
+- **Reopens**: a tree refused for a hand brief whose builder left a handoff, or a second builder let in beside one that wrote its handoff and worked on.

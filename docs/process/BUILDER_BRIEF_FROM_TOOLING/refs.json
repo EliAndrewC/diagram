@@ -54,6 +54,10 @@
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
     },
     {
+      "file": "rust/gate/crates/task_base/src/run_held/handoffs.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_short"
     },
@@ -257,6 +261,7 @@
     "docs/process/process-format.md",
     "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/task_base/src/run_held.rs",
+    "rust/gate/crates/task_base/src/run_held/handoffs.rs",
     "rust/gate/crates/task_base/src/run_held/held_tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/alive.rs",
@@ -316,6 +321,18 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "S1884"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "S1983"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "S2138"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
@@ -724,6 +741,14 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
       "name": "S1884"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "S1983"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements.jsonl",
@@ -2937,6 +2962,10 @@
     },
     {
       "file": "rust/gate/crates/task_base/src/run_held.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_base/src/run_held/handoffs.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
     },
     {

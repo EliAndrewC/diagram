@@ -38,6 +38,7 @@ use l7r_text::builder_pool;
 use serde_json::Value;
 
 mod gone;
+pub mod handoffs;
 
 // The move the lane's runner logs for each run-list builder it started (the lane's `dispatch::run::DISPATCHED`, which names it).
 pub const DISPATCHED: &str = "run-dispatch";
@@ -293,7 +294,7 @@ fn locked(
 }
 
 // The refusal of the run list's brief of `tasks` of feature `key` whose held tree under `common` a hand brief handed out last, no
-// report or handoff of the task written since ([`ended_since`]); none where none did. Nor where that builder is gone with neither, by the
+// report or handoff of the task written since ([`handoffs::ended`]); none where none did. Nor where that builder is gone with neither, by the
 // reading that offers its task to the run list again ([`gone`], at `now` with `proc`): one asked of its files alone refuses
 // for good the brief the runner's sweep offers.
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree
@@ -313,7 +314,7 @@ fn handed(
     })?;
     let utc = last["utc"].as_str().unwrap_or_default();
     if last[HAND] != true
-        || ended_since(common, key, &held.tasks, utc)
+        || handoffs::ended(common, held, l7r_os::iso::parse(utc).unwrap_or(0.0))
         || gone::gone(common, (proc, now), &held.tree)
     {
         return None;
@@ -333,30 +334,6 @@ pub const CLOCK_SLACK_S: f64 = 0.1;
 #[must_use]
 pub fn not_before(written: f64, stamp: f64) -> bool {
     written + CLOCK_SLACK_S >= stamp
-}
-
-// Whether a builder of one of `tasks` of feature `key` ended since `utc`: a file of its reports or handoffs under `common`
-// (`<key>-<task>...`) written then or later. Its notes for a later builder (`-notes.md`) are written before its end and say none.
-fn ended_since(common: &Path, key: &str, tasks: &[String], utc: &str) -> bool {
-    let since = l7r_os::iso::parse(utc).unwrap_or(0.0);
-    let names = |f: &str| {
-        !f.ends_with("-notes.md")
-            && tasks.iter().any(|t| {
-                f.strip_prefix(&format!("{key}-{t}"))
-                    .is_some_and(|r| !r.starts_with(|c: char| c.is_ascii_digit()))
-            })
-    };
-    let written = |e: &std::fs::DirEntry| {
-        let at = e.metadata().and_then(|m| m.modified()).ok();
-        at.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-            .is_some_and(|d| not_before(d.as_secs_f64(), since))
-    };
-    ["l7r-reports", "l7r-handoffs"]
-        .iter()
-        .filter_map(|d| std::fs::read_dir(common.join(d)).ok())
-        .flatten()
-        .flatten()
-        .any(|e| names(&e.file_name().to_string_lossy()) && written(&e))
 }
 
 // The refusal of a brief of `tasks` of feature `key` whose tree the pool under `common` holds and the runner's launch record names with a

@@ -157,6 +157,11 @@ fn a_lock_another_holds_refuses_and_the_runner_s_own_brief_is_held_to_a_hand_bri
     std::fs::write(common.join("l7r-handoffs/9001-T01-notes.md"), "").unwrap();
     std::fs::write(common.join("l7r-handoffs/9001-T012.md"), "").unwrap();
     assert!(enter(&common, (&proc, NOW), "9001", &t01()).is_err());
+    // the context cap's handoff, named by the task and its session alone, ends it as a report does
+    let cap = common.join("l7r-handoffs/T01-cc717185.md");
+    std::fs::write(&cap, format!("tree {}\n", tree.display())).unwrap();
+    assert!(enter(&common, (&proc, NOW), "9001", &t01()).is_ok());
+    std::fs::remove_file(&cap).unwrap();
     std::fs::create_dir_all(common.join("l7r-reports")).unwrap();
     std::fs::write(common.join("l7r-reports/9001-T01-r1.md"), "").unwrap();
     assert!(enter(&common, (&proc, NOW), "9001", &t01()).is_ok());

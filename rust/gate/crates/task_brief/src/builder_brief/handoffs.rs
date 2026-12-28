@@ -97,47 +97,10 @@ pub(super) fn go_on(common: &Path, held: &Tree) -> String {
     format!("GO ON FROM IT: an earlier builder worked this in this tree and stopped short of its hand-in, its uncommitted work kept here; {first}. Go on from its next steps, keep the tree's changes, never start over.\n")
 }
 
-// How much of a handoff's opening is read for its tree's path: a guess, from handoffs that all named it in their first two lines.
-// PROCESS: GUESS
-const HEAD: usize = 1_500;
-
-// The handoffs the builders of the hold `held` left, newest first: each `.md` of `l7r-handoffs/` written since it was taken, but a
-// conversion's source notes, named for one of its tasks (`<feature>-<task>-...`) or naming its tree in its opening ([`HEAD`]). The
-// opening is read because a context cap's exit is named by its session or by the task alone (`T<n>-<session>.md`), which another
-// feature's task of the same number shares.
+// The handoffs the builders of the hold `held` left since it was taken, newest first ([`run_held::handoffs::written`]).
 fn left(common: &Path, held: &Tree) -> Vec<PathBuf> {
     let since = l7r_os::iso::parse(&held.since).unwrap_or(f64::MAX);
-    let tree = held.tree.display().to_string();
-    let ours = |name: &str| {
-        let of = |t: &String| name.starts_with(&format!("{}-{t}-", held.feature));
-        held.tasks.iter().any(of)
-    };
-    let opens = |p: &Path| {
-        let bytes = std::fs::read(p).unwrap_or_default();
-        let head = String::from_utf8_lossy(&bytes[..bytes.len().min(HEAD)]).into_owned();
-        // whole, so b1's is not b11's
-        let whole = |at: usize| !head[at + tree.len()..].starts_with(|c: char| c.is_alphanumeric());
-        head.match_indices(&tree).any(|(at, _)| whole(at))
-    };
-    let mut found: Vec<(f64, PathBuf)> = std::fs::read_dir(common.join("l7r-handoffs"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter_map(|e| {
-            let at = e.metadata().and_then(|m| m.modified()).ok()?;
-            let at = at.duration_since(std::time::UNIX_EPOCH).ok()?;
-            Some((at.as_secs_f64(), e.path()))
-        })
-        .filter(|(at, p)| {
-            let name = p
-                .file_name()
-                .unwrap_or_default()
-                .to_string_lossy()
-                .into_owned();
-            let kind = name.ends_with(".md") && !name.ends_with("-sources.md");
-            run_held::not_before(*at, since) && kind && (ours(&name) || opens(p))
-        })
-        .collect();
+    let mut found = run_held::handoffs::written(common, held, since);
     found.sort_by(|a, b| b.0.total_cmp(&a.0));
     found.into_iter().map(|(_, p)| p).collect()
 }
