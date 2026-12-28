@@ -126,6 +126,13 @@ fn a_closed_file_s_line_says_what_closed_it() {
     close(&d, holding(&files, "T10").unwrap(), &fields).unwrap();
     let line = "- [x] T10 [touches: none] bare, renamed built inside T01 Withdrawn 2026-12-23: a copy\n      verify: DONE. seen\n";
     assert!(done_text(&d).unwrap().ends_with(line));
+    // opened again it is as it was but for the other fields, its withdrawal gone
+    let files = of_dir(&d);
+    reopen_withdrawn(&d, holding(&files, "T10").unwrap()).unwrap();
+    let files = of_dir(&d);
+    let again = holding(&files, "T10").unwrap();
+    assert!(again.open && !super::line(again).contains("Withdrawn"));
+    close(&d, again, &fields).unwrap();
     // a file whose header cannot be read, and one that is gone, are not moved
     let why = close(&d, holding(&files, "T09").unwrap(), &fields).unwrap_err();
     assert_eq!(why, "its first line is not `---`");
@@ -198,6 +205,10 @@ fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
         .unwrap()
         .contains("\nverify: DONE. seen\n"));
     assert_eq!(ids(&of_dir(&d), false), ["S1", "S2"]);
+    // and back, from the other folder
+    reopen_withdrawn(&d, holding(&of_dir(&d), "S2").unwrap()).unwrap();
+    assert_eq!(ids(&of_dir(&d), false), ["S1"]);
+    close(&d, holding(&of_dir(&d), "S2").unwrap(), &[]).unwrap();
     assert_eq!(
         super::super::archive::fold(&d, true).unwrap(),
         Vec::<String>::new()

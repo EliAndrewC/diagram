@@ -137,3 +137,14 @@
 - **Taken**: both go. `blocks_judged` loses "given to the code handed in with it"; `builder_tier` is unchanged.
 - **Reopens**: a repair landed on its ejected change's verdict whose review would have found its fault, or a tier review that could not judge
   a change for want of its list.
+
+## A task withdrawn while its builder worked: passed as closed, or judged at its hand-in (2026-12-28, S2513)
+
+- **Weighed**: a further attempt after S1517, not enough because the rule was too loose: it mended which text is read as a stub, and a hand-in
+  passed over any task closed already, a withdrawn one too, with no question about its section. S1902 was withdrawn 33 s before its builder
+  started and handed in 14 minutes later, its section unasked and its file still saying withdrawn.
+- **Rejected**: a hand-in of a withdrawn task refused: the work is done and wanted, and its builder can do nothing about the withdrawal.
+- **Rejected**: `make task-withdraw` refusing the words a task was filed with (S940, S951, S1899): S2094 passes them, since nobody has
+  worked such a task since its filing. S1517's second figure counted them by mistake and now leaves them out.
+- **Taken**: the hand-in opens the task again and ticks it as any other, in `blocks_judged`.
+- **Reopens**: a task whose file says withdrawn and whose work a hand-in carried after it.

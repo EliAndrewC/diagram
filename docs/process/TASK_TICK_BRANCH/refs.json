@@ -221,6 +221,7 @@
     "rust/gate/crates/land_run/src/tests/untick.rs",
     "rust/gate/crates/land_run/src/ticked.rs",
     "rust/gate/crates/land_run/src/ticks.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
     "rust/gate/crates/lane_snapshot/src/run/form.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/pending.rs",
     "rust/gate/crates/lane_snapshot/src/run/tests.rs",
@@ -1417,6 +1418,10 @@
     {
       "file": "rust/gate/crates/land_run/src/ticks.rs",
       "rule": "TASK_TICK_BRANCH.landing_ticks_nothing"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
+      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/form.rs",

@@ -213,3 +213,36 @@ fn a_hand_in_that_ticks_a_task_takes_it_off_the_list() {
     let told = said.starts_with("hand-in: its tasks still stand on the priority's list");
     assert!(told, "{said}");
 }
+
+// Would catch: a task withdrawn while it was built passed over as ticked already, or one that is ticked, or not this hand-in's, opened
+// again (S1902).
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_task_withdrawn_while_it_was_built_is_opened_again_and_no_other() {
+    use l7r_gate_core::ci::fixtures::{git, put};
+    let dir = l7r_os::tempdir::TempDir::new("own-tick-withdrawn");
+    let d = dir.path().join("specs/open/features/9001-x");
+    git(dir.path(), &["init", "-q"]);
+    let file = |task: &str, closed: &str| {
+        let text =
+            format!("---\nid: F9001.{task}\ntitle: one\ntype: Lane\n{closed}\n---\n\nWhy.\n");
+        put(&d, &format!("tasks/closed/F9001.{task}.md"), &text);
+    };
+    file("T01", "withdrawn: 2026-12-28: built already");
+    file("T02", "verify: DONE. seen");
+    file("T03", "withdrawn: 2026-12-28: a copy");
+    let said = super::reopened(&d, "9001", &tasks(&["T01", "T02", "T04"])).unwrap();
+    assert_eq!(
+        said,
+        "hand-in: 9001 T01 was withdrawn while it was built - opened again and ticked as built\n"
+    );
+    let open = std::fs::read_to_string(d.join("tasks/F9001.T01.md")).unwrap();
+    assert_eq!(
+        open,
+        "---\nid: F9001.T01\ntitle: one\ntype: Lane\n---\n\nWhy.\n"
+    );
+    assert!(!d.join("tasks/closed/F9001.T01.md").exists());
+    for left in ["T02", "T03"] {
+        assert!(d.join(format!("tasks/closed/F9001.{left}.md")).exists());
+    }
+}

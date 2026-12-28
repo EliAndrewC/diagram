@@ -9,7 +9,8 @@
 // writes - the box, the verify note, the archive move - are staged into the hand-in's commit.
 //
 // - A box already ticked in the tree is passed over, never refused: a lost swap's carry and a resume apply a commit already holding
-//   its tick, and a filing may have ticked it.
+//   its tick, and a filing may have ticked it. One closed as withdrawn is opened again first ([`reopened`]): S1902, withdrawn 33 s
+//   before its builder started, was handed in with its section unasked and its file still saying withdrawn (S2513).
 // - A build half ticks nothing: its closing half's hand-in carries the tick, and its message leaves the task open
 //   (`staged::left_open`).
 // - A refused tick refuses the hand-in, the tick's words printed and its writes put back, with nothing committed and `staging`
@@ -33,7 +34,7 @@ use l7r_gate_core::Reply;
 use l7r_gate_task_add::task_add::lookups;
 use l7r_gate_task_tick::tick;
 use l7r_queue::builder_queue::policy::{completes, on_main};
-use l7r_records::features::{lookup, shelf, task_view};
+use l7r_records::features::{lookup, shelf, task_file, task_view};
 use l7r_text::names::own;
 
 use super::super::closing_report;
@@ -287,6 +288,7 @@ pub fn ticked(
             );
             continue;
         };
+        out += &reopened(&dir, feature, &own)?;
         // the report first, where these ticks close the feature, so that the closing check reads it and the commit's `git add -A`
         // takes it
         let text = l7r_records::features::tasks::all_text(&dir)?;
@@ -331,6 +333,30 @@ pub fn ticked(
                 ));
             }
             out.push_str(&said.stdout);
+        }
+    }
+    Ok(out)
+}
+
+// Each of `own`, the tasks this hand-in completes under `feature` in `dir`, that was withdrawn while its builder worked: opened again,
+// so that the tick asks of it what it asks of any task, its plan review among them, and its file says it was built. A line for each.
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged
+fn reopened(dir: &Path, feature: &str, own: &[String]) -> Result<String, String> {
+    let mut out = String::new();
+    let files = task_view::of_dir(dir);
+    for task in own {
+        let file = task_view::holding(&files, task).filter(|f| !f.open);
+        let withdrawn = |f: &&task_file::Listed| {
+            f.task
+                .as_ref()
+                .is_ok_and(|t| t.other(task_view::WITHDRAWN).is_some())
+        };
+        if let Some(file) = file.filter(withdrawn) {
+            task_view::reopen_withdrawn(dir, file)?;
+            let _ = writeln!(
+                out,
+                "hand-in: {feature} {task} was withdrawn while it was built - opened again and ticked as built"
+            );
         }
     }
     Ok(out)

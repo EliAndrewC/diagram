@@ -471,19 +471,42 @@ fn is_tag(key: &str) -> bool {
 // # Errors
 // The file unreadable or its header with it, `closed/` that cannot be written, or git that cannot stage the move.
 pub fn close(d: &Path, file: &Listed, fields: &[(&str, &str)]) -> Result<(), String> {
-    let name = file.path.rsplit('/').next().unwrap_or_default();
-    let (old, new) = if is_home_dir(d) {
+    moved(d, file, folders(d), fields)
+}
+
+// The file `file` of `d`, closed as withdrawn, moved back among the open ones with no `withdrawn` field, staged as [`close`] stages its
+// move: a task that was withdrawn and has been built all the same.
+//
+// # Errors
+// As [`close`]'s.
+pub fn reopen_withdrawn(d: &Path, file: &Listed) -> Result<(), String> {
+    // git keeps no empty folder, so the last open task's withdrawal took the standalone tasks' one with it
+    std::fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
+    let (open, closed) = folders(d);
+    // a field given no value is not written
+    moved(d, file, (closed, open), &[(WITHDRAWN, "")])
+}
+
+// Where `d` keeps its open and its closed task files, from `d`.
+fn folders(d: &Path) -> (PathBuf, PathBuf) {
+    if is_home_dir(d) {
         // `specs/open/standalone-tasks` beside `specs/closed/standalone-tasks`
         let (under, own) = (Path::new("../.."), py_name(d));
-        (
-            Path::new("").to_path_buf(),
-            under.join(Folder::Closed.name()).join(own),
-        )
-    } else {
-        let open = Path::new(super::tasks::DIR).to_path_buf();
-        let closed = open.join(Folder::Closed.name());
-        (open, closed)
-    };
+        return (PathBuf::new(), under.join(Folder::Closed.name()).join(own));
+    }
+    let open = Path::new(super::tasks::DIR).to_path_buf();
+    let closed = open.join(Folder::Closed.name());
+    (open, closed)
+}
+
+// `file` moved from the first folder of `d` to the second, its header saying `fields`, both ends staged.
+fn moved(
+    d: &Path,
+    file: &Listed,
+    (old, new): (PathBuf, PathBuf),
+    fields: &[(&str, &str)],
+) -> Result<(), String> {
+    let name = file.path.rsplit('/').next().unwrap_or_default();
     let (from, to) = (d.join(&old).join(name), d.join(&new));
     let said = |e: std::io::Error| format!("{}: {e}", file.path);
     let mut text = std::fs::read_to_string(&from).map_err(said)?;

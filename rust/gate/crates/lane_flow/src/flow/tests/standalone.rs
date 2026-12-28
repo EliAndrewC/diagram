@@ -98,6 +98,62 @@ fn a_standalone_task_is_handed_in_and_promoted_by_its_id() {
     assert_eq!(files(&w, &w.tip(DEVELOP)), [CLOSED]);
 }
 
+// S2 withdrawn on `staging` while its builder works, as the audit of 2026-12-28 withdrew S1902 (S2513). Would catch: its section handed in
+// with nothing asked of it, and its file still saying withdrawn beside the work.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
+#[test]
+fn a_task_withdrawn_while_it_is_built_is_asked_as_any_and_closed_as_built() {
+    let w = World::new("flow-standalone-withdrawn");
+    let base = filed(&w);
+    let filing = w.root.parent().unwrap().join("filing");
+    let gone = OWN.replace(
+        "\n---\n\n",
+        "\nwithdrawn: 2026-12-28: built already\n---\n\n",
+    );
+    std::fs::remove_file(filing.join(OPEN)).unwrap();
+    put(&filing, CLOSED, &gone);
+    git(&filing, &["add", "-A"]);
+    git(&filing, &["commit", "-qm", "S2 withdrawn"]);
+    let was = git(&filing, &["rev-parse", "HEAD"]).trim().to_owned();
+    git(&w.root, &["update-ref", STAGING, &was]);
+    assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]).trim(), base);
+    // what its builder wrote in the open file: a small change with an aim left open, refused as any task's is
+    let section = |aims: &str| format!("{OWN}\n**Small change.** One bound is mended.\n\n{aims}\n");
+    let msg = "S2: the flow's work\n\nDecisions: none";
+    put(&w.tree, WORK, &LARGE.repeat(12));
+    let asked = "### S2 Questions: Aim, any work (docs/process/question-lists/aim.md)\n\n3. **Does it hide the fault?**\n   - **Answer**: <what>";
+    put(&w.tree, OPEN, &section(asked));
+    let said = hand_in_as(&w, msg);
+    let why = "no plan review rules on its three aims";
+    assert!(said.stderr.contains(why), "{}", said.stderr);
+    assert_eq!(w.tip(STAGING), was);
+    // the refusal left the work on the withdrawn file's place: answered there, and handed in
+    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone.";
+    put(
+        &w.tree,
+        CLOSED,
+        &section(aims).replace(
+            "\n---\n\n",
+            "\nwithdrawn: 2026-12-28: built already\n---\n\n",
+        ),
+    );
+    let said = hand_in_as(&w, msg);
+    handed(&said);
+    assert!(
+        said.stdout.contains("was withdrawn while it was built"),
+        "{}",
+        said.stdout
+    );
+    let tip = w.tip(STAGING);
+    assert_eq!(files(&w, &tip), [CLOSED]);
+    let closed = git(&w.root, &["show", &format!("{tip}:{CLOSED}")]);
+    assert!(
+        closed.contains("\nverify: DONE. ") && !closed.contains("\nwithdrawn: "),
+        "{closed}"
+    );
+    assert!(closed.contains("One bound is mended."), "{closed}");
+}
+
 // Would catch: a hand-in that ticks its task with a question of the task's lists open.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
 #[test]
