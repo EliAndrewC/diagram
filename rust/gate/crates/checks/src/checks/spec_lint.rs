@@ -68,8 +68,11 @@ static DEF: LazyLock<Regex> =
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^##+\s+(.*?)\s*$"));
 static WITHDRAWN: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^\s*(?:[-*+]\s+)?WITHDRAWN:\s*(.+?)\s*$"));
-static RECORDS: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(^|/)(tests/hooks/fixtures|dev/[\w-]*-log)/"));
+// The verbatim records: the hook fixtures, and the logs' folder by the one constant that holds its path.
+static RECORDS: LazyLock<Regex> = LazyLock::new(|| {
+    let logs = fancy_regex::escape(l7r_text::logs_dir::DIR);
+    re(&format!(r"(^|/)(tests/hooks/fixtures|{logs})/"))
+});
 static CRITERION: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^(?:[-*+]\s+)?\*\*(SC-\d{3}[a-z]?)(?=\*\*|[ .:])[^*]*\*\*(.*)$"));
 // Another feature's number standing alone before an id. The digits of an FR or SC id, after its hyphen, are no feature's number.

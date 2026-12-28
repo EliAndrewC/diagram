@@ -170,6 +170,10 @@
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S1023"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
       "name": "S1536"
     },
     {
@@ -274,6 +278,10 @@
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
+      "name": ".tooling/logs"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
       "name": "rust/gate/crates/checks/src/checks/spec_figures/tests.rs"
     },
     {
@@ -299,6 +307,18 @@
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
       "name": "rust/gate/programs/rest/src/tests.rs"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "tests/hooks/fixtures"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "S1023"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",

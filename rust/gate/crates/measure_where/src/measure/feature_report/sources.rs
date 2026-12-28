@@ -9,6 +9,7 @@ use fancy_regex::Regex;
 use l7r_gate_core::record::py_lines;
 use l7r_records::features::lookup::is_home;
 use l7r_records::features::review_record;
+use l7r_text::logs_dir;
 use serde_json::{Map, Value};
 
 use super::super::events::{git, head, iso_utc, py_int, re, read_text, s, ts, Raised, Tally};
@@ -31,6 +32,11 @@ static GENERATED: LazyLock<Regex> = LazyLock::new(|| {
         r"\.(svg|json|jsonl|png|webp)$|^specs/|^dev/(run-log|perf-log|bypass-log|idle-log)/|^pool/.*\.notes\.md$",
     )
 });
+
+// Whether a session wrote `path` by hand. A commit names a log by the path it had then: under `dev/`, in `docs/records/`, or today's.
+fn by_hand(path: &str) -> bool {
+    !GENERATED.is_match(path).unwrap_or(false) && !logs_dir::holds(&logs_dir::today(path))
+}
 
 // A commit: (sha, UTC time, subject).
 pub type Commit = (String, String, String);
@@ -89,7 +95,7 @@ pub fn diff_lines(root: &Path, shas: &[&str]) -> Result<u64, Raised> {
             if parts.len() == 3
                 && !parts[0].is_empty()
                 && parts[0].bytes().all(|b| b.is_ascii_digit())
-                && !GENERATED.is_match(parts[2]).unwrap_or(false)
+                && by_hand(parts[2])
             {
                 total +=
                     parts[0].parse::<u64>().unwrap_or(0) + parts[1].parse::<u64>().unwrap_or(0);

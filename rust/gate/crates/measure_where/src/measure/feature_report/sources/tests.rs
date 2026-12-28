@@ -7,6 +7,26 @@ use serde_json::json;
 use super::super::tests::{git, put, tree};
 use super::*;
 
+// Catches a log's rows counted as lines a session wrote, at any of the paths the logs have had, and a hand-written file taken for a log.
+#[test]
+fn a_log_is_no_hand_written_file_wherever_it_stood() {
+    for log in [
+        "dev/run-log/a.txt",
+        "docs/records/review-ledger/2026-11.md",
+        ".tooling/logs/review-ledger/2026-12.md",
+        ".tooling/logs/guard-messages.tsv",
+    ] {
+        assert!(!by_hand(log), "{log}");
+    }
+    for file in [
+        "docs/records/CLAUDE.md",
+        ".tooling/logs-old/a.md",
+        "rust/a.rs",
+    ] {
+        assert!(by_hand(file), "{file}");
+    }
+}
+
 #[test]
 fn the_commits_their_lines_and_their_gates_are_read() {
     let d = tree("measure-sources-git");

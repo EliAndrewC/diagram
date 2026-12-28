@@ -157,7 +157,15 @@ fn check_2_reaches_the_whole_tree_and_leaves_a_verbatim_record_alone() {
         ),
         ("Makefile", "\t: \"the 22 ft clearance\"\n"),
         ("tests/hooks/fixtures/corpus.json", "the 22 ft clearance\n"),
-        ("dev/run-log/a.json", "the 22 ft clearance\n"),
+        // every log the tools write, whatever its name
+        (
+            ".tooling/logs/review-ledger/2026-12.md",
+            "| the 22 ft clearance |\n",
+        ),
+        (".tooling/logs/guard-messages.tsv", "the 22 ft clearance\n"),
+        // no log: a file beside the logs' folder, and a folder whose name only begins like it
+        (".tooling/affects.json", "\"the 22 ft clearance\"\n"),
+        (".tooling/logs-old/a.md", "the 22 ft clearance\n"),
         ("a.png", "the 22 ft clearance\n"),
         (".clones/x/y.md", "the 22 ft clearance\n"),
         (".worktrees/b1/y.md", "the 22 ft clearance\n"),
@@ -174,10 +182,12 @@ fn check_2_reaches_the_whole_tree_and_leaves_a_verbatim_record_alone() {
         "Makefile",
         // a directory named `.clones` is walked as any other
         ".clones/x/y.md",
+        ".tooling/affects.json",
+        ".tooling/logs-old/a.md",
     ] {
         assert!(got.iter().any(|x| x.contains(place)), "{place}: {got:?}");
     }
-    assert_eq!(got.len(), 6, "{got:?}");
+    assert_eq!(got.len(), 8, "{got:?}");
 }
 
 // Asserts SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone.

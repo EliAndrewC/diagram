@@ -171,3 +171,11 @@
   since that day (`TASK_IS_ITS_OWN_FILE.no_list_in_open`), so as they stood they would have passed every open feature unread.
 - **Taken**: `figure_pointed`, `requirements_matched` and `task_ids_defined` ask for a task: a file in `tasks/`, or an older feature's list.
 - **Reopens**: a feature with tasks whose spec the lint passed unread.
+
+## 2026-12-28: the logs held out where they stand (S1023)
+
+- **Weighed**: how `withdrawn_gone` knows a log. It held out `dev/*-log/`, of which git tracks nothing since the logs moved, so a withdrawn
+  text quoted in a log would be refused, the fault `why.md` had named as known.
+- **Taken**: the logs' folder by the constant every writer of a log reads, `l7r_text::logs_dir::DIR`, so a later move carries the scan with it.
+- **Rejected**: the new path written out beside the old one: the next move would leave it behind again.
+- **Reopens**: a finding of the check that names a log, or a verbatim record kept outside that folder and the hook fixtures.

@@ -15,6 +15,7 @@ use fancy_regex::Regex;
 use l7r_gate_research::pyre::py;
 use l7r_gate_research::sources::research_questions;
 use l7r_gate_research::Result;
+use l7r_text::logs_dir;
 use l7r_text::py_text::{collapse, strip};
 
 use crate::headings::named;
@@ -42,9 +43,10 @@ static BOUNDARY: LazyLock<Regex> = LazyLock::new(|| {
     py(r"</?(?:p|li|ul|ol|h[1-6]|td|th|tr|table|dd|dt|dl|blockquote|div|section)\b[^>]*>")
 });
 static SENTENCE_END: LazyLock<Regex> = LazyLock::new(|| py(r#"(?<=[.?!])\s+(?=[A-Z("'])"#));
-// what is not read for guesses: the record, read apart, the tests, and the tooling's own logs
-static SKIP_OUTSIDE: LazyLock<Regex> =
-    LazyLock::new(|| py(r"^(research|tests)/|^dev/(bypass-log|run-log|perf-log)/"));
+// Whether the tracked file `path` is read for guesses: not the record, read apart, nor the tests, nor the tooling's own logs.
+fn read_outside(path: &str) -> bool {
+    !["research/", "tests/"].iter().any(|d| path.starts_with(d)) && !logs_dir::holds(path)
+}
 // a question cited: its page's file name, or its number alone ("research question 0097"), which stands for both of its pages. A lone
 // number wants its leading zero, so that a size or a year is not read as one
 static CITED: LazyLock<Regex> = LazyLock::new(|| {
@@ -536,7 +538,7 @@ pub fn run(root: &Path) -> Result<String> {
     let cites = citations(&drawn);
     let outside: Vec<(String, String)> = names
         .iter()
-        .filter(|r| !SKIP_OUTSIDE.is_match(r).unwrap_or(false))
+        .filter(|r| read_outside(r))
         .filter_map(|r| read(&root.join(r)).map(|t| (r.clone(), t)))
         .collect();
     Ok(report(&qs, &routes, &cites, &outside_guesses(&outside)))

@@ -90,7 +90,7 @@ fn record() -> l7r_os::tempdir::TempDir {
         "a GUESS line\nnone\n  GUESSES too  \n",
     );
     put(&root, "tests/t.py", "GUESS\n");
-    put(&root, "dev/run-log/r.md", "GUESS\n");
+    put(&root, ".tooling/logs/review-ledger/2026-12.md", "GUESS\n");
     put(&root, "ABOUT", "GUESS at the root\n");
     std::fs::write(root.join("blob.bin"), [0xff, 0x00]).unwrap();
     commit(&root, "the record");
@@ -145,7 +145,9 @@ fn every_guess_and_absence_with_the_features_it_touches() {
     assert!(text.contains(
         "-b.drawing.html\n   map features: rust/phases/src/x.rs:3\n   - GUESS: Drawn by GUESS."
     ));
-    assert!(!text.contains("Quiet") && !text.contains("tests/t.py") && !text.contains("run-log"));
+    assert!(
+        !text.contains("Quiet") && !text.contains("tests/t.py") && !text.contains("review-ledger")
+    );
 }
 
 #[test]
