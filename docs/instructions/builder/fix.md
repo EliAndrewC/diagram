@@ -35,7 +35,7 @@ more but what a process rule adds (below).
 `**Aims.** (1) <is the complaint right> (2) <is the thing counted right, why so much, does a GM ruling behind it cover this case> (3) <what takes the cause away>`
 `aim.md` says what settles each; the paragraph names what shows it (a log, a test, a path). Delete the
 stub's Approach block and its question lists, all but `Questions: Process change`: neither they nor labels are asked (S1912). Run `make decide`;
-send no plan review. At 100 lines the hand-in refuses: take the first line out, answer the rest and send the section. A section once ruled
+send no plan review. At 100 lines it is refused: trim nothing, take the first line out, answer the rest and send the section. A section once ruled
 BLOCKED still needs its CLEAR. Under ten lines the report is three lines (S1839).
 
 A SMALL CHANGE TO OUR PROCESS, at any size (529 T05): where the task's field `rule` names a rule, keep `Questions: Process change` and

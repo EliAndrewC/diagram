@@ -321,7 +321,7 @@ pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option
     }
     let when = if done { "" } else { " due before the work" };
     let bound = super::super::small::UNDER;
-    Some(format!("{task}'s questions{when} are not all answered - {}. {}. A change under {bound} code lines owes none of them, and one whose section says small change its three aims alone: make it first, then ask again", whys.join("; "), an_answer()))
+    Some(format!("{task}'s questions{when} are not all answered - {}. {}. A change under {bound} code lines owes none of them, and one under the setting `small-change-lines` whose section says small change its three aims alone: make it first, then ask again", whys.join("; "), an_answer()))
 }
 
 // What a small change (`small.rs`) still owes of `task`'s questions, or None. Where its section says small change no plan review rules on

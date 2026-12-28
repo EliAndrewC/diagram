@@ -199,3 +199,14 @@
 - **Rejected**: a refusal in `make builder-checks`: most of its runs come while the work goes on, when an answer due after it cannot stand.
 - **Rejected**: a hand-in with no green asked for less: 11 were refused for want of one, and that is the check itself.
 - **Reopens**: the lines printed and the hand-in still refused for the same thing.
+
+## A change too large to be small is told its size (2026-12-27, S2229)
+
+- **Weighed**: a further attempt after S2009, not enough because of a plain bug: it mended one case the code read as "not small" in silence
+  and left the others, a change past the setting and a tree with nothing changed yet. The cause: one empty answer stood for every reason a
+  section's word lets nothing go. The size said in the refusal, said by the checks before it, or the setting raised.
+- **Taken**: both sayings, for `small_change_asked_none`. `make decide` and the checks' word of what the hand-in would
+  refuse open with the count, the setting and what is counted; a green `make builder-checks` prints the count on each run. Who is let off is
+  unchanged. S2212 was refused 4 times and ran its checks 4 times over while it trimmed code to a bound nobody had named.
+- **Rejected**: the setting raised: it was set by what the reviews of changes under it had found, and this fault is the silence.
+- **Reopens**: a builder found trimming code to come under the setting though the refusal told it not to.

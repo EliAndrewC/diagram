@@ -33,6 +33,10 @@ use super::sections::re;
 // GUESS knob: a change of this many code lines or more is small only by its section's word. S1831 measured the changes under ten.
 pub(super) const UNDER: usize = 10;
 
+// What [`counted`] counts, in words.
+const COUNTED: &str =
+    "the added or the removed, whichever are more; tests, comments, blank lines and `specs/` apart";
+
 static TESTS: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?:^|/)(?:tests?|benches|fixtures)/|(?:^|/|_)tests?\.(?:rs|sh)$"));
 static HUNK: LazyLock<Regex> = LazyLock::new(|| re(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@"));
@@ -223,6 +227,38 @@ pub fn small_change(root: &Path, section: &str) -> bool {
 // [`work`] of a tree of the builders' pool: the coordinator's holds several tasks' work, so its size says nothing of one of them.
 pub(super) fn held(root: &Path, section: &str) -> Option<Small> {
     builders(root).then(|| work(root, section)).flatten()
+}
+
+// Why `section`'s word `**Small change.**` lets nothing go in the tree `root`, None where it does, where it does not stand, and in a tree that
+// is no builder's, whose size says nothing of one task. Without it a refusal asks for the whole section and never says that the size is why,
+// so that its builder guesses at the bound and trims code to meet it (S2212).
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
+#[must_use]
+pub fn not_small(root: &Path, section: &str) -> Option<String> {
+    if !says_small_change(section) || !builders(root) || small_change(root, section) {
+        return None;
+    }
+    Some(why_not(tree_lines(root), reviewed_from(root).max(UNDER)))
+}
+
+// What [`not_small`] says of a tree of `lines` code lines, None where git gave no diff, only one under `most` being small.
+fn why_not(lines: Option<usize>, most: usize) -> String {
+    match lines {
+        None => "its section says small change, but git gave no diff to count its lines in - run the same command again".to_owned(),
+        Some(n) if n < most => "its section says small change, but nothing outside `specs/` is changed yet, so nothing shows how large the work is - make the change first, then ask again".to_owned(),
+        Some(n) => format!("its section says small change, but the tree changes {n} code lines ({COUNTED}) and only one under {most} (`small-change-lines`) is small, so the whole section and its plan review are owed - take the `**Small change.**` line out and answer what is asked below; the stub's blocks you deleted stand in `git show HEAD:<the task's file>`. Trim no code to pass"),
+    }
+}
+
+// What is said of the size of the work in the tree `root` before its section is written, "" where no code line is changed.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
+#[must_use]
+pub fn size_note(root: &Path) -> String {
+    let lines = tree_lines(root).filter(|n| *n > 0);
+    let most = reviewed_from(root).max(UNDER);
+    lines.map_or_else(String::new, |n| {
+        format!("this tree changes {n} code lines ({COUNTED}); a section may say `**Small change.**` under {most} (`small-change-lines`)")
+    })
 }
 
 // The tasks the pool's log holds the tree `root` for whose work is a small change, each by its own section of `plan`.

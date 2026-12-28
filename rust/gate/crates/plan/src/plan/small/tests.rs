@@ -6,7 +6,10 @@ use std::path::{Path, PathBuf};
 use l7r_text::builder_pool::{write as write_pool, Tree};
 
 use super::super::tests::{feature_at, git, repo, run};
-use super::{code_lines, commit_lines, counted, tasks, test_blocks, tree_lines, work, UNDER};
+use super::{
+    code_lines, commit_lines, counted, not_small, size_note, tasks, test_blocks, tree_lines,
+    why_not, work, UNDER,
+};
 
 // `n` lines of code.
 fn code(n: usize) -> String {
@@ -299,6 +302,41 @@ fn a_small_change_s_section_owes_what_changed_and_why_alone() {
     }
     write_pool(&root.join(".git"), &[]).unwrap();
     assert!(owed(&["decide", "375", "T05"]).contains("48 s"));
+}
+
+// Would catch: a section that says small change over a change past the setting refused with no word of its size, so that its builder trims
+// code until it passes (S2212); one over a tree with nothing changed told nothing of that; and the size said where the word holds, where it
+// does not stand, or in a tree that holds several tasks' work.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled.
+// Asserts TASK_APPROACH_ANSWERED.small_change_not_asked.
+#[test]
+fn a_refusal_opens_with_the_size_that_makes_the_change_no_small_one() {
+    let plan = format!("## T05 the bath\n\n{SAID}\nit takes 48 s.\n\n{LIST}");
+    let (root, dir) = held("## T05 the well\n");
+    limit(&root, "50");
+    plan_files(&dir, &plan);
+    let decide = || run(&root, &["decide", "375", "T05"]).stderr;
+    assert_eq!(size_note(&root), "");
+    let said = decide();
+    let begun = "decide: refused - T05: its section says small change, but nothing outside `specs/` is changed yet";
+    assert!(said.starts_with(begun), "{said}");
+    put(&root, "rust/a.rs", &code(20 + 49));
+    assert!(size_note(&root).starts_with("this tree changes 49 code lines ("));
+    assert!(size_note(&root).ends_with(" under 50 (`small-change-lines`)"));
+    assert_eq!(not_small(&root, &plan), None);
+    assert!(!decide().contains("code lines ("));
+    put(&root, "rust/a.rs", &code(20 + 50));
+    let size = "T05: its section says small change, but the tree changes 50 code lines (";
+    let said = decide();
+    let opens = format!("decide: refused - {size}");
+    assert!(said.starts_with(&opens), "{said}");
+    assert!(said.contains("only one under 50 (`small-change-lines`) is small"));
+    assert_eq!(not_small(&root, "## T05 the bath\n"), None);
+    let none = why_not(None, 50);
+    assert!(none.contains("git gave no diff"), "{none}");
+    write_pool(&root.join(".git"), &[]).unwrap();
+    assert_eq!(not_small(&root, &plan), None);
 }
 
 // Would catch: two tasks held for one tree judged by one section's word, so that a task whose own section claims nothing is asked nothing.

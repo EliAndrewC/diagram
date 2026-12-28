@@ -170,6 +170,14 @@
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/small.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/status.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
     },
@@ -180,6 +188,10 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/questions.rs",
@@ -383,7 +395,15 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S2212"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S2219"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S2229"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -547,7 +567,15 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "S2212"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "S2219"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "S2229"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
@@ -844,8 +872,16 @@
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/foretold.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/foretold.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/questions.rs",

@@ -6,7 +6,9 @@ use crate::checks::tests::{based, commit, put};
 // Would catch a builder's checks passing with nothing said of what its hand-in then refuses - an answer that names nothing to look up, an
 // item of the approach checklist, a process change's record - or a red made of it, or a section nobody has begun, or a tree that holds no
 // task, told of it.
+// Also a change past the bound whose section says small change, told what it owes and not that its size is why.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
 #[test]
 fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
     let root = world("foretold", "serves NEW_RULE.bites");
@@ -61,6 +63,17 @@ fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
         out.contains("T02's section says small change, so no plan review"),
         "{out}"
     );
+    assert!(out.contains("this tree changes 12 code lines (") && !out.contains("only one under"));
+    // the same section over a change past the bound
+    put(&root, CODE, &"fn f() {}\n".repeat(400));
+    let out = super::run(&root, &["--delta"]).stdout;
+    let size = "T01: its section says small change, but the tree changes 400 code lines (";
+    let at = |words: &str| out.find(words).unwrap_or(usize::MAX);
+    assert!(
+        at(size) < at("T01 has no `### T01 Approach` block"),
+        "{out}"
+    );
+    assert!(at("block") < usize::MAX, "{out}");
     // a section nobody has begun
     let stub = l7r_gate_plan::plan::template::section_for("- [ ] T01 a slow check");
     plan_files(&root.join(HOME), format!("# Plan\n\n{stub}"));

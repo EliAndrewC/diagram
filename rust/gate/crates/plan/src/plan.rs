@@ -353,7 +353,10 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         (!checklist.is_empty()).then(|| checklist.join("; ")),
     );
     if !why.is_empty() {
-        return fail(format!("decide: refused - {why}\n"), 2);
+        // the size first, since it is why the rest is asked
+        let size = small::not_small(&top, &section);
+        let size = size.map_or_else(String::new, |s| format!("{lead}: {s}. "));
+        return fail(format!("decide: refused - {size}{why}\n"), 2);
     }
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
     if let Some(reason) = &taken {
@@ -652,7 +655,9 @@ pub fn approach_refusal(
 }
 
 // What the tick asks of a change's size: whether its hand-in is a small change, and the code lines of a tree's work and of one commit.
-pub use small::{code_lines, commit_lines, reviewed_from, small_change, tree_lines};
+pub use small::{
+    code_lines, commit_lines, not_small, reviewed_from, size_note, small_change, tree_lines,
+};
 
 // The plan's finished sections moved to plan-done.md; the task ids moved.
 #[must_use]

@@ -9,7 +9,8 @@ use std::path::Path;
 
 use l7r_gate_plan::plan::questions::{aims_refusal, refusal};
 use l7r_gate_plan::plan::{
-    approach_refusal, builds, replaces_plan_review, small_change, task_section,
+    approach_refusal, builds, not_small, replaces_plan_review, size_note, small_change,
+    task_section,
 };
 use l7r_text::names::{own, STANDALONE};
 use l7r_text::{builder_pool, layout};
@@ -35,11 +36,18 @@ fn section_owes(root: &Path, dir: &Path, task: &str) -> Vec<String> {
     for inside in builds(dir, task) {
         out.extend(of(&inside, Some(task)));
     }
+    // the size first, since it is why the rest is asked
+    let size = not_small(root, &section).filter(|_| planned && !procedure);
+    if let Some(size) = size.filter(|_| !out.is_empty()) {
+        out.insert(0, format!("{task}: {size}"));
+    }
     out
 }
 
-// A line for each thing the hand-in of the tasks held in `root` would refuse as they stand; "" where `root` is no builder's held tree.
+// The code lines the tree changes beside the bound of a small change, so that a builder knows them before the section is written, and a
+// line for each thing the hand-in of the tasks held in `root` would refuse as they stand; "" where `root` is no builder's held tree.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
 pub(super) fn notice(root: &Path) -> String {
     let trees = layout::common_dir(root).map_or_else(Vec::new, |c| builder_pool::read(&c));
     let Some(hold) = trees.into_iter().find(|t| !t.free() && t.tree == root) else {
@@ -57,7 +65,11 @@ pub(super) fn notice(root: &Path) -> String {
         let home = dirs.iter().find(|(f, _)| f == feature);
         whys.extend(home.map_or_else(Vec::new, |(_, d)| section_owes(root, &root.join(d), task)));
     }
-    whys.iter()
+    let told: String = whys.iter()
         .map(|why| format!("check-process-idents: not refused here, but the hand-in will refuse it unless this is a build half: {why}\n"))
-        .collect()
+        .collect();
+    // past the builder's review tier no section is written
+    let planned = l7r_lane_facts::knobs::review_tier_at(root).at_builder();
+    let size = Some(size_note(root)).filter(|s| planned && !s.is_empty());
+    size.map_or_else(String::new, |s| format!("check-process-idents: {s}\n")) + &told
 }
