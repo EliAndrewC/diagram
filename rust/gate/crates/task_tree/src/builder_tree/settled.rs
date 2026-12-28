@@ -142,6 +142,7 @@ fn fileable(rel: &str) -> bool {
 // A path whose change `staging` already holds does not count ([`lacks`]). While a spec draft is held back, a filing gives
 // `staging` a commit of its own and leaves the clone's HEAD where it stood, so the clone's commits stay unreachable from
 // `staging` though their changes are there.
+// NAMES MAIN: main where the tiers are off, else beside staging
 fn own(p: &Pool) -> Option<Vec<Own>> {
     let (rc, out) = git(
         &p.clone,

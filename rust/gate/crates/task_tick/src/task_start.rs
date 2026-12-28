@@ -95,6 +95,7 @@ fn perf_first(
     let passes = |pick: Option<&str>| {
         let ok = sched_escape::check(why, &started, pick);
         if ok {
+            // ESCAPE RECORDED HERE: PERF_LATER_OK, SCHED_OK as start
             record("escaped", &format!("{name} {list}: {why}"), "sched-ok");
         } else if !why.is_empty() {
             record("blocked", why, &format!("{var}-no-reason"));
@@ -260,6 +261,7 @@ pub fn cli_with(args: &[String], cwd: &Path, env: crate::tick::Env) -> Reply {
         Ok(tree) => tree,
         Err(why) => return raised("task-start", String::new(), "", &why),
     };
+    // ESCAPE RECORDED ELSEWHERE: HOLD_OK
     let hold_ok = env("HOLD_OK").unwrap_or_default();
     // the scheduling policy's escape, SCHED_OK, else its older name
     let sched = env("SCHED_OK").filter(|v| !v.trim().is_empty());

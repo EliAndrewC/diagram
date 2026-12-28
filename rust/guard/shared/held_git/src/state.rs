@@ -606,6 +606,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
 }
 
 impl Repo {
+    // NAMES MAIN: a new repository's first branch
     pub fn new(top: PathBuf) -> Self {
         Self {
             own: top.join(".git"),

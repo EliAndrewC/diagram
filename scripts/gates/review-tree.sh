@@ -107,6 +107,7 @@ PY
     if [ -n "${REVIEW_TREE_OK:-}" ]; then
       [ "$(printf '%s' "$REVIEW_TREE_OK" | wc -w)" -ge 2 ] || die "REVIEW_TREE_OK needs a reason of two words or more"
       say "REVIEW_TREE_OK ($REVIEW_TREE_OK): resetting the review tree though $busy"
+      # ESCAPE RECORDED HERE: REVIEW_TREE_OK
       "$GATE" log bypass review-tree "$REVIEW_TREE_OK" >/dev/null 2>&1 || true
     else
       die "the review tree $WT is in use: $busy. A reset under it would move what its reviewers read; REVIEW_TREE_OK=\"<why>\" resets it anyway"

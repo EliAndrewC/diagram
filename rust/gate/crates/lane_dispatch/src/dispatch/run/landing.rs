@@ -80,6 +80,7 @@ thread_local! {
 impl Ticks {
     // The kept ticks where [`BRANCHES`] under `common` stand as they did, else none read yet. A branch made later moves the
     // tips, as one that moves does.
+    // NAMES MAIN: reads main beside staging or develop
     fn take(common: &Path) -> Self {
         let mut ask = std::process::Command::new("git");
         ask.arg("--git-dir").arg(common);

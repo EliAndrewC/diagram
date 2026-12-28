@@ -448,6 +448,7 @@ impl Found {
         let guard = if self.guard.is_empty() {
             String::new()
         } else {
+            // ESCAPE OWES NO RECORD: GUARD_EDIT_OK - writes the reason into the commit's own message, which git keeps
             format!("GUARD_EDIT_OK: {}\n", self.guard)
         };
         let body = if self.body.is_empty() {

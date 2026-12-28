@@ -529,6 +529,7 @@ fn run(
     )?;
     // the session's plan reviews' ledger rows, written into the clone for step 2 to commit with the rest (`plan_rows.rs`)
     let rows = plan_rows::written(tree, home);
+    // ESCAPE RECORDED ELSEWHERE: LEDGER_ROWS_OK as filing
     let escape = std::env::var("LEDGER_ROWS_OK").unwrap_or_default();
     if let Some(why) = own_passes::refusal(tree, home, &escape, &l7r_os::log::dir()) {
         return Ok(refused(&why));

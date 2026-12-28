@@ -39,6 +39,7 @@ use l7r_text::shape::{strip_heredocs, strip_quotes};
 use crate::guards::last_run_hooks::SLOW;
 
 // The escape's token, in a Bash command.
+// ESCAPE RECORDED ELSEWHERE: TRIAL_OK
 pub(crate) const TOKEN: &str = "TRIAL_OK";
 
 // What the name of a replay's script holds.

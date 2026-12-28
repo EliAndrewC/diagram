@@ -28,6 +28,7 @@ fn common(tree: &Path) -> R<PathBuf> {
 
 // The words `what` holds, two or more.
 fn two(what: &str, words: &str) -> R<()> {
+    // FLOOR OF NO ESCAPE: the words of a question's record
     if split(words).len() < 2 {
         return refused(format!("{what}, two words or more"));
     }

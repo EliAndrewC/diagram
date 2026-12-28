@@ -22,6 +22,7 @@ pub(super) struct Ticked {
 }
 
 // `origin/main` as a moot line names it.
+// NAMES MAIN: reads main beside staging or develop
 const MAIN: &str = "origin/main";
 
 const NOTHING_OWED: &str = "nothing owed";

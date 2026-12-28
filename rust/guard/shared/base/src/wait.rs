@@ -117,6 +117,7 @@ pattern!(
     PERIOD_WORDS,
     r"(?i)\b(?:hourly|half-hourly|daily|periodic(?:ally)?|heartbeat|(?:progress|status)\s+(?:report|update)s?|every\s+(?:(?P<n>\d+)\s*(?P<unit>s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?)\b|(?P<word>half[- ]hour|hour|minute)))"
 );
+// ESCAPE OWES NO RECORD: POLL_OK - reads the reason for the guard that records it
 pattern!(POLL_REASON, r#"\bPOLL_OK=(?:"([^"]*)"|'([^']*)'|(\S+))"#);
 pattern!(ELAPSED, r"\$\{?SECONDS\}?|date\s+\+%s");
 pattern!(LIMIT, r"-(?:ge|gt|lt|le)\s+(\d+)");

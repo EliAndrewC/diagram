@@ -68,6 +68,7 @@ suite_guard_said() {
   # the command that judges it is named only to a task that changed the guard's own code: for any other the launcher passes the setting over
   # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
   way="promotion judges it: a change of rust/guard/shared alone builds no guard here"
+  # ESCAPE RECORDED ELSEWHERE: OWN_BUILD_OK
   if [ -n "${OWN_BUILD_OK:-}" ] || tools_code_edited "$tree" l7r-guard; then
     [ "${L7R_SUITE_BUILD:-}" != own ] || return 0
     way="to judge it: L7R_SUITE_BUILD=own make $target SUITE=$guard"

@@ -138,9 +138,11 @@ above.
 [`rust/guard/shared/base/src/escape.rs`](../shared/base/src/escape.rs), and every token matched in a COMMAND goes through
 `l7r_base::escape::used` (`hm_escape.py escape <TOKEN>` until feature 449 T129), which blanks heredocs and quoted strings, drops what
 a search looks for (`escape/search.rs`: whatever keyword, wrapper or bracket leads it, 523 T63) and drops `for VAR in` word lists, matches the token by its whole name and reads the reason where it is used; that file's own tests
-hold it (`a_mention_is_not_an_escape`, `a_searcher_s_leading_assignment_is_an_escape`, `the_reason_is_read_where_the_token_is_used`). NOTHING CHECKS THAT EVERY TOKEN GOES THROUGH IT, or that every branch an escape
-opens records it: the census that listed every `*_OK` and refused an unclassified one was a Python test, deleted with the others
-(449 T78, `ad8097a50b`), and no Rust test took its place. So the author of a new escape holds both by hand: decide a command's
+hold it (`a_mention_is_not_an_escape`, `a_searcher_s_leading_assignment_is_an_escape`, `the_reason_is_read_where_the_token_is_used`). NOTHING CHECKS THAT EVERY TOKEN GOES THROUGH IT. That a file which
+reads a token records it, the scan `escape-records` asks at validation: record it under the token's own rule (`GATE_OK` as `gate-ok`), or say where
+the record is in a comment directly above the code: `// ESCAPE RECORDED HERE: <TOKEN>` over a record whose rule has another name,
+`// ESCAPE RECORDED ELSEWHERE: <TOKEN>` over the reading where another file records it, both with ` as <label>` where several do (`rust/gate/crates/checks/src/checks/documents/escape_records.rs`). A second
+branch of one file it does not see. So the author of a new escape holds the rest by hand: decide a command's
 token by `escape::escape_or_refuse` or `escape::used`, never by `contains`; log the escape with its reason; and give the guard's
 own tests one case of the token used (let through and recorded, as `an_escape_is_recorded_with_its_reason` in
 `rust/guard/command_rules/src/guards/make_only_hooks/tests.rs`) and one of it only mentioned (still refused). Why it matters: the

@@ -6,6 +6,7 @@
 // This module answers what is not git: a `flock`, a `make` where no Makefile stands, the land program's doors, and a pick the test has
 // refused. A question the git in memory has no answer for panics with its words, and so does a program nothing here knows, so that none is
 // answered wrongly in silence and none is started unseen; `told/tests.rs` asks real `git` the same questions of the same repository and compares every answer.
+// NAMES MAIN: a test's own repository
 
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};

@@ -14,6 +14,7 @@ use l7r_text::shape::{strip_heredocs, strip_quotes};
 use l7r_tree_walk::tree::uncommented;
 
 // The way past the refusal, which the launchers read too.
+// ESCAPE RECORDED ELSEWHERE: OWN_BUILD_OK
 pub const ESCAPE: &str = "OWN_BUILD_OK";
 
 // At a command's start, or among the words of an `export`; a setting given no value is one taken away.

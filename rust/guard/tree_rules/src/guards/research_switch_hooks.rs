@@ -147,6 +147,7 @@ pub(crate) fn judge(event: &Event, session: &Session, root: &Path) -> Vec<Answer
     };
     match escaped(event, text) {
         Escape::Escaped(why) => {
+            // ESCAPE RECORDED HERE: RESEARCH_OK
             log::fire(
                 "research-switch",
                 "escaped",

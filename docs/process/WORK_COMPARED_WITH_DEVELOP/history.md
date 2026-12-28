@@ -209,3 +209,13 @@
   S2658's.
 - **Rejected**: the scan asked of each builder: S162's task ruled it out, and a stale row stops no other work.
 - **Reopens**: a row found stale after S2658 has landed.
+
+## The reasons stand as marks at the code (2026-12-28, S2658)
+
+- **Weighed**: a further attempt after 527 T65, S162 and S2642, not enough because: other, each mended the rows of its day. The cause: a
+  reason stood in a list apart from the code it speaks of. The counts are in `docs/process/GUARD_ESCAPE_STATES_REASON/history.md`.
+- **Taken**: `main_name_refused` with the reason as a mark at the code, `NAMES MAIN: <why>`: above the statement or item, or in the
+  comment that opens a file, or a crate's `src/lib.rs`, for all of it. The list is gone.
+- **Rejected**: a mark for each file of the five crates that land on main or validate: naming main is their work, and each new function
+  there would be a red for nothing.
+- **Reopens**: a mark found stale by the scan after code moved whole with its comments, once.

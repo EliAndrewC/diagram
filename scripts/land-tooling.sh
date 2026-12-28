@@ -15,6 +15,7 @@
 #
 # Test seams (tests/hooks/test-land-tooling.sh): LAND_TOOLING_CHECKS, LAND_TOOLING_LEDGER, LAND_TOOLING_LINT, LAND_TOOLING_TEST (how one landed test file runs) and
 # LAND_TOOLING_PUSH replace the checks, the landed tests' runner and the push.
+# NAMES MAIN: lands on main
 set -uo pipefail
 
 die() { LT_OUTCOME="failed: ${1:0:160}"; printf 'land-tooling: %s\n' "$*" >&2; exit "${2:-1}"; }
@@ -116,6 +117,7 @@ git -C "$ROOT" diff --quiet HEAD -- "$@" || die "uncommitted changes in FILES - 
 # push refused them only after about 35 s of checks, three times in one hour. Asked of the ledger as committed - what lands - and
 # waived by LEDGER_ROWS_OK, as the push's own check is
 # PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
+# ESCAPE RECORDED ELSEWHERE: LEDGER_ROWS_OK as push
 if [ -z "${LEDGER_ROWS_OK:-}" ]; then
   committed=$(mktemp)
   # the month files as committed, joined (484 T04)

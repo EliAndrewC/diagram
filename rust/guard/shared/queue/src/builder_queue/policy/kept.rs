@@ -57,6 +57,7 @@ pub const HELD_SECS: u64 = 60;
 
 // The common directory's files the ranking reads. A fix's pending row is in none of them: it is read at staging and develop,
 // which the print's refs hold.
+// NAMES MAIN: reads main beside staging or develop
 pub const COMMON: &[&str] = &[
     "builder-pool.json",
     "builder-pool.log",

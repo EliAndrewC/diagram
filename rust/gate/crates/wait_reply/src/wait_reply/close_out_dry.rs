@@ -191,6 +191,7 @@ fn a_fix_round_s_plan_review_is_the_workflow_s_own_stage_before_its_hand_in() {
     // the builder is told it has no Agent tool and what to return; the review runs on its dispatch; the runner hands it in
     let builder = calls.iter().find(|c| c["type"] == "builder").unwrap();
     let told = builder["prompt"].as_str().unwrap();
+    // ESCAPE OWES NO RECORD: STOP_OK - reads a guard's refusal in a dry run
     let ok = told.contains("PLAN REVIEW OWED") && told.contains("STOP_OK");
     assert!(ok, "{told}");
     let review = calls.iter().find(|c| c["type"] == "spec-fidelity").unwrap();

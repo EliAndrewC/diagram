@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use crate::held::git;
 
 // The branches kept, as their readers name them.
+// NAMES MAIN: reads main beside staging or develop
 const BRANCHES: [&str; 6] = [
     "refs/heads/staging",
     "refs/heads/develop",

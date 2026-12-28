@@ -152,6 +152,7 @@ pub fn write_table(root: &Path, table: &Map<String, Value>) -> Result<()> {
 //
 // # Errors
 // git cannot start.
+// NAMES MAIN: the source archive's own repository, which has main alone
 pub fn on_github(store: &Archive, rel: &str) -> Result<bool> {
     let done = store.git(&["ls-tree", "--name-only", "origin/main", "--", rel], false)?;
     Ok(done.status.success() && !String::from_utf8_lossy(&done.stdout).trim().is_empty())

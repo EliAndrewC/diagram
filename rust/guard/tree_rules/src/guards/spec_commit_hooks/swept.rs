@@ -393,6 +393,7 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
         }
         match escape_or_refuse(cmd, TOKEN) {
             Escape::Escaped(why) => {
+                // ESCAPE RECORDED HERE: SWEEP_OK
                 log::fire("spec-commit", "escaped", &why, TOKEN, &event.input, session);
                 return Vec::new();
             }

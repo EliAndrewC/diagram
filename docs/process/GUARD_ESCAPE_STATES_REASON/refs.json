@@ -18,10 +18,6 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
-      "file": "rust/gate/crates/checks/src/checks/documents/escape_records/places.rs",
-      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/question_size.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
@@ -281,11 +277,12 @@
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
     "docs/process/WHO_MAY_WRITE_WHERE/history.md",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/citation-trials/522-T58.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "rust/gate/crates/checks/src/checks/documents/escape_records.rs",
-    "rust/gate/crates/checks/src/checks/documents/escape_records/places.rs",
     "rust/gate/crates/checks/src/checks/documents/escape_records/tests.rs",
     "rust/gate/crates/checks/src/checks/question_size.rs",
     "rust/gate/crates/checks/src/checks/question_size/tests.rs",
@@ -336,6 +333,10 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "S96"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "S162"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
@@ -423,15 +424,15 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "527 T65"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "527 T89"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "528 T93"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/documents/escape_records/places.rs"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
@@ -508,10 +509,6 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "S2658"
-    },
-    {
-      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
-      "name": "rust/gate/crates/checks/src/checks/documents/escape_records/places.rs"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
@@ -734,10 +731,6 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/escape_records.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/documents/escape_records/places.rs",
-      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/escape_records/tests.rs",

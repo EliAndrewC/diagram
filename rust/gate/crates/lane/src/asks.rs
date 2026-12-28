@@ -78,6 +78,7 @@ impl Asks for Programs<'_> {
         l7r_gate_task_base::held::held_and_subjects(self.0, rev, commits)
     }
 
+    // NAMES MAIN: says where main itself stands
     fn tasks(&self) -> TextsAt {
         TextsAt::new(self.0, "origin/main")
     }

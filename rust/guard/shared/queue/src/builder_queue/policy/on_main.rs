@@ -52,6 +52,7 @@ pub enum At {
 
 impl At {
     // The branch as a reader names it.
+    // NAMES MAIN: reads main beside staging or develop
     #[must_use]
     pub fn word(self) -> &'static str {
         match self {

@@ -111,6 +111,7 @@ pub(crate) fn decide(event: &Event, session: &Session, clone: Option<&Path>) -> 
     };
     match escape_or_refuse(prompt, TOKEN) {
         Escape::Escaped(why) => {
+            // ESCAPE RECORDED HERE: TIER_CYCLE_OK
             log("escaped", &why, "tier-cycle-twice-ok");
             Vec::new()
         }

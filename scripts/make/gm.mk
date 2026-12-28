@@ -32,6 +32,7 @@ gm-overtaken:   ## [project] events have settled a question to the GM: closed wi
 
 # PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 # PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
+# ESCAPE RECORDED ELSEWHERE: FILING_WAITS_OK
 owe:            ## [project] write a one-off you have put off onto the owed list, which a Stop hook reads - a file of the repository's common git directory, so it works while a gate runs (461 T143); a WHEN= that is a condition (make wait-for's forms) is read at once, and said where it already holds; the target waits on nothing, so run it in the foreground: make watchdog wakes the session once the condition holds, and the Stop and the prompt name the item as due (477 T397, 526 T20); a filing (make task-add, file-staged or tick) waits on nothing and is refused, its command named, but for a tick on a condition (494 T51)   WHAT="<what is owed>" and/or NOTE="<what is owed, or why>" [FILING_WAITS_OK="<on what>"] WHEN="<YYYY-MM-DD[THH:MM]; or a condition: on-develop:<F> T<n>[,T<n>] | landed:<F> T<n>[,T<n>] | ref:<ref> <commit> | batch:<lane batch>; or its trigger in words: only a date or a condition is reminded, and a task's landing said in words is refused, its condition named (489 T54)>"
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owe "$$root" "$$NOTE" "$$WHEN" "$$WHAT" "$$FILING_WAITS_OK"
 owed:           ## [project] the owed list's open items, each with its id, its trigger and when it was owed (461 T143)

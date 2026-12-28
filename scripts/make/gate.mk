@@ -20,7 +20,8 @@ rust-tooling:   ## [tests] every check, hook, gate and make target that reads Py
 # PROCESS: TARGET_TIME_RATCHETED.done_on_the_median
 # PROCESS: TARGET_TIME_RATCHETED.full_runs_only
 # PROCESS: GATE_ASKS_FREE_DISK.asked_first
-done:          ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
+# ESCAPE RECORDED HERE: ARBITER_OK as landing
+done:         ## [tests] tier 3, the whole gate: lint, the static checks, the reference map, every test and the 100% floors; run once at the end, backgrounded   FULL=1 INCREMENTAL=0
 	$(DISK_FLOOR)
 	$(if $(ARBITER_OK),$(LOGESCAPE) ARBITER_OK "$$ARBITER_OK",@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" arbiter gate-held || exit 1)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lock acquire "$$(git rev-parse --absolute-git-dir)" "$$PPID"
@@ -84,6 +85,7 @@ done:          ## [tests] tier 3, the whole gate: lint, the static checks, the r
 verify:        ## [tests] THE PAIRED RUN: the gate and the review snapshot built together in the review tree, a worktree at a commit of the bundle's own files (feature 151; 451 T164)   T=<task(s)> [F=<feature>] [FILES="<paths no task's edit names>"] [REVIEW_TREE_OK="<why>"]
 ##  T=<task(s)>      the bundle whose work is reviewed: the files lines filed under its tasks name go into the review commit
 ##  F=<feature>      the tasks' feature (default: $SPECIFY_FEATURE)
+# ESCAPE RECORDED ELSEWHERE: REVIEW_TREE_OK
 ##  FILES="<paths>"  the bundle's files no task's line names (a make target's write), taken in too
 	@printf '\033[1mverify\033[0m: starts the gate and takes the review snapshots; dispatch the reviews once the gate is green (`make verify-wait`).\n'
 	@if [ -z "$(T)" ]; then printf 'make verify: T= is required - the task(s) whose work is reviewed, so the review tree holds their files and no other builder'"'"'s (451 T164): make verify T=<task(s)> [F=<feature>] [FILES="<paths>"]\n' >&2; exit 2; fi

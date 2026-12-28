@@ -214,6 +214,7 @@ pub fn admit(ctx: &Ctx, brief: &str, before: Option<&str>) -> Result<Admitted, S
     let why = brief_load::refusal(&py_path(brief), &text, &record).map_err(Stop::Raised)?;
     if !why.is_empty() {
         let context = json!({"brief": brief, "why": why.chars().take(300).collect::<String>()});
+        // ESCAPE RECORDED HERE: WRITE_CAP_OK
         match escape_log::escape(
             "WRITE_CAP_OK",
             "page-session",

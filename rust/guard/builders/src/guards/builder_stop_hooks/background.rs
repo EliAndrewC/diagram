@@ -33,6 +33,7 @@ use l7r_guard_run_state::guards::finished_run_hooks::runs::Procs;
 
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart
 // The escape: its own token, not the not-ready rule's `STOP_OK`.
+// ESCAPE RECORDED ELSEWHERE: BACKGROUND_STOP_OK
 pub(super) const TOKEN: &str = "BACKGROUND_STOP_OK";
 
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held

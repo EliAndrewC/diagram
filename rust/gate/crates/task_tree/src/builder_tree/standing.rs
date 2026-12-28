@@ -271,6 +271,7 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
 
 // The lane's tree at a batch's start: the registry's lane tree brought to `origin/main`, fetched first, whatever it held reset
 // and cleaned away, its path on stdout.
+// NAMES MAIN: the validation tier, which lands develop on main
 pub(super) fn lane_start(p: &Pool, env: &Env) -> Reply {
     let trees = builder_pool::read_all(&p.common);
     let Some(t) = trees.iter().find(|t| t.lane()) else {

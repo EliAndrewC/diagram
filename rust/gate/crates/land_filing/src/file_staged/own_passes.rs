@@ -30,6 +30,7 @@ pub(super) fn refusal(tree: &Path, home: &str, escape: &str, log: &Path) -> Opti
     let before = days_ago(FILING_WAIT_DAYS);
     let owed = owed(tree, home, &before)?;
     if l7r_base::escape::enough(escape) {
+        // ESCAPE RECORDED HERE: LEDGER_ROWS_OK as filing
         record(log, "escaped", escape, "ledger-rows-ok");
         return None;
     }

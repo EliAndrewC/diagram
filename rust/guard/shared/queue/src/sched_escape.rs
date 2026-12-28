@@ -26,6 +26,7 @@ pub fn text(started: &str, passed: &[&str], why: &str) -> String {
 #[must_use]
 pub fn form(started: &str, pick: &str) -> String {
     let why = "<why that pick cannot run now: 2+ words, 8+ characters>";
+    // ESCAPE OWES NO RECORD: SCHED_OK - reads whether the start's reason names what it passes; the start records it
     format!("SCHED_OK=\"{}\"", text(started, &[pick], why))
 }
 

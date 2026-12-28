@@ -22,6 +22,7 @@ use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::state::field;
 
 // PROCESS: BUILDER_CONTEXT_CAP.stop_point_split
+// ESCAPE RECORDED ELSEWHERE: SPLIT_OK
 pub(super) const TOKEN: &str = "SPLIT_OK";
 
 // The claims round's agents, which a code builder does not dispatch.

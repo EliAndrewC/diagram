@@ -251,6 +251,7 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     };
     match escape_or_refuse(prompt, TOKEN) {
         Escape::Escaped(why) => {
+            // ESCAPE RECORDED HERE: SPEC_CYCLE_OK
             log("escaped", &why, "spec-cycle-twice-ok");
             Vec::new()
         }

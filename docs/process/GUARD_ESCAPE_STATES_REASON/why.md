@@ -26,8 +26,8 @@ that reading.
     records. `make audit` prints the newest 8 with their reasons (a GUESS: no source gives a reason for the number); a feature with
     more reads the rest with `make guard-log EVENT=escaped`, which lists every one.
   - What else an entry holds is `docs/process/GUARD_FIRINGS_LOGGED/`'s.
-  - The check is the scan `escape-records` of `make static`. A file that reads a token records it, or has a row naming the line
-    that does. What the scan does not see is in the header of `rust/gate/crates/checks/src/checks/documents/escape_records.rs`.
+  - The check is the scan `escape-records` of `make static`. A file that reads a token records it, or carries a mark that says
+    where the record is: a comment at the code, which moves and goes with it. The reasons stood in a table until 2026-12-28, and moved code left it stale. What the scan does not see is in the header of `rust/gate/crates/checks/src/checks/documents/escape_records.rs`.
   - That an entry names its rule, and that a guard's tests write to a log of their own, are `GUARD_FIRINGS_LOGGED`'s rules
     (`rule_named`, `suites_log_apart`).
   - The code falls short here too. `ESCALATION_OK` in a prompt is logged without what the session said.

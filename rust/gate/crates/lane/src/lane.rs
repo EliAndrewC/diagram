@@ -492,6 +492,7 @@ impl Reading {
     }
 
     // [`Reading::read`] over the lane's log and the pool's as the caller read them, the pool's hand-ins `all` and the lane's `batches`.
+    // NAMES MAIN: says where main itself stands
     fn over(
         asks: &dyn Asks,
         (lane, pool): (Arc<Rows>, Arc<Rows>),

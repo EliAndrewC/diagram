@@ -1,173 +1,30 @@
 // PROCESS: WORK_COMPARED_WITH_DEVELOP.main_name_refused
-// `l7r-gate check tree-scans`' `main-refs`: a source of the gate, the guard or the scripts that names main to git, outside [`LISTED`].
+// `l7r-gate check tree-scans`' `main-refs`: a source of the gate, the guard or the scripts that names main to git and does not say
+// why.
 //
 // Work is based on, compared with and checked against `develop`, or `staging`, where a hand-in goes. Main moves only when a validation
 // lands `develop` on it, so a check that reads its change from main judges everyone's work since the last landing with its own, and one
 // that asks main whether work is done is told no for as long as main stands still. The branch is asked of one helper,
 // `l7r_os::work_base`, or in a gate's check of `l7r_gate_core::delta_base`, which knows a landing.
 //
-// A file may name main itself only for a reason in [`LISTED`]: it validates, it lands on main, it reports on main itself, or it reads
-// main beside the other branches. Prose is not judged: a message that says `origin/main` asks git nothing.
+// Code may name main itself only under a mark that gives its reason, `// NAMES MAIN: <why>`: it validates, it lands on main, it reports on
+// main itself, or it reads main beside the other branches. The mark stands above the statement or the item that names main, or in the
+// comment that opens the file for all of it (`marks.rs`); in the one that opens a crate's `src/lib.rs`, it covers the crate. A mark under
+// which nothing names main is refused too. Prose is not judged: a message that says `origin/main` asks git nothing.
 
 use std::path::Path;
 
+use super::marks::{marks, sign, Mark};
+
 // The names main goes by, as git is asked for it.
+// NAMES MAIN: the words this scan looks for
 const NAMES: [&str; 2] = ["origin/main", "refs/heads/main"];
 
 // Where the sources judged stand.
 const JUDGED: [&str; 3] = ["rust/gate", "rust/guard", "scripts"];
 
-const VALIDATES: &str = "the validation tier, which lands develop on main";
-const LANDS: &str = "lands on main";
-const REPORTS: &str = "says where main itself stands";
-const BESIDE: &str = "reads main beside staging or develop";
-const TIERS_OFF: &str = "main only where the tiers are off";
-const TESTS: &str = "a test's own repository";
-
-// Each file, or directory (a closing `/`), that may name main to git, and why.
-const LISTED: &[(&str, &str)] = &[
-    (
-        "rust/gate/crates/archive/src/ops.rs",
-        "the source archive's own repository, which has main alone",
-    ),
-    (
-        "rust/gate/crates/author/src/claim.rs",
-        "a feature's number is taken on any branch or tree",
-    ),
-    (
-        "rust/gate/crates/checks/src/checks/house_style_delta.rs",
-        TESTS,
-    ),
-    (
-        "rust/gate/crates/checks/src/checks/main_refs.rs",
-        "this list",
-    ),
-    ("rust/gate/crates/ci/src/ci/features.rs", LANDS),
-    ("rust/gate/crates/ci/src/ci/gated.rs", LANDS),
-    ("rust/gate/crates/claims/src/claims/carry/more.rs", TESTS),
-    ("rust/gate/crates/claims/src/claims/commands/more.rs", TESTS),
-    (
-        "rust/gate/crates/cohort/src/push.rs",
-        "the push's own stamp row: what lands on main",
-    ),
-    (
-        "rust/gate/crates/land_base/src/branches.rs",
-        "the name validation and tiers-init read",
-    ),
-    (
-        "rust/gate/crates/land_filing/src/file_staged/replay.rs",
-        BESIDE,
-    ),
-    (
-        "rust/gate/crates/land_hand_in/src/hand_in/already_built/moot.rs",
-        BESIDE,
-    ),
-    ("rust/gate/crates/land_run/", LANDS),
-    ("rust/gate/crates/lane/src/asks.rs", REPORTS),
-    ("rust/gate/crates/lane/src/lane.rs", REPORTS),
-    ("rust/gate/crates/lane_base/src/waiting.rs", VALIDATES),
-    ("rust/gate/crates/lane_batch/", VALIDATES),
-    ("rust/gate/crates/lane_dispatch/src/dispatch/run.rs", BESIDE),
-    (
-        "rust/gate/crates/lane_dispatch/src/dispatch/run/landing.rs",
-        BESIDE,
-    ),
-    ("rust/gate/crates/lane_dispatch/src/moot.rs", BESIDE),
-    ("rust/gate/crates/lane_runner/", VALIDATES),
-    ("rust/gate/crates/lane_snapshot/", VALIDATES),
-    ("rust/gate/crates/lane_tier/", VALIDATES),
-    (
-        "rust/gate/crates/lane_watch/src/watchdog/progress/live.rs",
-        REPORTS,
-    ),
-    (
-        "rust/gate/crates/measure_lane/src/measure/tier_counts.rs",
-        REPORTS,
-    ),
-    (
-        "rust/gate/crates/plan/src/plan/task/pushed.rs",
-        "asks at a promotion what validation will ask",
-    ),
-    (
-        "rust/gate/crates/plan_procedure/src/procedure/close/scope.rs",
-        BESIDE,
-    ),
-    ("rust/gate/crates/review_worlds/src/lib.rs", TESTS),
-    (
-        "rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs",
-        BESIDE,
-    ),
-    ("rust/gate/crates/task_add/src/held.rs", TESTS),
-    ("rust/gate/crates/task_base/src/history.rs", BESIDE),
-    (
-        "rust/gate/crates/task_brief/src/builder_brief/built.rs",
-        BESIDE,
-    ),
-    (
-        "rust/gate/crates/task_tree/src/builder_tree/layout.rs",
-        "the one-time move to the tiers' layout",
-    ),
-    (
-        "rust/gate/crates/task_tree/src/builder_tree/settled.rs",
-        "main where the tiers are off, else beside staging",
-    ),
-    (
-        "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
-        VALIDATES,
-    ),
-    ("rust/gate/crates/task_tree/src/dones/whole.rs", BESIDE),
-    ("rust/gate/crates/task_tree/src/told.rs", TESTS),
-    ("rust/guard/shared/os/src/work_base.rs", "the helper"),
-    (
-        "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
-        "main's reflog, where there is no develop",
-    ),
-    (
-        "rust/guard/shared/held_git/src/state.rs",
-        "a new repository's first branch",
-    ),
-    ("rust/guard/shared/lane/src/clone_refused.rs", BESIDE),
-    ("rust/guard/shared/lane/src/lane_wake/heartbeat.rs", REPORTS),
-    (
-        "rust/guard/shared/lane/src/wait_for.rs",
-        "its `landed:` form waits for main itself",
-    ),
-    (
-        "rust/guard/shared/queue/src/builder_queue/branches.rs",
-        "the name the queue reads beside develop",
-    ),
-    (
-        "rust/guard/shared/queue/src/builder_queue/policy/kept.rs",
-        BESIDE,
-    ),
-    (
-        "rust/guard/shared/queue/src/builder_queue/policy/on_main.rs",
-        BESIDE,
-    ),
-    (
-        "rust/guard/shared/queue/src/builder_queue/repairs/alone.rs",
-        "whether a validation's snapshot landed",
-    ),
-    (
-        "rust/guard/shared/queue/src/builder_queue/repairs/staged.rs",
-        "whether a change a validation held landed",
-    ),
-    (
-        "rust/guard/command_rules/src/guards/readme_hooks/by_merge.rs",
-        BESIDE,
-    ),
-    (
-        "rust/guard/tree_rules/src/guards/no_branch_hooks/main_push.rs",
-        "refuses a push to main",
-    ),
-    (
-        "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
-        TIERS_OFF,
-    ),
-    ("scripts/gates/work-range.sh", "the shell's helper"),
-    ("scripts/land-tooling.sh", LANDS),
-    ("scripts/sync-with-main.sh", LANDS),
-];
+// What a mark opens with.
+const MARK: &str = "NAMES MAIN";
 
 // Whether `path` is a source this judges: Rust, or a script by its suffix or by having none; no test and nothing a test alone builds.
 fn judged(path: &str) -> bool {
@@ -184,7 +41,7 @@ fn judged(path: &str) -> bool {
 // Whether a line of code names main to git: in Rust as a word of its own string, since prose has spaces; in a script anywhere.
 fn names_main(rust: bool, line: &str) -> bool {
     let code = line.trim_start();
-    if !NAMES.iter().any(|n| code.contains(n)) || code.starts_with(if rust { "//" } else { "#" }) {
+    if !NAMES.iter().any(|n| code.contains(n)) || code.starts_with(sign(rust)) {
         return false;
     }
     !rust
@@ -195,52 +52,76 @@ fn names_main(rust: bool, line: &str) -> bool {
             .any(|s| !s.contains(' ') && NAMES.iter().any(|n| s.contains(n)))
 }
 
-// The numbers of the lines of `text` that name main to git, a file's unit tests, which end it, left out.
-fn lines_of(path: &str, text: &str) -> Vec<usize> {
-    let rust = path.ends_with(".rs");
-    let lines: Vec<&str> = text.lines().collect();
+// The lines of `text` but a Rust file's own unit tests, which end it.
+fn own(rust: bool, text: &str) -> Vec<&str> {
+    let mut lines: Vec<&str> = text.lines().collect();
     let tests = lines.windows(2).position(|w| {
         w[0].trim() == "#[cfg(test)]" && w[1].contains("mod ") && w[1].ends_with('{')
     });
-    lines[..tests.unwrap_or(lines.len())]
-        .iter()
-        .enumerate()
+    if rust {
+        lines.truncate(tests.unwrap_or(lines.len()));
+    }
+    lines
+}
+
+// The numbers, from 0, of the `lines` that name main to git.
+fn naming(rust: bool, lines: &[&str]) -> Vec<usize> {
+    let numbered = lines.iter().enumerate();
+    numbered
         .filter(|(_, l)| names_main(rust, l))
-        .map(|(n, _)| n + 1)
+        .map(|(n, _)| n)
         .collect()
 }
 
-// Each source that names main to git and is not `listed`, by its lines, and each row of the list that no source answers any more.
-fn over(root: &Path, listed: &[(&str, &str)]) -> Vec<String> {
-    let covers =
-        |row: &str, path: &str| row == path || (row.ends_with('/') && path.starts_with(row));
-    let mut met = vec![false; listed.len()];
-    let mut bad = Vec::new();
-    let sources = l7r_base::untracked::with_tracked(root, &JUDGED).unwrap_or_default();
-    for path in sources.iter().filter(|p| judged(p)) {
-        let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
-        let named = lines_of(path, &text);
-        if named.is_empty() {
-            continue;
-        }
-        if let Some(at) = listed.iter().position(|(row, _)| covers(row, path)) {
-            met[at] = true;
-            continue;
-        }
-        for n in named {
-            bad.push(format!("{path}:{n}: names main - work is compared with develop: ask l7r_os::work_base (`of`, `merge_base`), in a gate's check l7r_gate_core::delta_base (`of`, `range`), in a script scripts/gates/work-range.sh; a file that lands on main or reports on it goes into LISTED in rust/gate/crates/checks/src/checks/main_refs.rs with its reason"));
-        }
-    }
-    let gone = listed.iter().zip(&met).filter(|(_, met)| !**met);
-    bad.extend(gone.map(|((row, _), _)| {
-        format!("{row}: names main no more - take its row out of LISTED in rust/gate/crates/checks/src/checks/main_refs.rs")
-    }));
-    bad
+// The crate whose every file the mark `m` of `path` covers, by its directory: one in the comment that opens its `src/lib.rs`.
+fn of_crate<'a>(path: &'a str, m: &Mark) -> Option<&'a str> {
+    path.strip_suffix("src/lib.rs")
+        .filter(|_| m.covers.contains(&(m.line - 1)))
 }
 
-// The scan of the tree at `root`.
+// Each line under `root` that names main to git with no mark over it, and each mark with no reason or over nothing that names main.
 pub(super) fn scan(root: &Path) -> Vec<String> {
-    over(root, LISTED)
+    let sources = l7r_base::untracked::with_tracked(root, &JUDGED).unwrap_or_default();
+    // each crate a mark covers whole, by its directory: where the mark stands, and whether a line of the crate names main
+    let mut crates: Vec<(String, String, bool)> = Vec::new();
+    let (mut bare, mut bad) = (Vec::new(), Vec::new());
+    for path in sources.iter().filter(|p| judged(p)) {
+        let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
+        let rust = path.ends_with(".rs");
+        let lines = own(rust, &text);
+        let named = naming(rust, &lines);
+        let mut said = Vec::new();
+        for m in marks(rust, &lines, MARK) {
+            let at = format!("{path}:{}", m.line);
+            if m.says.is_empty() {
+                bad.push(format!(
+                    "{at}: its `{MARK}:` gives no reason - say after it why this code names main"
+                ));
+            }
+            if let Some(dir) = of_crate(path, &m) {
+                crates.push((dir.to_owned(), at, false));
+                continue;
+            }
+            if !named.iter().any(|n| m.covers.contains(n)) {
+                bad.push(format!("{at}: its `{MARK}:` stands over nothing that names main - delete it, or set it directly above the statement or item that does"));
+            }
+            said.push(m.covers);
+        }
+        let silent = named.iter().filter(|n| !said.iter().any(|c| c.contains(n)));
+        bare.extend(silent.map(|n| (path, n + 1)));
+    }
+    for (path, n) in bare {
+        if let Some(whole) = crates.iter_mut().find(|c| path.starts_with(&c.0)) {
+            whole.2 = true;
+            continue;
+        }
+        bad.push(format!("{path}:{n}: names main - work is compared with develop: ask l7r_os::work_base (`of`, `merge_base`), in a gate's check l7r_gate_core::delta_base (`of`, `range`), in a script scripts/gates/work-range.sh; code that lands on main or reports on it says so in a comment line directly above it, `{MARK}: <why>`"));
+    }
+    let idle = crates.into_iter().filter(|c| !c.2);
+    bad.extend(idle.map(|(dir, at, _)| {
+        format!("{at}: its `{MARK}:` covers {dir}, where nothing names main - delete it")
+    }));
+    bad
 }
 
 #[cfg(test)]

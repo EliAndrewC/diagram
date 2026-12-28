@@ -219,6 +219,7 @@ pub fn tick_gate_in(
         guard_log("blocked", why, "PLAN_REVIEW_OK-no-reason");
         return (false, "tick: PLAN_REVIEW_OK needs a REASON, not just a value - two words and eight characters.".to_owned());
     }
+    // ESCAPE RECORDED HERE: PLAN_REVIEW_OK as tick
     guard_log("escaped", &format!("{name}: {why}"), "plan-review-ok");
     let held = json!([held_row(&task::home_of(spec_dir), rule, &blocks)]);
     bypass_record(root, &format!("tick {name}"), why, Some(held), Some(task));

@@ -20,6 +20,7 @@ use l7r_lane::lane_wake;
 
 // The lane rule's escape, a line of the final message that opens with the token.
 static LANE_ESCAPE: LazyLock<Regex> =
+    // ESCAPE RECORDED ELSEWHERE: LANE_WAIT_OK
     LazyLock::new(|| re(r"(?m)^[ \t]*LANE_WAIT_OK[ \t]*[=:][ \t]*(.*)$"));
 
 pub(super) const LANE_TOKEN: &str = "LANE_WAIT_OK";
