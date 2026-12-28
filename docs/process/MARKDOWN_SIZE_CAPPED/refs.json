@@ -413,11 +413,23 @@
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/looks.jsonl",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/looks.jsonl",
+      "name": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312-stops/sizes.py"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/looks.jsonl",
       "name": "S1237"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/looks.jsonl",
       "name": "S1266"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/looks.jsonl",
+      "name": "S2312"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/results/2026-12-24T18-13-43Z/commands.txt",
