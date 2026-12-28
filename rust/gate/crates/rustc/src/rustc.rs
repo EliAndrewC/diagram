@@ -559,10 +559,9 @@ fn answer_wide(
                 ..read.clone()
             };
         }
-        let began = l7r_event_log::guards::event_log_hooks::began();
-        let read = Kept::read(world, cmd, r, &[&found[..], &beside[..]].concat());
-        phase::wrote_long(world, "kept-read", &found, began);
-        read
+        phase::stretch(world, "kept-read", &found, || {
+            Kept::read(world, cmd, r, &[&found[..], &beside[..]].concat())
+        })
     });
     let compiles = inputs.as_ref().filter(|_| !beside.is_empty());
     let compiles = compiles.map(|k| Kept {
@@ -846,14 +845,14 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
     if parse(&words).is_none() {
         return dispatch(world, args);
     }
-    let began = l7r_event_log::guards::event_log_hooks::began();
-    let held = runlock::take(&runlock::dirs_of(world), taker, &args[0], &mut |line| {
-        eprint!("{line}");
+    let held = phase::stretch(world, "lock-wait", &[], || {
+        runlock::take(&runlock::dirs_of(world), taker, &args[0], &mut |line| {
+            eprint!("{line}");
+        })
     });
-    phase::wrote_long::<&Path>(world, "lock-wait", &[], began);
     match held {
         Ok(_held) => {
-            world.shared.began(world);
+            phase::stretch(world, "shared-began", &[], || world.shared.began(world));
             let reply = kept::same_code::around(world, &args[0], &|| dispatch(world, args));
             world.shared.ended(world);
             reply

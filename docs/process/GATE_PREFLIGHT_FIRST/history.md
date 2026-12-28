@@ -229,3 +229,22 @@
   processor seconds to 1.8; a change of 17 files, 19.4 to 7.4. The optimized build that runs after landing was not timed.
 - **Rejected**: the index, here: S1111 holds it, for what is left.
 - **Reopens**: a problem of a builder's own files first named at promotion, or a median of 1 processor second or above in a week's lines.
+
+## What a run reads before and after its work (2026-12-28, S2286)
+
+- **Weighed**: a further attempt after S156, S2202, S1975 and S2225, not enough because other: each cut or logged a step between the checks, and the test
+  run's own two ends stood in no step. A list of what each source holds, kept by the file's stamp, against searching the sources by git,
+  which reads them all as well.
+- **Taken**: the kept list, `builder_checks_cheap_first` served and unchanged. By a tree's own unoptimized build, on a run that compiles nothing,
+  its end took 0.4 to 1.4 processor seconds where it took 7.2 to 9.8, its start 1.2 or less where it took 1.9 to 6.2 (observed 2026-12-28,
+  method: `cpu` of the Phase lines `times-kept` and `shared-began`, five runs before and six after). By the optimized build that builders run
+  the saving is not shown: its whole run took 2.0 to 6.0 before. Both ends are steps of the event log now, and `times-back` and `cache-stop`
+  with them. The tests are picked once more only where a list written is an input of a crate they test.
+- **Measurements**: 61.0 of the 318 minutes of 232 runs were in gaps between steps (2026-12-28, 03:45Z to 05:22Z, the event log), 41.4 of them at the
+  test run's two ends. The rise of a run's end from 0.6 to 8.8 s that began the task goes with 12 builders at work where 0 to 2 had been:
+  steps whose work is fixed rose about 3 times, so load was not shown to explain all of it, and the reading stood there before it.
+- **Rejected**: a file watcher: a listing of a pool tree takes 0.33 s.
+- **Rejected**: here, one answer a run to what changed, handed to every step: it changes each of them, so it is S2320.
+- **Reopens**: `times-kept` or `shared-began` above 1 s of `cpu` at the median of a day; the kept list goes if that `cpu`
+  shows no gain and `checks-other-min` is no lower a week on. That figure alone does not decide it: its 4.4 before left out the gaps between steps, so
+  naming them adds their time to it.

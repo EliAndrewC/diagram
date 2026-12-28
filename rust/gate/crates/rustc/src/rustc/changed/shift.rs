@@ -25,6 +25,7 @@ const LOCK: &str = "rust/Cargo.lock";
 const SHARED: &str = "workspace.dependencies";
 
 // What the workspace's files moved: none of them, or some, and the packages proven the same over it.
+#[derive(Default)]
 pub(in crate::rustc) struct Shift(Option<BTreeSet<String>>);
 
 // A file at the delta's two ends.

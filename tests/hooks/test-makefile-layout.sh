@@ -230,7 +230,7 @@ case \$1 in rust | check) ;; *) exit 0 ;; esac
 step="\$1 \$2"; case "\$*" in *--refresh-work*) step="\$step --refresh-work" ;; esac
 [ "\$step" != "rust comments" ] || { cat "$T/kind"; exit 0; }
 # a test run waits for the word of the checks beside it, as the real one does (reaching.rs), and is a step only once it goes on
-case "\$*" in *" --after /dev/fd/4") cat /dev/fd/4 > "$T/word"; [ -s "$T/word" ] || exit 1 ;; esac
+case "\$*" in *" --after /dev/fd/4") cat /dev/fd/4 > "$T/word"; cat "\$L7R_CHECKS_WROTE" > "$T/wrote" 2>/dev/null; [ -s "$T/word" ] || exit 1 ;; esac
 [ "\$step" != "check process-idents" ] || cat "$T/lists" 2>/dev/null
 echo "\$step" >> "$T/steps"
 [ ! -e "$T/during" ] || . "$T/during"
@@ -269,7 +269,8 @@ ok "...a red run's too, its exit kept" '[ "$RC" != 0 ] && [ "$(wc -l < "$T/told"
 steps code ''
 ok "green: the test run started beside them is told to go on" '[ "$RC" = 0 ] && [ "$(cat "$T/word")" = go ]'
 echo "check-process-idents: written: docs/process/X/refs.json" > "$T/lists"; steps code ''; rm -f "$T/lists"
-ok "a list written: it is told to read the tree again, the list said" '[ "$RC" = 0 ] && [ "$(cat "$T/word")" = "go again" ] && case $OUT in *"written: docs/process/X/refs.json"*) true ;; *) false ;; esac'
+# S2286: which list, by a file, so that a run whose crates do not read it keeps its pick
+ok "a list written: it is told to read the tree again and which list, the list said" '[ "$RC" = 0 ] && [ "$(cat "$T/wrote")" = docs/process/X/refs.json ] && [ "$(cat "$T/word")" = "go again" ] && case $OUT in *"written: docs/process/X/refs.json"*) true ;; *) false ;; esac'
 steps code '1 check md-size'
 ok "a red: it is told nothing, and no step after it runs" '[ "$RC" != 0 ] && [ ! -s "$T/word" ] && [ "$ASKED" = "$QUICK" ]'
 steps code '1 check audit-register' BUILDER_AUDIT_REGISTER=1
@@ -339,6 +340,13 @@ again; ok "nothing moved since: none runs" 'none_ran'
 echo b >> "$OWN"; again; ok "the text of a standalone task's own file moved: none runs, and the green is of what stands" \
    'none_ran && [ "$(tail -1 "$GREEN")" = "$(cd "$Q" && scripts/gates/builder-green.sh tree) " ]'
 again LAST_RUN_OK="a look at it"; ok "a stated reason runs them" '[ "$RC" = 0 ] && [ -e "$T/steps" ]'
+# S2286: the tree is read once for a green that stands, and twice, before and after, for checks that run
+reads() { sed 's/^tree() ($/&\n  echo read >> "$READS"/' "$SRC/scripts/gates/builder-green.sh" > "$Q/scripts/gates/builder-green.sh"; }
+cp "$Q/scripts/gates/builder-green.sh" "$T/green.sh"; reads; export READS="$T/reads"; again; rm -f "$READS"
+rm -f "$T/told"; again; ok "the tree is read once where the green stands" 'none_ran && [ "$(wc -l < "$READS")" = 1 ]'
+ok "...and that reading is told to the event log" '[ "$(wc -l < "$T/told")" = 1 ] && grep -q -- "--make builder-checks green-tree:" "$T/told"'
+rm -f "$READS"; echo c > "$Q/docs.md"; again; ok "...and twice where the checks run" '[ -e "$T/steps" ] && [ "$(wc -l < "$READS")" = 2 ]'
+rm "$Q/docs.md"; cp "$T/green.sh" "$Q/scripts/gates/builder-green.sh"; unset READS; again
 echo c > "$Q/docs.md"; again; ok "another document moved: the checks run" '[ "$RC" = 0 ] && [ -e "$T/steps" ]'
 rm -r "$Q/specs/open" "$Q/docs.md"; again
 rm -f "$GREEN"; echo '1 rust cover' > "$T/exits"; run "$Q" crate-checks CRATE=rust/gate

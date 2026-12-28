@@ -34,9 +34,14 @@ pub(super) const FLAG: &str = "--reaching";
 // THE CHECKS THAT COMPILE NOTHING RUN BESIDE THIS RUN'S READING: what a run reads before it asks for a build slot took as long as those
 // checks did, one after the other. So `make builder-checks` starts both at once, and `--after <file>` names the pipe its checks answer
 // on. The run picks its tests, then waits there, before it takes a lock or a slot: a red compiles nothing, and no slot is held for the
-// wait. The checks' end says `go`, or `go again` where they wrote a file, whereupon the tests are picked afresh over what stands now.
+// wait. The checks' end says `go`, or `go again` where they wrote a file, which the file [`WROTE`] names lists, a line each. Where
+// one is an input of a crate the run tests or builds on, or none is told, the tests are picked afresh over what stands now, and otherwise the pick stands: 45 of 175 runs read the tree twice for a
+// list of a process decision, 3.8 s each and nothing beside it (2026-12-28).
 // Anything else, a pipe closed by a killed run too, is no leave to go on.
 const AFTER: &str = "--after";
+// The variable that names the list of what they wrote. The list has a file of its own, since a build older than it takes any other words of
+// the pipe for a red.
+const WROTE: &str = "L7R_CHECKS_WROTE";
 
 // What the checks beside a run answered.
 #[derive(Debug, PartialEq, Eq)]
@@ -197,6 +202,22 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
     Ok((names, picks))
 }
 
+// Whether the pick `first` of the crates `found` holds though the checks beside it wrote files since: they are named, and none is an input
+// of one of the crates or of one it builds from, so that no key and no test of theirs reads it.
+fn stands(world: &World, found: &[PathBuf], first: &(Option<Kept>, Result<Picks, String>)) -> bool {
+    let root: &Path = &world.root;
+    let said = std::fs::read_to_string(world.root.var(WROTE)).unwrap_or_default();
+    let wrote: BTreeSet<String> = said.lines().map(str::to_owned).collect();
+    let Some(inputs) = first.0.as_ref().filter(|_| !wrote.is_empty()) else {
+        return false;
+    };
+    let shift = changed::Shift::default();
+    let reads = |m: &PathBuf| changed::owns(inputs, (root, "test"), m, (&wrote, &shift));
+    !found
+        .iter()
+        .any(|m| reads(m) || depended(root, m, &inputs.all).into_iter().any(reads))
+}
+
 // A `test --reaching` run: one run over every crate it tests, each with its own filters or none, the crates none of whose tests it runs
 // compiled beside them, so that all they owe is built together and waited for once (`once.rs`). Where no crate has a test to run it is
 // a `check` alone. `part` gives the run's world, `then` runs it.
@@ -214,15 +235,11 @@ fn tested(
         )
     };
     let dirs: Vec<String> = found.iter().map(|m| shown(world, m)).collect();
-    let pick = || {
-        let began = l7r_event_log::guards::event_log_hooks::began();
-        let got = picked(world, &found);
-        phase::wrote_long(world, "reach-pick", &found, began);
-        got
-    };
+    let pick = || phase::stretch(world, "reach-pick", &found, || picked(world, &found));
     let first = pick();
     let (read, got) = match word(args) {
         Word::Go => first,
+        Word::Again if stands(world, &found, &first) => first,
         Word::Again => pick(),
         // the checks beside it said their reds
         Word::Stop => {

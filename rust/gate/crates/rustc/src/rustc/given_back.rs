@@ -26,7 +26,7 @@ use l7r_base::sha256;
 use l7r_gate_rustc_base::why::SERVED;
 use serde_json::json;
 
-use super::kept::{alone, built_from};
+use super::kept::{alone, built_from, sources::holds};
 use super::{cover, crates, phase, World};
 
 // The step whose line says how many libraries a run gave back.
@@ -42,10 +42,23 @@ pub(super) fn of_tests(path: &str) -> bool {
 // Each library of the workspace by its name, with the digest of its files, its tests' apart, and of those of all it is built on.
 fn texts(root: &Path) -> BTreeMap<String, String> {
     let all = crates(root, &[]);
+    let files: Vec<Vec<(String, String)>> = all
+        .iter()
+        .map(|m| {
+            let mut files = Vec::new();
+            read(root, m.parent().unwrap_or(root), "", &mut files);
+            files
+        })
+        .collect();
+    let paths: Vec<String> = files.iter().flatten().map(|f| f.0.clone()).collect();
+    let held = holds(root, &paths);
     let mut own = BTreeMap::new();
-    for m in &all {
-        let mut text = String::new();
-        read(m.parent().unwrap_or(root), "", &mut text);
+    for (m, files) in all.iter().zip(&files) {
+        let line = |(path, at): &(String, String)| {
+            let id = held.get(path).map_or("", |h| h.id.as_str());
+            format!("{id} {at}\n")
+        };
+        let text: String = files.iter().map(line).collect();
         own.insert(m, (text, built_from(root, m, &all, false)));
     }
     let whole = |m: &PathBuf| {
@@ -61,8 +74,8 @@ fn texts(root: &Path) -> BTreeMap<String, String> {
     all.iter().filter_map(named).collect()
 }
 
-// The files of the crate at `dir`, `at` within it, each with its digest; a crate that stands inside it is left out.
-fn read(dir: &Path, at: &str, out: &mut String) {
+// The files of the crate at `dir`, `at` within it, each by its path from `root` and from the crate; a crate that stands inside it is left out.
+fn read(root: &Path, dir: &Path, at: &str, out: &mut Vec<(String, String)>) {
     let mut found: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()
@@ -74,11 +87,11 @@ fn read(dir: &Path, at: &str, out: &mut String) {
         let at = format!("{at}/{name}");
         if path.is_dir() {
             if !path.join("Cargo.toml").exists() && name != "target" && name != "tests" {
-                read(&path, &at, out);
+                read(root, &path, &at, out);
             }
         } else if !of_tests(&at) {
-            let id = sha256::hex(&std::fs::read(&path).unwrap_or_default());
-            out.push_str(&format!("{id} {at}\n"));
+            let from = path.strip_prefix(root).unwrap_or(&path);
+            out.push((from.display().to_string(), at));
         }
     }
 }
@@ -144,7 +157,19 @@ pub(super) fn given_back(world: &World, notes: &Path, own: &dyn Fn() -> String) 
     let began = l7r_event_log::guards::event_log_hooks::began();
     let mut found = past_the_cache(&world.target);
     // the usual run ends here, or at the next: nothing is read of the crates
-    if found.is_empty() || !notes.is_dir() {
+    if found.is_empty() {
+        return;
+    }
+    // a library with no note of any text of its unit stays whatever its text is, so neither the change nor a text is read for it
+    let noted: BTreeSet<String> = std::fs::read_dir(notes)
+        .into_iter()
+        .flatten()
+        .filter_map(|e| Some(e.ok()?.file_name().to_str()?.rsplit_once('-')?.0.to_owned()))
+        .collect();
+    found.retain(|at| {
+        unit(at).is_some_and(|(name, hash)| noted.contains(&format!("{name}-{hash}")))
+    });
+    if found.is_empty() {
         return;
     }
     let own = own();

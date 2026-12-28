@@ -39,9 +39,10 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use l7r_os::os_lock::{asked, LOCK_NB, LOCK_SH};
 use l7r_text::{builder_pool, given_times, layout};
 
-use super::super::{rust_sources, World};
-use super::code::{compiled, compiled_in};
-use super::{content_ids, git_z};
+use super::super::{phase, rust_sources, World};
+use super::code::compiled;
+use super::sources::holds;
+use super::{content_ids, content_ids_over, indexed};
 use crate::Reply;
 
 // The record, in the tree's own git directory.
@@ -158,9 +159,10 @@ impl Record {
         };
         text.push('\n');
         let held = indexed(root);
-        let ids = content_ids(root);
+        let ids = content_ids_over(root, held.clone());
         let mut before = sources(root);
-        before.extend(beside(root, &ids));
+        let named = Texts::of(root, &before).named;
+        before.extend(beside(root, &ids, &named));
         for (path, at) in before {
             let known = self.files.get(&path).filter(|s| s.at == at);
             if known.is_none() && self.kept && set_back(&root.join(&path), at) {
@@ -233,16 +235,6 @@ fn blobs(root: &Path, ids: &[&str]) -> Vec<Option<String>> {
     ids.iter().map(|_| next()).collect()
 }
 
-// The ids git's index gives the tree's files.
-fn indexed(root: &Path) -> BTreeMap<String, String> {
-    let entry = |line: String| {
-        let (meta, path) = line.split_once('\t')?;
-        Some((path.to_owned(), meta.split(' ').nth(1)?.to_owned()))
-    };
-    let all = git_z(root, &["ls-files", "-s", "-z"]);
-    all.into_iter().filter_map(entry).collect()
-}
-
 // The tree's Rust files and their times, by their paths from its root.
 fn sources(root: &Path) -> Vec<(String, SystemTime)> {
     let mut found = Vec::new();
@@ -256,8 +248,11 @@ fn sources(root: &Path) -> Vec<(String, SystemTime)> {
 
 // The files that are no Rust source and that a crate may compile in, with their times: what git lists under `rust/`, and what a string
 // of a compiling-in macro names outside it, as the Makefile.
-fn beside(root: &Path, ids: &BTreeMap<String, String>) -> Vec<(String, SystemTime)> {
-    let named = Texts::of(root).named;
+fn beside(
+    root: &Path,
+    ids: &BTreeMap<String, String>,
+    named: &BTreeSet<String>,
+) -> Vec<(String, SystemTime)> {
     let rust = |p: &str| {
         Path::new(p)
             .extension()
@@ -346,7 +341,7 @@ fn put_back(root: &Path, target: &Path, record: &Record) {
     if found.is_empty() || built_since(target, closed) || !stamps_gone(target, closed, 0) {
         return;
     }
-    let texts = Texts::of(root);
+    let texts = Texts::of(root, &sources(root));
     found.retain(|path| !texts.hold(path));
     let mut given = Vec::new();
     for (path, code) in record.codes(root, &found) {
@@ -414,19 +409,17 @@ struct Texts {
 }
 
 impl Texts {
-    fn of(root: &Path) -> Self {
+    // Those of `files`, the tree's Rust sources.
+    fn of(root: &Path, files: &[(String, SystemTime)]) -> Self {
         let mut found = Self::default();
-        for (by, _) in sources(root) {
-            let text = read_to_string(root.join(&by)).unwrap_or_default();
-            if ["include!", "include_str!", "include_bytes!"]
-                .iter()
-                .any(|w| text.contains(w))
-            {
-                let (named, built) = compiled_in(&by, &text);
-                found.named.extend(named);
-                let (handed, built): (Vec<_>, Vec<_>) = built.into_iter().partition(Vec::is_empty);
-                found.built.extend(built);
-                found.handed.extend((!handed.is_empty()).then_some(text));
+        let paths: Vec<String> = files.iter().map(|(path, _)| path.clone()).collect();
+        for (by, holds) in holds(root, &paths) {
+            found.named.extend(holds.named);
+            let (handed, built): (Vec<_>, Vec<_>) =
+                holds.built.into_iter().partition(Vec::is_empty);
+            found.built.extend(built);
+            if !handed.is_empty() {
+                found.handed.extend(read_to_string(root.join(&by)));
             }
         }
         found
@@ -458,24 +451,35 @@ pub(in crate::rustc) fn around(world: &World, cmd: &str, go: &dyn Fn() -> Reply)
         return go();
     };
     let file = layout::own_git_dir(root).join(RECORD);
-    let record = Record::of(&file);
+    let record = phase::stretch(world, "times-back", &[], || {
+        let record = Record::of(&file);
+        given(world, (whose, takes), &record);
+        record
+    });
+    let mut reply = go();
+    if reply.code != 0 && takes == Takes::Code && whose == Whose::Builder {
+        reply.stderr.push_str(&lines_said(&record.old(root)));
+    }
+    phase::stretch(world, "times-kept", &[], || {
+        let _ = record.close(root, &world.target, &file);
+    });
+    reply
+}
+
+// What a run does to its tree's files before it builds: the old times given back, or new ones given.
+fn given(world: &World, (whose, takes): (Whose, Takes), record: &Record) {
+    let root: &Path = &world.root;
     match (whose, takes) {
-        (Whose::Builder, Takes::Code) => put_back(root, &world.target, &record),
+        (Whose::Builder, Takes::Code) => put_back(root, &world.target, record),
         (Whose::Builder, Takes::Text) => {
             for path in record.old(root) {
                 give(&root.join(path), SystemTime::now());
             }
         }
         (Whose::Other, _) if world.no_reuse => {}
-        (Whose::Other, _) => put_back_same(root, &world.target, &record),
+        (Whose::Other, _) => put_back_same(root, &world.target, record),
     }
-    renew(root, &record);
-    let mut reply = go();
-    if reply.code != 0 && takes == Takes::Code && whose == Whose::Builder {
-        reply.stderr.push_str(&lines_said(&record.old(root)));
-    }
-    let _ = record.close(root, &world.target, &file);
-    reply
+    renew(root, record);
 }
 
 // What a red run says of the files `old`, compiled before a change of their comments.

@@ -29,6 +29,7 @@ mod readers;
 mod run_key;
 mod said;
 pub(super) mod same_code;
+pub(super) mod sources;
 pub(super) mod specs;
 pub(super) mod stood;
 mod test_files;
@@ -117,15 +118,21 @@ pub(super) fn git_z(root: &Path, args: &[&str]) -> Vec<String> {
 // git does not track it, empty for a file deleted from the work tree. The blob id gives one content one id whether it is edited, staged
 // or committed; a plain hash of an edited file's bytes would differ from its id once committed and run its crate again.
 pub(super) fn content_ids(root: &Path) -> BTreeMap<String, String> {
-    let mut ids: BTreeMap<String, String> = BTreeMap::new();
-    for record in git_z(root, &["ls-files", "-s", "-z"]) {
-        if let Some((meta, path)) = record.split_once('\t') {
-            ids.insert(
-                path.to_owned(),
-                meta.split_whitespace().nth(1).unwrap_or("").to_owned(),
-            );
-        }
-    }
+    content_ids_over(root, indexed(root))
+}
+
+// The ids git's index gives the tree's files.
+fn indexed(root: &Path) -> BTreeMap<String, String> {
+    let entry = |line: String| {
+        let (meta, path) = line.split_once('\t')?;
+        Some((path.to_owned(), meta.split(' ').nth(1)?.to_owned()))
+    };
+    let all = git_z(root, &["ls-files", "-s", "-z"]);
+    all.into_iter().filter_map(entry).collect()
+}
+
+// [`content_ids`], over the index's `ids` where the caller has them already.
+fn content_ids_over(root: &Path, mut ids: BTreeMap<String, String>) -> BTreeMap<String, String> {
     let moved = l7r_base::untracked::moved(root);
     let (here, gone): (Vec<String>, Vec<String>) =
         moved.into_iter().partition(|p| root.join(p).is_file());

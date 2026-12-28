@@ -141,7 +141,8 @@ gate_program() {
 }
 SHARED=${BIN##*/} GATE_AREA= TAG=
 # started: this launcher's own time, to its exec, added to the file the caller names (`L7R_STEP_SPANS`), which it hands to the event log's
-# writer in one call; the program is told of no file
+# writer in one call; the program is told of no file, so every exec of a tool goes by here: handed on, the tests a builder's checks run
+# wrote 800 of the 1,194 readings of the tree logged as the checks' own (S2286)
 started() {
   [ -z "${L7R_STEP_SPANS:-}" ] || printf 'tool-start:%s:%s:0:%s\n' "$BEGAN" "${EPOCHREALTIME/,/.}" "$SHARED" >> "$L7R_STEP_SPANS"
   unset L7R_STEP_SPANS
@@ -550,7 +551,7 @@ elif stale; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
         export L7R_GATE_BUILD L7R_GATE_TREE="$TREE"
         export L7R_GATE_STARTED="$TOOLS_BIN"
-        exec "$TOOLS_BIN" "$@"
+        started; exec "$TOOLS_BIN" "$@"
       elif [ -n "$how" ]; then
         L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null); sha=${TOOLS_BIN%/*}; sha=${sha##*/good.}
         older=; [ -n "${TOOLS_OLDER:-}" ] && older=" (of an older commit than this tree's ${TOOLS_OLDER:0:10}, its own crates the same)"
@@ -559,7 +560,7 @@ elif stale; then
         [ -n "$HOOK${L7R_GATE_KEPT_SAID:-}" ] || printf '%s\n' "$L7R_GATE_KEPT" >&2
         export L7R_GATE_BUILD L7R_GATE_KEPT L7R_GATE_TREE="$TREE"
         export L7R_GATE_STARTED="$TOOLS_BIN"
-        exec "$TOOLS_BIN" "$@"
+        started; exec "$TOOLS_BIN" "$@"
       fi
       tools_first "$TOOLS/on"
       if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] \
@@ -568,7 +569,7 @@ elif stale; then
         L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json")
         export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_FRESH="$TOOLS_BIN"
         export L7R_GATE_STARTED="$TOOLS_BIN"
-        exec "$TOOLS_BIN" "$@"
+        started; exec "$TOOLS_BIN" "$@"
       fi
     fi
   fi

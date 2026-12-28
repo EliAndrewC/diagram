@@ -68,10 +68,12 @@ fn after(
     named: &str,
     on: Option<&Path>,
 ) -> (Reply, Vec<String>, usize) {
+    let wrote = world.target.join("wrote").display().to_string();
     let here = || World {
         cargo: world.cargo.clone(),
         path_dir: world.path_dir.clone(),
         target: world.target.clone(),
+        root: l7r_text::env::Rooted::with(root, &[("L7R_CHECKS_WROTE", wrote.as_str())]),
         ..part_of(root)(Vec::new())
     };
     let before = calls(world).len();
@@ -415,12 +417,13 @@ fn a_run_beside_the_quick_checks_goes_on_at_their_word_alone() {
     assert_eq!(exes, ["a-lib tests::holds"]);
 }
 
-// Catches a run that tests what it read before the checks beside it wrote a file: the answer is a pipe, and the file is edited
-// before `go again` is written to it, so only a second reading can pick the test of that edit.
-// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
-#[test]
-fn the_tree_is_read_again_where_the_checks_beside_it_wrote_a_file() {
+// The binaries run where `a` is edited a second time between the run's first pick and the `go again` of the checks beside it, which name
+// `wrote` as the files they wrote. The answer is a pipe, so only a second reading can pick the test of that edit.
+fn again(wrote: Option<&str>) -> Vec<String> {
     let (root, world) = shape();
+    if let Some(wrote) = wrote {
+        std::fs::write(world.target.join("wrote"), wrote).unwrap();
+    }
     edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
     let answer = world.target.join("answer");
     let made = std::process::Command::new("mkfifo").arg(&answer).status();
@@ -439,5 +442,16 @@ fn the_tree_is_read_again_where_the_checks_beside_it_wrote_a_file() {
         after(&root, &world, "rust/a", Some(&answer))
     });
     assert_eq!(done.code, 0, "{}", done.stderr);
-    assert_eq!(exes, ["a-lib tests::holds tests::others"]);
+    exes
+}
+
+// Catches a run that tests what it read before the checks beside it wrote a file, and one that reads the tree a second time for a file no
+// crate it tests has for an input (S2286).
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn the_tree_is_read_again_where_the_checks_beside_it_wrote_a_file_it_reads() {
+    let both = ["a-lib tests::holds tests::others"];
+    assert_eq!(again(None), both);
+    assert_eq!(again(Some("docs/x.json\nrust/a/src/lib.rs\n")), both);
+    assert_eq!(again(Some("docs/x.json\n")), ["a-lib tests::holds"]);
 }

@@ -107,6 +107,8 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
     ];
     let whole = place.after(&world, "");
     assert_eq!(whole.len(), 6, "{whole:?}");
+    // with no note of any text of it, the task's change is not read for it (S2286)
+    given_back(&world, &place.notes(), &|| unreachable!("asked"));
     noted(
         &place.notes(),
         &place.root,

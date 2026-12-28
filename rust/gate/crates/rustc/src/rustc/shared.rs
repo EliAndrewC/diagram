@@ -331,11 +331,14 @@ impl Shared {
         let Some(Some(server)) = cache.server.get() else {
             return;
         };
-        let said = cache.ask(server, &["--show-stats", "--stats-format", "json"]);
-        cache.ask(server, &["--stop-server"]);
-        if cache.promotion {
-            used(&cache.dir);
-        }
+        let said = super::phase::stretch(world, "cache-stop", &[], || {
+            let said = cache.ask(server, &["--show-stats", "--stats-format", "json"]);
+            cache.ask(server, &["--stop-server"]);
+            if cache.promotion {
+                used(&cache.dir);
+            }
+            said
+        });
         let (hits, misses) = counts(&said.stdout);
         let fields = [("hits", hits), ("misses", misses)];
         let fields = fields.map(|(k, n)| (k.to_owned(), json!(n)));

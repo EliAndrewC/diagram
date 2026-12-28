@@ -16,7 +16,8 @@
 //
 // - `reach-pick` (`reaching.rs`: which tests a change reaches), `lock-wait` (`runlock.rs`: another run's hold of the target directory)
 //   and `kept-read` (`kept.rs`: every source hashed for the kept keys, which a run that picked its tests did at its pick): what a run
-//   does before its first build is told, each written only from [`UNSAID`] on. Booked to no category, so their seconds stay their run's.
+//   does before its first build is told; and at a run's two ends `shared-began` (`given_back.rs`), `times-back` and `times-kept`
+//   (`kept/same_code.rs`) and `cache-stop` (`shared.rs`). Each is written only from [`UNSAID`] on, with its processor seconds, `cpu`. Booked to no category, so their seconds stay their run's.
 //   They may overlap the lines of the checks that compile nothing, which run beside the pick. WHY: with no line of theirs, a builder's checks
 //   showed nothing between `comment-form` and `slot-tell`, a median 10 s and up to 11 minutes.
 //
@@ -41,7 +42,7 @@
 // where the pass named none (a compile error, a lint of the compiler's own) and left out of a green line, so a reader tells a red with
 // no clippy lint from a line without the field.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -52,9 +53,13 @@ use serde_json::{json, Value};
 
 use super::{shown, slot, Ran, World};
 
-// The span under which a run's own reading or lock wait ([`wrote_long`]) writes no line: each check of a run reads, most in well under it.
+// The span under which a run's own reading or lock wait ([`stretch`]) writes no line: each check of a run reads, most in well under it.
 // PROCESS: GUESS - a second, the bar under which a compile's span is read as nothing compiled too
 pub(super) const UNSAID: Duration = Duration::from_secs(1);
+
+// The clock ticks a second in which `/proc` counts processor time, the same on every Linux this runs on.
+// PROCESS: NONE
+const TICKS: f64 = 100.0;
 
 // The message format a counted compile asks for: cargo's messages as JSON on stdout, its diagnostics rendered on stderr as ever.
 pub(super) const JSON: &str = "--message-format=json-render-diagnostics";
@@ -201,16 +206,35 @@ pub(super) fn wrote<P: AsRef<Path>>(
     );
 }
 
-// `wrote`, for a step that compiles and tests nothing: a line only where it took as long as the world says one from ([`UNSAID`]).
-pub(super) fn wrote_long<P: AsRef<Path>>(
+// The processor seconds this process and the children it has waited for have used so far; none where the system does not say.
+fn used() -> Option<f64> {
+    let said = std::fs::read_to_string("/proc/self/stat").ok()?;
+    // the name in brackets may hold a space; after it the state is the first word, and the four times the twelfth to the fifteenth
+    let words = said.rsplit_once(')')?.1.split_whitespace();
+    let ticks: Vec<u32> = words.skip(11).take(4).flat_map(str::parse).collect();
+    (ticks.len() == 4).then(|| f64::from(ticks.iter().sum::<u32>()) / TICKS)
+}
+
+// `go`, a stretch of a run over `manifests` that compiles and tests nothing, as the step `step`: a line only where it took as long as the
+// world says one from ([`UNSAID`]), with the processor seconds it used (`cpu`), since its time by the clock is mostly how busy the
+// machine was.
+pub(super) fn stretch<T>(
     world: &World,
     step: &str,
-    manifests: &[P],
-    began: SystemTime,
-) {
+    manifests: &[PathBuf],
+    go: impl FnOnce() -> T,
+) -> T {
+    let (began, before) = (l7r_event_log::guards::event_log_hooks::began(), used());
+    let got = go();
     if began.elapsed().unwrap_or_default() >= world.unsaid {
-        wrote(world, step, manifests, began, 0);
+        let crates: Vec<String> = manifests.iter().map(|m| shown(world, m)).collect();
+        let mut fields = serde_json::Map::from_iter([("crates".to_owned(), json!(crates))]);
+        if let Some((a, b)) = before.zip(used()) {
+            fields.insert("cpu".into(), json!(((b - a) * 100.0).round() / 100.0));
+        }
+        wrote_with(world, step, (began, 0), fields);
     }
+    got
 }
 
 // `wrote`, for a compile: its `compiled` count where cargo gave one, and its `units`.

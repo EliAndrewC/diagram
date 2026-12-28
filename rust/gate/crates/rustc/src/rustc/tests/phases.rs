@@ -346,8 +346,17 @@ fn the_pick_the_lock_and_the_kept_read_have_their_lines() {
         "{hour:?}"
     );
     let all = steps_at(Duration::ZERO, &picks);
-    assert_eq!(all[..2], own_lines[..2], "{all:?}");
+    let ends = ["shared-began", "times-back", "times-kept"];
+    let first = [&own_lines[..2], &ends[..2]].concat();
+    assert_eq!(all[..4], first, "{all:?}");
+    assert_eq!(all.last().unwrap(), ends[2], "{all:?}");
+    let picked = phases(&root)
+        .into_iter()
+        .find(|p| p["step"] == "reach-pick");
+    let picked = picked.unwrap();
+    assert!(picked["cpu"].is_number() && picked["crates"][0] == "rust/a");
     assert!(!all.contains(&"kept-read".to_owned()), "{all:?}");
     let whole = steps_at(Duration::ZERO, &["test", "--crate", "rust/a"]);
-    assert_eq!(whole[..2], own_lines[1..], "{whole:?}");
+    let first = [own_lines[1], ends[0], ends[1], own_lines[2]];
+    assert_eq!(whole[..4], first, "{whole:?}");
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # TOOL_RECORD: make builder-checks and make crate-checks write each green here, and make builder-done reads them (l7r-events' `hand-in` Phase lines, `ready`)
-# builder-green.sh tree | record <tree> [--tests] [<crate dir> ...] | stands [<tree>] - WHAT A GREEN make builder-checks ANSWERED FOR, kept so that the hand-in can
+# builder-green.sh tree | record <tree> [--tests] [<crate dir> ...] | stands [<tree> | --keep] - WHAT A GREEN make builder-checks ANSWERED FOR, kept so that the hand-in can
 # confirm it and test nothing itself (516 T01; the GM, 2026-12-23: "shouldn't we merely be confirming that it did and quickly rejecting
 # the hand-in if it wasn't run").
 #
@@ -16,7 +16,8 @@
 # greens is of this very tree, or all that moved since the last is the text of standalone tasks' own files (S2230). None of them reads
 # that text but md-size, for its size, and process-idents, for a ticked box; the lines between a file's first two `---` are read, so a
 # change of those counts. Where the work changes a feature's files under specs/, spec-lint seeks their withdrawn text in every file, so
-# there the whole tree is asked. A check added to make builder-checks that reads a task's text is told of here.
+# there the whole tree is asked. With `--keep` the working tree is read once for all of it: where the green stands it is kept for this
+# very tree too, and where it does not the tree is printed for the caller, exit 1, whose checks begin on it. A check added to make builder-checks that reads a task's text is told of here.
 # The reader is rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs. A builder's scratch, .scratch/ and a root *.out, is no part of
 # the tree, as the hand-in leaves it out too (hand_in/scratch.rs).
 # PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
@@ -81,10 +82,14 @@ case ${1:-} in
     keep "$now $*"
     ;;
   stands)
-    now=${2:-$(tree)}
+    now=${2:-} keep=
+    [ "$now" != --keep ] || { keep=1 now=; }
+    now=${now:-$(tree)}
+    [ -z "$keep" ] || trap '[ $? -eq 0 ] || echo "$now"' EXIT
     quick=$(grep -v -e ' --tests' "$dir/builder-green" 2>/dev/null) || exit 1
     last=${quick##*$'\n'}
     grep -q "^$now" <<< "$quick" || same "${last%% *}" "$now" || exit 1
+    [ -z "$keep" ] || keep "$now "
     echo stands
     ;;
   *) echo "usage: builder-green.sh tree | record <tree> [--tests] [<crate dir> ...] | stands [<tree>]" >&2; exit 2 ;;

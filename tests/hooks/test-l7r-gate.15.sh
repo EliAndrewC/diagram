@@ -130,5 +130,7 @@ at9 "$TMP/c17" L7R_GATE_AS_BUILT=1
 is "as built, the tree's own build current: that one" "ended own x" "$(ended9 $AT9) $(cat "$TMP/c17")"
 touch -d '-1 day' "$own17"; git -C "$C" update-ref -d refs/heads/develop; at9 "$TMP/d17" L7R_GATE_AS_BUILT=1
 is "as built, the tools off: the tree's own, stale, and none built" "ended own x 0" "$(ended9 $AT9) $(cat "$TMP/d17") $(grep -c "" "$TMP/d17.err")"
+# S2286: would catch a tool run past `started`, whose tests then write their own steps to the file of the checks that run them
+is "every exec of a chosen build goes by started" 0 "$(grep -E '^ *([a-z]+; )?exec "\$(TOOLS_BIN|RUN|handed)" ' "$L/scripts/gates/l7r-gate.sh" | grep -vc 'started; exec')"
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.15.sh: all passed"
 exit "$FAILED"
