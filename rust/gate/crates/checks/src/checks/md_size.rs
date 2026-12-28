@@ -411,10 +411,11 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
         .filter_map(|(f, o)| Some((f.as_str(), o.as_deref()?)))
         .collect();
     err += &raised(root, &homes, &base, &listed, &moved);
+    let told = super::builder_steps::pages_told(root, since, &changed);
     if err.is_empty() {
-        Outcome::out(String::new())
+        Outcome::out(told)
     } else {
-        Outcome::refuse(err)
+        Outcome::refuse(err + &told)
     }
 }
 

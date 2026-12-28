@@ -81,6 +81,7 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/instructions/builder/common.md",
+    "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2208-promotion-reds/results.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",

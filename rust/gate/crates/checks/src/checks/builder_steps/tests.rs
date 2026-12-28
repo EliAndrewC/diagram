@@ -236,6 +236,42 @@ fn a_builder_s_file_that_grew_or_names_a_new_command_is_refused() {
     w.refused(&["asks more than it did"]);
 }
 
+// CHECK-4212 REPLAYED, small: a page past its row by what others left and this change added to. The size check tells the change of its own
+// growth and its own new command, stays green, and says nothing of another's, of a page made smaller or of a list it cannot read.
+// Asserts BUILDER_STEP_WEIGHED.own_page_told
+#[test]
+fn a_change_is_told_in_its_own_tree_of_a_page_it_took_past_its_row() {
+    const PAGE: &str = "docs/instructions/builder/common.md";
+    let told = |w: &World| {
+        let args = ["--base", "HEAD"].map(str::to_owned);
+        let got = super::super::md_size::cli(&args, w.root());
+        assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+        got.stdout
+    };
+    let w = World::new("steps-own-page");
+    w.put("docs/other.md", &"a rule\n".repeat(200));
+    w.put("docs/instructions/builder/new.md", "a page with no row\n");
+    assert_eq!(told(&w), "", "no page with a row");
+    w.put(PAGE, &"a rule\n".repeat(140));
+    assert_eq!(told(&w), "", "980 bytes are within the 1,000 allowed");
+    w.put(PAGE, &("a rule\n".repeat(150) + "Run `make new-thing`.\n"));
+    let said = told(&w);
+    let want = "says, and promotion refuses it: cut 72 bytes, and name no `make new-thing`, or have the row judged\n";
+    assert!(said.contains(PAGE) && said.ends_with(want), "{said}");
+    git(w.root(), &["add", "-A"]);
+    git(w.root(), &["commit", "-qm", "another's growth"]);
+    w.put(PAGE, &("a rule\n".repeat(149) + "Run `make new-thing`.\n"));
+    assert_eq!(told(&w), "", "what another left is no word to this change");
+    w.put(PAGE, &("a rule\n".repeat(151) + "Run `make new-thing`.\n"));
+    let said = told(&w);
+    assert!(said.contains(": cut 79 bytes, or have"), "{said}");
+    std::fs::remove_file(w.root().join(PAGE)).unwrap();
+    assert_eq!(told(&w), "", "a page taken out tells no one anything");
+    w.put(PAGE, &"a rule\n".repeat(200));
+    w.put(LIST, "no list");
+    assert_eq!(told(&w), "", "promotion says what is wrong with the list");
+}
+
 // CHECK-4134 REPLAYED: the builders' files moved to another folder. Rows that still name the old one and rows that name the new both
 // stand, unjudged and with no second row owed; a file that grew in the move is refused as anywhere, and a folder left empty is no green.
 // Asserts BUILDER_STEP_WEIGHED.row_judged

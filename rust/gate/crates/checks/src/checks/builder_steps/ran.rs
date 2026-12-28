@@ -97,13 +97,23 @@ pub(super) fn steps(root: &Path) -> Result<Ran, String> {
     for f in docs {
         let text = read(&f)?;
         let name = f.strip_prefix(root).unwrap_or(&f).display().to_string();
-        let told = Told {
-            commands: commands(&text),
-            bytes: Some(told_bytes(&text)),
-        };
-        ran.told.insert(format!("read: {name}"), told);
+        ran.told.insert(format!("read: {name}"), page(&text));
     }
     Ok(ran)
+}
+
+// Whether `rel` is a page every builder reads.
+pub(super) fn is_read(rel: &str) -> bool {
+    let within = |p: &str| p.starts_with('/') && !p.starts_with("/tests") && rel.ends_with(".md");
+    rel == AGENT || rel == REPORT || rel.strip_prefix(READ).is_some_and(within)
+}
+
+// What a page tells a builder.
+pub(super) fn page(text: &str) -> Told {
+    Told {
+        commands: commands(text),
+        bytes: Some(told_bytes(text)),
+    }
 }
 
 // The bytes of `text` without its lines that only cite a process decision.
