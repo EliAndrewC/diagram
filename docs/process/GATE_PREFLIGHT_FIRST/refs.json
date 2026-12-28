@@ -179,6 +179,8 @@
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/classify.txt",
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/measurements/2026-12-18/489-t84-main-copies/replay_tool.txt",
     "docs/process/MAIN_COPIES_TAKEN_BY_STEPS/refs.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/measurements/looks.jsonl",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
