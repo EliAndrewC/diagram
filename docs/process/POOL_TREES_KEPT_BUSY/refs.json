@@ -1493,6 +1493,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "S2672"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
       "name": "468 T140"
     },
     {
@@ -1974,6 +1978,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S2641"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S2672"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",

@@ -249,12 +249,27 @@ pub(super) fn said_of(clone: &Path, name: &str) -> Option<String> {
     let (key, id) = name.split_once(' ')?;
     let d = feature_dir(clone, key)?;
     let line = boxes_of(&d).get(id).cloned()?;
-    let files = crate::builder_queue::facts::task_files(&d);
-    let text = l7r_records::features::task_view::holding(&files, id)
-        .and_then(|f| f.task.as_ref().ok())
-        .map_or("", |t| t.text.as_str());
+    let texts = own_texts(&d);
+    let text = texts.get(&l7r_records::features::tasks::id_key(id));
+    let text = text.map_or("", String::as_str);
     let text = l7r_records::features::task_view::notes_of(text).1;
     Some(format!("{line}\n{}", text.trim_start_matches('\n')))
+}
+
+// The text of each task of the feature directory `d` that is a file of its own, by its id's key; a malformed one's is none. Kept a ranking:
+// the standalone tasks are thousands of files, and each done task the designated walk meets asked for a copy of them all.
+fn own_texts(d: &Path) -> std::rc::Rc<std::collections::HashMap<String, String>> {
+    crate::builder_queue::memo::kept("own task texts", d, || {
+        let mut texts = std::collections::HashMap::new();
+        for f in crate::builder_queue::facts::task_files(d) {
+            let own = l7r_records::features::task_view::own_id(&f);
+            let key = l7r_records::features::tasks::id_key(own);
+            texts
+                .entry(key)
+                .or_insert_with(|| f.task.map_or_else(|_| String::new(), |t| t.text));
+        }
+        std::rc::Rc::new(texts)
+    })
 }
 
 // The box's line of the task `name` under `clone`, its title and tags alone ([`said_of`]).

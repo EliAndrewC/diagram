@@ -5,6 +5,7 @@
 //
 // It stands in a file of its own beside the hold's: a tree built before it writes `pool-hold.json` whole and drops what it does not
 // know, so one hold from such a tree would end the mode. Each change is made under a lock, since two filings at once each add to it.
+// The lock is held for the write alone: what a change is worked out from is read before it ([`change_from`]).
 //
 // It ends by the clock: every reader takes a record past its week's reset as none ([`read`]), so it ends with no runner alive.
 
@@ -80,10 +81,16 @@ pub fn over(d: &Designated, now: f64) -> bool {
     d.reset.is_some_and(|r| now >= r as f64)
 }
 
-// The record changed by `turn` under its lock, what `turn` leaves written, or removed where it leaves none; what `turn` returned.
+// How long a change waits for the lock another holds, in seconds. A GUESS, a knob: a holder writes one small file, so only a stopped one
+// is met for longer, and a tree built before the lock was held for the write alone held it for a reading of tens of seconds.
+// PROCESS: GUESS
+const WAIT_S: f64 = 60.0;
+
+// The record changed by `turn` under its lock, what `turn` leaves written, or removed where it leaves none; what `turn` returned. Every
+// other write waits while `turn` runs, so what takes long to work out is read before it, by [`change_from`].
 //
 // # Errors
-// The file's path and the error, where the lock is not had in ten seconds or the record cannot be written.
+// The file's path and the error, where the lock is not had in [`WAIT_S`] or the record cannot be written.
 pub fn change<T>(
     common: &Path,
     turn: impl FnOnce(&mut Option<Designated>) -> T,
@@ -91,7 +98,7 @@ pub fn change<T>(
     let p = common.join(FILE);
     let said = |e: std::io::Error| format!("{}: {e}", p.display());
     let held = || std::io::Error::other("its lock is held");
-    let lock = l7r_os::tool::flock_within(&common.join(format!("{FILE}.lock")), 10.0)
+    let lock = l7r_os::tool::flock_within(&common.join(format!("{FILE}.lock")), WAIT_S)
         .and_then(|l| l.ok_or_else(held))
         .map_err(said)?;
     let was = recorded(common);
@@ -109,6 +116,34 @@ pub fn change<T>(
     l7r_os::tool::flock_released(&lock);
     done.map_err(said)?;
     Ok(out)
+}
+
+// How many times a change is worked out anew because another write moved the record meanwhile. A GUESS, a knob: each takes seconds, and
+// filings seldom come closer.
+// PROCESS: GUESS
+const AGAIN: usize = 3;
+
+// [`change`] of what takes long to work out: `plan` reads what it needs of the record with no lock held, and `turn` writes what it made
+// under the lock. Where another write moved the record meanwhile it is planned again, up to [`AGAIN`] times; the last plan is written
+// over whatever stands then, `turn` being given the record as it stands, so that write is kept too.
+//
+// # Errors
+// [`change`]'s.
+pub fn change_from<P, T>(
+    common: &Path,
+    plan: impl Fn(Option<&Designated>) -> P,
+    turn: impl Fn(&mut Option<Designated>, P) -> T,
+) -> Result<T, String> {
+    let mut left = AGAIN;
+    loop {
+        let seen = recorded(common);
+        let made = plan(seen.as_ref());
+        let done = change(common, |d| (*d == seen || left == 0).then(|| turn(d, made)))?;
+        if let Some(done) = done {
+            return Ok(done);
+        }
+        left -= 1;
+    }
 }
 
 // The record removed where it is past its reset; it, where it was. A reading takes it as none already, so this only clears it away.
@@ -159,6 +194,11 @@ pub fn filed(
 // # Errors
 // [`change`]'s.
 pub fn said_of_goal(common: &Path, names: &[String]) -> Result<(), String> {
+    // a listing that names nothing new waits for no lock
+    let said = |g: &Goal| names.iter().all(|n| g.said.contains(n));
+    if recorded(common).is_none_or(|d| d.goal.as_ref().is_none_or(said)) {
+        return Ok(());
+    }
     change(common, |d| {
         if let Some(g) = d.as_mut().and_then(|d| d.goal.as_mut()) {
             g.said.extend(names.iter().cloned());

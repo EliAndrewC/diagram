@@ -311,3 +311,51 @@ fn a_task_under_way_as_its_work_is_taken_off_finishes() {
     std::fs::remove_file(clone.join(".git/builder-pool.json")).unwrap();
     assert!(cut_off(&clone, &was, &of(&[])).is_empty());
 }
+
+// Would catch: the set asking git for each feature handed in, or for the task files again at each done task it names, which with some
+// hundred features and thousands of standalone files made `make designate` take 39 s to 3 min (S2672).
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn the_set_asks_git_no_more_for_more_features_and_done_tasks() {
+    use l7r_os::testkit::git::asked;
+    let asks = |tag: &str, many: usize| {
+        let (_dir, clone) = world(tag, "");
+        let common = clone.join(".git");
+        let mut log = String::new();
+        let own = |at: &str, n: usize| {
+            put(
+                &clone.join(format!("specs/{at}/standalone-tasks/S{n}.md")),
+                &format!("---\nid: S{n}\ntitle: own work\ntype: Lane\n---\n\nWhy.\n"),
+            );
+        };
+        own("open", 9);
+        for n in 0..many {
+            let key = 600 + n;
+            tasks(
+                &clone,
+                &format!("{key}-f"),
+                "- [x] T1 done\n- [ ] T2 more\n",
+            );
+            log += &format!("{{\"utc\": \"2026-11-29T03:49:40Z\", \"event\": \"done\", \"tree\": \"/t\", \"detail\": \"{key} T1\", \"commit\": \"{key}\", \"handed_in\": true}}\n");
+            own("closed", 700 + n);
+        }
+        crate::testkit::git(&clone, &["add", "-A"]);
+        crate::testkit::git(&clone, &["commit", "-q", "-m", "the tasks"]);
+        crate::testkit::git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+        std::fs::write(common.join(l7r_text::names::POOL_LOG), log).unwrap();
+        let named: Vec<String> = (0..many)
+            .map(|n| format!("standalone S{}", 700 + n))
+            .collect();
+        let named: Vec<&str> = named.iter().map(String::as_str).collect();
+        designate(&clone, &named, &[]);
+        come_of(&clone, "standalone S9", &[named[0]], None);
+        let before = asked();
+        let set = standing(&clone).unwrap();
+        assert!(set.member("standalone S9").is_some(), "{set:?}");
+        asked() - before
+    };
+    let few = asks("designated-few", 2);
+    let more = asks("designated-more", 12);
+    // ten more of each, so one question apiece of either would be ten more
+    assert!(few > 0 && more < few + 10, "{few} then {more}");
+}

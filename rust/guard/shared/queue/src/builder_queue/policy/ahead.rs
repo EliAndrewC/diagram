@@ -68,9 +68,10 @@ impl<'a> Lines<'a> {
 
     // The open box of `key` whose id is `id`'s, as its line writes the id, with the line's rest.
     pub fn boxed(&mut self, key: &str, id: &str) -> Option<(String, String)> {
+        let own = id_key(id);
         self.open(key)
             .iter()
-            .find(|(o, _)| id_key(o) == id_key(id))
+            .find(|(o, _)| id_key(o) == own)
             .cloned()
     }
 

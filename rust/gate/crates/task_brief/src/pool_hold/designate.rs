@@ -22,7 +22,7 @@ use l7r_queue::builder_queue::policy::designated::{cut_off, names, standing, Set
 use l7r_queue::builder_queue::policy::goal;
 use l7r_queue::builder_queue::policy::queued::holds;
 use l7r_queue::builder_queue::policy::run::{feature, mark, Mark};
-use l7r_queue::builder_queue::{policy, readings};
+use l7r_queue::builder_queue::{memo, policy, readings};
 use serde_json::json;
 
 use crate::builder_tree::{log_in, pool, refused, Pool};
@@ -125,12 +125,20 @@ pub fn run(cwd: &Path, w: &Words, env: &dyn Fn(&str) -> Option<String>, utc: &st
         return refused("designate: LEAVE= leaves out a task that serves the goal, and none is named: GOAL=\"<words>\" beside it names one; nothing set\n".to_owned());
     }
     let reset = reset(env);
-    let finish = |d: &mut Option<designated::Designated>| {
-        let before = d.clone();
-        turned(d, &named, reset, utc);
-        finishing(&p, before.as_ref(), d.as_mut(), &named)
+    // which tasks a builder is at that this takes off is read over every feature, tens of seconds, so before the lock
+    let plan = |before: Option<&designated::Designated>| {
+        let mut d = before.cloned();
+        turned(&mut d, &named, reset, utc);
+        finishing(&p, before, d.as_mut(), &named)
     };
-    let kept = match designated::change(&p.common, finish) {
+    let finish = |d: &mut Option<designated::Designated>, cut: Vec<String>| {
+        turned(d, &named, reset, utc);
+        if let Some(d) = d {
+            finished(d, &named, &cut);
+        }
+        cut
+    };
+    let kept = match designated::change_from(&p.common, plan, finish) {
         Ok(kept) => kept,
         Err(e) => return reply(out, format!("designate: not written - {e}\n"), 1),
     };
@@ -229,12 +237,21 @@ fn finishing(
     let (Some(before), Some(d)) = (before, d) else {
         return Vec::new();
     };
-    let twice = |n: &String| before.finishing.contains(n) && named.drop.contains(n);
-    d.finishing.retain(|n| !twice(n));
+    let twice: Vec<String> = before.finishing.clone();
+    finished(d, named, &[]);
     let mut cut = cut_off(&p.clone, before, d);
-    cut.retain(|n| !twice(n));
-    d.finishing.extend(cut.iter().cloned());
+    cut.retain(|n| !(twice.contains(n) && named.drop.contains(n)));
     cut
+}
+
+// The finishing tasks of `d` with those `DROP=` names once more taken off and those just cut off, `cut`, in.
+fn finished(d: &mut designated::Designated, named: &Named, cut: &[String]) {
+    d.finishing.retain(|n| !named.drop.contains(n));
+    for n in cut {
+        if !d.finishing.contains(n) {
+            d.finishing.push(n.clone());
+        }
+    }
 }
 
 // The ranking the runner hands out by.
@@ -350,6 +367,8 @@ fn logged(common: &Path, utc: &str, what: &str, names: &[String]) {
 // last ones wait for, and the open `[blocking]` tasks outside, which stood before.
 fn listed(p: &Pool) -> String {
     let mut out = String::new();
+    // one set and one reading of each file for all it says
+    let _memo = memo::Scope::begin();
     let (Some(d), Some(set)) = (designated::read(&p.common), standing(&p.clone)) else {
         return "designate: nothing is designated - the scheduling policy hands out (make designate WORK=\"<feature or task> ...\" sets it)\n".to_owned();
     };
@@ -387,7 +406,7 @@ fn found_by(goal: &str) -> String {
 // The open tasks that serve the goal `g`: how many are in `set`, each neither taken nor left yet, and each left out with why. They are named to
 // the session by this, so the runner names none of them again.
 fn served(p: &Pool, set: &Set, g: &designated::Goal, out: &mut String) {
-    let all = goal::serving(&p.clone, &ranking(p), &g.words);
+    let all = goal::found(&p.clone, &g.words);
     let names: Vec<String> = all.iter().map(|s| s.name.clone()).collect();
     let taken = names.iter().filter(|n| set.takes(n, &[])).count();
     let _ = writeln!(
@@ -397,8 +416,11 @@ fn served(p: &Pool, set: &Set, g: &designated::Goal, out: &mut String) {
         names.len()
     );
     out.push_str(&found_by(&g.words));
-    let open = goal::open_to(all, set, g);
+    let mut open = goal::open_to(all, set, g);
     if !open.is_empty() {
+        // a ranking takes seconds, and only of these is it said whether they can start. Not the kept one: made under this listing's memo it
+        // could be kept with a print newer than what it read
+        open = goal::startable(open, &policy::ranked(&p.clone, ""));
         let _ = writeln!(out, "designate: {} neither taken nor left - ADD=\"<task> ...\" takes, LEAVE=\"<task> ...: <why>\" leaves:", open.len());
     }
     for s in open {

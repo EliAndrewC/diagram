@@ -77,8 +77,31 @@ fn hit(words: &[String], text: &str) -> bool {
 // The open tasks of `clone` that serve `goal`, those a builder could start first, by the ranking `r`; read where the ranking reads them.
 #[must_use]
 pub fn serving(clone: &Path, r: &Ranking, goal: &str) -> Vec<Serving> {
-    let words = words(goal);
+    startable(found(clone, goal), r)
+}
+
+// `all` with whether each could start by the ranking `r`, those that could first.
+#[must_use]
+pub fn startable(mut all: Vec<Serving>, r: &Ranking) -> Vec<Serving> {
     let waits = waiting(r);
+    for s in &mut all {
+        s.waits = match waits.get(&s.name) {
+            Some(why) => why.clone(),
+            None => Some(
+                "the ranking names it nowhere: handed in, or its feature not open to builders"
+                    .to_owned(),
+            ),
+        };
+    }
+    all.sort_by_key(|s| s.waits.is_some());
+    all
+}
+
+// The open tasks of `clone` that serve `goal`, with no ranking asked whether they could start: a ranking takes seconds, and who needs the
+// names alone waits for none.
+#[must_use]
+pub fn found(clone: &Path, goal: &str) -> Vec<Serving> {
+    let words = words(goal);
     let mut out = Vec::new();
     let staged = l7r_os::work_base::tiered(clone);
     let at = if staged {
@@ -120,18 +143,13 @@ pub fn serving(clone: &Path, r: &Ranking, goal: &str) -> Vec<Serving> {
             if !hit(&words, &title) && !hit(&words, &more) {
                 continue;
             }
-            let name = format!("{key} {id}");
-            let waits = match waits.get(&name) {
-                Some(why) => why.clone(),
-                None => Some(
-                    "the ranking names it nowhere: handed in, or its feature not open to builders"
-                        .to_owned(),
-                ),
-            };
-            out.push(Serving { name, title, waits });
+            out.push(Serving {
+                name: format!("{key} {id}"),
+                title,
+                waits: None,
+            });
         }
     }
-    out.sort_by_key(|s| s.waits.is_some());
     out
 }
 

@@ -270,6 +270,7 @@ pub fn cut_off(clone: &Path, was: &Designated, now: &Designated) -> Vec<String> 
     if at.is_empty() {
         return Vec::new();
     }
+    let _memo = memo::Scope::begin();
     let (was, now) = (set_over(clone, was), set_over(clone, now));
     at.into_iter()
         .filter(|n| was.member(n).is_some() && now.member(n).is_none())
@@ -280,6 +281,13 @@ pub fn cut_off(clone: &Path, was: &Designated, now: &Designated) -> Vec<String> 
 fn set_over(clone: &Path, d: &Designated) -> Set {
     let common = common_of(clone);
     let reads = Reads::of(clone, &common);
+    // each hand-in's feature is asked below: read in one git call, not one and more apiece
+    let asked = reads.hand_in_keys().into_iter();
+    reads.preload(
+        &asked
+            .filter_map(|k| run::feature_dir(clone, k))
+            .collect::<Vec<_>>(),
+    );
     let open_of = |k: &str| -> Vec<String> {
         let dir = run::feature_dir(clone, k);
         dir.map(|d| boxes(&d, &reads).0.into_iter().map(|(id, _)| id).collect())

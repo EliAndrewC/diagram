@@ -109,3 +109,68 @@ fn a_moved_task_keeps_its_place_and_the_reset_ends_it() {
     let no = change(&c.join("file"), |d| *d = None).unwrap_err();
     assert!(no.contains(FILE), "{no}");
 }
+
+// Would catch: a change that holds the lock while it is worked out, so that a write meanwhile is refused; that write lost under it; or a
+// change that never ends because others keep writing (S2672).
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn a_change_is_worked_out_with_no_lock_and_keeps_what_was_written_meanwhile() {
+    let dir = TempDir::new("designated-from");
+    let c = dir.path();
+    designated(c, &["530"], None);
+    let add = |d: &mut Option<super::Designated>, n: usize| {
+        d.as_mut().unwrap().names.push(format!("plan {n}"));
+        n
+    };
+    let plans = std::cell::Cell::new(0);
+    let times = |writes: usize| {
+        plans.set(0);
+        super::change_from(
+            c,
+            |_| {
+                let n = plans.get();
+                plans.set(n + 1);
+                if n < writes {
+                    // refused at once where the plan is made under the lock
+                    let lock = c.join(format!("{FILE}.lock"));
+                    let free = l7r_os::tool::flock_within(&lock, 0.0).unwrap();
+                    l7r_os::tool::flock_released(&free.unwrap());
+                    let name = format!("standalone S{writes}{n}");
+                    assert!(filed(c, &name, &[], Some(SHOWSTOPPER)).unwrap());
+                }
+                n
+            },
+            add,
+        )
+        .unwrap()
+    };
+    assert_eq!((times(0), times(1), times(99)), (0, 1, super::AGAIN));
+    let d = read(c).unwrap();
+    assert_eq!(d.names, ["530", "plan 0", "plan 1", "plan 3"]);
+    assert_eq!(d.marks.len(), 1 + super::AGAIN + 1);
+}
+
+// Would catch: a listing that names nothing new to the session waiting for another's lock (S2672).
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn what_was_said_of_a_goal_already_asks_no_lock() {
+    let dir = TempDir::new("designated-said");
+    let c = dir.path();
+    let said = |n: &[&str]| {
+        let n: Vec<String> = n.iter().map(|n| (*n).to_owned()).collect();
+        super::said_of_goal(c, &n).unwrap();
+        read(c).and_then(|d| d.goal).map(|g| g.said.len())
+    };
+    assert_eq!(said(&["530 T1"]), None);
+    designated(c, &["530"], None);
+    assert_eq!(said(&["530 T1"]), None);
+    super::change(c, |d| {
+        d.as_mut().unwrap().goal = Some(super::Goal::default());
+    })
+    .unwrap();
+    assert_eq!(said(&["530 T1", "530 T2"]), Some(2));
+    let lock = c.join(format!("{FILE}.lock"));
+    let held = l7r_os::tool::flock_within(&lock, 0.0).unwrap().unwrap();
+    assert_eq!(said(&["530 T2"]), Some(2));
+    l7r_os::tool::flock_released(&held);
+}
