@@ -16,10 +16,10 @@ who = "Eli Courtwright"
 utc = "2026-12-28T15:54:11Z"
 
 [builders-light]
-state = "15"
-why = "503 T106: set back; the GM's 15 of 2026-12-25 stands"
+state = "3"
+why = "the GM, 2026-12-28 11:32 AM ET: 'token savings should be the highest priority thing right now'"
 who = "Eli Courtwright"
-utc = "2026-12-26T04:02:03Z"
+utc = "2026-12-28T16:36:41Z"
 
 [lane-dispatch]
 state = "runner"
