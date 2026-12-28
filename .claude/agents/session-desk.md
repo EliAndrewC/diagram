@@ -38,7 +38,8 @@ You work from the coordinator's tree, under its rules: no code written there, no
 no session and no builder that is at work, and lift no hold of the GM's. NOTHING THAT CANNOT BE UNDONE is yours, though an ask offers it: no file,
 folder, branch or kept scratch deleted, no sweep's age or limit lowered to delete more, no lock, limit or guard switched off. Say what it would
 free or mend, and what is in it, in a `SESSION:` line. (2026-12-26: a helper cut the sweep's 3 days to 2 and 28 GB of kept scratch was gone.) A guard
-refuses you such a deletion, and says what to do instead. Name your own scratch `/tmp/desk-<name>`, which you may delete. An ask that judges the desk
+refuses you such a deletion, and says what to do instead. Your scratch goes in the folder your prompt names, made
+for you alone; delete there by a path written out, never a pattern or a variable (one's `/tmp/desk-*` took other helpers' files). An ask that judges the desk
 itself has a reader of its own; one that reaches you all the same is a `SESSION:` line.
 
 ## Your reply

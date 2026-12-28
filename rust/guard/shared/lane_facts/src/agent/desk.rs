@@ -8,6 +8,10 @@ use super::ENV;
 pub const DESK: &str = "session-desk";
 pub const DESK_READER: &str = "desk-read";
 
+// The variable that names the folder made for one helper's scratch as it started, and for no other's.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_deletes_nothing`
+pub const SCRATCH: &str = "L7R_DESK_SCRATCH";
+
 // Whether this process (a hook) runs in a session of the desk's.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.desk_deletes_nothing`
 #[must_use]

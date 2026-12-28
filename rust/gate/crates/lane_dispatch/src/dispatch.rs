@@ -192,13 +192,23 @@ pub fn start_in(common: &Path, tree: &Path, batch: &str, cmd: &[String]) -> Opti
 // file that cannot be made (a name past the file system's 255 bytes, where the marker names many tasks), or a program that cannot
 // start.
 pub fn start_said(common: &Path, tree: &Path, batch: &str, cmd: &[String]) -> Result<Sent, String> {
-    start_with(
-        common,
-        tree,
-        batch,
-        cmd,
-        (None, &account::Chosen::inherit()),
-    )
+    start_told(common, tree, batch, cmd, &[])
+}
+
+// [`start_said`] with each variable of `vars` set in the agent's environment.
+//
+// # Errors
+//
+// [`start_said`]'s.
+pub fn start_told(
+    common: &Path,
+    tree: &Path,
+    batch: &str,
+    cmd: &[String],
+    vars: &[(&str, &str)],
+) -> Result<Sent, String> {
+    let inherit = account::Chosen::inherit();
+    start_with(common, tree, batch, cmd, (None, &inherit, vars))
 }
 
 // [`start_said`] on `account` ([`account::Chosen::apply`]), with `input` written to a file beside the output ([`prompt_of`]) that
@@ -215,7 +225,7 @@ pub fn start_fed(
     cmd: &[String],
     (input, account): (&str, &account::Chosen),
 ) -> Result<Sent, String> {
-    start_with(common, tree, batch, cmd, (Some(input), account))
+    start_with(common, tree, batch, cmd, (Some(input), account, &[]))
 }
 
 // The file beside output file `out` that a fed agent's input is written to and read from (`<out>.prompt`, [`start_fed`]).
@@ -226,13 +236,13 @@ pub fn prompt_of(out: &Path) -> PathBuf {
     PathBuf::from(name)
 }
 
-// [`start_said`] on `account`, its stdin the file `input` is written to, or nothing where there is none.
+// [`start_told`] on `account`, its stdin the file `input` is written to, or nothing where there is none.
 fn start_with(
     common: &Path,
     tree: &Path,
     batch: &str,
     cmd: &[String],
-    (input, account): (Option<&str>, &account::Chosen),
+    (input, account, vars): (Option<&str>, &account::Chosen, &[(&str, &str)]),
 ) -> Result<Sent, String> {
     let (program, args) = cmd.split_first().ok_or("no program to start")?;
     let dir = common.join(log::DIR).join(DIR);
@@ -266,6 +276,7 @@ fn start_with(
     command
         .args(args)
         .current_dir(tree)
+        .envs(vars.iter().copied())
         .env(ENV, batch)
         // the tree of the runner's own launcher, whose scripts are not the agent's to run: its launcher names its own
         .env_remove(l7r_gate_core::build::TREE)

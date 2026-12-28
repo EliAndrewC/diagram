@@ -297,9 +297,12 @@ fn the_helper_is_started_by_the_runner_s_program_or_not_at_all() {
     std::fs::create_dir_all(&tree).unwrap();
     std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();
     let stub = w.dir.path().join("stub");
-    l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho \"$2 $4\"\n");
-    let env =
-        |k: &str| (k == crate::dispatch::PROGRAM).then(|| stub.to_string_lossy().into_owned());
+    l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho \"$2 $4 $L7R_DESK_SCRATCH\"\n");
+    let env = |k: &str| match k {
+        crate::dispatch::PROGRAM => Some(stub.to_string_lossy().into_owned()),
+        "SCRATCH_SWEEP_TMP" => Some(w.dir.path().to_string_lossy().into_owned()),
+        _ => None,
+    };
     let none = live(&common, &|_| None, AGENT, "x");
     assert!(none.is_err_and(|e| e.contains("run-dispatch")));
     let by = l7r_lane::tiers::By {
@@ -308,13 +311,34 @@ fn the_helper_is_started_by_the_runner_s_program_or_not_at_all() {
         utc: "2026-12-26T00:00:00Z",
     };
     l7r_lane::tiers::set(&tree, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
-    let sent = live(&common, &env, AGENT, "look").unwrap();
-    let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
-    let said = || std::fs::read_to_string(&sent.log).unwrap_or_default();
-    while !said().ends_with('\n') && std::time::Instant::now() < until {
-        std::thread::sleep(std::time::Duration::from_millis(5));
-    }
-    assert_eq!(said(), format!("look {AGENT}\n"));
+    let run = |agent: &str| {
+        let sent = live(&common, &env, agent, "look").unwrap();
+        let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
+        let said = || std::fs::read_to_string(&sent.log).unwrap_or_default();
+        while !said().contains(agent) && std::time::Instant::now() < until {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        said()
+    };
+    // the folder is made, and named alike to the helper and to the guard
+    let said = run(AGENT);
+    let own = said.trim_end().rsplit(' ').next().unwrap();
+    assert!(Path::new(own).is_dir(), "{said}");
+    let words = format!("look\n\nYour scratch folder, made for you alone: {own} {AGENT} {own}\n");
+    assert_eq!(said, words);
+    assert_eq!(run("process-look"), "look process-look \n");
+}
+
+// Would catch two helpers given one folder, and a start that tries for ever where none can be made.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_deletes_nothing.
+#[test]
+fn each_helper_has_a_scratch_folder_of_its_own() {
+    let dir = told::dir("desk-scratch");
+    let made = [(); 2].map(|()| super::scratch(dir.path(), 7.9).unwrap());
+    let named = |n: usize| dir.path().join(format!("desk-{n}"));
+    assert_eq!(made.map(std::path::PathBuf::from), [named(7), named(8)]);
+    let none = super::scratch(&dir.path().join("gone"), 7.0);
+    assert!(none.is_err_and(|e| e.contains("its scratch folder")));
 }
 
 // Would catch a helper's news for the GM known to the session alone, which may let it go; and news lost, or kept twice, by a runner that ended

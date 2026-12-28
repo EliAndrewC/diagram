@@ -1,6 +1,6 @@
 // What a helper of the coordinating session's desk may not run: a command that deletes what nothing brings back. Nobody watches a helper, and
-// on 2026-12-26 one lowered the disk sweep's age by a day and 28 GB of kept scratch was gone. Its own scratch it may delete, known by its
-// name ([`OWN`]). A discard of a tree's changes is the guard's own to judge, for a helper as for any session.
+// on 2026-12-26 one lowered the disk sweep's age by a day and 28 GB of kept scratch was gone, and another's `rm -rf /tmp/desk-*` took the
+// scratch of the rest. It may delete what is in the folder made for it alone ([`SCRATCH`]), each path written out ([`own`]). A discard of a tree's changes is the guard's own to judge, for a helper as for any session.
 //
 // NOT READ: a file written over, a process ended, and a program that deletes by another name than those here.
 //
@@ -9,11 +9,13 @@
 use std::path::Path;
 
 use l7r_hooks::guards::conflict_marker_hooks::{each_command, git_call, LEADING};
+use l7r_lane_facts::agent::desk::SCRATCH;
 use l7r_text::spelled::{command_at, names};
 
 use super::{git_at, read};
 
-// What a helper's own scratch is named by, and the place under it for a file it put out of the way, which stays.
+// What a scratch folder of the desk's is named by, all that is known of a helper's own where it was started with none ([`SCRATCH`]), and the
+// place beside them for a file put out of the way, which stays.
 const OWN: &str = "/tmp/desk-";
 const KEPT: &str = "/tmp/desk-kept";
 // The programs that delete the paths they are given.
@@ -52,7 +54,7 @@ fn by_program(cmd: &str, words: &[String], here: &str) -> Option<String> {
         if paths.peek().is_none() {
             return Some(format!("{name} of what it is handed"));
         }
-        let other = paths.find(|p| !own(p, here));
+        let other = paths.find(|p| !(written(cmd, p) && own(p, here)));
         return other.map(|p| format!("{name} {p}"));
     }
     if is(&["find"]) && args.iter().any(|a| a == "-delete" || deleter(a)) {
@@ -67,11 +69,26 @@ fn by_program(cmd: &str, words: &[String], here: &str) -> Option<String> {
     (sweeps && cmd.contains("L7R_SWEEP_")).then(|| "a sweep at ages of your own".to_owned())
 }
 
-// Whether the path `p`, read from `here`, is a helper's own scratch. One that only the shell knows is not known to be.
+// Whether `cmd` holds the path `p` as a word of its own. One that came of a variable does not: what the reader of commands puts in its place
+// may be an older value than the shell's, as a loop's.
+fn written(cmd: &str, p: &str) -> bool {
+    let ends = |c: char| c.is_whitespace() || ";&|()<>".contains(c);
+    cmd.split(ends).any(|w| w.trim_matches(['"', '\'']) == p)
+}
+
+// Whether the path `p`, read from `here`, is this helper's own scratch: its folder or a path in it. One that the shell makes others of (a
+// variable, a pattern, braces) is not known to be, whatever it opens with.
 fn own(p: &str, here: &str) -> bool {
-    let at = Path::new(here).join(p).to_string_lossy().into_owned();
-    let hidden = at.contains(['$', '`']) || at.split('/').any(|c| c == "..");
-    at.starts_with(OWN) && !at.starts_with(KEPT) && !hidden
+    let at = Path::new(here).join(p);
+    let text = at.to_string_lossy();
+    if text.contains(['$', '`', '*', '?', '[', '{']) || text.split('/').any(|c| c == "..") {
+        return false;
+    }
+    if let Some(folder) = l7r_text::env::opt(SCRATCH) {
+        return at.starts_with(folder);
+    }
+    let name = text.strip_prefix(OWN).unwrap_or_default();
+    !name.is_empty() && !name.starts_with('/') && !text.starts_with(KEPT)
 }
 
 // The git command that deletes a branch, a ref, a worktree, a stash, untracked files, a tree's changes or the log that would find them.
@@ -100,10 +117,11 @@ fn by_git(words: &[String], here: &str) -> Option<String> {
 // The refusal of `what`.
 pub(super) fn refusal(what: &str) -> String {
     let what: String = what.chars().take(120).collect();
+    let folder = l7r_text::env::opt(SCRATCH).unwrap_or_else(|| format!("{OWN}<name>"));
     format!(
         "BLOCKED (discard): a helper of the desk deletes nothing that cannot be brought back: {what}\n\n\
 Say it in a `SESSION:` line: what it would free or mend, and what is in it. A file in the way: `mv` it into {KEPT}/ and leave it there.\n\
-Your own scratch passes, named in full as {OWN}<name>, not by a variable the shell alone knows."
+Your own scratch passes, each path written out (no `*`, `?`, `[`, `{{` or variable): `rm -r {folder}`, or a path in it."
     )
 }
 

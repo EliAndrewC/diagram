@@ -84,7 +84,7 @@
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
-    "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+    "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
@@ -301,7 +301,7 @@
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
     {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
     {

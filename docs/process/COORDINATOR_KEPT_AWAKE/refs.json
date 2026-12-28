@@ -162,6 +162,10 @@
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_deletes_nothing`"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/filing.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
     },
@@ -718,6 +722,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_deletes_nothing`"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/agent/desk.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_deletes_nothing`"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/watch_filing.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
     },
@@ -1046,10 +1054,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "docs/process/audits/slow-run-flags.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S968"
     },
     {
@@ -1063,18 +1067,6 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1544"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1639"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1785"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1793"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1106,6 +1098,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1959"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2047"
     },
     {
@@ -1122,23 +1118,11 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "489 T99"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "494 T51"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "497 T16"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "498 T13"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "498 T36"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1155,18 +1139,6 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "526 T20"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "527 T39"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "527 T43"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "528 T50"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1597,6 +1569,50 @@
       "name": "501 T34"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
+      "name": "docs/process/audits/slow-run-flags.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
+      "name": "S1639"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
+      "name": "S1785"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
+      "name": "S1793"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
+      "name": "489 T99"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
+      "name": "498 T13"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
+      "name": "498 T36"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
+      "name": "526 T20"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
+      "name": "527 T39"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
+      "name": "527 T43"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/10.md",
+      "name": "528 T50"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/declines.rs"
     },
@@ -1715,6 +1731,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S1891"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S1959"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -2507,8 +2527,16 @@
       "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_deletes_nothing"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_deletes_nothing"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/filing.rs",

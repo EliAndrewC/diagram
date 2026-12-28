@@ -64,6 +64,7 @@ key	verdict	chars	guard	kind	by	over	head
 13ad848307f4cbdf	PASS	237	finished-run-hooks	notice	aac8bf188da9fe140		finished-run: `make static` finished Ns ago and it failed: make: *** [Makefile:N:
 13fdd5fc0815fae1	PASS	394	repo-safety-hooks	refuse	a08cee32e510c28de		BLOCKED (repo-safety): `git add` writes in <path>: the GM does all git
 148a016bbf6544b8	PASS	445	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: dirty.py A
+148c728bc8a43222	PASS	581	discard-hooks	refuse	message-check a151966b4e92f6eb5		BLOCKED (discard): this worktree removal would delete UNCOMMITTED work (unrecoverable) - modified
 14905b56d6fc119d	PASS	302	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): make tick (it writes a tracked record) while this tree's
 1567121f8d002d40	BASELINE	545	no-branch-hooks	refuse	unreviewed - no-branch, its refusals reworded by S96 alone, a family of 13 keys: 80 shown in its busiest 7 days, 54,400 characters at most, under 13 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (no-branch): the guard cannot read a repository at <path>$CLONE, so cannot
 15b1c6db2f6cf3c7	PASS	479	guard-file-hooks	refuse	ad09236f2dad77e71		BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of
@@ -270,6 +271,7 @@ key	verdict	chars	guard	kind	by	over	head
 4ff255e3ef495100	BASELINE	552	no-branch-hooks	refuse	unreviewed - no-branch, its refusals reworded by S96 alone, a family of 13 keys: 80 shown in its busiest 7 days, 54,400 characters at most, under 13 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (no-branch): deleting `staging` drops its tip N. Move it forward instead,
 4fff4034a33505ee	PASS	529	phase-source-hooks	refuse	aa99d498ad421cc98		BLOCKED: <path> is the old code of `field`. N-x TN rebuilds that
 5037c422e15ecab7	PASS	216	pool-idle-hooks	refuse	a60527a8eaf0bd4f0		pool-idle: a make lane-wait of this clone already runs (pid N) and
+503f4224a36eb76b	PASS	390	discard-hooks	refuse	message-check acc8373b7542d91c1		BLOCKED (discard): a helper of the desk deletes nothing that cannot be
 5042448837f58877	PASS	228	source-block-hooks	refuse	a85d9d798fafb5dbf		BLOCKED: SOURCE_EDIT_OK with no reason given. Only the GM may change their
 504341d34896ee3b	PASS	414	check-bundle-hooks	refuse	ac5c34ad93aacce62		BLOCKED: `quote-check` is not owed on this bundle. Its MANIFEST (<path>) owes:
 5066af996b7b7708	FAIL	808	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: the command does not parse: bash: -c: line N: unexpected EOF
@@ -293,6 +295,7 @@ key	verdict	chars	guard	kind	by	over	head
 5439b667dfadf950	PASS	284	check-bundle-hooks	refuse	ac5c34ad93aacce62		BLOCKED: source-reader on its prompt: decide first - N-x TN: its plan
 545fe34f09454cb7	PASS	459	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: dirty.py <path>
 54be9a64a0d04039	BASELINE	419	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this glyph-check would spend its round on work that has not
+54c3669b469b5a30	PASS	371	discard-hooks	refuse	message-check acc8373b7542d91c1		BLOCKED (discard): a helper of the desk deletes nothing that cannot be
 54e26d46c887c716	PASS	867	builder-confine-hooks	refuse	a0afbcb1887179f28		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
 55257cb3ab973305	PASS	374	make-only-hooks	refuse	ad9b46a78fd0c595a		BLOCKED: LNR_GUARD_OWN_BUILD compiles this tree's own tool, and this task has not
 5587ab46ad72f5fa	PASS	205	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit N / source-reader - a guard of its type

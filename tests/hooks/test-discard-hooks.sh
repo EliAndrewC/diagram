@@ -136,6 +136,7 @@ expect_allow 'git worktree list'
 export L7R_LANE_AGENT=session-desk
 expect_block 'rm -r /diagram/.git/l7r-tmp-kept/top   # DISCARD_OK it frees the disk'
 expect_allow 'rm -r /tmp/desk-look'
+expect_block 'rm -rf /tmp/desk-*'
 unset L7R_LANE_AGENT
 expect_allow 'rm -r /diagram/.git/l7r-tmp-kept/top'
 

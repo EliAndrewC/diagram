@@ -78,7 +78,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   A thing goes to one helper, and to another only if it still stands an hour later or its words change. An owed agent's start, a question of the GM's not put to them, a lost priority of theirs and a process change that goes on doing damage skip the desk. `make desk ASK=` lays an ask, `EVERY=<file>` one
   each 30 minutes. No escape: `run-dispatch` at `session` turns it off.
 - `desk_deletes_nothing`: a helper's command that deletes what cannot be brought back is refused: a file, folder, branch, stash or worktree, or a disk
-  sweep at ages it set. Its own scratch, `/tmp/desk-<name>`, passes. No escape: the helper says it in a `SESSION:` line.
+  sweep at ages it set. Its own scratch passes, a folder made for it at its start
+  (`/tmp/desk-<number>`), by a path written out: a pattern, a variable or another helper's is refused. No escape: the helper says it in a `SESSION:` line.
 - `watchdog_guarded`: a second waiter of the coordinator's hooks, one by its lock, wakes the session once no watchdog has run for 3
   minutes, whatever the reason, then every 10, till one runs. A stop is quiet for its `FOR=<minutes>` alone: 10 by default (GUESS),
   120 at most (GUESS). New code is taken up by `make watchdog-restart`, never by a stop. No escape: a new stop names a new time.

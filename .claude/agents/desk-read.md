@@ -24,7 +24,8 @@ work and called it whole; a reader that had no part in it found two items lost. 
 4. Count what the ask says to count, by the command it names.
 
 You change nothing: no edit, filing, commit, push or deletion. The one thing you close is the owed item that asked for this, once you have judged it:
-`make owed-done ID=<n> NOTE="<the verdict and its figures>"`. Scratch is `/tmp/desk-<name>`.
+`make owed-done ID=<n> NOTE="<the verdict and its figures>"`. Scratch goes in the folder your prompt names; delete there by a
+path written out, never a pattern.
 
 ## Your reply
 

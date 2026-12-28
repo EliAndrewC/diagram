@@ -23,7 +23,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::Reply;
 use l7r_lane::lane_wake::watchdog as state;
 use l7r_lane::owed_due;
-use l7r_lane_facts::agent::desk::{DESK as AGENT, DESK_READER as READER};
+use l7r_lane_facts::agent::desk::{DESK as AGENT, DESK_READER as READER, SCRATCH};
 use l7r_lane_facts::agent::lives;
 use l7r_os::signal::{send, Target, SIGTERM};
 use serde_json::{json, Value};
@@ -343,10 +343,31 @@ pub fn step(d: &Desk, now: f64, found: Vec<Finding>) -> Result<Vec<Finding>, Str
     Ok(out)
 }
 
-// Starts `agent`, the helper or the reader, for the clone of `common` in the coordinator's tree, whose filings then go the way the session's do.
+// Makes the scratch folder of one helper in `tmp`, `desk-<number>`: the first number from the time `now` that no folder has, so that two
+// started in one second have one each, and a folder a helper deleted is not given to a later one.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_deletes_nothing`
+fn scratch(tmp: &Path, now: f64) -> Result<String, String> {
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a clock's seconds, never negative"
+    )]
+    let mut n = now as u64;
+    loop {
+        let at = tmp.join(format!("desk-{n}"));
+        match std::fs::create_dir(&at) {
+            Ok(()) => return Ok(at.to_string_lossy().into_owned()),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => n += 1,
+            Err(e) => return Err(format!("its scratch folder {}: {e}", at.display())),
+        }
+    }
+}
+
+// Starts `agent` for the clone of `common` in the coordinator's tree, whose filings then go the way the session's do: the helper or the
+// reader with a scratch folder of its own ([`scratch`]), named in its prompt and to the guard on its deletions, or an agent of [`super::looks`].
 //
 // # Errors
-// Why none starts: the runner starts no agents (`run-dispatch`), the container has no room, or the program did not start.
+// Why none starts: the runner starts no agents (`run-dispatch`), the container has no room, its folder cannot be made, or the program did not start.
 pub fn live(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
@@ -362,8 +383,15 @@ pub fn live(
         env,
         now: "",
     };
-    let cmd = agent_command(at, &tree, (&program, agent), prompt);
-    dispatch::start_said(common, &tree, agent, &cmd)
+    if ![AGENT, READER].contains(&agent) {
+        let cmd = agent_command(at, &tree, (&program, agent), prompt);
+        return dispatch::start_said(common, &tree, agent, &cmd);
+    }
+    let tmp = env("SCRATCH_SWEEP_TMP").unwrap_or_else(|| "/tmp".to_owned());
+    let own = scratch(Path::new(&tmp), l7r_os::iso::now())?;
+    let prompt = format!("{prompt}\n\nYour scratch folder, made for you alone: {own}");
+    let cmd = agent_command(at, &tree, (&program, agent), &prompt);
+    dispatch::start_told(common, &tree, agent, &cmd, &[(SCRATCH, &own)])
 }
 
 // `l7r-gate lane desk` (`make desk ASK="<what>" | EVERY=<file>|none`): an ask laid on the desk at `now` for the next step to hand to a
