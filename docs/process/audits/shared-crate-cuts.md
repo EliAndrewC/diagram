@@ -43,3 +43,8 @@ A guard family, `l7r_guard_command_rules`, weighed by S2263 (`docs/process/CRATE
 `gate_hooks`, `guard_file_hooks`, `make_only_hooks` and `shell_check_hooks` apart from its other five guards. Only `l7r_guard` builds on it and uses all of it, and the two
 halves' tests need nearly the same crates. Modeled, the cut spares 17.5 minutes in the 41 hours since the crate's tests are compiled unoptimized (S1594),
 0.42% of the builders' compile minutes. What would reopen it: a crate that uses one half alone, or a half whose tests alone need many other crates.
+
+The guard's `l7r_guard_run_state`, weighed by S2264 (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2264-run-state/results.md`,
+2026-12-28), nothing compiled for the replay. Declined: the six guards that `l7r_guard` alone uses, out of it. It spares 10.7 of 3,938 builders'
+compile minutes since 2026-12-26 12:37Z, 0.27%, where the hours before, at a dearer optimization, had made it 0.52%. What would reopen it:
+`replay.py`, beside that record, run over a later week, showing more than 0.45%.

@@ -121,3 +121,14 @@
   S1594 made the crate's tests cheaper to compile, and since then it spares 0.42% of the builders' compile minutes, under the least cut built.
 - **Measurements**: `measurements/2026-12-28/standalone-s2263-command-rules/results.md`.
 - **Reopens**: a crate that uses one half alone, or a half whose tests alone need many other crates.
+
+## The guard's `run_state` left whole (2026-12-28, S2264)
+
+- **Weighed**: a further attempt after 501 T46, which cut the crate by its module graph and left it at 14.7k lines, since grown to 18.9k; and
+  whether S2237's figure for this crate still holds. The cut: the six guards that `l7r_guard` alone uses, out of what `builders`, `questions` and
+  `command_rules` use too, as `users_not_lines` asks.
+- **Rejected**: the cut, by `saving_outweighs_cut`. Over S2237's hours it spares 0.52% of the builders' compile minutes; over the hours since
+  S1906 took the guard's test builds to opt-level 0, 0.27%, under the 0.45% of the least cut built. Most of the first figure was compiles under a
+  setting that is gone. It had been built and was green, and was taken out.
+- **Measurements**: `measurements/2026-12-28/standalone-s2264-run-state/results.md`.
+- **Reopens**: `replay.py` beside that record, run over a later week, showing the cut spares more than 0.45% of the builders' compile minutes.
