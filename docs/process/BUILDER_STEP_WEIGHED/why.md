@@ -6,6 +6,10 @@ one at a time summed to hours a day.
   and one more commit a hand-in; what it cost was the waiting, about 55 hours in a day, which the entry did not name (history.md).
   So a second reader works the cost out again, and starts from no. A row is asked again when it asks for more
   minutes, commands or bytes; a row that asks for less is not. A rule added in prose names no command, so a file's length stands for it, with growth of up to `GROWN`, 1,000 bytes (a GUESS), let pass for a reworded line.
+- **`worth_weighed`: a sum is a program's to do.** Asked seven open questions, all of which had to hold, a reader split on five of eight steps
+  over four runs: no question had a line to rule by, and the more there are, the likelier one falls. A program gives one row one answer. What
+  it cannot read is whether the thing counted is the fault, so that alone is asked, with a list whose first fitting line is the answer.
+- **`reader_notes_filed`: a fact need not be a verdict.** Readers agree that a page says a thing twice, and not on whether the page should go for it.
 - **`taken_out_stays_out`: a removal is remembered.** Lint was taken out of the builders on the GM's word, and put back later
   when a lint fault was met further on. The session that put it back had not read the ruling, and no check named it (RN-063's
   case, `docs/process/reviewer-notes/part-10.md`).

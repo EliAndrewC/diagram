@@ -12,7 +12,11 @@ The answers go in the step's row of `rust/gate/crates/checks/builder-steps.json`
 
 1. **Which fault does it catch?** The fault itself, not "problems". (`catches`)
 2. **How often has it happened?** Counted, over a period named, with how it was counted. A fault seen once is not a reason; what it cost
-   each time is part of the answer. (`seen`)
+   each time is part of the answer. (`seen`, and in figures `faults`: `what` one of them is, `count`, `days`, `when`, `min_each`, `from`) A program weighs
+   them: the count over its days, times the minutes one costs a builder where the step is not there, must come to more than the minutes builders
+   wait on the step. Count the fault and not its occasion (a run, a brief). `when`
+   is `caught` where the step stopped each, `without` where each came with no such step there, and `despite` where they came with it in force: those show that it does not work, and it is refused. `from` is a file of this
+   repository that holds both numbers. <!-- PROCESS: BUILDER_STEP_WEIGHED.worth_weighed -->
 3. **What does it cost a day, over all builders?** The minutes of one run times the runs a day, with every wait it can cause: a lock, a
    line, a build slot, a tool built first. A step that waits on another builder is costed at its longest line. Then the memory it holds,
    and for how long. Measured, or a GUESS said to be one. (`minutes_day`, `gb_min_day`, the runs they were counted over in `runs_day`, by the
@@ -33,7 +37,7 @@ The answers go in the step's row of `rust/gate/crates/checks/builder-steps.json`
    in the row's `returned`.
 9. **Who approved it?** The GM's words with their date, or the reader's verdict. (`approved`)
 <!-- PROCESS: BUILDER_STEP_WEIGHED.should_stated -->
-10. **What should it take?** In processor seconds, for one run on a change of a few files, by a sum: each thing it must read, start, compute
+10. **What should it take?** In processor seconds, for one run on a change of a few files, by a sum whose parts a program adds up: each thing it must read, start, compute
    or write, with its size or count and its rate. It is no answer where a thing has no size, or where the figure is what the step takes
    now. Beside it, the processor seconds it takes; at ten times the sum or more, the open task that goes on with it.
    (`should`, `should_sum`, `takes`, `task`) A page that builders read is asked none of the four.
@@ -42,7 +46,10 @@ A step added in prose counts: a rule every builder must read or follow is paid f
 
 ## Who judges it
 
-The author does not. The lane's runner starts the `builder-step-check` agent on the row as it lands on `staging`, and files its verdict by
+The author does not. A program weighs the row's figures, and refuses one that does not pay. On the rest, as they land on `staging`, the lane's
+runner starts the `builder-step-check` agent, with two questions no figure answers: is the thing counted the fault, and was the step taken out
+before. It also notes
+what a step repeats or asks of few, which is filed as a task (questions 6 and 7). It files the verdict by
 `make builder-step-judged STEP="<step>" VERDICT=adopt|refuse BY=<the agent's id>`; the coordinating session does so where promotion says
 nobody was asked. Changing an answer afterward asks for a new verdict.
 

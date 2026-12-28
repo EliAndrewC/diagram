@@ -61,7 +61,7 @@ pub(super) fn waited(row: &Value) -> &str {
 }
 
 // A step that runs beside a builder's other work.
-fn beside(row: &Value) -> bool {
+pub(super) fn beside(row: &Value) -> bool {
     waited(row) == "parallel"
 }
 
@@ -236,7 +236,7 @@ fn points_further(r: &Value, before: &Value) -> bool {
 // What is wrong with the list and the steps, each with what mends it.
 #[derive(Default)]
 pub(super) struct Found {
-    // What stops promotion: a step its reader refused, and one the GM had taken out.
+    // What stops promotion: a step the GM had taken out.
     // PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion
     pub(super) holds: Vec<String>,
     // What stops nobody and is filed as a task: the step, and what is wrong.
@@ -276,7 +276,7 @@ pub(super) fn problems(
         l7r_gate_core::record::repo::git_show(root, base.trim(), LIST).and_then(|t| parsed(&t));
     // with no list at the base there is nothing a row was added to
     if let Some(before) = before {
-        verdicts(rows, &before, moves, &mut found);
+        verdicts(root, rows, &before, moves, &mut found);
         for r in rows {
             if let Some(what) = super::should::problem(root, r, row(&before, name(r))) {
                 found.file(name(r), what);
@@ -322,20 +322,39 @@ fn asked_of(rows: &[Value], ran: &Ran, found: &mut Found) {
     }
 }
 
-// What the readers, and the GM's word, say of the `rows` that ask more than those of `before`.
-fn verdicts(rows: &[Value], before: &[Value], moves: &dyn Fn() -> Vec<Value>, found: &mut Found) {
-    let owes = |r: &&Value| owes_a_reader(r, row(before, name(r)));
-    let owed: Vec<&Value> = rows.iter().filter(owes).collect();
-    let asked = if owed.is_empty() { Vec::new() } else { moves() };
-    for r in owed {
+// What the figures, the readers and the GM's word say of the `rows` that ask more than those of `before`. His word alone holds promotion: one
+// reading of a row is one opinion, and a refused step is taken out by a task of its own.
+// PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion
+fn verdicts(
+    root: &Path,
+    rows: &[Value],
+    before: &[Value],
+    moves: &dyn Fn() -> Vec<Value>,
+    found: &mut Found,
+) {
+    let read = |f: &str| std::fs::read_to_string(root.join(f)).ok();
+    let more = |r: &&Value| asks_more(r, row(before, name(r)));
+    let more: Vec<&Value> = rows.iter().filter(more).collect();
+    let asked = if more.is_empty() { Vec::new() } else { moves() };
+    for r in more {
+        let was = row(before, name(r));
+        let what = if let Some(refused) = refused(r, was) {
+            refused
+        } else if owes_a_reader(r, was) {
+            // figures that do not pay are filed with no reader's word
+            if let Some(poor) = super::worth::refusal(r, &read) {
+                found.file(name(r), poor);
+                continue;
+            }
+            unjudged(r)
+        } else {
+            continue;
+        };
         match super::readers::said(&asked, r) {
-            Ok(Some(note)) => found.noted.push(note),
-            Ok(None) => found.file(name(r), unjudged(r)),
-            Err(refused) => found.holds.push(refused),
+            Some(note) => found.noted.push(note),
+            None => found.file(name(r), what),
         }
     }
-    let refused = rows.iter().filter_map(|r| refused(r, row(before, name(r))));
-    found.holds.extend(refused);
     let gone = before.iter().filter(|b| out(b));
     found
         .holds
@@ -381,6 +400,7 @@ fn asks_more(r: &Value, before: Option<&Value>) -> bool {
             || dearer_a_run(r, b)
             || memory_stated(r) > memory_stated(b)
             || waited(r) != waited(b)
+            || r["faults"] != b["faults"]
             || super::should::raised(r, b)
     });
     more && !out(r)
@@ -405,18 +425,27 @@ fn refused(r: &Value, before: Option<&Value>) -> Option<String> {
     })
 }
 
-// A line for each of `rows` that promotion will refuse so, against those of `before`.
+// A line for each of `rows` that promotion will file so, or for its figures, against those of `before`.
 // PROCESS: BUILDER_STEP_WEIGHED.own_page_told
-pub(super) fn told_refused(rows: &[Value], before: &[Value]) -> Vec<String> {
+pub(super) fn told_refused(
+    rows: &[Value],
+    before: &[Value],
+    read: &dyn Fn(&str) -> Option<String>,
+) -> Vec<String> {
+    let owes = |r: &&Value| owes_a_reader(r, row(before, name(r)));
+    let poor = rows.iter().filter(owes);
+    let poor = poor.filter_map(|r| super::worth::refusal(r, read));
+    let poor = poor.map(|what| format!("md-size: note - {what}. Promotion files a task for it\n"));
     let now = rows
         .iter()
         .filter(|r| refused(r, row(before, name(r))).is_some());
     now.map(|r| {
         format!(
-            "md-size: note - {:?} was refused by its reader, and its row in {LIST} now asks more than it did, which turns promotion red: take the step out, or have the row name no command, byte or minute it did not\n",
+            "md-size: note - {:?} was refused by its reader, and its row in {LIST} now asks more than it did, of which promotion files a task: take the step out, or have the row name no command, byte or minute it did not\n",
             name(r)
         )
     })
+    .chain(poor)
     .collect()
 }
 

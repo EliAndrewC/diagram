@@ -20,7 +20,8 @@ struct World {
 }
 
 fn listed(minutes: u32) -> String {
-    json!({"steps": [{"step": "it's one", "minutes_day": minutes}]}).to_string()
+    let faults = json!({"what": "w", "count": 4, "days": 1, "when": "caught", "min_each": 2.5, "from": "counted.md"});
+    json!({"steps": [{"step": "it's one", "minutes_day": minutes, "faults": faults}]}).to_string()
 }
 
 impl World {
@@ -44,6 +45,7 @@ impl World {
         let at = self.t.path().join(PATH);
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
         std::fs::write(at, listed(minutes)).unwrap();
+        std::fs::write(self.t.path().join("counted.md"), "4 of 2.5").unwrap();
         stand::git(self.t.path(), &["add", "-A"]);
         stand::git(self.t.path(), &["commit", "-qm", "the list"]);
     }
@@ -88,12 +90,14 @@ impl World {
 }
 
 const ADOPTS: &str = "#!/bin/sh\necho \"ADOPT it's one\"\n";
+// It answers only where it was given the row itself.
+const READS: &str = "#!/bin/sh\ncase \"$*\" in *'What their rows say'*'\"count\":4'*) echo \"ADOPT it's one\"; echo \"NOTE it's one: FEW - x\";; esac\n";
 
 // Would catch a row left for promotion to find, a second reader of one row, and a verdict not filed or filed on other answers.
 // Asserts BUILDER_STEP_WEIGHED.reader_asked_as_it_lands
 #[test]
 fn a_row_that_lands_is_read_once_and_its_verdict_filed() {
-    let w = World::new("step-readers", ADOPTS, "");
+    let w = World::new("step-readers", READS, "");
     let made = w.at("2026-12-28T13:00:00Z");
     assert_eq!((made.len(), &made[0]["move"]), (1, &json!(ASKED)));
     assert_eq!(made[0]["marker"], AGENT);
@@ -103,6 +107,9 @@ fn a_row_that_lands_is_read_once_and_its_verdict_filed() {
     let made = w.at("2026-12-28T13:05:00Z");
     assert_eq!((made.len(), &made[0]["move"]), (1, &json!(JUDGED)));
     assert_eq!(made[0]["rows"][0]["verdict"], "adopt");
+    // Asserts BUILDER_STEP_WEIGHED.reader_notes_filed.
+    assert_eq!(made[0]["rows"][0]["notes"], json!(["FEW - x"]));
+    assert_eq!(w.filings(), 1);
     let ran = w.ran();
     assert!(
         ran.starts_with(

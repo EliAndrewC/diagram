@@ -5,7 +5,7 @@
 // It is asked where `staging` is promoted to `develop` (`make builder-steps`, which the correctness tier runs after its own checks) and
 // nowhere in a builder: a check of what builders pay must not be one more thing they pay for.
 //
-// What it finds stops promotion in two cases alone: a step its reader refused, and one the GM had taken out. All else is a line [`FILED`] of a
+// What it finds stops promotion in one case alone: a step the GM had taken out. All else, a step its figures or its reader refused too, is a line [`FILED`] of a
 // green run, of which the correctness tier files a task (`lane_tier`'s `snapshot/ruled.rs`).
 //
 // One thing is told sooner: a change that takes a page builders read past its row, or adds a step or an ask of the brief that no row
@@ -15,6 +15,7 @@
 // - `list.rs`: the list read, and what is wrong with it.
 // - `readers.rs`: who is reading a row, by the lane's log.
 // - `should.rs`: what a step should take, stated on its row.
+// - `worth.rs`: whether a step pays for itself, by its row's figures.
 // - `cost.rs`: what each step took in a day, against what its row states.
 
 use std::fmt::Write as _;
@@ -27,6 +28,7 @@ mod list;
 mod ran;
 pub mod readers;
 mod should;
+mod worth;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-builder-steps";
 const USAGE: &str = "usage: l7r-gate check builder-steps ROOT [--daily | --cost YYYY-MM-DD|told | --judge STEP adopt|refuse BY]\n";
@@ -71,7 +73,7 @@ pub(super) fn told(root: &Path, since: &str, changed: &[(String, Option<String>)
         + &refused_told(root, since)
 }
 
-// The rows a reader refused that the change since `since` has ask more than they did, which turn promotion red: check-4485 was the first word of one.
+// The rows that the change since `since` has ask more than they did, and that a reader refused or their own figures do.
 // PROCESS: BUILDER_STEP_WEIGHED.own_page_told
 fn refused_told(root: &Path, since: &str) -> String {
     let before = l7r_gate_core::record::repo::git_show(root, since, LIST);
@@ -79,7 +81,8 @@ fn refused_told(root: &Path, since: &str) -> String {
         return String::new();
     };
     let rows = list::read(root).unwrap_or_default();
-    list::told_refused(&rows, &before).concat()
+    let read = |f: &str| std::fs::read_to_string(root.join(f)).ok();
+    list::told_refused(&rows, &before, &read).concat()
 }
 
 // What `changed`, each document a change touches with the path a move took it from, asks of every builder past its row, a line a page.

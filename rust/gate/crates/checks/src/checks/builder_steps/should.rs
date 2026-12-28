@@ -1,5 +1,5 @@
 // What a step should take, which its row states beside what it takes: `should`, processor seconds of one run for a change of a few files,
-// `should_sum`, the sum it comes from, and `takes`, those it takes today. One that stands far above its sum names, in `task`, the open task that
+// `should_sum`, the sum it comes from, its parts by name each with its seconds, and `takes`, those it takes today. One that stands far above its sum names, in `task`, the open task that
 // goes on with it. The four-hourly look (the `pace` crate's `walk.rs`) sets a finished task's steps against them.
 // PROCESS: BUILDER_STEP_WEIGHED.should_stated
 
@@ -8,6 +8,10 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::list::{name, out};
+
+// How far the parts may miss their sum, a share of it: each is told to two figures.
+// PROCESS: GUESS
+const OFF: f64 = 0.05;
 
 // How many times above its sum a step names the task that goes on.
 // PROCESS: BUILDER_STEP_WEIGHED.should_stated
@@ -47,11 +51,19 @@ pub(super) fn problem(root: &Path, r: &Value, before: Option<&Value>) -> Option<
         return None;
     }
     let seconds = |f: &str| r[f].as_f64().filter(|s| *s > 0.0);
-    let sum = r["should_sum"].as_str().unwrap_or_default().trim();
-    let (Some(should), Some(takes), false) = (seconds("should"), seconds("takes"), sum.is_empty())
-    else {
-        return Some(format!("{:?} does not say what it should take: give its row \"should\", the processor seconds of one run for a change of a few files, \"should_sum\", the sum they come from (each thing read, started, computed or written, with its size and rate), and \"takes\", those it takes now (question 10 of docs/process/builder-step-checklist.md)", name(r)));
+    let parts = r["should_sum"].as_object().into_iter().flatten();
+    // a part with no number in its words has no size
+    let sized = |part: &str| part.contains(|c: char| c.is_ascii_digit());
+    let parts: Option<Vec<f64>> = parts
+        .map(|(p, s)| s.as_f64().filter(|_| sized(p)))
+        .collect();
+    let sum: f64 = parts.unwrap_or_default().iter().sum();
+    let (Some(should), Some(takes), true) = (seconds("should"), seconds("takes"), sum > 0.0) else {
+        return Some(format!("{:?} does not say what it should take: give its row \"should\", the processor seconds of one run for a change of a few files, \"should_sum\", the parts they come from ({{\"<each thing read, started, computed or written, with its size and rate>\": <its seconds>}}), and \"takes\", those it takes now (question 10 of docs/process/builder-step-checklist.md)", name(r)));
     };
+    if (sum - should).abs() > should * OFF {
+        return Some(format!("{:?} says it should take {should} processor seconds, and the parts of its \"should_sum\" come to {sum:.3}: put the sum right", name(r)));
+    }
     let task = r["task"].as_str().unwrap_or_default();
     let far = takes >= should * TIMES && !open(root, task);
     far.then(|| format!("{:?} takes {takes} processor seconds, {:.0} times the {should} it should, and its \"task\" names no open task ({task:?}): make it cheap, or file the task that will and name it there", name(r), takes / should))

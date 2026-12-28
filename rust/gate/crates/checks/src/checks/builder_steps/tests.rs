@@ -21,7 +21,7 @@ fn git(root: &Path, args: &[&str]) {
 
 fn answered(step: &str, minutes: f64) -> Value {
     json!({"step": step, "does": "d", "catches": "c", "seen": "s", "minutes_day": minutes, "measured": "m", "later": "l", "approved": "a", "waited": "blocking", "gb_min_day": 0,
-           "should": 0.5, "should_sum": "a git status", "takes": 0.6, "logged": [], "commands": [], "bytes": 0})
+           "should": 0.5, "should_sum": {"1 git status": 0.3, "1 start": 0.2}, "takes": 0.6, "faults": {"what": "w", "count": 4, "days": 1, "when": "caught", "min_each": 2.5, "from": "docs/counted.md"}, "logged": [], "commands": [], "bytes": 0})
 }
 
 impl World {
@@ -29,6 +29,7 @@ impl World {
         let w = Self {
             dir: TempDir::new(tag),
         };
+        w.put("docs/counted.md", "4 faults of 2.5 minutes each\n");
         w.put("Makefile", MAKEFILE);
         w.put(
             "rust/gate/crates/land_hand_in/src/hand_in.rs",
@@ -176,9 +177,10 @@ fn the_list_is_read_and_judged_in_the_settings_folder_and_beside_its_check() {
     assert!(text.contains("\"by\": \"r746\""), "{text}");
 }
 
-// Asserts BUILDER_STEP_WEIGHED.row_judged
+// CHECK-4554 (2026-12-28) replayed, small: one reader's refusal turned the promotion red and held every change behind it.
+// Asserts BUILDER_STEP_WEIGHED.row_judged, BUILDER_STEP_WEIGHED.asked_at_promotion.
 #[test]
-fn a_step_with_no_row_is_filed_until_a_reader_adopts_its_row_and_a_refused_one_stops_promotion() {
+fn a_step_is_filed_until_a_reader_adopts_its_row_and_a_refusal_stops_no_promotion() {
     let w = World::new("steps-new");
     assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
     w.put(
@@ -192,7 +194,7 @@ fn a_step_with_no_row_is_filed_until_a_reader_adopts_its_row_and_a_refused_one_s
     w.filed(&["no reader has adopted", "builder-step-check"]);
     let step = "builder-checks: check extra";
     assert_eq!(w.ask(&["--judge", step, "refuse", "r1"]).code, 0);
-    w.refused(&["was refused by its reader (r1)"]);
+    w.filed(&["was refused by its reader (r1)"]);
     assert_eq!(w.ask(&["--judge", step, "adopt", "r2"]).code, 0);
     assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
     // an answer changed after the verdict is not the one adopted
@@ -225,12 +227,18 @@ fn a_new_step_says_what_it_should_take_and_one_far_above_names_an_open_task() {
     for (field, none) in [
         ("should", json!(0)),
         ("should", json!("a second")),
-        ("should_sum", json!(" ")),
+        ("should_sum", json!("a git status 0.5")),
+        ("should_sum", json!({})),
+        ("should_sum", json!({"1 git status": "0.5"})),
+        // S2296: a sum of parts with no size
+        ("should_sum", json!({"1 git status": 0.3, "a start": 0.2})),
         ("takes", Value::Null),
     ] {
         with(&[(field, none)]);
         w.filed(&["does not say what it should take", "should_sum"]);
     }
+    with(&[("should_sum", json!({"1 start": 0.2}))]);
+    w.filed(&["the parts of its \"should_sum\" come to 0.200"]);
     with(&[("takes", json!(4.9))]);
     assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
     for (id, at) in [
@@ -263,6 +271,7 @@ fn a_sum_raised_on_a_row_that_stood_wants_a_reader() {
     let with = |should: f64, takes: f64| {
         let mut rows = w.rows();
         rows[0]["should"] = json!(should);
+        rows[0]["should_sum"] = json!({"1 pass over it": should});
         rows[0]["takes"] = json!(takes);
         w.list(&rows);
     };
@@ -373,6 +382,7 @@ fn a_builder_s_file_that_grew_or_names_a_new_command_is_filed() {
     w.filed(&["is 1400 bytes, and its row says 0"]);
     let mut rows = w.rows();
     rows[4]["bytes"] = json!(1400);
+    rows[4]["runs_day"] = json!(10);
     w.list(&rows);
     w.filed(&["asks more than it did"]);
 }
@@ -488,7 +498,7 @@ fn a_change_is_told_in_its_own_tree_of_a_refused_row_it_has_ask_more() {
     let said = told(&w);
     let want = "\"builder-done: apply\" was refused by its reader, and its row in";
     assert!(said.contains(want) && said.lines().count() == 1, "{said}");
-    w.refused(&["was refused by its reader (r1)"]);
+    w.filed(&["was refused by its reader (r1)"]);
     git(w.root(), &["commit", "-qam", "another's row"]);
     assert_eq!(told(&w), "", "what another left is no word to this change");
 }
@@ -735,3 +745,4 @@ fn phase(day: &str, make: &str, step: &str, mins: u32) -> String {
 
 mod day;
 mod reader_out;
+mod worth;

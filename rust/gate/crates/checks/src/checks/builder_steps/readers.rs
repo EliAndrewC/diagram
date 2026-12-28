@@ -9,12 +9,13 @@
 //
 // PROCESS: BUILDER_STEP_WEIGHED.reader_asked_as_it_lands
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_lane::lane_log::lines_with;
-use serde_json::Value;
+use serde_json::{json, Value};
 
-use super::{list, LIST};
+use super::{list, worth, LIST};
 
 pub const ASKED: &str = "step-readers-asked";
 pub const JUDGED: &str = "step-readers-judged";
@@ -88,7 +89,8 @@ fn at(repo: &Path, rev: &str) -> Option<Vec<Value>> {
     list::parsed(&l7r_gate_core::record::repo::git_show(repo, rev, LIST)?)
 }
 
-// Each row of `rev` that asks more of builders than `develop` does with no verdict on its answers, its step and its key; none where a list
+// Each row of `rev` that asks more of builders than `develop` does with no verdict on its answers, its step and its key; none for a row whose own
+// figures refuse it, which promotion files with no reader asked, or where a list
 // cannot be read, which promotion says.
 #[must_use]
 pub fn unread(repo: &Path, rev: &str) -> Vec<(String, String)> {
@@ -107,11 +109,19 @@ pub fn unread(repo: &Path, rev: &str) -> Vec<(String, String)> {
     let (Some(rows), Some(before)) = (at(repo, rev), at(repo, base.trim())) else {
         return Vec::new();
     };
-    unread_of(&rows, &before)
+    let read = |f: &str| l7r_gate_core::record::repo::git_show(repo, rev, f);
+    unread_of(&rows, &before, &read)
 }
 
-fn unread_of(rows: &[Value], before: &[Value]) -> Vec<(String, String)> {
-    let owed = |r: &&Value| list::owes_a_reader(r, list::row(before, list::name(r)));
+fn unread_of(
+    rows: &[Value],
+    before: &[Value],
+    read: &dyn Fn(&str) -> Option<String>,
+) -> Vec<(String, String)> {
+    let owed = |r: &&Value| {
+        let owes = list::owes_a_reader(r, list::row(before, list::name(r)));
+        owes && worth::refusal(r, read).is_none()
+    };
     let named = |r: &Value| (list::name(r).to_owned(), list::key(r));
     rows.iter().filter(owed).map(named).collect()
 }
@@ -131,25 +141,43 @@ fn held_of(rows: &[Value], step: &str, key: &str) -> Option<String> {
     stands.then(|| said.unwrap_or_default().to_owned())
 }
 
-// Of the row `r`, which no reader has adopted: what promotion notes where its reader is at work or has adopted it on `staging` since, or where
-// every reader asked gave no verdict, whose task the runner files as `develop` takes the row (`step_readers.rs`); and what it refuses where one refused it.
-//
-// # Errors
-//
-// The refusal; `Ok(None)` where nobody was asked of the row.
-pub(super) fn said(moves: &[Value], r: &Value) -> Result<Option<String>, String> {
+// Of the row `r`, which no reader has adopted: what promotion notes, since the lane sees to it by itself (`step_readers.rs`) - a reader at work,
+// or one that adopted it on `staging` since, and a task filed as `develop` takes the row, where one refused it or none gave a verdict. None where
+// nobody was asked of the row.
+pub(super) fn said(moves: &[Value], r: &Value) -> Option<String> {
     let step = list::name(r);
     let now = reading(moves, step, &list::key(r));
     if now.passes() {
-        return Ok(Some(format!("{step:?} asks more than it did, and its reader's verdict comes to staging by itself: nothing to do")));
+        return Some(format!("{step:?} asks more than it did, and its reader's verdict comes to staging by itself: nothing to do"));
     }
     match now {
-        Reading::Nobody(tried) if tried > 0 => Ok(Some(format!("{step:?} asks more than it did, and {tried} readers gave no verdict on it: a task is filed for it once develop holds it"))),
-        Reading::Said(_) => Err(format!(
-            "{step:?} was refused by its reader, whose verdict is on staging: take the step out"
-        )),
-        _ => Ok(None),
+        Reading::Nobody(0) => None,
+        Reading::Nobody(tried) => Some(format!("{step:?} asks more than it did, and {tried} readers gave no verdict on it: a task is filed for it once develop holds it")),
+        _ => Some(format!("{step:?} was refused by its reader: a task that takes the step out is filed once develop holds it")),
     }
+}
+
+// What a reader is told of `steps` at `rev`: of each row the words its two questions turn on, the steps that are out, and those that stand, which its notes are taken against. Its figures and what was said of it before are left
+// out, since a program has weighed them.
+// PROCESS: BUILDER_STEP_WEIGHED.worth_weighed
+#[must_use]
+pub fn shown(repo: &Path, rev: &str, steps: &[&str]) -> String {
+    let rows = at(repo, rev).unwrap_or_default();
+    let (mut said, mut out, mut stand) = (String::new(), String::new(), String::new());
+    for r in &rows {
+        let (step, does, f) = (list::name(r), &r["does"], &r["faults"]);
+        if list::out(r) {
+            let _ = writeln!(out, "- {step}: {}", does.as_str().unwrap_or_default());
+        } else if steps.contains(&step) {
+            let faults = json!({"what": f["what"], "count": f["count"]});
+            let one =
+                json!({"step": step, "does": does, "catches": r["catches"], "faults": faults});
+            let _ = writeln!(said, "{one}");
+        } else {
+            let _ = writeln!(stand, "- {step}: {}", does.as_str().unwrap_or_default());
+        }
+    }
+    format!("What their rows say:\n{said}The steps that are out:\n{out}The steps that stand:\n{stand}Read a file by `git show {rev}:<path>`: this tree may be older.")
 }
 
 // The verdicts `reply` gives on `steps`, one for each in their order: the last line that opens `ADOPT <step>` or `REFUSE <step>`.
@@ -180,6 +208,19 @@ pub fn verdicts(reply: &str, steps: &[&str]) -> Vec<Option<&'static str>> {
         }
     }
     said
+}
+
+// What `reply` notes of `step`, each what follows `NOTE <step>: ` on a line of its own: a repeat, or a passage for few. It moves no verdict.
+// PROCESS: BUILDER_STEP_WEIGHED.reader_notes_filed
+#[must_use]
+pub fn notes(reply: &str, step: &str) -> Vec<String> {
+    let opens = format!("NOTE {step}: ");
+    let said = reply
+        .lines()
+        .map(|l| l.trim_start_matches(['-', '*', ' ', '`']));
+    said.filter_map(|l| l.strip_prefix(&*opens))
+        .map(str::to_owned)
+        .collect()
 }
 
 // `text`, the list as `staging` holds it, with `verdict` on `step` by `by` on `on`; none where the row holds that verdict already.

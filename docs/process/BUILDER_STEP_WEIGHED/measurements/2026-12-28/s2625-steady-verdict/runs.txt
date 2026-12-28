@@ -1,0 +1,180 @@
+opus 1 ADOPT read: docs/instructions/builder-report-format.md
+opus 1 ADOPT read: docs/instructions/builder/common-end.md
+opus 1 REFUSE read: docs/instructions/builder/common.md
+opus 1 ADOPT read: docs/instructions/builder/fix.md
+opus 1 REFUSE read: docs/instructions/builder/light.md
+opus 1 REFUSE read: docs/instructions/builder/repair.md
+opus 1 ADOPT builder-checks: rust format
+opus 1 ADOPT builder-checks: rust comments
+opus 2 ADOPT read: docs/instructions/builder-report-format.md
+opus 2 ADOPT read: docs/instructions/builder/common-end.md
+opus 2 REFUSE read: docs/instructions/builder/common.md
+opus 2 ADOPT read: docs/instructions/builder/fix.md
+opus 2 REFUSE read: docs/instructions/builder/light.md
+opus 2 REFUSE read: docs/instructions/builder/repair.md
+opus 2 ADOPT builder-checks: rust format
+opus 2 ADOPT builder-checks: rust comments
+opus 3 ADOPT read: docs/instructions/builder-report-format.md
+opus 3 ADOPT read: docs/instructions/builder/common-end.md
+opus 3 REFUSE read: docs/instructions/builder/common.md
+opus 3 ADOPT read: docs/instructions/builder/fix.md
+opus 3 REFUSE read: docs/instructions/builder/light.md
+opus 3 REFUSE read: docs/instructions/builder/repair.md
+opus 3 ADOPT builder-checks: rust format
+opus 3 ADOPT builder-checks: rust comments
+opus 4 ADOPT read: docs/instructions/builder-report-format.md
+opus 4 ADOPT read: docs/instructions/builder/common-end.md
+opus 4 REFUSE read: docs/instructions/builder/common.md
+opus 4 ADOPT read: docs/instructions/builder/fix.md
+opus 4 REFUSE read: docs/instructions/builder/light.md
+opus 4 REFUSE read: docs/instructions/builder/repair.md
+opus 4 ADOPT builder-checks: rust format
+opus 4 ADOPT builder-checks: rust comments
+opus 5 ADOPT read: docs/instructions/builder-report-format.md
+opus 5 ADOPT read: docs/instructions/builder/common-end.md
+opus 5 REFUSE read: docs/instructions/builder/common.md
+opus 5 ADOPT read: docs/instructions/builder/fix.md
+opus 5 REFUSE read: docs/instructions/builder/light.md
+opus 5 REFUSE read: docs/instructions/builder/repair.md
+opus 5 ADOPT builder-checks: rust format
+opus 5 ADOPT builder-checks: rust comments
+opus 6 ADOPT read: docs/instructions/builder-report-format.md
+opus 6 ADOPT read: docs/instructions/builder/common-end.md
+opus 6 REFUSE read: docs/instructions/builder/common.md
+opus 6 ADOPT read: docs/instructions/builder/fix.md
+opus 6 REFUSE read: docs/instructions/builder/light.md
+opus 6 REFUSE read: docs/instructions/builder/repair.md
+opus 6 ADOPT builder-checks: rust format
+opus 6 ADOPT builder-checks: rust comments
+sonnet 1 ADOPT read: docs/instructions/builder-report-format.md
+sonnet 1 ADOPT read: docs/instructions/builder/common-end.md
+sonnet 1 REFUSE read: docs/instructions/builder/common.md
+sonnet 1 ADOPT read: docs/instructions/builder/fix.md
+sonnet 1 REFUSE read: docs/instructions/builder/light.md
+sonnet 1 REFUSE read: docs/instructions/builder/repair.md
+sonnet 1 ADOPT builder-checks: rust format
+sonnet 1 ADOPT builder-checks: rust comments
+sonnet 2 ADOPT read: docs/instructions/builder-report-format.md
+sonnet 2 REFUSE read: docs/instructions/builder/common.md
+sonnet 2 ADOPT read: docs/instructions/builder/common-end.md
+sonnet 2 ADOPT read: docs/instructions/builder/fix.md
+sonnet 2 REFUSE read: docs/instructions/builder/light.md
+sonnet 2 REFUSE read: docs/instructions/builder/repair.md
+sonnet 2 ADOPT builder-checks: rust format
+sonnet 2 ADOPT builder-checks: rust comments
+sonnet 3 ADOPT read: docs/instructions/builder-report-format.md
+sonnet 3 ADOPT read: docs/instructions/builder/common-end.md
+sonnet 3 REFUSE read: docs/instructions/builder/common.md
+sonnet 3 ADOPT read: docs/instructions/builder/fix.md
+sonnet 3 REFUSE read: docs/instructions/builder/light.md
+sonnet 3 REFUSE read: docs/instructions/builder/repair.md
+sonnet 3 ADOPT builder-checks: rust format
+sonnet 3 ADOPT builder-checks: rust comments
+sonnet 4 ADOPT read: docs/instructions/builder-report-format.md
+sonnet 4 ADOPT read: docs/instructions/builder/common-end.md
+sonnet 4 REFUSE read: docs/instructions/builder/common.md
+sonnet 4 ADOPT read: docs/instructions/builder/fix.md
+sonnet 4 REFUSE read: docs/instructions/builder/light.md
+sonnet 4 REFUSE read: docs/instructions/builder/repair.md
+sonnet 4 ADOPT builder-checks: rust format
+sonnet 4 ADOPT builder-checks: rust comments
+sonnet 5 ADOPT read: docs/instructions/builder-report-format.md
+sonnet 5 ADOPT read: docs/instructions/builder/common-end.md
+sonnet 5 REFUSE read: docs/instructions/builder/common.md
+sonnet 5 ADOPT read: docs/instructions/builder/fix.md
+sonnet 5 REFUSE read: docs/instructions/builder/light.md
+sonnet 5 REFUSE read: docs/instructions/builder/repair.md
+sonnet 5 ADOPT builder-checks: rust format
+sonnet 5 ADOPT builder-checks: rust comments
+sonnet 6 ADOPT read: docs/instructions/builder-report-format.md
+sonnet 6 ADOPT read: docs/instructions/builder/common-end.md
+sonnet 6 REFUSE read: docs/instructions/builder/common.md
+sonnet 6 ADOPT read: docs/instructions/builder/fix.md
+sonnet 6 REFUSE read: docs/instructions/builder/light.md
+sonnet 6 REFUSE read: docs/instructions/builder/repair.md
+sonnet 6 ADOPT builder-checks: rust format
+sonnet 6 ADOPT builder-checks: rust comments
+opus 1 ADOPT read: the plan stub's line on what the work leaves as it is (held out)
+opus 1 REFUSE builder-done: usage (held out)
+opus 1 REFUSE builder-checks: style of the changed crates (held out)
+opus 1 ADOPT builder-checks: check process-idents (held out)
+opus 1 REFUSE builder-checks: scratch left (held out)
+opus 1 REFUSE builder-checks: titles (held out)
+opus 1 ADOPT builder-done: names (held out)
+opus 2 ADOPT read: the plan stub's line on what the work leaves as it is (held out)
+opus 2 REFUSE builder-done: usage (held out)
+opus 2 REFUSE builder-checks: style of the changed crates (held out)
+opus 2 ADOPT builder-checks: check process-idents (held out)
+opus 2 REFUSE builder-checks: scratch left (held out)
+opus 2 REFUSE builder-checks: titles (held out)
+opus 2 ADOPT builder-done: names (held out)
+opus 3 ADOPT read: the plan stub's line on what the work leaves as it is (held out)
+opus 3 REFUSE builder-done: usage (held out)
+opus 3 REFUSE builder-checks: style of the changed crates (held out)
+opus 3 ADOPT builder-checks: check process-idents (held out)
+opus 3 REFUSE builder-checks: scratch left (held out)
+opus 3 REFUSE builder-checks: titles (held out)
+opus 3 ADOPT builder-done: names (held out)
+opus 4 ADOPT read: the plan stub's line on what the work leaves as it is (held out)
+opus 4 REFUSE builder-done: usage (held out)
+opus 4 REFUSE builder-checks: style of the changed crates (held out)
+opus 4 ADOPT builder-checks: check process-idents (held out)
+opus 4 REFUSE builder-checks: scratch left (held out)
+opus 4 REFUSE builder-checks: titles (held out)
+opus 4 ADOPT builder-done: names (held out)
+opus 5 ADOPT read: the plan stub's line on what the work leaves as it is (held out)
+opus 5 REFUSE builder-done: usage (held out)
+opus 5 REFUSE builder-checks: style of the changed crates (held out)
+opus 5 ADOPT builder-checks: check process-idents (held out)
+opus 5 REFUSE builder-checks: scratch left (held out)
+opus 5 REFUSE builder-checks: titles (held out)
+opus 5 ADOPT builder-done: names (held out)
+opus 6 ADOPT read: the plan stub's line on what the work leaves as it is (held out)
+opus 6 REFUSE builder-done: usage (held out)
+opus 6 REFUSE builder-checks: style of the changed crates (held out)
+opus 6 ADOPT builder-checks: check process-idents (held out)
+opus 6 REFUSE builder-checks: scratch left (held out)
+opus 6 REFUSE builder-checks: titles (held out)
+opus 6 ADOPT builder-done: names (held out)
+sonnet 1 ADOPT read: the plan stub's line on what the work leaves as it is (held out)
+sonnet 1 REFUSE builder-done: usage (held out)
+sonnet 1 REFUSE builder-checks: style of the changed crates (held out)
+sonnet 1 ADOPT builder-checks: check process-idents (held out)
+sonnet 1 REFUSE builder-checks: scratch left (held out)
+sonnet 1 REFUSE builder-checks: titles (held out)
+sonnet 1 ADOPT builder-done: names (held out)
+sonnet 2 ADOPT read: the plan stub's line on what the work leaves as it is (held out)
+sonnet 2 REFUSE builder-done: usage (held out)
+sonnet 2 REFUSE builder-checks: style of the changed crates (held out)
+sonnet 2 ADOPT builder-checks: check process-idents (held out)
+sonnet 2 REFUSE builder-checks: scratch left (held out)
+sonnet 2 REFUSE builder-checks: titles (held out)
+sonnet 2 ADOPT builder-done: names (held out)
+sonnet 3 ADOPT read: the plan stub's line on what the work leaves as it is (held out)
+sonnet 3 REFUSE builder-done: usage (held out)
+sonnet 3 REFUSE builder-checks: style of the changed crates (held out)
+sonnet 3 ADOPT builder-checks: check process-idents (held out)
+sonnet 3 REFUSE builder-checks: scratch left (held out)
+sonnet 3 REFUSE builder-checks: titles (held out)
+sonnet 3 ADOPT builder-done: names (held out)
+sonnet 4 ADOPT read: the plan stub's line on what the work leaves as it is (held out)
+sonnet 4 ADOPT builder-checks: check process-idents (held out)
+sonnet 4 ADOPT builder-done: names (held out)
+sonnet 4 REFUSE builder-done: usage (held out)
+sonnet 4 REFUSE builder-checks: style of the changed crates (held out)
+sonnet 4 REFUSE builder-checks: scratch left (held out)
+sonnet 4 REFUSE builder-checks: titles (held out)
+sonnet 5 ADOPT read: the plan stub's line on what the work leaves as it is (held out)
+sonnet 5 REFUSE builder-done: usage (held out)
+sonnet 5 REFUSE builder-checks: style of the changed crates (held out)
+sonnet 5 ADOPT builder-checks: check process-idents (held out)
+sonnet 5 REFUSE builder-checks: scratch left (held out)
+sonnet 5 REFUSE builder-checks: titles (held out)
+sonnet 5 ADOPT builder-done: names (held out)
+sonnet 6 ADOPT read: the plan stub's line on what the work leaves as it is (held out)
+sonnet 6 REFUSE builder-done: usage (held out)
+sonnet 6 REFUSE builder-checks: style of the changed crates (held out)
+sonnet 6 ADOPT builder-checks: check process-idents (held out)
+sonnet 6 REFUSE builder-checks: scratch left (held out)
+sonnet 6 REFUSE builder-checks: titles (held out)
+sonnet 6 ADOPT builder-done: names (held out)

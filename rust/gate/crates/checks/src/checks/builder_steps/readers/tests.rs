@@ -52,6 +52,10 @@ fn each_step_s_verdict_is_read_from_the_line_that_opens_with_it() {
     let reply = "**ADOPT builder-done: carry-on**\n- `seen`: HOLDS, I would not REFUSE brief\n`REFUSE builder-done: carry` - it waits\nADOPT \"read: docs/a.md\"\nADOPT nothing known\n";
     let want = [Some("refuse"), Some("adopt"), None, Some("adopt")];
     assert_eq!(verdicts(reply, &steps), want);
+    // Asserts BUILDER_STEP_WEIGHED.reader_notes_filed.
+    let reply =
+        "ADOPT brief\n- NOTE brief: FEW - \"a\"\nNOTE brief: TWICE - \"b\"\nNOTE brief-two: FEW\n";
+    assert_eq!(notes(reply, "brief"), ["FEW - \"a\"", "TWICE - \"b\""]);
 }
 
 // Would catch a verdict written on answers changed since they were read, or on a row that is gone, and one filed twice.
@@ -84,8 +88,13 @@ fn a_verdict_is_put_on_the_answers_it_was_given_on_alone() {
 // Asserts BUILDER_STEP_WEIGHED.reader_asked_as_it_lands
 #[test]
 fn a_row_that_asks_more_wants_a_reader_and_one_that_asks_less_none() {
-    let row = |minutes: u32| vec![json!({"step": "one", "minutes_day": minutes})];
-    let owed = unread_of(&row(3), &row(2));
+    let faults =
+        json!({"what": "w", "count": 4, "days": 1, "when": "caught", "min_each": 2.5, "from": "f"});
+    let row = |minutes: u32| vec![json!({"step": "one", "minutes_day": minutes, "faults": faults})];
+    let read = |_: &str| Some("4 of 2.5".to_owned());
+    let owed = unread_of(&row(3), &row(2), &read);
     assert_eq!(owed, [("one".to_owned(), list::key(&row(3)[0]))]);
-    assert!(unread_of(&row(1), &row(2)).is_empty());
+    assert!(unread_of(&row(1), &row(2), &read).is_empty());
+    // its own figures refuse it: no reader is spent on it
+    assert!(unread_of(&row(11), &row(2), &read).is_empty());
 }

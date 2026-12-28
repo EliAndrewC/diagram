@@ -13,7 +13,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_checks::checks::builder_steps::readers::{
-    held, moves as told, reading, unread, verdicts, Reading, ASKED, JUDGED, PATH,
+    held, moves as told, notes, reading, shown, unread, verdicts, Reading, ASKED, JUDGED, PATH,
 };
 use l7r_lane_facts::watch_filing::Filing;
 use l7r_text::names::lane_dir;
@@ -123,7 +123,11 @@ fn judged(at: At<'_>, a: &Value) -> Option<Value> {
                 super::launch::release(at.common, at.env, &hand).err()
             });
             let stands = verdict.filter(|_| refused.is_none());
-            json!({"step": step, "key": key, "verdict": stands, "refused": refused})
+            let noted = notes(&reply, step);
+            if stands == Some("adopt") && !noted.is_empty() {
+                let _ = narrower(step, key, &noted).keep(at.common);
+            }
+            json!({"step": step, "key": key, "verdict": stands, "refused": refused, "notes": noted})
         })
         .collect();
     wrote(at, json!({"move": JUDGED, "agent_log": out, "rows": filed}))
@@ -168,9 +172,11 @@ fn start(at: At<'_>, program: &str, rows: &BTreeSet<Row>) -> Option<Value> {
     let tip = l7r_gate_core::record::repo::git_out(at.common, &["rev-parse", STAGING]);
     let tip = tip.trim();
     let steps: Vec<String> = rows.iter().map(|(step, _)| format!("- {step}\n")).collect();
+    let named: Vec<&str> = rows.iter().map(|(step, _)| &**step).collect();
     let prompt = format!(
-        "Judge each of these steps, as your instructions say:\n{}Their rows are on staging at {tip}, and this tree may be older: read them by `git show {tip}:{PATH}`, and what changed them by `git log -p develop..{tip} -- {PATH}`.",
-        steps.concat()
+        "Judge each of these steps, as your instructions say:\n{}{}",
+        steps.concat(),
+        shown(at.common, tip, &named)
     );
     let cmd = agent_command(at, &tree, (program, AGENT), &prompt);
     let sent = crate::dispatch::start_said(at.common, &tree, AGENT, &cmd).ok()?;
@@ -182,6 +188,20 @@ fn start(at: At<'_>, program: &str, rows: &BTreeSet<Row>) -> Option<Value> {
         at,
         json!({"move": ASKED, "rows": rows, "pid": sent.pid, "marker": AGENT, "agent_log": sent.log.to_string_lossy()}),
     )
+}
+
+// The task for what a reader noted of a step it adopted; a refused one is taken out by its own.
+// PROCESS: BUILDER_STEP_WEIGHED.reader_notes_filed
+fn narrower(step: &str, key: &str, noted: &[String]) -> Filing {
+    Filing {
+        key: format!("builder-step-notes-{key}"),
+        mark: format!("a builders' step its reader would narrow: {step}"),
+        title: format!("the builders' step {step:?}: cut what is said or done twice, and ask of few what only few need, as its reader noted"),
+        note: noted.join("; "),
+        asks: "It is done when each note is cut, moved to those it is for, or answered with why it stays.".to_owned(),
+        rule: "serves BUILDER_STEP_WEIGHED.reader_notes_filed".to_owned(),
+        ..Filing::default()
+    }
 }
 
 // The task for a step that `develop` took and that its reader refused, or that nobody could be got to read.
@@ -210,8 +230,8 @@ fn task(step: &str, key: &str, refused: bool) -> Filing {
     }
 }
 
-// A task filed for each row whose reading has ended without an `adopt`, once `develop` holds the row with those answers. Until it does,
-// promotion refuses the row.
+// A task filed for each row whose reading has ended without an `adopt`, once `develop` holds the row with those answers. No refusal
+// holds a promotion back.
 fn settled(at: At<'_>, lines: &[Value]) -> Vec<Value> {
     let done = |(step, key): &Row| {
         let same = |l: &&Value| l["step"] == **step && l["key"] == **key;

@@ -6,7 +6,7 @@ use super::super::readers;
 use super::{git, World};
 
 // check-4461 (2026-12-28) replayed: a row that asks more, handed in with no verdict. Would catch a promotion stopped while its reader is at
-// work, was adopted, or where every reader ended with no verdict, one let through that its reader refused, and one that nobody was asked of said nowhere.
+// work, adopted it, refused it, or where every reader ended with no verdict, and one that nobody was asked of said nowhere.
 // Asserts BUILDER_STEP_WEIGHED.reader_asked_as_it_lands
 #[test]
 fn a_row_whose_reader_is_at_work_stops_no_promotion() {
@@ -50,8 +50,9 @@ fn a_row_whose_reader_is_at_work_stops_no_promotion() {
         assert!(!got.stdout.contains("TO FILE"), "{}", got.stdout);
     }
     let got = moved(readers::JUDGED, Some("refuse"));
-    assert_eq!(got.code, 1);
-    let why = "was refused by its reader, whose verdict is on staging: take the step out";
-    assert!(got.stderr.contains(why), "{}", got.stderr);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    let why = "was refused by its reader: a task that takes the step out is filed once";
+    assert!(got.stdout.contains(why), "{}", got.stdout);
+    assert!(!got.stdout.contains("TO FILE"), "{}", got.stdout);
     assert!(readers::unread(w.root(), "no-such").is_empty());
 }

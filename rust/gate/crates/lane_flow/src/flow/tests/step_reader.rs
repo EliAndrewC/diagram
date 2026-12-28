@@ -23,8 +23,10 @@ use crate::log;
 fn listed(w: &World, minutes: u32) {
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
-    let text = format!("{{\"steps\": [{{\"step\": \"one\", \"minutes_day\": {minutes}}}]}}\n");
+    let faults = r#"{"what": "w", "count": 4, "days": 1, "when": "caught", "min_each": 2.5, "from": "counted.md"}"#;
+    let text = format!("{{\"steps\": [{{\"step\": \"one\", \"minutes_day\": {minutes}, \"faults\": {faults}}}]}}\n");
     put(&lane, PATH, &text);
+    put(&lane, "counted.md", "4 of 2.5\n");
     git(&lane, &["add", "-A"]);
     git(&lane, &["commit", "-qm", "900: a row"]);
     git(&lane, &["update-ref", STAGING, "HEAD"]);
@@ -32,6 +34,7 @@ fn listed(w: &World, minutes: u32) {
 
 // Would catch a promotion held for a reader at work, a verdict that finds its row gone to `develop` and is dropped, and a second reader.
 // Asserts BUILDER_STEP_WEIGHED.reader_asked_as_it_lands
+// Asserts BUILDER_STEP_WEIGHED.worth_weighed
 // Asserts BUILDER_STEP_WEIGHED.verdict_files_itself
 #[test]
 fn a_row_is_promoted_while_its_reader_works_and_its_verdict_follows() {
@@ -63,6 +66,11 @@ fn a_row_is_promoted_while_its_reader_works_and_its_verdict_follows() {
         lines.iter().filter(|l| l["move"] == m).count()
     };
     let sweep = || ends(&w.common, &env, &now, Path::new("/proc"));
+    // figures that do not pay want no reader
+    listed(&w, 11);
+    sweep();
+    assert_eq!(count(ASKED), 0);
+    listed(&w, 3);
     sweep();
     sweep();
     assert_eq!((count(ASKED), count(JUDGED)), (1, 0));

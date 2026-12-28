@@ -1,6 +1,6 @@
 {
   "builder": {"model":"session","effort":"session","why":"a builder follows the model the GM sets for the session; the settings builder-model and builder-effort say which start on another","tried":"no","when":"","where":""},
-  "builder-step-check": {"model":"sonnet","effort":"medium","why":"moved to Sonnet ahead of its trial by the GM, 2026-12-28: it then refused a sound page in 5 of 6 runs, at medium and at high, and S2610 puts it back on Opus","tried":"trial","when":"2026-12-28","where":"docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md"},
+  "builder-step-check": {"model":"sonnet","effort":"medium","why":"one verdict a step in 6 runs of 6 on 15 steps, as Opus gave, once a program weighed the figures (S2625)","tried":"trial","when":"2026-12-28","where":"docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2625-steady-verdict/results.md"},
   "building-review": {"model":"opus","effort":"high","why":"Sonnet missed known findings","tried":"trial","when":"2026-10-17","where":"F383/research.md"},
   "claims-triage": {"model":"opus","effort":"medium","why":"impl-drift's question pre-sorted, a judgment; no lower tier tried","tried":"no","when":"","where":""},
   "close-out-runner": {"model":"sonnet","effort":"medium","why":"one mechanical step of the saved close-out workflow, judging nothing; process-measurer's tier (a GUESS)","tried":"no","when":"","where":""},

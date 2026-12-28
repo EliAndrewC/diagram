@@ -1,3 +1,27 @@
+## 2026-12-28: a program weighs a step's figures, and a reader's refusal holds nobody (S2625)
+
+- **Weighed**: a further attempt after S2460, not enough because the rule was too loose: a refusal still held promotion, on one reading that does not
+  hold still (check-4554, the plan stub's line). After S2438 too, not enough because other: it asked the reader sooner and as openly. After S2310 and S2528,
+  not enough because other: each settled one row whose readers disagreed. After S2535, not enough
+  because other: it told a builder of a refused row sooner, and the refusal still held promotion. **The cause**: the reader was asked
+  seven open questions that all had to hold, sums among them, with no line to rule by.
+- **Weighed**: a program alone, which cannot tell a fault counted from an occasion counted; the same check on a dearer model, which split on five of eight steps
+  itself; or a program for the sums and a reader for two facts.
+- **Taken**: the third, `worth_weighed` added. 15 steps got one verdict each in all of 12 runs, on Sonnet and on Opus
+  (`measurements/2026-12-28/s2625-steady-verdict/results.md`), so the reader stays on Sonnet.
+- **Taken**: by `asked_at_promotion`, changed: a refusal is filed and stops nobody. This turns back what S2460 rejected: a refused step costs some 5 minutes a day until its
+  task takes it out, and a red held 90 finished changes at check-4461.
+- **Taken**: `should_stated`, changed: a new row's sum is given in parts that the program adds up, each with a number in its words. It was the reader's to judge since
+  S2296, whose trouble was a step adopted at any multiple of need. What goes: nobody asks before the landing whether a size or a rate is right, or whether the sum is what the
+  step takes now. The four-hourly look asks it of a step that takes ten times its sum or more (`TARGET_TIME_RATCHETED.steps_walked`), and an inflated sum hides from that.
+- **Taken**: faults that came despite a step refuse it (`when`). The reader adopted `common-end.md` in 12 of 12 runs on such a count, which no words of the row showed.
+- **Taken**: `reader_notes_filed` added: what a step repeats, and what is for few, is noted and filed, and moves no verdict. Such a thing was found in four pages
+  the old check refused, the four its runs split on: the fact was steady, and whether it should refuse a whole page was not.
+- **Rejected**: the page read before the two answers. Sonnet then argued from the page and refused `fix.md` in 6 of 6 runs, where Opus adopted it.
+- **Rejected**: a second reading before a refusal holds promotion. It would keep a stop that costs more than the step.
+- **Rejected**: figures asked of the rows that stood before. A row is asked as it next asks more.
+- **Reopens**: a step whose verdict differs between two readings of the same answers, or one adopted that `day_told` then finds dearer than it saves.
+
 ## 2026-12-28: a command is given the time it ran, not the whole call that named it first (S2425)
 
 - **Weighed**: a further attempt after S2084, not enough because a plain bug: it divided a day by the calls, and a call is no run. After S2416 too, which

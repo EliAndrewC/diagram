@@ -1,0 +1,67 @@
+{
+ "steps": [
+  {
+   "step": "read: the plan stub's line on what the work leaves as it is",
+   "does": "one line of the section make task-add writes, answered before the plan review: each case, form or part the work leaves out or exempts, with why",
+   "catches": "a plan sent to its review with a case left out and nothing said of it, which blocks it and costs a second round",
+   "faults": {
+    "what": "plan reviews blocked for a case that the plan left out and did not name",
+    "count": 30
+   }
+  },
+  {
+   "step": "builder-done: usage",
+   "does": "writes the finished task's line of the usage log once the hand-in has ended",
+   "catches": "no fault: it is a record, the one that ties a task to the share of the week's usage it went on",
+   "faults": {
+    "what": "finished tasks that got their line",
+    "count": 592
+   }
+  },
+  {
+   "step": "builder-checks: style of the changed crates",
+   "does": "runs the linter over the crates a builder changed",
+   "catches": "a lint fault that validation would find",
+   "faults": {
+    "what": "validations that a lint fault turned red",
+    "count": 7
+   }
+  },
+  {
+   "step": "builder-checks: check process-idents",
+   "does": "looks for a citation of a process decision that does not exist",
+   "catches": "a citation that names no decision or no rule of it",
+   "faults": {
+    "what": "tasks in which a citation named a decision or a rule that was not there",
+    "count": 270
+   }
+  },
+  {
+   "step": "builder-checks: scratch left",
+   "does": "looks for scratch files outside the scratch folder that no guard has refused",
+   "catches": "a scratch file left in the tree that no guard stopped",
+   "faults": {
+    "what": "writes of scratch files into the tree that the confinement guard refused",
+    "count": 44
+   }
+  },
+  {
+   "step": "builder-checks: titles",
+   "does": "reads the titles of the tasks a change files",
+   "catches": "a task whose title does not say what is to be done",
+   "faults": {
+    "what": "commits whose message had no subject line",
+    "count": 21
+   }
+  },
+  {
+   "step": "builder-done: names",
+   "does": "asks for the test that a fix names",
+   "catches": "a fix handed in with nothing that would show its fault coming back",
+   "faults": {
+    "what": "fixes handed in whose commit held no new or changed test",
+    "count": 18
+   }
+  }
+ ]
+}
