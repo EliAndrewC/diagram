@@ -154,3 +154,43 @@ fn a_late_note_in_a_task_s_own_file_is_unmarked_where_the_tree_held_it() {
         "{kept}"
     );
 }
+
+// A standalone hand-in reads its own task's file at the first scratch commit, as it stood there: a note filed on it since keeps its mark.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
+#[test]
+fn a_late_note_on_a_standalone_task_is_unmarked_where_the_tree_held_it() {
+    let (_dir, root, tree) = pool("hand-in-late-standalone");
+    let own = "specs/open/standalone-tasks/S1.md";
+    let note = |text: &str| format!("---\nid: S1\ntitle: one\ntype: Lane\n---\n\n{text}");
+    let seen = note(&format!("{FOLDED}a quote{LATE}b2 held S1]\n"));
+    let other = "---\nid: S2\ntitle: two\ntype: Lane\n---\n\nnone\n";
+    filed(
+        &root,
+        "two tasks",
+        &["T02 two"],
+        &[(own, &seen), ("specs/open/standalone-tasks/S2.md", other)],
+    );
+    super::register(
+        &root,
+        l7r_text::builder_pool::Tree {
+            tree: tree.clone(),
+            feature: "standalone".to_owned(),
+            tasks: vec!["S1".to_owned()],
+            since: String::new(),
+        },
+    );
+    handed_out(&root, &tree);
+    let unseen = format!("{seen}{FOLDED}a slip{LATE}t01 held S1]\n");
+    commit(&root, "a later note", &[(own, &unseen)]);
+    put(&tree, "rust/held.rs", "fn held() {}\n");
+    let args = ["S1".to_owned(), "standalone".to_owned()];
+    super::at_head(&tree);
+    let said = super::super::run(&args, &tree, ("S1: the work", "", ""), &clear);
+    assert!(
+        said.stdout.contains("S1's late note(s)"),
+        "{}{}",
+        said.stdout,
+        said.stderr
+    );
+    assert!(said.stdout.contains("a quote") && !said.stdout.contains("tick: a slip"));
+}

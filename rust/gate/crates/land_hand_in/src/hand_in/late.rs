@@ -71,6 +71,10 @@ fn read(hand: &Hand) -> Option<(PathBuf, String)> {
         )
         .ok()
     };
-    let held = task_view::open_tasks_at(&shown, &hand.tree, &hand.held, &home);
+    // a standalone task's words are in its own file, and no other task's is read
+    let own = Some(hand.f.tasks()).filter(|_| hand.f.feature() == l7r_text::names::STANDALONE);
+    let held = own
+        .and_then(|own| task_view::open_own_at(&shown, own))
+        .unwrap_or_else(|| task_view::open_tasks_at(&shown, &hand.tree, &hand.held, &home));
     Some((dir, held))
 }

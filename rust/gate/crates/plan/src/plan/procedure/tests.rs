@@ -296,3 +296,21 @@ fn plan_review_ok_opens_the_close_out_hold_recorded() {
     );
     assert_eq!(ask(Some("a standing reason carried on")), dropped);
 }
+
+// A standalone task's procedure is read from its own file, the others' unread; one with no file is looked for among them all.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
+#[test]
+fn a_standalone_task_s_procedure_is_read_from_its_own_file() {
+    let (root, _dir) = reviewed(TAGGED);
+    let home = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    for (id, tag) in [("S1", "procedure: conv\n"), ("S2", "")] {
+        let text = format!("---\nid: {id}\ntitle: one\ntype: Lane\n{tag}---\n\nnone\n");
+        std::fs::write(home.join(format!("{id}.md")), text).unwrap();
+    }
+    let _ = l7r_os::held::makes();
+    assert_eq!(super::procedure_of(&home, "S1").as_deref(), Some("conv"));
+    assert!(super::replaces_review(&home, "S1") && !super::replaces_review(&home, "S2"));
+    assert_eq!(l7r_os::held::makes().get("task files"), None);
+    assert_eq!(super::procedure_of(&home, "S404"), None);
+}

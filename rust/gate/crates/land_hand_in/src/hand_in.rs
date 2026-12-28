@@ -275,10 +275,29 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     // tasks and its plan section.
     // First, a section that claims a change of wording alone, which the tick would refuse over the tree's changed paths.
     // nothing asked here writes in the tree, so git lists what changed once for them all
-    l7r_base::untracked::held(|| reasons_of(asked, &d))
+    l7r_base::untracked::held(|| {
+        let mut reasons = l7r_os::held::held(|| {
+            own_held(asked, &d);
+            reasons_of(asked, &d)
+        });
+        // the message accounts for each task it names, completed or left open to a filed task, which may be any task: asked past the hold
+        reasons.extend(completes::refusal(asked));
+        reasons
+    })
 }
 
-// The reasons of [`pass`], the feature's directory `d` found.
+// Where every task handed in is a standalone one, `d` their home: the first pass's readers, which each ask for every task there, are
+// given these and those they name, as `make builder-checks` asks the same of them (`process_idents/foretold.rs`).
+fn own_held(asked: &Asked, d: &Path) {
+    if asked.feature == l7r_text::names::STANDALONE {
+        let ids: Vec<&str> = asked.tasks.iter().map(String::as_str).collect();
+        if ids.iter().all(|id| id.starts_with('S')) {
+            l7r_records::features::task_view::hold_named(d, &ids);
+        }
+    }
+}
+
+// The reasons of [`pass`] about the hand-in's own tasks and what their files name, the feature's directory `d` found.
 fn reasons_of(asked: &Asked, d: &Path) -> Vec<String> {
     let mut reasons = wording::refusals(asked, d);
     // the questions of a procedure task, whose box waits for its close-out: no other tick would ask its builder
@@ -290,8 +309,6 @@ fn reasons_of(asked: &Asked, d: &Path) -> Vec<String> {
     // which rule of its process decision a changed refusal or setting adds or changes
     reasons.extend(process_exits::refusals(asked));
     reasons.extend(record_refusal(asked));
-    // the message accounts for each task it names, completed or left open to a filed task
-    reasons.extend(completes::refusal(asked));
     // a repair's hand-in owes its review again where its section is the ejected change's, at the review tier its brief carried
     let at_builder = decisions::tier(asked).at_builder();
     reasons.extend(review_again::refusal(asked, d, at_builder));

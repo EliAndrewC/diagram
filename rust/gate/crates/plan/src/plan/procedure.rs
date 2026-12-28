@@ -143,7 +143,15 @@ pub(super) fn replaces_review(spec_dir: &Path, task: &str) -> bool {
 // The procedure `task` of `spec_dir` runs in the plan review's place, by its name; none where its line tags no such one.
 #[must_use]
 pub fn procedure_of(spec_dir: &Path, task: &str) -> Option<String> {
-    replacing_in(spec_dir).tasks.remove(task)
+    of_task(spec_dir, task).tasks.remove(task)
+}
+
+// [`replacing_in`] as far as `task` asks it: a standalone task's own line answers, and the thousands of others are not read.
+fn of_task(spec_dir: &Path, task: &str) -> Replacing {
+    l7r_records::features::task_view::own_lines(spec_dir, task).map_or_else(
+        || replacing_in(spec_dir),
+        |own| replacing(&root_of(spec_dir), &own, ""),
+    )
 }
 
 // The rows the push of `range` owes, each its file, rule and reason (`l7r-gate plan push`). At a review tier past the builder's no

@@ -420,3 +420,41 @@ fn a_call_that_asks_of_a_few_standalone_tasks_holds_those_and_the_ones_they_name
     assert_eq!(l7r_os::held::makes().get("task files"), None);
     assert_eq!(at("S404"), None);
 }
+
+// The lines and the open tasks of standalone tasks asked by name are theirs, and no other file is read; a feature's task, a feature's
+// directory and an id with no file are answered as none, so that their reader reads the whole.
+#[test]
+fn a_standalone_task_s_own_lines_are_read_from_its_file_alone() {
+    let t = TempDir::new("own-lines");
+    let put = |folder: &str, id: &str| {
+        let dir = t.path().join(format!("specs/{folder}/standalone-tasks"));
+        std::fs::create_dir_all(&dir).unwrap();
+        let text =
+            format!("---\nid: {id}\ntitle: the {id}\ntype: Lane\n---\n\n      folded in: a note\n");
+        std::fs::write(dir.join(format!("{id}.md")), text).unwrap();
+    };
+    put("open", "S1");
+    put("closed", "S2");
+    put("open", "S3");
+    let home = t.path().join("specs/open/standalone-tasks");
+    let _ = l7r_os::held::makes();
+    let own = |id: &str| own_lines(&home, id);
+    assert!(own("S1").unwrap().starts_with("- [ ] S1 "));
+    assert!(own("S2").unwrap().starts_with("- [x] S2 "));
+    assert_eq!((own("S404"), own("T1")), (None, None));
+    let feature = t.path().join("specs/open/features/9001-x");
+    assert_eq!(own_lines(&feature, "S1"), None);
+    let asked = std::cell::RefCell::new(Vec::new());
+    let read = |name: &str| {
+        asked.borrow_mut().push(name.to_owned());
+        std::fs::read_to_string(home.join(name)).ok()
+    };
+    let ids = |ids: &[&str]| -> Vec<String> { ids.iter().map(|i| (*i).to_owned()).collect() };
+    let held = open_own_at(&read, &ids(&["S1", "S404"])).unwrap();
+    let whole = held.contains("- [ ] S1 ") && held.contains("folded in: a note");
+    assert!(whole, "{held}");
+    assert!(!held.contains("S3"), "{held}");
+    assert_eq!(asked.take(), ["S1.md", "S404.md"]);
+    assert_eq!(open_own_at(&read, &ids(&["S1", "T1"])), None);
+    assert_eq!(l7r_os::held::makes().get("task files"), None);
+}

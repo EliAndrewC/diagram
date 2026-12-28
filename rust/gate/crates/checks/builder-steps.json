@@ -652,7 +652,7 @@
       "should": 0.24,
       "should_sum": "its parts: sweep 0.01, scratch 0.02, detach 0.01, pick 0.2 (GUESS from measured parts, S2311, 2026-12-28; takes: the mean of the hand-ins S2298 watched from outside, its pick alone)",
       "takes": 3.5,
-      "task": "S2349",
+      "task": "S2436",
       "judged": {
         "verdict": "adopt",
         "by": "ac6576f2b848989c2",
@@ -755,7 +755,7 @@
       "should": 0.2,
       "should_sum": "one join of trees 0.01, git's index of 44,700 files read and written 0.15, the few files that moved written 0.04 (GUESS from measured parts, S2311, 2026-12-28; takes: the mean of the hand-ins S2298 watched from outside)",
       "takes": 3.5,
-      "task": "S2349",
+      "task": "S2436",
       "judged": {
         "verdict": "adopt",
         "by": "a8857759e39c40a4c",
@@ -890,7 +890,7 @@
         "on": "2026-12-28",
         "key": "7b55b98808c80856"
       },
-      "task": "S2349"
+      "task": "S2436"
     },
     {
       "step": "builder-done: first-pass",
@@ -914,7 +914,7 @@
       "should": 0.25,
       "should_sum": "the work's diff 0.03, its message and the task's files read 0.02, the ledger and the claims index of 2.5 MB read 0.1, its script asks started 0.1 (GUESS from measured parts, S2311, 2026-12-28; takes: the mean of the hand-ins S2298 watched from outside)",
       "takes": 3.9,
-      "task": "S2349",
+      "task": "S2436",
       "judged": {
         "verdict": "adopt",
         "by": "aad5ff0aedb6bcd6e",
@@ -1059,7 +1059,7 @@
         "on": "2026-12-28",
         "key": "acfc8b2ce4083498"
       },
-      "task": "S2349"
+      "task": "S2436"
     },
     {
       "step": "builder-done: part stage",
@@ -1219,7 +1219,7 @@
         "on": "2026-12-28",
         "key": "87ec34da286c8e0c"
       },
-      "task": "S2349"
+      "task": "S2436"
     },
     {
       "step": "builder-done: lane-start",

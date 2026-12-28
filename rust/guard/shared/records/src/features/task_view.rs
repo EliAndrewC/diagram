@@ -249,6 +249,40 @@ pub fn open_tasks_at(read: super::archive::Read, dir: &Path, rev: &str, home: &s
     added(OPEN, read(OPEN).unwrap_or_default(), &files)
 }
 
+// [`open_tasks_at`] of the standalone tasks' home, of its tasks `ids` alone: each is one file named by its id, which `read` gives by that
+// name, so that no other of the thousands there is asked of git. None where one of `ids` is no standalone task's id.
+#[must_use]
+pub fn open_own_at(read: super::archive::Read, ids: &[String]) -> Option<String> {
+    let own = |id: &String| {
+        let path = format!("{id}.md");
+        let task = super::task_file::read(&path, &read(&path)?);
+        Some(Listed {
+            path,
+            open: true,
+            task,
+        })
+    };
+    let ours = ids.iter().all(|id| lookup::is_standalone(id));
+    ours.then(|| {
+        added(
+            OPEN,
+            String::new(),
+            &ids.iter().filter_map(own).collect::<Vec<_>>(),
+        )
+    })
+}
+
+// The lines of task `task` alone, open or finished, where it is a standalone task and `d` their home, its file the only one read; none
+// for a task of a feature or one with no file there.
+#[must_use]
+pub fn own_lines(d: &Path, task: &str) -> Option<String> {
+    if !is_home_dir(d) || !lookup::is_standalone(task) {
+        return None;
+    }
+    let own = named_from(&place_of(d).0, &[task], 1);
+    own.first().map(|f| lines(std::slice::from_ref(f), f.open))
+}
+
 // The id a file's task has within its feature: `T06` of `F498.T06`.
 #[must_use]
 pub fn own_id(file: &Listed) -> &str {

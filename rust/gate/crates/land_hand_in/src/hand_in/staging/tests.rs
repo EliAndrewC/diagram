@@ -11,6 +11,8 @@ fn a_git_that_refuses_is_said_in_its_words() {
     assert!(said.starts_with("git update-index: fatal: "), "{said}");
     let said = super::new_below(nowhere, &paths).unwrap_err();
     assert!(said.contains("ls-files"), "{said}");
+    let said = super::all(nowhere).unwrap_err();
+    assert!(said.starts_with("git status --porcelain -z "), "{said}");
 }
 
 // Would catch a tree whose changes git could not list taken for one with none.
