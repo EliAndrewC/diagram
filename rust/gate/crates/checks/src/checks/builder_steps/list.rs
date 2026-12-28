@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::ran::{Ran, Told};
+use super::ran::{Pointed, Ran, Told};
 use super::LIST;
 
 // How far a file a builder reads may grow past its row before the growth is weighed as a step is: a rule added in prose names no
@@ -13,6 +13,12 @@ use super::LIST;
 // PROCESS: BUILDER_STEP_WEIGHED.row_judged
 // PROCESS: GUESS
 const GROWN: u64 = 1_000;
+
+// How many letters the source of a file written for builders may gain past its row: such a file is short, and one ask of all who are sent
+// it was about this long (529 T01's, 2026-12-26).
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+// PROCESS: GUESS
+const ASKED: u64 = 200;
 
 // What every row says, each in words.
 const SAID: [&str; 6] = ["does", "catches", "seen", "measured", "later", "approved"];
@@ -156,6 +162,34 @@ pub(super) fn told_of(rows: &[Value], page: &str, was: &Told, now: &Told) -> Opt
     })
 }
 
+// What is wrong with each file `told` points a builder to: one its row's `points_to` lacks, or one grown past what stands there.
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+fn pointed(r: &Value, told: &Told) -> Vec<String> {
+    let mut found = Vec::new();
+    for (file, now) in &told.points {
+        let (size, grows, unit) = match now {
+            Pointed::Document(n) => (*n, GROWN, "bytes"),
+            Pointed::Written(n) => (*n, ASKED, "letters"),
+        };
+        let step = name(r);
+        match r["points_to"][file].as_u64() {
+            None => found.push(format!("{step:?} sends builders to a file its row's points_to lacks, {file:?} ({size} {unit}): what it asks is a step, whether or not it names a command")),
+            Some(stated) if size > stated + grows => found.push(format!("{step:?} sends builders to {file:?}, now {size} {unit}, and its row says {stated}: they read what was added")),
+            Some(_) => {}
+        }
+    }
+    found
+}
+
+// Whether `r` points builders to a file `before` did not, or to a longer one. A row from before the field was says nothing of either.
+fn points_further(r: &Value, before: &Value) -> bool {
+    let now = r["points_to"].as_object().into_iter().flatten();
+    before["points_to"].as_object().is_some_and(|was| {
+        now.into_iter()
+            .any(|(f, n)| n.as_u64() > was.get(f).and_then(Value::as_u64))
+    })
+}
+
 // Every problem, each with what mends it.
 pub(super) fn problems(root: &Path, rows: &[Value], ran: &Ran) -> Vec<String> {
     let mut found: Vec<String> = rows.iter().filter_map(unwhole).collect();
@@ -179,6 +213,7 @@ pub(super) fn problems(root: &Path, rows: &[Value], ran: &Ran) -> Vec<String> {
     }));
     for (step, told) in &ran.told {
         let Some(r) = row(rows, step) else { continue };
+        found.extend(pointed(r, told));
         let (new, stated) = past(r, told);
         if !new.is_empty() {
             found.push(format!(
@@ -237,6 +272,7 @@ fn unjudged(r: &Value, before: Option<&Value>) -> Option<String> {
         let grown = !words(r, "commands").is_subset(&words(b, "commands"));
         out(b)
             || grown
+            || points_further(r, b)
             || r["bytes"].as_u64() > b["bytes"].as_u64()
             || minutes(r) > minutes(b)
             || memory_stated(r) > memory_stated(b)

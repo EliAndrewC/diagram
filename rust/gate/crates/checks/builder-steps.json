@@ -812,7 +812,11 @@
         "tier-counts",
         "wait-reply",
         "where-time"
-      ]
+      ],
+      "points_to": {
+        "docs/process/placement-checklist.md": 2133,
+        "rule.rs": 1388
+      }
     },
     {
       "step": "read: docs/instructions/builder/common.md",

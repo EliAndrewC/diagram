@@ -7,6 +7,9 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
   `builder-step-check` agent has adopted the answers it holds. An answer changed afterward asks again. A file grown more than
   `GROWN` bytes past what its row states is refused until the row states them. A file is known by its own name, so one moved to
   another folder with its text is the same step, whichever folder its row names; a second file of the same name is refused.
+  A file the brief points a builder to is a step whether or not it names a command: a document the brief names, or a file it writes for
+  the builder. It stands with its size in `points_to` of the brief's row, and is refused where it is missing there, or grown past it by
+  `GROWN` bytes, a written one by `ASKED` letters of its source's words. A document that only a task's procedure names is not one.
 - `taken_out_stays_out`: a step whose row says `out` may not run again, nor its row be dropped or reopened, without the GM's words, dated,
   in the row's `returned`. A step run by a knob that is off by default does not count as running.
 - `asked_at_promotion`: the list is compared with the tree at each promotion of `staging` to `develop`, never in a builder but for the note of `own_page_told`. A red ejects

@@ -186,6 +186,13 @@ fn a_step_asked_through_a_function_of_the_recipe_is_read_as_one() {
     let through = "; q() { L7R=1 \"$$g\" \"$$@\"; }; q check extra --delta . || rc=1\n";
     w.put("Makefile", &(MAKEFILE.trim_end().to_owned() + through));
     w.refused(&["\"builder-checks: check extra\"", "has no row"]);
+    // S1577's step, by a verb of another part of the gate, through a function whose body holds a `}` of its own, as the live recipe's does
+    let through = "; r=1; q() { case $$1 in rust) a=$$r ;; esac; L7R=\"$${a:-1}\" \"$$g\" \"$$@\"; }; q measure event-log x; q reviews agent-sync || rc=1\n";
+    w.put("Makefile", &(MAKEFILE.trim_end().to_owned() + through));
+    w.refused(&["\"builder-checks: reviews agent-sync\"", "has no row"]);
+    let by_path = "; \"$$top/scripts/gates/l7r-gate.sh\" selftest --all\n";
+    w.put("Makefile", &(MAKEFILE.trim_end().to_owned() + by_path));
+    w.refused(&["\"builder-checks: selftest\"", "has no row"]);
 }
 
 // Asserts BUILDER_STEP_WEIGHED.taken_out_stays_out
@@ -270,6 +277,65 @@ fn a_change_is_told_in_its_own_tree_of_a_page_it_took_past_its_row() {
     w.put(PAGE, &"a rule\n".repeat(200));
     w.put(LIST, "no list");
     assert_eq!(told(&w), "", "promotion says what is wrong with the list");
+}
+
+// R729 REPLAYED: a source of the brief writes a file and one line sends the builder to it. The file names no command, or did and had its name
+// taken out, and is refused all the same, until a row that says so is adopted; then a new ask in it is refused, and a reworded one is not.
+// Asserts BUILDER_STEP_WEIGHED.row_judged
+#[test]
+fn an_ask_in_a_file_the_brief_points_to_is_a_step() {
+    const RULE: &str = "rust/gate/crates/task_brief/src/builder_brief/rule.rs";
+    let w = World::new("steps-pointed");
+    let source = |said: &str| {
+        format!("// a comment of docs/none.md\nfn line() {{ let a = \"{said}\"; std::fs::write(f, a); }}\n#[cfg(test)]\nmod tests {{ \"docs/test.md\" }}\n")
+    };
+    w.put(RULE, &source("Before any other edit, find the rule."));
+    w.refused(&["points_to lacks, \"rule.rs\" (33 letters)"]);
+    let mut rows = w.rows();
+    rows[3]["points_to"] = json!({"rule.rs": 33});
+    w.list(&rows);
+    // a base from before the field says nothing of what stood
+    assert_eq!(w.ask(&[]).code, 0);
+    git(w.root(), &["add", "-A"]);
+    git(w.root(), &["commit", "-qm", "the field"]);
+    w.put(RULE, &source("Before every other edit, find the rule."));
+    assert_eq!(w.ask(&[]).code, 0);
+    // the words may stand in a module under it
+    w.put(
+        "rust/gate/crates/task_brief/src/builder_brief/rule/more.rs",
+        &format!("\"{}\"", "ask".repeat(80)),
+    );
+    w.refused(&["\"rule.rs\", now 277 letters, and its row says 33"]);
+    rows[3]["points_to"] = json!({"rule.rs": 277});
+    w.list(&rows);
+    w.refused(&["\"brief\" is new or asks more than it did"]);
+    assert_eq!(w.ask(&["--judge", "brief", "adopt", "r"]).code, 0);
+    assert_eq!(w.ask(&[]).code, 0);
+}
+
+// Asserts BUILDER_STEP_WEIGHED.row_judged
+#[test]
+fn a_document_the_brief_names_is_a_step_and_a_procedure_s_is_not() {
+    let w = World::new("steps-named");
+    let brief = "rust/gate/crates/task_brief/src/builder_brief";
+    w.put(
+        &format!("{brief}/procedure.rs"),
+        "\"read docs/kind.md whole\"\n",
+    );
+    w.put(
+        &format!("{brief}/more.rs"),
+        "\"as docs/instructions/builder/common.md says\"\n",
+    );
+    assert_eq!(w.ask(&[]).code, 0);
+    w.put("docs/list.md", "short\n");
+    w.put(&format!("{brief}/more.rs"), "\"answer docs/list.md.\"\n");
+    w.refused(&["points_to lacks, \"docs/list.md\" (6 bytes)"]);
+    let mut rows = w.rows();
+    rows[3]["points_to"] = json!({"docs/list.md": 6});
+    w.list(&rows);
+    assert_eq!(w.ask(&[]).code, 0);
+    w.put("docs/list.md", &"a rule\n".repeat(200));
+    w.refused(&["\"docs/list.md\", now 1400 bytes, and its row says 6"]);
 }
 
 // CHECK-4134 REPLAYED: the builders' files moved to another folder. Rows that still name the old one and rows that name the new both

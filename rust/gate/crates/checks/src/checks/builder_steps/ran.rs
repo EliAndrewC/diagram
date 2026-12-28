@@ -1,12 +1,17 @@
 // The steps a builder goes through as the tree holds them: the default recipe of `make builder-checks`, the hand-in's sources, the
-// brief's sources and the files a builder reads.
+// brief's sources, the files a builder reads and the files the brief points one to.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use l7r_gate_rustc_base::blanked;
+
 const HAND_IN: &str = "rust/gate/crates/land_hand_in/src";
 const BRIEF: &str = "rust/gate/crates/task_brief/src/builder_brief";
+// What a task's procedure says reaches the builders of that kind alone, in place of the default's steps, so a document it names is no step
+// of the others.
+const OF_A_KIND: &str = "procedure.rs";
 const READ: &str = "docs/instructions/builder";
 const AGENT: &str = ".claude/agents/builder.md";
 const REPORT: &str = "docs/instructions/builder-report-format.md";
@@ -17,6 +22,17 @@ const REPORT: &str = "docs/instructions/builder-report-format.md";
 pub(super) struct Told {
     pub commands: BTreeSet<String>,
     pub bytes: Option<u64>,
+    pub points: BTreeMap<String, Pointed>,
+}
+
+// A file the brief points a builder to: a document it names, by its path, or one it writes for the builder, by the source under `BRIEF`
+// that writes it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum Pointed {
+    // the bytes a document tells
+    Document(u64),
+    // the letters of the source's own words, spaces not counted: the file itself is made anew for each builder
+    Written(u64),
 }
 
 #[derive(Debug, Default)]
@@ -77,8 +93,14 @@ pub(super) fn steps(root: &Path) -> Result<Ran, String> {
         return Err(format!("no step was found in the recipe of make builder-checks, or none under {HAND_IN}: what is read there has moved, so mend {}\n", file!()));
     }
     let mut brief = read(&root.join(format!("{BRIEF}.rs")))?;
+    let mut points = pointed(root, &brief);
     for f in files(&root.join(BRIEF), ".rs") {
-        brief += &read(&f)?;
+        let text = read(&f)?;
+        if !f.ends_with(OF_A_KIND) {
+            points.extend(pointed(root, &text));
+        }
+        points.extend(written(root, &f, &text));
+        brief += &text;
     }
     let spoken: String = brief
         .lines()
@@ -87,6 +109,7 @@ pub(super) fn steps(root: &Path) -> Result<Ran, String> {
     let told = Told {
         commands: commands(&spoken),
         bytes: None,
+        points,
     };
     ran.told.insert("brief".to_owned(), told);
     let mut docs = files(&root.join(READ), ".md");
@@ -113,7 +136,48 @@ pub(super) fn page(text: &str) -> Told {
     Told {
         commands: commands(text),
         bytes: Some(told_bytes(text)),
+        points: BTreeMap::new(),
     }
+}
+
+// The code of a source, its comments and the tests at its end left out.
+fn code(text: &str) -> String {
+    let own = text.split("#[cfg(test)]\nmod tests {").next();
+    l7r_gate_comments::comment_form::strip(own.unwrap_or_default()).unwrap_or_default()
+}
+
+// The documents a source of the brief names, but for the pages every builder reads, which have rows of their own.
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+fn pointed(root: &Path, text: &str) -> BTreeMap<String, Pointed> {
+    let named = found(r"\b(docs/[\w/.-]+?\.md)\b", &code(text));
+    let ours = named.into_iter().filter(|p| !is_read(p));
+    ours.map(|p| {
+        let text = std::fs::read_to_string(root.join(&p)).unwrap_or_default();
+        (p, Pointed::Document(told_bytes(&text)))
+    })
+    .collect()
+}
+
+// The file the source at `f` writes for a builder, if it writes one, with the words of the source and of the modules under it.
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+fn written(root: &Path, f: &Path, text: &str) -> Option<(String, Pointed)> {
+    let own = code(text);
+    if found(r"\b(write\w*|create|rename)\(", &blanked(&own)).is_empty() {
+        return None;
+    }
+    let mut letters = words(&own);
+    for part in files(&f.with_extension(""), ".rs") {
+        letters += words(&code(&std::fs::read_to_string(part).unwrap_or_default()));
+    }
+    let name = f.strip_prefix(root.join(BRIEF)).unwrap_or(f);
+    Some((name.display().to_string(), Pointed::Written(letters)))
+}
+
+// The letters in the strings of `code`.
+fn words(code: &str) -> u64 {
+    let blank = blanked(code);
+    let said = code.chars().zip(blank.chars()).filter(|(c, b)| c != b);
+    said.count() as u64
 }
 
 // The bytes of `text` without its lines that only cite a process decision.
@@ -148,18 +212,28 @@ fn expanded(root: &Path) -> Result<String, String> {
     Ok(String::from_utf8_lossy(&done.stdout).into_owned())
 }
 
-// The steps of an expanded recipe: each verb it asks of the gate, those of its `for step in` list, and each other script.
+// The line that writes the log the day's costs are read from: this check's own instrument.
+const LOG: &str = "measure event-log";
+
+// The steps of an expanded recipe: each verb it asks of the gate, whatever part of the gate answers it, those of its `for step in` list,
+// and each other script.
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
 fn recipe(text: &str) -> BTreeSet<String> {
-    // the gate is asked by its path, or through a function of the recipe that hands its words on to it
-    let mut askers = vec![r#""\$g""#.to_owned()];
+    // the gate is asked by its path, or through a function of the recipe that hands its words on to it; a body may hold `}` of its own
+    let mut askers = vec![r#""\$g""#.to_owned(), r#"l7r-gate\.sh"?"#.to_owned()];
     askers.extend(
-        found(r#"\b(\w+)\(\) *\{[^}]*"\$g" "\$@""#, text)
+        found(r#"\b(\w+)\(\) *\{(?:(?!\(\) *\{).)*?"\$g" "\$@""#, text)
             .iter()
             .map(|f| format!(r"\b{f}")),
     );
-    let asked = format!("(?:{}) ((?:rust|check) [a-z][a-z-]*)", askers.join("|"));
+    // a verb whose second word is a variable is the `for` list's, below
+    let asked = format!(
+        r"(?:{}) ([a-z][a-z-]*(?: [a-z][a-z-]*)?)(?![a-z-]| \$)",
+        askers.join("|")
+    );
     let mut out: BTreeSet<String> = found(&asked, text)
         .into_iter()
+        .filter(|s| s != LOG)
         .map(|s| format!("builder-checks: {s}"))
         .collect();
     for listed in found(r#"for step in ((?:"[^"]*" *|[a-z-]+ *)+);"#, text) {
@@ -223,6 +297,7 @@ mod tests {
         words.iter().map(|w| (*w).to_owned()).collect()
     }
 
+    // Asserts BUILDER_STEP_WEIGHED.row_judged.
     #[test]
     fn a_recipe_s_verbs_its_listed_steps_and_its_other_scripts_are_its_steps() {
         let text = "g=\"$top/scripts/gates/l7r-gate.sh\"; \"$g\" rust format --changed; X=1 \"$g\" check file-scale .; \\\n\
@@ -238,6 +313,7 @@ mod tests {
         assert_eq!(recipe(text), want);
     }
 
+    // Asserts BUILDER_STEP_WEIGHED.row_judged.
     #[test]
     fn a_hand_in_s_timed_steps_parts_and_refusals_are_its_steps_and_a_comment_s_are_not() {
         let text = "// stepped(f, \"told\", began, 0);\nsuper::stepped(hand.f, \"carry\", began, 0);\nlined(f, \"base\", || x)\n\
@@ -252,6 +328,7 @@ mod tests {
         assert!(hand_in(text, true).contains("builder-done: ask md_size"));
     }
 
+    // Asserts BUILDER_STEP_WEIGHED.row_judged.
     #[test]
     fn a_text_s_commands_are_those_in_code() {
         let text = "Run `make decide`, `timeout 170 make\nplan-delta F=1`, and make none of it.";

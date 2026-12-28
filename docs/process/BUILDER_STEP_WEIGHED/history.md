@@ -75,3 +75,18 @@
   brief and a new step of the hand-in are still met at promotion (S1958).
 - **Reopens**: a promotion red over a page whose builder was told and went on, twice in a week: the note is not read.
 - **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2208-promotion-reds/results.md`.
+
+## 2026-12-27: an ask in a file the brief points to is a step (S1913)
+
+- **Weighed**: a further attempt after 516 T08, not enough because nothing enforced the rule: it says that what a builder is told to read is
+  a step, and the check read commands and known pages alone. The ways: the brief's commands alone, as it stood; the bytes of all the brief's strings; or the files it points to, each with its size.
+- **Taken**: the last, in `row_judged`. On 2026-12-26 the reader refused 529 T01's step, its repair (r729, e0d970ce12) took the command's
+  name out of the file the brief writes, and the check went green with the ask still made. Run on that commit, the old check is green
+  and the new one red on `rule.rs`. The two files pointed to today stood before the check could see them, so the brief's row states their
+  sizes with no new verdict.
+- **Taken**: every verb the recipe of `make builder-checks` asks of the gate is a step, not `rust` and `check` alone. The check had also
+  stopped seeing the verbs asked through the recipe's own function, since that function's body came to hold a `}`: eight listed steps were
+  noted as run no longer, and a ninth added the same way would have passed.
+- **Rejected**: all the brief's strings, most of which are refusals said to the session. The documents a procedure names: they reach the
+  builders of that kind alone, in place of the default's steps.
+- **Reopens**: an ask that reached builders by a file this does not see, or one made of more builders with no new words, which it cannot see.
