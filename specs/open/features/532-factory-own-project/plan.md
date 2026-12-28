@@ -4,9 +4,9 @@
 
 ## Summary
 
-One new crate of the gate reads three committed lists - the sides, the hand placings and the words - and gives every file, process decision
-and open task its side and its ties. `make split-count` prints the counts, and a check in `make quick` asks the same code about the lines a
-change adds. This plan covers stages 1 and 2 alone; stage 1's counts bring the amendment that plans stages 3 to 5.
+One new crate of the gate reads the committed lists - the sides, the hand placings and the words - and gives every file, process decision
+and open task its side and its ties. `make split-count` prints the counts, and a step of `make builder-checks` asks the same code about the
+lines a change adds. This plan covers stages 1 and 2 alone; stage 1's counts bring the amendment that plans stages 3 to 5.
 
 ## Rules Check
 
@@ -24,9 +24,9 @@ come to disagree about what a tie is. Turned down: a one-off script for stage 1,
 
 ### D2 The lists are data, read from the tree judged (T01, T03, T04, T06; FR-004, FR-011, FR-013)
 
-Three files in one folder, `.settings/split/`: path patterns with their side; hand placings, each with its reason; and the words. A wrong
-side or word is corrected there, with its reason. All are read when the program runs, never compiled in, so an older build of the tool still judges a tree by that tree's own lists.
-The folder is on the project settings' side, so the map words in it are not ties.
+The folder `.settings/split/` holds the path patterns with their side, the hand placings, each with its reason, and the words. A wrong side
+or word is corrected there, with its reason. All are read when the program runs, never compiled in, so an older build of the tool still
+judges a tree by that tree's own lists. The folder is on the project settings' side, so the map words in it are not ties.
 
 ### D3 How a side is found (T01, T02, T04; FR-001 to FR-005)
 
@@ -57,13 +57,16 @@ that only moved, as `house_style_delta.rs` does.
 
 ### D5 The check's tests use a made-up project (T06; FR-014)
 
-The planted ties stand in a small made-up tree with its own three lists, whose words are none of the map project's, so the check does not
+The planted ties stand in a small made-up tree with its own lists, whose words are none of the map project's, so the check does not
 refuse its own tests. Reading the lists from the tree judged (D2) makes this possible.
 
-### D6 The check runs in `make quick` and at the push (T06; FR-009, FR-012)
+### D6 The check is a step of `make builder-checks` (T06; FR-009, FR-012)
 
-That is where the other checks on a change's added lines run. It is not made a step of promotion: `CHECK_RUN_AT_LATEST_STAGE` allows that
-only for a fault shown to keep breaking `develop`. If the count shows ties still being added (SC-003), that is the ground to move it.
+That is what every builder runs before handing in; `make quick` they do not run, and the push's checks are switched off now, so in either
+place nothing would enforce FR-009. It reads the change's added lines in code files alone. It has its row in
+`rust/gate/crates/checks/builder-steps.json`, which says a run should take under 0.1 processor seconds (GUESS), and `builder-step-check`
+judges that row before the step goes in (`BUILDER_STEP_WEIGHED.row_judged`). It never turns a promotion red: a tie that slips through shows
+at the next count (SC-003).
 
 ## Tasks
 
@@ -74,6 +77,6 @@ only for a fault shown to keep breaking `develop`. If the count shows ties still
 | T03 the ties counted by kind | FR-006, FR-007 | the six kinds with their counts, the fifth as candidates, and each tie's file and line on request; `building_maps` shows as built on factory code, and `checks` as built on the research tools | T01 |
 | T04 the unplaced placed and the fifth kind marked by hand, and the sort checked | FR-004 to FR-006, SC-001 | nothing unplaced and no candidate unmarked; 50 items drawn at random and read, with the number found wrong | T02, T03 |
 | T05 stage 3 estimated | FR-008, SC-002 | the GM has the counts and, for each kind of tie, how it would be removed, in how many tasks and on what ground | T04 |
-| T06 new ties refused | FR-009 to FR-014, SC-003 | a planted tie of each of the three kinds and an unplaced new code file refused; a clean factory change, one that uses `.map(`, a map change and an unplaced new document passed | T04 |
+| T06 new ties refused | FR-009 to FR-014, SC-003 | a planted tie of each of the three kinds and an unplaced new code file refused; a clean factory change, one that uses `.map(`, a map change and an unplaced new document passed; the step's row in `builder-steps.json` adopted by `builder-step-check` | T04 |
 
 FR-015 needs no task: nothing in stages 1 and 2 pauses a builder.

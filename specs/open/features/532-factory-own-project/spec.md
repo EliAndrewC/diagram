@@ -98,8 +98,8 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 
 - The kinds of tie in FR-006 are the session's.
 - An item has one side, by its main use, rather than a fourth side for mixed ones (FR-005).
-- The check reads code alone, tests included: programs, scripts and make files. Process decisions and documents are counted in stage 1 and
-  mended in stage 3, but a new tie in one is not refused, since the proposal says "code".
+- The check reads code alone, tests and comments included: programs, scripts and make files. Process decisions and documents are counted in
+  stage 1 and mended in stage 3, but a new tie in one is not refused, since the proposal says "code".
 - The check has no escape (FR-013); a wrong side or word is corrected instead.
 - How the history goes along is left to stage 5's plan. This repository's own history is not rewritten either way
   (`HISTORY_NEVER_REWRITTEN`).
@@ -110,3 +110,4 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
   wrong words; unplaced new code files alone), applied, with the name `karo`.
 - 2026-12-28, round 2: FAITHFUL.
 - 2026-12-28, after round 2: SC-007 added on the GM's words of that day; round 2's FAITHFUL does not cover it.
+- 2026-12-28, after round 2: comments named in Choices beside tests, by the coordinating session's ruling.
