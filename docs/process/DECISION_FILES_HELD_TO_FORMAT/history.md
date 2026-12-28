@@ -176,3 +176,14 @@
 - **Taken**: `two_fix_rounds` as it stands. Words that stand whole in the judged run's text of the file are one passage; others are split as before.
 - **Rejected**: a narrower pattern for the joint: the line alone cannot say whose quotation it is, and the judged text can.
 - **Reopens**: a third run's finding on text a fix wrote put to the arbiter for a phrase inside it.
+
+## A rule's full name made bare by the check (2026-12-27, S2221)
+
+- **Weighed**: a first attempt at why builders run `make builder-checks` again: 182 of 2,131 runs stopped before compiling, 75 of them for a test
+  naming no rule and 30 for a rule named in full in its own decision's files.
+- **Taken**: `reviewed_by_another`: the full name is always mended by the same edit, so `make builder-checks` makes it. `tests_name_their_rule`
+  as it stands: which rule a test asserts takes judgment, so the builders' rules now say the line to write before the first run.
+- **Rejected**: the check writing the `Asserts` line too: a card names several rules, and a guessed one would be a false claim.
+- **Reopens**: over 10 in 100 builder sessions still refused for a test naming no rule, 64 of 387 in that count (the bar is a GUESS).
+- **Measurements**: the runs that stopped, by what refused.
+  - `measurements/2026-12-27/s2221-check-reds/` - the counts, and the script that takes them again.

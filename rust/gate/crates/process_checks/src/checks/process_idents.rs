@@ -34,7 +34,7 @@
 // check refuses one missing or stale for a new-layout ident (`refs.rs`). `--refresh-work BASE` writes those a hand-in's work moves
 // ([`refresh_since`]).
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -58,6 +58,7 @@ mod measurement;
 mod named;
 mod of_ident;
 mod owed;
+mod own_rules;
 mod refs;
 mod replaced;
 mod review;
@@ -431,6 +432,8 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 // reads for it nothing. `make builder-checks` therefore asks no `--refresh-work` before it. An integrate repair's hand-in writes no
 // list, and has its own from this run.
 //
+// So is a rule named in full in its own decision's files, which it writes bare (`own_rules.rs`).
+//
 // The references are judged over the files the change can move and no others (`Scan::read`), and an ident's own files, references and
 // tests only where the change reaches that ident (`refs::judged`): a builder waits on this at every check. The settings are
 // read so too (`settings::for_delta`). What stands elsewhere is therefore not counted.
@@ -439,6 +442,11 @@ fn delta(root: &Path) -> Outcome {
     let base = super::delta_base(root);
     let (changed, placed) = match changed_since(root, &base) {
         Ok(both) => both,
+        Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
+    };
+    // written before anything is judged, so that every reader below meets the file as it now stands
+    let bared = match own_rules::settle(root, &changed) {
+        Ok(done) => done,
         Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
     };
     let verdict = specs_alone::judged(root, &base).unwrap_or_else(|| {
@@ -463,9 +471,10 @@ fn delta(root: &Path) -> Outcome {
         .filter(|p| named(p, &files) || (p.contains(&stated) && named(p, &tests)))
         .collect();
     mine.extend(&bare);
-    let wrote: String = wrote
+    let wrote: String = bared
         .iter()
-        .map(|rel| format!("{WRITTEN}{rel}\n"))
+        .map(|rel| format!("{WRITTEN}{rel} (its own decision's rules, now bare)\n"))
+        .chain(wrote.iter().map(|rel| format!("{WRITTEN}{rel}\n")))
         .collect();
     let counts = format!(
         "in the delta's {} file(s); what stands elsewhere is the landing's",

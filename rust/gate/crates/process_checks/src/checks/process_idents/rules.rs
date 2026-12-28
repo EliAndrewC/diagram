@@ -6,7 +6,8 @@
 // - a rule name not of the form, a name used twice, a list line opening `- (<one letter>)`;
 // - an `<IDENT>.<rule>` that names no rule of the ident, anywhere in the tree outside `specs/`, in a file git tracks or would
 //   (`refs.rs`'s one `git grep` a run finds them);
-// - an `<IDENT>.<rule>` inside the ident's own directory, `refs.json` aside, which lists them in full.
+// - an `<IDENT>.<rule>` inside the ident's own directory, `refs.json` aside, which lists them in full; the delta form writes it bare
+//   itself in a file the change holds (`own_rules.rs`).
 //
 // Not asked: the process claims' index, whose rows are recorded verdicts. Each quotes the citation it judged, by the rule's name of that day, and
 // only the next claims round writes it again, so a rule renamed would be refused where no builder may mend it. The citation itself is asked
@@ -80,6 +81,14 @@ pub(super) struct Reference {
 // letter, digit or `_` either side, its rule every lowercase letter, digit and `_` that follows. It is found here because one grep
 // serves every ident of a run. A file's name, `<IDENT>.json`, is no rule.
 pub(super) fn in_line(name: &str, text: &str) -> Vec<String> {
+    spans(name, text)
+        .into_iter()
+        .map(|s| text[s].to_owned())
+        .collect()
+}
+
+// Where each of [`in_line`]'s stands in `text`, in order.
+pub(super) fn spans(name: &str, text: &str) -> Vec<std::ops::Range<usize>> {
     let part = |b: u8| b.is_ascii_alphanumeric() || b == b'_';
     let bytes = text.as_bytes();
     let mut found = Vec::new();
@@ -96,7 +105,7 @@ pub(super) fn in_line(name: &str, text: &str) -> Vec<String> {
             && !bytes.get(end).is_some_and(|b| part(*b))
             && !EXTENSIONS.contains(&rule)
         {
-            found.push(text[at..end].to_owned());
+            found.push(at..end);
         }
     }
     found

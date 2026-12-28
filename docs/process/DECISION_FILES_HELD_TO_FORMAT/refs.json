@@ -66,6 +66,10 @@
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/own_rules.rs",
+      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.specs_left_out"
     },
@@ -131,11 +135,13 @@
     "rust/gate/crates/lane/src/flow/tests/hand_in_green.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/format.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/later.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/own_rules.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/format.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/later_run.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/own_rules.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/refresh.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/refs.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/tested.rs",
@@ -174,6 +180,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "S1951"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": "S2221"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
@@ -296,6 +306,10 @@
       "name": "S1420"
     },
     {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "S2221"
+    },
+    {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",
       "name": "docs/process/audits"
     },
@@ -386,6 +400,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-4.md",
       "name": "483 T24"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-27/s2221-check-reds/results.md",
+      "name": "S2221"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",
@@ -494,6 +512,10 @@
       "rule": "DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/own_rules.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.specs_left_out"
     },
@@ -516,6 +538,10 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/later_run.rs",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/own_rules.rs",
+      "rule": "DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/refresh.rs",
