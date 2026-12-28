@@ -1,3 +1,11 @@
+## The designated set read everything again for each task (2026-12-28, S2720, `designated_only`)
+
+- **Weighed**: a further attempt after S2698, S2711 and S2718, not enough because each mended the part of the listing's time its timers named.
+- **Rejected**: the set kept between commands, for S2698's reason.
+- **Taken**: boxes, last briefs and `lands before` lines found once, patterns given only lines that can match, and git asked of open tasks' hand-ins
+  alone: 16.2 to 8.5 billion instructions on unoptimized builds, `rev-list` 317 to 112 ms a listing. The release build's time after: not measured.
+- **Reopens**: a `make designate` of over 1.15 s (a GUESS) on develop's release build at a load under 20.
+
 ## The designation's listing ranked the queue for one task (2026-12-28, S2718, `designated_for_a_goal`)
 
 - **Weighed**: a further attempt at the listing's time after S2698 and S2711, not enough because each mended another part of it. The ranking

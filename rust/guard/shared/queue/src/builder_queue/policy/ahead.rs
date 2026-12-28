@@ -40,10 +40,34 @@ pub type Open = Vec<(String, String)>;
 // A feature's open boxes by its key; `None` where no such feature is.
 pub type Load<'a> = &'a dyn Fn(&str) -> Option<Open>;
 
+// PROCESS: `POOL_TREES_KEPT_BUSY.designated_only`
+// A feature's open boxes as one load gave them, with what each asker looks for in them found once: the designated walk asks for hundreds of
+// tasks, and looked through every line again for each (S2720).
+struct Boxes {
+    open: Open,
+    // Where each id's box is, by its [`id_key`]: the first, where two write one id.
+    at: BTreeMap<String, usize>,
+    // The boxes whose line says it lands before another.
+    before: Vec<usize>,
+}
+
+impl Boxes {
+    fn of(open: Open) -> Self {
+        let mut at = BTreeMap::new();
+        for (n, (id, _)) in open.iter().enumerate() {
+            at.entry(id_key(id)).or_insert(n);
+        }
+        // the plain words are looked for, for speed: a line without them cannot match [`BEFORE`]
+        let says = |n: &usize| open[*n].1.contains("lands before ");
+        let before = (0..open.len()).filter(says).collect();
+        Self { open, at, before }
+    }
+}
+
 // The features' lines, each feature read once through `load`.
 pub struct Lines<'a> {
     load: Load<'a>,
-    read: BTreeMap<String, Open>,
+    read: BTreeMap<String, Boxes>,
     // The features in play, whose lines are read for one that lands before a task.
     pub keys: BTreeSet<String>,
 }
@@ -60,19 +84,20 @@ impl<'a> Lines<'a> {
 
     // The open boxes of the feature `key`, read once.
     pub fn open(&mut self, key: &str) -> &Open {
+        &self.boxes(key).open
+    }
+
+    fn boxes(&mut self, key: &str) -> &Boxes {
         let load = self.load;
         self.read
             .entry(key.to_owned())
-            .or_insert_with(|| load(key).unwrap_or_default())
+            .or_insert_with(|| Boxes::of(load(key).unwrap_or_default()))
     }
 
     // The open box of `key` whose id is `id`'s, as its line writes the id, with the line's rest.
     pub fn boxed(&mut self, key: &str, id: &str) -> Option<(String, String)> {
-        let own = id_key(id);
-        self.open(key)
-            .iter()
-            .find(|(o, _)| id_key(o) == own)
-            .cloned()
+        let boxes = self.boxes(key);
+        boxes.at.get(&id_key(id)).map(|n| boxes.open[*n].clone())
     }
 
     // What `key`'s `id` waits on directly, in the order read, each as its feature, id and why: its line's wait clause, `after`,
@@ -114,10 +139,13 @@ impl<'a> Lines<'a> {
                 }
             }
         }
-        for rx in [&*AFTER, &*ONCE] {
-            for c in rx.captures_iter(title).map_while(Result::ok) {
-                let k = own(&of(c.get(1)), &c[2]).0.to_owned();
-                out.push((k, c[2].to_owned(), c[0].to_owned()));
+        for (rx, word) in [(&*AFTER, "after "), (&*ONCE, "once ")] {
+            // neither pattern spans lines, so only a line that can match is given to it
+            for l in title.lines().filter(|l| names_after(l, word)) {
+                for c in rx.captures_iter(l).map_while(Result::ok) {
+                    let k = own(&of(c.get(1)), &c[2]).0.to_owned();
+                    out.push((k, c[2].to_owned(), c[0].to_owned()));
+                }
             }
         }
         // a task that is a file of its own names what it waits on outside its feature by its whole id (498 T24)
@@ -136,12 +164,8 @@ impl<'a> Lines<'a> {
         let mut keys = self.keys.clone();
         keys.insert(key.to_owned());
         for k in &keys {
-            // the plain words are looked for first, for speed: a line without them cannot match
-            for (o, t) in self
-                .open(k)
-                .iter()
-                .filter(|(_, t)| t.contains("lands before "))
-            {
+            let boxes = self.boxes(k);
+            for (o, t) in boxes.before.iter().map(|n| &boxes.open[*n]) {
                 let before = BEFORE
                     .captures_iter(t)
                     .map_while(Result::ok)
@@ -157,6 +181,15 @@ impl<'a> Lines<'a> {
             }
         }
     }
+}
+
+// Whether `line` holds `word` right before what may open a task's name (`T5`, `S7`, `470 T59`, `F470.T59`): a cheap look before [`AFTER`]
+// and [`ONCE`], which step through a finished task's whole text (S2720).
+fn names_after(line: &str, word: &str) -> bool {
+    line.match_indices(word).any(|(n, _)| {
+        let next = line.as_bytes().get(n + word.len());
+        next.is_some_and(|b| b.is_ascii_digit() || b"FST".contains(b))
+    })
 }
 
 // Whether `c`, the task a line of the feature `k` names with its feature's number or none, is `key`'s `id`: bare, it is `k`'s own, or a

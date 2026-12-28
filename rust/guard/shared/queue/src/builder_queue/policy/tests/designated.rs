@@ -285,6 +285,46 @@ fn a_wait_on_a_whole_id_is_read() {
     assert_eq!(on, ["480 T3", "500 T5", "490 T4"]);
 }
 
+// A finished task's whole text is read for what it waited on, line by line. Would catch: a wait past the text's first line lost, one beside
+// words that name no task, or a name read across the end of a line.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn a_wait_is_read_on_any_line_of_a_text() {
+    let mut lines = Lines::new(&|_| None);
+    let said = lines.said(
+        "470",
+        "x\nafter all of it, after S7 and\nonce T8 lands; once Fred is in, after 490 T9\nlooked at after\nT10, after",
+    );
+    let on: Vec<String> = said.iter().map(|(k, t, _)| format!("{k} {t}")).collect();
+    assert_eq!(on, ["standalone S7", "490 T9", "470 T8"]);
+}
+
+// Would catch: a box not found by its id written another way, the later of two that write one id taken, or a line that lands before a task
+// lost from the lines looked through.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn a_box_is_found_by_its_id_and_the_first_of_two_is_taken() {
+    let load = |key: &str| {
+        let line = |id: &str, text: &str| (id.to_owned(), text.to_owned());
+        (key == "470").then(|| {
+            vec![
+                line("T05", "the first"),
+                line("T5", "the second"),
+                line("T6", "lands before T5"),
+                line("T7", "lands before noon"),
+            ]
+        })
+    };
+    let mut lines = Lines::new(&load);
+    let first = Some(("T05".to_owned(), "the first".to_owned()));
+    assert_eq!(lines.boxed("470", "T5"), first);
+    assert_eq!(lines.boxed("470", "S5"), None);
+    assert_eq!(lines.boxed("480", "T5"), None);
+    let ahead = lines.ahead("470", "T5");
+    let on: Vec<String> = ahead.iter().map(|(k, t, _)| format!("{k} {t}")).collect();
+    assert_eq!(on, ["470 T6"]);
+}
+
 // Would catch: a task under way dropped with its feature, one nobody is at kept in, and what comes of a finishing one taken in.
 // Asserts POOL_TREES_KEPT_BUSY.designated_only.
 #[test]

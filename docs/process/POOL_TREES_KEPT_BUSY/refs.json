@@ -278,6 +278,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/ahead.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.designated_only`"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/designated.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.designated_only`"
     },
@@ -640,6 +644,7 @@
     "rust/guard/shared/queue/src/builder_queue/facts/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/hold_on/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/idle.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/ahead.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/designated.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/early.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/early/tests.rs",
@@ -2011,6 +2016,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S2718"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S2720"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -3753,6 +3762,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/idle.rs",
       "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/policy/ahead.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.designated_only"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/designated.rs",

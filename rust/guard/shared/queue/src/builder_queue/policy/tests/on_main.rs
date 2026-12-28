@@ -178,6 +178,48 @@ fn prose_quoting_closes_or_and_names_no_task_built_inside_the_hand_in() {
     assert_eq!(t("x\n\nBuilt here: T5 - the half\n").len(), 1);
 }
 
+// Would catch: git asked where the hand-in of every finished task of an open feature stands, over 2,000 of them on 2026-12-28, or one that
+// built an open task inside another's hand-in left out.
+// Asserts TASK_TICK_BRANCH.done_on_develop.
+#[test]
+fn git_is_asked_where_the_hand_ins_of_open_tasks_stand_and_no_others() {
+    let (_dir, clone) = world("asked-place", &format!("462 all{WORDS}\n"));
+    let own = commit(&clone, "462 T1: its own");
+    let finished = commit(&clone, "462 T2: finished");
+    let around = commit(&clone, "462 T3: finished\n\nBuilt here: T4 - beside it\n");
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let log = [
+        done("462 T1", &own),
+        done("462 T2", &finished),
+        done("462 T3", &around),
+    ];
+    put(&clone.join(".git/builder-pool.log"), &log.concat());
+    let open_of = |k: &str| match k {
+        "462" => vec!["T1".to_owned(), "T4".to_owned()],
+        _ => Vec::new(),
+    };
+    let walked = std::rc::Rc::new(std::cell::RefCell::new(Vec::new()));
+    let seen = std::rc::Rc::clone(&walked);
+    let answers = std::rc::Rc::new(move |cmd: &std::process::Command, _: &str| {
+        let args: Vec<_> = cmd.get_args().map(|a| a.to_string_lossy()).collect();
+        if args.iter().any(|a| a == "rev-list") {
+            seen.borrow_mut()
+                .extend(args.iter().map(ToString::to_string));
+        }
+        None
+    });
+    let before = l7r_os::spawn::answering(Some(answers));
+    let owed = crate::builder_queue::policy::on_main::read(&clone, &clone.join(".git"), &open_of);
+    l7r_os::spawn::answering(before);
+    let got: Vec<String> = owed.iter().map(super::super::on_main::Owed::name).collect();
+    assert_eq!(got, ["462 T1", "462 T4"]);
+    let asked = |c: &String| walked.borrow().contains(c);
+    assert_eq!(
+        (asked(&own), asked(&finished), asked(&around)),
+        (true, false, true)
+    );
+}
+
 // A hand-in ejected from staging by a revert, both of them then on origin/main, is not on main for this rule: its task is offered,
 // not owed its tick.
 // Asserts TASK_TICK_BRANCH.done_on_develop.

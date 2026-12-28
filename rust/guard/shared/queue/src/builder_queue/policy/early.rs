@@ -13,6 +13,7 @@
 // minutes, and each builder stops for the same reason.
 
 use std::cell::{OnceCell, RefCell};
+use std::collections::HashMap;
 use std::path::Path;
 
 use l7r_records::features::tasks::{all_ticked, TextsAt};
@@ -134,7 +135,12 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<(Early, Option<f6
     let briefs = OnceCell::new();
     let briefed = |m: &Value, name: &str| {
         let common = super::super::common_of(clone);
-        let read = || l7r_lane::lane_log::kept::pool_lines(&common, &["\"brief\""]);
+        let read = || {
+            last_briefs(&l7r_lane::lane_log::kept::pool_lines(
+                &common,
+                &["\"brief\""],
+            ))
+        };
         briefed_since(m, briefs.get_or_init(read), name)
     };
     moves(lines)
@@ -145,20 +151,31 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<(Early, Option<f6
         .collect()
 }
 
-// Whether the pool log's lines `briefs` hold a brief of the task `name` made after move `m`: its hold was an earlier builder's. A lane
-// repair's brief names the tasks it repairs, and is none of theirs.
-fn briefed_since(m: &Value, briefs: &[Value], name: &str) -> bool {
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
-    let of_it = |l: &Value| {
+// When each task was last briefed (epoch seconds), by its name, in the pool log's lines `briefs`. A lane repair's brief names the tasks it
+// repairs, and is none of theirs. Gathered in one pass: asked move by move, each looked through every brief again (S2720).
+fn last_briefs(briefs: &[Value]) -> HashMap<String, f64> {
+    let mut last = HashMap::new();
+    for l in briefs
+        .iter()
+        .filter(|l| l["event"] == "brief" && l["repair"].is_null())
+    {
         let holder = l["detail"].as_str().and_then(|d| d.split_once(' '));
-        let (Some((key, ids)), Some((k, id))) = (holder, name.split_once(' ')) else {
-            return false;
-        };
-        key == k && ids.split(',').any(|i| i == id)
-    };
-    let of_it = |l: &&Value| l["event"] == "brief" && l["repair"].is_null() && of_it(l);
-    let last = briefs.iter().filter(of_it).filter_map(at).last();
-    last.zip(at(m)).is_some_and(|(brief, hold)| brief > hold)
+        if let (Some((key, ids)), Some(at)) = (holder, at(l)) {
+            last.extend(ids.split(',').map(|id| (format!("{key} {id}"), at)));
+        }
+    }
+    last
+}
+
+// Whether the task `name` was last briefed after move `m`: its hold was an earlier builder's.
+fn briefed_since(m: &Value, last: &HashMap<String, f64>, name: &str) -> bool {
+    let brief = last.get(name).copied();
+    brief.zip(at(m)).is_some_and(|(brief, hold)| brief > hold)
+}
+
+// The time of the log line `l`, in epoch seconds.
+fn at(l: &Value) -> Option<f64> {
+    l["utc"].as_str().and_then(l7r_os::iso::parse)
 }
 
 // Whether the task `name` reads differently under `clone` than move `m` kept; not where the move kept nothing or the task cannot be
@@ -194,11 +211,10 @@ pub fn waited(common: &Path, name: &str, since: f64) -> bool {
     let token = format!("\"{EARLY}\"");
     let mut lines = l7r_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]).to_vec();
     lines.retain(|l| l["task"] == name);
-    let at = |m: &&Value| m["utc"].as_str().and_then(l7r_os::iso::parse);
     let clone = l7r_lane_facts::knobs::clone_of(common);
     moves(&lines)
         .first()
-        .and_then(at)
+        .and_then(|m| at(m))
         .is_some_and(|t| t >= since)
         && standing_in(&lines, &clone, l7r_os::iso::now()).is_empty()
 }

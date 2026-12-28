@@ -469,9 +469,9 @@ pub(super) fn read_from(
     let lane = unmooted(lane, pool);
     // every id of a spanning fix-up's features, open or ticked
     let known = known(clone, &ours, &messages, &spans, &open);
-    let at = placed(clone, &messages, &lane);
     // both rules read a rest's box in its own feature, so both take the wide map
     let open = wide(open, &ours, &messages, open_of);
+    let at = placed(clone, asked(&ours, &open, &messages), &lane);
     (
         owed(&ours, &open, &messages, &at, &spans, &known),
         left(&ours, &open, &messages, &at),
@@ -631,16 +631,33 @@ fn unmooted(lane: &[serde_json::Value], pool: &[serde_json::Value]) -> Vec<serde
         .collect()
 }
 
-// WHERE EACH HAND-IN STANDS: the commits of `messages` (those the clone holds) on [`MAIN`], else [`DEVELOP`], else [`STAGING`]
+// THE HAND-INS WHOSE PLACE IS ASKED: the commits of `ours` that `messages` holds (those the clone has) and that own or name as built inside
+// them a task with an open box, whatever feature a bare id is read under. [`owed`] and [`left`] look no other up, and the finished tasks'
+// hand-ins, nearly all of them, made each branch's walk long (S2720).
+fn asked<'a>(
+    ours: &[HandIn],
+    open: &BTreeMap<String, Vec<String>>,
+    messages: &'a BTreeMap<String, String>,
+) -> Vec<&'a String> {
+    let ids: BTreeSet<&str> = open.values().flatten().map(String::as_str).collect();
+    let wanted = ours.iter().filter_map(|h| {
+        let (commit, text) = messages.get_key_value(&h.commit)?;
+        let own = h.owned().into_iter().map(|(_, t)| t);
+        let mut tasks = own.chain(built_here(text).into_iter().map(|(_, t)| t));
+        tasks.any(|t| ids.contains(t.as_str())).then_some(commit)
+    });
+    wanted.collect::<BTreeSet<_>>().into_iter().collect()
+}
+
+// WHERE EACH HAND-IN STANDS: the commits `left` ([`asked`]) on [`MAIN`], else [`DEVELOP`], else [`STAGING`]
 // (`develop` first, since `staging` holds it and a hand-in on `develop` is owed its tick), by ancestry, less those the lane's log
 // `lane` ejected. Each branch is asked only of the commits the branches before it lack. Where [`MAIN`] cannot be read nothing is
 // placed (the safe side: the task is offered); a missing `staging` or `develop` places nothing on it.
 fn placed(
     clone: &Path,
-    messages: &BTreeMap<String, String>,
+    mut left: Vec<&String>,
     lane: &[serde_json::Value],
 ) -> BTreeMap<String, At> {
-    let mut left: Vec<&String> = messages.keys().collect();
     let mut at = BTreeMap::new();
     // the lane's log indexed once, not once a branch
     let index = l7r_lane::lane_log::Mentions::new(lane);
