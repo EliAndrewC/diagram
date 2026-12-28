@@ -8,7 +8,8 @@
 //    dispatch's tree, `make paperwork-tree`, files as the clone does); on unfinished work; where `staging` does not exist; or while a
 //    check pass of the session's own, older than a day, has no ledger row ([`own_passes`]). The
 //    tick's staged archive writes (`specs/open/features/*/archive/**`, `plan-done.md`, `tasks-done.md`), a staged roll-over that leaves the file
-//    reading the same (`rolled::only`) and a withdrawn task's staged move (`withdrawn::only`) are not unfinished work; any other staged path is.
+//    reading the same (`rolled::only`) and a withdrawn task's staged move (`withdrawn::only`) are not unfinished work; any other staged path is,
+//    but one the index holds stale, which is put right first ([`stale`]).
 // 2. The clone's own changes are committed on its HEAD as `MSG`, refused with none given. They are:
 //    - changes to the files the coordinator keeps by hand (`l7r_paths::coordinator` lists them: a feature's `tasks.md`, `request.md` and
 //      a standalone task's file, the reviewer notes, the review ledger and a few more), and a new one of them under `docs/` (`new_kept`);
@@ -223,6 +224,14 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
         .is_none()
     {
         return Ok(Some(format!("{} is a linked tree, not the clone - a builder's tree hands in by make builder-done; file from the clone, or from a paperwork dispatch's tree (make paperwork-tree FOR=<dispatch>)", tree.display())));
+    }
+    // an entry left in the index by no one, put right before it is taken for somebody's
+    let stale = stale::put_right(tree)?;
+    if !stale.is_empty() {
+        eprintln!(
+            "file-staged: the index held an earlier commit's {}, the file itself HEAD's own: put back to HEAD's",
+            stale.join(", ")
+        );
     }
     // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick
     // a roll-over make task-add staged, the plan read whole unchanged, is no commit somebody began, nor is make task-withdraw's move
@@ -761,6 +770,7 @@ mod replay;
 mod rolled;
 mod scale;
 mod settled;
+mod stale;
 mod steps;
 mod stopped;
 pub mod tick;

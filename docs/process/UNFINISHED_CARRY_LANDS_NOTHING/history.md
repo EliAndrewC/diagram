@@ -170,3 +170,16 @@
 - **Rejected**: the pick taken back: it is a commit, and `HISTORY_NEVER_REWRITTEN` holds.
 - **Rejected**: `MOVED=` and its fellows for `make carry` too: no such end stands in the lane's logs or the builders' reports to 2026-12-28.
 - **Reopens**: a reader follows the printed way and the carry still does not verify with a change truly missing.
+
+## An index left behind is put right (2026-12-28, S2024)
+
+- **Weighed**: twice on 2026-12-26 a note's earlier version stood staged with nobody having staged it, S2000's and S1996's, and the filing
+  after it was refused. A first attempt at this trouble. The cause is in git: `feature.manyFiles`, which the pool sets, skips the hash at the index's end, and by
+  that hash alone a `git status` sees that the index changed since it read it. One that ran across a filing's commit wrote its old copy
+  back. Reproduced on git 2.53.0 with a status held by a slow filter: an earlier version staged with the hash skipped, none with it written.
+  That a status did it on 2026-12-26 is inferred: nothing logs one.
+- **Taken**: `index.skipHash` is set to false beside it (`rust/gate/crates/task_tree/src/builder_tree/large.rs`), which takes the cause away;
+  and `filing_spares_tick` puts such an entry right, for one left before the setting or by another program.
+- **Rejected**: every `git status` run with `--no-optional-locks`: sessions and git's own tools run it too. The filing's repair alone: a
+  commit made by hand meanwhile would still take the old version in.
+- **Reopens**: a filing says it put an index entry back more than once a week (a GUESS), or puts back one somebody had staged.

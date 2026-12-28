@@ -103,3 +103,38 @@ fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
     );
     assert!(!log.iter().any(|r| r["event"] == "owed"));
 }
+
+// AN INDEX LEFT BEHIND BETWEEN TWO NOTES OF ONE TASK: the coordinator's index is put back to the first note's copy by a program that read
+// it before the second was committed. The next note reaches `staging` with both before it, and nothing is left staged.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick.
+#[test]
+fn a_note_is_filed_past_an_index_left_at_an_earlier_note() {
+    let w = World::new("flow-index-left");
+    let c = &w.coordinator;
+    let gate = w.root.parent().unwrap().join("gate.sh");
+    l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
+    let section = w.root.parent().unwrap().join("section.md");
+    std::fs::write(&section, "---\ntype: Lane\n---\n\nWhy.\n").unwrap();
+    let note = |n: &str| {
+        let title = format!("TASK_TITLE={n}");
+        let said = file(c, &gate, &["TASK_FOLD_INTO=S5", &title]);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+    };
+    let said = file(c, &gate, &["--section", section.to_str().unwrap()]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    note("the first");
+    let early = git(c, &["rev-parse", &format!("HEAD:{TASK}")]);
+    note("the second");
+    let entry = format!("100644,{early},{TASK}");
+    git(c, &["update-index", "--cacheinfo", &entry]);
+    note("the third");
+    let on = git(&w.root, &["show", &format!("{STAGING}:{TASK}")]);
+    for n in ["the first", "the second", "the third"] {
+        assert_eq!(
+            on.matches(&format!("folded in: {n}\n")).count() + usize::from(on.ends_with(n)),
+            1,
+            "{on}"
+        );
+    }
+    assert_eq!(git(c, &["status", "--porcelain", "--", "specs"]), "");
+}

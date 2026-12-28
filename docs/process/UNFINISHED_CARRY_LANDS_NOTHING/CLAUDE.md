@@ -7,6 +7,8 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   is no escape: run the command, then land again.
 - `filing_spares_tick`: `make file-staged` asks the same, but passes the archive files a tick staged, a staged roll-over that
   leaves its file reading the same and the move of a task `make task-withdraw` closed, and commits them itself.
+  A staged path nobody staged, an earlier HEAD's copy (of the last 50, a GUESS) where the file on disk is HEAD's own, it puts back to
+  HEAD's in the index, and says so.
 - `carried_by_command`: a builder's commit reaches the tree that carries it by `make carry FROM=<worktree> [COMMIT=<sha>]`, never by
   a hand `git cherry-pick`.
 - `conflict_ruled_or_stopped`: `make carry` keeps both sides where each only added a `specs/open/features/*/tasks.md` list line,

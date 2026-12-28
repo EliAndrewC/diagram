@@ -26,6 +26,10 @@
       "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/stale.rs",
+      "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/tick.rs",
       "citation": "// PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
     },
@@ -79,6 +83,7 @@
     "rust/gate/crates/land_filing/src/file_staged.rs",
     "rust/gate/crates/land_filing/src/file_staged/kept_commits.rs",
     "rust/gate/crates/land_filing/src/file_staged/moving.rs",
+    "rust/gate/crates/land_filing/src/file_staged/stale.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/kept_commits.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/locked.rs",
@@ -328,6 +333,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/moving.rs",
       "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.hand_commit_unheld"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/stale.rs",
+      "rule": "COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",

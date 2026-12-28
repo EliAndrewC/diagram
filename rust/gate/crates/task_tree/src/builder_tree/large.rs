@@ -10,10 +10,13 @@ use std::path::Path;
 use crate::git;
 
 // Each setting, and the value it is set to: `feature.manyFiles` (an index version 4 for a new index, its hash skipped on write, the
-// untracked cache) and the untracked cache by its own name, which the first already turns on: redundant, and kept explicit.
-pub(super) const SETTINGS: [(&str, &str); 2] = [
+// untracked cache), the untracked cache by its own name, which the first already turns on: redundant, and kept explicit; and the hash
+// written after all. By that hash alone a `git status` sees that the index was changed since it read it. Without it, the status writes
+// its old copy back over a commit made meanwhile, and the next filing finds an earlier version of a file staged (S2024).
+pub(super) const SETTINGS: [(&str, &str); 3] = [
     ("feature.manyFiles", "true"),
     ("core.untrackedCache", "true"),
+    ("index.skipHash", "false"),
 ];
 
 // Every setting of [`SETTINGS`] the clone's config does not already hold, written there; a write that fails is left to the next handout,

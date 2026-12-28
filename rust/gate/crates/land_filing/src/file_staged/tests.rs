@@ -718,6 +718,7 @@ mod scale;
 mod set_twice;
 mod settled_alone;
 mod shelf;
+mod stale;
 mod tick;
 mod tick_lookups;
 mod uncommitted;

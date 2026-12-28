@@ -684,6 +684,70 @@ fn a_handout_leaves_the_clone_and_every_pool_tree_with_git_s_large_tree_settings
     );
 }
 
+// Catches git's own fault that leaves a filing's index behind: a `git status` that read the index before a commit changed it, held here
+// by a slow filter, writes its old copy back at its end, and an earlier version of the file stands staged (S2024). Under the pool's
+// settings git sees that the index has moved and writes nothing.
+#[test]
+fn a_status_under_the_pool_s_settings_never_writes_back_an_index_it_read_before_a_commit() {
+    let dir = l7r_os::tempdir::TempDir::new("pool-late-status");
+    let (root, begun, go) = (
+        dir.path().join("r"),
+        dir.path().join("begun"),
+        dir.path().join("go"),
+    );
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q"]);
+    super::large::set(&root);
+    git(&root, &["config", "user.name", "t"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    std::fs::write(root.join(".gitattributes"), "*.slow filter=slow\n").unwrap();
+    std::fs::write(root.join("a.slow"), "x\n").unwrap();
+    std::fs::write(root.join("note.md"), "one\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "one"]);
+    // the filter says it has begun, then waits: the status has read the index by then, and writes it once let go
+    let (b, g) = (begun.display(), go.display());
+    let slow = format!("sh -c ': > {b}; n=0; while [ ! -e {g} ] && [ $n -lt 600 ]; do sleep 0.05; n=$((n+1)); done; cat'");
+    git(&root, &["config", "filter.slow.clean", &slow]);
+    let old = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
+    let file = std::fs::File::options()
+        .write(true)
+        .open(root.join("a.slow"))
+        .unwrap();
+    file.set_modified(old).unwrap();
+    let at = root.clone();
+    let status = std::thread::spawn(move || {
+        l7r_gate_core::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&at)
+                .args(["status", "--short"])
+                .env("GIT_OPTIONAL_LOCKS", "1"),
+        )
+    });
+    let by = std::time::Instant::now() + std::time::Duration::from_secs(30);
+    while !begun.exists() && std::time::Instant::now() < by {
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert!(begun.exists());
+    std::fs::write(root.join("note.md"), "two\n").unwrap();
+    let blob = git(&root, &["hash-object", "-w", "note.md"]);
+    git(
+        &root,
+        &[
+            "update-index",
+            "--cacheinfo",
+            &format!("100644,{blob},note.md"),
+        ],
+    );
+    let tree = git(&root, &["write-tree"]);
+    let made = git(&root, &["commit-tree", &tree, "-p", "HEAD", "-m", "two"]);
+    git(&root, &["update-ref", "HEAD", &made]);
+    std::fs::write(&go, "").unwrap();
+    assert!(status.join().unwrap().unwrap().status.success());
+    assert_eq!(git(&root, &["diff", "--cached", "--name-only"]), "");
+}
+
 // A staged integrate repair's handout stands at `staging` (`at=refs/heads/staging`), builds on no done commit, since for a revert
 // that would be the failing change itself, and runs the land crate's `--keep` door in the tree, its conflict left and said. A door
 // that refuses, or a keep of no form, hands nothing out and holds nothing, cold or warm.
