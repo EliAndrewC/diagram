@@ -1,9 +1,9 @@
 // The process environment as the shared crates' callers read it. A program reads the process's own; a test reads a map of the
 // test's own thread, empty until the test names a variable. So what a session has exported (`L7R_FEATURE_DIRECTORY`, say) never
-// reaches a test, and a test that names a variable never races another. Three variables are exceptions: `HOME` is the process's
+// reaches a test, and a test that names a variable never races another. Four variables are exceptions: `HOME` is the process's
 // where the test names none, because a test's world is built under the real home and temp directory; the guard log's
-// `GUARD_LOG_DIR` falls back to the process's, the crate's shared log (`log::dir`); and `CLONE_SESSIONS_DIR` is a directory that
-// does not exist where the test names neither it nor `HOME` ([`NO_SESSIONS`]).
+// `GUARD_LOG_DIR` falls back to the process's, the crate's shared log (`log::dir`); and `CLONE_SESSIONS_DIR` and `L7R_TOOLS_DIR` are each a
+// directory that does not exist where the test names neither it nor `HOME` ([`NO_SESSIONS`], [`NO_TOOLS`]).
 //
 // TOLD AT RUN TIME, BY NO FEATURE (S1867): a program's `main` says first that it is one ([`started`]), and [`real`] takes any other
 // process for a test, so one build of the shared crates serves the guard's tests, the gate's and every program. Where the file stands
@@ -56,13 +56,18 @@ pub fn opt(name: &str) -> Option<String> {
 // hundred and more, and a test that asked a session's name parsed every one of them and could be answered by one.
 pub const NO_SESSIONS: &str = "/nonexistent/l7r-test-sessions";
 
+// The shared tools' directory of a test that names none: no such directory. The real home's is written anew at each build of develop, at any
+// moment of a test: eleven tests of the kept ranking failed at once when one ended beside them (S2712).
+pub const NO_TOOLS: &str = "/nonexistent/l7r-test-tools";
+
 // An environment variable, read from the test thread's own map; `HOME`, where the test names none, the process's, and
-// `CLONE_SESSIONS_DIR`, where it names neither, [`NO_SESSIONS`].
+// `CLONE_SESSIONS_DIR` and `L7R_TOOLS_DIR`, where it names neither the variable nor `HOME`, [`NO_SESSIONS`] and [`NO_TOOLS`].
 fn held(name: &str) -> Option<String> {
     let named = |n: &str| VARS.with(|v| v.borrow().get(n).cloned());
     named(name).or_else(|| match name {
         "HOME" => std::env::var(name).ok(),
         "CLONE_SESSIONS_DIR" if named("HOME").is_none() => Some(NO_SESSIONS.to_owned()),
+        "L7R_TOOLS_DIR" if named("HOME").is_none() => Some(NO_TOOLS.to_owned()),
         _ => None,
     })
 }
@@ -181,7 +186,7 @@ impl std::fmt::Debug for Rooted {
 
 #[cfg(test)]
 mod tests {
-    use super::{as_program, opt, real, set, started, unset, var, Rooted, NO_SESSIONS};
+    use super::{as_program, opt, real, set, started, unset, var, Rooted, NO_SESSIONS, NO_TOOLS};
     use std::path::Path;
 
     // The sessions directory of a test that names none is one that does not exist, never the real home's; a test that names a home,
@@ -194,6 +199,17 @@ mod tests {
         assert_eq!(opt("CLONE_SESSIONS_DIR"), None);
         set("CLONE_SESSIONS_DIR", "/s");
         assert_eq!(opt("CLONE_SESSIONS_DIR").as_deref(), Some("/s"));
+    }
+
+    // Would catch: a test's verdict moved by a build of the real tools that ends beside it.
+    #[test]
+    fn a_test_reads_no_real_build_of_the_tools() {
+        assert_eq!(opt("L7R_TOOLS_DIR").as_deref(), Some(NO_TOOLS));
+        assert!(!Path::new(NO_TOOLS).exists());
+        set("HOME", "/h");
+        assert_eq!(opt("L7R_TOOLS_DIR"), None);
+        set("L7R_TOOLS_DIR", "/t");
+        assert_eq!(opt("L7R_TOOLS_DIR").as_deref(), Some("/t"));
     }
 
     // `HOME`, where the test names none, is the process's; a test that names it reads its own.

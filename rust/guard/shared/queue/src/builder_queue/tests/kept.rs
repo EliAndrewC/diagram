@@ -303,6 +303,23 @@ fn print_world() -> (TempDir, PathBuf, PathBuf) {
     (dir, clone, common)
 }
 
+// Every file a test's print holds stands in the test's own world, or nowhere.
+// Would catch: a file of the machine's own under the print, the build of the real tools say, whose write beside a run leaves every ranking
+// of these tests unkept (S2712).
+#[test]
+fn a_test_s_print_holds_no_file_of_the_machine_s() {
+    let (_dir, clone, common) = print_world();
+    let print = policy::kept::Print::take(&clone, &common, now());
+    let print = serde_json::to_value(&print).unwrap();
+    let paths = print["paths"].as_array().unwrap();
+    assert!(paths.iter().any(|p| !p[1].is_null()));
+    let outside: Vec<_> = paths
+        .iter()
+        .filter(|p| !p[1].is_null() && !Path::new(p[0].as_str().unwrap()).starts_with(&clone))
+        .collect();
+    assert!(outside.is_empty(), "{outside:?}");
+}
+
 // The print of every input the ranking reads moves with a change to any of them - a spec file, an entry made in a
 // feature or in its plan parts, a new feature, a crate's directory or `Cargo.toml`, a settings file, a reviewer note, the
 // Makefile, each of the common directory's files, a ref moved or made, a runner's lock, a pass lapsing, the clone asked.
