@@ -785,7 +785,9 @@ pub fn archive_finished(dir: &Path) -> Vec<String> {
 }
 
 // What the tick's wording check asks of a section, and of its filing checklist.
-pub use checklist::{answered as checklist_answered, beside_code, lands_code, says_small_change};
+pub use checklist::{
+    answered as checklist_answered, beside_code, code_among, lands_code, says_small_change,
+};
 pub use sections::wording_only as section_wording_only;
 pub use status::section_blocked;
 

@@ -323,6 +323,30 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
     assert!(said.ends_with("then tick"), "{said}");
 }
 
+// Catches a change of comments alone refused as code: at the hand-in the tree is read against its HEAD, at the tick each commit against
+// its own parent.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_checklist_s_task_may_change_comments_alone() {
+    let (_dir, root) = started_before("checklist-comments");
+    let d = root.join("specs/open/features/9001-x");
+    commit_at(&root, "rust/a.rs", "fn a() {}\n");
+    let ticked = |text: &str| {
+        commit_at(&root, "rust/a.rs", text);
+        let own = git(&root, &["rev-parse", "HEAD"]);
+        handed(&root, &[("9001 T01", &own)]);
+        refusal(&root, &d, "T01", Some(CHECKLIST)).unwrap()
+    };
+    let changed = ["rust/a.rs".to_owned()];
+    let ask = || hand_in_refusal(&root, &d, "T01", Some(CHECKLIST), &changed);
+    put(&root, "rust/a.rs", "// why\nfn a() {}\n");
+    assert_eq!(ask(), "");
+    assert_eq!(ticked("// why\nfn a() {}\n"), "");
+    put(&root, "rust/a.rs", "// why\nfn b() {}\n");
+    assert!(ask().contains("but rust/a.rs changed"));
+    assert!(ticked("// why\nfn b() {}\n").contains("but rust/a.rs changed"));
+}
+
 // A task its builder's brief handed out and never started is read from that brief at the tick, whose commits are then those since
 // the brief: no brief names `make task-start`, so a builder cannot be refused for the want of one. A brief of another task or
 // feature, and a brief line with no time, are no start; the task's own start is read before its brief.

@@ -11,6 +11,7 @@ reads = ["docs/process/approach-checklist.md", "docs/process/question-lists/", "
 
 [dependencies]
 fancy-regex = { workspace = true }
+l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
 l7r_gate_tree = { path = "../tree" }
 # the tier review's findings log, which `tier_review_owed` asks at the push (464 T09); it builds on nothing of the plan

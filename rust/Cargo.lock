@@ -1698,6 +1698,7 @@ dependencies = [
  "fancy-regex",
  "l7r_base",
  "l7r_check_rounds",
+ "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_reviews",
  "l7r_gate_tree",

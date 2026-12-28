@@ -5,7 +5,7 @@
 //
 // What each reader holds: every judgment of the plan (the builder's stop, the tick, the push) reads the form alone ([`answered`]), so a
 // checklist with an answer missing owes the review; `make decide` reads the tree too ([`refusal`]); the hand-in and the tick refuse code
-// the work changed ([`lands_code`], asked for both by `rust/gate/crates/task_tick/src/wording.rs`). No verdict is recorded: the answers
+// the work changed ([`code_among`], asked for both by `rust/gate/crates/task_tick/src/wording.rs`). No verdict is recorded: the answers
 // stand in the plan, and are read as they stand.
 //
 // `make task-add` takes the first three answers of a measurement task and of a `docs` one ([`as_filed`]), the last the builder's at its
@@ -22,6 +22,8 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_comments::comment_form::only::comments_only;
+use l7r_gate_core::record::repo::cat_blobs;
 use l7r_records::attempts::LOG;
 
 use super::questions::measured;
@@ -118,6 +120,43 @@ pub fn answered(section: &str) -> bool {
 #[must_use]
 pub fn lands_code(path: &str) -> bool {
     path != LOG && !NO_CODE.is_match(path).unwrap_or(false)
+}
+
+// The first of `paths` whose change since commit `from` lands code: its place does ([`lands_code`]) and its text changes more than comments,
+// by the reading that lets `make builder-checks` compile nothing (`comment_form::only`). The new texts are commit `to`'s, or the work
+// tree's. A `.md` that lands code is one agents run on, so any line of it counts. A path whose two texts are the same, or missing, shows no
+// change of comments and counts too.
+#[must_use]
+pub fn code_among<'a>(
+    root: &Path,
+    from: &str,
+    to: Option<&str>,
+    paths: &'a [String],
+) -> Option<&'a String> {
+    let placed: Vec<&String> = paths.iter().filter(|p| lands_code(p)).collect();
+    let at = |rev: &str| {
+        let objects: Vec<String> = placed.iter().map(|p| format!("{rev}:{p}")).collect();
+        cat_blobs(root, &objects)
+    };
+    let in_tree = |p: &&String| {
+        let bytes = std::fs::read(root.join(p)).unwrap_or_default();
+        String::from_utf8_lossy(&bytes).into_owned()
+    };
+    let new = to.map_or_else(|| placed.iter().map(in_tree).collect(), at);
+    let texts = at(from).into_iter().zip(new);
+    let comments = |path: &str, old: &str, new: &str| {
+        // what is no text is read with this mark in place of its bytes
+        let text = ![old, new]
+            .iter()
+            .any(|t| t.contains(char::REPLACEMENT_CHARACTER));
+        let page = Path::new(path).extension().is_some_and(|e| e == "md");
+        text && !page && old != new && comments_only(path, old, new)
+    };
+    placed
+        .iter()
+        .zip(texts)
+        .find(|(p, (old, new))| !comments(p, old, new))
+        .map(|(p, _)| *p)
 }
 
 // Does `section` say, on a line of its own, that its task is a small change? The words after it say what changes and why. The hand-in and
@@ -256,7 +295,7 @@ pub(super) fn refusal(root: &Path, spec_dir: &Path, section: &str, shown: &str) 
         return None;
     }
     let paths = changed(root);
-    let code = paths.iter().find(|p| lands_code(p));
+    let code = code_among(root, "HEAD", None, &paths);
     let Some(body) = body(section) else {
         let work = paths.iter().any(|p| p != LOG && !p.starts_with("specs/"));
         let owed = work && code.is_none() && !says_small_change(section);

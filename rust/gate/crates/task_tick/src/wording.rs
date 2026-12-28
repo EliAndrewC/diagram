@@ -7,7 +7,7 @@
 // it; where it has none, every commit since its `make task-start`, and only then is a start owed.
 //
 // A task with a filing checklist is asked the same way: the checklist stands in place of the plan review for work that lands no code (the
-// plan gate's `checklist_answered`), so a change to code (`lands_code`) refuses its hand-in and its tick.
+// plan gate's `checklist_answered`), so a change to code (`code_among`) refuses its hand-in and its tick.
 //
 // A task whose section says `**Small change.**` owes none either, and its hand-in and its tick count its code lines ([`small`]).
 //
@@ -100,16 +100,9 @@ fn text_of(out: &[u8]) -> String {
     String::from_utf8_lossy(out).into_owned()
 }
 
-// Whether a path is free to a task whose section owes no plan review.
-type Free = fn(&str) -> bool;
-
 // A measurement saved with a process decision is a record as much as one saved under `specs/`.
 fn wording_free(path: &str) -> bool {
     FREE.is_match(path).unwrap_or(false) || l7r_text::measurements::unit(path).is_some()
-}
-
-fn checklist_free(path: &str) -> bool {
-    !l7r_gate_plan::plan::lands_code(path)
 }
 
 // The commits since `since`, the newest first. Merges are skipped, since main's work is not the task's.
@@ -145,40 +138,25 @@ fn own_hand_ins(common: &Path, key: &str, task: &str) -> Vec<String> {
         .collect()
 }
 
-// Every file that the commits `revs` changed and `free` does not let through, each once, in the order first changed. Names are asked
-// unquoted: git quotes one that is not ASCII, such as a glossary entry's, and the quoted name starts with no free folder.
-fn changed_beyond_wording<S: AsRef<str>>(root: &Path, revs: &[S], free: Free) -> Vec<String> {
-    let mut changes: Vec<(String, Vec<String>)> = Vec::new();
-    for c in revs.iter().map(AsRef::as_ref) {
-        let (_, names) = git(
-            root,
-            &[
-                "-c",
-                "core.quotePath=false",
-                "diff-tree",
-                "--no-commit-id",
-                "--name-only",
-                "-r",
-                "--root",
-                c,
-            ],
-        );
-        let names = text_of(&names);
-        changes.push((
-            c.to_owned(),
-            splitlines(&names).into_iter().map(str::to_owned).collect(),
-        ));
-    }
-    let mut out: Vec<String> = Vec::new();
-    for (_, files) in &changes {
-        for f in files {
-            if f.is_empty() || out.contains(f) || free(f) {
-                continue;
-            }
-            out.push(f.clone());
-        }
-    }
-    out
+// The files that commit `c` changed. Names are asked unquoted: git quotes one that is not ASCII, such as a glossary entry's, and the quoted
+// name starts with no free folder.
+fn changed_by(root: &Path, c: &str) -> Vec<String> {
+    let (_, names) = git(
+        root,
+        &[
+            "-c",
+            "core.quotePath=false",
+            "diff-tree",
+            "--no-commit-id",
+            "--name-only",
+            "-r",
+            "--root",
+            c,
+        ],
+    );
+    let names = text_of(&names);
+    let named = splitlines(&names).into_iter().filter(|f| !f.is_empty());
+    named.map(str::to_owned).collect()
 }
 
 // Why a task that owes no plan review may not tick: one of its commits changed a file it said it would not, or it has no start to read its
@@ -217,7 +195,7 @@ pub fn hand_in_refusal(
                 return small::blocked(spec_dir, task, section, then)
                     .or_else(|| small::tree_over(root, task, then));
             }
-            let off = changed.iter().find(|f| !says.free()(f))?;
+            let off = says.beyond(root, "HEAD", None, changed)?;
             Some(says.off(task, off, then))
         });
     rule::or_rule(
@@ -250,12 +228,18 @@ impl Says {
         l7r_gate_plan::plan::checklist_answered(section).then_some(Self::Checklist)
     }
 
-    // Which paths its work may change.
-    fn free(self) -> Free {
+    // The first of `paths` it does not let its work change, the change being that from commit `from` to commit `to` or to the work tree.
+    fn beyond<'a>(
+        self,
+        root: &Path,
+        from: &str,
+        to: Option<&str>,
+        paths: &'a [String],
+    ) -> Option<&'a String> {
         if self == Self::Wording {
-            wording_free
+            paths.iter().find(|p| !wording_free(p))
         } else {
-            checklist_free
+            l7r_gate_plan::plan::code_among(root, from, to, paths)
         }
     }
 
@@ -312,10 +296,13 @@ fn asked(
     if says == Says::Small {
         return Ok(small::commits_over(root, task, &revs, then).unwrap_or_default());
     }
-    let files = changed_beyond_wording(root, &revs, says.free());
-    Ok(files
-        .first()
-        .map_or(String::new(), |f| says.off(task, f, then)))
+    // each commit read against its own parent
+    let off = revs.iter().find_map(|c| {
+        let files = changed_by(root, c);
+        let off = says.beyond(root, &format!("{c}^"), Some(c), &files)?;
+        Some(says.off(task, off, then))
+    });
+    Ok(off.unwrap_or_default())
 }
 
 #[cfg(test)]

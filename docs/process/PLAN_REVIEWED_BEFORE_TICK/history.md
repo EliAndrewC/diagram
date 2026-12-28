@@ -199,3 +199,11 @@
   worked such a task since its filing. S1517's second figure counted them by mistake and now leaves them out.
 - **Taken**: the hand-in opens the task again and ticks it as any other, in `blocks_judged`.
 - **Reopens**: a task whose file says withdrawn and whose work a hand-in carried after it.
+
+## A source changed in its comments alone: code to the filing checklist, or none (2026-12-28, S1114)
+
+- **Weighed**: a further attempt after 489 T89 and S2009, not enough because of a plain bug: the checklist told code by its path, so a `.rs`
+  file changed in its comments alone was refused, where `make builder-checks` reads the same change as no code.
+- **Rejected**: the whole of that reading, by which any `.md` is a document: one that agents run on still owes the review.
+- **Taken**: the texts compared with their comments taken out, at `make decide`, the hand-in and the tick, in `blocks_judged`.
+- **Reopens**: a commit under a checklist that changed what runs.

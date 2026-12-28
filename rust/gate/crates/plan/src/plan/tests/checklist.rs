@@ -84,6 +84,42 @@ fn a_checklist_beside_code_is_refused_for_the_review() {
     assert!(said.stderr.contains(words), "{}", said.stderr);
 }
 
+// Catches a change of comments alone taken for code, and a page agents run on, a file of no text or a code line beside it let through.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_change_of_comments_alone_is_no_code() {
+    let (root, _dir) = committed(SECTION);
+    let write = |rel: &str, bytes: &[u8]| {
+        put(&root, rel);
+        std::fs::write(root.join(rel), bytes).unwrap();
+    };
+    write("rust/a.rs", b"// old\nfn a() {}\n");
+    write("scripts/b.sh", b"# old\nb\n");
+    write("rust/CLAUDE.md", b"old\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "code"]);
+    write("rust/a.rs", b"// new\nfn a() {} // more\n");
+    write("scripts/b.sh", b"# new\nb\n");
+    let decided = || run(&root, &["decide", "375", "T01"]);
+    let said = decided();
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let words = "T01's filing checklist stands in place of the plan review";
+    assert!(said.stdout.contains(words), "{}", said.stdout);
+    for (rel, bytes) in [
+        ("rust/CLAUDE.md", b"new\n".as_slice()),
+        ("rust/c.rs", b"// \xff\n"),
+        ("rust/a.rs", b"// new\nfn b() {}\n"),
+    ] {
+        write(rel, bytes);
+        let said = decided();
+        assert_eq!(said.code, 2, "{rel}: {}", said.stdout);
+        let words = format!("lands no code, but {rel} changed");
+        assert!(said.stderr.contains(&words), "{rel}: {}", said.stderr);
+        std::fs::remove_file(root.join(rel)).unwrap();
+        git(&root, &["checkout", "-q", "HEAD", "--", "rust"]);
+    }
+}
+
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn an_answer_ends_at_an_html_comment() {
