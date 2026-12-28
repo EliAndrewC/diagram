@@ -7,8 +7,10 @@ its recipe there (`grep -n -A12 '^<target>:' scripts/make/<file>`), never the wh
   stands in it.
 - A new target goes into its subject's file and that file's row here, unless a `*` covers it (no other row's `*` may match it);
   `make builder-checks` names one no row holds. A new file is a row here and an `include $(MAKE_PARTS)` line.
+<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->
+<!-- PROCESS: LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in -->
 - Each file is a guard file: `make guard-edit FILE=scripts/make/<file> WHY="<why>"` comes before its edit. A target's `##` line
-  changed: `make docs`.
+  changed asks nothing more of a builder: the hand-in writes `docs/generated/make-targets.html` again. Outside a pool tree: `make docs`.
 
 | file | what it holds | targets |
 |---|---|---|

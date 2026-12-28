@@ -147,3 +147,18 @@
   refusal is recorded, and S2424 measures the sum. The words on `check` and `unwired` it found right, but for a share of that 3.5 given to `check`, since taken out.
 - **Rejected**: a row for `check`. It compiles a crate as the tests' own build does, only where none of its tests is to run.
 - **Reopens**: S2423 withdrawn with the search still in every builder's run, or a step the log names and no row does, once S2422 has landed.
+
+## 2026-12-28: `make docs` is asked of no builder, and `make rule-history` is refused a row (S2454)
+
+- **Weighed**: a further attempt after S2417 and S2366, not enough because other: each worked on the steps inside `make builder-checks`, and these two are commands
+  of their own, asked for by a question list and by two folders' indexes. The four-hourly look's walk of S2408 found them. **The cause**: a command asked for in any
+  other page than the brief and the builders' own is told to nobody. S2467 has the day's telling name it.
+- **Weighed**: a row for `make docs`, which builders called 61 times on 2026-12-26 and 25 on 2026-12-28, or the ask taken out.
+- **Taken**: the ask taken out of `scripts/make/CLAUDE.md` and `docs/generated/CLAUDE.md`. The hand-in writes that page again itself
+  (`LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in`), so the builder's run was work done twice.
+- **Weighed**: a row for `make rule-history`, 273 calls and 40.2 minutes on 2026-12-28 to 15:08Z, 0.65 processor seconds for a sum of 0.17.
+- **Taken**: no row, by `row_judged`, unchanged: its reader refused it (a5ed018fe37c5047f). `make decide` works out the same entries and names each one left out, the
+  blocked reviews it was weighed by are from before that, and the time to read it was in no figure. S2474 acts on it.
+- **Rejected**: its log name under the row of `make decide`: the look would then hold two commands to one sum, and the refusal would show nowhere.
+- **Reopens**: S2474 withdrawn with the command still asked of builders, a stale make-targets page on `staging` from a builder's hand-in, or builders
+  still running `make docs` 5 times a day or more.

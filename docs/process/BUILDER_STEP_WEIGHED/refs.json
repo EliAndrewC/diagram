@@ -190,6 +190,10 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start, BUILDER_STEP_WEIGHED.row_judged"
     },
     {
+      "file": "scripts/make/CLAUDE.md",
+      "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->"
+    },
+    {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: BUILDER_STEP_WEIGHED.row_judged"
     },
@@ -228,6 +232,7 @@
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/why.md",
+    "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
@@ -263,6 +268,7 @@
     "rust/gate/crates/pace/src/pace/walk.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
+    "scripts/make/CLAUDE.md",
     "scripts/make/builder-checks.mk",
     "scripts/make/builders.mk",
     "scripts/make/hooks.mk",
@@ -281,6 +287,14 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
       "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "docs/generated/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "scripts/make/CLAUDE.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -384,6 +398,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2408"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2409"
     },
     {
@@ -405,6 +423,18 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2438"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2454"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2467"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2474"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -496,6 +526,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "docs/generated/make-targets.html"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "docs/process/builder-step-checklist.md"
     },
     {
@@ -549,6 +583,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/rule/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "scripts/make"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -609,6 +647,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2438"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2454"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -1242,6 +1284,10 @@
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "scripts/make/CLAUDE.md",
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {

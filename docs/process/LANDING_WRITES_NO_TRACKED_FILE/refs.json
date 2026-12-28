@@ -56,10 +56,16 @@
     {
       "file": "rust/gate/crates/land_run/src/ticks.rs",
       "citation": "// PROCESS: LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing"
+    },
+    {
+      "file": "scripts/make/CLAUDE.md",
+      "citation": "<!-- PROCESS: LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in -->"
     }
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/BUILDER_STEP_WEIGHED/history.md",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/results/2026-12-28T04-30-00Z/results.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
@@ -84,7 +90,8 @@
     "rust/gate/crates/land_run/src/pool_filed/tests.rs",
     "rust/gate/crates/land_run/src/rows_filed.rs",
     "rust/gate/crates/land_run/src/rows_filed/tests.rs",
-    "rust/gate/crates/land_run/src/ticks.rs"
+    "rust/gate/crates/land_run/src/ticks.rs",
+    "scripts/make/CLAUDE.md"
   ],
   "names": [
     {
@@ -173,6 +180,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
+    },
     {
       "file": "rust/gate/crates/checks/builder-steps.json",
       "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
@@ -288,6 +299,10 @@
     {
       "file": "rust/gate/crates/land_run/src/ticks.rs",
       "rule": "LANDING_WRITES_NO_TRACKED_FILE.push_adds_nothing"
+    },
+    {
+      "file": "scripts/make/CLAUDE.md",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
     }
   ]
 }
