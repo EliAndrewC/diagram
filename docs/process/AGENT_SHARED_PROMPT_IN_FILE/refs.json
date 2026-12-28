@@ -415,6 +415,10 @@
       "name": "S2556"
     },
     {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",
+      "name": "S2676"
+    },
+    {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/why.md",
       "name": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW"
     }
