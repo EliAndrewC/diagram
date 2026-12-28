@@ -18,6 +18,7 @@ A guard file is edited only with its reason stated
 - `budget_by_its_targets`: `make guard-edit` refuses `work-budget.json`; its refusal names the budget targets that write it.
 - `told_on_read`: a Read of a guard file says beforehand what an edit of it needs.
 - `shell_route`: a shell command's write of a guard file is refused on the same list; `EVERYTHING_RUNS_THROUGH_MAKE` holds that guard.
-- `script_judged_after`: a guard file that a script changed, deleted or committed is told after the command, where the command, a permit
+- `script_judged_after`: a guard file that a script changed, deleted or committed, or a write whose files the command does not name (a
+  `sed -i` over a search's list), is told after the command, where the command, a permit
   or the commit's message gives no reason. It is put back, or its reason stated then by `make guard-edit`. The trees looked at are the one
   the command starts in and those it or its script names.

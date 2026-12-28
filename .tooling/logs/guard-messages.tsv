@@ -46,7 +46,6 @@ key	verdict	chars	guard	kind	by	over	head
 0fd1028f8fe7b61d	PASS	367	builder-pool-hooks	refuse	message-check aebf4916374fd3220		BLOCKED (builder-pool): this kill's target can be N or -N. That signals
 0fda81b89222cb7e	PASS	1002	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a backtick span that bash will EXECUTE: `make quick`. Inside double
 0fdc4fd9b1e9c3e8	PASS	593	shell-check-hooks	refuse	af182aec969551eba (a second review failing on BREVITY alone - the text stands, the round arbiter's standing rule, ask:guard-wordings-sleep-and-slot; the first: a04b1ee97c197148c, key 38d51b89e055ffa8)		BLOCKED: a backtick span that bash will EXECUTE: `make quick`. Inside double
-1026a52db0d360a7	PASS	312	guard-file-hooks	notice	ae5a9576430ef5e51		This is a GUARD file. An edit to it is refused unless
 10349d1df6f49bd5	PASS	324	coordinator-hooks	refuse	message-check a86b8c8350a9b5e20		BLOCKED: make carry in the coordinating session's clone (<path>). A carry is
 105b134919794cf3	PASS	157	readme-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: README_OK with no reason given. Give one where the token is,
 105e355524dfe392	BASELINE	435	agent-model-hooks	refuse	unreviewed - agent-model, its refusals reworded by S96 alone, a family of 4 keys: 10 shown in its busiest 7 days, 9,050 characters at most, under 4 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: this `web-fetch` agent would not run on the session's model -
@@ -57,7 +56,6 @@ key	verdict	chars	guard	kind	by	over	head
 11197948aaaab456	PASS	645	phase-source-hooks	refuse	aa99d498ad421cc98		BLOCKED: this search over <path> prints lines of <path> - the old
 111bbca7cd1733f4	PASS	693	pair-hooks	refuse	ae7429a3e0b898578		BLOCKED: round N of settlement-review--testmap for glyph-check in this feature - the
 116b93ae26e1d10f	PASS	480	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `source-reader` dispatch points the agent at files IN the repository.
-11952cb08e7e0263	PASS	1025	guard-file-hooks	refuse	a2f786d17cbb31a1d		GUARD FILES were changed by a script this command ran, with no
 11e5fc0a022753fd	BASELINE	864	measure-hooks	refuse	unreviewed - measure, its refusals reworded by S96 alone, a family of 1 keys: 1 shown in its busiest 7 days, 864 characters at most, under 1 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (once): this tree's last full gate was GREEN N min ago.
 1230ed24dde6037f	BASELINE	390	workflow-hooks	refuse	unreviewed - workflow, its refusals reworded by S96 alone, a family of 11 keys: 19 shown in its busiest 7 days, 14,060 characters at most, under 11 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: an ad-hoc agent() call names the model `opus`: agent('is it right',
 128b8daf1b14be07	PASS	1067	research-switch-hooks	refuse	ab1f8dfca53ff572b		BLOCKED: make page-session - the research switch's record is MISSING, so whether
@@ -233,6 +231,7 @@ key	verdict	chars	guard	kind	by	over	head
 4450dc32dbe3cb66	PASS	1249	builder-confine-hooks	refuse	message-check a0260a1e975c40de1		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
 44678e1097119090	BASELINE	751	coordinator-hooks	refuse	unreviewed - coordinator, its refusals reworded by S96 alone, a family of 25 keys: 312 shown in its busiest 7 days, 246,480 characters at most, under 25 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: Makefile - the coordinating session writes only a feature's tasks.md and
 446c9ab5b2885074	PASS	639	phase-source-hooks	refuse	aa99d498ad421cc98		BLOCKED: this search over map-data prints lines of <path> - the old
+44f4db45988dab54	PASS	1061	guard-file-hooks	refuse	a9177c15e6bcf43c8		GUARD FILES were changed by this command, with no reason given: <path>
 45070ec790f5faf8	PASS	193	pool-idle-hooks	refuse	a60527a8eaf0bd4f0		pool-idle: batch N-N's tier review reply is already recorded in the lane's
 4519d58de38975cf	PASS	306	gate-write-hooks	refuse	message-check a41ff09501f24ba2c		BLOCKED (gate-write): make task-add (it writes a tracked record) while this tree's
 462cd4f55e67d9ca	PASS	969	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
@@ -249,7 +248,6 @@ key	verdict	chars	guard	kind	by	over	head
 488c06f2a162633f	PASS	985	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: this builder's context is N tokens, past the cap of N:
 48b78ea5504e1615	PASS	901	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a newline inside a -m message. Use the heredoc form, whose
 48fca3e12a239881	PASS	828	context-cap-hooks	refuse	ab68d9b26b82fb555		BLOCKED: resuming builder N: its task TN has landed or is ticked.
-4966d231fd0edd84	PASS	416	guard-file-hooks	refuse	a2f786d17cbb31a1d		GUARD FILES were changed by a script this command ran, with no
 49da6353080dd65f	PASS	158	wake-calls-hooks	notice	abc6ee4c23dd5b37f		GM MESSAGE (N:NZ, mid-turn): "leaving for work". If no line of yours
 49fba09c8de746b1	PASS	1041	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a -m message assembled from several quoted pieces ("N: the pond's
 4a5780087a0e77e5	BASELINE	631	pair-hooks	refuse	unreviewed - pair, its refusals reworded by S96 alone, a family of 11 keys: 164 shown in its busiest 7 days, 114,636 characters at most, under 11 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: this settlement-review's paired gate reads RED, so its verdict would be
@@ -325,7 +323,6 @@ key	verdict	chars	guard	kind	by	over	head
 5c56b95f56cdbd71	BASELINE	634	coordinator-hooks	refuse	unreviewed - coordinator, its refusals reworded by S96 alone, a family of 25 keys: 312 shown in its busiest 7 days, 246,480 characters at most, under 25 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: <path> - a spec or plan is drafted by an agent,
 5c6b87e3938263c1	BASELINE	105	shell-check-hooks	notice	unreviewed - shell-check's -m moved notice: 21 shown a session, 2,205 characters - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		shell-check: the commit message was moved from -m into a quoted -F
 5cd5027f6fc4cf58	PASS	346	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git -C <path> update-ref <path> abcN` writes `develop`. staging and
-5d37ce0cb677e2fa	PASS	1059	guard-file-hooks	refuse	name alone, from 11952cb08e7e0263, 1059 characters: docs/settings -> .settings rust/gate/crates/trials/work-budget.json		GUARD FILES were changed by a script this command ran, with no
 5d4ffbe14163bab5	PASS	135	pool-idle-hooks	block	a60527a8eaf0bd4f0		pool-idle: LANE_WAIT_OK with no reason. Start a line with: LANE_WAIT_OK: <why nothing
 5d8f5ad821d7e50f	BASELINE	167	builder-brief-hooks	refuse	unreviewed - builder-brief, its refusals reworded by S96 alone, a family of 20 keys: 20 shown in its busiest 7 days, 10,520 characters at most, under 20 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (builder-brief): BUILDER_BRIEF_OK with no reason. Give one on its line: BUILDER_BRIEF_OK:
 5dd0cdbbaecbc32a	PASS	450	clone-sync-hooks	notice	message-check ad6c07558dd8a7841		clone-sync: <path> is TRACKED again in <path>, so a merge can bring
@@ -548,7 +545,6 @@ key	verdict	chars	guard	kind	by	over	head
 9892646828c083b1	PASS	1037	builder-confine-hooks	refuse	a5eddf465033bdbbf		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
 98bc74a1c61b2bdd	BASELINE	477	coordinator-hooks	refuse	unreviewed - coordinator, its refusals reworded by S96 alone, a family of 25 keys: 312 shown in its busiest 7 days, 246,480 characters at most, under 25 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: <path> - this subagent was dispatched with no BUILDER-BRIEF line and
 990dd5d61325464b	BASELINE	635	review-round-hooks	refuse	unreviewed - review-round, its refusals reworded by S96 alone, a family of 6 keys: 127 shown in its busiest 7 days, 93,472 characters at most, under 6 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire
-9922752ae1df904b	PASS	1030	guard-file-hooks	refuse	name alone, from 11952cb08e7e0263, 1030 characters: docs/settings -> .settings		GUARD FILES were changed by a script this command ran, with no
 99b2c53e34d03521	PASS	306	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a shell write of a.txt (`cp <path> a.txt`) while this
 9a13f4f6a170311f	BASELINE	322	spec-commit-hooks	refuse	unreviewed - spec-commit, its refusals reworded by S96 alone, a family of 12 keys: 6 shown in its busiest 7 days, 7,872 characters at most, under 12 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: this git add would stage another agent's uncommitted edits, and your
 9a3a5628c966093e	FAIL	905	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: a newline inside a -m message. Use the heredoc form, whose
@@ -638,7 +634,6 @@ afa3398817e176ca	PASS	165	pool-idle-hooks	refuse	a7434519940796cab		BLOCKED: TIE
 afcccab0a73487f7	PASS	650	phase-source-hooks	refuse	aa99d498ad421cc98		BLOCKED: this search over <path> prints lines of <path> - the old
 b00424efe521d146	PASS	974	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: this builder's context is N tokens, past the cap of N:
 b03b7bd6221571d1	BASELINE	480	ledger-hooks	notice	unreviewed - ledger, its refusals reworded by S96 alone, a family of 4 keys: 6 shown in its busiest 7 days, 2,928 characters at most, under 4 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		ledger-owed: N check pass(es) have no row in <path>'s measured table -
-b0a6cc8b5d5d447f	PASS	403	guard-file-hooks	notice	a411ee8389f6d09c6		This is the project's Makefile or a <path> file it includes, a
 b0c6da299034ff4f	PASS	161	escalation-hooks	refuse	a55c3a282f14587c2		OWED_OK: and UNFILED_OK: ARE READ NO MORE. Leave both out of this
 b1c5891ff8b994b8	BASELINE	542	pair-hooks	refuse	unreviewed - pair, its refusals reworded by S96 alone, a family of 11 keys: 164 shown in its busiest 7 days, 114,636 characters at most, under 11 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: this settlement-review would spend its round on work that has not
 b20d9e75f33a91bd	BASELINE	371	workflow-hooks	refuse	unreviewed - workflow, its refusals reworded by S96 alone, a family of 11 keys: 19 shown in its busiest 7 days, 14,060 characters at most, under 11 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: an agent() call with no agentType: agent('summarize the file', {label: 'a',
@@ -708,7 +703,6 @@ c5598229aeb3b461	PASS	333	finished-run-hooks	refuse	message-check a22b8a31814908
 c55a59783e3128d5	BASELINE	81	finished-run-hooks	notice	unreviewed - finished-run's green prompt notice: 128 shown a session, 10,368 characters - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		finished-run: `make quick` finished Ns ago: green (Ns). It is NOT still
 c59b45b338a24808	PASS	273	make-only-hooks	refuse	a60527a8eaf0bd4f0		BLOCKED: a shell write of the Makefile or a <path> file, which
 c613358d6df654f5	BASELINE	419	static-runs-hooks	refuse	unreviewed - static-runs, its refusals reworded by S96 alone, a family of 5 keys: 30 shown in its busiest 7 days, 26,640 characters at most, under 5 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: TN of N-x has run `make static` N times since its
-c623d973246f9fea	PASS	480	guard-file-hooks	notice	a85d9d798fafb5dbf		This is the ROSTER OF ROLLED HAMLETS, and it is a GUARD
 c6d3cbbedb6b932c	PASS	960	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 c6e253e903517e8e	PASS	478	builder-brief-hooks	refuse	aa036e4763f6fd549		BLOCKED (builder-brief): a note under N TN's block asks its builder for
 c6e590a300257832	PASS	461	builder-confine-hooks	refuse	message-check afdb36f81a22e88ee		BLOCKED (builder-confine): a builder reads a file over N bytes by its
@@ -817,6 +811,7 @@ e0b5fa619159d411	PASS	972	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: t
 e0d7b1fff5fe779c	PASS	318	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): KIND=mechanism-build is no builder's kind. Run: make builder-brief T=TN F=N
 e0ee2d7eff723738	PASS	189	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit N - a guard of its type refused it:
 e13a0a61bc3d1be9	PASS	364	no-branch-hooks	refuse	a6c24bcb9ef094191		BLOCKED (no-branch): only the lane moves main. File onto staging instead, in
+e1a4c03a4707e7bd	PASS	404	guard-file-hooks	refuse	aa098922877e8e0ae		GUARD FILES were changed by this command, with no reason given: <path>
 e1e56c45531b56e6	PASS	397	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git commit would include another agent's uncommitted edits. <path> (spec-cycle,
 e22747ef0c1218e8	PASS	353	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: rustfmt run outside make: it rewrites a file's `mod` children too.
 e245d6f57b85b20d	PASS	248	make-only-hooks	refuse	af6e4fbe17abad75a		BLOCKED: a shell write of the Makefile or a <path> file, which
@@ -861,7 +856,6 @@ ee111d8def80a0e2	PASS	355	workflow-hooks	refuse	a066d53b0b706fa51		BLOCKED: an a
 ee8e1407634f974a	PASS	510	shell-check-hooks	refuse	a08cee32e510c28de		BLOCKED: this `grep` walks the whole container, which pushes every session's programs
 eeb99864ea54c950	PASS	726	shell-check-hooks	refuse	af182aec969551eba (a second review failing on BREVITY alone - the text stands, the round arbiter's standing rule, ask:guard-wordings-sleep-and-slot; the first: a04b1ee97c197148c, key c49542abc9f2d0e1)		BLOCKED: the command does not parse: bash: -c: line N: syntax error
 eebc091de55feb24	PASS	1074	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: this builder's context is N tokens, past the cap of N:
-ef0d9354174a1e38	PASS	420	guard-file-hooks	notice	a7f950663f4456696		This is the ROSTER OF ROLLED HAMLETS, and it is a GUARD
 ef13b9d3cc831c70	PASS	304	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: a make driven by a named makefile. This project's targets are
 ef2feb36444cb594	PASS	421	main-tree-hooks	refuse	a001e704fc37372c6		BLOCKED: this edit names a file of the mirror, <path> Main is
 ef61e1f3080925d4	PASS	157	context-cap-hooks	refuse	a428547a5cd4d6ca2		BLOCKED: SPLIT_OK with no reason. Put one in the prompt: SPLIT_OK="<why this

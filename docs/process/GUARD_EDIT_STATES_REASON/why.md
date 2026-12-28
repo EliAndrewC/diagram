@@ -52,7 +52,11 @@ holds a shell, so this one does not try: it makes such an edit deliberate, with 
   already. A path is read from where the shell stands, so one that names only its end is found too, but not one a program takes from its
   arguments. A path that a Python, Perl, Ruby or Node program joins from pieces, or that a Python program makes from a template by `%` or
   `.format`, is read as the path it comes to; one kept in a list that it builds in a loop is not. A name fed through `xargs`, or a target in
-  a variable the command does not set, is not seen, because the command is
-  read before it runs. A command naming `CDPATH` or `worktree add` is judged by the names alone, scratch included, since either can
+  a variable that a search fills, is not seen, because the command is read before it runs; `script_judged_after` tells of it
+  afterwards. A command naming `CDPATH` or `worktree add` is judged by the names alone, scratch included, since either can
   make a path that looks like scratch a tree's and the walk cannot yet see where its writes land: a fixture `Makefile` written in
   scratch by such a command is refused.
+- `script_judged_after`: what a command changed can be asked of git once it has run, whatever way its files were listed. A refusal
+  beforehand would stop every sweep that lists its files by a search, and most touch no guard file. The hand-in asks a reason too, but
+  for one file among many, long after the command, and a sweep outside a builder's tree has no hand-in. A write by git itself
+  (`git apply`, another commit's files checked out) leaves no mark and is not told.

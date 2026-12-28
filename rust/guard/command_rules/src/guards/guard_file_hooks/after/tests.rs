@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::super::judge;
 use super::super::tests::{p, refused, world};
-use super::{hit, text, STARTS};
+use super::{hit, text, STARTS, UNNAMED};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::testkit::git;
@@ -202,18 +202,69 @@ fn a_command_that_starts_a_script_is_known() {
     }
 }
 
+// The command of 503 T66, 2026-12-26T10:05Z, cut to its sweep: the shell route passes it, since the variable's files are a search's.
+const SWEEP: &str = "F=$(git grep -l 'docs/settings' -- rust scripts clippy.toml tests/hooks)\nsed -i 's#docs/settings#.settings#g' $F";
+
+// Catches a guard file rewritten by a sweep that names none, passed with no word; and a sweep over other files told of.
+#[test]
+fn a_guard_file_a_sweep_rewrote_unnamed_is_told_after_it() {
+    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
+    let d = committed("after-sweep");
+    let route = crate::guards::make_only_hooks::classify_at(SWEEP, "/diagram");
+    assert_eq!(route, "ok");
+    assert!(call(&d, SWEEP, &["scripts/plain.sh"]).is_empty());
+    assert!(refused(&call(&d, SWEEP, &["Makefile"]), &p(&d, "Makefile")));
+    write(&d, "Makefile", "all:\n", 0);
+    let reasoned = format!("{SWEEP}  # GUARD_EDIT_OK: the settings folder moved");
+    assert!(call(&d, &reasoned, &[SOURCE]).is_empty());
+}
+
+// Catches a form of a write that names no file and leaves no mark, and a mark left for a command that names all it writes or writes none.
+#[test]
+fn a_command_that_writes_files_it_does_not_name_is_known() {
+    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
+    for cmd in [
+        SWEEP,
+        "git grep -l a | xargs sed -i 's/a/b/'",
+        "sed 's|a;b|c|' -Ei.bak x",
+        "sed --in-place s/a/b/ x",
+        "find . -name x -exec sed -i s/a/b/ {} +",
+        "git grep -lz a | xargs -0 sh -c 'sed -i s/a/b/ \"$@\"' _",
+        "grep -rl a . | while read -r f; do mv t \"$f\"; done",
+        "rm `git grep -l a`",
+        "git ls-files x | xargs -I{} cp y {}",
+        "find x -type f -delete",
+        "for f in $(git grep -l a); do echo b >> \"$f\"; done",
+    ] {
+        assert!(hit(&UNNAMED, cmd), "{cmd}");
+    }
+    for cmd in [
+        "sed -n 1,5p x | grep -i a",
+        "git grep -l a | xargs grep b",
+        "rm x; echo $y",
+        "cp a b",
+        "echo $x > y",
+        "make rust-test 2>&1",
+    ] {
+        assert!(!hit(&UNNAMED, cmd), "{cmd}");
+    }
+}
+
 // Catches a message that lists every file of a long run, or leaves the rest unfindable.
 #[test]
-fn the_message_names_five_files_and_counts_the_rest() {
+fn the_message_names_five_files_and_counts_a_long_rest() {
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
-    let many: Vec<String> = (0..7)
+    let many: Vec<String> = (0..20)
         .map(|n| format!("/t/rust/guard/src/f{n}.rs"))
         .collect();
     let said = text(&["/t"], &many);
     assert!(
-        said.contains("f4.rs\n  and 2 more, among those of:\n    git -C /t status --short")
+        said.contains("f4.rs\n  and 15 more, among those of:\n    git -C /t status --short")
             && !said.contains("f5.rs")
     );
+    // a rest shorter than the command that lists it is named whole
+    let said = text(&["/t"], &many[..7]);
+    assert!(said.contains("f6.rs\n\nFor each") && !said.contains("more, among"));
 }
 
 // Catches a guard deleted, or changed and committed by the same command, with no word; and one gone before the command, or a commit whose

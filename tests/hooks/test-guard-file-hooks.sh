@@ -247,9 +247,12 @@ printf 'H=scripts/hooks/\necho "$1" >>"${H}y-hooks.sh"\n' >"$SCR/edit.sh"
 scripted blocked toolu_gf1 "bash $SCR/edit.sh a"
 grep -q 'scripts/hooks/y-hooks.sh' "$HOOK_ERR" && { echo "  ok      the message names the file"; PASS=$((PASS+1)); } || { echo "  FAIL    the message names no file"; FAIL=$((FAIL+1)); }
 scripted ok toolu_gf2 "bash $SCR/edit.sh b  # GUARD_EDIT_OK: the fixture gains a line"
-printf 'H=scripts/hooks/\nfor n in 1 2 3 4 5 6 7; do echo x >>"${H}z$n-hooks.sh"; done\n' >"$SCR/many.sh"
+printf 'H=scripts/hooks/\nfor n in 1 2 3 4 5 6 7 8 9 10 11 12; do echo x >>"${H}z$n-hooks.sh"; done\n' >"$SCR/many.sh"
 scripted blocked toolu_gf4 "bash $SCR/many.sh"
 grep -q '^    git -C .* status --short' "$HOOK_ERR" && { echo "  ok      past five files the message says how to list the rest"; PASS=$((PASS+1)); } || { echo "  FAIL    the rest of the files cannot be found"; FAIL=$((FAIL+1)); }
+# S1918: a sweep whose files a search lists names no guard file
+scripted blocked toolu_gf5 'F=$(grep -rl "^a$" scripts); sed -i "s/^a$/c/" $F'
+scripted ok toolu_gf6 'echo a >notes.md; F=$(grep -l "^a$" notes.md); sed -i "s/^a$/c/" $F'
 scripted ok toolu_gf3 "bash -c 'echo x >notes.md'"
 rm -rf "$FIX" "$SCR"
 unset CLONE_MAIN

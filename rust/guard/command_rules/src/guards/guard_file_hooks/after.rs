@@ -1,7 +1,8 @@
-// What a script changed, judged once it has run. The shell route reads a command's words and the text of a Python script, and either
-// can build a path it cannot follow (one read from a file, or kept in a list that a loop builds); a
-// shell, Perl or Node script file it does not read at all. So a command that starts a script leaves a mark before it runs, and git is
-// asked after it which guard files stand changed: one written or deleted since the mark, committed by the command or not, with no
+// What a script, or a write whose files the command does not name, changed, judged once it has run. The shell route reads a command's
+// words and the text of a Python script, and either can build a path it cannot follow (one read from a file, or kept in a list that a
+// loop builds); a shell, Perl or Node script file it does not read at all; and a `sed -i` whose files a search lists, in a variable or
+// through `xargs`, names none of them. So such a command leaves a mark before it runs, and git is asked after it which guard files
+// stand changed: one written or deleted since the mark, committed by the command or not, with no
 // reason in the command and no permit, is told.
 
 use std::path::{Path, PathBuf};
@@ -26,6 +27,14 @@ use l7r_tree_walk::tree::realpath;
 static STARTS: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r#"{POS}(?:["']?(?:[^\s;&|()'"]*/)?(?:python[\d.]*|perl|ruby|node|bash|sh|dash|zsh)["']?\s|(?:source|\.)\s|["']?[^\s;&|()'"]+\.(?:sh|py|pl|rb|js)\b|["']?(?:\./|/tmp/))"#
+    ))
+});
+// A command that can write files it does not name: `sed -i` over any, since what lists them stands anywhere in the command; another
+// writer whose words hold a variable or a `$(..)`, or that `xargs` or `find -exec` runs; a redirection into a variable; `find -delete`.
+static UNNAMED: LazyLock<Regex> = LazyLock::new(|| {
+    let tools = "(?:rm|mv|cp|tee|truncate|patch)";
+    re(&format!(
+        r#"(?:^|[\s;&|(/'"`])(?:sed\s(?:(?:'[^']*'|"[^"]*"|\\\n|[^\n;|&'"])*\s)?(?:-[a-zA-Z]*i|--in-place)|{tools}\s[^\n;|&]*[$`]|(?:xargs|-exec|-execdir)\s(?:[^\n;|&]*\s)?{tools}\s|-delete)|>\s*["']?\$"#
     ))
 });
 // PROCESS: NONE - how much a message shows, no process decision lies behind it.
@@ -126,7 +135,7 @@ fn standing(tree: &Path) -> Value {
     json!({"tree": tree, "head": head, "gone": gone})
 }
 
-// The guard files a script changed in the tree that stood as `was`: each written since the mark, or gone since it. One that stands as
+// The guard files a command changed in the tree that stood as `was`: each written since the mark, or gone since it. One that stands as
 // its commit has it, put back or brought by a merge or a checkout, is none.
 fn left(was: &Value, since: SystemTime) -> Vec<String> {
     let tree = Path::new(field(was, "tree"));
@@ -150,29 +159,31 @@ fn left(was: &Value, since: SystemTime) -> Vec<String> {
     out
 }
 
+// The message: past `SHOWN` files the rest are counted, with the command that lists them, unless their own lines are the shorter.
 fn text(trees: &[&str], files: &[String]) -> String {
-    let mut named: Vec<String> = files.iter().take(SHOWN).map(|f| format!("  {f}")).collect();
-    if files.len() > SHOWN {
-        named.push(format!(
-            "  and {} more, among those of:",
-            files.len() - SHOWN
-        ));
-        let places = PLACES.join(" ");
-        named.extend(
-            trees
-                .iter()
-                .map(|t| format!("    git -C {t} status --short -uall -- {places}")),
-        );
-    }
+    let lines =
+        |files: &[String]| -> Vec<String> { files.iter().map(|f| format!("  {f}")).collect() };
+    let (first, rest) = files.split_at(files.len().min(SHOWN));
+    let places = PLACES.join(" ");
+    let mut pointer = vec![format!("  and {} more, among those of:", rest.len())];
+    pointer.extend(
+        trees
+            .iter()
+            .map(|t| format!("    git -C {t} status --short -uall -- {places}")),
+    );
+    let left = lines(rest);
+    let shorter = left.join("\n").len() <= pointer.join("\n").len();
+    let named = [lines(first), if shorter { left } else { pointer }].concat();
     format!(
-        "GUARD FILES were changed by a script this command ran, with no reason given:\n\n{}\n\nFor each, put it back or state the reason now:  make guard-edit FILE=<the file> WHY=\"<reason: 2+ words, 8+ characters>\"\n\nNext time run that first, or end the command with  # GUARD_EDIT_OK: <reason>  (not for the Makefile or scripts/make/).",
+        "GUARD FILES were changed by this command, with no reason given:\n\n{}\n\nFor each, put it back or state the reason now:  make guard-edit FILE=<the file> WHY=\"<reason: 2+ words, 8+ characters>\"\n\nNext time run that first, or end the command with  # GUARD_EDIT_OK: <reason>  (not for the Makefile or scripts/make/).",
         named.join("\n")
     )
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.script_judged_after
-// A Bash call: before it runs, the mark of one that starts a script, left once every guard has passed it: how each tree it can write in
-// stands, and by its own time the start; after it, the guard files changed since. A call moved to the background is judged as it stands at the move.
+// A Bash call: before it runs, the mark of one that starts a script or writes files it does not name, left once every guard has passed it:
+// how each tree it can write in stands, and by its own time the start; after it, the guard files changed since. A call moved to the
+// background is judged as it stands at the move.
 pub(super) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
     let null = Value::Null;
     let cmd = field(event.input.get("tool_input").unwrap_or(&null), "command");
@@ -180,7 +191,7 @@ pub(super) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
         return Vec::new();
     };
     if event.name == "PreToolUse" {
-        if !hit(&STARTS, cmd) {
+        if !hit(&STARTS, cmd) && !hit(&UNNAMED, cmd) {
             return Vec::new();
         }
         let trees = trees(cmd, Path::new(field(&event.input, "cwd")));

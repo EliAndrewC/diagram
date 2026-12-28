@@ -173,3 +173,15 @@
 - **Rejected**: the look alone: it tells of a write already made, and this rule stops one.
 - **Reopens**: a guard file written by a Python program through a template that this reading let through; or a program refused for a
   template's path that it does not write.
+
+## 2026-12-28: a sweep whose files a search lists is judged by what it changed (S1918)
+
+- **Weighed**: a further attempt after 449 T227, S1399, S1760 and S2173, not enough because the first and the third read a file's name in
+  the command, and the look of the other two was left only by a command that starts a script. On 2026-12-26 a `sed -i` over `$(git grep -l ..)` rewrote two
+  files of `scripts/make/` with no reason asked. Refusing such a sweep, looking after it, or a stated limit with the hand-in behind it.
+- **Taken**: the second, `script_judged_after`: `sed -i`, and any other writer whose files come from a variable, `xargs` or `find`, leaves
+  the mark a script does.
+- **Rejected**: refusing: before it runs nobody knows which files a sweep meets. The limit: the hand-in asks one reason for the whole
+  commit, so it does not say that a sweep reached a guard file.
+- **Reopens**: a guard file written by a command and not told, in a tree the look went to; or tellings of a file that a `make` target in
+  the same command wrote.
