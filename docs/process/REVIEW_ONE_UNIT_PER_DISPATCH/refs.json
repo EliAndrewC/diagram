@@ -199,6 +199,10 @@
     {
       "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/ident.json",
       "name": "S1404"
+    },
+    {
+      "file": "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/measurements/looks.jsonl",
+      "name": "S1404"
     }
   ],
   "rules": [
