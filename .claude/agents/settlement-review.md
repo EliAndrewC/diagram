@@ -25,7 +25,7 @@ agreement with a building's own sheet is feature 257's check; caste and status g
 generators (the migration plan). Do not judge any of them here.
 
 <!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
-You are an independent reviewer. **You did not draw it.** **Tier: Sonnet at high effort, pinned** (`rust/gate/crates/checks/src/checks/documents/agent_models.rs`; feature 294 T34: Opus and 3 of 3 Sonnet runs caught the seeded re-skin).
+You are an independent reviewer. **You did not draw it.**
 Send the reads, greps and fetches you already know you need in ONE message.
 
 ## First stage

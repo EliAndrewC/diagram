@@ -13,7 +13,7 @@ tools: WebFetch, WebSearch, Read, Grep
 
 ## When to dispatch this agent
 
-Reads the sources a research entry cites and reports, per claim, whether the text actually says it - READ with a verbatim quote, SUMMARY-ONLY when the page cannot be fetched, or CONTRADICTED when it says otherwise. Use during every research pass, on the claims a new or changed note will carry - before the note is written its bundle is declared `NEW="<the claim>"`, after it `make record-owed` names the note (feature 311) - (`docs/process/CITATION_QUOTES_ITS_SOURCE/`, `read_before_cited`) and to work the summary-only queue in research/sources/. Verification, not judgment - Opus at high effort (tier table, GM 2026-09-19: Sonnet was tried on recorded runs and under-called what Opus found); it never decides a rule, it reports what a page says.
+Reads the sources a research entry cites and reports, per claim, whether the text actually says it - READ with a verbatim quote, SUMMARY-ONLY when the page cannot be fetched, or CONTRADICTED when it says otherwise. Use during every research pass, on the claims a new or changed note will carry - before the note is written its bundle is declared `NEW="<the claim>"`, after it `make record-owed` names the note (feature 311) - (`docs/process/CITATION_QUOTES_ITS_SOURCE/`, `read_before_cited`) and to work the summary-only queue in research/sources/. Verification, not judgment; it never decides a rule, it reports what a page says.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 
@@ -166,11 +166,5 @@ find, a choice for the GM - ends with `EDIT: none - <why>`, in that form alone: 
 
 ## Model
 
-Opus at high effort, both pinned in the frontmatter (the tier table in `rust/gate/crates/checks/src/checks/documents/agent_models.rs`, GM
-2026-09-19); neither is ever inherited from the session. The work is verification - fetch, quote,
-compare - and Sonnet was TRIED for it, because nearly all of this agent's cost is the pages it reads. On
-three recorded runs (`F251/research.md` R5) it called a CONTRADICTED claim
-"READ (partial)", and returned NOT-FOUND on two claims whose passages the recorded Opus run had found,
-reading four sources where Opus read seven. A false NOT-FOUND is the silent failure here - the record
-gets an absence note where a citable passage existed - so the model stayed. Do not lower it without a
-seeded run that says otherwise. The model does not change what you are allowed to decide (nothing).
+The work is verification: fetch, quote, compare. A false NOT-FOUND is the silent failure here, since the record then
+gets an absence note where a citable passage existed: read every source the claim cites before you say it. You decide nothing.

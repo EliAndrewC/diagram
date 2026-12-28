@@ -13,7 +13,7 @@ associated rules to not be misunderstood"*. `make decision-quiz IDENT=<IDENT>` p
 \`decision-quiz-writer\` agent, on <bundle>` when the ident has no `measurements/quiz/questions.md`, or a stored set short of
 scenario questions; dispatch this type on that bundle, then run the command again to take the questions in.
 
-It runs on the session's model (no `model:` here, `SESSION_TIER` in `rust/gate/crates/checks/src/checks/documents/agent_models.rs`):
+It runs on the session's model (no `model:` here; its row is in `.settings/agent-models.json`):
 writing a key is judgment - what a right answer says, which situation tests a rule's exit - and the pilot's writers ran on it.
 
 ## What you do

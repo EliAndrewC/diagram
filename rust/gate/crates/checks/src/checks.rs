@@ -1,5 +1,5 @@
-// The checks the gate runs over text: `l7r-gate check <name> ...`. Each check is one module and its run is recorded; `needs` and
-// `claims-rekey` are no checks of their own, and record none here.
+// The checks the gate runs over text: `l7r-gate check <name> ...`. Each check is one module and its run is recorded; `needs`,
+// `claims-rekey` and `agent-models` are no checks of their own, and record none here.
 
 use std::path::Path;
 
@@ -131,11 +131,13 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         // the claims index's moved rows: asked here too, so that a hand-in, which builds this program for its checks, need not build
         // another
         Some("claims-rekey") => return l7r_gate_claims::claims::cli(rest),
+        // the agents' models listed, and one set (`make agent-model`)
+        Some("agent-models") => return documents::agent_models::set::cli(rest, root, &l7r_gate_core::record::repo::utc_now()[..10]),
         Some("needs") => {
             let code = needs(rest.first().map_or("", String::as_str), root);
             return crate::Reply { stdout: String::new(), stderr: String::new(), code };
         }
-        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | feature-sets | make-lists | coverage-marks | audit-register | research-pointers | house-style-delta | comment-form | ledger-readers | spec-paths | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | builder-steps | measurement-doc | pipe-race | tree-scans | claims-rekey [args]\n".to_owned(), code: 2 },
+        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | feature-sets | make-lists | coverage-marks | audit-register | research-pointers | house-style-delta | comment-form | ledger-readers | spec-paths | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | builder-steps | measurement-doc | pipe-race | tree-scans | agent-models | claims-rekey [args]\n".to_owned(), code: 2 },
     };
     timed(
         root,

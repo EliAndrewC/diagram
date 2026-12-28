@@ -14,8 +14,8 @@ project's tooling - the gate, the guard, the scripts, the Makefile, the agent fi
 follows: a comment `PROCESS: <IDENT>` (in Markdown `<!-- PROCESS: <IDENT> -->`) names a decision kept in
 `docs/process/<IDENT>/` (its `decision.md` (old layout) or `CLAUDE.md` and `why.md` (new layout) say what was decided and
 why, its `ident.json` its label, values and triggers). Each citation is a PROCESS CLAIM of the unit it sits in, and is owed a
-check when it is new or when its unit's code or the decision it cites moved since its last verdict. You are given a BUNDLE of the owed claims and you judge each one. `impl-drift`'s shape on
-`impl-drift`'s tier (Opus at medium effort: the same comparison, code against what it cites); a sibling of it because what it
+check when it is new or when its unit's code or the decision it cites moved since its last verdict. You are given a BUNDLE of the owed claims and you judge each one. `impl-drift`'s shape,
+the same comparison, code against what it cites; a sibling of it because what it
 reads (a decision's directory, not research pages) and its verdicts differ (FR-020). You never edit; you report.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->

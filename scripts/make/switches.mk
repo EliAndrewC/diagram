@@ -42,6 +42,20 @@ tiers:          ## [project] the knobs of the three branches (feature 461 T130, 
 	  "$$gate" lane tiers set "$$SET" --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; $(TRIAL_BEGAN); \
 	  MSG="chore: tiers $$SET - $$REASON" "$$gate" lane setting-filed || exit 1; \
 	  exit $$rc
+# A set's two files are committed and filed in the coordinator's tree alone; a builder's go in with its hand-in (S2635).
+# PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command
+agent-model:    ## [project] the model and effort each agent of .claude/agents runs on, from .settings/agent-models.json: with no word every agent, those not yet measured first, then the settings builder-model and builder-effort; with A= alone that agent's row; with WHY= one agent set, its row and its file's model and effort written together, then committed and filed onto staging from the coordinator's tree, no task owed and nothing compiled (S2635)   [A=<agent> [MODEL=] [EFFORT=] WHY="<why>" [TRIED=] [WHERE=]]
+##  A=<agent>        the agent, by its file's name in .claude/agents
+##  MODEL=<model>    opus or sonnet, or session with EFFORT=session: whatever the session runs on; left out, as it is
+##  EFFORT=<effort>  low, medium, high, xhigh or max; left out, as it is
+##  WHY=<text>       why it moves - the old row's reason is refused
+##  TRIED=<how>      trial (recorded cases run) or live (its real runs read); left out, a new model or effort is listed as not measured
+##  WHERE=<record>   the record of the trial or the reading; with no TRIED=, the task that will read it
+	@top="$$(git rev-parse --show-toplevel)"; gate="$$top/scripts/gates/l7r-gate.sh"; \
+	  if [ -z "$$MODEL$$EFFORT$$WHY$$TRIED$$WHERE" ]; then $(UNBUILT) "$$gate" check agent-models show "$$A"; exit $$?; fi; \
+	  $(UNBUILT) "$$gate" check agent-models set "$$A" "$$MODEL" "$$EFFORT" "$$WHY" "$$TRIED" "$$WHERE" || exit $$?; \
+	  if [ "$$($(UNBUILT) "$$gate" layout coordinator)" != "$$top" ]; then echo "not committed: this is not the coordinator's tree, so both files go in with this tree's own hand-in"; exit 0; fi; \
+	  MSG="chore: agent-model $$A $$MODEL $$EFFORT - $$WHY" "$$gate" lane setting-filed .settings/agent-models.json ".claude/agents/$$A.md"
 # PROCESS: MEASURED_MAX_BUILDERS.count_recorded
 # PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly
 builders-set:   ## [project] THE BUILDER COUNT, one recorded setting (feature 461 T161): the builders at once - the count make builder-next and the pool-idle Stop guard keep filled and, plus the tiers' knob tree-spare (default 3, 499 T89), the pool's cap and the trees the cache sweep keeps warm - set as the tiers' knob builders (default 4) in the coordinator's tree's .settings/switches.toml and committed there, as make tiers SET= sets any knob; every tree of the repository and every hook read it at once, no restart; no environment variable is over it (511 T23); the repository's sampler steps the count kept filled below it while another container is busy (461 T231, make sampler shows it)   N=<count> REASON="<why>" [FIRST=, as make tiers takes it]

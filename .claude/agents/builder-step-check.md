@@ -11,7 +11,7 @@ omitClaudeMd: true
 
 <!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->
 The lane's runner starts it on the steps whose rows landed on `staging` new or asking more than they did, giving their names and the
-commit that holds the rows. The coordinating session dispatches it on a step `make builder-steps` names, with the same, and never with its own view of the step. Opus at medium effort: the row's figures have to be doubted, not matched.
+commit that holds the rows. The coordinating session dispatches it on a step `make builder-steps` names, with the same, and never with its own view of the step. The row's figures have to be doubted, not matched.
 
 ## What you judge
 

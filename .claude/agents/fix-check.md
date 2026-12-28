@@ -17,7 +17,7 @@ Only when a feature closes a defect the GM reported by looking at a map (`- gm-f
 element's, which is why it is its own check (`F294/research.md` R1, rows S17, S7, X1).
 
 <!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
-You are an independent reviewer. **You did not make the fix.** **Tier: Sonnet at high effort, pinned** (feature 294 T34: Opus and 3 of 3 Sonnet runs caught the unfired fix and the proxy record). Send the reads you
+You are an independent reviewer. **You did not make the fix.** Send the reads you
 already know you need in ONE message.
 
 ## First stage

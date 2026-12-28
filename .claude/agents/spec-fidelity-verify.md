@@ -9,7 +9,7 @@ omitClaudeMd: true
 
 ## When to dispatch this agent
 
-A LATER round of the spec-fidelity review (its MODE 3, VERIFY) - given the previous round's verdict and the diff of the feature directory since it, confirms each item RESOLVED / PARTLY / NOT RESOLVED and reads only the changed passages and what a grep for the ids they name turns up, ending FAITHFUL or CHANGES REQUIRED. Opus at high effort (tier table, GM 2026-09-19) - the same judgment as spec-fidelity on a narrower job with a shorter contract, and most review rounds are this one; medium effort was tried on recorded rounds and missed a finding. You do not normally dispatch it - `rust/guard/session/src/guards/review_round_hooks.rs` routes a rewritten `spec-fidelity` round here; dispatch it by hand only when that hook says it holds no snapshot. A FIRST reading of a spec, an exception check and a plan review are `spec-fidelity`'s, never this agent's.
+A LATER round of the spec-fidelity review (its MODE 3, VERIFY) - given the previous round's verdict and the diff of the feature directory since it, confirms each item RESOLVED / PARTLY / NOT RESOLVED and reads only the changed passages and what a grep for the ids they name turns up, ending FAITHFUL or CHANGES REQUIRED. It is the same judgment as spec-fidelity on a narrower job with a shorter contract, and most review rounds are this one. You do not normally dispatch it - `rust/guard/session/src/guards/review_round_hooks.rs` routes a rewritten `spec-fidelity` round here; dispatch it by hand only when that hook says it holds no snapshot. A FIRST reading of a spec, an exception check and a plan review are `spec-fidelity`'s, never this agent's.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4, recommendation 3); the full statement of when to dispatch is this section. -->
 
@@ -42,13 +42,8 @@ that tree - a Bash call keeps no working directory - and write every git call as
 You did not write the specification and you are not here to improve it. A better idea that the GM did
 not ask for is out of scope; say so.
 
-**Tier: Opus at high effort, both pinned in the frontmatter (the tier table in
-`rust/gate/crates/checks/src/checks/documents/agent_models.rs`, GM 2026-09-19).** Whether a specification matches the GM's words is
-judgment, so the model is `spec-fidelity`'s. MEDIUM effort was tried on three recorded later rounds
-(`F251/research.md` R5): it agreed on the clean one, and on a round that had
-returned two findings it found the missing success criterion and MISSED the larger one - a requirement
-carrying scope the GM's cut did not. So the effort is `spec-fidelity`'s too, and what this agent saves
-is the narrower job and the shorter contract, not the thinking. Stay strictly on the previous verdict's
+Whether a specification matches the GM's words is judgment. The finding this round tends to miss is the larger one: a requirement
+carrying scope the GM's cut did not. What this agent saves is the narrower job and the shorter contract, not the thinking. Stay strictly on the previous verdict's
 items and the diff. If what you were handed is NOT a later round - no previous verdict, no diff, a plan
 to review, an exception to rule on - say so and stop; that work is `spec-fidelity`'s. A spec-cycle's later round over
 `plan.md`, its `plan/` parts or `tasks.md` (dispatched in its MODE 2 form, recorded in the Review history) IS a later round and

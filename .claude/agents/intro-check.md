@@ -24,7 +24,7 @@ what Rokugan or the map has and that the research below shows what the historica
 
 Dispatch on the questions `make record-owed` names for `intro-check` (a question new to the record, its heading changed,
 its intro added, changed or removed), one bundle per question or a batch (`make check-bundle Q=<NNNN> FOR=intro-check`,
-`QS="<n> <n> ..."`). Judgment about a reader, so Opus; it never edits.
+`QS="<n> <n> ..."`). Judgment about a reader; it never edits.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4). -->
 

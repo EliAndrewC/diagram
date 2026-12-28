@@ -12,7 +12,7 @@ tools: Read, Write
 On one bundle that `make uncited DO=bundle` wrote (feature 312, FR-008): pages a research session READ and never CITED,
 each to be judged once - worth keeping as a source the record could cite one day, or not. A kept page is archived and
 written up like a cited work; a page not kept leaves only its URL and its reasons, so a later session knows not to read
-it again. Judgment about a SOURCE, with no research question in hand; Opus, because a wrong NOT-KEPT becomes the record
+it again. Judgment about a SOURCE, with no research question in hand, and a wrong NOT-KEPT becomes the record
 that tells every later session to skip the page. It never edits anything but its own `verdicts.jsonl`.
 
 # Source Filter

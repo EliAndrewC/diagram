@@ -80,7 +80,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   two rounds at most; every pass is a row of the ledger's measured table with its cost (`make review-cost`). To improve one, add
   the general rule, prove it fires on the unfixed artifact, then fix the artifact. Findings for the
   GM go through `escalation-check` first. Every check runs on the TIER its file pins - a model and an
-  effort, never inherited (`rust/gate/crates/checks/src/checks/documents/agent_models.rs` holds the table; judgment is on Opus, and a
+  effort, never inherited (`.settings/agent-models.json` holds the table, `make agent-model` sets a row; judgment is on Opus, and a
   downgrade stands only after seeded-fault runs on known findings - THREE a leg, because one run of a
   judging agent is not a stable oracle; which checks were tried on which model, and how they did: `docs/process/feature-work.md`
   "Models tried"). An ad-hoc agent is dispatched with

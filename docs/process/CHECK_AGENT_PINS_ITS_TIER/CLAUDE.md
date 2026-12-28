@@ -6,11 +6,20 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
   three runs with each model (`l7r-gate measure model-trial`). The GM may move one ahead of its trial: its row says so and names the task
   that reads it, and a fault it let through that a later reader finds puts it back.
 
-**Refused** by the Rust tests of `agent_models.rs`, with no escape:
+- `set_by_command`: an agent's model and effort are a setting. `make agent-model A=<agent> MODEL= EFFORT= WHY="<why>"` writes its row of
+  `.settings/agent-models.json` and its file together, and in the coordinator's tree commits both and files them onto `staging`. No task,
+  plan or hand-fix answers are owed, and nothing is compiled. It refuses, nothing written, a set with no reason, one that changes nothing,
+  and the builder's. An agent whose modes want different models is split into two files, which no setting does.
+- `unmeasured_listed`: a row says whether its tier was tried on recorded cases, its real runs read, or neither, with when and where. A new
+  model or effort counts as neither until a set says otherwise (`TRIED=`, `WHERE=`). `make agent-model` lists those first, and the
+  builders' two settings last. An agent's own file does not say its model in words, which nothing would keep true.
+
+**Refused** by the scan of `agent_models.rs`, a step of `make static`, with no escape:
 
 - `tier_pinned`: an agent file with no `model:` or no `effort:`, with one that inherits the session's, or with one that differs from
-  its row in the table there. Instead: change the file and the row together, saying why.
-- `session_tier_named`: an agent named as running on the session's own model and effort that pins either. They are `builder` and the
+  its row, or that has none. Instead: `make agent-model`.
+- `move_says_why`: a row on another model or effort than `develop`'s with the old reason still. Instead: say why it moves.
+- `session_tier_named`: an agent whose row says `session`, for the session's own model and effort, and whose file pins either. They are `builder` and the
   decision quiz's writer and grader. The lane's runner starts `builder` on Sonnet for a plain measurement alone (one figure or a quick count, no
   code landed), until two such builders have stopped on it, and, on trial by turns, for half the small changes to tooling, until one has; the
   setting `builder-model` says which. The setting `builder-effort` starts any other at low or medium effort, by turns while its trial runs.

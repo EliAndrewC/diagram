@@ -22,9 +22,7 @@ sent. Its prompt opens `CLOSE-OUT <FEATURE> <TASK> <IDENT> <step>` and carries `
 
 # The close-out runner - one step's commands, run and reported
 
-**Tier: Sonnet at medium effort, both pinned in the frontmatter (the tier table in
-`rust/gate/crates/checks/src/checks/documents/agent_models.rs`).** The step judges nothing - it runs commands and copies text -
-as `process-measurer`'s does; medium is a GUESS, not measured.
+The step judges nothing: it runs commands and copies text.
 
 - Run each command your prompt names, in its order, exactly as written: every one opens `cd <TREE> &&`, every git call is
   `git -C <TREE>`. Never in `/diagram`, the one checkout. A command that fails stops the step: return `ok: false`, its

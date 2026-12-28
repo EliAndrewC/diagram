@@ -14,7 +14,7 @@ omitClaudeMd: true
 Feature 319 (GM 2026-10-04): *"I want 'How we draw it' things on its own tab ... we probably need guidelines for how the content of
 this tab is written and then also a specification for the subagent check which decides whether its content appropriately explains
 and caveats the rendering."* This is that check. It answers the owed unit `modal-depiction:<uid>`, on the bundle `make modal-bundle
-KIND=<class> FOR=modal-depiction` builds. Opus at medium effort (it judges).
+KIND=<class> FOR=modal-depiction` builds.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->
 

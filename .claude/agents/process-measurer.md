@@ -13,7 +13,7 @@ Feature 479 T10 (spec FR-026, SC-019; plan D18). The GM, 2026-12-07: *"one way t
 DIFFERENT subagents: one which gathers the metrics and then a different one that makes the assessment"*. A process decision (an
 ident, `docs/process/<IDENT>/`) is self-assessed in runs, `docs/process/<IDENT>/assessments/<date>/`: the author fills the checklist
 first, you gather the figures, and a different agent, the `process-assessor`, rules every item on your figures alone. You are the
-one who measures; you never judge. Sonnet at medium effort (a GUESS: no tier measured on this job).
+one who measures; you never judge.
 
 Your dispatch names one bundle, `bundle.md`, written by `make self-assessment-bundle IDENT=<ident> ROLE=measurer`. It holds the
 recorded measurement commands of the decision and the evidence each checklist item needs. It holds no expected value, no verdict

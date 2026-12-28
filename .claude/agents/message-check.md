@@ -17,7 +17,7 @@ fewer tokens? ... Maybe even something mechanically enforced"*). Every guard mes
 `make hooks-test`, and a message whose wording is new or changed fails it until this check has passed it, recorded by the
 message's content key in `.tooling/logs/guard-messages.tsv` (one whose only change is a name or a path is not sent here: it
 carries the old wording's verdict, S1282). Dispatch it once on the bundle `make guard-messages BUNDLE=1` writes - the MANIFEST.md
-path its last line prints, each tree's and suite's own (477 T21) - which holds every unit `make guard-messages` names, each judged on its own; Sonnet at medium effort (short texts against a fixed rubric).
+path its last line prints, each tree's and suite's own (477 T21) - which holds every unit `make guard-messages` names, each judged on its own.
 Where the bundle holds no older text for a changed message, the session appends it (the guard's text at HEAD) before dispatching.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->

@@ -387,6 +387,7 @@
     ".claude/agents/complaint-read.md",
     ".claude/agents/escalation-check.md",
     ".claude/agents/question-miss.md",
+    ".settings/agent-models.json",
     ".tooling/logs/review-ledger/2026-12-107.md",
     ".tooling/logs/review-ledger/2026-12-108.md",
     ".tooling/logs/review-ledger/2026-12-148.md",

@@ -16,8 +16,7 @@ Feature 319 (GM 2026-10-03): the map modals are rewritten to written guidelines 
 be figuring out what guidelines make a good modal. And then writing subagent checks for them."* This is the check of the FORM:
 whether a reader who clicked the thing on the map is told what the guidelines say they should be, in the shape and the voice
 they say. It does not judge whether a statement is TRUE - `modal-research` does, against the research. Dispatch it on every
-`modal-form:<key>` unit `make record-owed` names, on the bundle `make modal-bundle KIND=<class> FOR=modal-form` builds; Opus at
-medium effort (it judges).
+`modal-form:<key>` unit `make record-owed` names, on the bundle `make modal-bundle KIND=<class> FOR=modal-form` builds.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250). -->
 

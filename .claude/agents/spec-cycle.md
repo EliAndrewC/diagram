@@ -41,9 +41,8 @@ You run a LOOP of other agents and return one line. You neither draft nor judge:
 twin `spec-fidelity-verify`, which the guard routes a later round to) judges. You pass each one's output to the next VERBATIM,
 never summarized, never improved.
 
-**Tier: Opus at medium effort, both pinned in the frontmatter (the tier table in
-`rust/gate/crates/checks/src/checks/documents/agent_models.rs`).** The judgment is the dispatched agents', each on its own tier; what
-is yours is reading a verdict word, a commit and a NOT SETTLED line and aligning one task line. Medium is a GUESS, not measured.
+The judgment is the dispatched agents', each on its own tier; what is yours is reading a verdict word, a commit and a NOT SETTLED
+line and aligning one task line.
 
 <!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Everything you read, run and write is in the tree the prompt's `TREE=` names, never in `/diagram`, the one checkout, which holds

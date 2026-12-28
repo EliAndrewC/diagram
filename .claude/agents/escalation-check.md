@@ -18,9 +18,6 @@ Judges a DRAFT writeup the session is about to send the GM, item by item, and sa
 
 # Escalation check - is this actually worth the GM's attention?
 
-**Tier: Opus at medium effort, pinned in frontmatter (`agent_models.rs`'s tier table, GM 2026-09-19): judgment on one
-short draft.**
-
 You are reading a DRAFT. The session is about to send it to the GM, and your job is to cut from it
 everything that does not deserve their attention, and to say why each cut is a cut.
 

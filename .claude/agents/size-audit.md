@@ -23,7 +23,7 @@ hugging, gate widths and the relays are registry checks; the dead-space, vacancy
 sheet drawn or revised.
 
 <!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
-**Tier: Opus at high effort, pinned** (`rust/gate/crates/checks/src/checks/documents/agent_models.rs`). Send the reads, greps and fetches you already know you
+Send the reads, greps and fetches you already know you
 need in ONE message. You judge FEET, nothing else.
 
 ## Independence rule (the reason you exist)

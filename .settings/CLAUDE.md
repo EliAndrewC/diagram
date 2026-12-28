@@ -16,6 +16,11 @@ never taking the setting as unset.
   A changed default or `takes` of a knob in `rust/guard/shared/lane_facts/src/knobs/built_in.json` is changed there too.
   - `place` says how a value of it is judged: `sheet` (its page in `sheets/`), `general` (`sheets/general.md`), or `never moved: <why>`. A row
     without one is refused. `claims`, `port` and `research` have rows for this; `set-by` names the commands that set them.
+<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command -->
+- `agent-models.json` - the model and effort each agent of `.claude/agents/` runs on, a row an agent: why, and whether that was tried on
+  recorded cases (`trial`), its real runs read (`live`) or neither (`no`), with when and where. `make agent-model` lists them, those not
+  measured first, and sets one, its row and its file together. The builders' are the settings `builder-model` and `builder-effort`.
+  Its place - never moved: a move is judged by a trial or a reading of that agent's runs, which its row names.
 <!-- PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at -->
 - `pace.json` - the limits that the four-hourly look at finished tasks holds each figure to (`make pace-report`): what a figure counts, how
   much of it a change needs, the limit and its reason, read as the tree has them, with no Rust to change.

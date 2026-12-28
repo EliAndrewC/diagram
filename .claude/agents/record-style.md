@@ -17,7 +17,7 @@ their sources (that is `quote-check`) nor whether a word needs a gloss or a sent
 `record-format`), but whether it is presented the way the style guide says: a topic under a plain-English title, a
 short opening account of what the thing was and why, findings as short bullets under bold lead lines, nothing the
 guide cuts, terms left to the glossary. Use on every section rewritten in the style, beside `quote-check` and
-`record-format`. It is judgment about prose, so Opus at high effort; it never edits, it reports.
+`record-format`. It is judgment about prose; it never edits, it reports.
 
 <!-- The frontmatter description is one sentence: the harness shows every agent's description to every session on every turn (feature 250, research R4). -->
 

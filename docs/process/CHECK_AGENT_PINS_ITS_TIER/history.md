@@ -69,3 +69,13 @@
 - **Taken**: the move first (`downgrade_after_trial`): the first two at once, the plan review by S2609. The GM: "I'm generally fine moving things
   to Sonnet that we think would work well in Sonnet, as long as we are keeping track of whether or not they have been tested and measured".
 - **Reopens**: what S2630 and S2609 read of them, past the GM's bars of 5% serious and 20% edge cases.
+
+## A table in the code, or a setting (2026-12-28, S2635, the GM)
+
+- **Weighed**: the table in the Rust with the file edited beside it, against a file under `.settings/` and one command for both. The entry "A
+  table in the code, or a decision" reopened. The GM: "Why does changing Opus to Sonnet require a code change? ... it means that it is not
+  just a setting that we can tweak, which will make it slow to fix in the future."
+- **Taken**: the setting (`set_by_command`), with what shows each tier in its row (`unmeasured_listed`) and a move explained (`move_says_why`).
+- **Rejected**: the agents as rows of `knobs.json`, whose values every tree reads from the coordinator's tree: Claude Code reads an agent's
+  file in the tree the session stands in, so the two could never be held alike.
+- **Reopens**: a way to give Claude Code an agent's model from outside its file, which would leave one place.

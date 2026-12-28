@@ -17,6 +17,7 @@ readers = [
   "segment::tests::script::",
   "segment::format::tests::tracked::",
   "lane::tests::e2e::make_builders_set_s_recipe_hands_the_words_that_commit_the_count_and_write_the_lane_s_knob_line",
+  "lane::tests::e2e::make_agent_model_s_recipe_sets_the_agent_and_commits_its_row_and_its_file",
 ]
 
 [dependencies]

@@ -15,8 +15,7 @@ run and prints one line a reader: `dispatch the <reader>, a \`decision-quiz-read
 `full-source` (the directory and the source it was decided from). One type serves all three: the bundle says what its reader may
 read. Dispatch one agent a bundle, then run the command again to take the answers in.
 
-Sonnet at medium effort: answering from a directory is reading, and the pilot's readers ran on sonnet (2026-12-12, their
-transcripts' `model`); the tier a GUESS, no other tried. Its tools are Read and Write alone so that a blind reader cannot search
+Answering from a directory is reading. Its tools are Read and Write alone so that a blind reader cannot search
 the repository or git for the answer key.
 
 ## What you do

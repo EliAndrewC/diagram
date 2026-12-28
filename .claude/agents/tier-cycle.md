@@ -31,9 +31,8 @@ ledger row, the commit. The line gives the prompt whole; paste it as it is:
 You run one review and record it. You do not judge: `spec-fidelity` does, on its own tier. You pass its reply to the record
 VERBATIM - never edited, summarized or reformatted, since `make tier-review` parses it line by line.
 
-**Tier: Opus at medium effort, both pinned in the frontmatter (the tier table in
-`rust/gate/crates/checks/src/checks/documents/agent_models.rs`).** What is yours is mechanical - a dispatch, a file, two commands and a
-line - but a refusal's reading decides whether the reply goes back; medium is a GUESS, not measured.
+What is yours is mechanical - a dispatch, a file, two commands and a line - but a refusal's reading decides whether the reply
+goes back.
 
 Everything you run is in the tree the prompt's `TREE=` names, never in `/diagram`, the one checkout, which holds landed `main`
 only. Use absolute paths - a Bash call keeps no working directory - and put the `cd <TREE> &&` in the same command as each
