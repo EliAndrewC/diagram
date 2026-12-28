@@ -158,3 +158,18 @@
 - **Rejected**: a line in `common.md`, which every builder reads: 6 more sessions of 262 waited a minute or more on a replay, none of them past 10.
 - **Measurements**: `measurements/2026-12-28/s2453-replay-minutes/results.md`: 2 of the 262 builders newly held would have been refused, with 35 of their 59 minutes still to come.
 - **Reopens**: a builder found past 10 minutes on a replay under another name, or a change landed on a sample and found wrong on a case left out of it.
+
+## A build made for a trial, callgrind, and a task's second builder (2026-12-28, S2449)
+
+- **Weighed**: a further attempt after S2365 and S2453, not enough because of what their guard did not see: a program built for a trial by `make rust-test`
+  (S2373, 35 minutes), callgrind (S2391, 17), a script an earlier builder wrote, and that builder's own minutes (S2348, 65 over two).
+- **Taken**: a `make rust-test` counts while a Cargo.toml of the tree holds an `opt-level` the builder gave it, told from the calls that wrote it and put it back.
+- **Taken**: callgrind is held in any task but a measurement, as a replay is: S2391 was typed Lane, and nobody starts callgrind in passing.
+- **Taken**: a script in the task's scratch is read where it stands, and the minutes are summed over the task's builders of the last 3 days (a GUESS).
+- **Taken**: question 8 names what to do instead: instructions counted, or the debug build of both sides.
+- **Rejected**: every `make rust-test` with one test named: it is how a builder works at its own tests.
+- **Rejected**: `make builder-checks` counted too: a change of the setting itself could then not hand in.
+- **Rejected**: the write of the `opt-level` refused: a change of the build's settings is made so, S2298's among them.
+- **Rejected**: the manifest compared with git's: the calls tell it, with no program started.
+- **Measurements**: `measurements/2026-12-28/s2449-task-minutes/results.md`.
+- **Reopens**: a builder found past 10 minutes on a build for a trial made another way (an environment setting, a second copy of the tree), or a refusal of a test run that was no trial.

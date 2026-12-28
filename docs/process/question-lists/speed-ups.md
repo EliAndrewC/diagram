@@ -150,7 +150,9 @@ another step, at another time, or under another name.
   else was running. Then the word of `make how-sure` on the two lists of times (`LESS=1`); CANNOT TELL is never written as no
   difference. Run old and new by turns where you can, and the old one twice, to see how much it varies by itself.
   **No trial is waited out**: none is made where a replay or a count has already decided whether the change stays. For any other, run each side
-  once and multiply. Past 10 minutes of waiting (GUESS) on all of the task's trials, their builds and processor seconds too, or where only clock time would tell and the load (`/proc/loadavg`) is above the
+  once and multiply. No program is built at another `opt-level` for a trial: count
+  its instructions, old and new, on the builds there are (`make callgrind`), or run the debug build of both sides.
+  Past 10 minutes of waiting (GUESS) on all of the task's trials, over all its builders, their builds, processor seconds and callgrind runs too, or where only clock time would tell and the load (`/proc/loadavg`) is above the
   cores (`nproc`), leave it: write `not timed: <the load, or the minutes>` and give the figure to the change's `looks` trigger or to a task of its own.
 - **DEEPER WHEN**: the step got faster and the whole did not, the gain is no larger than the old way's own variation, or less came than
   question 5 expected. Then find what the time went to, in this order. First each part of what was asked for, against the words: one never

@@ -359,7 +359,8 @@ fn trial_verdict(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answ
     }
     let b = caller(&event.input)?;
     let held = trial::held(&b.home, &b.feature, &b.task)?;
-    let spent = trial::minutes(&b.own, held, cmd).filter(|m| *m > trial::MOST_MIN)?;
+    let spent = trial::minutes(&b.own, held, cmd, (&b.feature, &b.task))
+        .filter(|m| *m > trial::MOST_MIN)?;
     let text = trial::refusal(&format!("{} {}", b.feature, b.task), held, spent);
     let rules = ["trial-ok", "TRIAL_OK-no-reason", "trial-minutes"];
     unless_escaped(event, session, (cmd, trial::TOKEN), rules, text)

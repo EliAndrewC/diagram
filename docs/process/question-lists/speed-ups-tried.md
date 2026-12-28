@@ -19,3 +19,6 @@ What the trial shows:
 - **All five were caught, but that says less than it seems**: the line in question 7 about kept results was written with the last case
   in mind.
 - **The trial does not show** whether someone in a hurry would answer honestly, or how long nine answers take. That needs real use.
+
+Seen since (2026-12-28, S2449), and why question 8 now turns down a program built at another `opt-level` for a trial: S2373's builder set `opt-level = 3` on
+four crates, before its change and after, and waited 35 minutes on the builds, at a load of 38 to 93 on 22 cores, for parts of 0.02 to 1.4 processor seconds.

@@ -1,0 +1,25 @@
+415 builder sessions begun 2026-12-27T06:20 to 2026-12-28T16:00, 344 tasks: 66 trials, 239 replays, 39 none
+trials: 10 tasks would be refused a call, 166.1 min after it
+replays: 3 tasks would be refused a call, 57.8 min after it
+  65.4 min,  53.3 in 20 calls after the refusal  S2348      trials   2 builders  callgrind 9.4 trial 47.3 build 8.7
+  62.0 min,  50.1 in 10 calls after the refusal  S1111      trials   1 builders  trial 62.0
+  44.1 min,  32.3 in 19 calls after the refusal  S2091      replays  2 builders  trial 44.1
+  34.7 min,  24.0 in  9 calls after the refusal  S2373      trials   1 builders  trial 0.1 build 34.6
+  31.3 min,  19.4 in  9 calls after the refusal  S2086      replays  1 builders  trial 31.3
+  28.8 min,  18.6 in 11 calls after the refusal  S2237      trials   1 builders  trial 28.8
+  17.9 min,   5.9 in  3 calls after the refusal  S2412      trials   1 builders  trial 17.9
+  17.3 min,   6.1 in  3 calls after the refusal  S2391      replays  1 builders  callgrind 17.3
+  17.0 min,   0.0 in  0 calls after the refusal  S2313      trials   1 builders  trial 14.3 callgrind 2.7
+  16.6 min,   6.0 in  4 calls after the refusal  S2421      trials   1 builders  callgrind 13.2 trial 3.4
+  15.8 min,   5.6 in 10 calls after the refusal  S2345      trials   2 builders  trial 15.8
+  13.0 min,   2.5 in  5 calls after the refusal  S2301      trials   2 builders  trial 13.0
+  12.0 min,   0.0 in  0 calls after the refusal  S2288      trials   2 builders  trial 12.0
+  11.4 min,   0.0 in  1 calls after the refusal  S2349      trials   1 builders  trial 11.4
+  10.1 min,   0.1 in  1 calls after the refusal  S2324      trials   1 builders  trial 9.1 callgrind 1.1
+   9.5 min,   0.0 in  0 calls after the refusal  S2090      replays  1 builders  trial 9.5
+   8.9 min,   0.0 in  0 calls after the refusal  S2308      trials   1 builders  trial 8.9
+   8.4 min,   0.0 in  0 calls after the refusal  S2352      trials   1 builders  trial 8.4
+   8.1 min,   0.0 in  0 calls after the refusal  S2299      trials   2 builders  trial 6.2 callgrind 1.9
+   7.1 min,   0.0 in  0 calls after the refusal  S2321      trials   1 builders  trial 7.1
+   6.7 min,   0.0 in  0 calls after the refusal  S2320      trials   2 builders  trial 6.7
+   6.6 min,   0.0 in  0 calls after the refusal  S2263      trials   1 builders  trial 6.6
