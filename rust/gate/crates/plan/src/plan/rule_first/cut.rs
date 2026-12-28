@@ -1,7 +1,7 @@
 // The cards and histories as they stand less what a change wrote there itself: its entry, and its words on a card. A change may be judged
 // when both are written already: a fix made by hand has landed, and a builder writes them with the code. They say which rule and which
 // attempts, so the reviewer who met them in a search would be told what it is asked to find. Nothing else is left out: an attempt that
-// landed meanwhile is found. Where the change wrote nothing there, no copy is made and the tree itself is searched.
+// landed meanwhile is found. The bundle holds the decisions it wrote in alone, and the rest are searched in the tree.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -9,9 +9,10 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::plan::git_line;
 
+use super::super::histories::{self, ident_of};
 use super::super::rule::HOME;
 
-// The directory of a bundle that holds the copy.
+// The directory of a bundle that holds them.
 const COPY: &str = "histories";
 
 // What a change wrote itself: the files it is searched without, each as it stood before (None where it stood nowhere), and the entries left
@@ -26,10 +27,8 @@ pub(in crate::plan) struct Own {
 impl Own {
     // What `tasks` of the feature `number` wrote: all that their `tree` holds uncommitted, and any entry that names one of them.
     pub(in crate::plan) fn of_tasks(tree: &Path, number: &str, tasks: &[(String, String)]) -> Self {
-        let names = ["diff", "--name-only", "--no-renames", "HEAD", "--", HOME];
-        let mut paths: Vec<String> = git_line(tree, &names).lines().map(str::to_owned).collect();
-        paths.extend(l7r_base::untracked::under(tree, &[HOME]));
-        paths.retain(|p| is_history(p) || is_card(p));
+        let mut paths = super::super::checklist::changed(tree);
+        paths.retain(|p| p.starts_with(HOME) && (is_history(p) || is_card(p)));
         let of = |(task, _): &(String, String)| {
             // a standalone task's id stands alone
             if number.bytes().all(|b| b.is_ascii_digit()) {
@@ -91,8 +90,11 @@ pub(in crate::plan) fn at(tree: &Path, rev: &str, path: &str) -> Option<String> 
 }
 
 fn as_before(tree: &Path, rev: &str, paths: Vec<String>) -> BTreeMap<String, Option<String>> {
-    let of = |p: String| (at(tree, rev, &p), p);
-    paths.into_iter().map(of).map(|(t, p)| (p, t)).collect()
+    // one git call for them all; a file the commit has not is given none
+    let names: Vec<String> = paths.iter().map(|p| format!("{rev}:{p}")).collect();
+    let texts = super::super::blobs(tree, &names);
+    let texts = texts.into_iter().chain(std::iter::repeat(None));
+    paths.into_iter().zip(texts).collect()
 }
 
 // Is `path` a decision's card?
@@ -128,28 +130,6 @@ fn written(diff: &str) -> BTreeSet<String> {
     added
 }
 
-// The decisions' cards and histories under `tree`, each by its path from there.
-fn files(tree: &Path) -> BTreeMap<String, String> {
-    let list = |dir: &str| -> Vec<String> {
-        let found = std::fs::read_dir(tree.join(dir)).into_iter().flatten();
-        let names = found.flatten().map(|e| e.file_name());
-        names
-            .map(|n| format!("{dir}/{}", n.to_string_lossy()))
-            .collect()
-    };
-    let mut paths = Vec::new();
-    for ident in list(HOME) {
-        paths.extend([format!("{ident}/CLAUDE.md"), format!("{ident}/history.md")]);
-        paths.extend(list(&format!("{ident}/history")));
-    }
-    paths.retain(|p| p.ends_with(".md"));
-    let read = |p: String| {
-        let text = std::fs::read_to_string(tree.join(&p)).ok()?;
-        Some((p, text))
-    };
-    paths.into_iter().filter_map(read).collect()
-}
-
 // A history's `text` less the entries of `own`.
 fn less(text: &str, own: &Own) -> String {
     let mut out = String::with_capacity(text.len());
@@ -165,26 +145,37 @@ fn less(text: &str, own: &Own) -> String {
     out
 }
 
-// The copy of `tree`'s cards and histories less what `own` wrote, written under the bundle `out`: its root; none where it wrote nothing there.
+// The decisions that `own` wrote in, their cards and histories less what it wrote, under the bundle `out`: that folder; none where it wrote
+// nothing there. A decision new with the change is an empty directory, which takes it out of a reading (`histories::laid_over`). Only
+// these are written: a copy of every decision was 299 files and 5.7 MB a run (S2304).
 pub(in crate::plan) fn copy(tree: &Path, out: &Path, own: &Own) -> Option<PathBuf> {
-    let mut cut = !own.before.is_empty();
-    let mut all = files(tree);
-    for (path, was) in &own.before {
-        // a file new with the change goes whole: its name alone would tell of it
-        all.remove(path);
-        all.extend(was.iter().map(|text| (path.clone(), text.clone())));
-    }
-    for (_, text) in all.iter_mut().filter(|(p, _)| is_history(p)) {
-        let left = less(text, own);
-        cut |= left != *text;
-        *text = left;
-    }
-    if !cut {
+    let texts = histories::of(tree);
+    let mut wrote: BTreeSet<&str> = own.before.keys().map(|p| ident_of(p)).collect();
+    let all = texts.iter().filter(|(p, _)| is_history(p));
+    wrote.extend(
+        all.filter(|(_, t)| less(t, own) != **t)
+            .map(|(p, _)| ident_of(p)),
+    );
+    if wrote.is_empty() {
         return None;
     }
     let root = out.join(COPY);
-    for (path, text) in all {
+    for ident in &wrote {
+        let _ = std::fs::create_dir_all(root.join(HOME).join(ident));
+    }
+    // a file new with the change goes whole: its name alone would tell of it
+    let old = own
+        .before
+        .iter()
+        .filter_map(|(p, was)| Some((p, was.as_ref()?)));
+    let kept = texts.iter().filter(|(p, _)| !own.before.contains_key(*p));
+    for (path, text) in old.chain(kept).filter(|(p, _)| wrote.contains(ident_of(p))) {
         let to = root.join(path);
+        let text = if is_history(path) {
+            less(text, own)
+        } else {
+            text.clone()
+        };
         let _ = std::fs::create_dir_all(to.parent().unwrap_or(&root));
         let _ = std::fs::write(to, text);
     }

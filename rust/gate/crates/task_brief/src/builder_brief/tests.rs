@@ -265,7 +265,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         "Read first: docs/instructions/builder/common.md, common-end.md, fix.md. Scratch: `/tmp/9001-t01-*`.\n".to_owned(),
         // the block names the plan read, so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
-        "STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`). No claims step: the promotion asks it. Review tier: builder.\n".to_owned(),
+        "STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review it dispatches (it gives `make plan-delta`'s answer too). No claims step: the promotion asks it. Review tier: builder.\n".to_owned(),
         "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n".to_owned(),
         format!("{SHAPE}Make no advisor call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),

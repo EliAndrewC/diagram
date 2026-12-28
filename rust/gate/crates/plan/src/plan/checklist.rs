@@ -232,14 +232,13 @@ pub(super) fn without_filed(plan: &str, task: &str) -> String {
 
 // The paths the tree `root` changes against its HEAD, tracked and untracked: a builder's whole work, which it never commits.
 pub(in crate::plan) fn changed(root: &Path) -> Vec<String> {
-    let diff = l7r_gate_core::plan::git_line(root, &["diff", "--name-only", "HEAD"]);
-    let mut paths: Vec<String> = diff.lines().map(str::to_owned).collect();
+    let mut paths = super::small::tracked(root);
     paths.extend(l7r_base::untracked::under(root, &[]));
     paths
 }
 
 // Is `root` a tree of the builders' pool, whose changes are one task's work? The coordinator's holds several tasks'.
-pub(super) fn builders(root: &Path) -> bool {
+pub(in crate::plan) fn builders(root: &Path) -> bool {
     let Some(common) = l7r_text::layout::common_dir(root) else {
         return false;
     };

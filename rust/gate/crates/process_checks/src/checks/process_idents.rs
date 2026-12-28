@@ -65,7 +65,6 @@ mod refs;
 mod replaced;
 mod review;
 mod rewrite;
-mod rule_history;
 mod rules;
 mod settings;
 mod specs_alone;
@@ -562,7 +561,11 @@ pub fn cli(args: &[String]) -> Outcome {
         }
     }
     if args.first().is_some_and(|a| a == "--rule-history") {
-        return rule_history::cli(&args[1..]);
+        let said = l7r_gate_plan::plan::rule_history::cli(&args[1..]);
+        return said.map_or_else(
+            || Outcome::usage(l7r_gate_plan::plan::rule_history::USAGE),
+            Outcome::out,
+        );
     }
     let (mode, cited, root) = match parsed(args) {
         Ok(p) => p,

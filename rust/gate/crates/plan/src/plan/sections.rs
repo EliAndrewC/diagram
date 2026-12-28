@@ -4,7 +4,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
-use fancy_regex::Regex;
+use fancy_regex::{Captures, Regex};
 use l7r_os::plan_text::HEAD;
 pub(super) use l7r_os::plan_text::{
     blocks, leading_task, leading_tasks, ordered_sections, TASK_ID,
@@ -124,6 +124,38 @@ const TYPO_WORDS: usize = 3;
 // one.
 pub(super) fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
+}
+
+// What `pattern`, which reads one line from its start, finds in `text`, each with the place of its line: asked only of the lines `opens`
+// lets through, a cheap test that every match passes. WHY: the plan and its archive are some 10 MB, and a pattern with a word boundary
+// takes its machine a step or more a character over all of it; three quarters of `make decide`'s own time went there (S2304). A search of one
+// short line costs some 9,000 instructions too, so the test asks for more than a heading where the pattern does.
+pub(super) fn in_lines<'t>(
+    text: &'t str,
+    opens: impl Fn(&str) -> bool,
+    pattern: &'t Regex,
+) -> impl Iterator<Item = (usize, Captures<'t>)> {
+    let mut next = 0;
+    let lines = text.split('\n').map(move |line| {
+        let at = next;
+        next += line.len() + 1;
+        (at, line)
+    });
+    let could = lines.filter(move |(_, line)| opens(line));
+    could.filter_map(|(at, line)| Some((at, pattern.captures(line).ok()??)))
+}
+
+// Does `line` open as a heading does?
+pub(super) fn heading(line: &str) -> bool {
+    line.starts_with('#')
+}
+
+// Is `line` a task's box: whether it is open, and the task.
+pub(super) fn boxed(line: &str) -> Option<(bool, &str)> {
+    let mark = line.trim_start().strip_prefix("- [")?;
+    let (mark, rest) = mark.split_once("] ")?;
+    let known = matches!(mark, " " | "x" | "X");
+    Some((mark == " ", leading_task(rest)?)).filter(|_| known)
 }
 
 static FOUND_WORKING: LazyLock<Regex> = LazyLock::new(|| re(r"found working ([ST]\d+[a-z]?)\b"));

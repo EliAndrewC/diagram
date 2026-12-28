@@ -11,12 +11,12 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_plan::plan::histories::note;
 use l7r_text::names::key_for;
 
 use super::{capture, review};
 
 // The process reviewer's notes, in parts.
-const NOTES: &str = "docs/process/reviewer-notes";
 // Where the lane keeps each brief it started a builder with, under the git common directory: `run-<feature>-T<n>-<time>.log.prompt`.
 const BRIEFS: &str = "l7r-lane/agents";
 
@@ -118,19 +118,6 @@ fn brief(root: &Path, feature: &str, task: &str) -> Option<(String, String)> {
         .max()?;
     let text = std::fs::read_to_string(kept.join(&name)).ok()?;
     Some((format!("{BRIEFS}/{name}"), text))
-}
-
-// The item `id` of the reviewer's notes: its `<!-- item: RN-<n> -->` line to the next item's.
-pub(super) fn note(root: &Path, id: &str) -> Option<(String, String)> {
-    let mark = format!("<!-- item: {id} -->");
-    capture::md_files(root, NOTES).into_iter().find_map(|file| {
-        let text = std::fs::read_to_string(root.join(&file)).ok()?;
-        let from = &text[text.find(&mark)?..];
-        let end = from[mark.len()..]
-            .find("<!-- item: ")
-            .map_or(from.len(), |at| at + mark.len());
-        Some((file, from[..end].to_owned()))
-    })
 }
 
 // One source an entry names of a feature, by what it is and its id.

@@ -5,28 +5,7 @@
 
 use std::path::Path;
 
-// The parts' directory beside history.md.
-pub(in crate::checks) const PARTS: &str = "history";
-
-// Each file of `dir`'s history, its path under `dir` and its text: the `.md` parts in name order, then history.md; a file that
-// cannot be read is left out.
-pub(in crate::checks) fn files(dir: &Path) -> Vec<(String, String)> {
-    let mut parts: Vec<String> = std::fs::read_dir(dir.join(PARTS))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| n.ends_with(".md"))
-        .map(|n| format!("{PARTS}/{n}"))
-        .collect();
-    parts.sort();
-    parts.push("history.md".to_owned());
-    parts
-        .into_iter()
-        .filter_map(|rel| Some((std::fs::read_to_string(dir.join(&rel)).ok()?, rel)))
-        .map(|(text, rel)| (rel, text))
-        .collect()
-}
+pub(in crate::checks) use l7r_gate_plan::plan::histories::{files, PARTS};
 
 // `dir`'s history as one text, the parts first; "" where it has none.
 pub(in crate::checks) fn text(dir: &Path) -> String {

@@ -333,7 +333,7 @@ pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
 #[must_use]
 pub fn aims_refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option<String> {
-    let own = task_sections(&once::text(&dir.join("plan.md"))).remove(task);
+    let own = once::sections(dir).get(task).cloned();
     let said = own.filter(|s| host.is_none() && super::super::checklist::says_small_change(s));
     let whys = match said.as_deref().and_then(paragraph) {
         Some(said) => aims_faults(said),
@@ -392,7 +392,7 @@ fn unanswered(
     done: bool,
     only: Option<&str>,
 ) -> Vec<String> {
-    let open = task_sections(&once::text(&dir.join("plan.md")));
+    let open = once::sections(dir);
     let own = open.get(task).map_or("", String::as_str);
     let archived;
     let section = match host {

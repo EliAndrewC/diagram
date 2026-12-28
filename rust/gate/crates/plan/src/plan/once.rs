@@ -19,8 +19,11 @@ pub use l7r_base::held::held;
 pub(super) use l7r_base::held::made;
 #[cfg(test)]
 pub(super) use l7r_base::held::{makes, reads};
+use l7r_os::plan_text::task_sections;
 use l7r_records::features::task_file::Listed;
 use serde_json::{json, Value};
+
+type Sections = std::collections::BTreeMap<String, String>;
 
 // [`held`] for a caller outside this crate that asks many questions of one tree before it writes to it, as a tick does: git's list of the
 // tree's untracked and edited files is asked once too.
@@ -99,6 +102,16 @@ pub(super) fn plan_bytes(dir: &Path) -> Option<Vec<u8>> {
 // The text of `path`, or "".
 pub(super) fn text(path: &Path) -> String {
     read(path).unwrap_or_default()
+}
+
+// The sections of `dir`'s open plan by their tasks ([`task_sections`]), parsed once in a held call: the standalone tasks' plan is megabytes, and a
+// `make decide` asked for one section of it at a dozen places (S2304).
+pub(super) fn sections(dir: &Path) -> Rc<Sections> {
+    made("plan sections", dir, || {
+        task_sections(&text(
+            &dir.join(l7r_records::features::archive::plan_parts::PLAN),
+        ))
+    })
 }
 
 // Every archived plan section of `dir` (`archive::plan_done`, its parts and flat file read through here).

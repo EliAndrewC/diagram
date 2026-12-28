@@ -167,3 +167,27 @@
 - **Taken**: the recheck stays at the start, settled 2026-12-28 by escalation-check without the GM: his words name the start, 529 FR-005 says
   before anything is built, and `make decide` first runs after the first code edit.
 - **Reopens**: a task briefed again that is told of a change older than its confirmation.
+
+## The attempts at the same files are shown, and a review's bundle holds only what the change wrote in (2026-12-28, S2304)
+
+- **Weighed**: a further attempt after S2095 and S2117, not enough because the rule was too loose: S2095 shows the entries of the rule and of its
+  decision, and S2117 settles a block by naming what the reviewer found, a review late. **The cause**: an attempt recorded under another decision is
+  tied to the work by the files both touched, and only the reviewer looked there: S2227's was refused for S1811, met by `split.py`.
+- **Weighed**: a further attempt after S2037, S2229 and S2101, not enough because other: the first mended the rounds after the first; the second says
+  the size only where a section claims to be small; the third took the blocks still owed out of the tick, since it judged other builders' sections.
+  `make decide` says the size on every pass, and names this tree's own blocks alone.
+- **Weighed**: the entries that name a file the work changes or touches, by their words or by the folder of measurements they cite: 4 of the 88
+  attempts that reviewers found left out in 25 tasks, in lists of 5 entries at the median and 27 at most (measured 2026-12-28, method: a script
+  over the kept `left_out` rows, each task's commit and the histories). By the path written whole: none of the 88.
+- **Rejected**: the entries whose tasks' commits changed two or more of the same files: 23 of the 88, in lists of 23 at the median and 229 at most. A
+  list so long is passed over, and it asks git for the history of each file.
+- **Taken**: `block_asked` shows the first, twelve at most, and refuses nothing for them: most name the file for another reason.
+- **Weighed**: a further attempt after S2010 at what the search is given. **Taken**: `own_entry_left_out`: the bundle holds the decisions that the
+  change wrote in, and the tree is searched for the rest. The copy of every decision was 299 files and 5.7 MB a run. Given up: one search is now
+  two, and a reviewer who leaves out `--exclude-dir` meets the change's own entry.
+- **Rejected**: one search over both places: `--exclude-dir` passes over the bundle's folder of that name too.
+- **Weighed**: what `make decide` takes, 6.0 processor seconds a pass: patterns searched over 10 MB of plan and archive, and 27 git calls. **Taken**:
+  each pattern asked only of lines that can hold a match, one status and one diff: 1.6 seconds. The reviewer's running of figures stays (feature 239).
+- **Measurements**: `measurements/2026-12-28/s2304-decide/results.md`.
+- **Reopens**: a review refused for an attempt that names a file of the work and that `make decide` did not show, or a reviewer who met the change's
+  own words in the tree.

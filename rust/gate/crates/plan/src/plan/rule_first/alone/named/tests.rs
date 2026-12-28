@@ -7,7 +7,6 @@ use l7r_os::tempdir::TempDir;
 use l7r_records::features::review_record;
 use serde_json::{json, Value};
 
-use super::super::super::super::bundle::rule_history::tests::answered;
 use super::super::super::super::record::{record_blocks, record_task, Stop};
 use super::super::super::super::sections::{block_digest, blocks, digest, task_sections};
 use super::super::super::super::tests::run;
@@ -48,6 +47,8 @@ fn judged(dir: &Path, decisions: &[Value]) -> Result<Value, Stop> {
 // A world whose answers were judged on `decisions`.
 fn after(decisions: &[Value]) -> (TempDir, PathBuf) {
     let (root, dir) = world();
+    // no attempt but those the verdict names
+    std::fs::remove_file(root.join("docs/process/A/history.md")).unwrap();
     plan_files(
         &dir,
         &plan("after S3, none else", "S3: a bug", "`make x`: 1"),
@@ -67,7 +68,7 @@ fn now(dir: &Path, two: &str, three: &str, four: &str) -> Result<Option<String>,
 
 // The MANIFEST of the dispatch on `text`, and the file opened last.
 fn bundled(root: &Path, dir: &Path, text: &str) -> (String, String) {
-    let said = answered(|| prompt(dir, &root.join("out"), "T01", text)).unwrap();
+    let said = prompt(dir, &root.join("out"), "T01", text).unwrap();
     let at = said.split("read ").nth(1).unwrap();
     let manifest = PathBuf::from(at.split(" and the files").next().unwrap());
     let read = |p: &Path| std::fs::read_to_string(p).unwrap();
@@ -87,7 +88,7 @@ fn naming_attempts_that_ask_nothing_more_settles_the_block() {
     assert!(why.contains("S12 (2026-12-01), F400.T02, with why"));
     let why = now(&dir, "after S3 and S12", "S3: a bug", "`make x`: 1").unwrap_err();
     assert!(why.contains("attempts, F400.T02, with why"));
-    let decide = || answered(|| run(&root, &["decide", "999", "T01"]));
+    let decide = || run(&root, &["decide", "999", "T01"]);
     let asked = decide();
     assert_eq!(asked.code, 2);
     let why = "refused - T01 was judged";
@@ -203,7 +204,7 @@ fn a_task_with_a_procedure_is_settled_too() {
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One.\n\n## Working checklist\n\n- Read.\n\n## Close-out\n\n- The record: `make procedure-close F=<feature> T=<task>`.\n");
     let line = LINE.replace("[touches", "[procedure: conv] [touches");
     task_files(&dir, &format!("# Tasks\n\n{line}"));
-    let decide = || answered(|| run(&root, &["decide", "999", "T01"]));
+    let decide = || run(&root, &["decide", "999", "T01"]);
     let refused = decide();
     assert_eq!(refused.code, 2);
     assert!(refused.stderr.contains("F400.T02"), "{}", refused.stderr);
@@ -297,6 +298,8 @@ fn a_review_of_more_than_the_section_is_judged() {
 #[test]
 fn both_verbs_settle_a_plan_review() {
     let (root, dir) = world();
+    // no attempt but those the verdict names
+    std::fs::remove_file(root.join("docs/process/A/history.md")).unwrap();
     plan_files(&dir, &whole("after S3, none else", "the wake goes"));
     let left = json!([block("Attempts", &two_left())]);
     plan_judged(&dir, true, &left);
@@ -305,16 +308,16 @@ fn both_verbs_settle_a_plan_review() {
         |keys: &[String]| super::super::super::super::settled_in(&dir, &whole_plan(&dir), keys);
     assert_eq!(settled(&[]), Ok(String::new()));
     assert!(settled(&keys).unwrap_err().contains("Name in answer 2"));
-    let asked = answered(|| run(&root, &["delta", "999"]));
+    let asked = run(&root, &["delta", "999"]);
     assert!(asked
         .stderr
         .contains("plan-delta: refused - T01 was judged"));
     plan_files(&dir, &whole("after S3, S12 and 400 T02", "the wake goes"));
-    let done = answered(|| run(&root, &["delta", "999"]));
+    let done = run(&root, &["delta", "999"]);
     assert!(done.stdout.contains("T01 is CLEAR"), "{}", done.stderr);
     plan_files(&dir, &whole("after S3, none else", "the wake goes"));
     plan_judged(&dir, false, &left);
-    let decide = || answered(|| run(&root, &["decide", "999", "T01"]));
+    let decide = || run(&root, &["decide", "999", "T01"]);
     let asked = decide();
     assert!(asked.stderr.contains("decide: refused - T01 was judged"));
     plan_files(&dir, &whole("after S3, S12 and 400 T02", "the wake goes"));

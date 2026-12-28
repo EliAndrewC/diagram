@@ -9,8 +9,9 @@ use serde_json::json;
 
 use super::super::tests::{git, repo};
 use super::{
-    apart, best, future_refusal, future_stamps, in_flight, owe, owe_all, owed_entries, parse_utc,
-    part_items, refusal, refusal_of, ruled, ruled_for, split_items, unanswered, written_in, Whose,
+    apart, best, future_refusal, future_stamps, heading, in_flight, in_lines, owe, owe_all,
+    owed_entries, parse_utc, part_items, re, refusal, refusal_of, ruled, ruled_for, split_items,
+    unanswered, written_in, Whose,
 };
 
 const CHECKLIST: &str = "# Checklist\n\n## A. At task start\n\n1. **The goal.** x\n2. **The constraints.** y\n3. **Where from.** z\n\n## B. Repeated failure to achieve a goal\n\n1. **What refuses.** a\n2. **Again.** b\n\n## C. Habits\n\n1. **Edit once.** c\n";
@@ -902,4 +903,23 @@ fn a_tooling_task_owes_every_item_of_its_page_and_its_stub_writes_them() {
 fn real_tooling() -> String {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     std::fs::read_to_string(tree.join(super::TOOLING)).unwrap()
+}
+
+// Would catch a heading passed over by the search that is asked of single lines: the last, with no line end, among them; a place that is
+// not its line's start; or a line that the cheap test turns away searched all the same.
+// Asserts TASK_APPROACH_ANSWERED.stamp_not_ahead.
+#[test]
+fn a_stamp_ahead_is_found_on_any_heading_line_and_on_no_other() {
+    let text = "## S1 a\nS2 b\n\n### S3 \u{e9}\n## none\n# S4";
+    let head = re(r"(?m)^(?:#+ )?(S\d+)\b.*$");
+    let found: Vec<(usize, String)> = in_lines(text, heading, &head)
+        .map(|(at, c)| (at, c[1].to_owned()))
+        .collect();
+    let of = |id: &str, line: &str| (text.find(line).unwrap(), id.to_owned());
+    let want = [of("S1", "## S1"), of("S3", "### S3"), of("S4", "# S4")];
+    assert_eq!(found, want);
+    let plan = "### T09 part B (2026-10-18T16:40Z)\n\nT09 part B (2026-10-18T16:41Z)\n### T09 Approach (2026-10-18T16:42Z)";
+    let ahead = future_stamps(plan, "2026-10-18T16:31:59Z", &|t| t == "T09");
+    assert_eq!(ahead.len(), 2, "{ahead:?}");
+    assert!(ahead[1].ends_with("16:42Z)"));
 }

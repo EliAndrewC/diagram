@@ -22,6 +22,7 @@ mod elsewhere;
 mod engine_edit;
 pub mod folded;
 pub mod hand_fix;
+pub mod histories;
 mod history;
 mod inside;
 pub use inside::{box_suffix, builds, built_inside, built_inside_box, carried, Host};
@@ -35,6 +36,7 @@ pub mod questions;
 mod record;
 pub mod rule;
 mod rule_first;
+pub mod rule_history;
 pub use rule_first::alone::owed as rule_unjudged;
 pub use {
     bundle::rounds_of,
@@ -51,6 +53,7 @@ mod status;
 mod task;
 pub mod template;
 
+use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
@@ -252,7 +255,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     // the run passes.
     if let Some(dir) = dir.as_ref().filter(|_| verb == "decide") {
         if let Some(name) = procedure::replacing_in(dir).tasks.get(&lead) {
-            let own = task_sections(&plan).remove(&lead).unwrap_or_default();
+            let own = once::sections(dir).get(&lead).cloned().unwrap_or_default();
             let changed = checklist::changed(&procedure::root_of(dir));
             if rule_unjudged(dir, &lead, Some(&own), &changed).is_some() {
                 let top = procedure::root_of(dir);
@@ -270,7 +273,9 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
             return said(format!("decide: {lead} runs procedure {name}, which replaces the plan review - no plan section and no make decide; its close-out is the session's, recorded by make procedure-close F={} T={lead} (docs/process/procedures/{name}.md)\n", words[1]));
         }
     }
-    let mut sections = task_sections(&plan);
+    let mut sections = dir
+        .as_ref()
+        .map_or_else(BTreeMap::new, |d| once::sections(d).as_ref().clone());
     let missing = members.iter().find(|t| !sections.contains_key(*t)).cloned();
     let section = sections.remove(&lead).filter(|_| missing.is_none());
     let (Some(dir), Some(section)) = (dir, section) else {
@@ -362,8 +367,9 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     if !why.is_empty() {
         // the size first, since it is why the rest is asked
         let size = small::not_small(&top, &section);
+        let told = size.is_none().then(|| size_told(&top)).unwrap_or_default();
         let size = size.map_or_else(String::new, |s| format!("{lead}: {s}. "));
-        return fail(format!("decide: refused - {size}{why}\n"), 2);
+        return fail(format!("decide: refused - {size}{why}\n{told}"), 2);
     }
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
     if let Some(reason) = &taken {
@@ -402,10 +408,30 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
                 .iter()
                 .map(|t| questions::change_note(&top, &dir, t))
                 .collect();
-            reply(text + "\n", settled + &tried + &owed + kept, 0)
+            let also = size_told(&top) + &delta_told(&dir, &section);
+            reply(text + "\n", settled + &tried + &also + &owed + kept, 0)
         }
         Err(why) => fail(why + "\n", 1),
     }
+}
+
+// What `make decide` says of the size of a builder's work, which settles whether it is reviewed; "" elsewhere and for no code line.
+fn size_told(top: &Path) -> String {
+    let size = checklist::builders(top).then(|| small::size_note(top));
+    let size = size.filter(|s| !s.is_empty());
+    size.map_or_else(String::new, |s| format!("decide: {s}\n"))
+}
+
+// `make plan-delta`'s answer beside the review of `section`, so that nobody runs it to be told that nothing more is owed (S2304).
+fn delta_told(dir: &Path, section: &str) -> String {
+    let history = History::new(&dir.join("plan.md"), "HEAD");
+    let own = blocks(section);
+    let mut keys = status::delta_keys(dir, &history);
+    keys.retain(|k| own.iter().all(|(o, ..)| o != k));
+    if keys.is_empty() {
+        return "decide: no other block of the plan is owed a review, so make plan-delta would add nothing: do not run it\n".to_owned();
+    }
+    format!("decide: beside this section {} block(s) are owed a review, which make plan-delta dispatches: {}\n", keys.len(), keys.join("; "))
 }
 
 // What `make decide` says of the verdict it asks for: which later edits void it. The verdict is recorded against the section's digest and

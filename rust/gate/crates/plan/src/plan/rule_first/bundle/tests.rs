@@ -2,7 +2,6 @@
 
 use std::collections::BTreeSet;
 
-use super::super::super::bundle::rule_history::tests::answered;
 use super::super::cut::Own;
 use super::{write, Subject};
 
@@ -24,7 +23,7 @@ fn a_missing_criterion_or_card_is_said() {
         later: false,
         own: Own::default(),
     };
-    let said = answered(|| write(&out, &subject));
+    let said = write(&out, &subject);
     assert!(
         said.contains("for T01, T02.") && !said.contains("HISTORIES=") && !said.contains("FILES="),
     );
@@ -37,5 +36,5 @@ fn a_missing_criterion_or_card_is_said() {
             .count(),
         1,
     );
-    assert!(last.contains("asked A.one "));
+    assert!(last.contains("NOT READ: `make rule-history RULE=A.one`"));
 }

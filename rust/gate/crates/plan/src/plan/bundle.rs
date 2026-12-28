@@ -17,7 +17,7 @@ use serde_json::{json, Map, Value};
 use super::history::History;
 use super::questions::should;
 use super::rule_first::{self, alone::Alone};
-use super::sections::{block_digest, blocks, digest, re, task_sections};
+use super::sections::{block_digest, blocks, digest, in_lines, re};
 use super::status::{reviewed_blocks, text_of, REMOVED};
 
 static IDS: LazyLock<Regex> = LazyLock::new(|| re(r"\b((?:FR|SC)-\d{3}[a-z]?|D\d+[a-z]?)\b"));
@@ -122,10 +122,16 @@ fn item_end(window: &str) -> usize {
 // would judge it without its bullets. Each match runs to the next match or the next heading; one written as a list item (`- **FR-NNN**`,
 // `- **D7**`, an indented `  - **FR-005a**`) stops sooner, at a blank line its own indented lines do not follow.
 fn paragraphs(text: &str, pattern: &Regex) -> Map<String, Value> {
-    let starts: Vec<(usize, String)> = pattern
-        .captures_iter(text)
-        .map_while(Result::ok)
-        .map(|c| (c.get(0).map_or(0, |g| g.start()), c[1].to_owned()))
+    // a decision's, a requirement's or a numbered item's id, after its mark or a task's label
+    let opens = |line: &str| {
+        let own = line.trim_start_matches([' ', '\t', '#', '-', '*']);
+        own.starts_with(|c: char| c == 'D' || c.is_ascii_digit())
+            || own.starts_with("FR-")
+            || own.starts_with("SC-")
+            || own.contains("-D")
+    };
+    let starts: Vec<(usize, String)> = in_lines(text, opens, pattern)
+        .map(|(at, c)| (at, c[1].to_owned()))
         .collect();
     let mut out = Map::new();
     for (i, (at, id)) in starts.iter().enumerate() {
@@ -721,7 +727,10 @@ pub(super) fn prompt_of(
     alone: Option<&Alone>,
 ) -> Result<String, String> {
     let plan = spec_dir.join("plan.md");
-    let section = task_sections(&read(&plan)).remove(task).unwrap_or_default();
+    let section = super::once::sections(spec_dir)
+        .get(task)
+        .cloned()
+        .unwrap_or_default();
     let review = review_of(spec_dir);
     let entry = review
         .get("tasks")

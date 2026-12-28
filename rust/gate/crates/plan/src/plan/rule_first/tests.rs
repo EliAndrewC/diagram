@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::super::bundle::rule_history::tests::answered;
 use super::super::record::{record, record_blocks, record_task, Stop};
 use super::super::sections::{block_digest, blocks, digest, task_sections};
 use super::super::tests::{git, repo, run};
@@ -200,9 +199,9 @@ fn each_way_a_verdict_is_recorded_asks_for_the_search() {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first, PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer.
 #[test]
 fn the_bundle_shows_the_change_first_and_the_answers_last() {
-    let (_root, dir) = world();
+    let (root, dir) = world();
     let out = crate::checks::scratch("rule-first");
-    let prompt = answered(|| super::super::bundle::task_prompt(&dir, &out, "T01")).unwrap();
+    let prompt = super::super::bundle::task_prompt(&dir, &out, "T01").unwrap();
     assert!(prompt.ends_with(
         "nothing in the repository but the process rules' histories, as its MANIFEST says."
     ),);
@@ -222,22 +221,31 @@ fn the_bundle_shows_the_change_first_and_the_answers_last() {
         "## T01's `rule` field\n\nchanges A.one",
         "**Answer**: changes A.one",
         "On its card: a wake asks something.",
-        "asked --histories ",
+        "- A: First try (2026-12-01, 400 T01) [names the rule]",
     ] {
         assert!(last.contains(held), "{held}: {last}");
     }
-    assert!(!last.contains("when last judged"));
+    assert!(!last.contains("when last judged") && !last.contains("The wake goes"));
     let manifest = read("MANIFEST.md");
     let copy = bundle.join("histories");
     for held in [
         "THE PROCESS RULE COMES FIRST, for T01.",
         "FILES=\"src/a.rs src/b\"",
         &format!("HISTORIES={}", copy.display()),
+        // the decision it wrote in is passed over in the tree, and read in the bundle
+        "by two searches, never one",
+        &format!(
+            "grep -rn --exclude-dir=A <words> {}`",
+            root.join("docs/process").display()
+        ),
+        &format!("grep -rn <words> {}`,", copy.join("docs/process").display()),
         "\"process_rule\": [{\"task\": \"T01\"",
     ] {
         assert!(manifest.contains(held), "{held}: {manifest}");
     }
     assert!(copy.join("docs/process/A/history.md").is_file());
+    let others = copy.join("docs/process/PROCESS_CHANGE_NAMES_ITS_RULE");
+    assert!(!others.exists());
 }
 
 // Would catch the change's new words on a card shown where the reviewer searches (S2005's own bundle, 2026-12-26), and those words kept from
@@ -249,7 +257,7 @@ fn a_card_s_new_words_are_met_only_in_the_file_opened_last() {
     let card = "- `one`: a wake asks nothing, by this change.\n- `two`: b.\n";
     put(&root.join("docs/process"), "A/CLAUDE.md", card);
     let out = crate::checks::scratch("rule-first-card");
-    answered(|| super::super::bundle::task_prompt(&dir, &out, "T01")).unwrap();
+    super::super::bundle::task_prompt(&dir, &out, "T01").unwrap();
     let bundle = std::fs::read_dir(&out)
         .unwrap()
         .next()
@@ -277,8 +285,7 @@ fn a_later_round_s_earlier_answers_are_opened_last_too() {
         "### T01 Quieter".to_owned(),
         "### T01 Quieter\n\nx\n".to_owned(),
     )];
-    let manifest =
-        answered(|| super::super::bundle::build(&dir, &out, "n", &under, &was, "h")).unwrap();
+    let manifest = super::super::bundle::build(&dir, &out, "n", &under, &was, "h").unwrap();
     let read = |f: &str| std::fs::read_to_string(manifest.with_file_name(f)).unwrap();
     assert!(!read("earlier.md").contains("A.two") && read("earlier.md").contains("BLOCKED"));
     let last = read("open-last.md");

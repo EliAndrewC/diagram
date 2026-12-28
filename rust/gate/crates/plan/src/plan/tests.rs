@@ -399,6 +399,22 @@ fn a_wording_only_section_is_named_and_a_missing_request_writes_no_bundle() {
     assert!(delta.stderr.contains("request.md is missing"));
 }
 
+// Would catch a builder sent to run `make plan-delta` to be told that nothing more is owed, and another block owed a review left unsaid.
+#[test]
+fn decide_says_what_plan_delta_would_answer() {
+    let root = repo();
+    feature_at(&root, Some(PLAN_TASKS), None, "375-x");
+    let decide = || run(&root, &["decide", "375", "T05"]);
+    let told = decide().stderr;
+    assert!(told.contains("decide: beside this section 1 block(s) are owed a review, which make plan-delta dispatches: "), "{told}");
+    assert!(told.contains("T06 the wells") && !told.contains("T05 the bath"),);
+    let src = write_json(&root, "w.json", &current(&[], "CLEAR", PLAN_TASKS));
+    let words = ["record", "375", &src, "--as", "spec-fidelity"];
+    assert_eq!(run(&root, &words).code, 0);
+    let told = decide().stderr;
+    assert!(told.contains("make plan-delta would add nothing: do not run it"),);
+}
+
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged and PLAN_LINTED_BEFORE_REVIEW.before_review.
 // Asserts TASK_APPROACH_ANSWERED.stamp_not_ahead.
 #[test]

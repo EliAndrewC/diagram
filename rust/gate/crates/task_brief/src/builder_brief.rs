@@ -321,11 +321,8 @@ fn block(
     let closes = if tier.at_builder() {
         format!(
             "{}. No claims step: the promotion asks it. Review tier: builder.",
-            a.plan.map_or_else(
-                || format!(
-                    "the plan section, `make decide`, the plan review (`make plan-delta F={key}`)"
-                ),
-                str::to_owned
+            a.plan.unwrap_or(
+                "the plan section, `make decide`, the plan review it dispatches (it gives `make plan-delta`'s answer too)"
             )
         )
     } else {

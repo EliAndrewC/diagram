@@ -8,8 +8,8 @@ use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 
-use super::super::sections::{leading_tasks, re, task_sections};
-use super::{named, read, ID, NAMED, QUALIFIED, RUN_ON};
+use super::super::sections::{leading_tasks, re};
+use super::{named, ID, NAMED, QUALIFIED, RUN_ON};
 
 // A heading line of a block, its title group 1: the task a block stands in is the one its heading leads with.
 static BLOCK_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s+(.*)$"));
@@ -83,7 +83,7 @@ pub(super) fn owners_of(
     under: &[(String, String)],
     pattern: &Regex,
 ) -> Vec<(Vec<String>, BTreeSet<String>)> {
-    let sections = task_sections(&read(&spec_dir.join("plan.md")));
+    let sections = super::super::once::sections(spec_dir);
     under
         .iter()
         .map(|(_, body)| {

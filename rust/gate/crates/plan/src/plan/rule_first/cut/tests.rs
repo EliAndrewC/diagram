@@ -9,7 +9,8 @@ fn of(number: &str, task: &str, tree: &std::path::Path) -> Own {
 }
 
 // Would catch the work's own entry left where a search meets it, by the task it names, uncommitted, or in a file not yet tracked; its words
-// left on a card or in an older entry; a decision it adds or takes out shown as it leaves it; another's entry left out with it; and a copy made where nothing is to be left out.
+// left on a card or in an older entry; a decision it adds or takes out shown as it leaves it; another's entry left out with it; a copy made where nothing is to be left out; and
+// a decision copied that it never wrote in.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out.
 #[test]
 fn the_copy_leaves_out_the_change_s_own_entry_and_nothing_else() {
@@ -43,7 +44,13 @@ fn the_copy_leaves_out_the_change_s_own_entry_and_nothing_else() {
     assert_eq!(read("A/history/01.md"), "");
     assert!(read("A/CLAUDE.md").contains("`two`") && !read("A/CLAUDE.md").contains("mine"));
     assert_eq!(read("GONE/CLAUDE.md"), "- `old`: taken out.\n");
-    assert!(!at.join("docs/process/NEW").exists());
+    let new = std::fs::read_dir(at.join("docs/process/NEW")).unwrap();
+    assert_eq!(new.count(), 0);
+    // no other decision is copied
+    assert_eq!(
+        std::fs::read_dir(at.join("docs/process")).unwrap().count(),
+        3
+    );
 }
 
 // Would catch a landed fix's entry read as an earlier attempt at itself, and its words on a card shown to the search.

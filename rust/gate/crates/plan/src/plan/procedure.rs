@@ -18,10 +18,6 @@ use super::status::text_of;
 // it): what tells a hand-in from a session's commit once a carry has settled its ref away.
 pub const HAND_IN_MARK: &str = "Ledger-rows: written by the hand-in (486 T09)";
 
-// A task line's box and id, ticked or open, at any indent.
-static BOX: std::sync::LazyLock<fancy_regex::Regex> =
-    std::sync::LazyLock::new(|| super::sections::re(r"^\s*- \[[ xX]\] ([ST]\d+[a-z]?)\b"));
-
 // The value of a close-out row's `as`, beside the reviewers' names a verdict row carries.
 pub const AS: &str = "procedure";
 
@@ -49,7 +45,7 @@ pub(super) fn replacing(root: &Path, tasks: &str, number: &str) -> Replacing {
     let tasks = tasks
         .lines()
         .filter_map(|line| {
-            let task = BOX.captures(line).ok().flatten()?[1].to_owned();
+            let task = super::sections::boxed(line)?.1.to_owned();
             if let Some(closed) = procedure::close_out::closes(line) {
                 closes.insert(task.clone(), closed);
             }

@@ -4,7 +4,6 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::super::bundle::rule_history::tests::answered;
 use super::super::rule_first::tests::{put, world};
 use super::super::tests::{git, run};
 use super::{answers, checked};
@@ -61,7 +60,7 @@ fn the_answers_are_kept_by_the_commit_and_judged_there() {
         root.join(name).display().to_string()
     };
     let (good, bad) = (file("a.md", &format!("{NINE}{SIX}")), file("b.md", NINE));
-    let door = |words: &[&str]| answered(|| run(&root, words));
+    let door = |words: &[&str]| run(&root, words);
     for (words, why) in [
         (vec!["hand-fix", "bundle", "HEAD"], "no answers of "),
         (

@@ -13,6 +13,7 @@ use super::super::super::super::bundle::rule_history;
 use super::super::super::super::checklist;
 use super::super::super::super::rule::{self, Named};
 use super::super::super::super::rule_first::{alone, bundle};
+use super::super::super::super::rule_history::same_files;
 
 // How many rules of the changed files a refusal names, and entries near the rule a note does. Enough to choose from at a glance.
 // PROCESS: GUESS
@@ -29,11 +30,13 @@ pub(super) fn as_written(dir: &Path, task: &str) -> String {
     }
 }
 
-// What the answers of a task leave out of its rules' earlier attempts: the entries to read first, those near, and the rules not read.
+// What the answers of a task leave out of its rules' earlier attempts: the entries to read first, those near, those of any
+// decision that name a file the work touches, and the rules not read.
 #[derive(Default)]
 pub(super) struct Left {
     first: Vec<String>,
     near: Vec<String>,
+    beside: Vec<String>,
     unread: Vec<String>,
 }
 
@@ -50,23 +53,14 @@ pub(super) fn attempts(
     let own = as_written(dir, task);
     let mut left = Left::default();
     for cited in named.iter().map(Named::cited) {
-        let Some(text) = rule_history::left_out(root, &cited, (&own, said), &files) else {
+        let Some(of) = rule_history::left_out(root, &cited, (&own, said), &files) else {
             left.unread.push(cited);
             continue;
         };
-        let mut near = false;
-        for line in text.lines() {
-            match line.strip_prefix("- ") {
-                None => near = !line.starts_with("FIRST"),
-                Some(_) => {
-                    let to = if near {
-                        &mut left.near
-                    } else {
-                        &mut left.first
-                    };
-                    if !to.iter().any(|l| l == line) {
-                        to.push(line.to_owned());
-                    }
+        for (to, of) in [(&mut left.first, of.first), (&mut left.near, of.near)] {
+            for line in of {
+                if !to.contains(&line) {
+                    to.push(line);
                 }
             }
         }
@@ -74,20 +68,46 @@ pub(super) fn attempts(
     // one that a second rule brings to the front is not near as well
     let Left { first, near, .. } = &mut left;
     near.retain(|l| !first.contains(l));
+    // a builder's tree holds this task's work alone
+    let mut files = files;
+    if checklist::builders(root) {
+        files.extend(checklist::changed(root));
+    }
+    let told = |l: &String| {
+        left.first
+            .iter()
+            .chain(&left.near)
+            .any(|t| l.starts_with(t))
+    };
+    let mut beside = same_files(root, &files, (&own, said));
+    beside.retain(|l| !told(l));
+    left.beside = beside;
     left
 }
 
+// `lines` as they are printed: the newest, and how many more there are, found by `how`.
+fn newest(lines: &[String], how: &str) -> String {
+    let shown: Vec<String> = lines.iter().take(SHOWN).map(|l| format!("- {l}")).collect();
+    let more = lines.len() - shown.len();
+    let more = if more == 0 {
+        String::new()
+    } else {
+        format!("\n({more} older: {how})")
+    };
+    format!("{}{more}", shown.join("\n"))
+}
+
 impl Left {
-    // The entries near, as they are printed: the newest, and how many more there are.
     fn nearby(&self) -> String {
-        let shown: Vec<&str> = self.near.iter().take(SHOWN).map(String::as_str).collect();
-        let more = self.near.len() - shown.len();
-        let more = if more == 0 {
-            String::new()
-        } else {
-            format!("\n({more} older: make rule-history)")
-        };
-        format!("{}{more}", shown.join("\n"))
+        newest(&self.near, "make rule-history")
+    }
+
+    // What is said of the entries that name the same files, "" for none.
+    fn same_files(&self) -> String {
+        if self.beside.is_empty() {
+            return String::new();
+        }
+        format!("These name a file this work touches. One that met the same trouble goes in answer 2 too:\n{}\n", newest(&self.beside, "grep the file's name in docs/process"))
     }
 
     // Why `task` may not go to review; None where answer 2 names each entry that is to be read first.
@@ -95,11 +115,11 @@ impl Left {
         if self.first.is_empty() {
             return None;
         }
-        let mut md = format!("{task}'s answer 2 leaves out {} of the history entries to read first, which its reviewer reads too. Open each, and name it there by its task (its date, if it has none): as an earlier attempt, with its reason in answer 3, or after the words `another trouble:`\n{}", self.first.len(), self.first.join("\n"));
+        let mut md = format!("{task}'s answer 2 leaves out {} of the history entries to read first, which its reviewer reads too. Open each, and name it there by its task (its date, if it has none): as an earlier attempt, with its reason in answer 3, or after the words `another trouble:`\n{}", self.first.len(), self.first.iter().map(|l| format!("- {l}")).collect::<Vec<_>>().join("\n"));
         if !self.near.is_empty() {
             let _ = write!(md, "\nNear, in the same decision; name those that met the same trouble, or whose work this one takes out:\n{}", self.nearby());
         }
-        Some(md + "\n")
+        Some(md + "\n" + &self.same_files())
     }
 
     // What is said beside the dispatch: the entries near that no answer names, and the rules whose histories were not read; "" for none.
@@ -107,6 +127,9 @@ impl Left {
         let mut md = String::new();
         if !self.near.is_empty() {
             let _ = writeln!(md, "decide: before you send it, {task}'s answers name none of these entries of the same decision. One that met the same trouble, or whose work this one takes out, blocks the review: name it in answer 2 and run make decide again.\n{}", self.nearby());
+        }
+        if !self.beside.is_empty() {
+            let _ = write!(md, "decide: {}", self.same_files());
         }
         for cited in &self.unread {
             let _ = writeln!(md, "decide: the earlier attempts at {cited} were NOT READ: run make rule-history RULE={cited}");

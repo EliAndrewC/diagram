@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::super::super::bundle::rule_history::tests::answered;
 use super::super::super::record::Stop;
 use super::super::super::tests::{repo_at, run};
 use super::super::tests::{put, row, world, LINE};
@@ -20,7 +19,8 @@ const CHECKLIST: &str = "### T01 Quieter\n\n### T01 Filing checklist (in place o
 
 // The questions on a process change, answered.
 fn answers() -> String {
-    let one = |n: usize| format!("{n}. **q**\n   - **Answer**: `make rule-history` shows it\n");
+    let one =
+        |n: usize| format!("{n}. **q**\n   - **Answer**: `make rule-history` shows 400 T01\n");
     let six: String = (1..7).map(one).collect();
     let all = format!("{six}7. **q**\n   - **Answer**: none on record: `make rule-history`\n");
     format!(
@@ -173,7 +173,7 @@ fn a_section_that_comes_to_stand_behind_the_answers_voids_no_verdict() {
         plan_files(&dir, judged);
         record(&dir, "T01", &verdict(&dir, "LEGITIMATE"), "spec-fidelity").unwrap();
         assert_eq!(is_owed(&dir, &section(asked), &[]), None);
-        let changed = section(asked).replace("shows it", "shows none");
+        let changed = section(asked).replace("shows 400", "shows none, 400");
         assert!(is_owed(&dir, &changed, &[]).is_some());
     }
     let sha = |text: &str| super::digest(format!("changes A.one\n{text}").as_bytes());
@@ -189,7 +189,7 @@ fn a_section_that_comes_to_stand_behind_the_answers_voids_no_verdict() {
 #[test]
 fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
     let (root, dir) = small();
-    let open = answered(|| run(&root, &["decide", "999", "T01"]));
+    let open = run(&root, &["decide", "999", "T01"]);
     assert!(
         open.code == 2
             && open
@@ -197,7 +197,7 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
                 .contains("holds none of the questions on a process change")
     );
     plan_files(&dir, &format!("# Plan\n\n{SMALL}{}", answers()));
-    let said = answered(|| run(&root, &["decide", "999", "T01"]));
+    let said = run(&root, &["decide", "999", "T01"]);
     assert!(said.stdout.contains("(its process rule alone, 529 FR-010)"),);
     let file = root.join("v.json");
     std::fs::write(&file, verdict(&dir, "LEGITIMATE").to_string()).unwrap();
@@ -216,7 +216,7 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
         "{}",
         done.stderr
     );
-    let again = answered(|| run(&root, &["decide", "999", "T01"]));
+    let again = run(&root, &["decide", "999", "T01"]);
     assert!(again.stdout.contains("no plan review is owed"),);
     // a task whose procedure replaces the review: its verdict stands for the same answers, and is asked for on others
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One.\n\n## Working checklist\n\n- Read.\n\n## Close-out\n\n- The record: `make procedure-close F=<feature> T=<task>`.\n");
@@ -224,7 +224,7 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
     task_files(&dir, &format!("# Tasks\n\n{line}"));
     let plan = format!("# Plan\n\n### T01 Quieter\n\nx\n{}", answers());
     plan_files(&dir, &plan);
-    let stands = answered(|| run(&root, &["decide", "999", "T01"]));
+    let stands = run(&root, &["decide", "999", "T01"]);
     assert!(stands.stdout.contains("replaces the plan review"),);
     task_files(
         &dir,
@@ -233,14 +233,14 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
             line.replace("changes A.one", "serves A.two")
         ),
     );
-    let asked = answered(|| run(&root, &["decide", "999", "T01"]));
+    let asked = run(&root, &["decide", "999", "T01"]);
     assert!(asked.stdout.contains("(its process rule alone"),);
     plan_files(&dir, &plan.replace("6. **q**", "6. q"));
-    let open = answered(|| run(&root, &["decide", "999", "T01"]));
+    let open = run(&root, &["decide", "999", "T01"]);
     assert!(open.code == 2 && open.stderr.contains("6 taken out of the list"));
     plan_files(&dir, &plan);
     std::fs::remove_file(dir.join("request.md")).unwrap();
-    let none = answered(|| run(&root, &["decide", "999", "T01"]));
+    let none = run(&root, &["decide", "999", "T01"]);
     assert!(
         none.code == 1 && none.stderr.contains("request.md is missing"),
         "{}",
@@ -257,7 +257,7 @@ fn a_later_round_judges_the_answers_to_the_verdict_before() {
     let (root, dir) = small();
     let asked = || {
         let section = whole_plan(&dir);
-        let said = answered(|| prompt(&dir, &root.join("out"), "T01", &section)).unwrap();
+        let said = prompt(&dir, &root.join("out"), "T01", &section).unwrap();
         let at = said.split("read ").nth(1).unwrap();
         let manifest = PathBuf::from(at.split(" and the files").next().unwrap());
         let read = |p: &Path| std::fs::read_to_string(p).unwrap();

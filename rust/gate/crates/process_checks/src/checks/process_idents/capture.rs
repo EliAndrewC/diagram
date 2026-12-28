@@ -21,12 +21,9 @@ use l7r_text::names::STANDALONE;
 
 use super::{format, refs, review, DIR};
 
-// A feature and its task ids, `481 T10, T20` or `F481.T10` - a bare id after a comma continuing the feature before it - or a standalone
-// task's, `S12`.
-static IDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\bF?(\d{3})[ .](T\d+[a-z]?(?:, T\d+[a-z]?)*)\b|\b(S\d+[a-z]?)\b")
-        .unwrap_or_else(|e| unreachable!("{e}"))
-});
+pub(super) use l7r_gate_plan::plan::histories::{
+    ids, last_id, md_files, number, HistoryRow, Number,
+};
 
 // A round arbiter's ruling named by its trigger, `ask:lane-ejects-develop-ticks`, its capitals and underscores its own
 // (`ask:444-T02-field-round-15`, `ask:444-T03-lane_wells-round-3`), a closing hyphen the prose's.
@@ -55,51 +52,6 @@ fn marked(line: &str) -> Vec<(String, String)> {
         out.extend(new.map(|n| (n.ident, n.rule)));
     }
     out
-}
-
-// A task's number and its letter: a late note's task, `S12a`, is another than its host's `S12`.
-pub(super) type Number = (u32, Option<char>);
-
-// The number of the task id `id`, `T06` or `S12a`; none for any other word.
-pub(super) fn number(id: &str) -> Option<Number> {
-    let own = id.get(1..).filter(|_| l7r_text::py_text::is_task(id))?;
-    let digits = own.trim_end_matches(|c: char| c.is_ascii_lowercase());
-    Some((digits.parse().ok()?, own[digits.len()..].chars().next()))
-}
-
-// One id `ids` reads: the feature, the number and the id as written.
-type HistoryRow = (String, Number, String);
-
-// What `IDS` found, as the feature and its list of ids: a standalone task's feature is the word `standalone`.
-fn found<'t>(c: &fancy_regex::Captures<'t>) -> (&'t str, &'t str) {
-    let group = |i: usize| c.get(i).map(|m| m.as_str());
-    match group(3) {
-        Some(id) => (STANDALONE, id),
-        None => (group(1).unwrap_or_default(), group(2).unwrap_or_default()),
-    }
-}
-
-// Each `<feature> T<n>` id of `text`, in order, each once by its number: the feature, the number and the id as written
-// (`483 T06`); a standalone task's `S12` as `standalone S12`.
-pub(super) fn ids(text: &str) -> Vec<HistoryRow> {
-    let mut out: Vec<HistoryRow> = Vec::new();
-    for c in IDS.captures_iter(text).map_while(Result::ok) {
-        let (feature, list) = found(&c);
-        for t in list.split(", ") {
-            let n = number(t).unwrap_or_default();
-            if !out.iter().any(|(f, m, _)| f == feature && *m == n) {
-                out.push((feature.to_owned(), n, format!("{feature} {t}")));
-            }
-        }
-    }
-    out
-}
-
-// The last `<feature> T<n>` id of `text`: the feature and the task, of a list its last.
-pub(super) fn last_id(text: &str) -> Option<(&str, &str)> {
-    let c = IDS.captures_iter(text).map_while(Result::ok).last()?;
-    let (feature, list) = found(&c);
-    Some((feature, list.rsplit(", ").next()?))
 }
 
 // The task number of a task box `- [ ] T<n> ...`, or a standalone task's `S<n>`, whether it is ticked, and its id as written.
@@ -166,24 +118,6 @@ fn list_files(root: &Path, dir: &str) -> Vec<String> {
         .collect();
     out.extend(md_files(root, &format!("{dir}/archive/tasks-done")));
     out
-}
-
-// The `.md` files directly under `sub`, as paths from `root`, sorted; none where it is no directory.
-pub(super) fn md_files(root: &Path, sub: &str) -> Vec<String> {
-    let mut parts: Vec<String> = std::fs::read_dir(root.join(sub))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|f| {
-            Path::new(f)
-                .extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("md"))
-        })
-        .map(|f| format!("{sub}/{f}"))
-        .collect();
-    parts.sort();
-    parts
 }
 
 // Whether a problem of `dir`'s task lines can name one of `delta`'s files: each names its task file and its ident, so it is one of the

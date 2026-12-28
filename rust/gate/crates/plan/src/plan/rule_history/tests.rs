@@ -4,13 +4,16 @@ use std::path::Path;
 
 use l7r_os::tempdir::TempDir;
 
-use crate::checks::tests::put;
-use crate::checks::Outcome;
+use l7r_gate_core::ci::fixtures::put;
 
-pub(super) fn asked(args: &[&str]) -> Outcome {
-    let mut all = vec!["--rule-history".to_owned()];
-    all.extend(args.iter().map(|a| (*a).to_owned()));
-    super::super::cli(&all)
+use super::cli;
+
+fn tried(args: &[&str]) -> Option<String> {
+    cli(&args.iter().map(|a| (*a).to_owned()).collect::<Vec<_>>())
+}
+
+fn asked(args: &[&str]) -> String {
+    tried(args).unwrap()
 }
 
 pub(super) fn world(tag: &str) -> TempDir {
@@ -47,8 +50,7 @@ fn the_entries_that_name_the_rule_or_share_a_source_stand_first_and_the_decision
     let dir = world("rule-history");
     let root = dir.display().to_string();
     let said = asked(&["WOKEN.only_to_act", &root]);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    let (first, near) = said.stdout.split_once("\nNEAR").unwrap();
+    let (first, near) = said.split_once("\nNEAR").unwrap();
     assert!(first.starts_with("rule-history: WOKEN.only_to_act\n\nTO READ FIRST"),);
     let entries: Vec<&str> = first.lines().skip(3).collect();
     let five = [
@@ -73,7 +75,7 @@ fn an_entry_that_names_a_rule_the_files_cite_is_near() {
     let root: &Path = &dir;
     l7r_gate_core::ci::fixtures::git(root, &["init", "-q"]);
     let said = asked(&["WOKEN.other", &root.display().to_string(), "src"]);
-    let (_, near) = said.stdout.split_once("\nNEAR").unwrap();
+    let (_, near) = said.split_once("\nNEAR").unwrap();
     assert!(near
         .contains("- CITED: Of the file (2026-12-19, S30) [names CITED.held, cited in the files]"),);
 }
@@ -84,21 +86,21 @@ fn an_entry_that_names_a_rule_the_files_cite_is_near() {
 fn a_rule_nobody_has_named_is_said_to_be_new_or_wrong() {
     let dir = world("rule-history-none");
     let root = dir.display().to_string();
-    let said = asked(&["WOKEN.gone", &root]).stdout;
+    let said = asked(&["WOKEN.gone", &root]);
     assert!(said.starts_with("rule-history: WOKEN.gone\ndocs/process/WOKEN/CLAUDE.md names no such rule: a new one, or a wrong name.\nNo history entry names it.\n"), "{said}");
-    let said = asked(&["GONE.rule", &root]).stdout;
+    let said = asked(&["GONE.rule", &root]);
     assert!(said.contains("No decision docs/process/GONE/ stands"),);
     assert!(said.contains("cite: 0\n"), "{said}");
     for odd in [&[][..], &["WOKEN", &root], &["", &root]] {
-        assert!(asked(odd).stderr.starts_with("usage: make rule-history"));
+        assert_eq!(tried(odd), None);
     }
 }
 
-// Would catch a review's copy of the histories passed over for the tree's, which holds the entry the reviewed work wrote of itself; and
-// the notes looked for in the copy, which has none.
+// Would catch a review's decisions passed over for the tree's, which hold the entry the reviewed work wrote of itself; those the review has
+// not lost; one new with the work, an empty directory there, still read; and the notes looked for in the bundle, which has none.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out.
 #[test]
-fn a_copy_of_the_histories_is_read_in_the_tree_s_place() {
+fn the_decisions_a_review_holds_are_read_in_the_tree_s_place() {
     let dir = world("rule-history-copy");
     let copy = TempDir::new("rule-history-copied");
     let at: &Path = &copy;
@@ -113,8 +115,18 @@ fn a_copy_of_the_histories_is_read_in_the_tree_s_place() {
         "docs/process/STATUS/history.md",
         "## Told of (2026-12-24, 524 T13)\n\n- **Weighed**: c.\n",
     );
+    std::fs::create_dir_all(at.join("docs/process/ESCAPED")).unwrap();
+    put(
+        &dir,
+        "docs/process/CITED/history.md",
+        "## Of the tree (2026-12-19, 524 T13)\n\nx\n",
+    );
     let (root, from) = (dir.display().to_string(), at.display().to_string());
-    let said = asked(&["--histories", &from, "WOKEN.only_to_act", &root]).stdout;
+    let said = asked(&["--histories", &from, "WOKEN.only_to_act", &root]);
     assert!(said.contains("Kept (2026-12-25, RN-7) [names the rule]"),);
-    assert!(said.contains("[shares 524 T13]") && !said.contains("Wakes that"),);
+    assert!(
+        said.contains("Told of (2026-12-24, 524 T13) [shares 524 T13]")
+            && !said.contains("Wakes that")
+    );
+    assert!(said.contains("- CITED: Of the tree") && !said.contains("- ESCAPED"));
 }

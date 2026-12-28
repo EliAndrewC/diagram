@@ -12,7 +12,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use super::now_utc as rfc3339_now;
-use super::sections::re;
+use super::sections::{heading, in_lines, leading_task, re};
 use super::task::active_task;
 use l7r_records::features::spec_dir;
 use l7r_text::layout;
@@ -196,10 +196,10 @@ fn task_blocks(plan: &str, task: &str, part: &str) -> Vec<(String, String)> {
         fancy_regex::escape(task),
         fancy_regex::escape(heads(part))
     ));
-    head.find_iter(plan)
-        .map_while(Result::ok)
-        .map(|m| {
-            let rest = &plan[m.end()..];
+    in_lines(plan, |l| heading(l) && l.contains(task), &head)
+        .filter_map(|(at, c)| Some((at, c.get(0)?)))
+        .map(|(at, m)| {
+            let rest = &plan[at + m.end()..];
             let body = NEXT_HEAD
                 .find(rest)
                 .ok()
@@ -218,9 +218,9 @@ fn unanswered(body: &str, items: &[u32]) -> Vec<u32> {
 // The headings of `plan` stamped after `now`, of those that list a task `whose` answers true for.
 fn future_stamps(plan: &str, now: &str, whose: &dyn Fn(&str) -> bool) -> Vec<String> {
     let clock = parse_utc(&minute_of(now)).unwrap_or(0);
-    STAMPED_HEAD
-        .find_iter(plan)
-        .map_while(Result::ok)
+    // a stamp ends in `Z`
+    in_lines(plan, |l| heading(l) && l.contains('Z'), &STAMPED_HEAD)
+        .filter_map(|(_, c)| c.get(0))
         .filter(|m| parse_utc(m.as_str()).is_some_and(|t| t > clock))
         .filter(|m| {
             let title = m.as_str().trim_start_matches('#').trim();
@@ -403,7 +403,6 @@ fn owe_all(
     format!("approach owed: {trigger} - {named} owe the checklist's {title}, answered before the next attempt: add ONE section `{head}` {place} - it answers for all {}, since a red gate's record names its failing steps, never their files, so no task's share can be told (451 T472), and a task built inside another's section is left out of it (451 T307 part 2); `make tick` refuses each until it is there", tasks.len())
 }
 
-static TASK_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"^### ([ST]\d+[a-z]?)\b"));
 static PART_B_HEAD: LazyLock<Regex> =
     LazyLock::new(|| re(r"^### ([ST]\d+[a-z]?)(?:,\s*[ST]\d+[a-z]?)*\s+part B\b"));
 
@@ -411,21 +410,19 @@ static PART_B_HEAD: LazyLock<Regex> =
 // heading before it naming another task or there being none (a bundle's part B is its first task's). None where none does.
 // PROCESS: TASK_APPROACH_ANSWERED.beside_its_task
 pub(super) fn apart(plan: &str, tasks: &[String]) -> Option<String> {
-    let first = |r: &Regex, line: &str| {
-        r.captures(line)
-            .ok()
-            .flatten()
-            .and_then(|c| c.get(1))
-            .map(|m| m.as_str().to_owned())
+    let part_b = |line: &str| {
+        let found = PART_B_HEAD.captures(line).ok().flatten()?;
+        Some(found[1].to_owned())
     };
-    let mut before: Option<String> = None;
+    let mut before: Option<&str> = None;
     let mut found = Vec::new();
     for line in plan.lines() {
-        let Some(id) = first(&TASK_HEAD, line) else {
+        let Some(id) = line.strip_prefix("### ").and_then(leading_task) else {
             continue;
         };
-        if first(&PART_B_HEAD, line).is_some_and(|b| tasks.contains(&b))
-            && before.as_ref() != Some(&id)
+        if line.contains("part B")
+            && part_b(line).is_some_and(|b| tasks.contains(&b))
+            && before != Some(id)
         {
             found.push(format!("`{line}`"));
         }

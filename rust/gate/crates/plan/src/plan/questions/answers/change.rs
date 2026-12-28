@@ -7,8 +7,6 @@
 
 use std::path::Path;
 
-use l7r_os::plan_text::task_sections;
-
 use super::super::super::approach::tooling_line;
 use super::super::super::lint::task_line::line_of;
 use super::super::super::once;
@@ -97,9 +95,7 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
         Some(Ok(Said::Rules(_))) => {}
     }
     let at = host.unwrap_or(task);
-    let section = task_sections(&once::text(&dir.join("plan.md")))
-        .remove(at)
-        .unwrap_or_default();
+    let section = once::sections(dir).get(at).cloned().unwrap_or_default();
     let blocks = read(&section);
     let whose = host.map(|_| task);
     let Some(block) = blocks
@@ -143,7 +139,7 @@ fn left(root: &Path, dir: &Path, task: &str, host: Option<&str>) -> Option<left_
     let Said::Rules(named) = rule::of_line(line).map(rule::read)?.ok()? else {
         return None;
     };
-    let section = task_sections(&once::text(&dir.join("plan.md"))).remove(host.unwrap_or(task))?;
+    let section = once::sections(dir).get(host.unwrap_or(task))?.clone();
     let blocks = read(&section);
     let whose = host.map(|_| task);
     let mut of = blocks.iter().filter(|b| b.of == CHANGE.of);

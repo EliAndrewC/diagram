@@ -18,7 +18,7 @@ use fancy_regex::Regex;
 use l7r_records::features::lookup::{self, is_standalone, At, Folder, Missed};
 use l7r_text::names::STANDALONE;
 
-use super::super::sections::re;
+use super::super::sections::{boxed, re};
 use super::{has_label, shown};
 
 // The answer: from the bold question to the next bold line, heading, comment or rule.
@@ -31,7 +31,6 @@ static BULLET: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^[-*] "));
 static ITEM12: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?ms)^12\.\s+\*\*Before any fix\.?\*\*.*?(?=^\d+\.\s|^\*\*|^#|^<!--|\z)")
 });
-static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\s*- \[([ xX])\] ([ST]\d+[a-z]?)\b"));
 // An item fixed in the task. "not fixed here" is a deferral's reason, never a fix.
 static FIXED: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(?<!not )(?<!n't )\bfixed here\b"));
 static NO_DEFECT: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\bnot a defect\b"));
@@ -94,10 +93,10 @@ fn read_boxes(spec_dir: &Path) -> Boxes {
         } else {
             super::super::once::tasks_done(spec_dir)
         };
-        for c in BOX.captures_iter(&text).map_while(Result::ok) {
-            out.filed.insert(c[2].to_owned());
-            if live && &c[1] == " " {
-                out.open.insert(c[2].to_owned());
+        for (open, task) in text.lines().filter_map(boxed) {
+            out.filed.insert(task.to_owned());
+            if live && open {
+                out.open.insert(task.to_owned());
             }
         }
     }

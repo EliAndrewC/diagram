@@ -19,6 +19,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::Command;
+use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -142,13 +143,51 @@ fn printed(root: &Path, words: &[&str]) -> Option<String> {
 
 // The diff [`counted`] reads, `specs/` apart: of `revs`, or of the tree against the one named.
 fn diff_of(root: &Path, revs: &[&str]) -> Option<String> {
+    diff_in(root, revs, &["--", ".", ":(exclude)specs"])
+}
+
+fn diff_in(root: &Path, revs: &[&str], paths: &[&str]) -> Option<String> {
     let args = "-c core.quotepath=off diff --no-ext-diff --no-color --no-renames --src-prefix=a/ --dst-prefix=b/ -U0";
     let words: Vec<&str> = args
         .split(' ')
         .chain(revs.iter().copied())
-        .chain(["--", ".", ":(exclude)specs"])
+        .chain(paths.iter().copied())
         .collect();
     printed(root, &words)
+}
+
+// Each file git tracks that the tree `root` changes against its HEAD, `specs/` too, with its part of the one diff that a call asks git for
+// (S2304: its names, its size and the histories it wrote in were a diff each); None where git gives none.
+type Parts = Vec<(String, String)>;
+
+fn parts(root: &Path) -> Rc<Option<Parts>> {
+    super::once::made("tree's diff", root, || {
+        diff_in(root, &["HEAD"], &[]).map(|d| by_file(&d))
+    })
+}
+
+// `diff` cut at each file's head, `diff --git a/<path> b/<path>`, whose two paths are one, renames being off.
+fn by_file(diff: &str) -> Parts {
+    let mut out = Parts::new();
+    for line in diff.split_inclusive('\n') {
+        if let Some(both) = line.strip_prefix("diff --git a/") {
+            let path = both
+                .trim_end()
+                .get(..both.trim_end().len().saturating_sub(3) / 2);
+            out.push((path.unwrap_or_default().to_owned(), String::new()));
+        }
+        if let Some((_, text)) = out.last_mut() {
+            text.push_str(line);
+        }
+    }
+    out
+}
+
+// The paths of the tracked files the tree `root` changes against its HEAD, none where git gives no diff.
+pub(super) fn tracked(root: &Path) -> Vec<String> {
+    let parts = parts(root);
+    let all = parts.iter().flatten();
+    all.map(|(path, _)| path.clone()).collect()
 }
 
 // The whole work of the tree `root` against its HEAD and its code lines, None where git gives no diff. A file git does not track yet is in
@@ -167,7 +206,10 @@ fn read_whole(root: &Path) -> Option<Small> {
         let bytes = std::fs::read(root.join(path)).unwrap_or_default();
         String::from_utf8_lossy(&bytes).into_owned()
     };
-    let mut diff = diff_of(root, &["HEAD"])?;
+    let parts = parts(root);
+    let kept = parts.as_ref().as_ref()?.iter();
+    let kept = kept.filter(|(path, _)| !path.starts_with("specs/"));
+    let mut diff: String = kept.map(|(_, text)| text.as_str()).collect();
     for path in l7r_base::untracked::under(root, &[]) {
         if path.starts_with("specs/") {
             continue;

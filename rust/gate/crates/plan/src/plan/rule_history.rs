@@ -14,24 +14,30 @@
 //
 // A rule that no card names is looked for all the same, since a new one is asked about before it is written.
 //
-// WHAT AN ANSWER LEFT OUT (`left_out.rs`): asked by `make decide`, it prints of the same entries those that the answers do not name.
+// WHAT AN ANSWER LEFT OUT (`left_out.rs`): asked by `make decide`, it gives of the same entries those that the answers do not name.
+//
+// Every asker is in the program (S2304): `make decide` once started the gate again for each rule, and each start read every history.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
+use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_plan::plan::rule::{card, card_path, cited, split};
+use l7r_gate_core::checks::git_text;
 
-use super::{capture, history, named, DIR};
-use crate::checks::{git_text, Outcome};
+use super::histories::{self, Texts};
+use super::rule::{card, card_path, cited, split, HOME};
 
 mod left_out;
+mod same_files;
+pub(super) use left_out::{left_out, Left};
+pub(super) use same_files::same_files;
 
-const USAGE: &str =
-    "usage: make rule-history RULE=<IDENT>.<rule> [FILES=\"<the files the task names>\"] [HISTORIES=<a bundle's copy of the cards and histories>]\n";
+pub const USAGE: &str =
+    "usage: make rule-history RULE=<IDENT>.<rule> [FILES=\"<the files the task names>\"] [HISTORIES=<a review bundle's folder of the decisions its change wrote in>]\n";
 
 static NOTE: LazyLock<Regex> =
     LazyLock::new(|| l7r_text::regex::build(r"\bRN-\d+\b").unwrap_or_else(|e| unreachable!("{e}")));
@@ -39,41 +45,62 @@ static DATE: LazyLock<Regex> = LazyLock::new(|| {
     l7r_text::regex::build(r"\b20\d\d-\d\d-\d\d\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// One entry of a decision's history: its decision, where it stands, its heading, its text whole on one line, and its `Reopens` lines.
+// One entry of a decision's history: its decision, where it stands, its heading, its text whole on one line, its `Reopens` lines, the last
+// day its heading gives ("" where it gives none), and the reviewer notes and tasks its heading names, which are those it came from.
 struct Entry {
     ident: String,
     at: String,
     heading: String,
     text: String,
     reopens: Vec<String>,
+    day: String,
+    sources: BTreeSet<String>,
+}
+
+// The reviewer notes `text` names.
+fn notes(text: &str) -> impl Iterator<Item = String> + '_ {
+    let found = NOTE.find_iter(text).map_while(Result::ok);
+    found.map(|m| m.as_str().to_owned())
+}
+
+// Does `text` hold `cited`, no letter, digit or `_` on either side?
+fn whole(text: &str, cited: &str) -> bool {
+    let of = |c: Option<char>| c.is_some_and(|c| c.is_ascii_alphanumeric() || c == '_');
+    text.match_indices(cited).any(|(at, _)| {
+        !of(text[..at].chars().next_back()) && !of(text[at + cited.len()..].chars().next())
+    })
 }
 
 impl Entry {
-    // The last day its heading gives, "" where it gives none.
-    fn day(&self) -> &str {
-        let days = DATE.find_iter(&self.heading).map_while(Result::ok);
-        days.map(|m| m.as_str()).max().unwrap_or_default()
+    fn new(ident: &str, at: String, heading: &str) -> Self {
+        let days = DATE.find_iter(heading).map_while(Result::ok);
+        let mut sources = tasks(heading);
+        sources.extend(notes(heading));
+        Self {
+            ident: ident.to_owned(),
+            at,
+            heading: heading.to_owned(),
+            text: heading.to_owned(),
+            reopens: Vec::new(),
+            day: days
+                .map(|m| m.as_str())
+                .max()
+                .unwrap_or_default()
+                .to_owned(),
+            sources,
+        }
     }
 
     // Does it name `rule` of `ident`: cited whole anywhere, or bare in backticks in the decision's own history?
     fn names(&self, ident: &str, rule: &str) -> bool {
-        let whole = format!("{ident}.{rule}");
-        super::rules::in_line(ident, &self.text).contains(&whole)
+        whole(&self.text, &format!("{ident}.{rule}"))
             || (self.ident == ident && self.text.contains(&format!("`{rule}`")))
-    }
-
-    // The reviewer notes and the tasks its heading names, which are those it came from; its text names others in passing.
-    fn sources(&self) -> BTreeSet<String> {
-        let mut all = tasks(&self.heading);
-        let notes = NOTE.find_iter(&self.heading).map_while(Result::ok);
-        all.extend(notes.map(|m| m.as_str().to_owned()));
-        all
     }
 }
 
 // The tasks `text` names, `477 T486` or `S1509`.
 fn tasks(text: &str) -> BTreeSet<String> {
-    let all = capture::ids(text).into_iter();
+    let all = histories::ids(text).into_iter();
     all.map(|(_, _, id)| id.trim_start_matches("standalone ").to_owned())
         .collect()
 }
@@ -86,13 +113,7 @@ fn entries(ident: &str, at: &str, text: &str) -> Vec<Entry> {
     for (n, line) in text.lines().enumerate() {
         if let Some(heading) = line.strip_prefix("## ") {
             open = false;
-            out.push(Entry {
-                ident: ident.to_owned(),
-                at: format!("{at}:{}", n + 1),
-                heading: heading.trim().to_owned(),
-                text: heading.trim().to_owned(),
-                reopens: Vec::new(),
-            });
+            out.push(Entry::new(ident, format!("{at}:{}", n + 1), heading.trim()));
             continue;
         }
         let Some(entry) = out.last_mut() else {
@@ -114,23 +135,22 @@ fn entries(ident: &str, at: &str, text: &str) -> Vec<Entry> {
     out
 }
 
-// Every entry of every decision, newest first; of one day, as their files have them.
-fn all(root: &Path) -> Vec<Entry> {
-    let mut idents: Vec<String> = std::fs::read_dir(root.join(DIR))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .collect();
-    idents.sort();
+// Every entry of every decision in `texts`, newest first; of one day, as their files have them.
+fn all(texts: &Texts) -> Vec<Entry> {
     let mut out = Vec::new();
-    for ident in idents {
-        for (rel, text) in history::files(&root.join(DIR).join(&ident)) {
-            out.extend(entries(&ident, &format!("{DIR}/{ident}/{rel}"), &text));
-        }
+    for (path, text) in texts
+        .iter()
+        .filter(|(p, _)| **p != card_path(histories::ident_of(p)))
+    {
+        out.extend(entries(histories::ident_of(path), path, text));
     }
-    out.sort_by(|a, b| b.day().cmp(a.day()));
+    out.sort_by(|a, b| b.day.cmp(&a.day));
     out
+}
+
+// The tree's own entries, read once in a call that holds its reads.
+fn of_tree(root: &Path) -> Rc<Vec<Entry>> {
+    super::once::made("history entries", root, || all(&histories::of(root)))
 }
 
 // The rules that `files`, paths or folders of `root`, cite on a `PROCESS:` line.
@@ -145,11 +165,11 @@ fn beside(root: &Path, files: &[String]) -> BTreeSet<(String, String)> {
 
 // The notes and tasks of the entries that name the rule, with the tasks those notes' own texts name.
 fn shared(root: &Path, naming: &[&Entry]) -> BTreeSet<String> {
-    let mut out: BTreeSet<String> = naming.iter().flat_map(|e| e.sources()).collect();
+    let mut out: BTreeSet<String> = naming.iter().flat_map(|e| e.sources.clone()).collect();
     let told: Vec<String> = out
         .iter()
         .filter(|id| id.starts_with("RN-"))
-        .filter_map(|id| named::note(root, id))
+        .filter_map(|id| histories::note(root, id))
         .map(|(_, text)| text)
         .collect();
     for text in told {
@@ -170,31 +190,20 @@ fn printed(e: &Entry, why: &str) -> String {
     md
 }
 
-// `--rule-history --left-out TASK ANSWERS <IDENT>.<rule> ROOT [FILE ...]`: `left_out.rs`.
-//
-// `--rule-history [--histories DIR] <IDENT>.<rule> ROOT [FILE ...]`. The cards and histories are read under DIR where one is given, a copy
-// that a review's bundle holds; the reviewer notes and the files' citations are the root's all the same.
-pub(super) fn cli(args: &[String]) -> Outcome {
-    let (answered, args) = match args {
-        [flag, task, said, rest @ ..] if flag == left_out::FLAG => (Some((task, said)), rest),
-        _ => (None, args),
-    };
+// `--rule-history [--histories DIR] <IDENT>.<rule> ROOT [FILE ...]`: what it prints, None where the words are of no such form. The decisions
+// that stand under DIR, a review bundle's folder, are read there in place of the root's; all else is the root's.
+#[must_use]
+pub fn cli(args: &[String]) -> Option<String> {
     let (from, args) = match args {
         [flag, dir, rest @ ..] if flag == "--histories" => (Some(Path::new(dir)), rest),
         _ => (None, args),
     };
     let [cite, root, files @ ..] = args else {
-        return Outcome::usage(USAGE);
+        return None;
     };
-    let Some((ident, rule)) = split(cite) else {
-        return Outcome::usage(USAGE);
-    };
+    let rule = split(cite)?;
     let root = Path::new(root);
-    let from = from.unwrap_or(root);
-    Outcome::out(match answered {
-        Some((task, said)) => left_out::report(root, (ident, rule), files, (task, said)),
-        None => report(root, from, (ident, rule), files),
-    })
+    Some(report(root, from.unwrap_or(root), rule, files))
 }
 
 // The entries to read first and those near, each with why it is there.
@@ -212,7 +221,7 @@ fn parted<'e>(
     let beside = beside(root, files);
     let (mut first, mut near) = (Vec::new(), Vec::new());
     for e in entries {
-        let of: Vec<String> = e.sources().intersection(&shared).cloned().collect();
+        let of: Vec<String> = e.sources.intersection(&shared).cloned().collect();
         if e.names(ident, rule) {
             first.push((e, "names the rule".to_owned()));
         } else if !of.is_empty() {
@@ -226,10 +235,25 @@ fn parted<'e>(
     (first, near)
 }
 
-fn report(root: &Path, from: &Path, (ident, rule): (&str, &str), files: &[String]) -> String {
-    let entries = all(from);
+// What is printed of the earlier attempts at a rule, the decisions under `from` in place of the tree's where it is another folder.
+pub(super) fn report(
+    root: &Path,
+    from: &Path,
+    (ident, rule): (&str, &str),
+    files: &[String],
+) -> String {
+    let (texts, entries) = if from == root {
+        (histories::of(root), of_tree(root))
+    } else {
+        let texts = histories::laid_over(root, from);
+        let entries = all(&texts);
+        (Rc::new(texts), Rc::new(entries))
+    };
     let (first, near) = parted(root, &entries, (ident, rule), files);
-    let mut md = format!("rule-history: {ident}.{rule}\n{}", place(from, ident, rule));
+    let mut md = format!(
+        "rule-history: {ident}.{rule}\n{}",
+        place(&texts, ident, rule)
+    );
     if !entries.iter().any(|e| e.names(ident, rule)) {
         md.push_str("No history entry names it.\n");
     }
@@ -248,14 +272,14 @@ fn shown(of: &[(&Entry, String)]) -> String {
 }
 
 // What is said of a rule that stands on no card, "" for one that does.
-fn place(root: &Path, ident: &str, rule: &str) -> String {
+fn place(texts: &Texts, ident: &str, rule: &str) -> String {
     let path = card_path(ident);
-    match std::fs::read_to_string(root.join(&path)) {
-        Err(_) => format!("No decision {DIR}/{ident}/ stands: a new one, or a wrong name.\n"),
-        Ok(text) if !card(&text).iter().any(|(name, _)| name == rule) => {
+    match texts.get(&path) {
+        None => format!("No decision {HOME}/{ident}/ stands: a new one, or a wrong name.\n"),
+        Some(text) if !card(text).iter().any(|(name, _)| name == rule) => {
             format!("{path} names no such rule: a new one, or a wrong name.\n")
         }
-        Ok(_) => String::new(),
+        Some(_) => String::new(),
     }
 }
 

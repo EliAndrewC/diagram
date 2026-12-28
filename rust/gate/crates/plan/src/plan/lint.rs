@@ -12,7 +12,7 @@ use fancy_regex::{Captures, Regex};
 use l7r_records::features::archive::plan_parts;
 use l7r_records::features::task_view;
 
-use super::sections::re;
+use super::sections::{heading, in_lines, re};
 
 mod deferral;
 mod perf_line;
@@ -528,23 +528,23 @@ pub fn red_exit_unrouted(section: &str) -> bool {
 fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
     let done = super::once::plan_done(spec_dir);
     let joined = format!("{plan}\n{done}");
-    let any = APPROACH_HEAD
-        .is_match(&format!("{plan}{done}"))
-        .unwrap_or(false);
+    let have: std::collections::BTreeSet<String> = in_lines(
+        &joined,
+        |l| heading(l) && l.contains("Approach"),
+        &APPROACH_HEAD,
+    )
+    .flat_map(|(_, c)| {
+        c[1].split(',')
+            .map(|t| t.trim().to_owned())
+            .collect::<Vec<_>>()
+    })
+    .collect();
+    let any = !have.is_empty();
     if !plan.contains("**Approach checklist**:") && !any {
         return Vec::new();
     }
     let tasks = super::once::text(&spec_dir.join("tasks.md"));
-    let have: Vec<String> = APPROACH_HEAD
-        .captures_iter(&joined)
-        .map_while(Result::ok)
-        .flat_map(|c| {
-            c[1].split(',')
-                .map(|t| t.trim().to_owned())
-                .collect::<Vec<_>>()
-        })
-        .collect();
-    let headed: Vec<&str> = l7r_os::plan_text::HEAD
+    let headed: std::collections::BTreeSet<&str> = l7r_os::plan_text::HEAD
         .captures_iter(&joined)
         .map_while(Result::ok)
         .filter_map(|c| c.get(2))
@@ -556,7 +556,7 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
         .captures_iter(&tasks)
         .map_while(Result::ok)
         .map(|c| c[1].to_owned())
-        .filter(|t| !have.contains(t) && headed.contains(&t.as_str()))
+        .filter(|t| !have.contains(t) && headed.contains(t.as_str()))
         .filter(|t| !replaced.contains_key(t))
         .collect()
 }

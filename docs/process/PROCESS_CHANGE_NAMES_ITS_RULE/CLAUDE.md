@@ -23,7 +23,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   could look good while the trouble goes on; which would mean damage that goes on. "No rule" and why ends them, and so does
   `none: <why>` in the field. `make decide` refuses a process change with one open, a small change too, and prints them for a task filed before
   they were asked. Nor does it pass answers that leave out an entry which `make rule-history` prints to read first: each is named by its task, or
-  its date, as an earlier attempt or as another trouble. The decision's other entries it shows beside its dispatch. What is answered, the plan's
+  its date, as an earlier attempt or as another trouble. The decision's other entries it shows beside its
+  dispatch, and those of any decision that name a file the work changes or touches. What is answered, the plan's
   reviewer judges.
 - `past_cases_counted`: a task whose field adds a rule or changes one is asked a seventh: how many past cases of the fault it would have caught, and
   how many sound ones it would have stopped, before it is built. It is answered `caught 14 of 20, stopped 1 of 30` with what lists them, or `none on
@@ -47,8 +48,9 @@ A process change is any change to how our process behaves or what it asks: a rul
   and searches the histories in its own words, writes that down, and only then opens that file and rules by `criteria.md`.
 - `histories_open_to_the_reviewer`: for that search, and nothing else, the decisions' cards and histories and `make rule-history` are open to a
   reviewer who otherwise reads the bundle alone. The task's own file and `plan.md` stay closed.
-- `own_entry_left_out`: where the judged change wrote in a history or on a card, the search is of a copy in the bundle with what it wrote
-  there left out and nothing else (`make rule-history HISTORIES=`): its own entry, and each card as it stood before the change. The card's
+- `own_entry_left_out`: where the judged change wrote in a history or on a card, the bundle holds the decisions it wrote in, with what it
+  wrote there left out and nothing else: its own entry, and each card as it stood before the change. Those are searched in the bundle and
+  every other in the tree, by two searches, and `make rule-history HISTORIES=` reads them so. The card's
   new words are in `open-last.md`. A rule that stood on a card before the change may be the one the reviewer found.
 - `small_change_judged_at_first_look`: a small process change (`PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`), or one of documents alone with its
   filing checklist answered, waits for no reviewer. Its hand-in asks that its rule is named and its questions are answered; once on `develop` for its first look its rule is judged with the hand fixes'.

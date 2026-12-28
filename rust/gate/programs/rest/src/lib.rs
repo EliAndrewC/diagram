@@ -241,8 +241,8 @@ fn linted_plan(
         return plan(words);
     };
     // ONE READER FOR BOTH: the lint and the verb read through `l7r_base::held`, so a file they both read (tasks.md, its finished parts,
-    // the archive's index) is read once a call; neither writes a file it reads
-    let (lint, done) = l7r_base::held::held(|| {
+    // the archive's index) is read once a call, and git lists the tree's changed files once (S2304); neither writes a file it reads
+    let (lint, done) = plan::held_reads(|| {
         let lint = check(
             &[
                 "spec-lint".to_owned(),

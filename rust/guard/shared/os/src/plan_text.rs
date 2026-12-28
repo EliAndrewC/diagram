@@ -91,38 +91,48 @@ fn end_of(heads: &[(usize, usize, &str)], i: usize, plan: &str) -> usize {
 // [`ordered_sections`] as byte spans: a mentioned task's one heading, or each of a task's own headings not inside another.
 fn section_spans(plan: &str) -> Vec<(String, Vec<(usize, usize)>)> {
     let heads = heads(plan);
-    let mut own: Vec<(String, Vec<(usize, usize)>)> = Vec::new();
-    let mut mentioned: Vec<(String, Vec<(usize, usize)>)> = Vec::new();
+    let (mut own, mut mentioned) = (Spans::default(), Spans::default());
     for (i, (at, _, title)) in heads.iter().enumerate() {
-        let ids: Vec<&str> = TASK_ID
-            .find_iter(title)
-            .map_while(Result::ok)
-            .map(|m| m.as_str())
-            .collect();
         let end = end_of(&heads, i, plan);
         let own_of = leading_tasks(title.trim());
-        for t in ids {
+        for t in tasks_in(title) {
             if own_of.contains(&t) {
-                let at_own = own.iter().position(|(k, _)| k == t).unwrap_or_else(|| {
-                    own.push((t.to_owned(), Vec::new()));
-                    own.len() - 1
-                });
-                let spans = &mut own[at_own].1;
+                let spans = own.of(t);
                 if !spans.iter().any(|(a, b)| a <= at && end <= *b) {
                     spans.push((*at, end));
                 }
-            } else if !mentioned.iter().any(|(k, _)| k == t) {
-                mentioned.push((t.to_owned(), vec![(*at, end)]));
+            } else {
+                let spans = mentioned.of(t);
+                if spans.is_empty() {
+                    spans.push((*at, end));
+                }
             }
         }
     }
-    for (t, spans) in own {
-        match mentioned.iter_mut().find(|(k, _)| *k == t) {
-            Some(slot) => slot.1 = spans,
-            None => mentioned.push((t, spans)),
-        }
+    for (t, spans) in own.all {
+        *mentioned.of(&t) = spans;
     }
-    mentioned
+    mentioned.all
+}
+
+// Each task's spans in the order the tasks came, and where each task stands in them: an archive has thousands of tasks, and to look through
+// them all for each heading grows with the square of it.
+#[derive(Default)]
+struct Spans {
+    all: Vec<(String, Vec<(usize, usize)>)>,
+    place: std::collections::HashMap<String, usize>,
+}
+
+impl Spans {
+    // The spans of `task`, empty at first.
+    fn of(&mut self, task: &str) -> &mut Vec<(usize, usize)> {
+        let at = self.place.get(task).copied().unwrap_or_else(|| {
+            self.place.insert(task.to_owned(), self.all.len());
+            self.all.push((task.to_owned(), Vec::new()));
+            self.all.len() - 1
+        });
+        &mut self.all[at].1
+    }
 }
 
 // The title, after the id, of the first heading that `make task-add` writes in a task's unfilled section
@@ -133,12 +143,27 @@ pub const STUB_TITLE: &str = "(<why: the finding or measurement that files it>)"
 // The task id a title opens with, if it opens with one.
 #[must_use]
 pub fn leading_task(title: &str) -> Option<&str> {
-    TASK_ID
-        .find(title)
-        .ok()
-        .flatten()
-        .filter(|m| m.start() == 0)
-        .map(|m| m.as_str())
+    let own = title.strip_prefix(['S', 'T'])?;
+    let digits = own.len() - own.trim_start_matches(|c: char| c.is_ascii_digit()).len();
+    let mut after = own[digits..].chars();
+    let first = after.next();
+    let letter = first.is_some_and(|c| c.is_ascii_lowercase());
+    let next = if letter { after.next() } else { first };
+    let ends = digits > 0 && !next.is_some_and(in_word);
+    ends.then(|| &title[..1 + digits + usize::from(letter)])
+}
+
+// Is `c` of a word, so that an id beside it is none?
+fn in_word(c: char) -> bool {
+    c.is_alphanumeric() || c == '_'
+}
+
+// Every task id `title` names, in order, as [`TASK_ID`] finds them. By hand, as is [`leading_task`]: each is asked of every heading of a
+// plan and its archive, some 33,000, and the pattern costs some 9,000 instructions a call however short the title (S2304).
+fn tasks_in(title: &str) -> impl Iterator<Item = &str> {
+    let could = title.match_indices(['S', 'T']).map(|(at, _)| at);
+    let starts = could.filter(|at| !title[..*at].chars().next_back().is_some_and(in_word));
+    starts.filter_map(|at| leading_task(&title[at..]))
 }
 
 // A bundle's heading: a list of task ids, then its marker - `(bundle)`, or the Decisions, Approach, part B or performance
@@ -153,10 +178,9 @@ static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
 // The tasks whose own heading `title` is: every id that a bundle lists, else the id it opens with, else none.
 #[must_use]
 pub fn leading_tasks(title: &str) -> Vec<&str> {
-    let listed = BUNDLE
-        .captures(title)
-        .ok()
-        .flatten()
+    let bundle = title.contains(',').then(|| BUNDLE.captures(title));
+    let listed = bundle
+        .and_then(|found| found.ok().flatten())
         .and_then(|c| c.get(1))
         .map(|m| m.as_str());
     match listed {
@@ -219,7 +243,7 @@ pub fn blocks(plan: &str) -> Vec<(String, String, usize)> {
 mod tests {
     use super::{
         blocks, built_here, leading_task, leading_tasks, ordered_sections, section_places,
-        task_sections,
+        task_sections, tasks_in, TASK_ID,
     };
 
     #[test]
@@ -300,5 +324,25 @@ mod tests {
         assert_eq!(not, ["T17"]);
         let none = leading_tasks("the T5");
         assert!(none.is_empty());
+    }
+
+    // Would catch the ids read by hand told apart from those the pattern reads: a letter too many, a word on either side, one at the end.
+    #[test]
+    fn the_ids_of_a_title_are_those_the_pattern_finds() {
+        for title in [
+            "T05, S12a and T7",
+            "S2304 Approach",
+            "ST5 T5b_ T5bc T S Tx xT5 T5\u{e9} \u{e9}T5 -T5-",
+            "T12ab",
+            "TT5 S5S6",
+            "",
+        ] {
+            let found = TASK_ID.find_iter(title).map(|m| m.unwrap());
+            let found: Vec<(usize, &str)> = found.map(|m| (m.start(), m.as_str())).collect();
+            let ids: Vec<&str> = found.iter().map(|(_, id)| *id).collect();
+            assert_eq!(tasks_in(title).collect::<Vec<_>>(), ids, "{title}");
+            let first = found.first().filter(|(at, _)| *at == 0);
+            assert_eq!(leading_task(title), first.map(|(_, id)| *id), "{title}");
+        }
     }
 }

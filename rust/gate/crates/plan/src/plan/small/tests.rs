@@ -305,7 +305,7 @@ fn a_small_change_s_section_owes_what_changed_and_why_alone() {
 }
 
 // Would catch: a section that says small change over a change past the setting refused with no word of its size, so that its builder trims
-// code until it passes (S2212); one over a tree with nothing changed told nothing of that; and the size said where the word holds, where it
+// code until it passes (S2212); the size of a small one left for its builder to count (S2304); one over a tree with nothing changed told nothing of that; and the size said where the word holds, where it
 // does not stand, or in a tree that holds several tasks' work.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled.
@@ -325,7 +325,10 @@ fn a_refusal_opens_with_the_size_that_makes_the_change_no_small_one() {
     assert!(size_note(&root).starts_with("this tree changes 49 code lines ("));
     assert!(size_note(&root).ends_with(" under 50 (`small-change-lines`)"));
     assert_eq!(not_small(&root, &plan), None);
-    assert!(!decide().contains("code lines ("));
+    // the size once, and not in a tree of several tasks (below)
+    let said = decide();
+    assert_eq!(said.matches("code lines (").count(), 1, "{said}");
+    assert!(said.contains("decide: this tree changes 49 code lines ("),);
     put(&root, "rust/a.rs", &code(20 + 50));
     let size = "T05: its section says small change, but the tree changes 50 code lines (";
     let said = decide();
@@ -337,6 +340,7 @@ fn a_refusal_opens_with_the_size_that_makes_the_change_no_small_one() {
     assert!(none.contains("git gave no diff"), "{none}");
     write_pool(&root.join(".git"), &[]).unwrap();
     assert_eq!(not_small(&root, &plan), None);
+    assert!(!decide().contains("code lines ("));
 }
 
 // Would catch: two tasks held for one tree judged by one section's word, so that a task whose own section claims nothing is asked nothing.
@@ -374,6 +378,22 @@ fn the_code_lines_of_a_text_leave_out_its_tests_comments_and_blank_lines() {
     assert_eq!(of("docs/a.md"), [0_usize; 0]);
 }
 
+// Would catch a file with no lines to show (a binary one, a mode alone), one deleted or one whose name holds a space or " b/" lost from the
+// paths a change is read by, or a line of a file's text taken for a head.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled.
+// Asserts TASK_APPROACH_ANSWERED.small_change_not_asked.
+#[test]
+fn a_diff_is_cut_at_each_file_s_head() {
+    let diff = "diff --git a/x b/y.rs b/x b/y.rs\n--- a/x b/y.rs\t\n+++ /dev/null\n@@ -1 +0,0 @@\n-diff --git a/no b/no\ndiff --git a/i.png b/i.png\nBinary files differ\n";
+    let parts = super::by_file(diff);
+    let paths: Vec<&str> = parts.iter().map(|(p, _)| p.as_str()).collect();
+    assert_eq!(paths, ["x b/y.rs", "i.png"]);
+    let whole: String = parts.iter().map(|(_, t)| t.as_str()).collect();
+    assert_eq!(whole, diff);
+    assert!(super::tracked(Path::new("/nowhere")).is_empty());
+}
+
 // Catches a tick that asks git for the tree's whole work again for each question put to it, and one told of the work as it stood before
 // its hold (S2083). The count that says whether a change is small is the same inside the hold.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
@@ -385,9 +405,13 @@ fn the_tree_s_work_is_asked_of_git_once_in_a_hold() {
     put(&root, "rust/new.rs", &code(3));
     let lines = || work(&root, "").map(|s| s.lines);
     let _ = (l7r_os::held::makes(), l7r_base::untracked::scans());
-    let asked = super::super::held_reads(|| (lines(), lines(), tree_lines(&root)));
-    assert_eq!(asked, (Some(3), Some(3), Some(3)));
-    assert_eq!(l7r_os::held::makes()["tree's work"], 1);
+    let changed = || super::super::checklist::changed(&root);
+    let asked = super::super::held_reads(|| (lines(), lines(), tree_lines(&root), changed()));
+    let paths = asked.3;
+    assert_eq!((asked.0, asked.1, asked.2), (Some(3), Some(3), Some(3)));
+    assert!(paths.contains(&"rust/new.rs".to_owned()), "{paths:?}");
+    let makes = l7r_os::held::makes();
+    assert_eq!((makes["tree's work"], makes["tree's diff"]), (1, 1));
     assert_eq!(l7r_base::untracked::scans(), 1);
     put(&root, "rust/new.rs", &code(4));
     assert_eq!(lines(), Some(4));
