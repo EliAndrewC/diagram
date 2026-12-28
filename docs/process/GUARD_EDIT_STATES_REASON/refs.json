@@ -221,10 +221,6 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": ".claude/settings.json"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md"
     },
     {
@@ -241,27 +237,11 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "scripts/hooks/l7r-guard.sh"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "scripts/hooks/l7r-hook"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "scripts/hooks/l7r-kept.sh"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "scripts/make"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "S1208"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "S1296"
+      "name": "S862"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -281,15 +261,7 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "S1813"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S1918"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "S2056"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -317,7 +289,7 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "449 T78"
+      "name": "S2340"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -369,35 +341,7 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "519 T55"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "519 T63"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "519 T64"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "519 T65"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "522 T19"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "522 T21"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "522 T22"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "522 T25"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history/01.md",
@@ -474,6 +418,142 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history/01.md",
       "name": "494 T41"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "scripts/hooks/l7r-guard.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "scripts/hooks/l7r-hook"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "scripts/hooks/l7r-kept.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "S1208"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "S1296"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "S1330"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "S1363"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "S1399"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "S1760"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "S1813"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "S2056"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "S2173"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "449 T78"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "449 T227"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "451 T75"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "451 T87"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "451 T118"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "467 T11"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "467 T17"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "467 T23"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "470 T23"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "477 T307"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "494 T41"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "519 T55"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "519 T63"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "519 T64"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "519 T65"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "522 T19"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "522 T21"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "522 T22"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history/02.md",
+      "name": "522 T25"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
@@ -578,6 +658,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "S2220"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "S2340"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",

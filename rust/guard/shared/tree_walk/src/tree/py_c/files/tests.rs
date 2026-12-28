@@ -33,6 +33,7 @@ fn a_program_that_only_reads_changes_no_file() {
         "open(open('a').read())",
         "s.replace('a')",
         "# a write",
+        "import subprocess\nsubprocess.run(['git', '-C', t, 'worktree', 'list'])",
     ] {
         assert!(!at_tmp(&format!("import re\n{body}")), "{body}");
     }
@@ -77,6 +78,11 @@ fn every_write_beside_a_read_is_still_seen() {
     for call in [
         "g('checkout', '--', 'Makefile')",
         "g(*'restore Makefile'.split())",
+        "g('switch', 'main')",
+        "g('bisect', 'reset')",
+        "g('read-tree', '-u', 'HEAD')",
+        "g('checkout-index', '-f', 'Makefile')",
+        "g('sparse-checkout', 'disable')",
         "g('diff', '--output=Makefile')",
         "g('-c', 'alias.x=!rm Makefile', 'x')",
     ] {

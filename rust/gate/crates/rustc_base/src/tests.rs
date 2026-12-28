@@ -7,6 +7,8 @@ use l7r_os::tempdir::TempDir;
 
 use super::*;
 
+mod reads;
+
 fn two_crates() -> (TempDir, PathBuf, PathBuf) {
     let root = scratch("rustc-base");
     for name in ["a", "b"] {

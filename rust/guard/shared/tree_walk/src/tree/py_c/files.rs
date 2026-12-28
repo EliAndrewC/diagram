@@ -18,6 +18,16 @@ use crate::tree::git::GIT_WRITES;
 // What reaches a writer by a name spelled in a string, beside those `WRITES` holds (`getattr(`, `exec`): CONVENTION, Python's names.
 const BY_NAME: [&str; 3] = ["methodcaller", "attrgetter", "locals("];
 
+// The git commands beside `GIT_WRITES` that rewrite files of the tree they stand in. `worktree`, `clone` and `init` are left out: they
+// make a tree of their own, and a counting script asks `worktree list`.
+const GIT_REWRITES: [&str; 5] = [
+    "switch",
+    "bisect",
+    "read-tree",
+    "checkout-index",
+    "sparse-checkout",
+];
+
 // Whether the program `body`, run in `dir`, could change a file's text.
 // PROCESS: GUARD_EDIT_STATES_REASON.shell_route
 #[must_use]
@@ -115,7 +125,10 @@ fn blank(content: &mut [u8], fields: bool) {
 fn without_git(body: &str, code: &str, strings: &[&str]) -> String {
     let writes_tree = strings.iter().any(|s| {
         let first = s.split_whitespace().next().unwrap_or_default();
-        GIT_WRITES.contains(&first) || first.starts_with("alias.") || writes_flag("git", first)
+        GIT_WRITES.contains(&first)
+            || GIT_REWRITES.contains(&first)
+            || first.starts_with("alias.")
+            || writes_flag("git", first)
     });
     let mut out = code.to_owned();
     let calls: Vec<(usize, usize)> = SUBPROCESS_CALL
@@ -179,3 +192,6 @@ fn spelled(body: &str, code: &str) -> String {
     }
     out + &code[from..]
 }
+
+#[cfg(test)]
+mod tests;
