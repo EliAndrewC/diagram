@@ -2,44 +2,59 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder-report-format.md",
-      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.caps_held -->"
-    },
-    {
-      "file": "docs/instructions/builder-report-format.md",
+      "file": "docs/instructions/builder/common.md",
       "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed -->"
     },
     {
-      "file": "docs/instructions/builder-report-format.md",
-      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.headline_only, BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in -->"
+      "file": "scripts/gates/builder-green.sh",
+      "citation": "# PROCESS: BUILDER_REPORT_FIXED_FORMAT.caps_held"
     },
     {
-      "file": "docs/instructions/builder-report-format.md",
-      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.small_change_three_lines -->"
+      "file": "scripts/gates/builder-green.sh",
+      "citation": "# PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed"
     },
     {
-      "file": "docs/instructions/builder-report-format.md",
-      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named -->"
+      "file": "scripts/gates/builder-green.sh",
+      "citation": "# PROCESS: BUILDER_REPORT_FIXED_FORMAT.headline_only"
     },
     {
-      "file": "docs/instructions/builder-report-format.md",
-      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unused_left_out -->"
+      "file": "scripts/gates/builder-green.sh",
+      "citation": "# PROCESS: BUILDER_REPORT_FIXED_FORMAT.small_change_three_lines"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "citation": "# PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "citation": "# PROCESS: BUILDER_REPORT_FIXED_FORMAT.unused_left_out"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "citation": "# PROCESS: BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in"
     }
   ],
   "named_by": [
-    "docs/instructions/builder-report-format.md",
+    "docs/instructions/builder/common.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/TOOL_CALLS_BATCHED/history.md",
     "docs/process/TOOL_CALLS_BATCHED/refs.json",
     "docs/process/audits/builder-report-format.md",
     "docs/process/audits/review-tier.md",
     "docs/process/process-decisions/part-1.md",
-    "rust/gate/crates/checks/builder-steps.json"
+    "rust/gate/crates/checks/builder-steps.json",
+    "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
+    "scripts/gates/builder-green.sh"
   ],
   "names": [
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/CLAUDE.md",
-      "name": "docs/instructions/builder-report-format.md"
+      "name": "scripts/gates/builder-green.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/CLAUDE.md",
+      "name": "S2531"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -64,6 +79,10 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
       "name": "S2233"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "S2531"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -103,7 +122,7 @@
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
-      "name": "docs/instructions/builder-report-format.md"
+      "name": "scripts/gates/builder-green.sh"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
@@ -284,35 +303,43 @@
   ],
   "rules": [
     {
-      "file": "docs/instructions/builder-report-format.md",
-      "rule": "BUILDER_REPORT_FIXED_FORMAT.caps_held"
-    },
-    {
-      "file": "docs/instructions/builder-report-format.md",
+      "file": "docs/instructions/builder/common.md",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.fields_fixed"
     },
     {
-      "file": "docs/instructions/builder-report-format.md",
-      "rule": "BUILDER_REPORT_FIXED_FORMAT.headline_only"
-    },
-    {
-      "file": "docs/instructions/builder-report-format.md",
-      "rule": "BUILDER_REPORT_FIXED_FORMAT.small_change_three_lines"
-    },
-    {
-      "file": "docs/instructions/builder-report-format.md",
-      "rule": "BUILDER_REPORT_FIXED_FORMAT.unbuilt_named"
-    },
-    {
-      "file": "docs/instructions/builder-report-format.md",
-      "rule": "BUILDER_REPORT_FIXED_FORMAT.unused_left_out"
-    },
-    {
-      "file": "docs/instructions/builder-report-format.md",
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in"
     },
     {
-      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.fields_fixed"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.caps_held"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.fields_fixed"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.headline_only"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.small_change_three_lines"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.unbuilt_named"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.unused_left_out"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in"
     }
   ]

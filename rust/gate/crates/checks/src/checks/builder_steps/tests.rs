@@ -54,7 +54,6 @@ impl World {
         for f in [
             "docs/instructions/builder/common.md",
             ".claude/agents/builder.md",
-            "docs/instructions/builder-report-format.md",
         ] {
             w.put(f, "short\n");
         }
@@ -74,7 +73,6 @@ impl World {
             [
                 "docs/instructions/builder/common.md",
                 ".claude/agents/builder.md",
-                "docs/instructions/builder-report-format.md",
             ]
             .iter()
             .map(|f| answered(&format!("read: {f}"), 0.0)),
@@ -622,7 +620,7 @@ fn a_file_moved_with_its_text_is_the_same_step() {
             moved += 1;
         }
     }
-    assert_eq!(moved, 2);
+    assert_eq!(moved, 1);
     w.list(&rows);
     let got = w.ask(&[]);
     assert_eq!(got.code, 0, "{}", got.stderr);
@@ -649,6 +647,19 @@ fn a_file_moved_with_its_text_is_the_same_step() {
         "{}",
         empty.stderr
     );
+}
+
+// Would catch a page the judging tool names by its path, deleted in one landing with that name, which promotion's tool of `develop` still
+// opens, told as a bare missing file (check-4595).
+// Asserts BUILDER_STEP_WEIGHED.asked_at_promotion
+#[test]
+fn a_page_named_by_its_path_and_deleted_is_told_to_go_in_two_landings() {
+    let w = World::new("steps-page-gone");
+    std::fs::remove_file(w.root().join(".claude/agents/builder.md")).unwrap();
+    let gone = w.ask(&[]);
+    assert_eq!(gone.code, 1);
+    let want = "delete the page once develop holds that";
+    assert!(gone.stderr.contains(want), "{}", gone.stderr);
 }
 
 // Asserts BUILDER_STEP_WEIGHED.waits_apart

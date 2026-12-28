@@ -62,6 +62,36 @@ same() {
   done <<< "$moved"
 }
 
+# THE BUILDER'S REPORT FORM, printed to a builder on each green that is kept, before it writes the hand-in's command (S2531: a page of
+# its own was read whole by every builder). The session, the runner and the record read these fields.
+# PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed
+# PROCESS: BUILDER_REPORT_FIXED_FORMAT.caps_held
+# PROCESS: BUILDER_REPORT_FIXED_FORMAT.unused_left_out
+# PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named
+# PROCESS: BUILDER_REPORT_FIXED_FORMAT.small_change_three_lines
+# PROCESS: BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in
+# PROCESS: BUILDER_REPORT_FIXED_FORMAT.headline_only
+# PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart
+# PROCESS: DEFECTS_FIXED_WHERE_FOUND.end_named
+form() {
+  cat <<'FORM'
+builder-green: the report's form. Write it in the hand-in's own command, never before: `cat > <scratch> <<'E'`, then `timeout 170 make builder-done ... && cp <scratch> <the REPORT path>`.
+UNDER 10 CODE LINES, these three fields and nothing else: STATE, NOT BUILT, FOR THE SESSION. Else every field, in this order, `none` where empty, and no other section:
+ STATE: <task, what it now does>; `STOP POINT met` | `NOT met: <open>` | `stopped before building: <why>`; the tree; `handed in: task/<feature>-<task>` | `refused: <each reason verbatim>` | `conflict: <paths>` | "nothing staged or committed"
+ BUILT: at most 8 bullets of 400 characters - cause as proved, rule as built, each deviation and why, each defect fixed in passing
+ NOT BUILT: each part of the task line not built - `<part>: filed as T<n>` or `<part>: dropped - <why>`
+ MEASURED: each figure the brief asked for, with its unit; the first table whole, any other or over 40 lines as its scratch path and five largest rows
+ RED-FIRST: `<suite>: <n> passed, <m> failed on the old code; <n'> passed after` (owed only by a bug fix whose fault you had not seen)
+ CHECKS: builder-checks GREEN or RED, wall seconds, runs; then only a red, an escape taken (its name), a check not run
+ PLAN REVIEW: CLEAR | BLOCKED | accept, the round, decisions counted; open objections in full; a line per earlier round
+ CLAIMS: `none owed, none touched`, or the keys, what `make claims-owed` lists, the bundle
+ COMMIT: `handed in`; else the tree, each untracked path, `modified: <n> tracked files`, what to leave out, words the message must carry
+ FOR THE SESSION: each thing it must do or know, one line an item. No act asked: opens `NOTE:`. A step the runner takes is `RUNNER:` and these words alone: `make tick F= T= NOTE="<verified>"`, `make builder-tree-release T= F=`, `a Rust builder takes it`
+ CANDIDATES: each find you left, filed first with `make task-add`: `filed: <id>`, title, paths, figures; refused for good: `NOT filed: <refusal>`
+Final message, then nothing but an escape a guard reads: `STATE:` (ends with the commit), `FOR THE SESSION:` (the most urgent item, `+N more in the report`; else nothing owed), `REPORT: <the file's absolute path>`. Past the context cap the REPORT line names the handoff.
+FORM
+}
+
 case ${1:-} in
   tree) tree ;;
   record)
@@ -80,6 +110,7 @@ case ${1:-} in
       exit 1
     fi
     keep "$now $*"
+    form
     ;;
   stands)
     now=${2:-} keep=

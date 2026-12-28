@@ -491,7 +491,7 @@ fn block(
     // PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
     // the full report goes to a file beside the handoffs and the final message is a three-line headline, so that the coordinating
     // session, which is for orchestration, is not filled with reports
-    let _ = writeln!(out, "REPORT to <git common dir>/l7r-reports/{}.md as docs/instructions/builder-report-format.md says; final message its 3-line headline. Never land or push; never rewrite history.", report_name(key, first, a.repair));
+    let _ = writeln!(out, "REPORT to <git common dir>/l7r-reports/{}.md, form printed by green checks; final message its 3-line headline. Never land or push; never rewrite history.", report_name(key, first, a.repair));
     match fixing {
         Some(r) => repair_fit::fitted(out, r),
         None => out,

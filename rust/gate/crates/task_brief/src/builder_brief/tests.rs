@@ -270,7 +270,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         format!("{SHAPE}Make no advisor call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),
         // the full report to a file, the final message its three-line headline
-        "REPORT to <git common dir>/l7r-reports/9001-T01.md as docs/instructions/builder-report-format.md says; final message its 3-line headline.".to_owned(),
+        "REPORT to <git common dir>/l7r-reports/9001-T01.md, form printed by green checks; final message its 3-line headline.".to_owned(),
         hand_in.to_owned(),
     ] {
         assert!(fix.stdout.contains(&words), "{words}\n{}", fix.stdout);

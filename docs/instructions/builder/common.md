@@ -42,7 +42,7 @@ THE STOP POINT: end where your block's STOP POINT line says. The claims round is
 and dispatch no `claims-triage` or `impl-drift`; the promotion asks what is owed (516 T19).
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.too_early_held_off -->
 A LANDING YOUR WORK WAITS ON that `develop` does not hold is never waited out or polled for: end as `stopped before building`, or
-`NOT met`, with `until <it> lands` (`docs/instructions/builder-report-format.md`), which holds the task off till then.
+`NOT met`, with `until <it> lands`, which holds the task off till then.
 
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->
 THE REVIEW TIER is said in your block. At `builder` every step in these files stands as written; past it, do as the block's STOP POINT
@@ -85,6 +85,11 @@ and HAND IN lines say in place of the plan section, `make decide` and the plan r
   `make wait-reply FORM=plan-review OUTPUT=<the launch's output_file> REPLY=<a scratch file>`, again on exit 3, ends as its `CLEAR` or `BLOCKED`
   lands - never a fixed sleep. A look before then is the same command under `timeout 5`.
 <!-- PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent -->
+<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed -->
+- With no green run (stopped before building, already built), the report is `STATE:`, `NOT BUILT:`, `FOR THE SESSION:` lines, the
+  final message `STATE:`, `FOR THE SESSION:`, `REPORT: <path>`. Work that can only wait (`NOT met: <what is open>`), or a stop not
+  for `already built`, ends STATE with `, not before <YYYY-MM-DDTHH:MMZ>` or `, until S128 lands`, else it is held four hours or
+  briefed again at once; leave `<git common dir>/l7r-handoffs/<feature>-<task>-notes.md`.
 - A builder FORKS NO AGENT AND SPAWNS NO SUB-AGENT (477 T341): it works its crates itself, `make builder-checks` taking them all;
   its one dispatch is a defined check (the plan review; a fix-up's `message-check`).
 - Plan sections are read by `make plan-section T=<task[,task]>` alone; a unit of one by `STEP=<n>` or `HEADING="<its opening text>"`.

@@ -413,7 +413,7 @@ fn finished(text: &str, tree: &str) -> bool {
     text.lines().any(says)
 }
 
-// Whether a turn's `text` is a builder's headline saying it handed in (`builder-report-format.md`).
+// Whether a turn's `text` is a builder's headline saying it handed in (the report form `builder-green.sh` prints).
 fn headline(text: &str) -> bool {
     let mut lines = text.lines();
     lines.any(|l| l.starts_with("STATE: ") && l.contains("; handed in: "))
