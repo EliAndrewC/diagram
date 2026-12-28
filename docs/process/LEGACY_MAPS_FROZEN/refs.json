@@ -19,6 +19,7 @@
     }
   ],
   "named_by": [
+    ".settings/split/sides.json",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/NEW_RULE_LANDS_IN_GENERATOR/CLAUDE.md",
     "docs/process/NEW_RULE_LANDS_IN_GENERATOR/refs.json",

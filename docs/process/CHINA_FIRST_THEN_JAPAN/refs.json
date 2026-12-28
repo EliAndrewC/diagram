@@ -12,6 +12,7 @@
   ],
   "named_by": [
     ".claude/agents/research-pass.md",
+    ".settings/split/sides.json",
     "docs/instructions/page-session-rules.md",
     "docs/process/MONEY_SOURCES_ONLY_COMPARED/history.md",
     "docs/process/MONEY_SOURCES_ONLY_COMPARED/refs.json",

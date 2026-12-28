@@ -54,6 +54,7 @@
     ".claude/agents/quote-check.md",
     ".claude/agents/research-pass.md",
     ".claude/agents/source-reader.md",
+    ".settings/split/sides.json",
     ".tooling/logs/review-ledger/2026-12-107.md",
     ".tooling/logs/review-ledger/2026-12-98.md",
     "docs/instructions/page-session-rules.md",

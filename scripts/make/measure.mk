@@ -162,6 +162,8 @@ pace:          ## [project] {internal} the lane's runner, every four hours: one 
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace $(if $(KEEP),keep,look) "$(SINCE)" "$(UNTIL)"
 pace-report:   ## [project] the last looks at finished tasks, a line each with what was answered to them, and each figure's limit (S1927)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace report
+split-count:   ## [project] how many of the files git tracks are the factory's, the map project's and the project settings, by the lists of .settings/split/, and how many are unplaced, with their folders (F532); LIST= prints one list's files instead   [LIST="factory|map project|project settings|unplaced"]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure split $(if $(LIST),"$(LIST)",)
 # PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few
 test-starts:   ## [project] the most real git processes that the tests of lane and pace, mended by S2301, and on a line of its own of land_hand_in, by S2313, started in one run of the last three days, and their mean seconds at promotion
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace starts

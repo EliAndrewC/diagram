@@ -15,6 +15,7 @@
     }
   ],
   "named_by": [
+    ".settings/split/sides.json",
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/refs.json",
     "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/why.md",

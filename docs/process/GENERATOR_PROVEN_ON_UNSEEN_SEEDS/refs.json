@@ -19,6 +19,7 @@
     }
   ],
   "named_by": [
+    ".settings/split/sides.json",
     "docs/process/ONE_MAP_PROVEN_BEFORE_MANY/refs.json",
     "docs/process/map-work-checklist.md",
     "pool/CONVERSION.md"

@@ -15,6 +15,7 @@
     }
   ],
   "named_by": [
+    ".settings/split/sides.json",
     "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/refs.json",
     "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/refs.json",
     "docs/process/map-work-checklist.md",

@@ -32,6 +32,7 @@
   ],
   "named_by": [
     ".claude/agents/glyph-check.md",
+    ".settings/split/sides.json",
     "docs/process/CLEARANCE_JUDGED_BY_FOOTPRINT/refs.json",
     "docs/process/map-work-checklist.md",
     "map-data/CLAUDE.md"

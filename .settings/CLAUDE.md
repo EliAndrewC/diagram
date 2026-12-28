@@ -23,6 +23,9 @@ never taking the setting as unset.
   because today's figures stand above it.
 - `sheets/` - the figures a setting's value is judged by, a page a setting; its `CLAUDE.md` holds their form. What each trial showed is in
   `.tooling/logs/setting-trials.jsonl`, written by the tool alone (`make trials`).
+- `split/` - which files are the factory's, the map project's and the project settings, for `make split-count`; its `CLAUDE.md` says how to
+  place a file.
+  Its place - never moved: a list of where files belong, corrected where a file is on the wrong side, and no figure judges it.
 - `builder-policy.toml` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git); only the GM's words set it.
   Its place - never moved: the GM's words alone set it, and nobody moves it to see how it goes.
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->

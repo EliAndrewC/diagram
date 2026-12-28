@@ -8,6 +8,7 @@
   ],
   "named_by": [
     ".claude/agents/source-applicability.md",
+    ".settings/split/sides.json",
     "docs/process/CITATION_QUOTES_ITS_SOURCE/refs.json",
     "docs/process/MONEY_SOURCES_ONLY_COMPARED/history.md",
     "docs/process/MONEY_SOURCES_ONLY_COMPARED/refs.json",

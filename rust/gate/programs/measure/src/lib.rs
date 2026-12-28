@@ -5,6 +5,7 @@
 use l7r_gate_core::Reply;
 use l7r_gate_measure::{measure, preflight};
 use l7r_gate_pace::pace;
+use l7r_gate_split::count;
 use l7r_gate_tree::top;
 
 // The program's name, its `[[bin]]`.
@@ -41,6 +42,7 @@ pub fn arm(verb: &str) -> Option<Arm> {
     Some(match verb {
         "measure" => |a| match a.split_first() {
             Some((word, rest)) if word == "pace" => paced(rest),
+            Some((word, rest)) if word == "split" => count::cli(rest, &top()),
             _ => measure::cli(a, &top()),
         },
         "preflight" => |a| preflight::cli(a),

@@ -75,6 +75,7 @@
     }
   ],
   "named_by": [
+    ".settings/split/sides.json",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",

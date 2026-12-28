@@ -99,6 +99,7 @@
     }
   ],
   "named_by": [
+    ".settings/split/sides.json",
     ".tooling/logs/review-ledger/2026-12-121.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",

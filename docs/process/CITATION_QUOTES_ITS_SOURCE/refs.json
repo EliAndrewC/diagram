@@ -21,6 +21,7 @@
   "named_by": [
     ".claude/agents/quote-check.md",
     ".claude/agents/source-reader.md",
+    ".settings/split/sides.json",
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/CITED_PAGES_ARCHIVED/history.md",
     "docs/process/CITED_PAGES_ARCHIVED/refs.json",

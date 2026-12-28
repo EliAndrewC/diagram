@@ -99,6 +99,7 @@
     }
   ],
   "named_by": [
+    ".settings/split/sides.json",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/CLAUDE.md",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",

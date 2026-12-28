@@ -1,0 +1,23 @@
+# The factory's tooling told apart from the map project (F532): the side of each tracked file, by the lists of `.settings/split/`. A crate of
+# its own, so that the count and a check of new code read the lists by the same code.
+[package]
+name = "l7r_gate_split"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# What the tests read of the tree at run time: the committed lists
+[package.metadata.l7r]
+reads = [".settings/split/"]
+
+[dependencies]
+l7r_gate_core = { path = "../core" }
+l7r_gate_tree = { path = "../tree" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+l7r_os = { path = "../../../guard/shared/os", features = ["testkit"] }
+
+[lints]
+workspace = true

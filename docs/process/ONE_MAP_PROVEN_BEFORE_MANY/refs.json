@@ -19,6 +19,7 @@
     }
   ],
   "named_by": [
+    ".settings/split/sides.json",
     ".tooling/templates/plan-template.md",
     "docs/process/GENERATOR_PROVEN_ON_UNSEEN_SEEDS/history.md",
     "docs/process/GENERATOR_PROVEN_ON_UNSEEN_SEEDS/refs.json",

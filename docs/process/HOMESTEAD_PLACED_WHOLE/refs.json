@@ -7,6 +7,7 @@
     }
   ],
   "named_by": [
+    ".settings/split/sides.json",
     "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/refs.json",
     "docs/process/PLACEMENT_STAGE_ORDER/refs.json",
     "docs/process/PLACEMENT_STAGE_ORDER/why.md",

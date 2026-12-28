@@ -1,0 +1,104 @@
+// `make split-count`: every file git tracks, counted by its side ([`crate::sides`]), and the unplaced with the folders that hold them;
+// `LIST=<side>` or `LIST=unplaced` prints that list's files instead. It counts files, not lines, as the index of the tree names them, so
+// a new file counts once git tracks it. Each file is counted once, so the counts add up to the total, which is `git ls-files`'s.
+
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+use std::path::Path;
+
+use l7r_gate_core::Reply;
+use l7r_gate_tree::checks::git_z;
+
+use crate::sides::{Lists, Side};
+
+const UNPLACED: &str = "unplaced";
+const USAGE: &str =
+    "usage: make split-count [LIST=\"factory|map project|project settings|unplaced\"]\n";
+// How many folders deep the unplaced are grouped: `specs/closed/features/` is one line, and no feature is a line of its own.
+// PROCESS: NONE
+const DEPTH: usize = 3;
+
+// The count of `root`, or the one list that `args` names.
+#[must_use]
+pub fn cli(args: &[String], root: &Path) -> Reply {
+    answer(args, root, git_z(root, &["ls-files", "-z"]))
+}
+
+fn answer(args: &[String], root: &Path, tracked: Option<Vec<String>>) -> Reply {
+    let wanted = args.first().map_or("", String::as_str);
+    let side = Side::named(wanted);
+    if args.len() > 1 || (side.is_none() && !["", UNPLACED].contains(&wanted)) {
+        return refused(USAGE.to_owned(), 2);
+    }
+    let Some(paths) = tracked else {
+        let why = format!("split-count: git lists no files of {}\n", root.display());
+        return refused(why, 1);
+    };
+    match Lists::read(root) {
+        Err(e) => refused(format!("split-count: {e}\n"), 1),
+        Ok(lists) if wanted.is_empty() => said(counts(&lists, &paths)),
+        Ok(lists) => said(listed(&lists, &paths, side)),
+    }
+}
+
+const fn said(stdout: String) -> Reply {
+    Reply {
+        stdout,
+        stderr: String::new(),
+        code: 0,
+    }
+}
+
+const fn refused(stderr: String, code: i32) -> Reply {
+    Reply {
+        stdout: String::new(),
+        stderr,
+        code,
+    }
+}
+
+// The files on `side`, one a line; the unplaced for none.
+fn listed(lists: &Lists, paths: &[String], side: Option<Side>) -> String {
+    let on = paths.iter().filter(|p| lists.side(p) == side);
+    on.map(|p| format!("{p}\n")).collect()
+}
+
+fn counts(lists: &Lists, paths: &[String]) -> String {
+    let placed: Vec<Option<Side>> = paths.iter().map(|p| lists.side(p)).collect();
+    let of = |side: Option<Side>| placed.iter().filter(|p| **p == side).count();
+    let mut out = String::new();
+    let mut row = |name: &str, n: usize| {
+        let _ = writeln!(out, "{n:>7}  {name}");
+    };
+    for side in Side::ALL {
+        row(side.name(), of(Some(*side)));
+    }
+    row(UNPLACED, of(None));
+    row("files git tracks", paths.len());
+    let mut folders: BTreeMap<String, usize> = BTreeMap::new();
+    for (path, _) in paths.iter().zip(&placed).filter(|(_, side)| side.is_none()) {
+        *folders.entry(folder(path)).or_default() += 1;
+    }
+    if !folders.is_empty() {
+        out.push_str("the unplaced, by folder (each file: LIST=unplaced):\n");
+    }
+    for (name, n) in folders {
+        let _ = writeln!(out, "{n:>7}  {name}");
+    }
+    for pattern in lists.idle(paths) {
+        let _ = writeln!(out, "fits no file: {pattern}");
+    }
+    out
+}
+
+// The first [`DEPTH`] folders of `path`; a file at the root under its own name.
+fn folder(path: &str) -> String {
+    let Some((folders, _)) = path.rsplit_once('/') else {
+        return path.to_owned();
+    };
+    let first: Vec<&str> = folders.split('/').take(DEPTH).collect();
+    format!("{}/", first.join("/"))
+}
+
+#[cfg(test)]
+mod tests;

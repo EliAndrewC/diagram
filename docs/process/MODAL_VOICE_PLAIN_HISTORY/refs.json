@@ -18,6 +18,7 @@
     ".claude/agents/modal-depiction.md",
     ".claude/agents/modal-form.md",
     ".claude/agents/modal-research.md",
+    ".settings/split/sides.json",
     "map-data/interactive/modals-particular.md",
     "map-data/interactive/modals.md"
   ],

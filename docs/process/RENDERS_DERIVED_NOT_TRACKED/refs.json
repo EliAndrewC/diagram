@@ -8,6 +8,7 @@
   ],
   "named_by": [
     ".gitignore",
+    ".settings/split/sides.json",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
     "docs/process/RECORD_BUILT_FROM_FRAGMENTS/history.md",

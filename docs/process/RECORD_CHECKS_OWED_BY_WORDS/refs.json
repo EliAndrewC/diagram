@@ -290,6 +290,7 @@
     ".claude/agents/source-applicability.md",
     ".claude/agents/source-reader.md",
     ".claude/agents/translation-check.md",
+    ".settings/split/sides.json",
     ".tooling/logs/review-ledger/2026-12-120.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/instructions/page-session-rules.md",
