@@ -79,7 +79,7 @@ fn a_record_or_a_line_that_cannot_be_written_is_an_error() {
     assert!(ended(&d, "a", "x", &End::Code(Some(0)), NOW).is_err());
 }
 
-// Would catch a job whose script exited 0 said to have gone well, though a filing in it failed or none was made.
+// Would catch a job whose script exited 0 said to have gone well, though a filing in it failed, none was made, or it did more than file.
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 #[test]
 fn a_filing_that_failed_under_a_good_exit_wakes_and_is_named() {
@@ -90,6 +90,10 @@ fn a_filing_that_failed_under_a_good_exit_wakes_and_is_named() {
             "FAILED (`make tick T=a`, `make file-staged`, though its script exited 0)",
         ),
         (End::Idle, "FAILED (it stopped before any filing"),
+        (
+            End::Beside("make queue\na sleep\n"),
+            "done, with more than filings in it (make queue, a sleep), so read",
+        ),
     ] {
         write(&d, "a", "file S9", 41).unwrap();
         ended(&d, "a", "file S9", &how, NOW).unwrap();

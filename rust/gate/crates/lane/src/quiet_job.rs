@@ -7,6 +7,9 @@
 // a stand-in ([`stand_in`]) that notes each make of a filing that failed, and strikes the note where the same is made again and goes well: a
 // note left at the end is a failure, whatever the exit code, and so is a filing sent by the hook in which none was made. A make reached by
 // its path is not seen, and the hook leaves such a command in the background.
+//
+// The hook reads a filing before it runs, and cannot see what a program will write into its script. So the stand-in also notes, of a filing
+// the hook sent, a make that is none and a `sleep` after the last filing: the session may want what came of these, and is woken for it.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
 
 use std::io::Read as _;
@@ -91,40 +94,48 @@ fn recorded(common: &Path, (id, what): (&str, &str), mut child: Child) -> Result
 // The variable that names the job's notes to the stand-in.
 const NOTES: &str = "L7R_QUIET_NOTES";
 
-// The stand-in `make`, written into `bin`: the make itself, itself and the notes gone from what that make runs, and then the note. A
+// How each stand-in opens: itself and the notes gone from what it runs.
+const HEAD: &str = r#"#!/usr/bin/env bash
+# for the script of a quiet job (l7r-gate's quiet_job.rs): it notes what the job's end is to say
+here=${0%/*}; path=":$PATH:"; path=${path//":$here:"/:}; path=${path#:}; export PATH=${path%:}
+notes=${L7R_QUIET_NOTES:-}; unset L7R_QUIET_NOTES
+"#;
+
+// The program `name` of `text`, written into `bin`.
+fn program(bin: &Path, name: &str, text: &str) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt as _;
+    let new = bin.join(format!("{name}.{}", std::process::id()));
+    std::fs::write(&new, text)?;
+    std::fs::set_permissions(&new, std::fs::Permissions::from_mode(0o755))?;
+    std::fs::rename(new, bin.join(name))
+}
+
+// The stand-ins `make` and `sleep`, written into `bin`. The make: the make itself, itself and the notes gone from what that make runs, and then the note. A
 // `file-staged` is noted by its name alone, since any later one files all that waits. It starts a program beside that make only where a note
 // is written or struck: its test runs it seven times.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`, `TESTS_DECIDE_ON_VALUES.slow_test_rewritten`
 fn stand_in(bin: &Path) -> std::io::Result<()> {
-    use std::os::unix::fs::PermissionsExt as _;
     let noted: Vec<&str> = FILINGS.into_iter().chain(RECORDS).collect();
     let text = format!(
-        r#"#!/usr/bin/env bash
-# make, for the script of a quiet job (l7r-gate's quiet_job.rs): it notes a filing that failed
-here=${{0%/*}}; path=":$PATH:"; path=${{path//":$here:"/:}}; path=${{path#:}}; export PATH=${{path%:}}
-notes=${{{NOTES}:-}}; unset {NOTES}
-make "$@"; code=$?
+        r#"{HEAD}make "$@"; code=$?
 [ -f "$notes" ] || exit "$code"
 for word in "$@"; do
   case $word in {}) ;; *) continue ;; esac
   key=${{*//$'\n'/ }}; [ "$word" != file-staged ] || key=$word
-  [ "$code" != 0 ] || : > "$notes.made"
-  [ "$code" != 0 ] || [ -s "$notes" ] || break
+  [ "$code" != 0 ] || {{ : > "$notes.made"; : > "$notes.slept"; }}
+  [ "$code" != 0 ] || [ -s "$notes" ] || exit 0
   {{ grep -vxF -e "$key" "$notes"; [ "$code" = 0 ] || printf '%s\n' "$key"; }} > "$notes.$$"; mv "$notes.$$" "$notes"
-  break
+  exit "$code"
 done
+printf 'make %s\n' "${{*//$'\n'/ }}" >> "$notes.beside"
 exit "$code"
 "#,
         noted.join("|")
     );
     std::fs::create_dir_all(bin)?;
-    let (at, new) = (
-        bin.join("make"),
-        bin.join(format!("make.{}", std::process::id())),
-    );
-    std::fs::write(&new, text)?;
-    std::fs::set_permissions(&new, std::fs::Permissions::from_mode(0o755))?;
-    std::fs::rename(new, at)
+    program(bin, "make", &text)?;
+    let sleep = "[ ! -f \"$notes.made\" ] || echo 'a sleep after the last filing' > \"$notes.slept\"\nexec sleep \"$@\"\n";
+    program(bin, "sleep", &format!("{HEAD}{sleep}"))
 }
 
 // The job's own process: once `go` ends, `bash <script>` run with its output kept, and its end said.
@@ -157,7 +168,15 @@ pub(crate) fn work(
     let code = ran.ok().and_then(|s| s.code());
     let left = std::fs::read_to_string(&notes).unwrap_or_default();
     let _ = std::fs::remove_file(&notes);
-    let made = std::fs::remove_file(dir(common).join(format!("{id}.unfiled.made"))).is_ok();
+    let taken = |what: &str| {
+        let at = dir(common).join(format!("{id}.unfiled.{what}"));
+        let text = std::fs::read_to_string(&at).ok();
+        let _ = std::fs::remove_file(at);
+        text
+    };
+    let made = taken("made").is_some();
+    let beside = ["beside", "slept"].map(|w| taken(w).unwrap_or_default());
+    let beside = beside.concat();
     let name = Path::new(script).file_name().unwrap_or_default();
     let filing = name.to_string_lossy().starts_with(FILING);
     let end = if code != Some(0) {
@@ -166,6 +185,8 @@ pub(crate) fn work(
         End::Unfiled(&left)
     } else if filing && !made {
         End::Idle
+    } else if filing && !beside.is_empty() {
+        End::Beside(&beside)
     } else {
         End::Code(code)
     };

@@ -128,8 +128,8 @@ fn the_job_runs_its_script_keeps_its_output_and_wakes_the_session_only_where_it_
 }
 
 // A filing that failed wakes the session though its script says so in words and exits 0, as the session's own scripts do; one that a later
-// try mends does not, nor a make that is no filing. A script the hook sent ([`l7r_lane::quiet_job::FILING`]) also wakes it where it stopped
-// before any filing, its exit code lost in a pipe. The makes run a Makefile of the fixture's, as few as tell these apart, for each starts
+// try mends does not. A script the hook sent ([`l7r_lane::quiet_job::FILING`]) also wakes it where it stopped
+// before any filing, its exit code lost in a pipe, and where it did more than file: a program may have written that into it unseen. The makes run a Makefile of the fixture's, as few as tell these apart, for each starts
 // half a dozen programs: `file-staged` fails until its second try, and always where the stand-in or the notes reach it.
 // Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
 #[test]
@@ -146,7 +146,7 @@ fn a_filing_that_failed_in_a_script_that_went_on_wakes_the_session() {
         let script = d.path().join(name).display().to_string();
         let words = (id, script.as_str(), "file S9");
         assert_eq!(work(&common, words, &mut std::io::empty(), &now).code, 0);
-        for left in ["unfiled", "unfiled.made"] {
+        for left in ["unfiled", "unfiled.made", "unfiled.beside", "unfiled.slept"] {
             assert!(!dir(&common).join(format!("{id}.{left}")).exists());
         }
         let said = take_unread_split(&common);
@@ -158,10 +158,19 @@ fn a_filing_that_failed_in_a_script_that_went_on_wakes_the_session() {
     let want = format!("quiet job FAILED ({named}, though its script exited 0): file S9");
     let said = run("a", "job.sh", went_on);
     assert!(said.contains(&want), "{said}");
-    // mended by a later try in other words, and a make that is no filing: the exit code alone tells of it
+    // mended by a later try in other words, after a wait
     let mended =
-        "{ make file-staged MSG=x || make -s file-staged COMMITTED=1; make other; } | cat\n";
+        "sleep 0; { make file-staged MSG=x || { sleep 0; make -s file-staged COMMITTED=1; }; } | cat\n";
     let said = run("b", "filing-1.sh", mended);
+    assert!(said.contains("quiet job done, nothing owed"), "{said}");
+    // a make that is no filing, and a wait for something else, whose ends the session may want
+    let more = "make task-add; make other | cat; sleep 0\n";
+    let said = run("d", "filing-3.sh", more);
+    let want =
+        "done, with more than filings in it (make other, a sleep after the last filing), so read";
+    assert!(said.contains(want), "{said}");
+    // a job that the session sent itself is as it says
+    let said = run("e", "job.sh", more);
     assert!(said.contains("quiet job done, nothing owed"), "{said}");
     let stopped = "{ echo dirty; exit 1; make tick; } | cat\n";
     let said = run("c", "filing-2.sh", stopped);

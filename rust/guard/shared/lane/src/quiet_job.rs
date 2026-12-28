@@ -64,11 +64,13 @@ pub fn write(common: &Path, id: &str, what: &str, pid: u32) -> Result<(), String
 }
 
 // How a job ended: with its exit code, none where it was killed; or well, by a script that went on past these makes of its own that
-// failed ([`FILINGS`] and [`RECORDS`]), a line each; or well, by a filing ([`FILING`]) that made none.
+// failed ([`FILINGS`] and [`RECORDS`]), a line each; or well, by a filing ([`FILING`]) that made none, or one that did more than file, a
+// line for each thing.
 pub enum End<'a> {
     Code(Option<i32>),
     Unfiled(&'a str),
     Idle,
+    Beside(&'a str),
 }
 
 // Says the end of the job `id` at `now` in the lane's log and removes its record. A job that went well owes nothing, so it wakes no one
@@ -83,6 +85,13 @@ pub fn ended(common: &Path, id: &str, what: &str, how: &End, now: &str) -> Resul
         End::Code(Some(c)) => format!("FAILED (exit {c})"),
         End::Code(None) => "ENDED WITH NO RESULT, killed perhaps".to_owned(),
         End::Idle => "FAILED (it stopped before any filing, though it exited 0)".to_owned(),
+        End::Beside(what) => {
+            let what: Vec<&str> = what.lines().collect();
+            format!(
+                "done, with more than filings in it ({}), so read what came of it",
+                what.join(", ")
+            )
+        }
         End::Unfiled(makes) => {
             let makes: Vec<String> = makes.lines().map(|m| format!("`make {m}`")).collect();
             format!("FAILED ({}, though its script exited 0)", makes.join(", "))

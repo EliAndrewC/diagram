@@ -4,10 +4,13 @@
 //
 // WHICH: a command that makes one of `FILINGS`, and nothing else but `RECORDS`. Any other make may have a result that the session needs, and
 // a wake lost stalls the work, so whatever this cannot read is left as it was sent: a script file that is not there, a make by its path,
-// which the job's stand-in does not see (`rust/gate/crates/lane/src/quiet_job.rs`), and a `sleep`, which waits for something the session
-// wants to be told of.
+// which the job's stand-in does not see (`rust/gate/crates/lane/src/quiet_job.rs`), and a `sleep` with no filing after it, which waits for
+// something the session wants to be told of. One before a filing waits to file.
 //
-// The makes are read in the command's own lines, in a script that it writes and runs, and in the script files it runs, [`DEEP`] deep.
+// The makes are read in the command's own lines, in a script that it writes and runs, and in the script files it runs, [`DEEP`] deep. A
+// script that a program in the command makes out of others is read as those ([`Known::sources`]): three of the session's filings of
+// 2026-12-28 were made so by Python, and each woke it for nothing. What the program changed is not seen here, but the job's stand-in sees
+// what the script then runs, and wakes the session where that was more than filings.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
 
 use std::collections::HashMap;
@@ -32,11 +35,13 @@ const DEEP: usize = 5;
 // PROCESS: GUESS
 const WHAT: usize = 100;
 
-// What a command's text gives those it runs: the variables it sets and the script files it writes, by the word that names each.
+// What a command's text gives those it runs: the variables it sets, the script files it writes, by the word that names each, and the
+// programs it hands to an interpreter, the heredocs that go to no file.
 #[derive(Clone, Default)]
 struct Known {
     vars: HashMap<String, String>,
     files: HashMap<String, String>,
+    programs: Vec<String>,
 }
 
 // `word` with its quotes off and each `$NAME` and `${NAME}` of `vars` put in.
@@ -90,10 +95,43 @@ impl Known {
                     .by_ref()
                     .take_while(|l| l.trim_start_matches(tabs) != delimiter);
                 let body: Vec<&str> = body.collect();
-                all.files.insert(plain(&file, &all.vars), body.join("\n"));
+                if file.is_empty() {
+                    all.programs.push(body.join("\n"));
+                } else {
+                    all.files.insert(plain(&file, &all.vars), body.join("\n"));
+                }
             }
         }
         all
+    }
+
+    // The text of the script `file`, run from `cwd`: as the command writes it, or as it stands.
+    fn text(&self, file: &str, cwd: &Path) -> Option<String> {
+        let written = self.files.get(file).cloned();
+        written.or_else(|| std::fs::read_to_string(cwd.join(file)).ok())
+    }
+
+    // The scripts that a program of the command makes the script `file` from, where that is not there yet: every other script beside it that
+    // a program naming it names. None where there is no such script, or one cannot be read.
+    fn sources(&self, file: &str, cwd: &Path) -> Option<Vec<String>> {
+        let (folder, name) = file.rsplit_once('/').unwrap_or((".", file));
+        let named = |body: &str| -> Vec<String> {
+            let words = body.split(|c: char| !(c.is_alphanumeric() || "._-".contains(c)));
+            let scripts = words.filter(|w| w.ends_with(".sh"));
+            scripts.map(str::to_owned).collect()
+        };
+        let programs = self.programs.iter().map(|p| named(p));
+        let mut from: Vec<String> = programs
+            .filter(|scripts| scripts.iter().any(|s| s == name))
+            .flatten()
+            .filter(|s| s != name)
+            .collect();
+        from.sort();
+        from.dedup();
+        let texts = from
+            .iter()
+            .map(|s| self.text(&format!("{folder}/{s}"), cwd));
+        texts.collect::<Option<Vec<_>>>().filter(|t| !t.is_empty())
     }
 }
 
@@ -120,13 +158,23 @@ fn ran(line: &str) -> Vec<&str> {
     files
 }
 
+// Whether the shell text `shell` waits for something with no filing to follow.
+fn waits(shell: &str) -> bool {
+    let word = |at: usize| {
+        let edge = |c: Option<char>| !c.is_some_and(char::is_alphanumeric);
+        edge(shell[..at].chars().next_back()) && edge(shell[at + "sleep".len()..].chars().next())
+    };
+    let last = shell.rmatch_indices("sleep").find(|(at, _)| word(*at));
+    last.is_some_and(|(at, _)| {
+        let after = shell[at..].lines().flat_map(invoked);
+        !after.into_iter().any(|m| FILINGS.contains(&m.as_str()))
+    })
+}
+
 // The make targets that `text` runs, its scripts' among them, read from `cwd`; none where a part of it cannot be read.
 fn makes(text: &str, cwd: &Path, known: &Known, deep: usize) -> Option<Vec<String>> {
     let shell = strip_heredocs(text);
-    let waits = shell
-        .split(|c: char| !c.is_alphanumeric())
-        .any(|w| w == "sleep");
-    if deep == 0 || waits || shell.contains("/make ") {
+    if deep == 0 || waits(&shell) || shell.contains("/make ") {
         return None;
     }
     let known = known.and(text);
@@ -136,11 +184,13 @@ fn makes(text: &str, cwd: &Path, known: &Known, deep: usize) -> Option<Vec<Strin
     all.extend(shell.lines().flat_map(invoked));
     for word in shell.lines().flat_map(ran) {
         let file = plain(word, &known.vars);
-        let body = match known.files.get(&file) {
-            Some(body) => body.clone(),
-            None => std::fs::read_to_string(cwd.join(&file)).ok()?,
+        let bodies = match known.text(&file, cwd) {
+            Some(body) => vec![body],
+            None => known.sources(&file, cwd)?,
         };
-        all.extend(makes(&body, cwd, &known, deep - 1)?);
+        for body in bodies {
+            all.extend(makes(&body, cwd, &known, deep - 1)?);
+        }
     }
     Some(all)
 }

@@ -15,7 +15,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   turned back at its hand-in wakes no one. No escape.
 - `quiet_job`: `make quiet-job SCRIPT= WHAT=` runs a script apart from the session: a good end is such a kept line; a failure, a death or
   a failed filing its script passed over wakes. A hook runs the session's filings, hand-ins and landings so, sent in the background or not,
-  but one beside another make, a `sleep` or what it cannot read. `WAKE_OK="<why>"` in the command keeps one whose result is needed next.
+  but one beside another make, a `sleep` with no filing after it, or what it cannot read; one that turns out to do more than file wakes too.
+  `WAKE_OK="<why>"` in the command keeps one whose result is needed next.
 - `one_wake_kept`: in a turn that the end of the session's own job or agent opened, one more job within 30 minutes (GUESS) of the last is refused, with
   the `make desk ASK=` that gives the whole matter to a helper. A job is a command sent to the background, one with `WAKE_OK=`, or a foreground
   call once Claude Code has moved it there; a quiet filing and a wait on a condition are none, nor is a job another guard refused. A refused

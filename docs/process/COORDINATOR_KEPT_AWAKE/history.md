@@ -10,6 +10,18 @@
 - **Taken**: `watchdog_guarded` as it now reads. `make watchdog-restart` stays, for a change wanted at once.
 - **Reopens**: a watch over 40 minutes behind the kept tools' program, or something it should have said lost at a `took-build` line.
 
+## Filings whose script a program wrote (2026-12-28, S2442a)
+
+- **Measurements**: three wakes of 2026-12-28 (14:24:14Z, 14:29:29Z, 14:30:55Z), each answered `Done.`, were the ends of notes filed in S2451. Python
+  made each script out of an earlier one in the same call, so the hook found no file to read; all three also held a `sleep` before the filing.
+- **Weighed**: a further attempt after S1532, not enough because of a plain bug: what the hook could not read, or that slept, was left to wake.
+- **Weighed**: such a script read as those it is made from, or every unreadable one run quiet. **Rejected**: the second: a wake needed is lost.
+- **Taken**: `quiet_job` reads the scripts it is made from, and a `sleep` before a filing as a wait to file. What the program changed is judged as
+  the job runs: a make that is no filing, or a `sleep` after the last one, wakes the session at the end.
+- **Measurements**: over the session's 1,983 commands from 2026-12-25T20:48Z, 12 more are read as filings: the six notes of S2451, and six with
+  `WAKE_OK=`, which keep their wake.
+- **Reopens**: a filing's good end that woke the session with no `WAKE_OK=`, or a result it needed that it did not hear of.
+
 ## A stop on the GM's word, made again every two hours (2026-12-28, S2126)
 
 - **Measurements**: on 2026-12-27 the GM had the scheduler off from 06:43:58Z; the waiter woke the session at 08:44:49Z, 10:44:59Z and

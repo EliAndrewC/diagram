@@ -30,6 +30,9 @@ fn a_filing_is_known_wherever_its_make_stands_and_any_doubt_leaves_the_call_as_i
     let wrote = |body: &str| {
         format!("J={at}; cat > $J/new.sh <<'E'\n# the GM's words\n{body}\nE\nbash $J/new.sh > \"$J/log\" 2>&1; tail -3 $J/log")
     };
+    let derived = |body: &str| {
+        format!("J={at}; python3 -I - <<'E'\nJ='{at}/'; {body}\nE\ncd /c; bash $J/new.sh")
+    };
     let filings = [
         "make file-staged MSG=\"a b\"".to_owned(),
         "cd /c && L7R_GATE_TOOLS=1 make -s tick F=1 T=T2 NOTE='x' 2>&1 | tail -2".to_owned(),
@@ -41,6 +44,9 @@ fn a_filing_is_known_wherever_its_make_stands_and_any_doubt_leaves_the_call_as_i
         "bash adds.sh".to_owned(),
         format!("cat > {at}/t.sh <<-E\n\tmake tick\n\tE\nbash {at}/t.sh"),
         "make tick; git fetch -q . ; if . ./adds.sh; then true; fi".to_owned(),
+        // a script that a program makes of another, as the session's of 2026-12-28T14:29Z, and one that waits before it files
+        derived("open(J+'new.sh','w').write(open(J+'adds.sh').read())"),
+        "for i in 1 2; do test -e asleep && break; sleep 5; done\nmake -s file-staged".to_owned(),
     ];
     for cmd in &filings {
         assert!(is(cmd, d.path()), "{cmd}");
@@ -57,6 +63,12 @@ fn a_filing_is_known_wherever_its_make_stands_and_any_doubt_leaves_the_call_as_i
         format!("make tick; bash {at}/test.sh"),
         // a wait, whose end is what the session sent it for
         "make tick; until [ -e /x/red ]; do sleep 20; done".to_owned(),
+        "make file-staged; sleep 5; make owed-done ID=3".to_owned(),
+        // a script made of one that checks, of one not there, of none, and one that no program names
+        derived("open(J+'new.sh','w').write(open(J+'adds.sh').read()+open(J+'test.sh').read())"),
+        derived("open(J+'new.sh','w').write(open(J+'adds.sh').read()+open(J+'gone.sh').read())"),
+        derived("open(J+'new.sh','w').write('make tick')"),
+        derived("open(J+'adds.sh').read()"),
         // what cannot be read: a script not there, a make by its path, scripts too deep
         "make file-staged; bash /no/such.sh".to_owned(),
         "/usr/bin/make file-staged".to_owned(),
