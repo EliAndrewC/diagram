@@ -86,6 +86,10 @@
       "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/test_files.rs",
+      "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/reaching.rs",
       "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
     },
@@ -162,6 +166,7 @@
     "rust/gate/crates/rustc/src/rustc/kept/reach.rs",
     "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
     "rust/gate/crates/rustc/src/rustc/kept/specs.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/test_files.rs",
     "rust/gate/crates/rustc/src/rustc/reaching.rs",
     "rust/gate/crates/rustc/src/rustc/standing.rs",
     "rust/gate/crates/rustc/src/rustc/tests/across.rs",
@@ -172,6 +177,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/specs.rs",
     "rust/gate/crates/rustc/src/rustc/tests/standing.rs",
     "rust/gate/crates/rustc/src/rustc/tests/stood.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/test_only.rs",
     "rust/gate/crates/rustc_base/src/specs.rs",
     "rust/gate/crates/rustc_base/src/specs/tests.rs",
     "scripts/make/builder-checks.mk"
@@ -200,6 +206,18 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "S2225"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "S2354"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "S2443"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "S2511"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
@@ -267,6 +285,10 @@
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "rust/gate/crates/lane_batch"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/fixup/across.rs"
     },
     {
@@ -276,6 +298,14 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "S2443"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/ident.json",
+      "name": "S2511"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-05/468-t205-partial-rerun/results.md",
@@ -1164,6 +1194,10 @@
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/test_files.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/reaching.rs",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
     },
@@ -1226,6 +1260,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/stood.rs",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.fresh_red_drops_greens"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/test_only.rs",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
     },
     {
       "file": "rust/gate/crates/rustc_base/src/specs.rs",

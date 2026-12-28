@@ -2,7 +2,7 @@ use std::path::Path;
 
 use l7r_os::tempdir::TempDir;
 
-use super::{literal, of, plain};
+use super::{literal, of, plain, strayed};
 
 // The files `of` finds in a crate of `files`, each a path and its text, by their paths in the crate.
 fn found(files: &[(&str, &str)]) -> Vec<String> {
@@ -114,4 +114,48 @@ fn a_path_is_worked_out_by_its_words_and_a_literal_is_read_where_one_opens() {
     assert_eq!(plain(Path::new("/a/./b/../c")), Path::new("/a/c"));
     assert_eq!(literal(" \"x.rs\")"), Some("x.rs"));
     assert_eq!(literal("concat!(\"x\")"), None);
+}
+
+// Catches a file under a `#[path]` named by where it stands, one no `#[path]` leads to given as strayed, and a file that names itself
+// walked without end.
+// Asserts COVERAGE_FLOOR_FULL.every_file_named.
+#[test]
+fn what_a_path_leads_to_is_named_as_the_compiler_names_it() {
+    let dir = TempDir::new("unwired-strayed");
+    let src = plain(dir.path()).join("src");
+    std::fs::create_dir_all(src.join("bin")).unwrap();
+    for (file, text) in [
+        (
+            "w_tests.rs",
+            "mod kid;\n#[path = \"w_tests.rs\"]\nmod again;\n",
+        ),
+        ("kid.rs", ""),
+        ("w/near.rs", ""),
+        ("w/in/x.rs", ""),
+    ] {
+        let at = src.join(file);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    }
+    let text = "mod near;\n#[path = \"w_tests.rs\"]\nmod tests;\nmod r#in {\n    #[path = \"x.rs\"]\n    mod y;\n}\n";
+    let of = |file: &str, module: &str, text: &str| -> Vec<(String, String)> {
+        strayed(&src.join(file), text, module)
+            .into_iter()
+            .map(|(f, m)| (f.strip_prefix(&src).unwrap().display().to_string(), m))
+            .collect()
+    };
+    let said = |f: &str, m: &str| (f.to_owned(), m.to_owned());
+    assert_eq!(
+        of("w.rs", "w", text),
+        [
+            said("w_tests.rs", "w::tests"),
+            said("kid.rs", "w::tests::kid"),
+            said("w/in/x.rs", "w::in::y"),
+        ]
+    );
+    // a program of `src/bin/` is a root, and a source with no `#[path]` leads nowhere
+    let up = "mod a {\n    #[path = \"../../kid.rs\"]\n    mod b;\n}\n";
+    std::fs::create_dir_all(src.join("bin/a")).unwrap();
+    assert_eq!(of("bin/t.rs", "", up), [said("kid.rs", "a::b")]);
+    assert_eq!(of("w.rs", "w", "mod near;\n"), []);
 }

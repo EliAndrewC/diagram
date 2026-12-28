@@ -11,7 +11,7 @@
 //
 // THE CRATE RUNS WHOLE where the scan of its sources cannot follow the change: a file of it that is no Rust source under `src/` (its
 // manifest, `build.rs`, `tests/`, a data file), a workspace manifest, or a file it compiles in, whether of it or of a crate it builds
-// from; a declared read moved where it names no readers; a test outside its library (`library_tests_only`); a changed line of any crate
+// from, but another crate's file that a `#[path]` makes a module of it, which is read as its own; a declared read moved where it names no readers; a test outside its library (`library_tests_only`); a changed line of any crate
 // here that no rule names; or where every test is picked, so that its green is kept as the crate's.
 //
 // WHAT IT MISSES is `kept/reach.rs`'s list - a function passed by name uncalled, one called from a `static`, a trait's function the
@@ -126,18 +126,47 @@ enum Pick {
     Compiled(usize),
 }
 
-// Does the delta `files` hold an input of `manifest`'s crate the scan cannot follow? Its declared reads count where `reads`.
+// The Rust files of `files` that another crate holds and `manifest`'s sources load as modules by a `#[path]`: its scan reads them as it
+// does its own. The crate's sources are read only where one of `files` is among what they compile in.
+fn loaded(
+    root: &Path,
+    inputs: &Kept,
+    manifest: &Path,
+    files: &BTreeSet<String>,
+) -> BTreeSet<String> {
+    let src = format!("{}src/", rel_dir(manifest, root));
+    let own = |from: &str| from.starts_with(&src);
+    let taken: BTreeSet<&String> = inputs
+        .includes
+        .iter()
+        .filter(|(from, _)| own(from))
+        .flat_map(|(_, files)| files)
+        .filter(|f| files.contains(*f) && f.ends_with(".rs") && !own(f))
+        .collect();
+    if taken.is_empty() {
+        return BTreeSet::new();
+    }
+    let modules = kept::module_files(root, manifest);
+    taken
+        .into_iter()
+        .filter(|f| modules.contains(*f))
+        .cloned()
+        .collect()
+}
+
+// Does the delta `files` hold an input of `manifest`'s crate the scan cannot follow? Its declared reads count where `reads`; the files
+// `followed`, which it loads from a crate whose change the scan starts from, do not.
 fn beyond(
     root: &Path,
     inputs: &Kept,
     manifest: &Path,
     (files, shift): (&BTreeSet<String>, &changed::Shift),
-    reads: bool,
+    (reads, followed): (bool, &BTreeSet<String>),
 ) -> bool {
     let src = format!("{}src/", rel_dir(manifest, root));
     let rest: BTreeSet<String> = files
         .iter()
-        .filter(|f| !(f.starts_with(&src) && f.ends_with(".rs")))
+        .filter(|f| !(f.starts_with(&src) && f.ends_with(".rs") || followed.contains(*f)))
         .cloned()
         .collect();
     // a lint's own inputs are a test's but the declared reads (`changed::owns`)
@@ -162,14 +191,26 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
     let (files, shift) = changed::delta(root, "test", &base)
         .map_err(|_| "no commit to take the change from".to_owned())?;
     let inputs = &*read.insert(Kept::read(world, "test", kept::Reads::Tests, found));
-    // a crate a named one builds from that the delta changed starts the closure too, named or not
+    // a crate a named one builds from that the delta changed, in its own files or in one it loads, starts the closure too, named or not
     let mut starts = found.to_vec();
     for up in found.iter().flat_map(|m| depended(root, m, &inputs.all)) {
         let src = format!("{}src/", rel_dir(up, root));
-        if !starts.contains(up) && files.iter().any(|f| f.starts_with(&src)) {
+        if !starts.contains(up)
+            && (files.iter().any(|f| f.starts_with(&src))
+                || !loaded(root, inputs, up, &files).is_empty())
+        {
             starts.push(up.clone());
         }
     }
+    let from: Vec<String> = starts
+        .iter()
+        .map(|m| format!("{}src/", rel_dir(m, root)))
+        .collect();
+    let unfollowed = |m: &Path, reads: bool| {
+        let mut followed = loaded(root, inputs, m, &files);
+        followed.retain(|f| from.iter().any(|src| f.starts_with(src)));
+        beyond(root, inputs, m, (&files, &shift), (reads, &followed))
+    };
     let (names, each) = kept::own_reached(root, &starts, &base).map_err(|at| {
         format!("{at} changed outside every function and item, so what it reaches cannot be told")
     })?;
@@ -181,10 +222,10 @@ fn picked_by(world: &World, found: &[PathBuf], read: &mut Option<Kept>) -> Resul
             if !kept::library_tests_only(m) {
                 return Pick::Whole("it holds tests outside its library's");
             }
-            if beyond(root, inputs, m, (&files, &shift), readers.is_empty())
+            if unfollowed(m, readers.is_empty())
                 || depended(root, m, &inputs.all)
                     .into_iter()
-                    .any(|up| beyond(root, inputs, up, (&files, &shift), false))
+                    .any(|up| unfollowed(up, false))
             {
                 return Pick::Whole("a file of it, or of a crate it builds from, that no test can be followed from changed");
             }

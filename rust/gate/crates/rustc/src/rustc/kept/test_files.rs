@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
+use super::super::unwired::{plain, strayed};
 use super::{declared_reads, rel_dir, under, Reads};
 
 // Take out of a key's `keyed` inputs each of `tests` another crate holds - the crate's own test files stay, and a file its tests
@@ -44,7 +45,8 @@ fn owner_of<'a>(path: &str, dirs: &'a [String]) -> Option<&'a str> {
 // two declarations name is a test file only where both are tests' - and a file the tree does not hold. A crate built on another
 // never compiles these: `cfg(test)` is set only for the crate under test. So a dependency's test file moves no lint, test or
 // coverage key of a crate built on it (`kept::key_inputs`), and an edit of a shared crate's test does not build and run every crate
-// above it again; it still moves its own crate's, and a dependent's that declares it reads it. The modules of a `#[path]` file are not
+// above it again; it still moves its own crate's, a dependent's that declares it reads it, and one's whose own source compiles it by a
+// `#[path]` ([`compiled_from_another`]). The modules of a `#[path]` file are not
 // followed (where rustc looks for them is not read here), so they stay in every key.
 pub(in crate::rustc) fn test_only(
     modules: &BTreeMap<String, Vec<String>>,
@@ -84,4 +86,37 @@ pub(in crate::rustc) fn test_only(
         }
         out = now;
     }
+}
+
+// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests
+// THE FILES OF ANOTHER CRATE THAT A SOURCE COMPILES AS ITS MODULES: `lane_batch`'s `#[path] mod whole_run` loads `lane_snapshot`'s test
+// files, so an edit of one changes what `lane_batch`'s tests run, though no other crate built on `lane_snapshot` compiles it. Each source
+// of `modules` (`code::modules`) that declares a file outside its own folder of sources (a crate can stand inside another's directory) is
+// walked on from there, and the files met outside it are read as what it compiles in (`Includes`), which the keys, the pick and the
+// builds' telling all read. Only such a source is opened, from the tree `root`: a file's views are kept by its own content, and this
+// reads others'.
+pub(super) fn compiled_from_another(
+    root: &Path,
+    modules: &BTreeMap<String, Vec<String>>,
+) -> Vec<(String, Vec<String>)> {
+    let root = plain(root);
+    let mut found = Vec::new();
+    for (path, tags) in modules {
+        let own = ["src/", "tests/", "benches/", "examples/"]
+            .iter()
+            .find_map(|d| Some(path.find(&format!("/{d}"))? + 1 + d.len()))
+            .map_or("", |end| &path[..end]);
+        if tags.iter().all(|t| t[2..].starts_with(own)) {
+            continue;
+        }
+        let at = root.join(path);
+        let text = std::fs::read_to_string(&at).unwrap_or_default();
+        let theirs: BTreeSet<String> = strayed(&at, &text, "")
+            .iter()
+            .filter_map(|(f, _)| Some(f.strip_prefix(&root).ok()?.to_string_lossy().into_owned()))
+            .filter(|f| !f.starts_with(own))
+            .collect();
+        found.push((path.clone(), theirs.into_iter().collect()));
+    }
+    found
 }

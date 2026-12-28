@@ -187,8 +187,9 @@ fn joined(dir: &[&str], rel: &str) -> String {
 // THE MODULE FILES A FILE LOADS: each file-level `mod name;` declaration's file, tagged `t:` where a `#[cfg(test)]` stands on it, `m:`
 // where none does, and `T:` or `M:` where a `#[path = ...]` names the file. A plain declaration names both of its candidates
 // (`name.rs`, `name/mod.rs`) beside a crate root or `mod.rs` (a `lib.rs`, a `main.rs`, a file of `src/bin/`), or under the file's own
-// name beside any other file; a `#[path]` is read from the file's directory. A declaration a `cfg_attr` stands on, or one inside an
-// inline module, names nothing, so its file is never taken for a test file (`Kept`'s test-only files are reached only by these tags).
+// name beside any other file; a `#[path]` is read from the file's directory. Inside an inline module both are read from that module's
+// directory (`Inline`), and a `#[cfg(test)]` on it stands on what it declares. A declaration a `cfg_attr` stands on, or one inside a
+// module it stands on, names nothing, so its file is never taken for a test file (`Kept`'s test-only files are reached only by these tags).
 // They are read because a crate built on this one never compiles its `cfg(test)` modules, so their files are left out of its keys
 // (`kept::test_only`).
 fn modules(path: &str, text: &str) -> Vec<String> {
@@ -209,7 +210,12 @@ fn modules(path: &str, text: &str) -> Vec<String> {
     };
     let mut found = Vec::new();
     let mut attrs: Vec<String> = Vec::new();
-    let mut depth = 0usize;
+    // each block open around what is read, none for one that is no module's; the file itself first
+    let mut within = vec![Some(Inline {
+        dir: dir.join("/"),
+        base,
+        test: false,
+    })];
     let mut i = 0;
     while i < chars.len() {
         let (c, next) = (chars[i], chars.get(i + 1).copied());
@@ -233,7 +239,7 @@ fn modules(path: &str, text: &str) -> Vec<String> {
                 continue;
             }
             let end = balanced(&chars, open).unwrap_or(chars.len());
-            if depth == 0 && !inner {
+            if matches!(within.last(), Some(Some(_))) && !inner {
                 attrs.push(
                     chars[open + 1..end.saturating_sub(1).max(open + 1)]
                         .iter()
@@ -241,21 +247,28 @@ fn modules(path: &str, text: &str) -> Vec<String> {
                 );
             }
             i = end;
-        } else if depth == 0 && word_at(&chars, i, "mod") {
+        } else if let Some(Some(here)) = within.last().filter(|_| word_at(&chars, i, "mod")) {
             let at = skip(i + 3);
             let len = chars[at.min(chars.len())..]
                 .iter()
                 .take_while(|&&c| ident(c))
                 .count();
-            if len > 0 && chars.get(skip(at + len)) == Some(&';') {
-                let name: String = chars[at..at + len].iter().collect();
-                found.extend(declared(&attrs, (dir, &base), &name));
-            }
             i = at + len;
+            let name: String = chars[at.min(chars.len())..i.min(chars.len())]
+                .iter()
+                .collect();
+            let opens = chars.get(skip(i)).filter(|_| len > 0);
+            if opens == Some(&';') {
+                found.extend(declared(&attrs, here, &name));
+            } else if opens == Some(&'{') {
+                within.push(here.inner(&attrs, &name));
+                attrs.clear();
+                i = skip(i) + 1;
+            }
         } else {
             match c {
-                '{' => depth += 1,
-                '}' => depth = depth.saturating_sub(1),
+                '{' => within.push(None),
+                '}' if within.len() > 1 => drop(within.pop()),
                 _ => {}
             }
             if matches!(c, '{' | '}' | ';') {
@@ -267,27 +280,61 @@ fn modules(path: &str, text: &str) -> Vec<String> {
     found
 }
 
-// The tagged files one `mod name;` declaration loads, its attributes `attrs` (each the text inside its `#[...]`), from the file's
-// directory `dir` and its modules' directory `base` (`modules`).
-fn declared(attrs: &[String], (dir, base): (&[&str], &str), name: &str) -> Vec<String> {
+// Where a file, or an inline module of it, looks for its modules: a `#[path]`'s from `dir`, any other's under `base`; and whether a
+// `#[cfg(test)]` stands on it.
+struct Inline {
+    dir: String,
+    base: String,
+    test: bool,
+}
+
+impl Inline {
+    // The inline module `name` opened here under `attrs`: its directory is its name's under this one's, or its `#[path]`'s; none where a
+    // `cfg_attr` stands on it.
+    fn inner(&self, attrs: &[String], name: &str) -> Option<Self> {
+        let (test, path) = told(attrs)?;
+        let dir: Vec<&str> = self.dir.split('/').collect();
+        let base = path.map_or_else(|| format!("{}/{name}", self.base), |rel| joined(&dir, &rel));
+        Some(Self {
+            dir: base.clone(),
+            base,
+            test: self.test || test,
+        })
+    }
+}
+
+// What the attributes `attrs` (each the text inside its `#[...]`) say of the module they stand on: whether it is a test's, and the path
+// it is given; none where a `cfg_attr` is among them.
+fn told(attrs: &[String]) -> Option<(bool, Option<String>)> {
     let squeezed: Vec<String> = attrs
         .iter()
         .map(|a| a.chars().filter(|c| !c.is_whitespace()).collect())
         .collect();
     if squeezed.iter().any(|a| a.starts_with("cfg_attr(")) {
-        return Vec::new();
+        return None;
     }
     let test = squeezed.iter().any(|a| a == "cfg(test)");
-    let named = squeezed
+    let path = squeezed
         .iter()
         .find_map(|a| a.strip_prefix("path=\"").and_then(|r| r.strip_suffix('"')));
-    if let Some(rel) = named {
+    Some((test, path.map(str::to_owned)))
+}
+
+// The tagged files one `mod name;` declaration under `attrs` loads, met at `here` (`modules`).
+fn declared(attrs: &[String], here: &Inline, name: &str) -> Vec<String> {
+    let Some((test, path)) = told(attrs) else {
+        return Vec::new();
+    };
+    let test = test || here.test;
+    if let Some(rel) = path {
+        let dir: Vec<&str> = here.dir.split('/').collect();
         return vec![format!(
             "{}:{}",
             if test { 'T' } else { 'M' },
-            joined(dir, rel)
+            joined(&dir, &rel)
         )];
     }
+    let base = &here.base;
     let tag = if test { 't' } else { 'm' };
     vec![
         format!("{tag}:{base}/{name}.rs"),

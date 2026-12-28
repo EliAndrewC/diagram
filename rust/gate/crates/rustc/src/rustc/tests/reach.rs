@@ -579,3 +579,46 @@ fn a_crate_is_closed_again_where_one_it_names_passes_on_more_after_it() {
     );
     assert_eq!(hit(&root, &dirs), [vec![], vec!["of_a".to_owned()]]);
 }
+
+// S2443's fault: `two`'s tests run `one`'s by a `#[path]` on an inline module, and a pick named them, and two's own file loaded there, by
+// where the files stand, so that the run met no test. Would catch such a test unnamed, named by its place, or, where both crates are of
+// the run, picked in one of them alone.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_test_loaded_through_an_inline_module_s_path_is_picked_by_its_true_name() {
+    let root = shape();
+    let test =
+        |name: &str, n: u8| format!("#[test]\nfn {name}() {{\n    assert_eq!({n}, {n});\n}}\n");
+    add(&root, "one", &[], "#[cfg(test)]\nmod run;\n");
+    let two = "#[cfg(test)]\nmod tests;\n";
+    add(&root, "two", &["one"], two);
+    let at = |file: &str| root.join("rust/gate/crates").join(file);
+    std::fs::create_dir_all(at("one/src/run/tests")).unwrap();
+    std::fs::create_dir_all(at("two/src/tests")).unwrap();
+    let whole = "#[path = \"../../one/src/run\"]\nmod whole {\n    #[path = \"../../../two/src/tests/own.rs\"]\n    mod mine;\n    mod tests;\n}\n";
+    for (file, text) in [
+        ("one/src/run.rs", "mod tests;\n".to_owned()),
+        ("one/src/run/tests.rs", "mod deep;\n".to_owned()),
+        ("one/src/run/tests/deep.rs", test("far", 1)),
+        ("two/src/tests.rs", whole.to_owned()),
+        ("two/src/tests/own.rs", test("near", 1)),
+    ] {
+        std::fs::write(at(file), text).unwrap();
+    }
+    commit(&root);
+    let dirs = ["gate/crates/one", "gate/crates/two"];
+    std::fs::write(at("two/src/tests/own.rs"), test("near", 2)).unwrap();
+    let near = vec!["tests::whole::mine::near".to_owned()];
+    assert_eq!(hit(&root, &dirs), [vec![], near.clone()]);
+    std::fs::write(at("one/src/run/tests/deep.rs"), test("far", 2)).unwrap();
+    let both = [vec!["tests::whole::tests::deep::far".to_owned()], near].concat();
+    let one = vec!["run::tests::deep::far".to_owned()];
+    assert_eq!(
+        hit(&root, &dirs),
+        [one, {
+            let mut both = both;
+            both.sort();
+            both
+        }]
+    );
+}

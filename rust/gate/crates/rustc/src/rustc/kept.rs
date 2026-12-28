@@ -38,7 +38,8 @@ mod views;
 use crate::Reply;
 pub(super) use alone::Told;
 pub(super) use forget::after_red;
-pub(super) use reach::{changed_lines, own as own_reached};
+pub(super) use reach::{changed_lines, module_files, own as own_reached};
+pub(super) use readers::joined as module_under;
 pub(super) use readers::{
     declared_readers, fn_end, named as reads_the_tree, readers_refused, readers_said,
 };
@@ -188,7 +189,7 @@ pub(super) type Views<'a> = (
     &'a BTreeSet<String>,
 );
 
-// The files each Rust file compiles in (`include_str!`, `include_bytes!`, `include!`), as paths from the tree's root.
+// The files each Rust file compiles in (`include_str!`, `include_bytes!`, `include!`, and another crate's by `#[path]`), as paths from the tree's root.
 pub(super) type Includes = BTreeMap<String, Vec<String>>;
 
 // A run's views as [`code_ids_kept`] gives them: each Rust file's code id and interface id, the files each compiles in, the files
@@ -245,10 +246,19 @@ pub(super) fn verdict_key_with(
     if cmd == "lint" {
         hash.extend(super::lint::words(manifest).into_bytes());
     }
-    for (path, id) in key_inputs(root, manifest, cmd, reads, all, ids, views) {
+    let keyed = key_inputs(root, manifest, cmd, reads, all, ids, views);
+    // another crate's files that this one's own sources compile: read whole, as its own are
+    let taken: BTreeSet<&str> = views
+        .iter()
+        .flat_map(|v| v.2)
+        .filter(|(from, _)| owner(from).as_ref() == Some(&own))
+        .flat_map(|(_, files)| files.iter().map(String::as_str))
+        .collect();
+    for (path, id) in keyed {
         let read = declared.iter().any(|d| under(path, d));
         // THE DEPENDENCIES' INTERFACE: a lint key reads a file of a crate this one builds from by its interface
-        let theirs = cmd == "lint" && owner(path).is_some_and(|o| o != own);
+        let theirs =
+            cmd == "lint" && !taken.contains(path) && owner(path).is_some_and(|o| o != own);
         let view = views.map(|(code, interface, _, _)| if theirs { interface } else { code });
         let id = view
             .and_then(|v| v.get(path))
@@ -277,12 +287,14 @@ fn key_inputs<'a>(
     }
     // WHAT THE TESTS COMPILE IN: a file a crate's sources include may be another crate's (`guard` compiles in the record crate's HTML
     // entity table), outside every input above, and a kept test result would stand over a change of it. So a test or coverage key reads
-    // every file its Rust files include.
-    if let Some((_, _, includes, _)) = views.filter(|_| reads == Reads::Tests) {
+    // every file its Rust files include. A lint compiles them too, those that are Rust.
+    let lint = cmd == "lint";
+    if let Some((_, _, includes, _)) = views.filter(|_| reads == Reads::Tests || lint) {
         let extra: Vec<(&str, &str)> = keyed
             .iter()
             .filter_map(|(p, _)| includes.get(*p))
             .flatten()
+            .filter(|p| !lint || crate::checks::has_ext(p, "rs"))
             .map(|p| (p.as_str(), ids.get(p).map_or("", String::as_str)))
             .collect();
         keyed.extend(extra);
@@ -418,6 +430,9 @@ pub(super) fn code_ids_kept_by(
     }
     shared.keep(&now);
     let tests = test_only(&modules, ids);
+    for (path, theirs) in test_files::compiled_from_another(root, &modules) {
+        includes.entry(path).or_default().extend(theirs);
+    }
     (code, interface, includes, tests, lints)
 }
 

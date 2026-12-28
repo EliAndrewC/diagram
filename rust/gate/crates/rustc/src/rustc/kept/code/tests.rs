@@ -109,7 +109,7 @@ fn an_unclosed_text_keeps_its_code() {
 }
 
 // The module files a file loads, tagged: a test module's, a plain one's, a `#[path]` one's, beside a root or under the file's own name;
-// nothing for one inside an inline module, one a `cfg_attr` stands on, or a word in a comment or a string.
+// one inside an inline module from that module's directory; nothing for one a `cfg_attr` stands on, or a word in a comment or a string.
 #[test]
 fn a_file_s_module_declarations_are_read_and_tagged() {
     let text = "//! mod in_doc;\n#![allow(dead_code)]\n// mod commented;\n/* mod blocked; */\nconst S: &str = \"mod quoted;\";\nconst C: char = '{';\nlet r#type = 1;\npub(crate) mod plain;\n#[cfg(test)]\nmod tests;\n#[cfg( test )]\n#[path = \"../x_tests.rs\"]\nmod pathed;\n#[path = \"y.rs\"]\nmod other;\n#[cfg_attr(test, path = \"z.rs\")]\nmod ambiguous;\n#[cfg(test)]\nmod inline {\n    mod nested;\n}\n#[cfg(test)]\nfn f() {}\nmod after;\n";
@@ -122,6 +122,8 @@ fn a_file_s_module_declarations_are_read_and_tagged() {
             "t:rust/a/src/tests/mod.rs",
             "T:rust/a/x_tests.rs",
             "M:rust/a/src/y.rs",
+            "t:rust/a/src/inline/nested.rs",
+            "t:rust/a/src/inline/nested/mod.rs",
             "m:rust/a/src/after.rs",
             "m:rust/a/src/after/mod.rs",
         ]
@@ -156,6 +158,26 @@ fn a_file_s_module_declarations_are_read_and_tagged() {
             Some(("rust/a/src/lib.rs 1".to_owned(), view))
         );
     }
+}
+
+// An inline module's own directory, its `#[path]`'s where one stands on it, as S2443's `whole_run` has it. Would catch its declarations
+// read from the file's place, its `cfg(test)` lost, one under a `cfg_attr`, a function's block or a macro's taken for a module's.
+#[test]
+fn an_inline_module_s_declarations_are_read_from_its_own_directory() {
+    let text = "#[path = \"../../b/src/run\"]\nmod whole {\n    #[path = \"../../../a/src/tests/held.rs\"]\n    mod ground;\n    mod tests;\n    #[cfg(test)]\n    mod deep {\n        mod far;\n    }\n}\nmod plain {\n    #[path = \"x.rs\"]\n    mod x;\n}\n#[cfg_attr(unix, path = \"u\")]\nmod maybe {\n    mod no;\n}\nfn f() { mod none; }\n}\nmod last;\n";
+    assert_eq!(
+        modules("k/a/src/tests.rs", text),
+        [
+            "M:k/a/src/tests/held.rs",
+            "m:k/b/src/run/tests.rs",
+            "m:k/b/src/run/tests/mod.rs",
+            "t:k/b/src/run/deep/far.rs",
+            "t:k/b/src/run/deep/far/mod.rs",
+            "M:k/a/src/tests/plain/x.rs",
+            "m:k/a/src/tests/last.rs",
+            "m:k/a/src/tests/last/mod.rs",
+        ]
+    );
 }
 
 mod reach;

@@ -183,3 +183,53 @@ fn a_test_file_s_modules_are_test_files_but_a_plainly_declared_one_is_not() {
         ["p_tests.rs", "tests.rs", "tests/deep.rs", "tests/far.rs"]
     );
 }
+
+// S2443's fault: `g`'s tests compile mid's test files by a `#[path]` on an inline module, and an edit of one left g's last green
+// standing. Would catch such a file left out of g's test or lint key, or read by its interface alone, and one no source of g loads put in.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_test_file_another_crate_compiles_by_path_moves_that_crate_s_keys() {
+    let (root, g, mid, low) = with_tests();
+    let own = root.join("rust/g/src");
+    std::fs::write(own.join("lib.rs"), "#[cfg(test)]\nmod tests;\n").unwrap();
+    std::fs::write(
+        own.join("tests.rs"),
+        "#[path = \"../crates/mid/src\"]\nmod whole {\n    mod tests;\n}\n",
+    )
+    .unwrap();
+    let all = [g.clone(), mid, low.clone()];
+    let at = (root.path(), all.as_slice());
+    // the views are read with g's tests file among the tree's
+    let read = |edit: Option<(&str, &str)>| {
+        let mut now = seen(&root, None);
+        let own = "rust/g/src/tests.rs".to_owned();
+        now.ids.insert(own, "1".to_owned());
+        let Some((f, text)) = edit else {
+            now.views = code_ids(&root, &now.ids);
+            return now;
+        };
+        let path = root.join(MID).join(f);
+        let first = std::fs::read(&path).unwrap();
+        std::fs::write(&path, text).unwrap();
+        now.ids.insert(format!("{MID}/{f}"), "2".to_owned());
+        now.views = code_ids(&root, &now.ids);
+        std::fs::write(&path, first).unwrap();
+        now
+    };
+    let first = read(None);
+    let deep = read(Some((
+        "tests/deep.rs",
+        "#[test]\nfn d() { assert!(true); }\n",
+    )));
+    let more = read(Some((
+        "lib_more_tests.rs",
+        "#[test]\nfn m() { assert!(true); }\n",
+    )));
+    for (cmd, reads) in [("lint", Reads::Source), ("test", Reads::Tests)] {
+        let was = key(at, (&g, cmd, reads), &first);
+        assert_ne!(was, key(at, (&g, cmd, reads), &deep), "{cmd}");
+        assert_eq!(was, key(at, (&g, cmd, reads), &more), "{cmd}");
+        let below = (low.as_path(), cmd, reads);
+        assert_eq!(key(at, below, &first), key(at, below, &deep), "{cmd}");
+    }
+}

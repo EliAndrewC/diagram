@@ -108,6 +108,16 @@ fn sources(manifest: &Path) -> Vec<Source> {
         .collect()
 }
 
+// The files `manifest`'s sources are, those they load of another crate with them, as paths from `root`.
+pub(in super::super) fn module_files(root: &Path, manifest: &Path) -> BTreeSet<String> {
+    let src = manifest.parent().unwrap_or(Path::new(".")).join("src");
+    modules_in(&src)
+        .iter()
+        .filter_map(|(file, _)| file.strip_prefix(root).ok())
+        .map(|file| file.display().to_string())
+        .collect()
+}
+
 // Is a module path a test module's (`tests`, `x::tests`, `x::tests::y`)?
 fn in_tests(module: &str) -> bool {
     module.split("::").any(|m| m == "tests")
@@ -435,43 +445,53 @@ fn changed_in(root: &Path, named: &[PathBuf], base: &str) -> Result<Changed, Str
         .collect();
     let mut changed: BTreeMap<String, Kind> = BTreeMap::new();
     let mut fns: Vec<BTreeSet<Id>> = vec![BTreeSet::new(); named.len()];
-    let mut modules: BTreeMap<PathBuf, (usize, String)> = BTreeMap::new();
+    // a file two of the crates compile is each one's, under its own module path
+    let mut modules: BTreeMap<PathBuf, Vec<(usize, String)>> = BTreeMap::new();
     for (k, m) in named.iter().enumerate() {
         let src = m.parent().unwrap_or(Path::new(".")).join("src");
-        modules.extend(modules_in(&src).into_iter().map(|(f, name)| (f, (k, name))));
+        for (file, name) in modules_in(&src) {
+            modules.entry(file).or_default().push((k, name));
+        }
     }
     for (path, lines) in changed_lines(root, base, &dirs) {
         let file = root.join(&path);
         // a file that is no Rust source makes its own crate's run whole (`reaching.rs`)
-        let Some((k, module)) = modules.get(&file) else {
-            continue;
-        };
-        let source = Source::read(&file, module);
-        let picked: Vec<usize> = if lines.contains(&usize::MAX) {
-            (0..source.code.len()).collect()
-        } else {
-            lines
-                .into_iter()
-                .filter(|i| *i < source.code.len())
-                .collect()
-        };
-        for i in picked {
-            match changed_name(&source, i) {
-                Ok(Some((name, mut kind, module))) => {
-                    kind.public &= !in_tests(&module);
-                    if kind.func {
-                        fns[*k].insert((module, name.clone()));
-                    }
-                    let was = changed.entry(name).or_default();
-                    was.public |= kind.public;
-                    was.func |= kind.func;
+        for (k, module) in modules.get(&file).into_iter().flatten() {
+            let source = Source::read(&file, module);
+            for (name, kind, module) in names_changed(&source, &lines, &path)? {
+                if kind.func {
+                    fns[*k].insert((module, name.clone()));
                 }
-                Ok(None) => {}
-                Err(()) => return Err(format!("{path}:{}", i + 1)),
+                let was = changed.entry(name).or_default();
+                was.public |= kind.public;
+                was.func |= kind.func;
             }
         }
     }
     Ok((changed, fns))
+}
+
+// The names the changed `lines` of `source` change, the file at `path`; `Err` the line no rule names.
+fn names_changed(
+    source: &Source,
+    lines: &BTreeSet<usize>,
+    path: &str,
+) -> Result<Vec<Name>, String> {
+    let picked: Vec<usize> = if lines.contains(&usize::MAX) {
+        (0..source.code.len()).collect()
+    } else {
+        let held = |i: &&usize| **i < source.code.len();
+        lines.iter().filter(held).copied().collect()
+    };
+    let mut names = Vec::new();
+    for i in picked {
+        let name = changed_name(source, i).map_err(|()| format!("{path}:{}", i + 1))?;
+        names.extend(name.map(|(name, mut kind, module)| {
+            kind.public &= !in_tests(&module);
+            (name, kind, module)
+        }));
+    }
+    Ok(names)
 }
 
 // One function, or one item outside every function (`item`), as the closure reads it: its identity, what its body says, the

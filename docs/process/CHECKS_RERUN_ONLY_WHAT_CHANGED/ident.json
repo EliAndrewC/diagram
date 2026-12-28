@@ -13,7 +13,8 @@
     {
       "kind": "event",
       "case": "a red on main that a run of a crate's readers alone had passed over, or a kept green standing over a red a fresh run had shown"
-    }
+    },
+    {"kind": "looks", "task": "S2511", "rule": "builder_runs_reached_tests", "figures": {"works": {"by_hand": "the session: runs of a crate's tests told in builders' reports and transcripts whose own pick named a test the crate does not have ('ran no test of'), or that gave a last green over an edit of a file the crate compiles by #[path], a run made whole or FRESH=1 for either reason counted too; 2 on 2026-12-28 (S2443), above 0 is a miss", "no_command": "that the green given was of code since edited is told by whoever met it, on no line of the event log", "ongoing": true}, "unbroken": {"by_hand": "the session: crates built on lane_snapshot, lane_batch apart, whose tests builder-checks or promotion ran again, or whole, for an edit of lane_snapshot's test files alone; 0 on 2026-12-28 by the tests of rustc/tests/test_only.rs and reaching.rs, above 0 is a miss", "no_command": "that an edit was of test files alone is read in its diff"}, "used": {"by_hand": "the session: reach-pick lines of .git/l7r-events/*.jsonl whose crates name rust/gate/crates/lane_batch, over the last day; 98 in the day to 2026-12-28T16:30Z, below 1 is a miss", "no_command": "no make target reads the event log's picks by crate"}}}
   ],
   "enforcement": [
     {

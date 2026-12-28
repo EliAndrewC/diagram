@@ -145,3 +145,16 @@
   and nothing compares them with the change. Its green is kept for the same words again (`filtered_green_kept`).
 - **Reopens**: `make builder-checks` after a green `ONLY=` run is measured to hold builders for tests that run had already passed, past 5% of
   their checking minutes (a GUESS; not measured).
+
+## A test file that two crates compile (2026-12-28, S2511)
+
+- **Weighed**: a further attempt after S2225 and 501 T60, not enough because the first mended how a method's name is met and the second drops
+  a green only once somebody has run afresh. `lane_batch` runs `lane_snapshot`'s test files as its own, by a `#[path]` on an inline
+  module. Its picks named those tests by where the files stand, so a run met none, and an edit of one left its last green standing
+  (S2443). Either every dependent's key takes such files back, or the crate that compiles them alone.
+- **Taken**: the second, `builder_runs_reached_tests` served and unchanged. The walk that S2354 wrote says where a `#[path]` leads. The files
+  it meets outside the crate are that crate's sources too: in its pick under the names libtest gives them, and in its keys.
+- **Rejected**: every dependent's key. An edit of one test file would build and run each crate above it again.
+- **Rejected**: the crate that loads the file run whole for an edit of it, and each crate above it: the scan reads the file as it reads the
+  crate's own.
+- **Reopens**: a kept green found standing over an edit of a file its crate compiles, or a pick that names no test there is.

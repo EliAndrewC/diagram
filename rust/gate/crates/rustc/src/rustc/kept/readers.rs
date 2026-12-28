@@ -13,12 +13,13 @@
 // lines, as `undeclared` scans for the readers, its strings, characters and comments blanked first; a call is its name followed by
 // `(`, so a like-named function's call is counted too and refuses on the safe side.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
+use super::super::unwired::{plain, strayed};
 use super::{blanked, metadata_list, re, TREE_READER};
 use crate::Reply;
 
@@ -29,11 +30,6 @@ static FN_LINE: LazyLock<Regex> =
 // An inline module's opening line (`mod tests {`), its name captured; a `mod x;` is a file of its own, read by [`module_of`].
 static MOD_LINE: LazyLock<Regex> =
     LazyLock::new(|| re(r"^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*\{"));
-
-// A module declaration that names its file: the path and the module's name captured.
-static PATH_MOD: LazyLock<Regex> = LazyLock::new(|| {
-    re(r#"(?m)^\s*#\[path\s*=\s*"([^"]+)"\]\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;"#)
-});
 
 // The words a line that [`FN_LINE`] or [`MOD_LINE`] meets opens with.
 const FN_WORDS: [&str; 4] = ["fn", "const", "async", "unsafe"];
@@ -112,28 +108,46 @@ fn module_of(file: &Path, src: &Path) -> String {
 
 // Every source file under a crate's `src/`, in order, with its module path: a file a `#[path]` declaration loads is the module that
 // declaration names (`warm.rs`'s `#[path = "warm_tests.rs"] mod tests;` is `warm::tests`, as libtest names it), never its own file
-// name's.
+// name's; and so is each file under it, or under an inline module a `#[path]` stands on. Those files may be another crate's, whose tests
+// this one then runs too (`lane_batch`'s `whole_run`): they come last, under this crate's names. A file loaded twice comes twice.
 pub(super) fn modules_in(src: &Path) -> Vec<(PathBuf, String)> {
     let mut files = Vec::new();
     super::super::rust_sources(src, &mut files);
     files.sort();
-    let mut loaded: BTreeMap<PathBuf, String> = BTreeMap::new();
-    for file in &files {
-        let text = std::fs::read_to_string(file).unwrap_or_default();
-        for caps in PATH_MOD.captures_iter(&text).map_while(Result::ok) {
-            let at = file.with_file_name(&caps[1]);
-            loaded.insert(at, joined(&module_of(file, src), &caps[2]));
+    let led: Vec<(PathBuf, Vec<(PathBuf, String)>)> = files
+        .iter()
+        .map(|file| {
+            let text = std::fs::read_to_string(file).unwrap_or_default();
+            (plain(file), strayed(file, &text, &module_of(file, src)))
+        })
+        .collect();
+    // a file led to was walked from there: read from its own place, its `#[path]`s would be named by it
+    let to: BTreeSet<&PathBuf> = led.iter().flat_map(|(_, to)| to).map(|(f, _)| f).collect();
+    let mut loaded: BTreeMap<PathBuf, BTreeSet<String>> = BTreeMap::new();
+    for (file, module) in led
+        .iter()
+        .filter(|(from, _)| !to.contains(from))
+        .flat_map(|(_, to)| to)
+    {
+        loaded
+            .entry(file.clone())
+            .or_default()
+            .insert(module.clone());
+    }
+    let mut found = Vec::new();
+    for file in files {
+        match loaded.remove(&plain(&file)) {
+            Some(names) => found.extend(names.into_iter().map(|name| (file.clone(), name))),
+            None => {
+                let module = module_of(&file, src);
+                found.push((file, module));
+            }
         }
     }
-    files
-        .into_iter()
-        .map(|file| {
-            let module = loaded
-                .remove(&file)
-                .unwrap_or_else(|| module_of(&file, src));
-            (file, module)
-        })
-        .collect()
+    let theirs = loaded.into_iter();
+    found
+        .extend(theirs.flat_map(|(file, names)| names.into_iter().map(move |n| (file.clone(), n))));
+    found
 }
 
 // Is `path` (a test's, a helper's or a module's own `<module>::`) under a reader's name?
@@ -142,7 +156,7 @@ pub(in super::super) fn named(readers: &[String], path: &str) -> bool {
 }
 
 // `name` under module path `module`, as libtest names it: the name alone under the crate's root.
-pub(super) fn joined(module: &str, name: &str) -> String {
+pub(in super::super) fn joined(module: &str, name: &str) -> String {
     if module.is_empty() {
         name.to_owned()
     } else {

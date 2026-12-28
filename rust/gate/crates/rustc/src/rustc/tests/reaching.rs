@@ -586,3 +586,39 @@ fn a_file_no_mod_line_names_is_refused_before_anything_is_built() {
     );
     assert_eq!(reaching(&root, &world, "rust/b").0.code, 0);
 }
+
+// S2443's fault: `b` runs `a`'s test file as its own by a `#[path]` on an inline module. An edit of it runs that test in each of them,
+// under the name it bears there, and a crate built on `b` compiles alone. Would catch the crate that loads the file, or one above it,
+// run whole for it, and the file `b` compiles in by an `include!` followed as a module is.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_test_file_two_crates_load_runs_its_tests_alone_in_each() {
+    let (root, world) = shape();
+    let a = format!("{LIB_A}\n#[cfg(test)]\nmod run {{\n    mod deep;\n}}\n");
+    write(&root, "rust/a/src/lib.rs", &a);
+    let test = "#[test]\nfn far() {\n    assert_eq!(1, 1);\n}\n";
+    write(&root, "rust/a/src/run/deep.rs", test);
+    write(&root, "rust/a/part.rs", "");
+    let b = std::fs::read_to_string(root.join("rust/b/src/lib.rs")).unwrap();
+    let loads = "\n#[cfg(test)]\n#[path = \"../../a/src/run\"]\nmod whole {\n    mod deep;\n}\ninclude!(\"../../a/part.rs\");\n";
+    write(&root, "rust/b/src/lib.rs", &(b + loads));
+    let c = "[package]\nname = \"c\"\n[dependencies]\nb = { path = \"../b\" }\n";
+    write(&root, "rust/c/Cargo.toml", c);
+    write(&root, "rust/c/src/lib.rs", "#[test]\nfn mine() {}\n");
+    test_binary(&world.target.join("c-lib"), "c");
+    fakes::commit(&root, "two crates load one file");
+    edit(&root, "rust/a/src/run/deep.rs", "1, 1", "2, 2");
+    let (done, exes, compiled) = reaching(&root, &world, "rust/a rust/b rust/c");
+    assert_eq!((done.code, compiled), (0, 1), "{}", done.stderr);
+    assert_eq!(exes, ["a-lib run::deep::far", "b-lib whole::deep::far"]);
+    let alone = reaching(&root, &world, "rust/b");
+    assert_eq!(alone.1, Vec::<String>::new(), "its green stands");
+    // a file compiled in and no module is no line a test can be followed from
+    write(&root, "rust/a/part.rs", "// x\nfn part() {}\n");
+    let (done, ..) = reaching(&root, &world, "rust/b");
+    assert!(
+        done.stdout.contains("rust/b: whole - a file of it"),
+        "{}",
+        done.stdout
+    );
+}
