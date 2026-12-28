@@ -1,7 +1,7 @@
 // What a page edit changed, as a pop-up's or a claim's triage needs it: the blocks whose CLAIM words changed, each changed block
 // paired with its old self. The tool first clears the edits that cannot change a claim: comments, tags, links and glossary marks
 // (which a block's words never hold), footnote markers (dropped here), and a split's moves. A block that stands verbatim on another
-// page the reader still reaches is moved, not removed, and the source page's pointer to it is no claim.
+// page is moved, not removed, whether or not the reader reaches that page, and the source page's pointer to it is no claim.
 //
 // [`page_change`] clears only what cannot state a fact or a label. [`fires`] then clears a change of fact too, where the reader
 // repeats none of its words. Whether what is left matters is the `modal-triage` agent's rule, (A)-(D), stated once, in its contract
@@ -164,17 +164,18 @@ pub struct Change {
     pub pairs: Vec<(String, String)>,
     // Blocks new outright.
     pub added: Vec<String>,
-    // Blocks removed, and not standing whole on a page the reader reaches; those of `moved_edited` are among them.
+    // Blocks removed, and not standing whole on another page the caller gave; those of `moved_edited` are among them.
     pub removed: Vec<String>,
-    // Note keys neither the page nor any page the reader reaches carries now: a key moved with its block to a pointer's target is not
-    // gone.
+    // Note keys neither the page nor any page the reader reaches carries now: a key moved with its block, to a pointer's target or to
+    // the page `unpointed` names, is not gone.
     pub keys_gone: Vec<String>,
     // Blocks cleared by the tool: their claim words unchanged (markers, markup), or a pointer.
     pub cleared: usize,
-    // Blocks moved: removed here and standing on a page the reader reaches, its footnote markers aside, or arrived here verbatim from
+    // Blocks moved: removed here and standing on another page (`unpointed`: one the reader does not reach), its footnote markers aside, or arrived here verbatim from
     // one it reached before.
     pub moved: usize,
-    // Removed blocks that stand verbatim on a page this one does not point to: a split with no pointer, owed as removals.
+    // (the block, its page) of blocks that stand whole on a page the reader does not reach: a move or a merge with no pointer. They are
+    // counted in `moved`, are not in `removed` and owe nothing; the session is told of them.
     pub unpointed: Vec<(String, String)>,
     // Removed blocks that moved with an edit: (the old block, its version new on a page the reader reaches, paired at [`PAIR_RATIO`]).
     // Each stays in `removed`, owed as the echo rule reads it, and the MANIFEST shows it as moved, with its diff.
@@ -196,7 +197,8 @@ impl Change {
 //
 // `reached_now`: every block's words on the other pages the reader reaches now (its pages and their pointers' targets);
 // `reached_before`: every block's words on the pages it reached at its last check; `elsewhere`: (page, its block words) of pages the
-// reader does not reach, where a removed block found is a split with no pointer.
+// reader does not reach, where a removed block found is moved with no pointer ([`Change::unpointed`]); a block's words may stand there
+// a second time without their markers ([`claim_words`]), so that a marker aside it is found too.
 #[must_use]
 pub fn page_change<S: std::hash::BuildHasher>(
     old: &str,
@@ -224,16 +226,27 @@ pub fn page_change<S: std::hash::BuildHasher>(
             keys_gone.push(k.clone());
         }
     }
+    let change = blocks_change(
+        &was.iter().map(|b| b.words.clone()).collect::<Vec<_>>(),
+        &now.iter().map(|b| b.words.clone()).collect::<Vec<_>>(),
+        &pointer_texts(fresh),
+        reached_now,
+        reached_before,
+        elsewhere,
+    );
+    // a key goes with its moved block only where the page it moved to carries the mark
+    keys_gone.retain(|k| {
+        let mark = format!("[^{k}]");
+        !change.unpointed.iter().any(|(block, page)| {
+            block.contains(&mark)
+                && elsewhere
+                    .iter()
+                    .any(|(p, ws)| p == page && ws.iter().any(|w| w.contains(&mark)))
+        })
+    });
     Change {
         keys_gone,
-        ..blocks_change(
-            &was.iter().map(|b| b.words.clone()).collect::<Vec<_>>(),
-            &now.iter().map(|b| b.words.clone()).collect::<Vec<_>>(),
-            &pointer_texts(fresh),
-            reached_now,
-            reached_before,
-            elsewhere,
-        )
+        ..change
     }
 }
 
@@ -269,11 +282,6 @@ pub fn blocks_change<S: std::hash::BuildHasher>(
         change.moved += usize::from(arrived);
         !arrived
     });
-    for g in &gone {
-        if let Some((page, _)) = elsewhere.iter().find(|(_, ws)| ws.contains(g)) {
-            change.unpointed.push((g.clone(), page.clone()));
-        }
-    }
     let mut old_claims: Vec<(String, String)> =
         gone.into_iter().map(|g| (claim_words(&g), g)).collect();
     let mut left: Vec<String> = Vec::new();
@@ -320,6 +328,7 @@ pub fn blocks_change<S: std::hash::BuildHasher>(
     }
     change.removed = olds;
     moved_with_edits(&mut change, reached_now, reached_before);
+    moved_unpointed(&mut change, elsewhere);
     change.arrived_edited = arrived_with_edits(&change.added, reached_now, reached_before);
     change
 }
@@ -384,6 +393,28 @@ fn moved_with_edits<S: std::hash::BuildHasher>(
         }
     }
     change.removed = kept;
+}
+
+// Takes out of a change's removed blocks those standing whole, footnote markers aside, on a page of `elsewhere`: a move or a merge with
+// no pointer. It is asked last, of what no new block and no reached page pairs with, so that a rewritten block whose old words also
+// stand on some other page is still a rewrite.
+fn moved_unpointed<S: std::hash::BuildHasher>(
+    change: &mut Change,
+    elsewhere: &[(String, HashSet<String, S>)],
+) {
+    for old in std::mem::take(&mut change.removed) {
+        let claim = claim_words(&old);
+        let stands = elsewhere
+            .iter()
+            .find(|(_, ws)| ws.contains(&old) || ws.contains(&claim));
+        match stands {
+            Some((page, _)) if !change.moved_edited.iter().any(|(o, _)| *o == old) => {
+                change.moved += 1;
+                change.unpointed.push((old, page.clone()));
+            }
+            _ => change.removed.push(old),
+        }
+    }
 }
 
 // A word diff of a pair, `[-removed-]` and `{+added+}`.

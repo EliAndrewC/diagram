@@ -379,7 +379,7 @@ impl RevReader {
     }
 
     // The files directly in `directory` at the revision, sorted.
-    fn names(&mut self, directory: &str) -> Vec<String> {
+    pub(super) fn names(&mut self, directory: &str) -> Vec<String> {
         let d = format!("{}/", directory.trim_end_matches('/'));
         let mut out: Vec<String> = self
             .load()

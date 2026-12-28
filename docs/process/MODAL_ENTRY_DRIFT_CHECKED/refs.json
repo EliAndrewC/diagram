@@ -150,6 +150,10 @@
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
+      "name": "S1384"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
       "name": "S1385"
     },
     {
@@ -218,6 +222,10 @@
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
+      "name": "research/questions"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
       "name": "rust/gate/crates/bundle/src/record/bundle/modal/tests.rs"
     },
     {
@@ -259,6 +267,10 @@
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
       "name": "scripts/gates/entry-gate.sh"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
+      "name": "S1384"
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/2026-11-23/triage-echo-rule/reclassify.md",

@@ -16,7 +16,7 @@ Every pop-up on the interactive map names the research pages it is written from 
 how the map draws it. When one of those pages changes, the pop-up's checks (`modal-research`, `modal-form`, `modal-depiction`)
 are owed again - unless the change cannot alter what the pop-up states. This check makes that cut before the checks run (feature
 375 FR-001). The tool has already cleared what cannot state a fact or a label - comments, markup, links, glossary marks, footnote
-markers, and blocks a split moved to a page the pop-up still reaches (feature 451 T185, T186) - and sends a pop-up on only
+markers, and blocks moved whole to another page, with a pointer or none (feature 451 T185, T186, S1384) - and sends a pop-up on only
 when it repeats words a removed or rewritten sentence changed, a sentence new on the page repeats three words in a row that name
 the pop-up's own subject (the addition rule, feature 451 T209, T212), a note key its Sources names left the page, or its
 `modal-form` is owed for a labeled item new on the page (rule (D) below). So every block you are shown changed its words. Its
@@ -43,7 +43,7 @@ pop-up only when it:
 - **(B) changes the label of something the pop-up states** - attested to guess, guess to attested, convention, deviation, or a
   thing moved between its Guesses and its stated facts. A block restating the label the pop-up already carries is not a change.
 - **(C) removes a passage the pop-up's references point at** - a note whose key is EXACTLY one of its `Sources:` keys (a key with
-  another suffix is another note), or a section its Entry rests on. A passage moved to another page with a pointer is not a
+  another suffix is another note), or a section its Entry rests on. A passage moved whole to another page is not a
   removal (the tool has cleared those).
 - **(D) adds a labeled figure of the pop-up's own thing that its Guesses tab does not hold** - only where the page's section lists
   "Labeled items new on this page" and the pop-up's `modal-form` is owed for one (feature 451 T226): the item says how the map draws

@@ -133,9 +133,10 @@ fn a_pointer_carrying_a_figure_or_a_long_claim_goes_to_the_agent() {
     }
 }
 
+// Catches a move with no pointer judged as a removal.
 // Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
 #[test]
-fn a_block_moved_with_no_pointer_is_a_removal_named_with_its_page() {
+fn a_block_moved_with_no_pointer_is_a_move_named_with_its_page() {
     let old = "<p>Kept.</p><p>Moved away.</p>";
     let there: HashSet<String> = ["Moved away.".to_owned()].into();
     let c = page_change(
@@ -145,7 +146,7 @@ fn a_block_moved_with_no_pointer_is_a_removal_named_with_its_page() {
         &none(),
         &[("research/questions/0331-w.html".to_owned(), there)],
     );
-    assert_eq!(c.removed, vec!["Moved away.".to_owned()]);
+    assert!(c.is_clear() && c.moved == 1, "{c:?}");
     assert_eq!(
         c.unpointed,
         vec![(
@@ -153,6 +154,27 @@ fn a_block_moved_with_no_pointer_is_a_removal_named_with_its_page() {
             "research/questions/0331-w.html".to_owned()
         )]
     );
+}
+
+// A moved block's cited key goes with it only where its new page carries the mark; a block rewritten in place stays a rewrite though its
+// old words stand on another page, and a block gone for good stays a removal.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
+#[test]
+fn a_move_with_no_pointer_hides_no_lost_key_no_rewrite_and_no_removal() {
+    let old = format!("<p>Kept.</p><p>The well was dug of stone.{MARK}</p>");
+    let bare = "The well was dug of stone.".to_owned();
+    let marked = block_words(&old);
+    assert_eq!(marked.len(), 2);
+    let at = |ws: HashSet<String>| [("p.html".to_owned(), ws)];
+    let with_key = page_change(&old, "<p>Kept.</p>", &none(), &none(), &at(marked.clone()));
+    assert!(with_key.is_clear() && with_key.keys_gone.is_empty());
+    let no_key = page_change(&old, "<p>Kept.</p>", &none(), &none(), &at([bare].into()));
+    assert!(no_key.is_clear() && no_key.keys_gone.len() == 1);
+    let rewrite = "<p>Kept.</p><p>The well was dug of brick.</p>";
+    let c = page_change(&old, rewrite, &none(), &none(), &at(marked.clone()));
+    assert!(c.pairs.len() == 1 && c.unpointed.is_empty(), "{c:?}");
+    let gone = page_change("<p>Lost.</p>", "", &none(), &none(), &at(marked));
+    assert_eq!(gone.removed, vec!["Lost.".to_owned()]);
 }
 
 #[test]

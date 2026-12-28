@@ -261,7 +261,7 @@ fn manifest_parts(
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn bundle(root: &Path, out: &Path, base: &str) -> Result<Option<(PathBuf, usize)>, Fail> {
-    Ok(bundle_in(root, out, base, &owed::store(root))?.0)
+    Ok(bundle_in(root, out, base, &owed::store(root), &mut Vec::new())?.0)
 }
 
 // A unit's reading of its pages: each page's text now and at its baseline.
@@ -280,44 +280,67 @@ impl Reading {
     }
 }
 
-// Every question page's block words, read once a bundle and only where a removal asks (a split with no pointer).
-fn record_words(root: &Path) -> Vec<(String, HashSet<String>)> {
-    let dir = root.join("research/questions");
-    let mut names: Vec<String> = std::fs::read_dir(&dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| {
-            Path::new(n).extension().is_some_and(|e| e == "html")
-                && !n.ends_with(".notes.html")
-                && !n.ends_with(".originals.html")
-        })
-        .collect();
+// Pages and each one's block words, every block's with its footnote markers and without.
+type PageWords = Vec<(String, HashSet<String>)>;
+
+const QUESTIONS: &str = "research/questions";
+
+// Whether a file of the question pages' directory is one a pop-up reads: a question or a drawing page.
+fn is_page(name: &str) -> bool {
+    Path::new(name).extension().is_some_and(|e| e == "html")
+        && !name.ends_with(".notes.html")
+        && !name.ends_with(".originals.html")
+}
+
+// The words of every page the record holds, read by `read` from the tree or a commit: once a bundle or a replay, and only where a
+// removal asks (a block moved with no pointer).
+fn record_words(mut names: Vec<String>, read: &mut dyn FnMut(&str) -> String) -> PageWords {
+    names.retain(|n| is_page(n));
     names.sort();
     names
         .into_iter()
         .map(|n| {
-            let text = std::fs::read_to_string(dir.join(&n)).unwrap_or_default();
-            (
-                format!("research/questions/{n}"),
-                change::block_words(&text),
-            )
+            let mut words = change::block_words(&read(&n));
+            let bare: Vec<String> = words.iter().map(|w| change::claim_words(w)).collect();
+            words.extend(bare);
+            (n, words)
         })
         .collect()
+}
+
+fn record_words_now(root: &Path) -> PageWords {
+    let names = std::fs::read_dir(root.join(QUESTIONS))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|e| format!("{QUESTIONS}/{}", e.file_name().to_string_lossy()))
+        .collect();
+    record_words(names, &mut |n| {
+        std::fs::read_to_string(root.join(n)).unwrap_or_default()
+    })
+}
+
+fn record_words_at(root: &Path, commit: &str) -> PageWords {
+    let mut at = modals::RevReader::new(root, commit, &[QUESTIONS]);
+    record_words(at.names(QUESTIONS), &mut |n| at.read(n).unwrap_or_default())
+}
+
+// Those of the record's pages a pop-up does not reach.
+fn unreached(pages: &PageWords, reached: &dyn Fn(&str) -> bool) -> PageWords {
+    pages.iter().filter(|(p, _)| !reached(p)).cloned().collect()
 }
 
 // A page still owing a unit the agent: its key in the MANIFEST and its change.
 type PageOwed = ((String, String, String), Change);
 
 // What one unit's triage reads beside its own pages: the store, the base and its reader, the record's pages (read once a bundle, only
-// where a removal asks), and the splits with no pointer it has met.
+// where a removal asks), and the moves with no pointer it has met.
 struct Unit<'a> {
     root: &'a Path,
     store: &'a Path,
     base: &'a str,
     read: &'a mut modals::RevReader,
-    elsewhere: &'a mut Option<Vec<(String, HashSet<String>)>>,
+    elsewhere: &'a mut Option<PageWords>,
     unpointed: &'a mut Vec<String>,
     // The pages the tool may not clear for this unit: a form unit's drawing pages that gained a labeled item it is owed for. The
     // tool's filter reads what a pop-up states, and the item is what the pop-up does not state, so only the agent's rule (D) judges
@@ -358,32 +381,20 @@ fn unit_changes(
         }
         let (old, fresh) = (&reading.before[i].1, &reading.now[i].1);
         let reached = Reading::words(&reading.now, path);
-        let (mut c, why) = judged(
+        let (c, why) = judged(
             old,
             fresh,
             &reached,
             &Reading::words(&reading.before, path),
             &|k| check != DEPICTION_CHECK && sources.contains(k),
             &popup_text(m),
+            &mut || {
+                let pages = u.elsewhere.get_or_insert_with(|| record_words_now(root));
+                unreached(pages, &|p| all.iter().any(|a| a == p))
+            },
         );
-        if !c.removed.is_empty() {
-            let pages = u.elsewhere.get_or_insert_with(|| record_words(root));
-            let others: Vec<(String, HashSet<String>)> = pages
-                .iter()
-                .filter(|(p, _)| !all.contains(p))
-                .cloned()
-                .collect();
-            c.unpointed = change::page_change(
-                &reading.before[i].1,
-                &reading.now[i].1,
-                &HashSet::new(),
-                &HashSet::new(),
-                &others,
-            )
-            .unpointed;
-            u.unpointed
-                .extend(c.unpointed.iter().map(|(_, to)| format!("{path} -> {to}")));
-        }
+        u.unpointed
+            .extend(c.unpointed.iter().map(|(_, to)| format!("{path} -> {to}")));
         if why.is_none() && !u.held.contains(path) {
             continue;
         }
@@ -403,8 +414,9 @@ fn unit_changes(
 }
 
 // One page's change for one pop-up reading `popup`, after the tool's clears and a split's moves, its note keys kept where `cited`, and
-// why it still owes the pop-up its triage ([`change::fires`]), or None. The bundle and the landing's replay share this one judgment,
-// but not all they give it: the replay compares with the landing's parent, follows a pointer one step, keeps the cited keys for every
+// why it still owes the pop-up its triage ([`change::fires`]), or None. `others` gives the record's pages the pop-up does not reach,
+// asked only where a block is gone from those it does: one standing there moved, and owes nothing. The bundle and the landing's replay
+// share this one judgment, but not all they give it: the replay compares with the landing's parent, follows a pointer one step, keeps the cited keys for every
 // page, and holds no page for a new labeled item.
 fn judged(
     old: &str,
@@ -413,8 +425,12 @@ fn judged(
     reached_before: &HashSet<String>,
     cited: &dyn Fn(&str) -> bool,
     popup: &str,
+    others: &mut dyn FnMut() -> PageWords,
 ) -> (Change, Option<String>) {
     let mut c = change::page_change(old, fresh, reached_now, reached_before, &[]);
+    if !c.removed.is_empty() {
+        c = change::page_change(old, fresh, reached_now, reached_before, &others());
+    }
     c.keys_gone.retain(|k| cited(k));
     if c.is_clear() && c.keys_gone.is_empty() {
         return (c, None);
@@ -477,15 +493,11 @@ pub fn replay_landing(root: &Path, commit: &str) -> Result<String, Fail> {
             "--name-only",
             &format!("{parent}..{commit}"),
             "--",
-            "research/questions",
+            QUESTIONS,
         ],
     )
     .lines()
-    .filter(|f| {
-        Path::new(f).extension().is_some_and(|e| e == "html")
-            && !f.ends_with(".notes.html")
-            && !f.ends_with(".originals.html")
-    })
+    .filter(|f| is_page(f))
     .map(str::to_owned)
     .collect();
     let mut texts: HashMap<(bool, String), String> = HashMap::new();
@@ -498,6 +510,7 @@ pub fn replay_landing(root: &Path, commit: &str) -> Result<String, Fail> {
             })
             .clone()
     };
+    let mut elsewhere: Option<PageWords> = None;
     let mut out = String::new();
     for (uid, m) in modals::modals_at(root, &parent, false)?.iter() {
         let reads: Vec<String> = m
@@ -538,6 +551,10 @@ pub fn replay_landing(root: &Path, commit: &str) -> Result<String, Fail> {
                 &Reading::words(&before, page),
                 &|k| sources.contains(k),
                 &popup_text(m),
+                &mut || {
+                    let pages = elsewhere.get_or_insert_with(|| record_words_at(root, commit));
+                    unreached(pages, &|p| now.iter().any(|(n, _)| n == p))
+                },
             );
             let _ = writeln!(
                 out,
@@ -552,6 +569,8 @@ pub fn replay_landing(root: &Path, commit: &str) -> Result<String, Fail> {
 
 // [`bundle`] reading the answer records `store`, which the caller names so that none has to set `RECORD_CHECKS_DIR` in the process's
 // own environment; also how many units the tool cleared with no agent, each answered as `triage: cleared by the tool`.
+// `unpointed` is told each move with no pointer it met, `<page> -> <page the text now stands on>`, once: such a move owes no triage, so
+// where nothing else changed no MANIFEST is there to say it.
 //
 // # Errors
 //
@@ -561,6 +580,7 @@ pub fn bundle_in(
     out: &Path,
     base: &str,
     store: &Path,
+    unpointed: &mut Vec<String>,
 ) -> Result<(Option<(PathBuf, usize)>, usize), Fail> {
     let base = if base.is_empty() {
         merge_base(root)
@@ -581,9 +601,8 @@ pub fn bundle_in(
     let mut blocks = Changed::new();
     let (mut reads, mut blobs) = (Map::new(), Map::new());
     let mut kept_ids: HashMap<String, String> = HashMap::new();
-    let mut elsewhere: Option<Vec<(String, HashSet<String>)>> = None;
+    let mut elsewhere: Option<PageWords> = None;
     let (mut sent, mut cleared) = (Vec::new(), 0usize);
-    let mut unpointed: Vec<String> = Vec::new();
     let mut gained = Gained::new();
     for (slug, _why, fp) in &units {
         let (check, uid) = slug.split_once(':').unwrap_or((slug, ""));
@@ -597,7 +616,7 @@ pub fn bundle_in(
                 base: &base,
                 read: &mut read,
                 elsewhere: &mut elsewhere,
-                unpointed: &mut unpointed,
+                unpointed,
                 held: &held,
             },
             slug,
@@ -637,13 +656,7 @@ pub fn bundle_in(
         return Ok((None, cleared));
     }
     std::fs::create_dir_all(out).map_err(fail)?;
-    let mut parts = manifest_parts(&by_page, &blocks, &modals_now, &gained);
-    if !unpointed.is_empty() {
-        parts.push(format!(
-            "(for the session, not the agent) blocks removed that stand verbatim on a page these pop-ups do not reach: {}. A split owes nothing when the source page points to where the text now lives: `<a class=\"moved\" href=\"NNNN-<slug>.html\">...</a>` (feature 451 T185).\n",
-            unpointed.join("; ")
-        ));
-    }
+    let parts = manifest_parts(&by_page, &blocks, &modals_now, &gained);
     let manifest = out.join("MANIFEST.md");
     std::fs::write(&manifest, parts.join("\n") + "\n").map_err(fail)?;
     let units_map: Map<String, Value> = sent.iter().map(|(s, fp)| (s.clone(), json!(fp))).collect();
@@ -854,12 +867,20 @@ fn run_bundle(root: &Path, parsed: &Parsed) -> Result<Reply, Fail> {
         PathBuf::from(out_arg)
     };
     let store = owed::store(root);
-    let triaged = bundle_in(root, &out, "", &store)?;
+    let mut unpointed = Vec::new();
+    let triaged = bundle_in(root, &out, "", &store, &mut unpointed)?;
     let linked = modals::split_links::apply(root, &store)?;
-    let said: String = linked
+    let mut said: String = linked
         .iter()
         .flat_map(|l| ["modal-triage: ", l.as_str(), "\n"])
         .collect();
+    if !unpointed.is_empty() {
+        let _ = writeln!(
+            said,
+            "modal-triage: text moved to a page some pop-up reading it does not reach: {}. The move owes no check, but a later edit there will not reach that pop-up: leave a pointer on the old page, `<a class=\"moved\" href=\"NNNN-<slug>.html\">...</a>`",
+            unpointed.join("; ")
+        );
+    }
     let tail = match triaged {
             (None, 0) => "modal-triage: no pop-up is owed a triage\n".to_owned(),
             (None, c) => format!("modal-triage: {c} unit(s) cleared by the tool (no claim-bearing change); no agent is owed\n"),

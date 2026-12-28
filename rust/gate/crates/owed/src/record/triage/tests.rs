@@ -277,7 +277,8 @@ fn a_marker_link_or_comment_edit_is_cleared_by_the_tool() {
     put(&root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup><sup class=\"fn\" data-note=\"z\"></sup> More <a href=\"https://e.org\">here</a>.<!-- Evidence: guess --></p>\n<p>An unmarked claim.</p>\n");
     assert!(!units_of(&root, "hamlet/well").is_empty());
     let s = store(&root);
-    let (got, cleared) = super::bundle_in(&root, &root.join("tri"), "", &s).unwrap();
+    let (got, cleared) =
+        super::bundle_in(&root, &root.join("tri"), "", &s, &mut Vec::new()).unwrap();
     assert!(got.is_none() && cleared > 0);
     assert!(units_of(&root, "hamlet/well").is_empty());
     let answer = crate::record::owed::read_answer(&s, "modal-accuracy:hamlet/well");
@@ -324,7 +325,8 @@ fn a_split_with_its_pointer_re_owes_nothing_and_an_edit_of_the_moved_block_re_ow
     let owed_now = units_of(&root, "hamlet/well");
     assert!(owed_now.iter().any(|s| s.starts_with("modal-accuracy:")));
     let s = store(&root);
-    let (got, cleared) = super::bundle_in(&root, &root.join("tri"), "", &s).unwrap();
+    let (got, cleared) =
+        super::bundle_in(&root, &root.join("tri"), "", &s, &mut Vec::new()).unwrap();
     assert!(got.is_none() && cleared >= owed_now.len(), "{got:?}");
     assert!(units_of(&root, "hamlet/well").is_empty());
     let answer = crate::record::owed::read_answer(&s, "modal-accuracy:hamlet/well");
@@ -337,7 +339,7 @@ fn a_split_with_its_pointer_re_owes_nothing_and_an_edit_of_the_moved_block_re_ow
         "<h2 id=\"w\">Where</h2>\n<p>A marked claim of the page stands here.</p>\n",
     );
     assert!(!units_of(&root, "hamlet/well").is_empty());
-    let (got, _) = super::bundle_in(&root, &root.join("tri"), "", &s).unwrap();
+    let (got, _) = super::bundle_in(&root, &root.join("tri"), "", &s, &mut Vec::new()).unwrap();
     let text = std::fs::read_to_string(got.unwrap().0).unwrap();
     assert!(
         text.contains(&format!("## {SPLIT_TO}"))
@@ -346,11 +348,11 @@ fn a_split_with_its_pointer_re_owes_nothing_and_an_edit_of_the_moved_block_re_ow
     );
 }
 
-// A block moved with no pointer is a removal, and the session is told the pointer's form; a marker gone whose key the pop-up's
-// Sources names is sent to the agent (rule C), not cleared.
+// A marker gone whose key the pop-up's Sources names is sent to the agent (rule C), not cleared, and a block moved with no pointer beside
+// it is not shown as removed.
 // Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
 #[test]
-fn a_move_with_no_pointer_and_a_cited_key_gone_go_to_the_agent() {
+fn a_cited_key_gone_goes_to_the_agent_without_the_block_moved_beside_it() {
     let root = fixture("triage-unpointed");
     let other = format!("research/questions/{}-elsewhere.html", "0400");
     put(
@@ -361,14 +363,49 @@ fn a_move_with_no_pointer_and_a_cited_key_gone_go_to_the_agent() {
     put(&root, WELL, "Name: Well\nAbout: A well in the yard.\n\nIt is deep.\nGuesses: - a guess\n  continued\n- another\nSources: k\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round.\nDrawing: research/questions/0094-trade.drawing.html\n");
     put(&root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart. More here.</p>\n");
     let s = store(&root);
-    let (got, _) = super::bundle_in(&root, &root.join("tri"), "", &s).unwrap();
+    let (got, _) = super::bundle_in(&root, &root.join("tri"), "", &s, &mut Vec::new()).unwrap();
     let text = std::fs::read_to_string(got.unwrap().0).unwrap();
     assert!(
         text.contains("Note keys no longer on the page or a page it points to: k")
-            && text.contains("OLD: An unmarked claim.")
-            && text.contains(&format!("{PAGE} -> {other}"))
-            && text.contains("<a class=\"moved\" href=\"NNNN-<slug>.html\">")
+            && !text.contains("OLD: An unmarked claim.")
     );
+}
+
+// Text that only moved, to a page the pop-up does not reach and with no pointer left, owes the pop-up that repeats it nothing, in the
+// bundle and in the landing's replay alike, and the session is told where it went; the same text deleted outright owes the triage.
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first.
+#[test]
+fn a_move_with_no_pointer_owes_no_triage_and_the_session_is_told() {
+    let root = echoing("triage-moved-unpointed");
+    let r = root.to_string_lossy().into_owned();
+    let out = root.join("o").to_string_lossy().into_owned();
+    let other = format!("research/questions/{}-elsewhere.html", "0400");
+    let left = "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n";
+    put(&root, PAGE, left);
+    put(
+        &root,
+        &other,
+        "<h2 id=\"e\">Elsewhere</h2>\n<p>An unmarked claim of the page stands here.</p>\n",
+    );
+    let said = cli(&args(&["--root", &r, "bundle", "--out", &out])).stdout;
+    assert!(said.contains(&format!("{PAGE} -> {other}. The move owes no check")));
+    assert!(said.contains("no agent is owed"));
+    assert!(units_of(&root, "hamlet/well").is_empty());
+    let replay = |commit: &str| cli(&args(&["--root", &r, "replay", "--landing", commit])).stdout;
+    let moved = crate::record::testkit::commit(&root, "a move");
+    let told = replay(&moved);
+    assert!(told.contains(&format!("hamlet/well\tcleared\t{PAGE}")));
+    crate::record::testkit::git(&root, &["rm", "-q", &other]);
+    put(
+        &root,
+        PAGE,
+        &format!("{left}<p>An unmarked claim of the page stands here.</p>\n"),
+    );
+    crate::record::testkit::commit(&root, "moved back");
+    put(&root, PAGE, left);
+    let deleted = crate::record::testkit::commit(&root, "deleted");
+    let told = replay(&deleted);
+    assert!(told.contains(&format!("hamlet/well\tfires\t{PAGE}")));
 }
 
 // The replay over a landing: the whole filter, a pop-up read at the landing's parent.
@@ -415,7 +452,7 @@ fn split_like_t184(tag: &str) -> l7r_gate_core::checks::TempDir {
 fn a_split_like_t184_s_owes_only_the_pop_up_repeating_changed_words() {
     let root = split_like_t184("triage-t184");
     let s = store(&root);
-    let (got, _) = super::bundle_in(&root, &root.join("tri"), "", &s).unwrap();
+    let (got, _) = super::bundle_in(&root, &root.join("tri"), "", &s, &mut Vec::new()).unwrap();
     let text = std::fs::read_to_string(got.unwrap().0).unwrap();
     assert!(units_of(&root, "hamlet/well").is_empty(), "{text}");
     assert!(text.contains("UID `choice/bamboo--both`") && !text.contains("UID `hamlet/well`"));
@@ -507,7 +544,7 @@ fn a_new_labeled_item_s_form_unit_reaches_the_agent_with_the_item_named() {
     put(&root, DRAWING, "<h2>How drawn</h2>\n<p>Drawn as a line.<sup class=\"fn\" data-note=\"d\"></sup></p>\n<p>No shaft is drawn deeper than 30 ft, a GUESS.<span class=\"item\" data-item=\"shaft-depth\" data-label=\"GUESS\" data-guess=\"Its depth, at most 30 ft: not found\"></span></p>\n");
     assert!(units_of(&root, "hamlet/well").contains(&"modal-form:hamlet/well".to_owned()));
     let s = store(&root);
-    let (got, _) = super::bundle_in(&root, &root.join("tri"), "", &s).unwrap();
+    let (got, _) = super::bundle_in(&root, &root.join("tri"), "", &s, &mut Vec::new()).unwrap();
     let manifest = std::fs::read_to_string(got.unwrap().0).unwrap();
     let named = manifest
         .contains("- UID `hamlet/well`: `shaft-depth` GUESS - Its depth, at most 30 ft: not found");

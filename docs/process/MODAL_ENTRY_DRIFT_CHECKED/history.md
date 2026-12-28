@@ -131,3 +131,13 @@
 - **Measurements**:
   - `measurements/2026-11-23/triage-echo-rule`: whether each of 30 edits corrected its pop-up or only completed it, and the triage's rule
     tried on 449's record bundles.
+
+## A move with no pointer owes nothing in the code too (2026-12-28, S1384)
+
+- **Weighed**: a further attempt after 451 T185, 523 T10, not enough because the first cleared a move only where a pointer led to the new
+  page, and the second decided that the text stands and left the code to this task.
+- **Rejected**: the record's other pages asked before a page's new blocks are paired with its old ones: a rewritten sentence whose old
+  words also stand on some other page would then pass as moved.
+- **Taken**: `tool_clears_first` as written. A block standing whole on a page the modal does not reach is moved, its cited note with it
+  where the new page carries the mark; `make modal-triage` prints each such move and the pointer to leave.
+- **Reopens**: a modal cleared on such a move and found wrong on the same change, or its reader cut off from the text it rests on.

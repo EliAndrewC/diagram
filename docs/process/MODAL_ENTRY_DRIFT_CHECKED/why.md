@@ -21,8 +21,9 @@ modal-bundle` refuses, naming `make modal-triage`; `REASON=` is for a check the 
 goes on only where a note the modal's `Sources:` names has left the page, where the modal repeats words that a removed or rewritten
 sentence changed, or where a new sentence repeats three words in a row naming the modal's own subject (`SUBJECT_WORDS`, 3: replayed over a
 landing, it sends on 18 of the 167 pairs the tool had cleared). A split is a move: with the pointer it leaves on the old page (`<a
-class="moved">`) a reader still reaches the text, so nothing is owed, and a later edit of the block on its new page is. The code falls
-short of the rule where a block moved with no pointer: it counts that block as removed. A reworded quotation is a changed statement and is
+class="moved">`) a reader still reaches the text, so nothing is owed, and a later edit of the block on its new page is. With no
+pointer the move owes nothing either, but a later edit there would reach no check of the modal, so `make modal-triage` names both pages
+and the pointer to leave. A reworded quotation is a changed statement and is
 never cleared as markup is.
 
 **`new_label_owes_form`** - A figure the map draws as a guess belongs on the Guesses tab, and `modal-form` is the check that reads that
