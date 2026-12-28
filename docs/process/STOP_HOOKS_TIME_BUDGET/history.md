@@ -166,3 +166,15 @@
   The new guard was unoptimized, so the gain is a floor. 1,000 real commands through both guards: no answer and no logged line differed.
   - `measurements/results/2026-12-28T07-10-00Z/` - the counts, the times by turns, and how the replay was made.
 - **Reopens**: `measurements/call-instructions.sh` past 60 million before a Bash call with the shipped guard (a GUESS).
+
+## The share of kept starts goes by the one tree the calls read by (2026-12-28, S2376)
+
+- **Weighed**: a plain bug in S2299's `kept-share.sh`, which took the newest `l7r-kept-starts` of all trees. Either each call counted by the
+  tree its session runs in, as the task asked, or by the tree whose file the hook reads.
+- **Rejected**: the session's own tree: a hook call never reads that tree's file. The file of `b15` was first written 2 min 41 s and 41
+  logged calls after its session's first call, by a step of `make rust-test`.
+- **Taken**: under `other_hook_asked_why`, with no rule changed: the file of the tree that the pool's registry names the coordinator's, by which
+  `tree_of` (`event_log_hooks.rs`) files every session's calls. It was last written 2 s after the guard that keeps it was installed.
+- **Measurements**: over 09:24Z to 11:24Z, which holds the first write of `b15`, 1.00 (6,650 of 6,650 calls). At 11:39Z the old way gave
+  0.71 and the new 1.00. In a scratch repository of five calls: 0 for a file missing, short or written at each call, 0.80 for one written after the first.
+- **Reopens**: `KEPT` under 0.9 in a window that holds no write of the coordinator's file.

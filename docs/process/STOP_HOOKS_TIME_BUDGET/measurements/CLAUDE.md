@@ -8,4 +8,5 @@
   runs: `gate-write-hooks` looks at each.
 - `bash docs/process/STOP_HOOKS_TIME_BUDGET/measurements/kept-share.sh`: the share of the last two hours' tool calls answered from the kept task
   starts with nothing read again. A guard that read the whole log at each call would show about 0, as a missing file does.
+  Every session's calls read by the coordinator's tree, so its file alone is asked: a builder tree's is written by its make steps.
 - `make call-cost` runs both, for the looks of S2299.
