@@ -879,6 +879,7 @@
     "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
     "docs/process/GM_ESCALATIONS_FILTERED/history.md",
     "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/why.md",
     "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
@@ -2209,6 +2210,14 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
+      "name": "S2441"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
+      "name": "S2442"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/looks.jsonl",
       "name": "525 T05"
     },
     {
@@ -2460,6 +2469,18 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "rule": "COORDINATOR_KEPT_AWAKE.asks_nothing_kept"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "rule": "COORDINATOR_KEPT_AWAKE.one_wake_kept"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/why.md",

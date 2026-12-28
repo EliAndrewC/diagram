@@ -234,6 +234,7 @@
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/measurements/looks.jsonl",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
@@ -785,6 +786,10 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
       "name": "S1304"
     },
     {
@@ -805,6 +810,14 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "S2079"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "S2087"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
       "name": "S2093"
     },
     {
@@ -822,6 +835,14 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
       "name": "S2318"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "S2460"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "S2465"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",

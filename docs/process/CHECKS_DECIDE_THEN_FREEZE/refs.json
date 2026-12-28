@@ -572,6 +572,10 @@
       "name": "S1448"
     },
     {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
+      "name": "S2103"
+    },
+    {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/results/2026-12-25T23-05-00Z/old-new.txt",
       "name": "S1476"
     },

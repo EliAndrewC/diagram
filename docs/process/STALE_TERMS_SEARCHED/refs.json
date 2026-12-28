@@ -243,6 +243,10 @@
       "name": "S1467"
     },
     {
+      "file": "docs/process/STALE_TERMS_SEARCHED/measurements/looks.jsonl",
+      "name": "S2086"
+    },
+    {
       "file": "docs/process/STALE_TERMS_SEARCHED/measurements/results/2026-12-24T20-34-03Z/commands.txt",
       "name": "526 T48"
     }

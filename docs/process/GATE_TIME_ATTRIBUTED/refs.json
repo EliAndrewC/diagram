@@ -473,6 +473,10 @@
       "name": "S2293"
     },
     {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
+      "name": "S2403"
+    },
+    {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/why.md",
       "name": "docs/process/process-decisions/part-3.md"
     }
