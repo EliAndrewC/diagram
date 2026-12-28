@@ -87,6 +87,10 @@ decisions naming maps, research or the setting (`request.md`). The program's cou
   with only that project's settings written for it and no change to `karo`'s code.
 - **SC-006** (stage 5, moved): `karo` is in a repository of its own with its history. The map project uses a fixed version of it, and
   moves to a newer one only when we choose. A map task is built and landed on that version.
+- **SC-007** (stage 5, the name explained): the new project's page on its name holds all three readings of `karo` with their kanji: 家老
+  (*karō*), a chief retainer; 火炉 (*karo*), a furnace; 過労 (*karō*), overwork. It says which vowel is long: the *o* of the first and third,
+  not of the second. The GM, 2026-12-28: "we should add this subtlety and the third meaning to our notes and whatnot which explain the
+  project name".
 
 ## Choices
 
@@ -105,3 +109,4 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - 2026-12-28, round 1: CHANGES REQUIRED, 4 items (research tools in both build kinds; factory matter in map files; programming terms and
   wrong words; unplaced new code files alone), applied, with the name `karo`.
 - 2026-12-28, round 2: FAITHFUL.
+- 2026-12-28, after round 2: SC-007 added on the GM's words of that day; round 2's FAITHFUL does not cover it.
