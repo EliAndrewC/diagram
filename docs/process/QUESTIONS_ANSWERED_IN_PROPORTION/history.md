@@ -195,3 +195,13 @@
 - **Taken**: the second, by `small_change_asked_none`: `make builder-checks` and `make decide` print it until a section says small change, for a change of
   documents alone too. The page was refused by its reader as too much for every builder (`BUILDER_STEP_WEIGHED`, S2535).
 - **Reopens**: small changes sent to a review, or sections of the form refused for a line the printed form lacks.
+
+## A list nobody has begun is named, not printed (2026-12-28, S2554)
+
+- **Weighed**: a first attempt at what the lists cost a builder who owes no answer; S1090 had every list printed with what settles it. All
+  printed; the titles alone; the names alone, the lists by `LISTS=1`.
+- **Taken**: the names, by `attached_at_filing`. `make plan-section` was the largest single thing a builder read, 18 thousand of price a run
+  (S2536, `docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md`). The refusal of `make decide` names the option.
+- **Rejected**: the titles alone: they stand in the task's own file already. The questions on a process change set aside too: a small
+  change answers those as well.
+- **Reopens**: builders of small changes asking for `LISTS=1`, or a plan review blocking more answers than before.

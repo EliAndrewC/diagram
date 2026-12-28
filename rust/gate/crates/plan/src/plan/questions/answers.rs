@@ -404,7 +404,7 @@ fn aims_faults(said: &str) -> Vec<String> {
 
 // How an answer is written, said after what is missing.
 fn an_answer() -> String {
-    format!("An answer names what was seen: a test, a log, a path, a decision's id; `not settled: <what is missing>` is one too ({RULES}; `make plan-section` prints what settles each)")
+    format!("An answer names what was seen: a test, a log, a path, a decision's id; `not settled: <what is missing>` is one too ({RULES}; `make plan-section T=<task> LISTS=1` prints what settles each)")
 }
 
 // What stands unanswered of `task`'s lists, as [`refusal`] asks it: of every list, or of the list `only` alone where its section says small

@@ -1,9 +1,11 @@
-// `l7r-gate plan section <feature> <task[,task]> [--cited]` (`make plan-section`): exactly a task's plan sections - every heading
+// `l7r-gate plan section <feature> <task[,task]> [--cited] [--lists]` (`make plan-section`): exactly a task's plan sections - every heading
 // of its own, a bundle heading naming it included - from plan.md, or from plan-done.md for an archived task, and with `--cited` the
 // sections those name by id, one level. It exists because a builder who reads their section by grep and sed over the whole plan
 // takes in far more text than the section holds, and pays for it again as cached input on every later turn. A plan decision's id
 // (`D21`) prints that decision's section the same way. Any other words are a heading's opening text (`Step 2`, `The steps`), for
-// the parts of a plan that no task heads, printing each heading so opening to the next heading of its level or above.
+// the parts of a plan that no task heads, printing each heading so opening to the next heading of its level or above. A question list
+// nobody has begun to answer is named and not printed, but with `--lists` (`LISTS=1`): most tasks turn out a small change, which answers
+// none, and the lists were the largest thing its builder read (S2536).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -234,7 +236,8 @@ pub(super) fn cited(text: &str, feature: &str, skip: &[String]) -> Vec<String> {
     named
 }
 
-// `section <feature> <task[,task]> [--cited]`: the feature's plan must exist; any fourth word but `--cited` is refused with the usage.
+// `section <feature> <task[,task]> [--cited] [--lists]`: the feature's plan must exist; any other word after the tasks is refused with the
+// usage.
 pub(super) fn cli(words: &[String], root: &Path) -> crate::Reply {
     let Some(dir) =
         super::resolve(&words[1], root).filter(|d| l7r_records::features::spec_dir::has_plan(d))
@@ -244,17 +247,22 @@ pub(super) fn cli(words: &[String], root: &Path) -> crate::Reply {
             2,
         );
     };
-    match words.get(3).map(String::as_str) {
-        None => super::said(super::once::held(|| {
+    let asked = &words[3..];
+    if asked.iter().any(|w| w != "--cited" && w != "--lists") {
+        return super::fail(super::USAGE, 2);
+    }
+    let lists = asked.iter().any(|w| w == "--lists");
+    if asked.iter().any(|w| w == "--cited") {
+        super::said(show(&dir, &words[2], true, lists))
+    } else {
+        super::said(super::once::held(|| {
             // a standalone task's section is its own file's, so none of the hundreds beside it is read; `--cited` reads them all, for the
             // sections it follows
             let named = ids(&words[2]);
             let named: Vec<&str> = named.iter().map(String::as_str).collect();
             l7r_records::features::task_view::hold_own(&dir, &named);
-            show(&dir, &words[2], false)
-        })),
-        Some("--cited") => super::said(show(&dir, &words[2], true)),
-        Some(_) => super::fail(super::USAGE, 2),
+            show(&dir, &words[2], false, lists)
+        }))
     }
 }
 
@@ -307,7 +315,7 @@ fn by_heading_section<'q>(
 }
 
 // The output for `words` (`<task[,task]>`, a bare number read as its id, a decision's id as itself) of the feature at `dir`.
-pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
+pub(super) fn show(dir: &Path, words: &str, cite: bool, lists: bool) -> String {
     let feature = dir.file_name().unwrap_or_default().to_string_lossy();
     let feature = feature.split('-').next().unwrap_or("");
     let query = words.trim();
@@ -352,16 +360,20 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                 _ = writeln!(out, "{task}: {}", super::lint::ONCE);
                 // the filer's checklist answers stand among its blocks
                 out += &stub_lines(dir, task);
-                // and its question lists, which the builder answers whatever its section says
-                for (_, block, _) in blocks(&text) {
+                // and its question lists
+                let (kept, named) = super::questions::set_aside(&text, task, lists);
+                for (_, block, _) in blocks(&kept) {
                     if super::questions::holds_any(&block) {
                         out += &section(&format!("{task} ({file})"), &block, &mut printed);
                     }
                 }
+                out += &named;
                 out += &super::questions::earlier_attempts(&root, dir, task, &text);
             }
             Some((file, text)) => {
-                out += &section(&format!("{task} ({file})"), &text, &mut printed);
+                let (kept, named) = super::questions::set_aside(&text, task, lists);
+                out += &section(&format!("{task} ({file})"), &kept, &mut printed);
+                out += &named;
                 out += &super::questions::earlier_attempts(&root, dir, task, &text);
                 found.push((task, cited(&text, feature, &tasks)));
             }
@@ -394,11 +406,13 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
             };
             match found {
                 Some((file, text)) => {
+                    let (kept, named) = super::questions::set_aside(&text, id, lists);
                     out += &section(
                         &format!("{id} ({file}, cited by {by})"),
-                        &text,
+                        &kept,
                         &mut printed,
                     );
+                    out += &named;
                 }
                 None => missing.push(id.clone()),
             }
@@ -423,8 +437,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
 }
 
 // `task`'s unfilled stub as it stands in the task's own file, or in plan.md or a part of it where it has no open one, each run of its blocks under
-// the Read that lets the Edit tool fill it, its lines numbered as Read numbers them. Its question lists are left to [`show`], which prints
-// them answered or not. A builder told only that a stub stands there would look for it in the
+// the Read that lets the Edit tool fill it, its lines numbered as Read numbers them. Its question lists are left to [`show`]. A builder told only that a stub stands there would look for it in the
 // plan, which the builder's guard refuses.
 fn stub_lines(dir: &Path, task: &str) -> String {
     let home = l7r_records::features::lookup::place_of(dir).1;

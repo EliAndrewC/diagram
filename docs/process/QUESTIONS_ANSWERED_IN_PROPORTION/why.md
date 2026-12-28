@@ -26,7 +26,8 @@ item ticked without a thought, which makes the list useless, or one item setting
   a change to a hook or a check small is drawn nowhere, and no reason for that is recorded: whoever answers judges it.
 - `attached_at_filing`: a question met only by someone who thinks to look for its list is asked of few tasks. The sort of work is asked of
   the filer because no sign on a task's line shows it, and a guess would leave out questions in silence. Its limit: a sort
-  named wrongly asks the wrong questions.
+  named wrongly asks the wrong questions. The lists are named and not printed until asked for, since a small change answers none, yet
+  each was read again at every later turn of its builder. Its limit: larger work makes one call more.
 - `answers_checked`: a list nobody has to answer is passed over when the work presses. It is asked twice because some questions are about
   the plan and some about what came of it. There is no escape because "not settled" always passes. Its limit: a task filed before
   2026-12-25 carries no list and is asked nothing.

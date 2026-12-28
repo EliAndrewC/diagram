@@ -8,7 +8,7 @@
 //
 // WHAT THE TASK HOLDS is each question's title and the places for its answers ([`ANSWER`], [`AFTER`], [`TRIAL`], [`COST`]), so that the
 // lists of three types fit under the size bar on a .md file with room for what is answered. What settles a question is read from the page
-// wherever the task is shown ([`shown`]).
+// wherever its list is shown ([`shown`]).
 //
 // THE AIM COMES FIRST ([`AIM`]): three questions of one page are asked once of every task that has a list, ahead of its types' own, so that
 // no list, one written later among them, can leave them out. No filing says a sort for it, and it cannot be taken out of a task.
@@ -473,7 +473,7 @@ impl List {
         };
         let numbers: Vec<String> = asked.iter().map(|q| q.n.to_string()).collect();
         let mut out = format!(
-            "\n### {{T}} Questions: {}, {sort} ({})\n\nHow to answer: {RULES}. What settles each: `make plan-section`. Asked: {}.",
+            "\n### {{T}} Questions: {}, {sort} ({})\n\nHow to answer: {RULES}. What settles each: `make plan-section T={{T}} LISTS=1`. Asked: {}.",
             self.of,
             self.page,
             numbers.join(", ")
@@ -563,6 +563,30 @@ pub(super) fn without_filed(plan: &str, task: &str) -> String {
         .into_iter()
         .filter(|(_, block, _)| !filed(block, task));
     kept.map(|(_, block, _)| block).collect()
+}
+
+// `text`, `task`'s section or stub, without the lists nobody has begun to answer, and the line that names them, "" where there is none or
+// `all` are wanted. The questions on a process change stay: a task that names a rule answers them at any size.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing
+pub(super) fn set_aside(text: &str, task: &str, all: bool) -> (String, String) {
+    let mut kept = String::new();
+    let mut names = Vec::new();
+    for (_, block, _) in blocks(text) {
+        let list = LISTS.iter().chain([&AIM]);
+        let mut list = list.filter(|l| block.contains(&format!("({})\n", l.page)));
+        match list.next().filter(|_| !all && filed(&block, task)) {
+            Some(list) => names.push(list.of),
+            None => kept += &block,
+        }
+    }
+    if names.is_empty() {
+        return (kept, String::new());
+    }
+    let line = format!(
+        "{task}: question lists not begun: {}. A small change owes only what `make builder-checks` prints of its section's form; for other work, or once `make decide` asks, `make plan-section T={task} LISTS=1` prints them with what settles each\n",
+        names.join(", ")
+    );
+    (kept, line)
 }
 
 // `text`, a plan's section or a block of it, with what settles each question of its lists printed under the question, as its page has it now.

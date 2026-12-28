@@ -184,7 +184,7 @@ fn plan_section_prints_what_settles_each_question_of_a_stub_too() {
         list.replace("T07", "S7")
     );
     std::fs::write(dir.join("S7.md"), text).unwrap();
-    let said = super::super::show::show(&dir, "S7", false);
+    let said = super::super::show::show(&dir, "S7", false, true);
     assert!(said.contains("S7: no plan section for S7"), "{said}");
     assert_eq!(said.matches("   - **SETTLED BY**: ").count(), 4, "{said}");
     assert_eq!(
@@ -192,4 +192,62 @@ fn plan_section_prints_what_settles_each_question_of_a_stub_too() {
             .count(),
         1
     );
+}
+
+// Would catch: a builder who owes no answer made to read every list, one who has begun a list or owes the questions on a process change
+// not shown them, and a list set aside that nothing names.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
+#[test]
+fn a_list_nobody_has_begun_is_named_and_printed_only_when_asked_for() {
+    use super::super::questions::{change_block, tests};
+    let root = repo();
+    put_page(&root);
+    let change = "docs/process/tooling-checklist.md";
+    std::fs::copy(tests::root().join(change), root.join(change)).unwrap();
+    let dir = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
+    let stub = super::super::template::TEMPLATE.replace("{T}", "S7");
+    let list = tests::block("Measurement", &["quick count"]).replace("T07", "S7");
+    let block = change_block(&root, "none").unwrap().replace("{T}", "S7");
+    let put = |stub: &str, list: &str| {
+        let head = "---\nid: S7\ntitle: a count\ntype: Measurement\n---\n\n";
+        std::fs::write(dir.join("S7.md"), format!("{head}{stub}{list}{block}")).unwrap();
+    };
+    let shown = |more: &[&str]| {
+        let words = [&["section", "standalone-tasks", "S7"], more].concat();
+        run(&root, &words).stdout
+    };
+    let named = "S7: question lists not begun: Measurement. ";
+    let (count, process) = (
+        "### S7 Questions: Measurement,",
+        "### S7 Questions: Process change,",
+    );
+    // the stub, and a section written over it
+    let written = "### S7 (the bath)\n\n- **Approach**: the bath by the door.\n";
+    for stub in [stub.as_str(), written] {
+        put(stub, &list);
+        let brief = shown(&[]);
+        assert!(brief.contains(named), "{brief}");
+        assert!(brief.contains("`make plan-section T=S7 LISTS=1`"));
+        assert!(!brief.contains(count), "{brief}");
+        assert!(brief.contains(process), "{brief}");
+        assert_eq!(brief.matches("**SETTLED BY**").count(), 6, "{brief}");
+        for more in [&["--lists"][..], &["--cited", "--lists"]] {
+            let whole = shown(more);
+            assert!(!whole.contains(named), "{whole}");
+            assert!(whole.contains(count) && whole.contains(process), "{whole}");
+            assert_eq!(whole.matches("**SETTLED BY**").count(), 10, "{whole}");
+        }
+    }
+    // one answer written: its builder is at work on the list
+    let begun = list.replacen(
+        "<one or two sentences naming what you saw>",
+        "RN-213 waits.",
+        1,
+    );
+    assert_ne!(begun, list);
+    put(written, &begun);
+    let brief = shown(&[]);
+    assert!(brief.contains(count) && !brief.contains(named), "{brief}");
 }

@@ -13,7 +13,7 @@ fn printed(at: &TempDir, (mark, field): (&str, &str), said: [&str; 6]) -> String
     let line = format!("- [{mark}] T07 [kind: local/tooling] [rule: {field}] a\n");
     task_files(&dir, &format!("# Tasks\n\n{line}"));
     plan_files(&dir, format!("# Plan\n{}", block(said)));
-    show(&dir, "T07", false)
+    show(&dir, "T07", false, false)
 }
 
 const SHOWN: &str = "WHAT WAS TRIED BEFORE";
