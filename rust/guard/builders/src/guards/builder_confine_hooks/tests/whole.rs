@@ -37,20 +37,20 @@ fn a_whole_read_over_the_bar_is_refused_naming_its_size_and_the_ranged_read() {
     let text = refusal(&said).expect("a whole Read refused");
     assert!(
         text.contains(&format!(
-            "{}: 12000 of its 12000 bytes, 120 lines",
+            "{}: 12000 of 12000 bytes, 120 lines",
             big.display()
         )),
         "{text}"
     );
     assert!(
-        text.contains("at most 8000 bytes of files, all its reads together; this one reads 12000"),
+        text.contains("at most 8000 bytes of files in all; this one reads 12000"),
         "{text}"
     );
     assert!(text.contains("grep -n '<words>' <file>"), "{text}");
     assert!(text.contains("sed -n '<a>,<b>p'"), "{text}");
-    assert!(text.contains("Read tool's offset and limit"), "{text}");
+    assert!(text.contains("Read's offset and limit"), "{text}");
     assert!(
-        text.contains("the brief line `WHOLE_READ_OK: <reason>`"),
+        text.contains("the brief line `WHOLE_READ_OK: <reason: 2+ words, 8+ characters>`"),
         "{text}"
     );
     let tree = w.tree.display();
@@ -64,7 +64,7 @@ fn a_whole_read_over_the_bar_is_refused_naming_its_size_and_the_ranged_read() {
         assert!(text.contains("12000 bytes"), "{text}");
         assert!(!text.contains("offset and limit"), "{text}");
         assert!(
-            text.contains("WHOLE_READ_OK=\"<reason>\" in the command"),
+            text.contains("WHOLE_READ_OK=\"<reason: 2+ words, 8+ characters>\" in the command"),
             "{text}"
         );
     }
@@ -330,7 +330,7 @@ fn the_refusal_names_the_five_most_read_and_counts_the_rest() {
     assert!(text.contains("this one reads 28000:"), "{text}");
     let first = text.lines().nth(1).unwrap_or_default();
     assert!(
-        first.contains("f7.rs: 7000 of its 7000 bytes, 70 lines"),
+        first.contains("f7.rs: 7000 of 7000 bytes, 70 lines"),
         "{text}"
     );
     assert!(text.contains("f3.rs") && !text.contains("f2.rs"), "{text}");

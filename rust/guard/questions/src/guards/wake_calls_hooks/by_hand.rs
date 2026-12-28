@@ -166,7 +166,7 @@ pub(crate) fn refusal(bar: usize) -> String {
     format!(
         "BLOCKED (by-hand): {bar} commands of your own in a row. Finding a cause or mending it is a builder's work; \
 yours is the GM and the lane. Hand it over whole:\n\n    {HAND_OVER}\n\nBLOCKING=1 where it stops the lane. Agents and make targets still pass. Work only you can do: \
-{TOKEN}=\"<why, two words and eight characters or more>\" in a Bash command opens {bar} more.\n"
+{TOKEN}=\"<why: 2+ words, 8+ characters>\" in a Bash command opens {bar} more.\n"
     )
 }
 

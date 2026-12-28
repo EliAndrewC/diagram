@@ -235,11 +235,11 @@ fn bold(line: &str) -> String {
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused
 fn wave_text(kind: &str) -> String {
-    let cost = "Each hand-launched agent wakes this session to re-read its whole context";
+    let cost = "Each hand-launched agent wakes this session once more";
     let way = if WAVE_JOBS.contains(&kind) {
-        format!("{cost}; a workflow staggers the launches, wakes it once\nand applies the same checks to each unit:\n  Workflow({{name: \"check-wave\", args: {{agentType: \"{kind}\", units: [{{label: \"<unit>\", prompt: \"<its prompt>\"}}, ...]}}}})\nTwo or three of a type stay plain Agent calls. If this batch must stay hand-launched: WAVE_OK: <reason, two words and eight characters or more> in the prompt.")
+        format!("{cost}; a workflow staggers the launches, wakes it once\nand applies the same checks to each unit:\n  Workflow({{name: \"check-wave\", args: {{agentType: \"{kind}\", units: [{{label: \"<unit>\", prompt: \"<its prompt>\"}}, ...]}}}})\nTwo or three of a type stay plain Agent calls. If this batch must stay hand-launched: WAVE_OK: <reason: 2+ words, 8+ characters> in the prompt.")
     } else {
-        format!("{cost}, and `{kind}` is not one of check-wave's authorized jobs: send at most three now and the\nrest in the next message, or, if this batch must go together: WAVE_OK: <reason, two words and eight characters or more> in the prompt.")
+        format!("{cost}, and `{kind}` is not one of check-wave's authorized jobs: send at most three now and the\nrest in the next message, or, if this batch must go together: WAVE_OK: <reason: 2+ words, 8+ characters> in the prompt.")
     };
     let head = bold(&format!(
         "a 4th `{kind}` launch within seconds - a wave goes through the check-wave workflow."

@@ -551,13 +551,13 @@ const NAMED: usize = 5;
 pub(crate) fn refusal(over: &[Counted], bar: u64, shell: bool) -> String {
     let total: u64 = over.iter().map(|f| f.read).sum();
     let mut text = format!(
-        "BLOCKED (builder-confine): a builder's call reads at most {bar} bytes of files, all its reads together; this one reads {total}:\n"
+        "BLOCKED (builder-confine): a builder's call reads at most {bar} bytes of files in all; this one reads {total}:\n"
     );
     for f in over.iter().take(NAMED) {
         // a write to a String cannot fail
         let _ = writeln!(
             text,
-            "  {}: {} of its {} bytes, {} lines",
+            "  {}: {} of {} bytes, {} lines",
             f.path.display(),
             f.read,
             f.bytes,
@@ -573,16 +573,19 @@ pub(crate) fn refusal(over: &[Counted], bar: u64, shell: bool) -> String {
     }
     // the Read tool carries no command, so its escape is the brief's line alone
     let (part, escape) = if shell {
-        ("", format!("{TOKEN}=\"<reason>\" in the command"))
+        (
+            "",
+            format!("{TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command"),
+        )
     } else {
         (
-            "the Read tool's offset and limit or ",
-            format!("the brief line `{TOKEN}: <reason>`"),
+            "Read's offset and limit, or ",
+            format!("the brief line `{TOKEN}: <reason: 2+ words, 8+ characters>`"),
         )
     };
     let _ = write!(
         text,
-        "Find the place with `grep -n '<words>' <file>`, then read only the lines you need with {part}`sed -n '<a>,<b>p' <file>`. All of it truly needed: {escape}, the reason two words or more and eight characters."
+        "Find the lines (`grep -n '<words>' <file>`) and read those alone: {part}`sed -n '<a>,<b>p' <file>`. All of it needed: {escape}."
     );
     text
 }

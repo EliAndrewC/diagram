@@ -145,9 +145,8 @@ pub(crate) fn judge(
     );
     vec![Answer::Refuse(format!(
         "\nThe source archive already holds this page (captured {when}) - read it first:\n  {text}\n\n\
-It is exact text (a PDF's extracted); a fetch only summarizes.\n\
-If you need the LIVE page - is the link still public, has it changed - fetch the same URL again: the second\n\
-fetch passes.\n"
+It is the exact text; a fetch summarizes. The LIVE page needed (still public? changed?): fetch the same URL again, the \
+second fetch passes.\n"
     ))]
 }
 

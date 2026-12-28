@@ -87,11 +87,12 @@ pub(super) fn input_as_sleeps(ti: &Value) -> Value {
     ti
 }
 
-pub(super) const REFUSAL: &str = "BLOCKED (no-poll): nothing ends a `tail -f /dev/null` in a process substitution, a pipe or a \
-background job: it runs on after this command, one more for each pass of a loop.\n\nDo this instead:\n\
-- to pause inside a loop this guard allows: `sleep 5`, or `read -t 5 <> <(:)`, which is held to the same rules as `sleep`\n\
-- to wait for a process: `timeout 170 tail --pid=<pid> -f /dev/null`\n\
-- to wait for work of your own: run it as a Bash call with run_in_background: true; its completion notice wakes you.\n\
+pub(super) const REFUSAL: &str =
+    "BLOCKED (no-poll): nothing ends a `tail -f /dev/null` in a process substitution, a pipe or a \
+background job: it runs on after this command, one more for each pass of a loop.\nInstead:\n\
+- to pause in a loop this guard allows: `sleep 5` or `read -t 5 <> <(:)`\n\
+- for a process: `timeout 170 tail --pid=<pid> -f /dev/null`\n\
+- for your own work: a Bash call with run_in_background: true; its completion notice wakes you.\n\
 Escape: DETACH_OK=\"<reason: 2+ words, 8+ characters>\" in the command.\n";
 
 #[cfg(test)]

@@ -209,9 +209,9 @@ pub(crate) fn read_context(path: &str) -> Option<&'static str> {
     Some(if path.ends_with("/tests/rolls.py") {
         "This is the ROSTER OF ROLLED HAMLETS, and it is a GUARD file: an edit to it is refused unless the edit itself contains `GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>`. Before adding a row, read docs/process/TEST_COST_EARNED/: the gate rolls a map only for engine lines no other roll reaches. Pack the assertion onto a roll already made, make it a unit test, or move the test to tests/soak/ before you add a roll."
     } else if makefile {
-        "This is the project's Makefile or a scripts/make/ file it includes, a GUARD file. It takes no GUARD_EDIT_OK comment: before editing it, run make guard-edit FILE=<this file> WHY=\"<why this edit is legitimate: 2+ words, 8+ characters>\"; put the reason in the commit message too. Say which you are doing: fixing a guard that fires on correct work, adding a guard or an operation, or making a guard stop blocking something you want."
+        "This is the project's Makefile or a scripts/make/ file it includes, a GUARD file. It takes no GUARD_EDIT_OK comment: before editing it, run make guard-edit FILE=<this file> WHY=\"<a guard mended, added or loosened, and why: 2+ words, 8+ characters>\"; the reason goes in the commit message too."
     } else {
-        "This is a GUARD file. An edit to it is refused unless the edit itself contains GUARD_EDIT_OK and a reason (2+ words, 8+ characters), or make guard-edit FILE=<this file> WHY=\"<reason>\" ran first. Say which: fixing a guard that fires on correct work, adding a guard or an operation, or making a guard stop blocking something you want."
+        "This is a GUARD file. An edit to it needs, in its own text, GUARD_EDIT_OK: <a guard mended, added or loosened, and why: 2+ words, 8+ characters>, or first make guard-edit FILE=<this file> WHY=\"<the same>\"."
     })
 }
 
@@ -567,19 +567,16 @@ fn no_marker_text(file: &str) -> String {
         "."
     } else {
         ", or put a new GUARD_EDIT_OK in the edit
-with a reason of two words and eight characters or more."
+with such a reason."
     };
     format!(
         "BLOCKED: {file} is a GUARD, not ordinary source.
 
-If the edit is legitimate (fixing a guard that fires on correct work, or adding a guard or operation; not stopping a guard
-from blocking something you want), run
+If the edit is legitimate (a guard mended or added, not one stopped from blocking something you want), run
 
-    make guard-edit FILE={file} WHY=\"<why this edit is legitimate>\"
+    make guard-edit FILE={file} WHY=\"<why this edit is legitimate: 2+ words, 8+ characters>\"
 
-and make the same edit again{marker} Put the reason in the commit message too.
-
-(rust/guard/command_rules/src/guards/guard_file_hooks.rs)"
+and make the same edit again{marker} Put the reason in the commit message too."
     )
 }
 

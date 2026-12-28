@@ -23,17 +23,12 @@ pub const GUARD: Guard = Guard {
 // PROCESS: NO_LOCAL_BRANCHES.hand_branch_refused
 // The refusal. A feature needs no branch even for its name: the gate takes that from `SPECIFY_FEATURE`, else `.tooling/feature.json`, and
 // reads no branch (`rust/gate/crates/ci/src/ci/features.rs`, `active_feature`).
-const REFUSAL: &str =
-    "BLOCKED (no-branch): this project does not use feature branches; your tree (.worktrees/<role>)
-already isolates you.
-
-Instead:
-  - Ordinary work: commit on the tree's detached HEAD, then hand in with make builder-done (a
-    builder) or make file-staged (the coordinator).
+const REFUSAL: &str = "BLOCKED (no-branch): this project does not use feature branches. Instead:
+  - Ordinary work: commit in your tree (.worktrees/<role>) on its detached HEAD, then make
+    builder-done (a builder) or make file-staged (the coordinator).
   - Feature work: export SPECIFY_FEATURE=NNN-slug.
-
-If you really need a branch (a throwaway bisect, recovering another session's work), put
-NO_BRANCH_OK in the command with a reason (2+ words, 8+ characters).";
+A branch truly needed (a throwaway bisect, another session's work recovered):
+NO_BRANCH_OK=\"<reason: 2+ words, 8+ characters>\" in the command.";
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let cmd = event

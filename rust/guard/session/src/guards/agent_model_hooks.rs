@@ -208,7 +208,7 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer
         (
             format!("{kind} dispatched with no model and no {MARKER} line"),
             "no-model",
-            format!("this `{kind}` agent names no model and carries no `{MARKER}:` line, so nobody decided what it runs on."),
+            format!("this `{kind}` agent names no model and carries no `{MARKER}:` line."),
         )
     } else {
         (

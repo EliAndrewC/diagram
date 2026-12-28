@@ -378,11 +378,10 @@ fn refuse_self_match(cx: &Ctx, cmd: &str) -> Option<Vec<Answer>> {
     let hit = self_matching(cmd).into_iter().next()?;
     cx.log("blocked", "self-match-launch");
     Some(vec![Answer::Refuse(format!(
-        "BLOCKED (no-poll): the process pattern {hit} matches this command's own text - it launches, or names, what it\nwaits for - \
-so the waiting shell finds itself and the wait never ends (2026-09-30: four hours past a finished roll).\nWait on the launched \
-process by its PID (`cmd > log 2>&1 & pid=$!; until ! kill -0 $pid; do sleep 10; done`), or on\nits log with run_in_background, \
-or on a make run with `scripts/gates/l7r-gate.sh own-make <target>`. A make or cargo run itself\nis launched as the Bash call with \
-run_in_background, never detached (feature 451 D12)."
+        "BLOCKED (no-poll): the process pattern {hit} matches this command's own text, so the wait finds itself and never ends \
+(WAIT_BOUNDED_BY_PRODUCER.no_self_match).\nWait on the launched process by its PID (`cmd > log 2>&1 & pid=$!; until ! kill -0 $pid; \
+do sleep 10; done`), on its log with run_in_background,\nor on a make run with `scripts/gates/l7r-gate.sh own-make <target>`. A make \
+or cargo run is itself the Bash call with run_in_background, never detached."
     ))])
 }
 
@@ -409,7 +408,7 @@ fn bracket_self_match(cx: &Ctx, rule: &str, context: &str) -> Option<Vec<Answer>
     let mut context = context.to_owned();
     if let Some(ceiled) = add_ceiling(&fixed, WAIT_CEILING_S) {
         fixed = ceiled;
-        context += " A 90-minute ceiling was added to the loop: past it, it prints WAIT TIMED OUT and exits 4.";
+        context += " Past 90 minutes the loop prints WAIT TIMED OUT and exits 4.";
     }
     let rule = if fixed.contains(" own-make ") {
         SCOPED.clone_into(&mut context);
@@ -441,20 +440,19 @@ CRON_OK=\"<reason: 2+ words, 8+ characters>\".\n"
 // - A search for a make target finds other sessions' runs of it, which hold the waiter open after its own run has ended.
 // - A run that is killed (the container's out-of-memory killer does it) stops writing, so the line its watcher waits for never comes:
 //   hence the proof of life and the ceiling.
-const BRACKETED: &str = "The process-match pattern was bracketed for you: a literal pattern finds the searching shell itself, so the \
-wait would never end.";
-const ESCAPED_BRACKET: &str = "POLL_OK permitted this wait, and its process-match pattern was bracketed for you: a literal pattern \
-finds the searching shell itself, so the loop would never end.";
-const ESCAPED_CEILING: &str = "POLL_OK permitted this wait, and a ceiling was added: past 90 minutes it prints WAIT TIMED OUT and \
-exits 4.";
-const SCOPED: &str = "A wait on a make run was scoped to this working tree (l7r-gate.sh own-make <target>): pgrep searches the whole \
-host, so another session's run would hold it open. A run_in_background run needs no waiter.";
-const BACKGROUNDED: &str = "This file-watching wait was BACKGROUNDED for you (run_in_background): its output, and whatever follows the \
-loop, arrives as a completion notification - spend the turn on the next thing.";
-const PROOF: &str = "A PROOF-OF-LIFE check was added to the loop: `writer-alive.sh <the file you are watching>` ends the wait when \
-nothing holds the file open and no live run names it; if it printed a line, the run is gone and the log is truncated, not finished.";
-const CEILING: &str =
-    "A CEILING was added to the loop: past 90 minutes it prints WAIT TIMED OUT and exits 4.";
+const BRACKETED: &str =
+    "The process-match pattern was bracketed for you: a literal one finds its own shell.";
+const ESCAPED_BRACKET: &str = "POLL_OK permitted this wait, and its process-match pattern was bracketed for you: a literal one \
+finds its own shell.";
+const ESCAPED_CEILING: &str =
+    "POLL_OK permitted this wait; past 90 minutes it prints WAIT TIMED OUT and exits 4.";
+const SCOPED: &str = "A wait on a make run was scoped to this working tree (l7r-gate.sh own-make <target>): pgrep finds other sessions' \
+runs too. A run_in_background run needs no waiter.";
+const BACKGROUNDED: &str = "This file-watching wait was BACKGROUNDED for you: its completion notice brings its output; go on with the \
+next thing.";
+const PROOF: &str = "A PROOF-OF-LIFE check was added: `writer-alive.sh <file>` ends the wait once no live run writes the file; if it \
+printed a line, the log is truncated, not finished.";
+const CEILING: &str = "A CEILING was added: past 90 minutes it prints WAIT TIMED OUT and exits 4.";
 
 mod leak;
 mod pace;

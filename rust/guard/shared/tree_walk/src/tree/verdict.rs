@@ -164,20 +164,19 @@ pub fn context_line(v: &Verdict, main: &str) -> String {
     let clone = v.clone.as_deref().unwrap_or("");
     let opening = if v.cause == "cd" {
         format!(
-            "This command cd'd into {main} - the MIRROR, main's tree, never a workspace - and then wrote there. The cd was rewritten to \
-your clone, {clone}, at the same relative position"
+            "This command cd'd into {main} - the MIRROR, main's tree - and wrote there. The cd was rewritten to your clone, {clone}, at the \
+same relative position"
         )
     } else {
         format!(
-            "Your shell was standing in {}, inside {main} - the MIRROR, main's tree, never a workspace - so this command's write would have \
-landed in main. It was rewritten to run in your clone: `cd {clone}` was prepended",
+            "Your shell was standing in {}, inside {main} - the MIRROR, main's tree - where this command would have written. `cd {clone}`, your \
+clone, was prepended",
             v.cwd.as_deref().unwrap_or("None")
         )
     };
     format!(
         "{opening}, and the shell stays in the clone for later commands. Read main with `git -C {main} <read>`; do everything else in the \
-clone (CLAUDE.md, 'Worktrees'). Rewritten rather than refused: a refusal costs a model round trip to say the same thing. \
-(rust/guard/tree_rules/src/guards/main_tree_hooks.rs; feature 204)"
+clone (SESSION_WRITES_IN_OWN_TREE)."
     )
 }
 

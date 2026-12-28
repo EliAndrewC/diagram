@@ -728,7 +728,7 @@ fn ask_unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer>
     }
     write_fields(clone, &[("asked_told", key)]);
     if what == "offer" {
-        return refuse_stop(event, session, "offer-unfiltered", format!("OFFER UNFILTERED: your final message offers a decision back to the GM and no escalation-check has read it:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps.\n{KEPT_BEFORE}\nIf the line offers him nothing, go on and say nothing of this to him."));
+        return refuse_stop(event, session, "offer-unfiltered", format!("OFFER UNFILTERED: your final message offers a decision back to the GM, unread by escalation-check:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps.\n{KEPT_BEFORE}\nNothing offered him: go on and say nothing of this to him."));
     }
     refuse_stop(event, session, "question-unfiltered", format!("QUESTION UNFILTERED: no escalation-check has read what your final message puts to the GM:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps.\n{KEPT_BEFORE}\nNothing put to him: go on and say nothing of this to him."))
 }

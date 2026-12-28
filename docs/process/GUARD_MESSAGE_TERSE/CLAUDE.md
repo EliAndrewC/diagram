@@ -13,6 +13,9 @@ A guard message keeps its kind's length budget and is reviewed once a wording; a
   from <old key>, <n> characters: <old name> -> <new name>"`. Past its budget by the name: `PASS`, `OVER="the name alone,
   carried from <PASS or BASELINE>"`. An old `FAIL` still owes its review. What
   `test-guard-log.sh` renders is not held: it tests the log's entries, not the words.
+- `why_by_ident`: `message-check` faults the brevity of an explanation a message's reader could act without, though the wording passed
+  before: the rule's ident stands in its place, or nothing in a notice of a thing done for the reader. A why that changes the next
+  call stays, and so does a reason's floor. No escape but `review_owed`'s for a second review.
 - `list_capped`: a list growing with its input, in a hook's message or a gate report it quotes, shows `SHOWN` items (2, a
   GUESS; 1 in ledger-owed's and blocked-fetch's notices), then `and N more:` with the command printing all, or the `cat` of a
   file under `<git common dir>/l7r-lists/`; each item whole; whole where the cap saves nothing, the file cannot be written,

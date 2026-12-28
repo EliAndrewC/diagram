@@ -425,7 +425,7 @@ fn mask_quotes(text: &str) -> Vec<(usize, usize)> {
 }
 
 fn block(rule: &str, reason: &str, instead: &str) -> String {
-    format!("BLOCKED: {reason}\n\nRun this instead:  {instead}\n\nIf this fired on correct work, it is a bug in the hook: end the command with  # GUARD_EDIT_OK: {rule} <reason: 2+ words, 8+ characters>  (keep the name).")
+    format!("BLOCKED: {reason}\nRun this instead:  {instead}\nFired on correct work: <the command>  # GUARD_EDIT_OK: {rule} <reason: 2+ words, 8+ characters>  (keep the name).")
 }
 
 fn rewrite(input: &Value, command: &str, context: String) -> Vec<Answer> {

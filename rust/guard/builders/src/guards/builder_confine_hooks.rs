@@ -239,7 +239,7 @@ impl Builder {
                 t.display()
             ),
             None => format!(
-                "BLOCKED (builder-confine): no pool tree is held for {who} (released at its hand-in?), so its builder writes only its scratch files `{own}*` (large ones `{large}*`), the scratchpad and its handoff and report directories. Outside them:\n"
+                "BLOCKED (builder-confine): no pool tree is held for {who} (released at its hand-in?), so its builder writes only `{own}*` (large scratch `{large}*`), the scratchpad and its handoff and report directories. Outside:\n"
             ),
         };
         // a write to a String cannot fail

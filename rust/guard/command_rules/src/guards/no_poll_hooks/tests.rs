@@ -195,7 +195,7 @@ fn a_self_matching_pattern_is_bracketed_or_refused() {
             .as_str()
             .unwrap_or_default()
             .contains("WAIT TIMED OUT")
-            && said3.contains("A 90-minute ceiling was added")
+            && said3.contains("Past 90 minutes the loop prints WAIT TIMED OUT")
     );
     assert!(refused(&run("pgrep -f \".x\"")).contains("matches this command's own text"));
     assert!(run("pgrep -f '[x] y'").is_empty());
@@ -899,17 +899,17 @@ fn the_shell_strings_are_the_ones_the_pattern_found() {
 fn each_rewrite_notice_says_what_was_done_and_what_to_do_in_few_words() {
     // one rewritten file wait can carry three of these notices at once, so each is held to a length
     for (said, words, most) in [
-        (super::BRACKETED, "bracketed for you", 160),
+        (super::BRACKETED, "bracketed for you", 100),
         (
             super::ESCAPED_BRACKET,
             "POLL_OK permitted this wait, and its process-match pattern was bracketed",
-            230,
+            150,
         ),
-        (super::ESCAPED_CEILING, "POLL_OK permitted this wait", 130),
-        (super::SCOPED, "scoped to this working tree", 230),
-        (super::BACKGROUNDED, "BACKGROUNDED", 200),
-        (super::PROOF, "PROOF-OF-LIFE", 340),
-        (super::CEILING, "CEILING", 150),
+        (super::ESCAPED_CEILING, "POLL_OK permitted this wait", 100),
+        (super::SCOPED, "scoped to this working tree", 180),
+        (super::BACKGROUNDED, "BACKGROUNDED", 130),
+        (super::PROOF, "PROOF-OF-LIFE", 190),
+        (super::CEILING, "CEILING", 90),
     ] {
         let (fits, n) = (said.contains(words) && said.len() <= most, said.len());
         assert!(fits, "{n} > {most}: {said}");

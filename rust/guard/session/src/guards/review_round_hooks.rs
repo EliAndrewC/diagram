@@ -795,7 +795,7 @@ fn later_round(
     let mut updated = ti.clone();
     updated["prompt"] = json!(new_prompt);
     updated["subagent_type"] = json!(TWIN);
-    let context = format!("review-round: this dispatch was rewritten into MODE 3 round {round_no} of feature {feature} and ROUTED to `{TWIN}`: the previous round's verdict and the feature directory's diff since then were prepended, and the reviewer is told to read those plus grep hits only. For a deliberate full re-read, dispatch again with {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the prompt.");
+    let context = format!("review-round: this dispatch was rewritten into MODE 3 round {round_no} of feature {feature} and ROUTED to `{TWIN}`: the last verdict and the feature's diff since were prepended, and the reviewer reads those and grep hits alone. For a deliberate full re-read, dispatch again with {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the prompt.");
     let rule = search.rule(&note);
     let mut answer = vec![Answer::Rewrite(updated), Answer::Notice(context)];
     answer.extend(search.notice(feature));

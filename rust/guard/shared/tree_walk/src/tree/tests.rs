@@ -403,10 +403,10 @@ fn a_rewrite_moves_the_write_and_is_re_judged() {
     assert!(
         context_line(&stand, &m).contains("standing in") && stand.context()["command"].is_string()
     );
-    // the notice sends its reader to CLAUDE.md's section on the trees by its name
+    // the notice names the decision that says why
     for v in [&cd, &stand] {
         let line = context_line(v, &m);
-        assert!(line.contains("(CLAUDE.md, 'Worktrees')") && !line.contains("Session clones"));
+        assert!(line.contains("(SESSION_WRITES_IN_OWN_TREE)") && !line.contains("Session clones"));
     }
     let top = judge(&input("git commit", &m), &m, Some(&c), h);
     assert_eq!(

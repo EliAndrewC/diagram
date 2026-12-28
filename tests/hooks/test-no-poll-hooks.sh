@@ -141,7 +141,7 @@ echo "2. the block explains the fault and the alternative"
 # GUARD_EDIT_OK: feature 164 - the self-match is CORRECTED now, so its explanation travels as the
 # rewrite's own context rather than as a refusal. The busy-wait block below still owes its message.
 SELF=$(run 'pgrep -f "cherryd"' 2>/dev/null)
-seen SELF -q "finds the searching shell itself" && { echo "  ok      the correction names the self-match fault"; PASS=$((PASS+1)); } || { echo "  FAIL    self-match not explained"; FAIL=$((FAIL+1)); }
+seen SELF -q "a literal one finds its own shell" && { echo "  ok      the correction names the self-match fault"; PASS=$((PASS+1)); } || { echo "  FAIL    self-match not explained"; FAIL=$((FAIL+1)); }
 seen SELF -q "was bracketed for you" && { echo "  ok      ...and says it was corrected for you (451 T170: the history behind it is the code's comment)"; PASS=$((PASS+1)); } || { echo "  FAIL    the correction does not say it was made"; FAIL=$((FAIL+1)); }
 run 'while :; do sleep 5; done' >/dev/null
 grep -q "completion notice wakes you" "$HOOK_ERR" && { echo "  ok      a real busy-wait still points at the notification"; PASS=$((PASS+1)); } || { echo "  FAIL    no alternative offered"; FAIL=$((FAIL+1)); }

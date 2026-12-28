@@ -322,13 +322,11 @@ pub(super) fn closing_run(feature: &str, task: Option<&str>) -> String {
 
 fn foreground(target: &str, run: &str) -> String {
     format!(
-        "\nBLOCKED (static-runs, the closing step's order - feature 451 T55): `make {target}` in the foreground.\n\n\
-It blocks you on a check while the work beside it waits: after builders' last code edits, 63 min of closing checks ran in the\n\
-foreground beside 158 min of writing that needs no check's result.\n\n\
+        "\nBLOCKED (static-runs): `make {target}` in the foreground holds you while the work beside it waits.\n\n\
 Do this instead: the same call with run_in_background: true; its completion notice wakes you. Once the code is done,\n\
 `{run}` runs make static, make hooks-test and make quick at once with one combined result: start it with\n\
 run_in_background: true, then write the plan section and run `make decide` while it runs.\n\n\
-Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command, recorded in the guard log - for a run whose result your very next step needs, with\n\
+Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command, for a run whose result your very next step needs, with\n\
 nothing to do beside it. (STATIC_OK is the run count's escape, not this one's.)\n"
     )
 }

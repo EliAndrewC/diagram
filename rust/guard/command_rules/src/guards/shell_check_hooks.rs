@@ -458,7 +458,7 @@ pub(crate) fn verdict(cmd: &str, base: &Path) -> Option<(&'static str, String)> 
         return Some(("parse", format!("the command does not parse:\n\n{err}\n\nFix what bash names; a message or a document goes in a quoted heredoc (`<<'EOF'`), where nothing in it is shell grammar.")));
     }
     if let Some(bad) = backtick_problem(cmd) {
-        return Some(("executing-backtick", format!("{bad}.\n\nInside double quotes, and in an unquoted `<<EOF` body, backticks are COMMAND SUBSTITUTION: bash runs what is between them and puts the output in their place, so the text you meant to write is corrupted and something runs that you did not ask for. Write a code span in single quotes or in a quoted heredoc (`<<'EOF'`); write a deliberate substitution as `$(...)`.")));
+        return Some(("executing-backtick", format!("{bad}.\n\nIn double quotes and in an unquoted `<<EOF` body backticks are COMMAND SUBSTITUTION. Write a code span in single quotes or in a quoted heredoc (`<<'EOF'`), a deliberate substitution as `$(...)`.")));
     }
     commit_rules(cmd, base)
         .or_else(|| conflict::cut_conflict(cmd).map(|bad| ("cut-conflict", bad)))

@@ -151,7 +151,7 @@ rm -r "$T/specs"
 # read; a part under it passes
 # Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 head -c 17000 /dev/zero | tr '\0' 'x' > "$T/big.txt"
-expect_block a1 Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f}')" '17000 of its 17000 bytes, 0 lines'
+expect_block a1 Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f}')" '17000 of 17000 bytes, 0 lines'
 expect_block a1 Bash "$(b "cd $T && cat big.txt")" "sed -n '<a>,<b>p'"
 expect_block a1 Bash "$(b "cat $T/big.txt  # WHOLE_READ_OK")" 'with no reason'
 expect_allow a1 Bash "$(b "cat $T/big.txt  # WHOLE_READ_OK: the whole fixture compared")"
@@ -159,7 +159,7 @@ expect_block a1 Read "$(jq -nc --arg f "$T/big.txt" '{file_path:$f,offset:1,limi
 for i in 1 2 3 4 5 6 7; do seq -f '%099g' 1 60 > "$T/part$i.txt"; done
 expect_allow a1 Read "$(jq -nc --arg f "$T/part1.txt" '{file_path:$f,offset:1,limit:20}')"
 expect_allow a1 Bash "$(b "cd $T && cat part1.txt; sed -n '1,60p' part2.txt")"
-expect_block a1 Bash "$(b "cd $T && cat part1.txt; sed -n '1,60p' part2.txt; head -50 part3.txt")" '5000 of its 6000 bytes'
+expect_block a1 Bash "$(b "cd $T && cat part1.txt; sed -n '1,60p' part2.txt; head -50 part3.txt")" '5000 of 6000 bytes'
 expect_block a1 Bash "$(b "cd $T && for f in 1 2 3 4 5 6 7; do cat part\$f.txt; done")" 'and 2 more'
 rm -f "$T"/part?.txt
 expect_allow a1 Bash "$(b "cd $T && cat big.txt | wc -c")"

@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->"
     },
     {
+      "file": ".claude/agents/message-check.md",
+      "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.why_by_ident -->"
+    },
+    {
       "file": "docs/instructions/builder/common.md",
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->"
     },
@@ -258,6 +262,10 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "S140"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "S1282"
     },
     {
@@ -466,6 +474,10 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "S140"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "S1311"
     },
     {
@@ -515,6 +527,26 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements.jsonl",
       "name": "451 T170"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-28/s140-message-words/results.md",
+      "name": "specs/closed/features/494-lane-builder-followups-5/measurements/2026-12-25/494-t15-hook-output-cost"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-28/s140-message-words/results.md",
+      "name": "S137"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-28/s140-message-words/results.md",
+      "name": "S139"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-28/s140-message-words/results.md",
+      "name": "S140"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-28/s140-message-words/results.md",
+      "name": "494 T15"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-28/s2277-suite-runs/results.md",
@@ -645,6 +677,10 @@
     {
       "file": ".claude/agents/message-check.md",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": ".claude/agents/message-check.md",
+      "rule": "GUARD_MESSAGE_TERSE.why_by_ident"
     },
     {
       "file": "docs/instructions/builder/common.md",

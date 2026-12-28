@@ -235,7 +235,7 @@ Send the lookups you already know you need TOGETHER, as parallel tool calls in o
     if st.calls == 1 && n + 1 >= st.rearm {
         out.push(Answer::Notice(format!(
             // short, since it is said often and each saying is text the agent must read
-            "BATCHING NOTICE: {n} of your last {turns} turns were one bare read each (a folded command does not count); the next bare Read/Grep/Glob or single-command Bash alone is refused. Send the calls you already know you need as PARALLEL tool calls in one message."
+            "BATCHING NOTICE: {n} of your last {turns} turns were one bare read each (a folded command does not count); the next bare Read/Grep/Glob or single-command Bash alone is refused. Send the calls you know you need in PARALLEL, in one message."
         )));
         let detail = format!("{n} of the last {turns} turns were single bare reads - at or above one below the bar (history {}, bar {})", st.hist, st.rearm);
         log::fire(

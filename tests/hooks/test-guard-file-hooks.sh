@@ -96,7 +96,7 @@ echo
 echo "4. THE REFUSAL TELLS YOU WHAT TO DO"
 # Asserts GUARD_EDIT_STATES_REASON.reason_stated.
 rc=$(run "$ROOT/scripts/hooks/make-only-hooks.sh")
-if [ "$rc" -ne 0 ] && grep -q "GUARD_EDIT_OK" "$HOOK_ERR" && grep -q "fires on correct work" "$HOOK_ERR"; then
+if [ "$rc" -ne 0 ] && grep -q "GUARD_EDIT_OK" "$HOOK_ERR" && grep -q "not one stopped from blocking" "$HOOK_ERR"; then
   echo "  ok      names the escape and distinguishes legitimate edits"; PASS=$((PASS+1))
 else echo "  FAIL    refusal did not carry the escape or the categories"; FAIL=$((FAIL+1)); fi
 

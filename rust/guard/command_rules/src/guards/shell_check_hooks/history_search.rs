@@ -103,7 +103,7 @@ fn judged(words: &[String], here: &Path) -> Option<String> {
     };
     let run = format!("make{at} word-origin WORD={}", quoted(&word));
     Some(format!(
-        "BLOCKED: this `git log {option}` reads the whole history from disk, for minutes, and slows every session. Run `{run}`: the \
+        "BLOCKED: this `git log {option}` reads the whole history from disk, for minutes. Run `{run}`: the \
 commit that brought WORD in (plain text, no pattern), its date and subject. A word no file holds now needs `IN=\"<paths it stood in>\"`. \
 Escape: `<your command>  # SHELL_CHECK_OK: <reason: 2+ words, 8+ characters>`"
     ))

@@ -35,6 +35,10 @@ written; the length is held by a check that reads the text the guard suites rend
   guard-suite case renders (`worst_case_held`'s cases apart), and the fix of that shared limit is that a guard which adds or
   changes a message gives it a suite case that renders it (history.md's entry on a message no suite renders).
   `tests/hooks/test-guard-log.sh` counts as no such case: it drives every guard to read the log, under fixture names of its own.
+- **`why_by_ident`: why a rule stands is in its decision, one name away.** Told in the message it is paid for at every firing and in
+  every turn that carries it after. A length budget asks nothing of a message under it, and the reviewer, told only to spare words, had
+  passed or baselined the fifteen costliest, seven of which still explained themselves. A reason's floor is no explanation: without it a
+  short reason is refused a second time.
 - **`list_capped`: a list says a few items and where the rest are.** A message that grew with a list reached a session at many
   times its budget (history.md's entry on a list inside a message gives the longest two), blocked-fetch's attempts notice at
   6,077 characters over one URL's earlier attempts among them (measured 2026-11-23 over the coordinator's transcript and its

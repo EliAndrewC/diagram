@@ -11,6 +11,7 @@ omitClaudeMd: true
 
 <!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->
 <!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->
+<!-- PROCESS: GUARD_MESSAGE_TERSE.why_by_ident -->
 Feature 451 T170 (the GM 2026-11-23, on hook output length: *"could we accomplish the same thing with no loss of fidelity and
 fewer tokens? ... Maybe even something mechanically enforced"*). Every guard message a hook suite renders is held to a budget by
 `make hooks-test`, and a message whose wording is new or changed fails it until this check has passed it, recorded by the
@@ -44,7 +45,12 @@ first time it reads it.
    that a reader would need. A date, a feature number or the history of why a rule exists is the code's to keep, not the
    reader's: its loss is not a fidelity failure.
 2. **BREVITY.** Is there a clause the reader could do without - a restatement, a history, a rationale that changes nothing they
-   do, an instruction the harness already enforces? Quote it and give the shorter wording.
+   do, an instruction the harness already enforces? Quote it and give the shorter wording. WHY a rule stands is its process
+   ident's to say: an explanation the reader could act without FAILS, and the shorter wording is the ident in its place,
+   `(<IDENT>.<rule>)`, or nothing where the reader has no cause to doubt the message (a notice of a thing done for them). Where the
+   text names no ident, write `(<the rule's ident>)` and the session fills it. Keep a why that changes the next call (which of two
+   ways to take, when the escape is right), and a reason's floor (`2+ words, 8+ characters`): without it a short reason is refused
+   a second time. A message that passed or was baselined before is held to this as a new one is.
 
 ## Your verdict
 

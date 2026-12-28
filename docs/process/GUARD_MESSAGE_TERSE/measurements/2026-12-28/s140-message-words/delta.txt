@@ -1,0 +1,6 @@
+{"BLOCKED (builder-confine): a builder's call reads at":65,"last-run: not run again":57,"BLOCKED (builder-confine): no pool tree":20,
+"This is the project's Makefile":136,"This is the root Makefile":136,"This is a GUARD file":127,"BLOCKED: a Rust binary run":44,"BLOCKED: rustfmt run":44,"BLOCKED: cargo run outside":44,
+"BLOCKED (no-poll): the process pattern":103,"The process-match pattern was":94,"POLL_OK permitted this wait, and a ceiling":25,"A wait on a make run was scoped":40,"This file-watching wait was":150,
+"BLOCKED (no-poll): nothing ends":89,"BLOCKED: a backtick span":168,"BLOCKED: this `git log":25,"BLOCKED (static-runs":230,"OFFER UNFILTERED":19,"BLOCKED (by-hand)":15,
+"BLOCKED: this `general-purpose` agent names no":35,"BLOCKED: a 4th":34,"review-round: this dispatch":37,"BLOCKED: 9 round":31,"BLOCKED: round":52,"BLOCKED: a tripwire":52,"This command cd'd":177,"Your shell was standing":210,
+"\nThe source archive":53,"The source archive":53,"BATCHING NOTICE":18,"BLOCKED: `source-reader` is not owed":24,"BLOCKED (no-branch): this project":75}

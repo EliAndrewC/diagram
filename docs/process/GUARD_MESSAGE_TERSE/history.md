@@ -208,3 +208,13 @@
   the guards have let through since.
 - **Rejected**: a lower budget: the 1,800 characters are needed by other messages.
 - **Reopens**: the same call sent again unchanged after more than 3% of these refusals (1.0% over 2026-12-15 to 12-24), a GUESS.
+
+## A message's explanation: left to the reviewer's taste, or said by its rule's ident (2026-12-28, S140)
+
+- **Weighed**: a further attempt after S137, not enough because it cut fifteen messages by hand and left the reviewer that had passed them as it was.
+- **Taken**: `why_by_ident`, `message-check`'s to hold, and by it every costly message whose words are this repository's and were not cut since: about
+  25 in 21 files, their format strings 20% shorter, about 299k weighted tokens a day of 2,122k
+  (`measurements/2026-12-28/s140-message-words/results.md`), an estimate. Validation reviews the new wordings.
+- **Rejected**: a review of each costly message as it stood, the wave as first filed: 123 now pass its break-even, about 1.8M tokens of reviews that change no word themselves.
+- **Rejected**: the ident in every message: some 40 characters, it costs a notice more than the explanation it replaces.
+- **Reopens**: a reworded refusal sent again unchanged after more than 3% of its firings (0.1% over 2026-12-24 to 12-27, archive-first's apart), a GUESS.

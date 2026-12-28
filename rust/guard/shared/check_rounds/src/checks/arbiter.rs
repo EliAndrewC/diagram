@@ -523,7 +523,7 @@ fn said(triggers: &[String], batch_root: Option<&Path>, list_root: Option<&Path>
     let batched = batch_root.map_or_else(Vec::new, |r| batch_triggers(r, triggers));
     if batched.len() > 1 && batched.contains(t) {
         return format!(
-            "{} round triggers are owed together ({}; feature 375 FR-017): ONE ruling for the batch - make arbiter-bundle BATCH=1 TRIGGERS=\"{t}\", dispatch `round-arbiter` on the MANIFEST it prints, then make arbiter-ruled BATCH=1 FILE=<its JSON> AS=round-arbiter. A round you mean to ask about ahead of its cap joins TRIGGERS. The feature goes on elsewhere meanwhile.",
+            "{} round triggers are owed together ({}): ONE ruling for the batch - make arbiter-bundle BATCH=1 TRIGGERS=\"{t}\", dispatch `round-arbiter` on the MANIFEST it prints, then make arbiter-ruled BATCH=1 FILE=<its JSON> AS=round-arbiter. A round you mean to ask about ahead of its cap joins TRIGGERS. Other work goes on meanwhile.",
             batched.len(),
             named(&batched, list_root)
         );
@@ -536,7 +536,7 @@ fn said(triggers: &[String], batch_root: Option<&Path>, list_root: Option<&Path>
         String::new()
     };
     format!(
-        "a tripwire is owed its ruling first{list}: make arbiter-bundle TRIGGER=\"{t}\", dispatch `round-arbiter` on the MANIFEST it prints, then make arbiter-ruled TRIGGER=\"{t}\" FILE=<its JSON> AS=round-arbiter. Several units at their cap? `make arbiter-bundle BATCH=1` puts your feature's owed round triggers to ONE ruling. Escape (only if `round-arbiter` is missing from the agent list): ARBITER_OK=\"<reason: 2+ words, 8+ characters>\" on the gate or in the check's prompt - logged."
+        "a tripwire is owed its ruling first{list}: make arbiter-bundle TRIGGER=\"{t}\", dispatch `round-arbiter` on the MANIFEST it prints, then make arbiter-ruled TRIGGER=\"{t}\" FILE=<its JSON> AS=round-arbiter. Several units at their cap: `make arbiter-bundle BATCH=1`, ONE ruling. Escape, only if `round-arbiter` is missing from the agent list: ARBITER_OK=\"<reason: 2+ words, 8+ characters>\" on the gate or in the check's prompt."
     )
 }
 
