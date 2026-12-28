@@ -15,7 +15,7 @@ that?"). On 2026-11-30 each of 30+ builder reports was 40-80 lines, read and rel
 every later turn - its largest share of tokens. So the full report below is WRITTEN to the file your block's
 REPORT line names: `<git common dir>/l7r-reports/<feature>-<task>.md` (a bundle's first task, a lane repair's id after it, `486-T12-r526.md`, 477 T543; the common dir is
 `git -C <tree> rev-parse --path-format=absolute --git-common-dir`, `/diagram`'s `.git` that every worktree shares, beside
-`l7r-handoffs/`; the context cap's exit and its wrap-up band let a Write of it through as they do the handoff's). Write it in the hand-in's command after `&&`; STATE says `handed in: task/<feature>-<task>`, the last message the commit.
+`l7r-handoffs/`; the context cap's exit and its wrap-up band let a Write of it through as they do the handoff's). The hand-in's command writes it (`common-end.md`); STATE says `handed in: task/<feature>-<task>`, the last message the commit.
 Your FINAL MESSAGE is then these three lines and nothing else:
 
     STATE: <the task>; STOP POINT met | NOT met: <what is open> | stopped before building: <why>; handed in: <the done ref> <its commit> | refused: <first reason> | conflict: <paths> | nothing staged or committed

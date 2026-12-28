@@ -63,3 +63,13 @@
 - **Taken**: the old words out, so that the page says `written_with_hand_in` alone. No rule changed. The Write tool is named there now only as
   what the context cap lets through.
 - **Reopens**: a page a builder reads that gives the report a call of its own after a hand-in.
+
+## The report's text after `&&`, or in a scratch file first (2026-12-27, S2233)
+
+- **Weighed**: the text written after `&&`, which a refused hand-in never reaches, against a scratch file that the same command writes
+  first and `&& cp` puts in place.
+- **Taken**: the scratch file; `written_with_hand_in` stands as it was, since the report still appears only where the work was handed in.
+  S2220's builder, the first to follow that rule, was refused twice and sent its whole command, 3,610 and then 3,897 characters, both times
+  (its transcript, 2026-12-28T02:56Z).
+- **Rejected**: the report written in a call before the hand-in, which is the turn S2220 took out.
+- **Reopens**: a report in place that is another task's, or an older text than the hand-in's.
