@@ -17,7 +17,7 @@ use fancy_regex::{Captures, Regex};
 
 use crate::guards::guard_file_hooks::{held, named};
 use l7r_text::shape::{DELIMITER, DELIMITER_END};
-pub(crate) use l7r_tree_walk::tree::program::{code, program_names};
+pub(crate) use l7r_tree_walk::tree::program::{code, joined, program_names};
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
@@ -63,6 +63,11 @@ fn guard_path(p: &str) -> bool {
 pub(super) fn program_names_guard(body: &str, dir: Option<&str>, reads: bool) -> bool {
     let dir = dir.filter(|_| !moves(body));
     program_names(body, dir, reads, false, &guard_path).is_some()
+}
+
+// A program with the paths it joins from pieces written whole, a guard file's among them; None where it joins none.
+pub(super) fn joined_guard(body: &str, dir: Option<&str>) -> Option<String> {
+    joined(body, dir.filter(|_| !moves(body)), &guard_path)
 }
 
 // Whether a program changes its own directory (`os.chdir`, `os.fchdir`, `contextlib.chdir`). Where it stands then says nothing of

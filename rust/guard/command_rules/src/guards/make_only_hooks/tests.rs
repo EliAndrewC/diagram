@@ -464,6 +464,8 @@ fn no_comment_passes_a_shell_write_of_the_root_makefile() {
         "sed -i s/a/b/ scripts/make/gate.mk".to_owned(),
         "cd scripts/make && printf x >> gate.mk".to_owned(),
         "python3 -c \"open('scripts/make/gate.mk','w').write('x')\"".to_owned(),
+        // a path joined from pieces, no literal of which names the file
+        "python3 -c \"D='scripts/make/'; open(D+'gate.mk','w').write('x')\"".to_owned(),
     ] {
         for comment in ["# GUARD_EDIT_OK: a reason here", "# GUARD_EDIT_OK"] {
             let got = run(&format!("{cmd} {comment}"), &d);
@@ -480,6 +482,7 @@ fn no_comment_passes_a_shell_write_of_the_root_makefile() {
         "grep -n x scripts/make/gate.mk",
         "sed -i s/a/b/ rust/gate/crates/trials/work-budget.json",
         "sed -i s/a/b/ scripts/x-hooks.sh",
+        "python3 -c \"G='rust/guard/'; open(G+'command_rules/src/lib.rs','w').write('x')\"",
         "grep -n x Makefile",
         "chmod 644 Makefile",
         "cp Makefile /tmp/522-copy/Makefile",

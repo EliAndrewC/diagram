@@ -465,6 +465,62 @@ fn a_python_write_quoted_in_a_programs_string_is_no_guard_write() {
     assert_eq!(wrong, Vec::<&(String, &str, String)>::new());
 }
 
+// Would catch: a guard file written by a path in pieces, no text of the command holding it whole. The first is what S1363 ran on
+// 2026-12-27, let through with no reason given.
+#[test]
+fn a_guard_files_path_in_pieces_is_a_guard_write() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let py = |body: &str| v(&format!("cd /x && python3 - <<'E'\n{body}\nE"));
+    const SUB: &str = "def sub(p,prs):\n    t=open(p).read()\n    for a,b in prs: t=t.replace(a,b)\n    open(p,'w').write(t)\nG='rust/guard/'\n";
+    for call in [
+        "sub(G+'command_rules/src/guards/gate_hooks.rs',[('a b','c')])",
+        "for p in ['run_state/src/guards/measure_hooks.rs']: sub(G+p,[])",
+        "for c in crates: sub(f'{G}{c}/src/lib.rs',[])",
+        "sub('scripts/'+'make/gate.mk',[])",
+    ] {
+        assert_eq!(py(&format!("{SUB}{call}")), "guard-write", "{call}");
+    }
+    for call in [
+        "sub(G+'command_rules/src/guards/gate_hooks/tests.rs',[])",
+        "print(open(G+'command_rules/src/guards/gate_hooks.rs').read()); sub('docs/a.md',[])",
+        "sub('rust/gate/crates/'+'core/src/lib.rs',[])",
+    ] {
+        assert_eq!(py(&format!("{SUB}{call}")), "ok", "{call}");
+    }
+    for cmd in [
+        "cd rust/guard && sed -i s/a/b/ command_rules/src/guards/gate_hooks.rs",
+        "cd rust/guard && python3 -c \"open('command_rules/src/lib.rs','w')\"",
+        "G=rust/guard; sed -i s/a/b/ $G/command_rules/src/lib.rs",
+    ] {
+        assert_eq!(v(cmd), "guard-write", "{cmd}");
+    }
+    // a program that joins no guard file's path is not read for one by the directory it stands in
+    let cmd = "python3 -c \"open('/tmp/'+'o','w').write(','.join(x))\"";
+    assert_eq!(classify_at(cmd, "/x/rust/guard/shared/os/src"), "ok");
+}
+
+// Would catch: a joined path's refusal that its reason does not clear, however the join is spelled, or that a marker among the pieces
+// clears.
+#[test]
+fn a_reason_clears_the_refusal_of_a_path_in_pieces() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let d = world("pieces");
+    for path in [
+        "G+'command_rules/src/lib.rs'",
+        "f'{G}command_rules/src/lib.rs'",
+        "Path(G) / 'command_rules/src/lib.rs'",
+        "os.path.join(G, 'command_rules/src/lib.rs')",
+    ] {
+        let cmd = |text: &str| {
+            format!("python3 -c \"G='rust/guard/'; open({path},'w').write('{text}')\"")
+        };
+        let marked = run(&cmd("# GUARD_EDIT_OK: a reason here"), &d);
+        assert!(refused(&marked, "GUARD FILE written"), "{path}: {marked:?}");
+        let given = format!("{} # GUARD_EDIT_OK: a reason here", cmd("x"));
+        assert!(run(&given, &d).is_empty(), "{path}");
+    }
+}
+
 // Would catch: a program that writes a decision's `ident.json`, a guard file's path standing in it as text, refused as a write of that
 // guard file. The first three are the shapes refused on 2026-12-24 (S1330).
 #[test]

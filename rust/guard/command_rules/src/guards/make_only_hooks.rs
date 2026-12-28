@@ -259,14 +259,18 @@ fn broken_run(cmd: &str, bare: &str, whys: &[String]) -> Option<String> {
 // interpreter - a shell's body judged as a command of its own, another's by the files it names - with a `for` loop's variable read once
 // for each word. `depth` counts the bodies and loops already entered.
 fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
+    // the crates' directory and what stands below it may be named apart (`cd rust/guard && sed -i .. shared/os/src/log.rs`)
+    let apart = |text: &str| text.contains("rust/guard") && text.contains("src/");
     let names = |text: &str| {
-        GUARD_NAMES
-            .iter()
-            .chain(SOURCE_NAMES)
-            .any(|n| text.contains(n))
+        apart(text)
+            || GUARD_NAMES
+                .iter()
+                .chain(SOURCE_NAMES)
+                .any(|n| text.contains(n))
     };
     // a script file's guard files are named in its text, not in the command, so a Python command that names none is walked for them; the
-    // one walk is read for both questions, since it is the dearest reading of the command
+    // one walk is read for both questions, since it is the dearest reading of the command. A program that writes can join a guard file's
+    // path from pieces that hold none of the names, so its joins are read as the paths they make
     let named_here = names(cmd);
     if !named_here && !cmd.contains("python") {
         return false;
@@ -275,9 +279,14 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
     // a Python program that writes is a write where the shell stands, whether it comes from `-c`, from stdin or from a script file
     let Walk { targets, .. } = walk_scripts(cmd, Some(here), "", &home);
     if !named_here
-        && !targets
-            .iter()
-            .any(|t| t.program.as_deref().is_some_and(names))
+        && !targets.iter().any(|t| {
+            t.program.as_deref().is_some_and(|b| {
+                names(b)
+                    || (t.how != "read"
+                        && interp::joined_guard(b, t.path.as_deref())
+                            .is_some_and(|whole| names(&whole)))
+            })
+        })
     {
         return false;
     }

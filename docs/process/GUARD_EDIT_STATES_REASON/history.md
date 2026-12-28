@@ -110,10 +110,10 @@
 
 ## 2026-12-26: a script judged by what it changed (S1399)
 
-- **Weighed**: a further attempt after 449 T227, 451 T87 and 522 T22, not enough because each read the command's words or a Python program's
-  text for the file written, and a path built in two steps is in neither. On 2026-12-24 a script of 491 T56 wrote
-  `rust/guard/shared/held_git` through `H=R+'guard/shared/held_git/src/'`, and nothing was said; with the root spelled whole, the same task's
-  next script was refused. One more form read, or the trees looked at after the command.
+- **Weighed**: a further attempt after 449 T227, 451 T87, 522 T22, S1399 and S2173, not enough because the first three read a path only
+  where the text spells it in one piece, and the last two look only after the write. S1363's program held `G='rust/guard/'` and handed
+  `G+'command_rules/..'` to its own function; five guard files were written with no reason given. One more form read, a join read as the
+  path it makes, or S1399's look alone.
 - **Taken**: the second, `script_judged_after`: a command that starts a script leaves a mark of how each tree it names stands, and git is
   asked afterwards which guard files changed. The shell route stays before it, since it stops the write.
 - **Rejected**: one more form: a shell or Perl script file is not read at all, and the ways to build a path have no end. Putting the file
@@ -143,3 +143,16 @@
 - **Rejected**: asking git about the whole tree, with no list: about 160 ms an ask against 52, twice for each command that starts a script
   (measured 2026-12-27). So a `Makefile` below the root, which no tree has, is not looked for.
 - **Reopens**: a guard file that `files_held` names and a script changed untold in a tree the look went to.
+
+## 2026-12-27: a guard file's path joined from pieces (S2099)
+
+- **Weighed**: a further attempt after 449 T227, 451 T87, S1399 and S2173, not enough because the first two read a path only where the text
+  spells it in one piece, and the last two look only after the write. S1363's program held `G='rust/guard/'` and handed `G+'command_rules/..'` to its own
+  function; five guard files were written with no reason given. One more form read, a join read as the path it makes, or S1399's look alone.
+- **Taken**: the second, `shell_route`: each join of literals, by `+`, `/`, an f-string, `Path` or `os.path.join`, is read as one literal
+  before every other reading. With a computed piece it counts only where it reaches a write. Of 63,495 commands of a week, 20 are newly
+  refused; 19 of them write a guard file and 1 only reads one through git.
+- **Rejected**: S1399's look alone: it tells of a write already made, and this rule stops one. Every join with a computed piece: 5 more
+  commands that only read the guards' files would be refused.
+- **Reopens**: a guard file written by a Python program through a join that this reading let through; or, of its refusals, more than 1 in 10
+  of programs that write no guard file.

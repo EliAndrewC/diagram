@@ -31,6 +31,7 @@ use super::normpath;
 use l7r_text::regex::Lazy;
 use l7r_text::shape::triple_quoted_spans;
 
+mod joins;
 mod lands;
 mod parse;
 mod root;
@@ -567,7 +568,8 @@ fn could_root(line: &str) -> bool {
 }
 
 // The first path a program's literals name, resolved in `dir`, that `wanted` takes - the make-only guard's guard file, readme's
-// README, the gate-write guard's file the gate would see; `reads` exempts the literals it only reads, `placed` as [`each`].
+// README, the gate-write guard's file the gate would see; `reads` exempts the literals it only reads, `placed` as [`each`]. Where no
+// literal names one and `placed` is not asked, the paths the program joins from pieces are read as well (`joins`).
 #[must_use]
 pub fn program_names(
     body: &str,
@@ -576,12 +578,22 @@ pub fn program_names(
     placed: bool,
     wanted: &dyn Fn(&str) -> bool,
 ) -> Option<String> {
-    let mut first = None;
-    each(body, dir, reads, placed, wanted, &mut |at| {
-        first = Some(at);
-        false
-    });
-    first
+    let find = |text: &str| {
+        let mut first = None;
+        each(text, dir, reads, placed, wanted, &mut |at| {
+            first = Some(at);
+            false
+        });
+        first
+    };
+    let joined = || find(&joined(body, dir, wanted)?);
+    find(body).or_else(|| (!placed).then(joined).flatten())
+}
+
+// The program with each path it joins from pieces written as the path they make (`joins`); None where it joins none.
+#[must_use]
+pub fn joined(body: &str, dir: Option<&str>, wanted: &dyn Fn(&str) -> bool) -> Option<String> {
+    joins::folded(&without_text(&code(body)), dir, wanted)
 }
 
 // Whether a program writes a path it computes: the target of a write `Program::writes` reads (`open(X, <w, a or x>)`, `X.write_text(`,

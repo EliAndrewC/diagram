@@ -80,8 +80,9 @@ fn call(d: &Path, cmd: &str, writes: &[&str]) -> Vec<Answer> {
     })
 }
 
-// The command of 491 T56, 2026-12-24T13:12:48Z, cut to one of its writes, its tree one that is not there: the shell route passed it, its path built from variables.
-const RECORDED: &str = "cat > /tmp/491-t56-edit4.py <<'E'\nR='/diagram/.worktrees/b0/rust/'\nH=R+'guard/shared/held_git/src/'\ndef sub(f,a,b,n=1):\n    s=open(f).read(); assert s.count(a)==n,(f,a,s.count(a)); open(f,'w').write(s.replace(a,b))\nsub(H+'state.rs','old','new')\nE\npython3 /tmp/491-t56-edit4.py";
+// The command of 491 T56, 2026-12-24T13:12:48Z, cut to one of its writes, its tree one that is not there: the shell route passed it, its path built from variables. It reads
+// such a join since S2099, so the path is made here by `%`, which it does not read.
+const RECORDED: &str = "cat > /tmp/491-t56-edit4.py <<'E'\nR='/diagram/.worktrees/b0/rust/'\nH='%sguard/shared/held_git/src/' % R\ndef sub(f,a,b,n=1):\n    s=open(f).read(); assert s.count(a)==n,(f,a,s.count(a)); open(f,'w').write(s.replace(a,b))\nsub(H+'state.rs','old','new')\nE\npython3 /tmp/491-t56-edit4.py";
 
 // Catches a script's write of a guard file that no reading of the command saw, passed with no word.
 #[test]
