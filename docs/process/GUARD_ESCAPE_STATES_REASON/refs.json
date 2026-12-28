@@ -114,6 +114,14 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
     },
     {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "rust/guard/shared/records/src/records.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
@@ -283,6 +291,7 @@
     "rust/gate/crates/measure/src/measure/audit/tests.rs",
     "rust/gate/crates/pages/src/escape_log.rs",
     "rust/gate/crates/pages/src/escape_log/tests.rs",
+    "rust/gate/crates/record/src/record/apply_edits/frozen/tests.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/questions/src/guards/escalation_hooks.rs",
     "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
@@ -294,6 +303,8 @@
     "rust/guard/shared/base/src/escape/search.rs",
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle/verb_tests.rs",
     "rust/guard/shared/records/src/records.rs",
     "scripts/hooks/lib/guardlog.sh",
     "tests/hooks/test-agent-prefix-hooks.sh",
@@ -739,6 +750,10 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "rust/gate/crates/record/src/record/apply_edits/frozen/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
     },
@@ -816,6 +831,22 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb_tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb_tests.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {

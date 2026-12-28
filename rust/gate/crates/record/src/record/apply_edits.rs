@@ -377,6 +377,7 @@ fn is_repo(root: &Path) -> bool {
     ok && l7r_gate_research::resolve(Path::new(strip(&top))) == l7r_gate_research::resolve(root)
 }
 
+mod frozen;
 mod rerun;
 mod round;
 mod settled;
@@ -460,6 +461,16 @@ pub fn cli_in(args: &[String], cwd: &Rooted) -> Reply {
         }
     }
     let dry = p.on("--dry-run");
+    if !dry {
+        let why = frozen::refusal(&root, &report, &found, &skip);
+        if !why.is_empty() {
+            return Reply {
+                stdout: String::new(),
+                stderr: why,
+                code: 2,
+            };
+        }
+    }
     // a re-run's wording EDITs on text answered before are listed, not applied, unless `--rerun-ok` gives a reason
     // (`rerun.rs`)
     let held = rerun::held(&root, &report, &found, &skip);

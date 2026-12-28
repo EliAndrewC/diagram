@@ -116,7 +116,7 @@ pub fn apply_refusal(state: &Value, command: &str, now: f64) -> String {
     replies(command)
         .iter()
         .map(|reply| match reply {
-            Ok(text) => reply_refusal(state, text, now),
+            Ok(text) => applied_refusal(state, &reply::blocks(text), now),
             Err(name) => unread_refusal(state, name, now),
         })
         .find(|refusal| !refusal.is_empty())
@@ -148,20 +148,21 @@ fn unread_refusal(state: &Value, name: &str, now: f64) -> String {
     format!("the reply `{name}` cannot be read before this command runs, and a page's checks are open - write the reply first, then run `make apply-edits FROM=<its full path>` as a command of its own")
 }
 
-// Why the blocks of one reply's `text` may not go in now, or "".
-fn reply_refusal(state: &Value, text: &str, now: f64) -> String {
-    for (path, old, new) in reply::blocks(text) {
-        let s = subject_of_path(&path);
+// Why the `blocks` of one reply, each `(path, old, new)`, may not go in now, or "".
+#[must_use]
+pub fn applied_refusal(state: &Value, blocks: &[(String, String, String)], now: f64) -> String {
+    for (path, old, new) in blocks {
+        let s = subject_of_path(path);
         if s.is_empty() || open_round(state, &s, now).is_empty() {
             continue;
         }
         if !running(state, &s, now).is_empty() {
-            return edit_refusal(state, &path, &old, &new, now);
+            return edit_refusal(state, path, old, new, now);
         }
         let listed = edits_of(state, &s)
             .iter()
-            .any(|e| *e == (path.clone(), old.clone(), new.clone()));
-        if !listed && !proposed(state, &s, &old, &new) {
+            .any(|(p, o, n)| p == path && o == old && n == new);
+        if !listed && !proposed(state, &s, old, new) {
             return format!("a block of this reply for {s} is not one its round's checks returned - apply only this round's replies (FR-003b)");
         }
     }

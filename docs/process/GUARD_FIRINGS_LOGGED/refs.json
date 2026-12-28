@@ -50,6 +50,10 @@
       "citation": "// PROCESS: CONTAINER_KILL_REFUSED.keep_alive, GUARD_FIRINGS_LOGGED.rule_named"
     },
     {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.act_logged"
+    },
+    {
       "file": "rust/guard/shared/os/src/log.rs",
       "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.act_logged"
     },
@@ -148,6 +152,7 @@
     "rust/guard/run_state/src/guards/builder_pool_hooks/runner/tests.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/whole.rs",
     "rust/guard/shared/base/src/typed_cost.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
     "rust/guard/shared/os/src/log.rs",
     "rust/guard/shared/os/src/log/tests.rs",
     "rust/guard/src/suite_tools/messages/typed.rs",
@@ -494,6 +499,10 @@
     {
       "file": "rust/guard/shared/base/src/typed_cost.rs",
       "rule": "GUARD_FIRINGS_LOGGED.no_typed_duration"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+      "rule": "GUARD_FIRINGS_LOGGED.act_logged"
     },
     {
       "file": "rust/guard/shared/os/src/log.rs",

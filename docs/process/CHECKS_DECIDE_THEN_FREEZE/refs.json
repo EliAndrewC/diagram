@@ -42,6 +42,14 @@
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
     {
+      "file": "rust/gate/crates/record/src/record/apply_edits/frozen.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/frozen.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
@@ -60,6 +68,14 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/planhold.rs",
@@ -207,12 +223,16 @@
     "rust/gate/crates/arbiter/src/checks_door/tests.rs",
     "rust/gate/crates/plan/src/plan/task.rs",
     "rust/gate/crates/plan/src/plan/task/tests.rs",
+    "rust/gate/crates/record/src/record/apply_edits/frozen.rs",
+    "rust/gate/crates/record/src/record/apply_edits/frozen/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks/review.rs",
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/hold_writes.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/side_by_side_tests.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle/verb_tests.rs",
     "rust/guard/shared/check_rounds/src/checks/planhold.rs",
     "rust/guard/shared/check_rounds/src/checks/planhold/own/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/planhold/tests.rs",
@@ -381,11 +401,19 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "rust/gate/crates/record/src/record/apply_edits/frozen.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "rust/guard/run_state/src/guards/pair_hooks/review.rs"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
@@ -450,6 +478,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "S1448"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "S2103"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t387-hold-writes/results.md",
@@ -662,6 +694,22 @@
       "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
     {
+      "file": "rust/gate/crates/record/src/record/apply_edits/frozen.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/frozen.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/frozen/tests.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/apply_edits/frozen/tests.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
@@ -716,6 +764,22 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb_tests.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/verb_tests.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/planhold.rs",

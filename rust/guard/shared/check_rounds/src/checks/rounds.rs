@@ -984,9 +984,9 @@ mod freeze;
 #[cfg(test)]
 pub(crate) use freeze::counted;
 pub use freeze::{
-    applied_pages, applies_unread, apply_refusal, changed_lines, changed_lines_for,
-    close_dispatches, dispatch_times, dispatches_since, edit_refusal, oscillation, taken_at,
-    window, Closed,
+    applied_pages, applied_refusal, applies_unread, apply_refusal, changed_lines,
+    changed_lines_for, close_dispatches, dispatch_times, dispatches_since, edit_refusal,
+    oscillation, taken_at, window, Closed,
 };
 
 #[cfg(test)]

@@ -144,3 +144,15 @@
   run inside a script's file is still unread (S2103).
 - **Measurements**: none of its own; 217 of 525 `apply-edits` calls in the transcripts of the last 4 days named the reply through a
   variable, counted by `grep` on 2026-12-26, a call kept in several transcripts counted in each.
+
+## 2026-12-28: `make apply-edits` asks the freeze itself (S2103)
+
+- **Weighed**: a further attempt after 375 T13, 522 T46 and S1448, not enough because nothing enforced the rule where the pages are written:
+  each mended how the guard reads a command's text, and a call in a script's file (`bash step2.sh`) is in no such text. The cause: the
+  freeze was asked of what a command says, not of the program that writes the page.
+- **Taken**: `page_frozen` and `round_edits_alone`: the command asks the check state before its first block, by the reading the guard
+  uses, and a refusal applies nothing. Each refusal and each reason that passes one is in the guard log under `apply-edits`.
+- **Rejected**: the guard opening the script a command runs: a script calls another, or is written by the command that runs it.
+- **Rejected**: the guard's own asking dropped: it refuses the whole command, the steps beside the call too, before any has run.
+- **Reopens**: edits of a frozen page put in by `make apply-edits` with no `FREEZE_OK`, or a round's own reply refused by it.
+- **Measurements**: none of its own; 4 of 12 commands sampled from the transcripts of 2026-12-22 to 26 wrote such a script (S1448).

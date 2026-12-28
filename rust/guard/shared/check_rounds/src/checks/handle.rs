@@ -27,6 +27,8 @@ use l7r_os::log;
 
 mod part;
 use part::Row;
+mod verb;
+pub use verb::write_refusal;
 
 // Every check a dispatch is counted for: the page checks freeze their subject; `impl-drift` and the review checks count toward the
 // cascade alone.
@@ -846,3 +848,6 @@ mod placed_tests;
 
 #[cfg(test)]
 mod side_by_side_tests;
+
+#[cfg(test)]
+mod verb_tests;

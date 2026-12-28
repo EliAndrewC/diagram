@@ -12,7 +12,8 @@ mod rounds;
 mod settled;
 mod variants;
 
-const ONCE: &str = "<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>";
+pub(super) const ONCE: &str =
+    "<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>";
 
 // A scratch record's own file, spelled so the pointer check does not read it as a built page of the real record.
 pub(super) fn scratch(name: &str) -> String {
