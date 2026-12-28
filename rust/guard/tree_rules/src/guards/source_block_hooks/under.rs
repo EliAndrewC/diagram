@@ -6,6 +6,7 @@
 
 use std::path::Path;
 
+use l7r_hooks::brought::{files, stash};
 use l7r_os::tool::{ask, ask_git_private, Said};
 use l7r_tree_walk::tree::written::{conflict_side, git_operands, git_writes, source_of, GitWrite};
 
@@ -60,17 +61,6 @@ fn taken(w: &GitWrite, top: &str, specs: &[String]) -> Vec<String> {
     }
 }
 
-// The files a git answer names, NUL between them; None where git refused.
-fn files(said: Said) -> Option<Vec<String>> {
-    Some(said).filter(Said::ok).map(|s| {
-        s.out
-            .split('\0')
-            .filter(|f| !f.is_empty())
-            .map(str::to_owned)
-            .collect()
-    })
-}
-
 // The files of `specs` that a `checkout` or a `restore` changes: those that differ from the revision, or, for a side of a conflict, those
 // unmerged and those whose conflict was resolved, which `-m` writes out again. A `checkout` leaves a file the revision lacks as it stands;
 // a `restore`, and a `checkout --no-overlay`, removes it. None where git does not know the revision, or an earlier git command of the
@@ -105,42 +95,6 @@ fn of_revision(w: &GitWrite, specs: &[String]) -> Option<Vec<String>> {
         return of(&[&diff[..], &[rev]].concat());
     }
     of(&[&diff[..], &["--diff-filter=a", rev]].concat())
-}
-
-// The files a `stash pop` or `stash apply` brings, or may bring. A bare one after the command's own stash brings back what that stash took,
-// which changes nothing, or, where it took nothing, the stash that is newest now: only the second is judged, since what the first took is
-// not known before it runs. After any other move of the stashes a number no longer names the stash it does now, so each one standing is
-// read. None where a variable names the stash, or git knows none by that name.
-fn stash(w: &GitWrite, top: &str) -> Option<Vec<String>> {
-    let (ops, _) = git_operands(&w.args, &[]);
-    let named = ops.get(1).copied();
-    let brought = |which: &str| {
-        let show = ["stash", "show", "--name-only", "-z", "--no-renames", which];
-        files(ask(Path::new(top), "git", &show, ""))
-    };
-    let standing = || {
-        let list = ask(Path::new(top), "git", &["stash", "list", "--format=%H"], "").out;
-        list.lines().map(str::to_owned).collect::<Vec<_>>()
-    };
-    let numbered = |n: &str| n.contains("@{") || n.bytes().all(|b| b.is_ascii_digit());
-    let own = w.stashes[..] == ["push"];
-    match named {
-        None if own => Some(
-            standing()
-                .first()
-                .and_then(|s| brought(s))
-                .unwrap_or_default(),
-        ),
-        None if w.stashes.is_empty() => brought("stash@{0}"),
-        Some(name) if w.stashes.is_empty() || !numbered(name) => brought(name),
-        _ => Some(
-            standing()
-                .iter()
-                .filter_map(|s| brought(s))
-                .flatten()
-                .collect(),
-        ),
-    }
 }
 
 // The tracked files of `specs`, asked where `at` stands, that hold the marker's words; with `--untracked` in `also`, those git neither tracks nor

@@ -4,8 +4,8 @@
 // `README_OK` with a reason that quotes the GM's authorization is the escape.
 //
 // Judged: the file a file tool names, and a Bash command's write targets as `l7r_tree_walk::tree`'s walk finds them, with the files that
-// a `git rm`, `mv`, `checkout`, `restore`, `clean` or `merge-file` names (`by_git`), and those either
-// reaches through a directory (`by_dir`). A README written in
+// a `git rm`, `mv`, `checkout`, `restore`, `clean` or `merge-file` names (`by_git`), those either
+// reaches through a directory (`by_dir`), and those a merge, a patch or a stash brings (`by_merge`). A README written in
 // the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it. A name the command
 // merely holds (a copy's source, a sed script, a heredoc's text, a Python string's text) is not, nor is a README outside the tree (a
 // scratch file, or a scratch repository of its own), by either route. A README whose name or place a script builds is told after the
@@ -14,6 +14,7 @@
 mod after;
 mod by_dir;
 mod by_git;
+mod by_merge;
 mod by_tree;
 
 use std::path::Path;
@@ -44,13 +45,13 @@ fn re(pattern: &str) -> Regex {
 }
 
 static FILE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(^|/)README(\.[A-Za-z0-9]+)?$"));
-// A command that can take a directory's files with it, naming none of them.
+// A command that can take a directory's files with it, or have git bring some, naming none of them.
 static TAKES: Lazy = Lazy::new(
     |t| {
-        let words = ["rm", "mv", "clean", "checkout", "restore"];
+        let words = ["rm", "mv", "clean", "checkout", "restore", "git"];
         words.iter().any(|w| t.contains(w))
     },
-    || re(r"\b(?:rm|mv|clean|checkout|restore)\b"),
+    || re(r"\b(?:rm|mv|clean|checkout|restore|merge|pull|cherry-pick|revert|apply|am|stash)\b"),
 );
 // A command that can bring a directory's files with it, or delete those it finds (`by_tree`).
 static BRINGS: Lazy = Lazy::new(
@@ -552,7 +553,8 @@ fn command_hit(
         .targets
         .iter()
         .find_map(|t| written(t, tree).or_else(|| by_dir::hit(t, main, &made, tree)))
-        .or_else(|| walk.gits.iter().find_map(|run| by_git::hit(run, tree)));
+        .or_else(|| walk.gits.iter().find_map(|run| by_git::hit(run, tree)))
+        .or_else(|| by_merge::hit(cmd, (standing, home), &walk.gits, tree));
     // a shell's `-c` program is one word to the walk, which blanks it: its own writes are walked where the shell stands
     found.or_else(|| {
         programs(cmd)

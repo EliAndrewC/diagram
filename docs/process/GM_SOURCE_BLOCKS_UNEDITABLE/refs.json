@@ -10,6 +10,10 @@
       "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept"
     },
     {
+      "file": "rust/guard/shared/hooks/src/brought.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/reach.rs",
       "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused, README_WRITTEN_BY_GM.readme_refused"
     },
@@ -112,6 +116,8 @@
     "docs/process/claims-index.json",
     "rust/guard/shared/base/src/escape/edit.rs",
     "rust/guard/shared/base/src/escape/made.rs",
+    "rust/guard/shared/hooks/src/brought.rs",
+    "rust/guard/shared/hooks/src/brought/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/reach.rs",
     "rust/guard/shared/tree_walk/src/tree/written.rs",
     "rust/guard/shared/tree_walk/src/tree/written/git_writes.rs",
@@ -232,6 +238,14 @@
     {
       "file": "rust/guard/shared/base/src/escape/made.rs",
       "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.blocks_kept"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/brought.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/brought/tests.rs",
+      "rule": "GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/reach.rs",

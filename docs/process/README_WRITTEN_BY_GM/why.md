@@ -18,7 +18,15 @@ people, so changing one is not a session's to do.
   by its own dry run and `find` by a search that only prints, so what their patterns leave out passes. One that git ignores where it
   lands passes, and so does a copy that leaves the text as it stood. A search is given 10 s (a GUESS), and past it the call is judged by
   what it said so far, since all the guards of a call share one time limit.
-- It falls short in one place. A README that a merge, a patch, a stash or an unpacked archive brings passes: a fault of the
+- One that git brings from a commit, a patch or a stash is named in no word of the call, so git is asked for the files first. A merge or a
+  pick brings what no integration branch (`main`, `develop`, `staging`, here or on a remote) holds yet: what one holds is the GM's own text,
+  and passes. A revert is judged by all it undoes, and a merge by the
+  strategy `ours` by all it merges, since either can take the GM's text away.
+- Where git cannot say beforehand, the call passes: a commit or a stash that a variable names or the same command makes, since most
+  bring no README. A patch that another program makes (`git show x | git apply`), or that `patch` applies, is looked at after, under
+  `script_judged_after`. That look counts no merge or pick, whose commits may be the GM's, so one passed so is not told.
+  The reading of the history is given 10 s (a GUESS), and past it the call is judged by what git said so far.
+- It falls short in one place. A README that an unpacked archive brings passes: a fault of the
   guard. The rule holds there too, and so it does where nothing on the disk tells before the call runs: a README that an `rsync`
   from another host writes, which could only be asked over the network, and one in a directory that the same command makes first.
 

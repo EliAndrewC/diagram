@@ -147,3 +147,15 @@
   misread is a README lost or good work refused. Each copied directory refused: sessions copy directories daily, and hardly any holds a README.
   A merge, a patch, a stash and an unpacked archive mended here too: each is asked in its own way, filed as S2405.
 - **Reopens**: a README of the tree lost by a call the guard passed, or a call held for seconds by the search or the dry run.
+
+## A README that a merge, a patch or a stash brings (S2090)
+
+- **Weighed**: a further attempt after 451 T67, 524 T43, 524 T88, S1466, S2063, S2074 and S2075, not enough because each read the files a call names or the disk holds, and here git alone
+  knows them. For `readme_refused`, a merge refused wherever it changes a README, or only for the commits no integration branch holds; and
+  a source git cannot name yet refused where the tree holds a README, or let through.
+- **Taken**: the second of each. The GM's README reaches a session's tree by a merge of `develop` or `staging`, and must. `git log` names
+  the files of the other commits, `git apply --numstat` a patch's and `git stash show` a stash's. A patch that git cannot read beforehand is
+  looked at after the command (`script_judged_after`); a stash, a pick or a merge is not, since the look would take the GM's own text, put back or brought, for the session's.
+- **Rejected**: every such merge refused: it stops the daily merge of `staging` once the GM adds a README. An unknown source refused, as the
+  source-block guard does: it would stop each merge of a branch a variable names.
+- **Reopens**: a README of the tree lost or brought by a git call the guard passed, or a merge refused for a README of the GM's.

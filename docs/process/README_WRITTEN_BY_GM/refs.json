@@ -78,7 +78,15 @@
       "citation": "// PROCESS: README_WRITTEN_BY_GM.unresolved_refused"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_merge.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/by_tree.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/brought.rs",
       "citation": "// PROCESS: README_WRITTEN_BY_GM.readme_refused"
     },
     {
@@ -110,9 +118,13 @@
     "rust/guard/command_rules/src/guards/readme_hooks/by_dir.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_dir/tests.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_git.rs",
+    "rust/guard/command_rules/src/guards/readme_hooks/by_merge.rs",
+    "rust/guard/command_rules/src/guards/readme_hooks/by_merge/tests.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_tree.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_tree/tests.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
+    "rust/guard/shared/hooks/src/brought.rs",
+    "rust/guard/shared/hooks/src/brought/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/moves.rs",
     "rust/guard/shared/tree_walk/src/tree/options.rs",
     "rust/guard/shared/tree_walk/src/tree/reach.rs",
@@ -138,6 +150,10 @@
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
       "name": "S2075"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "S2090"
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
@@ -202,6 +218,10 @@
     {
       "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
       "name": "S2075"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
+      "name": "S2090"
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/measurements/looks.jsonl",
@@ -314,6 +334,22 @@
       "rule": "README_WRITTEN_BY_GM.unresolved_refused"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_merge.rs",
+      "rule": "README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_merge/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_merge/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.script_judged_after"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_merge/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.tree_bounds"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/by_tree.rs",
       "rule": "README_WRITTEN_BY_GM.readme_refused"
     },
@@ -340,6 +376,14 @@
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
       "rule": "README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/brought.rs",
+      "rule": "README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/brought/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.readme_refused"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/moves.rs",

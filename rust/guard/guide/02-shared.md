@@ -64,3 +64,4 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 | `shared/tree_walk/src/tree/git_run.rs` | `Walk::gits` (523 T59): each git command with the repository it lands in |
 | `shared/tree_walk/src/tree/py_c/files.rs` | `changes_files` (S2340): whether a Python program could change a file at all, asked by make-only before the files its literals name - a word of a printed text, a git of its own that writes no tree and a string's `replace` are no writes |
 | `shared/hooks/src/after_script.rs` | the look after a script, for the guard-file, README and gm-assistant guards (S1399, S2063): a mark before (`Look::before`), git asked after which files changed (`Look::after`) |
+| `shared/hooks/src/brought.rs` | the files a stash holds, asked of git before a `git stash pop` or `apply`, for the source-block and README guards (S2090) |

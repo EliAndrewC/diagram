@@ -45,6 +45,26 @@
     },
     {
       "kind": "looks",
+      "task": "S2090",
+      "rule": "readme_refused",
+      "figures": {
+        "works": {
+          "by_hand": "the session: READMEs of the tree that a git merge, pull, cherry-pick, revert, apply, am or stash of the transcripts' Bash calls since the landing brought or took, held by no integration branch, with no README_OK and not refused; 0 on 2026-12-28, when no README is tracked, above 0 is a miss",
+          "no_command": "what a git call brought is read from its transcript",
+          "ongoing": true
+        },
+        "unbroken": {
+          "by_hand": "the session: refusals by make guard-log GUARD=readme EVENT=blocked FULL=1 whose README is one 'which git ... brings' and that brought no README, or one an integration branch holds; above 0 since S2090 landed is a miss",
+          "no_command": "whether the refused call brought the README is read from the call"
+        },
+        "used": {
+          "by_hand": "the session: git merge, pull, cherry-pick, revert, apply, am and stash pop calls in the same transcripts, each of which the guard asks git about; below 1 is a miss",
+          "no_command": "no log counts the calls that pass"
+        }
+      }
+    },
+    {
+      "kind": "looks",
       "task": "S2075",
       "rule": "readme_refused",
       "figures": {
@@ -66,7 +86,7 @@
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/command_rules/src/guards/readme_hooks/after.rs tells a README that a script left changed"},
-    {"kind": "tool", "what": "rust/guard/command_rules/src/guards/readme_hooks.rs refuses a README written or removed in the tree, by a file tool or a Bash command"}
+    {"kind": "tool", "what": "rust/guard/command_rules/src/guards/readme_hooks.rs refuses a README written, removed or brought by git in the tree, by a file tool or a Bash command"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the READMEs tracked in the tree, those added since the last run, and the readme rows of make guard-log with whether each refused call wrote or removed a README of the tree, by the commands in a run's commands.txt"}

@@ -193,6 +193,14 @@ in_p "a place the walk cannot resolve fails closed"            blocked "$(bash_a
 in_p "a commit message naming clone, then the logged cp"       ok "$(bash_at "git commit -qm 'the clone step' && cp rust/guard/command_rules/src/guards/readme_hooks.rs /tmp/t58/readme.keep" "$LW_COORD")"
 # the corpus's shape (2026-11, twice): a scratch clone of a bare repository of its own, in a mktemp directory
 in_p "a README in a scratch clone the same command makes"      ok "$(bash_at "d=\$(mktemp -d -p $P) && cd \$d && git init -q --bare remote.git && git clone -q remote.git seed; cd seed; echo seed > README" "$LW_COORD")"
+# git is asked for what a merge, a patch or a stash brings, since the command names none of it (S2090)
+echo x > "$P/t58/wt/README.md"; g -C "$P/t58/wt" stash -u
+in_p "a README that a stash brings"                            blocked "$(bash_at "git stash pop" "$P/t58/wt")"
+in_p "... that a patch in the command brings"                  blocked "$(bash_at "$(printf "git apply <<'E'\n--- /dev/null\n+++ b/README.md\n@@ -0,0 +1 @@\n+x\nE")" "$P/t58/wt")"
+echo x > "$P/t58/wt/README.md"; g -C "$P/t58/wt" add README.md; g -C "$P/t58/wt" commit -m x; theirs=$(git -C "$P/t58/wt" rev-parse HEAD)
+g -C "$P/t58/wt" checkout --detach HEAD~1
+in_p "... that a merge brings"                                 blocked "$(bash_at "git merge $theirs" "$P/t58/wt")"
+in_p "a merge of the branch it stands on"                      ok "$(bash_at "git merge develop main" "$P/t58/wt")"
 in_p "a README in a scratch repository of its own"             ok "$(bash_at "cd $P/scratch && printf 'x\n' > README && git add README" "$LW_COORD")"
 in_p "a README in a directory in no repository"                ok "$(bash_at "echo x > $P/plain/README.md" /tmp)"
 in_p "a file tool's README in the scratch repository"          ok "$(tool_ev Write "$P/scratch/README.md")"
