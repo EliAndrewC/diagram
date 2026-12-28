@@ -159,6 +159,10 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
       "name": "tests/hooks"
     },
     {
@@ -196,6 +200,14 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
       "name": "S2161"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "S2336"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "S2371"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
@@ -311,6 +323,10 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
       "name": "tests/hooks"
     },
     {
@@ -336,6 +352,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
       "name": "S2161"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "S2371"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",

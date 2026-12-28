@@ -108,7 +108,8 @@ pub(super) fn group(pattern: &Regex, text: &str) -> Option<String> {
 
 type Table = BTreeMap<String, Vec<(String, Vec<Token>)>>;
 
-// Module to (target, recipe tokens) for every one-line `$(RUN).<module>` recipe, and for a `$(SWITCH)` one as `switches`.
+// Module to (target, recipe tokens) for every one-line `$(RUN).<module>` recipe, and for a `$(SWITCH)` one as `switches`. A recipe that
+// builds no tool for its read opens with `$(UNBUILT)`, environment settings alone, so it is stepped over (S2371).
 pub(super) fn wrapped_modules(text: &str) -> Table {
     let mut out: Table = BTreeMap::new();
     for (target, lines) in recipes(text) {
@@ -116,6 +117,9 @@ pub(super) fn wrapped_modules(text: &str) -> Table {
             continue;
         };
         let line = only.trim_start_matches('@');
+        let line = line
+            .strip_prefix("$(UNBUILT)")
+            .map_or(line, str::trim_start);
         let (module, rest) = if let Some(rest) = line.strip_prefix("$(SWITCH)") {
             ("switches".to_owned(), rest.to_owned())
         } else if let Ok(Some(m)) = RUN_LINE.captures(line) {

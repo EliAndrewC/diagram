@@ -255,6 +255,27 @@ fn the_recipes_are_read_as_make_writes_them() {
     assert!(table.contains_key("switches") && !table.contains_key("x"));
 }
 
+// A recipe that opens with `$(UNBUILT)` is read as the same recipe without it, through `$(RUN)` and `$(SWITCH)` alike: unread, the guard
+// would say that no make target wraps the entry point.
+#[test]
+fn a_recipe_that_runs_unbuilt_wraps_its_entry_point_all_the_same() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten.
+    let unbuilt = "ci-status:\n\t@$(UNBUILT) $(RUN).ci status $(ARGS)\nswitches:\n\t@$(UNBUILT) $(SWITCH) show\nother:\n\t$(UNBUILT) echo hi\n";
+    assert_eq!(
+        wrapped_modules(unbuilt),
+        wrapped_modules(&unbuilt.replace("$(UNBUILT) ", ""))
+    );
+    for (cmd, want) in [
+        (
+            "python3 -m l7r.diagram.ci status --route",
+            "make ci-status ARGS=\"--route\"",
+        ),
+        ("python3 -m l7r.diagram.switches show", "make switches"),
+    ] {
+        assert_eq!(wrapped(cmd, unbuilt).as_deref(), Ok(want));
+    }
+}
+
 // The scan names the target the pattern it replaced named, on each of this repository's Makefile lines and on each near miss.
 #[test]
 fn a_target_line_is_read_as_the_pattern_read_it() {

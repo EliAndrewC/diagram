@@ -206,3 +206,15 @@
 - **Rejected**: a wider search in place of the run, which finds only the spellings somebody thought of.
 - **Reopens**: a suite found red on the refusal again.
 - **Measurements**: every suite run once on 2026-12-28 by `make hooks-test SUITE=`: 5 red, 2 of them on the refusal; the 5 green after.
+
+## A recipe that runs unbuilt is still a wrapper (2026-12-28, S2371)
+
+- **Weighed**: a first attempt at a fault S2336 brought: `make switches` opens with `$(UNBUILT)` since, the reader knew a wrapping recipe
+  by its first word, and the guard named no target for `l7r.diagram.switches`. The reader passing over the variable, against the recipe
+  written another way.
+- **Taken**: the first, `entry_point_rewritten` unchanged: the variable is passed over before `$(RUN)` and `$(SWITCH)` alike.
+- **Rejected**: the variable taken out of the recipe, which would bring back the search for a build that S2336 took away; passing over any
+  variable, which would read a recipe that does something else first as a plain wrapper.
+- **Reopens**: a one-line recipe that wraps an entry point and opens with another variable.
+- **Measurements**: one of the recipes in `Makefile` and `scripts/make/` opens so, `switches` (method: a grep for `$(RUN)` and `$(SWITCH)`,
+  every hit read, 2026-12-28).
