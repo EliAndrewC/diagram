@@ -22,11 +22,16 @@ pub fn dir(common: &Path) -> PathBuf {
 // The warning's file for the tree `holder` holds (`501 T24`, as `builder_pool::Tree::holder` names it).
 #[must_use]
 pub fn file(common: &Path, holder: &str) -> PathBuf {
+    dir(common).join(named(holder))
+}
+
+// The name of a file kept for the tree `holder` holds.
+pub(crate) fn named(holder: &str) -> String {
     let name: String = holder
         .chars()
         .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
         .collect();
-    dir(common).join(format!("{name}.json"))
+    format!("{name}.json")
 }
 
 #[cfg(test)]

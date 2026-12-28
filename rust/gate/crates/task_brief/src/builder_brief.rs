@@ -865,7 +865,9 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
         } else {
             earlier.as_ref().map(|t| handoffs::go_on(&common, t))
         };
-        let after = went.unwrap_or_default() + &ruled;
+        let went = went.unwrap_or_default();
+        let left = handoffs::notes(&common, held_key, held_tasks, &went);
+        let after = went + &left + &ruled;
         block.replacen('\n', &format!("\n{after}"), 1)
     };
     reply(

@@ -87,6 +87,10 @@
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.notes_named"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.source_notes_named"
     },
     {
@@ -310,6 +314,10 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "S1884"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "451 T334"
     },
     {
@@ -455,6 +463,10 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "528 T55"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "529 T01"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history/01.md",
@@ -707,6 +719,10 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
       "name": "S1220"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "S1884"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements.jsonl",
@@ -2948,6 +2964,10 @@
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.notes_named"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/handoffs.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.source_notes_named"
     },
     {
@@ -2977,6 +2997,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/again.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/again.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.notes_named"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/alive.rs",

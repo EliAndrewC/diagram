@@ -213,3 +213,11 @@
 - **Measurements**: found by reading, and shown by a test that failed on the old code. No such dispatch is on record: none of the 44
   refusals `make guard-log` lists from 2026-12-01 to 12-26, nor of the first rows of the 23,308 agent transcripts kept since 2026-11-16.
 - **Reopens**: a builder's own brief that opens with those words, which would then be held by nothing.
+
+## 2026-12-28: notes written before the hold are named (S1884)
+
+- **Weighed**: the first attempt at this. A brief named only what was written since its tree was taken, so the notes of 529 T01's builder were
+  not in the brief of its repair r729, made after the tree's release. Every file of the task older than the hold could be named, or its notes alone.
+- **Rejected**: every file: a handoff of an earlier hold tells of a tree that is gone.
+- **Taken**: `notes_named`, for a task's brief and a repair's.
+- **Reopens**: a builder misled by notes its task has outgrown.

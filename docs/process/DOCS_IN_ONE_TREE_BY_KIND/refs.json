@@ -247,14 +247,6 @@
       "name": "S2195"
     },
     {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "503 T69"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "503 T74"
-    },
-    {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
       "name": ".tooling/logs/setting-trials.jsonl"
     },
@@ -325,14 +317,6 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
       "name": "S2195"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
-      "name": "503 T69"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
-      "name": "503 T74"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/units.py",

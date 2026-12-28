@@ -19,6 +19,9 @@ A lane repair's builder starts in a tree that holds what is to be mended, whatev
   applied after it. Not so for a repair that merges or reverts, nor over a commit of the builder's own.
   A brief killed while it carries the work, here or for `grown_for_joined_change`, loses none of it: asked again, it puts the tree back as it
   stood and starts over.
+- `told_at_next_call`: where the run list's builder is at work on a task as its repair is filed, that builder's next Bash call says so,
+  once, with the brief to run, and no second builder is started. A repair that merges or reverts goes to the session, as before. Until
+  that builder takes the repair up or ends, the watchdog reads the repair as waiting, not as in work.
 
 No escape. Instead, where an apply or a tool failed outright: mend what the refusal names, then brief the repair again. For
 `plain_hold_handed_out_again`, a hold that carries work: hand it in with `make builder-done`, or let it go with `make builder-tree-release`, then

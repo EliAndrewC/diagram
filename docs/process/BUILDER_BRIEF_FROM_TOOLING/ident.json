@@ -18,6 +18,22 @@
     }
   ],
   "triggers": [
+    {
+      "kind": "looks",
+      "task": "S1884",
+      "rule": "notes_named",
+      "figures": {
+        "works": {
+          "by_hand": "the session: briefs of the week of a task with a -notes.md in l7r-handoffs older than the brief, whose block does not name it; above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: reports of the week saying the notes their brief named were out of date and misled them; above 0 is a miss"
+        },
+        "used": {
+          "by_hand": "the session: briefs of the week with a NOTES FOR YOU line; below 1 is a miss"
+        }
+      }
+    },
     {"kind": "looks", "task": "S1220", "rule": "builders_only", "figures": {"works": {"by_hand": "the session: refusals in make guard-log GUARD=builder-brief EVENT=blocked FULL=1 whose prompt opens 'Run the claims round'; 0 of 44 from 2026-12-01 to 12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: builders whose own brief, by the first row of their transcript, opens 'Run the claims round', so that no guard knows them; 0 on 2026-12-26, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: agent transcripts whose first row opens 'Run the claims round'; 0 of 23,308 on 2026-12-26, below 1 at the third look is a miss: the exception serves no dispatch"}}},
     {
       "kind": "event",

@@ -186,7 +186,8 @@ fn an_ejected_task_s_repair_is_refused_by_name_until_its_tree_is_briefed_with_it
     );
 }
 
-// T01 EJECTED WHILE ITS BUILDER WORKS: the builder the runner launched into the tree is refused its hand-in, runs the brief that refusal
+// T01 EJECTED WHILE ITS BUILDER WORKS: the builder the runner launched into the tree is told of the repair as the tier owes it, with no second one
+// started and the watchdog calling the repair waiting. It is refused its hand-in, runs the brief that refusal
 // names on its own tree, keeps the tree and its work, and hands in the repair, which ticks T01. No second builder is briefed.
 #[test]
 fn a_builder_whose_task_is_ejected_takes_up_the_repair_in_its_tree_and_hands_it_in() {
@@ -208,25 +209,70 @@ fn a_builder_whose_task_is_ejected_takes_up_the_repair_in_its_tree_and_hands_it_
         ..l7r_gate_task_tree::world::staged(home)
     };
     let put = l7r_gate_core::ci::fixtures::put;
-    let line = json!({"utc": "2026-12-26T07:07:35Z", "tree": w.tree, "pid": 4242, "marker": "run-900-T01", "agent_log": "/l/a.log"});
+    // the tier reads the kernel's own processes, so its builder is a real one that sleeps
+    let mut at_work = std::process::Command::new("sleep")
+        .arg("60")
+        .env("L7R_LANE_AGENT", "run-900-T01")
+        .spawn()
+        .unwrap();
+    let pid = at_work.id();
+    let line = json!({"utc": "2026-12-26T07:07:35Z", "tree": w.tree, "pid": pid, "marker": "run-900-T01", "agent_log": "/l/a.log"});
     put(
         &w.common,
         "l7r-lane/agents/launched.jsonl",
         &format!("{line}\n"),
     );
-    put(&env.proc, "4242/stat", "4242 (claude) S 1 1\n");
-    put(&env.proc, "4242/environ", "L7R_LANE_AGENT=run-900-T01\0");
+    told_of(&w, &repair);
+    at_work.kill().unwrap();
+    at_work.wait().unwrap();
+    put(
+        &env.proc,
+        &format!("{pid}/stat"),
+        &format!("{pid} (claude) S 1 1\n"),
+    );
+    put(
+        &env.proc,
+        &format!("{pid}/environ"),
+        "L7R_LANE_AGENT=run-900-T01\0",
+    );
     let me = std::process::id();
     put(
         &env.proc,
         &format!("{me}/stat"),
-        &format!("{me} (l7r-gate) S 4242 1\n"),
+        &format!("{me} (l7r-gate) S {pid} 1\n"),
     );
     let ask = ["T01", FEATURE, "fix", "", "", "", "", "", &repair].map(str::to_owned);
     let briefed = l7r_gate_task_brief::builder_brief::hinted(&ask, &w.tree, &env, "", false);
     assert_eq!(briefed.code, 0, "{}", briefed.stderr);
+    let stands = l7r_gate_lane_watch::watchdog::idle::live::repair(&w.common, &repair);
+    assert_eq!(stands, l7r_gate_lane_watch::watchdog::idle::Repair::Worked);
     handed(&hand_in_as(&w, "T01", FEATURE));
     assert!(w.ticked_at(STAGING, "T01"));
+}
+
+// The tier owes `repair` while the run list's builder works on T01 in the tree: that builder is left the word with the brief to run, no
+// session is woken, and the watchdog reads the repair as waiting for it.
+fn told_of(w: &World, repair: &str) {
+    use l7r_gate_lane_dispatch::dispatch::builder::tier::owe;
+    let sent = json!({"utc": "2026-12-26T07:07:35Z", "event": "move", "move": "run-dispatch", "task": "900 T01", "agent_log": "/l/a.log", "builder": w.tree});
+    let log = l7r_text::names::lane_dir(&w.common).join(l7r_text::names::LANE_LOG);
+    let was = std::fs::read_to_string(&log).unwrap();
+    std::fs::write(&log, format!("{was}{sent}\n")).unwrap();
+    let fields = json!({"id": "check-1", "why": "check-red", "repair": repair, "line": "red"});
+    assert_eq!(owe(&w.common, &|_| None, &fields), Ok(None));
+    let owed = l7r_lane::lane_log::lines_of(&log).pop().unwrap();
+    assert_eq!(owed[l7r_lane::lane_wake::INFO], true, "{owed}");
+    let note = std::fs::read_to_string(l7r_lane_facts::repair_note::file(&w.common, "900 T01"));
+    let note: serde_json::Value = serde_json::from_str(&note.unwrap()).unwrap();
+    assert_eq!(note["marker"], "run-900-T01");
+    let brief = note["brief"].as_str().unwrap();
+    assert!(brief.ends_with(&format!("REPAIR={repair}")), "{brief}");
+    let stands = l7r_gate_lane_watch::watchdog::idle::live::repair(&w.common, repair);
+    let said = format!("{stands:?}");
+    assert!(
+        said.contains("Unworked(\"it waits for the builder of 900 T01 in "),
+        "{said}"
+    );
 }
 
 // T01 EJECTED, ITS RUN-LIST BUILDER ENDED WITH THE HAND-IN REFUSED, its work left uncommitted in the tree: once the runner logs that end the

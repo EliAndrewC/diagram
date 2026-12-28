@@ -41,9 +41,14 @@
 // outlives a runner that is stopped or killed before the brief, and the next runner's first sweep takes it up. Anywhere else, where no
 // thread would take it up, `owe` briefs the repair itself.
 //
+// A repair of a task whose own run-list builder is still at work starts no second one: that builder is told of it ([`told`]), and takes it
+// up in its tree.
+//
 // DECISION: three lines start no builder here. An ejection attached to a develop red's repair already filed stays the session's,
 // since that repair's builder may be running on a brief that did not name this change. A change the tripwire holds has no repair;
 // it is the round arbiter's. A red the tier cannot eject has none either (`red/stuck.rs`).
+
+mod told;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -206,6 +211,13 @@ fn owe_in(
     let proc = &crate::dispatch::proc();
     if let Some(d) = one_path::at_work(common, proc, &repair) {
         one_path::yielded(&mut v, &d);
+        let now = l7r_gate_core::record::repo::utc_now();
+        log::append(common, &now, "owed", &v)?;
+        return Ok(None);
+    }
+    if let Some(said) = told::tell(common, proc, &repair) {
+        v["line"] = json!(format!("{line} - {said}"));
+        v[l7r_lane::lane_wake::INFO] = json!(true);
         let now = l7r_gate_core::record::repo::utc_now();
         log::append(common, &now, "owed", &v)?;
         return Ok(None);

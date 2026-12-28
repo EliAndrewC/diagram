@@ -60,6 +60,8 @@
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/why.md",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
+    "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
+    "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/why.md",
     "docs/process/audits/builder-memory-cap.md",
@@ -100,6 +102,10 @@
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/ident.json",
       "name": "rust/guard/shared/lane_facts/src/tree_memory.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_MEMORY_WARNED/ident.json",
+      "name": "tests/hooks/test-builder-memory-hooks.sh"
     },
     {
       "file": "docs/process/BUILDER_MEMORY_WARNED/measurements/2026-12-24/501-t24-builder-memory/out.txt",

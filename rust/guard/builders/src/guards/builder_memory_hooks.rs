@@ -5,6 +5,13 @@
 // The memory sampler finds the crossing and writes the warning (`l7r_lane_facts::tree_memory`). This guard only prints it, once, and
 // removes it, so it reads one small file a call. It refuses nothing, and speaks to the tree's own builder alone. A foreground call
 // that runs away is told of as it ends, since nothing reaches a builder in the middle of its call.
+//
+// It carries the lane's word the same way ([`repair`]): a repair filed for the builder's own task while it works
+// (`l7r_lane_facts::repair_note`), which it would otherwise learn of only when its hand-in is refused.
+
+mod repair;
+
+use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
@@ -27,31 +34,50 @@ pub const GUARD: Guard = Guard {
 
 // PROCESS: BUILDER_MEMORY_WARNED.warned_at_next_call
 pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let Some(text) = warning(&event.input) else {
+    let Some((common, holder)) = held(&event.input) else {
         return Vec::new();
     };
-    fire(
-        "builder-memory",
-        "reminded",
-        &text,
-        "tree-past-cap",
-        &event.input,
-        session,
-    );
-    vec![Answer::Notice(text)]
+    let said = [
+        (warning(&common, &holder), "tree-past-cap"),
+        (repair::noted(&common, &holder), "repair-filed"),
+    ];
+    let mut out = Vec::new();
+    for (text, rule) in said {
+        let Some(text) = text else { continue };
+        fire(
+            "builder-memory",
+            "reminded",
+            &text,
+            rule,
+            &event.input,
+            session,
+        );
+        out.push(Answer::Notice(text));
+    }
+    out
+}
+
+// The git common directory and the holder of the tree of the builder behind `input`.
+fn held(input: &Value) -> Option<(PathBuf, String)> {
+    let tree = tree_of(input)?;
+    let common = layout::common_dir(&tree)?;
+    let pool = builder_pool::read(&common);
+    let holder = pool.iter().find(|t| realpath(&t.tree) == tree)?.holder();
+    Some((common, holder))
+}
+
+// The record standing in `file`, taken away as it is read.
+fn taken(file: &Path) -> Option<Value> {
+    let said = serde_json::from_str(&std::fs::read_to_string(file).ok()?).ok()?;
+    let _ = std::fs::remove_file(file);
+    Some(said)
 }
 
 // PROCESS: BUILDER_MEMORY_WARNED.own_builder_alone
 // PROCESS: BUILDER_MEMORY_WARNED.once_a_crossing
-// The warning standing for the tree of the builder behind `input`, taken away as it is read.
-fn warning(input: &Value) -> Option<String> {
-    let tree = tree_of(input)?;
-    let common = layout::common_dir(&tree)?;
-    let pool = builder_pool::read(&common);
-    let held = pool.iter().find(|t| realpath(&t.tree) == tree)?;
-    let file = tree_memory::file(&common, &held.holder());
-    let said: Value = serde_json::from_str(&std::fs::read_to_string(&file).ok()?).ok()?;
-    let _ = std::fs::remove_file(&file);
+// The warning standing for the tree `holder` holds, taken away as it is read.
+fn warning(common: &Path, holder: &str) -> Option<String> {
+    let said = taken(&tree_memory::file(common, holder))?;
     let largest = match field(&said, "pid") {
         "" => String::new(),
         pid => format!(

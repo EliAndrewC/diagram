@@ -112,3 +112,19 @@
 - **Rejected**: the hand-in taught to pass over such a branch: a release and the next handout ask for the recorded start too.
 - **Taken**: the start recorded again at the commit the tree was moved to, whatever brief had held it.
 - **Reopens**: a grown hold's hand-in refused over its own task branch.
+
+## A builder at work is told of its task's repair (2026-12-28, S1884)
+
+- **Weighed**: a further attempt after S1887, S1895, 501 T71, 477 T104 and S2093, not enough because other: the last three each mended one place where a repair
+  nobody was on read as in work, a builder's end or a task no tree held, and not a builder on an older brief. The first two let the repair be taken up, by the builder at its refused hand-in or
+  by the next one after its end, and neither told the builder. r729 was filed at 07:21Z on 2026-12-26, and its task's builder worked on until
+  07:52Z. Three ways to tell it: stopped and started again on the repair, a word at its next Bash call, or its hand-in's refusal alone.
+- **Rejected**: stopped and started again, as a joined ejection's builder is: that one works on the repair already, while this one's reading of its
+  task would be lost.
+- **Rejected**: the refusal alone: changes wait on the repair for as long as the builder still works.
+- **Rejected**: the guard asking the lane's log for a repair at each call: two logs parsed at every Bash call of every builder.
+- **Taken**: `told_at_next_call`. The path that filed the repair writes a small file, and the guard that prints the memory warning prints it. It names
+  the builder's own marker, so a later builder of the same hold never reads it.
+- **Taken**: the watchdog reads a repair as in work only where the last brief of its task's tree names it. Read as in work, r729 was a promotion
+  held on purpose, and 18 changes waited with nothing said.
+- **Reopens**: a builder that is told and works on without the brief, or a word read by a builder it was not written for.

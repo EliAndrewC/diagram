@@ -62,3 +62,65 @@ fn a_tree_is_left_by_the_run_list_once_its_builder_s_end_is_logged_and_no_other_
     .unwrap();
     assert!(!left(&[&sent, &end], &[&plain]));
 }
+
+// Would catch: a repair called in work while its task's builder has never heard of it; a word left for a builder that cannot take the repair
+// up (the session's, the repair's own, one that is gone); and the tree of another task, or a free one, read as the repair's.
+// Asserts REPAIR_TREE_AT_ITS_REF.told_at_next_call.
+#[test]
+fn a_repair_waits_behind_a_brief_that_does_not_name_it_and_only_a_living_run_list_builder_can_take_it_up(
+) {
+    let dir = TempDir::new("handout-behind");
+    let common = dir.path().join(".git");
+    let proc = dir.path().join("proc");
+    let r = Repair {
+        id: "r1".to_owned(),
+        key: "477".to_owned(),
+        tasks: vec!["T656".to_owned()],
+        ..Repair::default()
+    };
+    let put = |file: &Path, text: String| {
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, text).unwrap();
+    };
+    let hold = |task: &str| {
+        let held = json!({"trees": [{"tree": "/p/b2", "feature": "477", "tasks": [task], "since": "2026-12-17T11:12:23Z"}]});
+        put(&common.join(l7r_text::builder_pool::FILE), held.to_string());
+    };
+    let log = |l: &Value| put(&common.join(l7r_text::names::POOL_LOG), format!("{l}\n"));
+    let sent = moved(
+        DISPATCHED,
+        "2026-12-17T11:15:32Z",
+        "477 T656",
+        "/l/a.log",
+        "/p/b2",
+    );
+    let lane = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
+    put(&lane, format!("{sent}\n"));
+    process(&proc, 41, "run-477-T656");
+    let launched = json!({"tree": "/p/b2", "pid": 41, "marker": "run-477-T656"});
+    put(
+        &l7r_lane_facts::launched::path(&common),
+        format!("{launched}\n"),
+    );
+    let plain = brief("2026-12-17T11:12:24Z", "/p/b2");
+    log(&plain);
+    hold("T9");
+    assert_eq!(waits_behind(&common, &r), None);
+    assert!(can_take_up(&common, &proc, &r).is_none());
+    hold("T656");
+    assert!(waits_behind(&common, &r).is_some());
+    let (t, by) = can_take_up(&common, &proc, &r).unwrap();
+    assert_eq!((t.holder().as_str(), by.pid), ("477 T656", 41));
+    assert!(can_take_up(&common, &dir.path().join("none"), &r).is_none());
+    for (field, of, behind) in [
+        ("hand", json!(true), true),
+        ("repair", json!("r2"), true),
+        ("repair", json!("r1"), false),
+    ] {
+        let mut other = plain.clone();
+        other[field] = of;
+        log(&other);
+        assert_eq!(waits_behind(&common, &r).is_some(), behind, "{other}");
+        assert!(can_take_up(&common, &proc, &r).is_none(), "{other}");
+    }
+}

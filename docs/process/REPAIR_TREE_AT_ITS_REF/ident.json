@@ -4,6 +4,23 @@
   "triggers": [
     {
       "kind": "looks",
+      "task": "S1884",
+      "rule": "told_at_next_call",
+      "figures": {
+        "works": {
+          "by_hand": "the session: owed lines of the week in l7r-lane/lane.jsonl saying a builder 'is told at its next Bash call', with no brief of that repair in builder-pool.log within 15 minutes; above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: repairs told so and still open an hour after that builder's end with no brief; above 0 is a miss",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: owed lines of the month saying a builder 'is told at its next Bash call'; below 1 is a miss (3 of the 76 repairs filed from 2026-12-21 to 12-28 met a builder at work on their task)"
+        }
+      }
+    },
+    {
+      "kind": "looks",
       "task": "S1207",
       "rule": "conflict_handed_out",
       "figures": {
@@ -43,6 +60,10 @@
   "enforcement": [
     {
       "kind": "tool",
+      "what": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/told.rs writes the word for a builder at work, and rust/guard/builders/src/guards/builder_memory_hooks/repair.rs prints it"
+    },
+    {
+      "kind": "tool",
       "what": "rust/gate/crates/task_brief/src/builder_brief/taking.rs asks for the start and the changes, and rust/gate/crates/task_tree/src/builder_tree/ (keep.rs, rehand.rs, grow.rs) applies them, hands a plain hold out again, keeps the tree of a builder that takes up its own repair and grows a hold a later change joined"
     }
   ],
@@ -52,5 +73,10 @@
       "what": "the briefs that named a repair, and those made over a tree a plain brief had held, counted by the script in a run's commands.txt"
     }
   ],
-  "untested_by_design": []
+  "untested_by_design": [
+    {
+      "tests": "tests/hooks/test-builder-memory-hooks.sh",
+      "why": "BUILDER_MEMORY_WARNED's rules; the section on a filed repair names its own"
+    }
+  ]
 }

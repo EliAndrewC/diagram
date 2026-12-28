@@ -39,6 +39,28 @@ pub(super) fn sources_of(common: &Path, key: &str, bundle: &[String]) -> Option<
     notes.is_file().then_some(notes)
 }
 
+// The line naming the notes an earlier builder of feature `key`'s `tasks` left for the next (`<feature>-<task>-notes.md` beside the
+// handoffs), whatever hold it wrote them in: a repair's builder, or the task's after a release, has a hold of its own. Those that `said`, the
+// lines before this one, names already are left out; none left, no line. A task of another feature is `<feature>:<task>`.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.notes_named
+pub(super) fn notes(common: &Path, key: &str, tasks: &[String], said: &str) -> String {
+    let named: Vec<String> = tasks
+        .iter()
+        .map(|t| t.split_once(':').unwrap_or((key, t)))
+        .map(|(f, t)| common.join(format!("l7r-handoffs/{f}-{t}-notes.md")))
+        .filter(|p| p.is_file())
+        .map(|p| p.display().to_string())
+        .filter(|p| !said.contains(p))
+        .collect();
+    if named.is_empty() {
+        return String::new();
+    }
+    format!(
+        "NOTES FOR YOU: an earlier builder of this task left them; read them first: {}\n",
+        named.join(", ")
+    )
+}
+
 // The tree feature `key`'s `tasks` hold where an earlier builder was briefed into that hold, by the pool's log; none for a first
 // brief.
 pub(super) fn earlier(key: &str, tasks: &[String], common: &Path) -> Option<Tree> {

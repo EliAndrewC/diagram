@@ -45,5 +45,18 @@ ok says 'took 3.52 GiB of memory at 2026-12-22T21:01:06Z, past the 3 GiB one bui
 ok says 'pid 2064924'
 run a1 PostToolUse; ok silent
 
+# --- a repair filed for the builder's task: said once, to the builder it was written for
+# Asserts REPAIR_TREE_AT_ITS_REF.told_at_next_call.
+NOTE="$C/.git/l7r-lane/told/470-T06.json"
+mkdir -p "$(dirname "$NOTE")"
+filed() { jq -nc '{utc:"u",marker:"run-470-T06",repair:"r729",brief:"make builder-brief T=T06 F=470 KIND=fix REPAIR=r729"}' > "$NOTE"; }
+filed
+L7R_LANE_AGENT=run-470-r729 run a1 PostToolUse; ok silent
+filed
+L7R_LANE_AGENT=run-470-T06 run a1 PostToolUse
+ok says 'the lane filed repair r729 for your task'
+ok says 'make builder-brief T=T06 F=470 KIND=fix REPAIR=r729'
+L7R_LANE_AGENT=run-470-T06 run a1 PostToolUse; ok silent
+
 echo "test-builder-memory-hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

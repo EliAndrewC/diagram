@@ -338,7 +338,7 @@ fn lingering(t: &Stand, common: &Path) -> super::super::Built {
 }
 
 // The pool's log `lines`, one JSON line each.
-fn pool(common: &Path, lines: &[serde_json::Value]) {
+pub(super) fn pool(common: &Path, lines: &[serde_json::Value]) {
     let text = lines
         .iter()
         .fold(String::new(), |t, l| t + &l.to_string() + "\n");
@@ -517,7 +517,7 @@ fn a_long_line_is_carried_cut_with_where_the_whole_one_stands() {
 }
 
 // A stand-in builder that lives until ended.
-fn living(dir: &Path) -> String {
+pub(super) fn living(dir: &Path) -> String {
     let stub = dir.join("living");
     stand::script(&stub, "#!/bin/sh\nsleep 30\n");
     stub.to_string_lossy().into_owned()

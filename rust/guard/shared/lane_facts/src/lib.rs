@@ -11,6 +11,7 @@ pub mod hand_over;
 pub mod knobs;
 pub mod launched;
 pub mod ref_names;
+pub mod repair_note;
 pub mod research_boxes;
 pub mod runner;
 pub mod session_proc;

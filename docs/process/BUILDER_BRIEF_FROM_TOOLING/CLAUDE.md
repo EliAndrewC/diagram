@@ -10,6 +10,7 @@ The command, which asks `sized_first`, `mechanism_split` and `built_already_refu
 - `bundle_whole`: `T=a,b` is one brief in one tree, held for every task it names.
 - `block_short`: prints the block, its marker line first, under 2,000 characters; it points to the rules, never quotes them.
 - `source_notes_named`: names the source notes an earlier builder of the task left, to be read before any source.
+- `notes_named`: names the notes an earlier builder of the task left for the next (`<feature>-<task>-notes.md`), whatever hold it left them in.
 
 The guard, on an Agent call, a workflow's `agent()` call whose prompt is a string literal, or a `SendMessage`:
 

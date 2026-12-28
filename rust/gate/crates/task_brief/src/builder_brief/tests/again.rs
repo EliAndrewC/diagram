@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::put;
 use l7r_text::builder_pool::Tree;
 
 use super::{checked, common_of, env, pool_of, run, words, world};
-use crate::builder_brief::handoffs::{earlier, go_on};
+use crate::builder_brief::handoffs::{earlier, go_on, notes};
 
 const WORD: &str = "\nGO ON FROM IT: ";
 
@@ -148,4 +148,27 @@ fn a_handoff_written_as_its_hold_s_second_turned_is_named() {
     handoff(common, "491-T19-old.md", "what is left\n", -1);
     let said = go_on(common, &hold);
     assert!(said.contains("491-T19-late.md. Go on"), "{said}");
+}
+
+// Would catch: notes an earlier builder wrote before this hold left unnamed, as r729's brief left 529 T01's; named twice; or another task's.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.notes_named.
+#[test]
+fn a_first_brief_names_the_notes_left_before_its_hold() {
+    let (dir, root) = world("brief-notes");
+    let e = env(&dir);
+    let common = common_of(&root);
+    handoff(&common, "9001-T01-notes.md", "what is left\n", -60);
+    handoff(&common, "9001-T02-notes.md", "another's\n", -60);
+    let at = common.join("l7r-handoffs/9001-T01-notes.md");
+    let line = format!(
+        "NOTES FOR YOU: an earlier builder of this task left them; read them first: {}\n",
+        at.display()
+    );
+    let first = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
+    assert_eq!(first.stdout.lines().nth(1), Some(line.trim_end()));
+    // a repair of another feature's task, and one the lines before name already
+    let of = |t: &str, said: &str| notes(&common, "468", &[t.to_owned()], said);
+    assert_eq!(of("9001:T01", ""), line);
+    assert_eq!(of("9001:T01", &line), "");
+    assert_eq!(of("T01", ""), "");
 }

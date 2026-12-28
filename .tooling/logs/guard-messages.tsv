@@ -848,6 +848,7 @@ ecacb3e2b8bd725a	BASELINE	101	escalation-hooks	refuse	unreviewed - escalation, i
 ecb2680277cf015a	PASS	645	coordinator-hooks	refuse	name alone, from c75dab1cf0b6abd8, 645 characters: specs/<n>-x -> specs/open/features/<n>-x		BLOCKED: <path> - a spec or plan is drafted by an agent,
 ecfd2918b5c5c575	BASELINE	437	pair-hooks	refuse	unreviewed - pair, its refusals reworded by S96 alone, a family of 11 keys: 164 shown in its busiest 7 days, 114,636 characters at most, under 11 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: this settlement-review would spend its round on work that has not
 ed03dbffe350253b	PASS	816	builder-confine-hooks	refuse	message-check a0260a1e975c40de1		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
+ed19a1a3ab7ba7fc	PASS	371	builder-memory-hooks	notice	ad1e63f03d320bf54		builder-repair: the lane filed repair rN for your task while you worked,
 ed2c02e9f77124cd	PASS	640	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - a whole-file Write, so not the session's small doc
 ed3e2de6cf41e13e	PASS	597	builder-confine-hooks	refuse	message-check a7c53f98db4c81903		BLOCKED (builder-confine): `make rust-test` compiles, and <path> is a light tree, where
 ed867366c9bfb422	PASS	492	builder-stop-hooks	block	message-check ab60b686c55449c54		builder-stop: your own background work still runs: bhung (pid N). Stopping now

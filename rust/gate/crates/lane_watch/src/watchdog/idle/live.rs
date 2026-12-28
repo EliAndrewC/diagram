@@ -6,6 +6,7 @@ use std::path::Path;
 use l7r_lane::deliberate;
 use l7r_lane::lane_log::promotion::held_short;
 use l7r_queue::builder_queue::repairs;
+use l7r_queue::handout::idle::left::waits_behind;
 
 use super::{idle, Bounds, Repair, Seen, Staged, TASK};
 use crate::supervised::{self, Which};
@@ -32,7 +33,9 @@ pub fn staged(common: &Path) -> Option<Staged> {
     })
 }
 
-// How the repair `id` stands under `common`. One that the lane's runner owns counts as worked, as the unheld repairs' line has it.
+// How the repair `id` stands under `common`. One that the lane's runner owns counts as worked, as the unheld repairs' line has it. One whose
+// task's tree is held on a brief that does not name it is not: it waits for that builder to take it up or to end.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.promotion_idle`
 #[must_use]
 pub fn repair(common: &Path, id: &str) -> Repair {
     if let Some(task) = id.strip_prefix(TASK) {
@@ -41,11 +44,16 @@ pub fn repair(common: &Path, id: &str) -> Repair {
     if let Some(o) = unheld_of(common)().into_iter().find(|o| o.id == id) {
         return Repair::Unworked(o.why);
     }
-    if repairs::open(common).iter().any(|r| r.id == id) {
-        Repair::Worked
-    } else {
-        Repair::Closed
-    }
+    let Some(r) = repairs::open(common).into_iter().find(|r| r.id == id) else {
+        return Repair::Closed;
+    };
+    waits_behind(common, &r).map_or(Repair::Worked, |t| {
+        Repair::Unworked(format!(
+            "it waits for the builder of {} in {}, whose brief does not name it",
+            t.holder(),
+            t.tree.display()
+        ))
+    })
 }
 
 // Whether a builder's tree holds the open `task` (`S2073`, `527 T14`), which holds the snapshots until it is closed.

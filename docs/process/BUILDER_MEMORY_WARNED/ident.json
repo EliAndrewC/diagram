@@ -26,5 +26,11 @@
       "kind": "tool",
       "what": "the crossings in sampler.log, make guard-log GUARD=builder-memory and each task's peak from the samples, read as measurements/CLAUDE.md says and recorded under measurements/results/"
     }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "tests/hooks/test-builder-memory-hooks.sh",
+      "why": "the section on a filed repair is REPAIR_TREE_AT_ITS_REF's; the memory warning's sections name their own rules"
+    }
   ]
 }

@@ -445,6 +445,20 @@ fn the_live_readers_take_the_arrival_from_staging_s_reflog() {
     let pool = json!({"trees": [{"tree": tree, "feature": "main", "tasks": ["r9"], "since": "2026-12-07T14:06:00Z"}]});
     std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
     assert_eq!(repair(&common, "r9"), Repair::Worked);
+    // briefed there on something else: the repair waits for that builder
+    let log = |of: &str| {
+        // just briefed, so its builder may still be starting
+        let brief = json!({"utc": l7r_gate_core::record::repo::utc_now(), "event": "brief", "tree": tree, "detail": "main r9", "repair": of});
+        std::fs::write(common.join(l7r_text::names::POOL_LOG), format!("{brief}\n")).unwrap();
+    };
+    log("");
+    let why = format!(
+        "it waits for the builder of main r9 in {}, whose brief does not name it",
+        tree.display()
+    );
+    assert_eq!(repair(&common, "r9"), Repair::Unworked(why));
+    log("r9");
+    assert_eq!(repair(&common, "r9"), Repair::Worked);
     // a task that holds the snapshots, a standalone one and a feature's
     let pool = json!({"trees": [{"tree": tree, "feature": "527", "tasks": ["T14"], "since": "2026-12-07T14:06:00Z"}]});
     std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
