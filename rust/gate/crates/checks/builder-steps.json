@@ -245,23 +245,26 @@
     },
     {
       "step": "builder-checks: check make-lists",
-      "does": "where the work changes a make file under scripts/make/, reads the lines it adds there and refuses a target or a gate command with no line in its list; anywhere else, two git questions and no program",
+      "does": "where the work changes a make file under scripts/make/, reads the lines it adds there and refuses a target or a gate command with no line in its list; anywhere else, one git question and no program",
       "catches": "a new make target with no row in scripts/make/CLAUDE.md, or a target that two rows match, or a new recipe command on neither OPERATIONS (core's via_make.rs) nor make-forms.json",
       "seen": "4 changes turned promotions red with it in 3 days (r735, r737, r750, r752), five red runs of 18 to 55 changes; two of the runs, 22.8 and 26.9 minutes, were red for this alone (docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md)",
-      "minutes_day": 5,
+      "minutes_day": 2,
       "gb_min_day": 0.1,
       "waited": "not measured",
-      "measured": "the check: about 38 commits a day change a make file (77 in two days), at 4 runs each (a GUESS) and the 0.4 s median, 1.0 s at the 90th percentile, of check feature-sets in 448 runs since 2026-12-26: 1 to 3 minutes. The two git questions: 0.09 s times about 650 to 2,200 runs a day, 1 to 5 minutes by the load. No lock, line, build slot or tool built first: one more word of a program the runs beside it start already, among the checks that run while the test run reads the tree",
+      "measured": "2026-12-28, at a load of 38 to 46 on 22 cores: the git question, one diff of two trees git holds, 0.016 s by the clock and 0.012 processor seconds (3 rounds of 20 runs; the two questions of the disk it replaces 0.13 s and 0.12), times about 650 to 2,200 runs a day, 0.2 to 0.6 minutes. The check, its launcher included, 0.09 s and 0.09 processor seconds (3 rounds of 10 runs) with 3 make files changed, for 0.58 where it is handed no tree and asks the disk; about 38 commits a day change one (77 in two days), at 4 runs each (a GUESS), 0.2 minutes, and 1 if it takes in use the 0.4 s that check feature-sets does. No lock, line, build slot or tool built first: one more word of a program the runs beside it start already, among the checks that run while the test run reads the tree",
       "later": "Promotion met all four, and stopped for everyone while it looked for the change: 14 changes waited up to 52 minutes behind check-4441 and 4442, and r750 put out a change that was not at fault. The mend is one line, and which list a new command belongs on is known to the builder who added it. It is asked only of the lines a change adds; core's tests hold the rest at promotion",
       "approved": "builder-step-check proposed it in refusing a costlier one (S862); its verdict on this row is below",
       "logged": [
         "builder-checks:check:make-lists"
       ],
+      "should": 0.01,
+      "should_sum": "one diff of two trees that git holds, for the names under scripts/make/: git started 0.007 (cat-file of one object, 60 runs) and three folder listings of each tree (the root, scripts, scripts/make: 4 KB in all) read and compared, 0.003 (GUESS). Where a make file changed, 0.08 more: a start of the launcher and the program 0.04, one more git start 0.007, a diff of the text of the three make files that moved, 93 KB, 0.02, and three lists of 23 KB searched, under 0.01",
+      "takes": 0.012,
       "judged": {
         "verdict": "adopt",
-        "by": "a424a6bbe7a54a8da",
+        "by": "ac84e15ca11790255",
         "on": "2026-12-28",
-        "key": "9a367dcb30de353e"
+        "key": "1d2758542d69961c"
       }
     },
     {

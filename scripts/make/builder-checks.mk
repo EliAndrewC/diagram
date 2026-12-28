@@ -73,6 +73,8 @@
 # PROCESS: RUST_BUILD_SETTINGS.one_feature_set
 # A NEW TARGET OR COMMAND OF A MAKE FILE IS HELD TO ITS LISTS BEFORE ANYTHING COMPILES (S862), and asked only where a make file here changed:
 # four promotions in three days went red for a line missing from one, with 18 to 55 changes in each.
+# Git is asked once whether one did, of the tree already read (`held`, below), which names a file new to git too (S2352).
+# PROCESS: BUILDER_STEP_WEIGHED.should_stated
 # PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder
 # CHANGING THIS RECIPE: another crate's tests run it, and turned two promotions red for a change to it (r626, r718). About two minutes, asked by no step:
 # make rust-test CRATE=rust/gate/crates/task_brief ONLY="builder_brief::tests::crate_checks"
@@ -131,7 +133,7 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	elif [ $$c -ne 0 ]; then rc=1; fi; \
 	[ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'rust/*Cargo.toml')" ] || q check feature-sets --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: feature-sets --delta skipped - this tree'"'"'s l7r-gate predates it (S1648)\n'; } \
 	  || { ! git -C "$$top" diff --quiet "$$(ran)" -- $(FEATURE_SETS) && printf 'builder-checks: feature-sets (above) does not count here - this tree or its base changed that check'"'"'s own list, and the build that ran may lack the change; make static asks it of a fresh build (S164)\n' >&2; } || rc=1; \
-	[ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" -- 'scripts/make/*.mk'; git -C "$$top" ls-files -o --exclude-standard -- 'scripts/make/*.mk')" ] || q check make-lists --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: make-lists --delta skipped - this tree'"'"'s l7r-gate predates it (S862)\n'; } || rc=1; \
+	[ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'scripts/make/*.mk')" ] || q check make-lists --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: make-lists --delta skipped - this tree'"'"'s l7r-gate predates it (S862)\n'; } || rc=1; \
 	q check comment-form --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: comment-form --delta skipped - this tree'"'"'s l7r-gate predates it (477 T576)\n' || rc=1; }; }; \
 	told() { [ $$rc -eq 0 ] || { [ "$$k" = comments ] || printf 'builder-checks: stopped before compiling - no test has run; mend every red above, then run this again (497 T36)\n' >&2; exit 1; }; }; \
 	case "$$k$(if $(strip $(CRATE)),,-none)" in comments*) quick; told ;; \

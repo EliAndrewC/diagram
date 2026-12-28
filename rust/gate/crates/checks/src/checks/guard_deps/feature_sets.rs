@@ -287,17 +287,15 @@ fn too_few(crates: &BTreeMap<String, Crate>) -> Option<String> {
 
 // Every manifest under `root/rust` that differs from the one at `base`, one new to git and one gone among them; None where git cannot say.
 fn changed(root: &Path, base: &str) -> Option<Vec<String>> {
-    let diff = [
-        "diff",
-        "--name-only",
-        "--no-renames",
-        "-z",
-        base,
-        "--",
-        "rust",
-    ];
-    let mut out = git_z(root, &diff)?;
-    out.extend(l7r_base::untracked::under(root, &["rust"]));
+    let since = l7r_base::untracked::since(root, base);
+    let mut args = vec!["diff", "--name-only", "--no-renames", "-z"];
+    args.extend(since.iter().map(String::as_str));
+    args.extend(["--", "rust"]);
+    let mut out = git_z(root, &args)?;
+    // a diff against a tree read whole names a new file itself
+    if since.len() == 1 {
+        out.extend(l7r_base::untracked::under(root, &["rust"]));
+    }
     out.retain(|p| p.ends_with("/Cargo.toml"));
     Some(out)
 }
@@ -367,7 +365,7 @@ pub(in crate::checks) fn cli(args: &[String]) -> Outcome {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::checks::tests::{based, commit, put, repo};
+    use crate::checks::tests::{based, commit, put, reading, repo};
 
     // A workspace of four: `low` and `mid` carry a test-only feature, `top` turns `mid`'s on, `other` does not.
     fn seeded() -> BTreeMap<String, Crate> {
@@ -506,6 +504,12 @@ mod tests {
         let got = asked(&dir);
         assert_eq!((got.code, got.stderr.as_str()), (0, ""));
         assert_eq!(got.stdout, "check-feature-sets: 4 manifest(s) changed, no library given a second feature set (34 crates read, 0 split(s) stood before)\n");
+        // by the reading of the tree handed on: the same, the new one counted once, and the disk not scanned for one
+        let told = reading(&dir);
+        l7r_base::untracked::scans();
+        let by_read = l7r_base::untracked::given(&told, || asked(&dir));
+        assert_eq!(by_read.stdout, got.stdout);
+        assert_eq!(l7r_base::untracked::scans(), 0);
     }
 
     // Would catch a builder refused for a split that stood before its change, a crate taken out read as one that stands, and a tree

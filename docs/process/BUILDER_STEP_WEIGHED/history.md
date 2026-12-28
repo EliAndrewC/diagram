@@ -184,3 +184,13 @@
   would skip; the gate's checks judge and must run it.
 - **Rejected**: the same for `CITED=1`, which prints the sections a task's own names and so has to look in the others.
 - **Reopens**: a section a builder needs that stands in another task's file, or a read of the kept build found stale.
+
+## 2026-12-28: the first row added since the sum was asked, and its step made cheap first (S2352)
+
+- **Weighed**: a further attempt after S2296 and S2311, not enough because other: S862's row for `check make-lists` was written beside them with no sum,
+  and promotion was red on it. A sum for the step as it stood; or the step made to ask what the run holds already, then the sum.
+- **Taken**: the second, by `should_stated`, unchanged. A reader had refused a sum of the first: the recipe's line asked the disk twice, and the check
+  again for each file, what S2320 has the run read once. The line now takes 0.012 processor seconds for 0.12 (3 rounds of 20 runs each, at a load of 46),
+  and the check 0.03 to 0.10 for 0.4 to 0.7 (by the load, 34 to 52). `check feature-sets` asked the disk in the same way, and is mended with it; its row's figures are S2311's.
+- **Rejected**: a check that a step's code takes the tree read. One reader found it, and a grep names the two steps that were left.
+- **Reopens**: a step of `make builder-checks` added after this that asks the disk what changed.

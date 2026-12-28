@@ -324,6 +324,9 @@ ok "a new make file: they are, and a red stops the run" '[ "$RC" != 0 ] && liste
 steps code '2 check make-lists'
 ok "...a usage exit of an older binary is skipped" '[ "$RC" = 0 ] && listed && ! stops'
 rm "$Q/scripts/make/zz-new.mk"
+# S2352: would catch the disk asked again whether a make file moved, by a line put back to its two questions
+ok "...and the disk is not asked for one: the tree already read says" \
+   '! grep "check make-lists --delta" "$Q/scripts/make/builder-checks.mk" | grep -q "ls-files"'
 steps code '1 rust test' BUILDER_LINT=1
 ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'
 steps comments ''

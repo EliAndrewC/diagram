@@ -6,6 +6,7 @@
 
 use std::path::Path;
 
+use l7r_base::diff::{rows, Row};
 use l7r_gate_core::make_files::unlisted;
 
 use super::{git_z, Outcome};
@@ -16,46 +17,30 @@ const USAGE: &str = "usage: l7r-gate check make-lists --delta ROOT\n";
 const DIR: &str = "scripts/make/";
 
 // Each make file under `scripts/make/` with the lines the change since `base` adds to it, a file new to git whole; none where git cannot
-// say.
+// say. One diff names them all: against the tree a builder's checks have read (`l7r_base::untracked`) it holds the new files too, and only
+// with no such reading are they looked for on the disk.
 fn added(root: &Path, base: &str) -> Option<Vec<(String, String)>> {
     let pieces = format!("{DIR}*.mk");
-    let named = git_z(
-        root,
-        &[
-            "diff",
-            "--name-only",
-            "--no-renames",
-            "-z",
-            base,
-            "--",
-            &pieces,
-        ],
-    )?;
-    let mut out = Vec::new();
-    for path in named {
-        let diff = git_z(
-            root,
-            &[
-                "diff",
-                "--no-renames",
-                "--no-color",
-                "--no-ext-diff",
-                "-U0",
-                base,
-                "--",
-                &path,
-            ],
-        )?;
-        let lines = diff.iter().flat_map(|d| d.lines());
-        let new: Vec<&str> = lines
-            .filter(|l| !l.starts_with("+++ "))
-            .filter_map(|l| l.strip_prefix('+'))
-            .collect();
-        out.push((path, new.join("\n")));
+    let since = l7r_base::untracked::since(root, base);
+    let mut args = vec!["diff", "--no-renames", "--no-color", "--no-ext-diff", "-U0"];
+    args.extend(since.iter().map(String::as_str));
+    args.extend(["--", &pieces]);
+    let mut out: Vec<(String, String)> = Vec::new();
+    for row in rows(&git_z(root, &args)?.concat()) {
+        match (row, out.last_mut()) {
+            (Row::New(Some(path)), _) => out.push((path.to_owned(), String::new())),
+            (Row::Added(_, line), Some((_, text))) => {
+                text.push_str(line);
+                text.push('\n');
+            }
+            _ => {}
+        }
     }
-    for path in l7r_base::untracked::under(root, &[&pieces]) {
-        let text = std::fs::read_to_string(root.join(&path)).ok()?;
-        out.push((path, text));
+    if since.len() == 1 {
+        for path in l7r_base::untracked::under(root, &[&pieces]) {
+            let text = std::fs::read_to_string(root.join(&path)).ok()?;
+            out.push((path, text));
+        }
     }
     let name = |(path, text): (String, String)| (path.trim_start_matches(DIR).to_owned(), text);
     Some(out.into_iter().map(name).collect())
@@ -92,7 +77,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::checks::tests::{commit, put, repo};
+    use crate::checks::tests::{commit, put, reading, repo};
 
     // A repository whose one make file and lists agree but for the target `stood`, which has no row.
     fn listed(tag: &str) -> l7r_os::tempdir::TempDir {
@@ -151,7 +136,35 @@ mod tests {
         assert_eq!((got.code, got.stderr.as_str()), (0, ""));
         assert!(got.stdout.contains(" 2 make file(s) changed"));
         put(&dir, "scripts/make/new.mk", "fresh: x\nunlisted: x\n");
-        assert!(asked(&dir).stderr.contains("the target `unlisted`"));
+        let by_disk = asked(&dir);
+        assert!(by_disk.stderr.contains("the target `unlisted`"));
+        assert_eq!(by_disk.stderr.lines().count(), 1, "{}", by_disk.stderr);
+        // by the reading of the tree handed on: the same answer, a new file named once, and the disk not scanned for one
+        let told = reading(&dir);
+        l7r_base::untracked::scans();
+        let by_read = l7r_base::untracked::given(&told, || asked(&dir));
+        assert_eq!((by_read.code, &by_read.stderr), (1, &by_disk.stderr));
+        assert_eq!(l7r_base::untracked::scans(), 0);
+    }
+
+    // Would catch a line that opens `++ ` taken for a file's name, and one a make file lost, or a file that is gone, read as added.
+    // Asserts CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder.
+    #[test]
+    fn only_the_lines_a_change_adds_are_read_each_for_its_own_file() {
+        let dir = listed("make-lists-lines");
+        put(&dir, "scripts/make/b.mk", "gone: x\n");
+        put(&dir, "scripts/make/c.mk", "old: x\nkept = 1\n");
+        commit(&dir);
+        std::fs::remove_file(dir.join("scripts/make/b.mk")).unwrap();
+        put(&dir, "scripts/make/c.mk", "kept = 1\n");
+        put(
+            &dir,
+            "scripts/make/a.mk",
+            "stood: x\none: x\n++ x\ntwo: x\n",
+        );
+        let want = [("a.mk", "++ x\ntwo: x\n"), ("c.mk", "")];
+        let want = want.map(|(file, text)| (file.to_owned(), text.to_owned()));
+        assert_eq!(added(&dir, "HEAD"), Some(want.to_vec()));
     }
 
     // Would catch a change git could not read, or a list that is gone, passed as one with nothing amiss.

@@ -31,6 +31,14 @@ pub(super) fn based(dir: &std::path::Path) {
     git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
 }
 
+// The reading of `dir` that a builder's checks hand on, as `builder-green.sh tree` makes it.
+pub(super) fn reading(dir: &std::path::Path) -> String {
+    git(dir, &["add", "-A"]);
+    let tree = git(dir, &["write-tree"]);
+    git(dir, &["reset", "-q"]);
+    format!("{} {}", tree.trim(), dir.display())
+}
+
 fn owned(args: &[&str]) -> Vec<String> {
     args.iter().map(|s| (*s).to_owned()).collect()
 }

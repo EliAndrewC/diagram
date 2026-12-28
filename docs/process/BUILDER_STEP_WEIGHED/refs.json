@@ -114,6 +114,10 @@
       "citation": "# PROCESS: BUILDER_STEP_WEIGHED.row_judged"
     },
     {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: BUILDER_STEP_WEIGHED.should_stated"
+    },
+    {
       "file": "scripts/make/builders.mk",
       "citation": "# PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion"
     },
@@ -200,6 +204,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S862"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S1303"
     },
     {
@@ -260,11 +268,19 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2320"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2336"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2341"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2352"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -389,6 +405,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2341"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2352"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -971,6 +991,10 @@
     {
       "file": "scripts/make/builder-checks.mk",
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "BUILDER_STEP_WEIGHED.should_stated"
     },
     {
       "file": "scripts/make/builders.mk",
