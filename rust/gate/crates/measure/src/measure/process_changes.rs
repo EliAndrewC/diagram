@@ -1,5 +1,6 @@
 // `make process-changes`: HOW THE CHANGES TO OUR PROCESS WENT, once each names its rule and answers the six questions. Printed first, one figure
-// a line, are the three that judge `PROCESS_CHANGE_NAMES_ITS_RULE` itself; then a row a change; then what the reviewer's strictness is worth.
+// a line, are the three that judge `PROCESS_CHANGE_NAMES_ITS_RULE` itself; then a row a change; then what the reviewer's strictness is worth;
+// then the rules that two models read (`pairs.rs`).
 //
 // WHAT IS COUNTED: the finished tasks whose file names a rule and holds the six questions answered. The finished tasks that name a rule
 // without them were done before the questions were in force, and are given as a number. A field filed before its form was
@@ -24,12 +25,14 @@ use fancy_regex::Regex;
 use l7r_gate_plan::plan::questions::six_answered;
 use l7r_gate_plan::plan::rule::{self, Said};
 use l7r_records::features::lookup::{features, At, Which};
-use l7r_records::features::review_record::{DIR as REVIEWS, RULE_ROUNDS};
+use l7r_records::features::review_record::{DIR as REVIEWS, RULE_ROUNDS, SECONDS};
 use l7r_records::features::task_file::listed;
 use l7r_records::ledger::folder;
 use serde_json::Value;
 
 use super::usage_log;
+
+mod pairs;
 
 // The reasons of the checklist's table, by their opening words.
 const REASONS: [&str; 6] = [
@@ -264,8 +267,15 @@ fn blocks(rows: &[Value]) -> Vec<(End, Vec<String>)> {
 }
 
 // The kept verdicts of every feature, by task.
-fn rounds(common: &Path) -> BTreeMap<String, Vec<Value>> {
-    let mut out: BTreeMap<String, Vec<Value>> = BTreeMap::new();
+#[derive(Default)]
+struct Kept {
+    rounds: BTreeMap<String, Vec<Value>>,
+    // Opus's, where it read the rule too
+    seconds: BTreeMap<String, Value>,
+}
+
+fn kept(common: &Path) -> Kept {
+    let mut out = Kept::default();
     for file in std::fs::read_dir(common.join(REVIEWS))
         .into_iter()
         .flatten()
@@ -275,19 +285,24 @@ fn rounds(common: &Path) -> BTreeMap<String, Vec<Value>> {
         let text = std::fs::read_to_string(file.path()).unwrap_or_default();
         // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_verdicts_kept
         // most hold no such row, and parsing them all takes longer than the rest of the report
-        let kept = Some(text).filter(|t| t.contains(RULE_ROUNDS));
-        let record: Value = kept
+        let held = Some(text).filter(|t| t.contains(RULE_ROUNDS) || t.contains(SECONDS));
+        let record: Value = held
             .and_then(|t| serde_json::from_str(&t).ok())
             .unwrap_or_default();
         let number = name.split('-').next().unwrap_or_default();
-        for row in record[RULE_ROUNDS].as_array().into_iter().flatten() {
-            let task = row["task"].as_str().unwrap_or_default();
-            let task = if task.starts_with('S') {
+        let named = |task: &str| {
+            if task.starts_with('S') {
                 task.to_owned()
             } else {
                 format!("{number} {task}")
-            };
-            out.entry(task).or_default().push(row.clone());
+            }
+        };
+        for row in record[RULE_ROUNDS].as_array().into_iter().flatten() {
+            let task = named(row["task"].as_str().unwrap_or_default());
+            out.rounds.entry(task).or_default().push(row.clone());
+        }
+        for (task, second) in record[SECONDS].as_object().into_iter().flatten() {
+            out.seconds.insert(named(task), second.clone());
         }
     }
     out
@@ -473,8 +488,12 @@ fn strict(
 fn report(root: &Path, common: &Path) -> Result<String, String> {
     let done = changes(root)?;
     let repeats = repeats(root);
-    let (strict, found) = strict(&rounds(common), &passes(root));
-    Ok(changed(&done, &repeats, &took(common)) + &repeated(&done.all, &repeats, &found) + &strict)
+    let kept = kept(common);
+    let (strict, found) = strict(&kept.rounds, &passes(root));
+    Ok(changed(&done, &repeats, &took(common))
+        + &repeated(&done.all, &repeats, &found)
+        + &strict
+        + &pairs::section(&kept.rounds, &kept.seconds))
 }
 
 // `l7r-gate measure process-changes`.

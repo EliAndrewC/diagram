@@ -8,6 +8,18 @@
 - **Rejected**: taking the refusing decisions out of the cleared row: the next reviewer is told of them.
 - **Reopens**: a task refused after `make decide` cleared it, its answers unchanged.
 
+## Sonnet's and Opus's verdicts on one rule are laid side by side (2026-12-28, S2602, `changes_counted`)
+
+- **Weighed**: a first attempt at a trouble that S2592 left aside and said so: it kept Opus's second verdicts and no command read them. 529 T15,
+  529 T17 and S2029 are other troubles: what the changes, the questions and the target's row came to.
+- **Taken**: a pair is two verdicts on the same answers, and Sonnet's is its first there, since a later round is told what Opus blocked on.
+  Where the answers were mended before Opus read them, the task is named as no pair: S2605, one of the first three.
+- **Taken**: a block counts in the share where Opus's verdict says it asks more of the work; one for words alone is listed apart.
+- **Taken**: a block by both, with a point of Opus's that Sonnet did not name, is listed beside the share, which does not see it, and the
+  point is marked where it asks more: S2635, of whose three attempts Sonnet named one (2026-12-28).
+- **Rejected**: "changed the work" read by the program: it stands in the builder's edits, and the agent at the looks reads those of the tasks listed.
+- **Reopens**: a task told as missed, or as a false alarm, that its two verdicts do not show so.
+
 ## A landed change's rule goes to the rule's judge, its sum to the plan's (2026-12-28, S2601, `hand_fix_judged_at_first_look`)
 
 - **Weighed**: a further attempt after S2592, not enough because other: it moved the rule's check before the hand-in to Sonnet and left the look

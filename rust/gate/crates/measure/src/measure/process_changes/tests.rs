@@ -88,7 +88,9 @@ fn world() -> TempDir {
         ),
         ("529-x", json!([verdict("T4", who, "a", &[])])),
     ] {
-        let record = json!({"rule_rounds": rows}).to_string();
+        let id = if name == "529-x" { "T4" } else { "S1" };
+        let second = json!({id: {"answers_sha256": "a"}});
+        let record = json!({"rule_rounds": rows, "second_reads": second}).to_string();
         put(root, &format!("git/l7r-plan-reviews/{name}.json"), &record);
     }
     let ledger = [
@@ -143,6 +145,7 @@ fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
         "blocked on: Attempts 1, Reasons 1\n",
         "among them: 4, 7 minutes, 2.0M tokens, the builder's own work",
         "past a task's first: 2, 5 minutes, 1.0M tokens",
+        "that Opus read: 529 T4, S1\n",
     ] {
         assert!(got.contains(want), "{want}\n{got}");
     }

@@ -210,7 +210,7 @@ wave-report:     ## [project] a workflow wave's cost - each agent's first-reques
 
 .PHONY: process-changes
 # PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted
-process-changes:  ## [project] how the changes to our process went: how many answered the six questions, how many were tried again and why, the share of their tokens the questions took and which answers changed the work, and what the plan reviewer's blocks on the rule were worth and cost (529 T15)
+process-changes:  ## [project] how the changes to our process went: how many answered the six questions, how many were tried again and why, the share of their tokens the questions took and which answers changed the work, and what the reviewer's blocks on the rule were worth and cost (529 T15), and what Sonnet let by of what Opus blocked (S2602)
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure process-changes
 
 review-yield:     ## [performance] each review check's passes, findings acted on / dismissed / deferred, author-missed, hours and tokens, from the ledger   [SINCE=2026-09-26]

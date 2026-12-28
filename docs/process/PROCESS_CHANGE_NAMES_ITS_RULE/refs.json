@@ -74,6 +74,10 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_verdicts_kept"
     },
     {
+      "file": "rust/gate/crates/measure/src/measure/process_changes/pairs.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/rule_block.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_cost_logged"
     },
@@ -444,6 +448,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked/tests.rs",
     "rust/gate/crates/measure/src/measure/process_changes.rs",
+    "rust/gate/crates/measure/src/measure/process_changes/pairs.rs",
+    "rust/gate/crates/measure/src/measure/process_changes/pairs/tests.rs",
     "rust/gate/crates/measure/src/measure/process_changes/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/rule_block.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/rule_block/tests.rs",
@@ -562,6 +568,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2029"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2037"
     },
     {
@@ -674,7 +684,15 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2602"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2605"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2635"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -691,6 +709,14 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "529 T12"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "529 T15"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "529 T17"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -3265,6 +3291,14 @@
     {
       "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_verdicts_kept"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes/pairs.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes/pairs/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
     },
     {
       "file": "rust/gate/crates/measure/src/measure/process_changes/tests.rs",
