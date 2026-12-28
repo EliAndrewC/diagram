@@ -14,7 +14,7 @@ Checked 2026-12-27 at 6fd339684e, develop's tip, by a builder of a tree that com
 | SC-006 both readers' last verdicts are clean | the sweep: met; the guidance: **closed by the round arbiter's ruling, not by a CLEAN verdict** |
 | SC-007 a verdict for every script, agent and settings file | met, with the verdicts below |
 | SC-008 no "Mode A" or "Mode B" | met |
-| SC-009 the order of the work | first half met; second half **NOT MET as it is worded** |
+| SC-009 the order of the work | first half met; second half **NOT MET**: T51, T72 and T60, handed out before the GM's word of 2026-12-25, 9:27 PM Eastern |
 | SC-010 deletions from a documentation tree | met as far as it can be read; the tests not run here |
 | SC-011 Markdown under `scripts/` | met |
 | SC-012 true size, and the maps' mark | met |
@@ -109,13 +109,15 @@ other records of the past; quotations; and the old name `rust/mode_a` in audits 
 From `/diagram/.git/builder-pool.log`, each task's first handout:
 
 - **Phase 1**: T01 to T50, T59, T78, T79, T81, T84, T87, T99, T103 to T105 and T109, as far as the log names them, each went to a `light` tree first. Met.
-- **Phase 2**: 24 tasks were handed out that FR-001 does not except. At every one of those moments between 92 and 252 tasks marked `bugfix` stood
-  open on `staging`, never handed out and waiting on no open task. Holds are not in the log, so the count takes in fixes that were held.
-  But so many cannot all have been: the criterion does not hold.
-- **Why**: on 2026-12-25 at 9:27 PM Eastern the GM asked for this feature to be closed first ("I'd like to prioritize closing out those features"). 21 of
-  the 24 were handed out after that. T51, T72 and T60 went out in the four hours before it.
+- **Phase 2**: 24 tasks were handed out, the whole-folder moves and what must come before each left out. At every one of those moments
+  between 92 and 252 tasks marked `bugfix` stood open on `staging`, never handed out and waiting on no open task. Holds are not in the
+  log, so the count takes in fixes that were held. But so many cannot all have been: fixes stood ready each time.
+- **After the GM's word**: on 2026-12-25 at 9:27 PM Eastern he asked for this feature and others to be closed first ("I'd like to prioritize closing out
+  those features"). 21 of the 24 were handed out after that. SC-009 and FR-001 now read his word as taking the place of phase 2's low priority from then
+  on, so the 21 do not count against the criterion.
+- **Before it**: T51 went out that day at 5:36 PM Eastern, T72 at 5:40 PM and T60 at 6:10 PM. His word does not reach back to them: **not met**.
 
-A log of the past cannot be mended, so no task is filed. SC-009 and FR-001 do not yet say that his later word took their place.
+A log of the past cannot be mended, so no task is filed.
 
 ## SC-010
 

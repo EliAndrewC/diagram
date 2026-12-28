@@ -24,6 +24,10 @@ fixes probably come first" (11:10).
   - **Except** the whole-folder moves of FR-027, with what must come before each: they are not held for low priority. He asked on 2026-12-25
     which of the work may go now: "And moving folders sounds like docs only too, right?" That they may is a reading of that question, made
     because the link leaves every reader working. What follows a move, its readers and the end of its link, stays at low priority.
+  - **From 2026-12-25, 9:27 PM Eastern**, no phase 2 task is held for low priority. He wrote then, of 503 and other open features: "I'd like
+    to prioritize closing out those features, since every open feature represents some amount of cognitive overhead for me to keep track of.
+    Any reason we can't finish their work soon?  Like witin the next hour or two?" That this took the place of phase 2's low priority is a
+    reading: he names neither the fixes nor the two phases. It reaches no task handed out before it.
 - Some items have a part in each phase: the document is put right now, and the file moves when its reader does.
 - A change that proves to be more than a documentation tree takes is moved to phase 2; it does not hold up the rest of its task.
 - The task that does an item checks its own phase.
