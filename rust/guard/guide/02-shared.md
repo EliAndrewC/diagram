@@ -60,6 +60,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 | `shared/records/src/features/task_diff.rs` | (498 T23) `as_lines`: a `git log -p --no-renames` with a task's file added or removed read as its line added or removed; every reader of filings and ticks in git's history takes it |
 | `shared/records/src/features/work_type.rs` | (498 T37) the eleven types of work a task may be of: `of` a line by its signs, `named` as they are given, `owed_at` where an open task's file must have one, the features' new layout alone |
 | `shared/records/src/procedure/found_by.rs` | (498 T43) `open`: the open tasks that may hold a conversion's code faults, a line or a file of its own, for its close-out; `make found-by` prints them |
+| `shared/tree_walk/src/tree/reach.rs` | `reach` (S2089): what an `rm`, an `mv` or a copy reaches through a directory and does not name, for `readme_hooks` and `source_block_hooks` |
 | `shared/tree_walk/src/tree/git_run.rs` | `Walk::gits` (523 T59): each git command with the repository it lands in |
 | `shared/tree_walk/src/tree/py_c/files.rs` | `changes_files` (S2340): whether a Python program could change a file at all, asked by make-only before the files its literals name - a word of a printed text, a git of its own that writes no tree and a string's `replace` are no writes |
 | `shared/hooks/src/after_script.rs` | the look after a script, for the guard-file, README and gm-assistant guards (S1399, S2063): a mark before (`Look::before`), git asked after which files changed (`Look::after`) |

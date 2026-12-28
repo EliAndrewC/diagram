@@ -6,7 +6,8 @@
 // An Edit is made on the file's text in memory and the blocks compared, since one whose anchor begins outside a block can run into it. A
 // Bash command that may change the standing text of a file holding a block (`l7r_tree_walk::tree::written::changes`: any write but an
 // append or a git discard) is refused, whatever it means to change, since its result is not known before it runs. A git
-// write that names a directory, a stash or a patch is judged by the files git says it takes ([`under`]). Not seen: a file named by a
+// write that names a directory, a stash or a patch is judged by the files git says it takes ([`under`]), and so is a directory removed,
+// moved or copied into, by a file tool or by git ([`by_dir`]). Not seen: a file named by a
 // substitution or by `xargs`, and what a `make` target or a script file writes.
 
 use std::path::Path;
@@ -23,6 +24,7 @@ use l7r_os::session::Session;
 use l7r_tree_walk::tree::glob_is;
 use l7r_tree_walk::tree::written::changes;
 
+mod by_dir;
 mod under;
 
 // The guard.
@@ -206,11 +208,21 @@ fn git_wide(cmd: &str, cwd: &str) -> Option<String> {
         .map(|f| format!("a git write that may change {f}, which holds a SOURCE block"))
 }
 
+// What a command that removes or moves a directory, or puts a file into one, would do to a file there holding a block, or None.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
+fn by_directory(cmd: &str, cwd: &str) -> Option<String> {
+    let home = l7r_text::env::opt("HOME").unwrap_or_default();
+    by_dir::held_by_dir(cmd, cwd, &home).map(|f| {
+        format!("a command that would remove, move or replace {f}, which holds a SOURCE block")
+    })
+}
+
 // The way to the session's own work past a refused shell write, and past a git write that names no file.
 const SHELL_WAY: &str =
     "To change your own text in this file, use the Edit tool; an append (`>>`) passes.";
 const GIT_WAY: &str = "To bring the other files alone, name them: `git checkout <rev or stash> -- <files>`. For a patch, write its path
 out, in a command after the one that makes it.";
+const DIR_WAY: &str = "To remove, move or copy the other files alone, name them.";
 
 const NO_REASON: &str = "BLOCKED: SOURCE_EDIT_OK with no reason given.
 
@@ -247,8 +259,9 @@ fn decide_shell(event: &Event, session: &Session, cmd: &str) -> Vec<Answer> {
     };
     let cwd = field(&event.input, "cwd");
     let found = shell(cmd, cwd).map(|what| (what, TEMPTING, SHELL_WAY));
-    let Some((what, tempting, way)) =
-        found.or_else(|| git_wide(cmd, cwd).map(|what| (what, "", GIT_WAY)))
+    let Some((what, tempting, way)) = found
+        .or_else(|| git_wide(cmd, cwd).map(|what| (what, "", GIT_WAY)))
+        .or_else(|| by_directory(cmd, cwd).map(|what| (what, "", DIR_WAY)))
     else {
         return Vec::new();
     };

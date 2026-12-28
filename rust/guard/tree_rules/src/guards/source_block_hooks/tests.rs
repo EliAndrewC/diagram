@@ -330,4 +330,10 @@ fn a_git_write_over_a_directory_is_refused_and_says_the_way_past() {
     ));
     assert!(refused(&said, "git checkout <rev or stash> -- <files>"));
     assert!(bash("SOURCE_EDIT_OK=\"the GM asked for it\" git checkout old -- .").is_empty());
+    let said = bash("mkdir -p sub && git rm -q doc.md");
+    assert!(refused(
+        &said,
+        "remove, move or replace doc.md, which holds"
+    ));
+    assert!(refused(&said, "the other files alone, name them"));
 }

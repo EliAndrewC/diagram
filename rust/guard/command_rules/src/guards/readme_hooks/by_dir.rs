@@ -7,9 +7,7 @@
 
 use std::path::Path;
 
-use l7r_text::shape::shlex;
-use l7r_text::spelled::name_of;
-use l7r_tree_walk::tree::{glob_is, normpath, operands, GitRun, Target};
+use l7r_tree_walk::tree::{glob_is, normpath, reach, GitRun, Target};
 
 use super::named;
 
@@ -63,53 +61,22 @@ fn taken(path: &str, deep: bool, main: &str, tree: &dyn Fn(&str) -> bool) -> Opt
     found?.into_iter().next()
 }
 
-// The README of the tree that a copy or a move by `tool` puts into a directory, or None: `words` are its own, `to` where the walk
-// has it put what it takes. `made` says whether the command itself makes a directory, not on disk yet.
-fn put(tool: &str, words: &[String], to: Option<&str>, made: &dyn Fn(&str) -> bool) -> Vec<String> {
-    let words: Vec<&str> = words.iter().map(String::as_str).collect();
-    let (into, mut ops) = operands(tool, &words);
-    // a directory by its own option, its `/`, its several sources, the disk, or the command's own `mkdir`
-    let known = into.is_some() || ops.pop().is_some_and(|last| last.ends_with('/'));
-    let is_dir = |to: &&str| known || ops.len() > 1 || Path::new(to).is_dir() || made(to);
-    let Some(dir) = to.filter(is_dir) else {
-        return Vec::new();
-    };
-    ops.iter()
-        .filter(|o| named(o))
-        .filter_map(|o| o.rsplit('/').next())
-        .map(|name| format!("{dir}/{name}"))
-        .collect()
-}
-
-// The README of the tree that the walk's write `t` reaches through a directory, or None (`made` as in `put`).
+// The README of the tree that the walk's write `t` reaches through a directory, or None. `made` says whether the command itself makes a
+// directory, not on disk yet.
 pub(super) fn hit(
     t: &Target,
     main: &str,
     made: &dyn Fn(&str) -> bool,
     tree: &dyn Fn(&str) -> bool,
 ) -> Option<String> {
-    if t.redirect || t.how == "read" || t.program.is_some() {
-        return None;
-    }
-    let words = shlex(&t.head)?;
-    let k = words
-        .iter()
-        .position(|w| ["rm", "mv", "cp", "install", "ln", "rsync"].contains(&name_of(w)))?;
-    let (tool, words) = (name_of(&words[k]), &words[k + 1..]);
-    let path = t.path.as_deref();
-    let deep = tool == "mv" || words.iter().any(recursive);
-    if tool == "rm" || (tool == "mv" && !t.into) {
-        if let Some(found) = path.and_then(|p| taken(p, deep, main, tree)) {
-            return Some(found);
-        }
-    }
-    if tool == "rm" {
-        return None;
-    }
-    // an `mv`'s sources are written too, and none of them is where it goes
-    let to = path.filter(|_| tool != "mv" || t.into);
-    let puts = put(tool, words, to, made);
-    puts.into_iter().find(|f| tree(f))
+    let reached = reach(t, made);
+    let found = reached
+        .taken
+        .and_then(|(p, deep)| taken(&p, deep, main, tree));
+    found.or_else(|| {
+        let mut puts = reached.put.into_iter().map(|(_, to)| to);
+        puts.find(|f| named(f) && tree(f))
+    })
 }
 
 // Whether a `git clean` of these words spares `file`: a pattern of its own (`-e p`, `-fde p`, `-ep`, `--exclude p`, `--exclude=p`) is the

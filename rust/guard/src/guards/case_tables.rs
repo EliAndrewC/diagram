@@ -215,6 +215,10 @@ fn source_block_cases_of_the_two_open_routes() {
     let block = format!("intro\n{open}\n{held}\n<!-- END SOURCE -->\n");
     std::fs::write(&doc, format!("{block}ours: the color is gray.\n")).unwrap();
     std::fs::write(&none, "no blocks here\n").unwrap();
+    for (sub, text) in [("held", block.as_str()), ("free", "none\n")] {
+        std::fs::create_dir(dir.join(sub)).unwrap();
+        std::fs::write(dir.join(sub).join("a.md"), text).unwrap();
+    }
     // a repository tracking both, for the git writes that name no file
     for args in [&["init", "-q"][..], &["add", "doc.md", "none.md"]] {
         let mut git = std::process::Command::new("git");
@@ -281,6 +285,16 @@ fn source_block_cases_of_the_two_open_routes() {
                 "another revision's text over a directory with a block under it",
                 cmd(&format!("cd {at} && git checkout old -- .")),
                 "blocked",
+            ),
+            (
+                "a directory with a block under it removed",
+                cmd(&format!("rm -r {at}/held")),
+                "blocked",
+            ),
+            (
+                "a directory with no block removed",
+                cmd(&format!("rm -r {at}/free")),
+                "ok",
             ),
             (
                 "the committed text put back over that directory",

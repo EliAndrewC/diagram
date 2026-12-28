@@ -579,7 +579,16 @@ impl Repo {
         let count = w.has("-c");
         let known = known && !(count && (h || names || w.has("-z")));
         assert!(known, "the test's git in memory greps so: {args:?}");
-        let holds = holding(&w, by, &patterns);
+        // in any case (`-i`), asked for a plain pattern alone
+        let any = w.has("-i");
+        assert!(by || !any, "the test's git in memory greps so: {args:?}");
+        let lower: Vec<String> = patterns.iter().map(|p| p.to_lowercase()).collect();
+        let lower: Vec<&str> = lower.iter().map(String::as_str).collect();
+        let found = holding(&w, by, if any { &lower } else { &patterns });
+        let holds = |l: &str| match any {
+            true => found(&l.to_lowercase()),
+            false => found(l),
+        };
         let only = alone.then(|| extended::built(patterns[0]));
         let gap = if w.has("-z") { '\0' } else { ':' };
         let mut out = Vec::new();
@@ -599,7 +608,10 @@ impl Repo {
             if lines.peek().is_none() {
                 continue;
             }
-            let path = relative(from, path);
+            let path = match w.has("--full-name") {
+                true => path.clone(),
+                false => relative(from, path),
+            };
             let path = printed(&w, &path);
             if count {
                 let n = lines.count();

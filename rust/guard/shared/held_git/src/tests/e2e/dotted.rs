@@ -64,6 +64,9 @@ a grep -l clean HEAD:./sub
 a/sub grep -l clean HEAD:../sub
 a/sub grep -l clean HEAD
 a/sub grep -n clean
+a/sub grep -l -z -I -i -F --full-name --untracked -e CLEAN -- .
+a/sub grep -l -i -F -e CLEAN -- ..
+a/sub grep -l -F -e CLEAN -- .
 a/sub grep -c -F -e clean HEAD -- ../sub/ok.md
 a/sub grep -l kept HEAD
 a/sub grep -l kept HEAD -- ../kept.out

@@ -15,8 +15,12 @@ committed text back. A checkout of an older commit's text is a change and is ref
 glob is found. A file named by a substitution or by `xargs`, and what a `make` target or a script file writes, are not seen; no
 source gives a reason for stopping there beyond that the command's words do not show the file. Also not seen are a patch on stdin and
 git's `pull`, `reset`, `revert`, `clean` and whole-tree `checkout`, none of which was found to write a held file in real use. A
-merge or a cherry-pick is left to the coordinator guard, which judges it as a carry. A file tool's target that is a directory
-(`rm -r <dir>`) is not seen either, and no source gives a reason for that.
+merge or a cherry-pick is left to the coordinator guard, which judges it as a carry. A directory copied whole
+(`cp -r`, `rsync`) and what a `find` deletes are not seen either: those want a reading of their own.
+
+A directory removed or moved, by a file tool or by git, and one a file is copied or moved into, are judged by what git says lies there.
+What git ignores and what lies outside a work tree are not held, being builds and scratch. A whole checkout goes freely, since its
+repository keeps what was committed; the one whose `.git` the other work trees stand on does not.
 
 A git write that names a directory (`git checkout <old rev> -- <dir>`), a stash or a patch does not say which files it takes, so git
 is asked before it runs, and it is refused where one of them holds a block. To judge by the directory alone would refuse every

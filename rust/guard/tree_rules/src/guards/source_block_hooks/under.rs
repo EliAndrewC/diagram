@@ -26,10 +26,15 @@ pub(super) fn held_under(cmd: &str, cwd: &str, home: &str) -> Option<String> {
         );
         // outside a repository git writes nothing
         let top = Some(top).filter(Said::ok)?.out;
-        taken(w, &top, &specs)
-            .into_iter()
-            .find(|f| text_of(&format!("{top}/{f}")).is_some_and(|t| !blocks(&t).is_empty()))
+        first_held(&top, taken(w, &top, &specs))
     })
+}
+
+// The first of `files`, each from the repository's `top`, that holds a block.
+pub(super) fn first_held(top: &str, files: Vec<String>) -> Option<String> {
+    files
+        .into_iter()
+        .find(|f| text_of(&format!("{top}/{f}")).is_some_and(|t| !blocks(&t).is_empty()))
 }
 
 // A written path as the pathspec git is asked with, where it may be more than one file: a directory, a glob (which git, given it quoted,
@@ -49,9 +54,9 @@ fn wide(path: &str, at: &str) -> Option<String> {
 fn taken(w: &GitWrite, top: &str, specs: &[String]) -> Vec<String> {
     match w.sub.as_str() {
         // a stash's files and a patch's are placed from the top, wherever git runs
-        "stash" => stash(w, top).unwrap_or_else(|| holding(top, &[top.to_owned()])),
-        "apply" => holding(top, &[top.to_owned()]),
-        _ => of_revision(w, specs).unwrap_or_else(|| holding(&w.at, specs)),
+        "stash" => stash(w, top).unwrap_or_else(|| holding(top, &[top.to_owned()], &[])),
+        "apply" => holding(top, &[top.to_owned()], &[]),
+        _ => of_revision(w, specs).unwrap_or_else(|| holding(&w.at, specs, &[])),
     }
 }
 
@@ -138,11 +143,12 @@ fn stash(w: &GitWrite, top: &str) -> Option<Vec<String>> {
     }
 }
 
-// The tracked files of `specs`, asked where `at` stands, that hold the marker.
-fn holding(at: &str, specs: &[String]) -> Vec<String> {
-    let marker = "^[[:space:]]*<!--[[:space:]]*SOURCE: GM NOTES";
-    let how = ["grep", "--full-name", "-l", "-z", "-I", "-i", "-E", "-e"];
-    let mut grep = [&how[..], &[marker, "--"]].concat();
+// The tracked files of `specs`, asked where `at` stands, that hold the marker's words; with `--untracked` in `also`, those git neither tracks nor
+// ignores too.
+pub(super) fn holding(at: &str, specs: &[String], also: &[&str]) -> Vec<String> {
+    // the marker's words alone, which git finds eight times as fast as its pattern: whose they are is `blocks`' to say
+    let how = ["grep", "--full-name", "-l", "-z", "-I", "-i", "-F", "-e"];
+    let mut grep = [&how[..], &["SOURCE: GM NOTES"], also, &["--"]].concat();
     grep.extend(specs.iter().map(String::as_str));
     files(ask(Path::new(at), "git", &grep, "")).unwrap_or_default()
 }

@@ -25,6 +25,7 @@ pub mod program;
 mod py_c;
 mod python;
 mod quoted;
+mod reach;
 mod redirect;
 mod settled;
 mod split;
@@ -949,6 +950,7 @@ fn place(
 mod head;
 pub use head::{command_head, realpath, HEAD_WRAPPERS};
 pub use options::operands;
+pub use reach::{reach, Reach};
 
 #[cfg(test)]
 mod tests;

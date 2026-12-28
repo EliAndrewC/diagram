@@ -85,3 +85,13 @@
   block: reports and the guard's own code, refused or recorded as escapes for naming the token.
 - **Rejected**: the token first: it asked for an instruction of the GM's where his words were not touched, and put false escapes in the log.
 - **Reopens**: a recorded escape of an Edit or a Write that changed no block (`make guard-log GUARD=source-block`).
+
+## 2026-12-28: a directory is judged by what lies in it (S2089)
+
+- **Weighed**: a further attempt after 496 T27 and 523 T37, not enough because the first judged the paths a command names and the second
+  asked git of `checkout`, `restore`, a stash and a patch alone. `rm -r`, `mv`, `git rm` and `git mv` of a directory, and a copy into
+  one, passed. The disk walked, or git asked.
+- **Taken**: git asked, under `shell_write_refused`; a `git rm` or a `git mv` of a named file is refused with them, as `rm` and `mv` of it
+  are. A whole checkout and a scratch directory pass, since a session clears its own.
+- **Rejected**: the disk walked: it would hold copies in a build directory, which are none of the project's.
+- **Reopens**: a block lost by a command that named its directory, or a removal refused where no file of the project held a block.

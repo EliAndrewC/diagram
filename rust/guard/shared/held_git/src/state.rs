@@ -530,6 +530,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
         ],
         "for-each-ref" => &["--contains", "--points-at"],
         "grep" => &[
+            "--full-name",
             "--no-color",
             "--no-line-number",
             "--threads=1",
@@ -541,6 +542,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-c",
             "-e",
             "-h",
+            "-i",
             "-l",
             "-lF",
             "-lzF",

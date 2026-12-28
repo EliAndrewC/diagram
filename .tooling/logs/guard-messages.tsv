@@ -400,6 +400,7 @@ key	verdict	chars	guard	kind	by	over	head
 74262586f829c73e	PASS	253	builder-confine-hooks	notice	a81cd0ba6db957830		builder-confine: `make crate-checks` runs in the foreground (run_in_background dropped, timeout N ms).
 7484e01e73ddefe4	PASS	542	escalation-hooks	notice	message-check aaea2ee4507ebb08d		The GM did not start this turn, so nothing you write in
 748b12af8931ff12	PASS	391	builder-brief-hooks	refuse	message-check a557cb52cdb56de63		BLOCKED (builder-brief): this dispatch works in a pool tree and its prompt
+74b5a7ee67b4d587	PASS	391	source-block-hooks	refuse	afb0b78f58e37adb8		BLOCKED: a command that would remove, move or replace <path>, which holds
 750cf3b88fd0e0c6	PASS	364	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
 7538f2a63e69c5b5	PASS	322	pair-hooks	refuse	a5fda6902d5b83a52		BLOCKED: a settlement-review with no green gate for this content. A gate
 75d88e4dd731e55b	PASS	411	pool-idle-hooks	block	a60527a8eaf0bd4f0		pool-idle: batch N-N is open on the lane, and no watchdog of
