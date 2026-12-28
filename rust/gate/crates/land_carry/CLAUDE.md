@@ -36,6 +36,8 @@ And its rules by file:
 | the review ledger and other union files | `ledger.rs`, which also moves rows of a part past the size bar on to the newest |
 | the process reviewer's notes | `notes.rs` |
 | a `.jsonl` file | `records.rs` |
+| a decision's `history.md` or `history/<nn>.md` | `history.rs` |
+| a task's own file, a note folded in beside its plan section | `noted.rs` |
 | prose, a comment or a help line | `words.rs` |
 | lines both sides added at one place | `added.rs` |
 | a page's checks brief, or a merge with two merge bases | `crossed.rs` |

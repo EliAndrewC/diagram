@@ -17,19 +17,21 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   A hand-in, a filing and the taking of main also resolve these, and stop on any other: a plan, by section; a task's line that one side
   ticked or removed, over the other's edit of its open box; a feature's archive index and parts, and its `tasks-done.md` and
   `plan-done.md`, by section; dated sections both sides added to a `request.md`;
-  the make page and a `refs.json`, regenerated; a `.jsonl`, by record; whole lines or blocks both sides added at one place; the entries
-  both added to a decision's `history.md`; a page's checks brief, where one side's text opens with the other's; the reviewer's notes, by
+  the make page and a `refs.json`, regenerated; a `.jsonl`, by record; whole lines or blocks both sides added at one place; a decision's
+  history, by entry, over its file and its rolled-over parts; findings both added to a page of `docs/process/audits/`; rows both added to a
+  table that lists code; notes folded into a task's file beside its filled section; names both added to a Makefile's list of them; a page's checks brief, where one side's text opens with the other's; the reviewer's notes, by
   item; and an `ident.json`, its untested tests and its triggers by entry. A passage of any
   other file that both sides changed stops, prose as code, though their words do not meet.
 - `keyed_files_by_key`: a file a tool writes as records under keys (the claims' indexes and their stores, the guard messages' verdicts,
   the task map, the glossary and its variants, a feature's `measurements.json`,
-  `rust/Cargo.lock`, `.settings/switches.toml` and `step-back.toml`) is merged record by record in the carry and in every
+  `rust/Cargo.lock`, `.settings/switches.toml` and `step-back.toml`, the builders' steps) is merged record by record in the carry and in every
   `git merge`: a record one side changed is that side's, and one both changed differently stops, its key named and the path left
   unmerged. Of two answers to one claim, the one that leaves it owed a check wins, else the later. Of two entries giving a setting one
-  value, the later wins; two values stop. A new file must have a rule or a
+  value, the later wins; two values stop. Of a builders' step whose row both changed, in different fields, both are taken. A new file must have a rule or a
   stated reason (`rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs`). The driver is set by `make git-settings`.
 - `carry_verified`: a carry ends by checking that nothing is in progress, unmerged or staged and that each non-spec file of the
-  commit is held; a failed check exits 1. A hand-in is not asked for staged paths. Instead, for a file not held: nothing is owed where the
+  commit is held; a failed check exits 1. An entry of a decision's history is held in whichever of its files it stands. A hand-in that
+  goes on after a stop writes the `refs.json` files its work changed anew and compares none. A hand-in is not asked for staged paths. Instead, for a file not held: nothing is owed where the
   tree has the change in another file or another form; otherwise write it in, commit it, and run `make carry COMMIT=<sha>` again. After
   `make carry-stacked`, `git add` it, commit nothing, and run that again.
 - `dropped_change_named`: a hand-in that dropped its change to a file outside `specs/` is refused until its next run names why:

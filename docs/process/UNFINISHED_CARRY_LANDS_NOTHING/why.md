@@ -35,7 +35,8 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   a builder's hand-in nor the landing lane can make.
 - `keyed_files_by_key`: a tool sorts or appends the records it writes, so two builders' records meet at neighboring lines and git's text
   merge stops though neither side touched the other's. After a rule stops no text merge runs, because it can join two sides' changes of
-  one record, in different lines of it, into a record neither wrote. A claim both sides answered takes the later answer safely: a row
+  one record, in different lines of it, into a record neither wrote. A builders' step is the exception, merged field by field: its reader's verdict holds
+  the digest of the answers it judged, so one that the merged row no longer bears out counts as none given. A claim both sides answered takes the later answer safely: a row
   holds the fingerprints of the code and decision it was judged at, so one the merged tree moved past reads as owed.
 - `conflict_ruled_or_stopped`: a wrong merge of code is worse than a stop, so any other conflict stops even where a person could
   merge it. Tasks built side by side meet most where both added lines at one place of the task list, and both are wanted. The
@@ -45,7 +46,8 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   of 2026-12-25: 1,737 of 4,821 hand-in applies had resolved a conflict, and a stop on each would hold the landings. The kinds stand because past
   applies showed no lost or doubled work in them, save one edit of a task line whose cause was mended the day after. Prose changed on both
   sides is not among them: merged word by word, it lost an edit once, since a change both sides made was made once though only one of them
-  was right. No past apply of a checks brief or of the reviewer's notes was on the log to look at. The opening
+  was right. No past apply of a checks brief or of the reviewer's notes was on the log to look at. These kinds stand each alone, so their place is
+  no choice: an entry of a history, a finding on an audit page, a row naming a file, a note, a variable's name. A section of any other page is not such. The opening
   comment of `rust/gate/crates/land_carry/src/carry.rs` lists every case. After a stop, resolve the files it names, `git add` them
   and run the command it printed; until then `unfinished_refused` holds the landing.
 - `carry_verified`: exit 0 is a commit carried and verified or one HEAD already holds, 2 a refusal or a stop, 1 a failed check,

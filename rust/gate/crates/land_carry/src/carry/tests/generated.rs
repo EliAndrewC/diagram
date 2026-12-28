@@ -120,3 +120,29 @@ fn a_list_written_again_by_its_generator_is_held_and_a_stale_one_is_not() {
     assert_eq!(verified(&root, &sha, &[]), Ok(lost()));
     assert_eq!(text(&root), before);
 }
+
+// Catches a list resolved by hand compared with the commit's and refused, where its generator can write it.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
+#[test]
+fn a_list_resolved_by_hand_is_written_anew() {
+    let (_dir, root, builder) = trees("generated-anew");
+    let own = [
+        ("docs/process/HELD_RULE/CLAUDE.md", "the summary\n"),
+        ("docs/process/HELD_RULE/why.md", "Why.\n"),
+        ("docs/named.md", "under HELD_RULE\n"),
+    ];
+    commit(&root, "the ident", &own);
+    let tip = git(&root, &["rev-parse", "HEAD"]);
+    git(&builder, &["merge", "-q", "--ff-only", &tip]);
+    commit(&builder, "T1: the list", &[(REFS, "{}\n")]);
+    let sha = git(&builder, &["rev-parse", "HEAD"]);
+    put(&root, REFS, "as resolved by hand\n");
+    assert_eq!(
+        super::super::anew(&root, &sha),
+        Ok(vec![format!("{REFS} (regenerated)")])
+    );
+    assert!(text(&root).contains("docs/named.md"), "{}", text(&root));
+    assert_eq!(git(&root, &["diff", "--name-only"]), "");
+    // a commit that changes no list has none written
+    assert_eq!(super::super::anew(&root, &tip), Ok(Vec::new()));
+}

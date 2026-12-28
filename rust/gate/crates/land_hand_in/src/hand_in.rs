@@ -808,6 +808,8 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
             Ok(paths) => kept.extend(paths),
         }
     }
+    // each decision's list the work changed, written from the tree as resolved and not compared with the work's own
+    kept.extend(super::carry::anew(&hand.tree, &laid)?);
     // each file whose change its resolver moved into another and named, held as a rule-resolved one
     kept.extend(relocated::named(&hand.tree, &laid, hand.named.moved)?);
     // each file of the work the round arbiter's ruling names as dropped, its change being the base's already

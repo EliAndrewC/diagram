@@ -6,7 +6,8 @@
 //
 // A record that only one side added, changed or removed is that side's, and one both changed alike is taken. One both changed differently
 // stops, its key named, but a claims index's row, which has a rule of its own (`rust/gate/crates/claims/src/claims/process/merge.rs`),
-// and a setting given one value twice, whose later entry is taken ([`settings`]).
+// a setting given one value twice, whose later entry is taken ([`settings`]), and a builders' step whose row the two changed in different
+// fields, which takes both ([`row_by_field`]).
 
 use std::collections::{BTreeMap, HashSet};
 use std::process::Command;
@@ -18,6 +19,8 @@ use l7r_os::tempdir::TempDir;
 use l7r_records::features::moved::MAP;
 use l7r_records::features::rulings;
 use l7r_text::settings_file::{STEP_BACK, SWITCHES};
+
+use serde_json::{json, Value};
 
 mod settings;
 
@@ -38,9 +41,14 @@ enum Kind {
     Entries,
     // Cargo's lock file, a `[[package]]` table a package.
     Packages,
+    // The list of the steps builders pay for: one list of JSON objects, a row a step.
+    Steps,
     // A settings file its command writes, an entry a setting ([`settings`]).
     Settings,
 }
+
+// The steps builders pay for.
+const STEPS: &str = "rust/gate/crates/checks/builder-steps.json";
 
 fn kind(path: &str) -> Option<Kind> {
     match path {
@@ -49,6 +57,7 @@ fn kind(path: &str) -> Option<Kind> {
         l7r_text::map_data_path!("interactive/assets/glossary.json") => Some(Kind::Object),
         l7r_text::logs_dir::GUARD_MESSAGES => Some(Kind::Rows { heading: true }),
         "research/assets/glossary-variants.txt" => Some(Kind::Rows { heading: false }),
+        STEPS => Some(Kind::Steps),
         "rust/Cargo.lock" => Some(Kind::Packages),
         MAP => Some(Kind::Entries),
         SWITCHES | STEP_BACK => Some(Kind::Settings),
@@ -94,6 +103,7 @@ pub fn merged(path: &str, sides: [&str; 3]) -> Option<Result<String, String>> {
         Kind::Rows { heading } => rows(sides, heading),
         Kind::Entries => entries(sides),
         Kind::Packages => packages(sides),
+        Kind::Steps => steps(sides),
         Kind::Settings => settings::merged(path, sides),
     })
 }
@@ -266,6 +276,67 @@ fn rows(sides: [&str; 3], heading: bool) -> Result<String, String> {
     Ok(head + &out.into_values().collect::<String>())
 }
 
+// The rows by their step, laid out as the list's own writer does (`written` of the checks crate's `builder_steps/list.rs`).
+fn steps(sides: [&str; 3]) -> Result<String, String> {
+    let [base, ours, theirs] = sides.map(|text| -> Result<Vec<(String, Value)>, String> {
+        let mut whole: Value = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        let Value::Array(rows) = whole["steps"].take() else {
+            return Err("a side holds no list of steps".to_owned());
+        };
+        let named = |row: Value| (row["step"].as_str().unwrap_or_default().to_owned(), row);
+        Ok(rows.into_iter().map(named).collect())
+    });
+    let (base, ours, theirs) = (base?, ours?, theirs?);
+    let mut sides = [BTreeMap::new(), BTreeMap::new(), BTreeMap::new()];
+    for (side, rows) in sides.iter_mut().zip([&base, &ours, &theirs]) {
+        for (step, row) in rows {
+            put(side, step.clone(), row.clone(), step)?;
+        }
+    }
+    row_by_field(&mut sides);
+    let merged = by_key(&sides, String::clone)?;
+    let [was, mine, _] = &sides;
+    let names = |side: &'_ [(String, Value)]| -> Vec<String> {
+        let stand = side.iter().filter(|(k, _)| merged.contains_key(k));
+        stand.map(|(k, _)| k.clone()).collect()
+    };
+    let (ours, theirs) = (names(&ours), names(&theirs));
+    let order = laid(
+        ours.iter().map(String::as_str).collect(),
+        &theirs.iter().map(String::as_str).collect::<Vec<_>>(),
+        |k| !mine.contains_key(k),
+        |k| !was.contains_key(k),
+    );
+    let rows: Vec<&Value> = order.iter().filter_map(|k| merged.get(*k)).collect();
+    let text = serde_json::to_string_pretty(&json!({ "steps": rows }));
+    Ok(text.map_err(|e| e.to_string())? + "\n")
+}
+
+// Each row both sides changed, in different fields of it, made one row on both, in ours' order. A reader's verdict on a row holds the
+// digest of the answers it judged, so one that the merged answers no longer bear out reads as none given.
+fn row_by_field([base, ours, theirs]: &mut [BTreeMap<String, Value>; 3]) {
+    for (step, mine) in ours {
+        let (Some(was), Some(yours)) = (base.get(step), theirs.get_mut(step)) else {
+            continue;
+        };
+        let fields = |row: &Value| -> BTreeMap<String, Value> {
+            let all = row.as_object().into_iter().flatten();
+            all.map(|(k, v)| (k.clone(), v.clone())).collect()
+        };
+        let Ok(one) = by_key(&[was, mine, yours].map(|row| fields(row)), String::clone) else {
+            continue;
+        };
+        let order = [&*mine, &*yours].map(|row| row.as_object().into_iter().flatten());
+        let row: serde_json::Map<String, Value> = order
+            .into_iter()
+            .flatten()
+            .filter_map(|(k, _)| Some((k.clone(), one.get(k)?.clone())))
+            .collect();
+        *mine = Value::Object(row);
+        yours.clone_from(mine);
+    }
+}
+
 // A package's place in the lock: its name, its version's numbers, and the rest of what tells it from another of the name.
 type Package = (String, Vec<u64>, String);
 
@@ -359,7 +430,7 @@ fn entries([base, ours, theirs]: [&str; 3]) -> Result<String, String> {
 
 // `out`, one side's records in its order, with each of the other's, `theirs`, that is `new` put after the nearest one before it there that
 // stands, past what the first side `added` at that place; first, where none before it stands.
-fn laid<'a>(
+pub(super) fn laid<'a>(
     mut out: Vec<&'a str>,
     theirs: &[&'a str],
     new: impl Fn(&str) -> bool,

@@ -185,6 +185,9 @@ pub fn beside(path: &str) -> Vec<String> {
             .map(str::to_owned)
             .to_vec();
     }
+    if let Some(dir) = super::history::dir(path) {
+        return vec![format!("{dir}history.md"), format!("{dir}history")];
+    }
     if refs_ident(path).is_some() {
         let dir = Path::new(path).with_file_name("");
         let files = NEW_LAYOUT.iter().chain(&OLD_LAYOUT);

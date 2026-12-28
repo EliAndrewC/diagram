@@ -260,3 +260,29 @@ fn a_task_s_file_merges_its_plan_as_text_and_its_rulings_by_row() {
     // with no ruling it keeps the rule of any page of words
     assert!(merged(TASK, [&base, &ours, &base]).is_none());
 }
+
+fn steps(rows: &[&str]) -> String {
+    let rows: Vec<serde_json::Value> = rows
+        .iter()
+        .map(|r| serde_json::from_str(r).unwrap())
+        .collect();
+    serde_json::to_string_pretty(&serde_json::json!({ "steps": rows })).unwrap() + "\n"
+}
+
+// Catches a hand-in stopped where each side changed rows of its own or fields of its own in one row, and a field or a row lost.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
+#[test]
+fn the_builders_steps_are_merged_by_row_and_by_field() {
+    const STEPS: &str = "rust/gate/crates/checks/builder-steps.json";
+    let a = r#"{"step": "a", "seen": "1", "task": "S1"}"#;
+    let (b, c) = (r#"{"step": "b"}"#, r#"{"step": "c"}"#);
+    let base = steps(&[a]);
+    let ours = steps(&[r#"{"step": "a", "seen": "2", "task": "S1"}"#, b]);
+    let theirs = steps(&[r#"{"step": "a", "seen": "1", "later": "x"}"#, c]);
+    let both = steps(&[r#"{"step": "a", "seen": "2", "later": "x"}"#, b, c]);
+    assert_eq!(done(STEPS, [&base, &ours, &theirs]), Ok(both));
+    let other = steps(&[r#"{"step": "a", "seen": "3", "task": "S1"}"#]);
+    assert_eq!(done(STEPS, [&base, &ours, &other]), differ("a"));
+    let none = Err("a side holds no list of steps".to_owned());
+    assert_eq!(done(STEPS, [&base, &ours, "{}"]), none);
+}

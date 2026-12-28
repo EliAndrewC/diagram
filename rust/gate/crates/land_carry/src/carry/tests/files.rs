@@ -7,7 +7,7 @@ use l7r_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::words::Prose;
-use super::super::{added, records, words};
+use super::super::{added, records, words, Form};
 use super::{carried_by_every_rule as carried, commit, git, trees};
 
 const PAGE: &str = "docs/generated/make-targets.html";
@@ -454,17 +454,172 @@ fn an_ident_s_history_keeps_the_entry_each_side_added_at_its_end() {
     assert_eq!(code, 0, "{err}");
     has(&out, &format!("{history} (both sides' entries)"));
     assert_eq!(read(&root, history), format!("{base}{ours}{theirs}"));
-    // the same words in another file, an entry both wrote under one heading, and lines that open no entry are left to a hand
+    // a line one side wrote in the entry above is that entry's change alone
+    let loose = format!("{base}- **Reopens**: never.\n");
+    let sides_of = [base, sides[1], &loose];
+    let (_dir, root, (code, _, err)) = met("carry-history-loose", &[(history, sides_of)]);
+    assert_eq!(code, 0, "{err}");
+    assert_eq!(read(&root, history), format!("{loose}{ours}"));
+    // the same words in another file, and an entry both wrote under one heading, are left to a hand
     let other = "docs/process/HELD_RULE/why.md";
     let same = theirs.replace("(S3)", "(S2)");
-    let loose = format!("{base}- **Reopens**: never.\n");
     for (tag, path, last) in [
         ("carry-history-other", other, sides[2]),
         ("carry-history-same", history, &format!("{base}{same}")),
-        ("carry-history-loose", history, &loose),
     ] {
         let (_dir, _root, (code, _, err)) = met(tag, &[(path, [sides[0], sides[1], last])]);
         assert_eq!(code, 2, "{tag}");
         has(&err, path);
     }
+}
+
+// Catches a hand-in stopped because both sides rolled one history over, each into a part of the same number, and an entry only one
+// of them moved, or only one part holds, lost.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn a_history_both_sides_rolled_over_keeps_every_entry_once() {
+    let dir = "docs/process/HELD_RULE";
+    let (history, part) = (format!("{dir}/history.md"), format!("{dir}/history/01.md"));
+    let file = |tasks: &[u32]| {
+        let all: Vec<String> = tasks
+            .iter()
+            .map(|t| format!("## Entry (S{t})\n\n- S{t}.\n"))
+            .collect();
+        all.join("\n")
+    };
+    // the clone moved entry 1 and wrote 4; the builder moved `moved` and wrote 5, or left 9 in its part alone
+    for (tag, moved, stop) in [
+        ("carry-rolled", vec![1, 2], false),
+        ("carry-rolled-lost", vec![1, 9], true),
+    ] {
+        let (_dir, root, builder) = trees(tag);
+        commit(&root, "the base", &[(&history, &file(&[1, 2, 3]))]);
+        git(&builder, &["merge", "-q", "--ff-only", "main"]);
+        let work = [(&*history, &*file(&[3, 5])), (&*part, &*file(&moved))];
+        commit(&builder, "S5: built", &work);
+        let first = [(&*history, &*file(&[2, 3, 4])), (&*part, &*file(&[1]))];
+        commit(&root, "landed here first", &first);
+        let (code, out, err) = carried(&root, &builder);
+        if stop {
+            assert_eq!(code, 2, "{out}");
+            has(&err, "only one holds the entry as it is in: ## Entry (S9)");
+            continue;
+        }
+        assert_eq!(code, 0, "{err}");
+        assert_eq!(read(&root, &history), file(&[2, 3, 4, 5]));
+        assert_eq!(read(&root, &part), file(&[1]));
+    }
+    // a part of theirs that ours lacks holds an entry ours rolled over too
+    let (_dir, root, builder) = trees("carry-rolled-twice");
+    commit(&root, "the base", &[(&history, &file(&[1, 2, 3]))]);
+    git(&builder, &["merge", "-q", "--ff-only", "main"]);
+    let second = format!("{dir}/history/02.md");
+    let work = [
+        (&*history, &*file(&[3])),
+        (&*part, &*file(&[1])),
+        (&*second, &*file(&[2])),
+    ];
+    commit(&builder, "S5: built", &work);
+    let first = [(&*history, &*file(&[3, 4])), (&*part, &*file(&[1, 2]))];
+    commit(&root, "landed here first", &first);
+    let (code, out, err) = carried(&root, &builder);
+    assert_eq!(code, 2, "{out}");
+    has(&err, "into parts of two numbers: ## Entry (S2)");
+}
+
+// Catches a right resolution refused because the history rolled over meanwhile, and one that dropped an entry passed.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
+#[test]
+fn a_history_s_change_is_held_in_whichever_part_it_stands() {
+    use super::super::history::kept;
+    let dir = "docs/process/HELD_RULE";
+    let (history, second) = (format!("{dir}/history.md"), format!("{dir}/history/02.md"));
+    let (_dir, root, builder) = trees("history-held");
+    let base = "## A (S1)\n\n- a\n";
+    commit(&root, "the base", &[(&history, base)]);
+    git(&builder, &["merge", "-q", "--ff-only", "main"]);
+    let wrote = "## B (S2)\n\n- b\n";
+    commit(&builder, "S2: built", &[(&history, wrote), (&second, base)]);
+    let sha = git(&builder, &["rev-parse", "HEAD"]);
+    let asked = |path: &str, form| kept(&root, &sha, path, form);
+    assert_eq!(asked(&history, Form::Commit), Ok(false));
+    // `staging` keeps what the builder moved in a part of another number, and the file rolled over whole
+    let third = format!("{dir}/history/03.md");
+    commit(
+        &root,
+        "rolled",
+        &[
+            (&history, "## C (S3)\n"),
+            (&third, &format!("{base}\n{wrote}")),
+        ],
+    );
+    for form in [Form::Commit, Form::NoCommit] {
+        assert_eq!(asked(&history, form), Ok(true));
+        assert_eq!(asked(&second, form), Ok(true));
+    }
+    assert_eq!(
+        asked("docs/process/HELD_RULE/why.md", Form::Commit),
+        Ok(false)
+    );
+    assert_eq!(asked(&third, Form::Commit), Ok(false));
+}
+
+// Catches two findings on one audit page, or two rows of a list of files, stopping a hand-in, and either kept where the two cannot be
+// told apart.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn an_audit_page_s_findings_and_a_list_s_rows_are_kept_from_both_sides() {
+    assert_eq!(
+        words::kind("docs/process/audits/a/b.md"),
+        Some(Prose::Audit)
+    );
+    let on = |kind, ours: &str, theirs: &str| {
+        added::merged(&conflict("", ours, "", theirs), kind).map(|(text, _)| text)
+    };
+    let audit = |ours: &str, theirs: &str| on(Prose::Audit, ours, theirs);
+    let (a, b) = ("\n## A\n\nfound a\n", "\nS2: found b\n");
+    assert_eq!(audit(a, b), Ok(format!("{a}{b}")));
+    assert_eq!(
+        audit("found a\n\n", "found b\n\n"),
+        Ok("found a\n\nfound b\n\n".to_owned())
+    );
+    // a list's lines still go by block
+    assert_eq!(
+        audit("- a\n- b\n", "- b\n- c\n"),
+        Ok("- a\n- b\n- c\n".to_owned())
+    );
+    // no paragraph of its own, one heading on both sides, and a page that is no audit
+    let stop = |line: &str| Err(format!("an added line that is no list line: {line}"));
+    assert_eq!(audit("found a\n", b), stop("found a"));
+    assert_eq!(audit(a, "\n## A\n\nfound c\n"), stop("## A"));
+    assert_eq!(on(Prose::Markdown, a, b), stop("## A"));
+    let rows = |ours: &str, theirs: &str| on(Prose::Markdown, ours, theirs);
+    let (x, y) = ("| `x.rs` | x |\n", "| `y.rs` | y |\n");
+    assert_eq!(rows(x, y), Ok(format!("{x}{y}")));
+    assert_eq!(rows(x, "| `x.rs` | z |\n"), stop("| `x.rs` | x |"));
+    assert_eq!(rows(x, "| 2 | z |\n"), stop("| `x.rs` | x |"));
+}
+
+// Two tasks each put a variable's name at the end of the Makefile's `FREE_TEXT`, one line to git (S2388).
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+#[test]
+fn names_both_sides_added_to_a_makefile_s_list_are_kept() {
+    let on = |kind, [base, ours, theirs]: [&str; 3]| {
+        added::merged(&conflict("", ours, base, theirs), kind).map(|(text, _)| text)
+    };
+    let make = |sides| on(Prose::Makefile, sides);
+    let sides = [
+        "\tLEFT QUOTE\n",
+        "\tLEFT QUOTE FILES\n",
+        "\tLEFT NEW QUOTE FILES X_2\n",
+    ];
+    assert_eq!(make(sides), Ok("\tLEFT QUOTE FILES NEW X_2\n".to_owned()));
+    let wrapped = ["\tLEFT \\\n", "\tLEFT A \\\n", "\tLEFT B \\\n"];
+    assert_eq!(make(wrapped), Ok("\tLEFT A B \\\n".to_owned()));
+    // a name taken out, any other word, and a file that is no Makefile
+    let stop = Err("both sides changed the passage at `LEFT QUOTE`".to_owned());
+    assert_eq!(make([sides[0], "\tLEFT\n", sides[2]]), stop);
+    assert_eq!(make([sides[0], sides[1], "\tLEFT\n"]), stop);
+    assert_eq!(make([sides[0], sides[1], "\tLEFT QUOTE lower\n"]), stop);
+    assert_eq!(on(Prose::Markdown, sides), stop);
 }

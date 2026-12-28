@@ -7,7 +7,12 @@
 // - a Makefile: each side's lines open at a block's first line (not a recipe's tab-indented one) and hold a target's line, and no
 //   target is added by both. Ours, one blank line, theirs, with the blank line a side ended with kept at the end;
 // - a Markdown file: each side's lines are list lines with their continuation lines, kept as a tasks.md's are ([`super::both`]): a
-//   bullet of theirs that ours holds whole is not doubled, and one bullet with different lines under it on each side stops.
+//   bullet of theirs that ours holds whole is not doubled, and one bullet with different lines under it on each side stops. Rows of a
+//   table that lists code (each opening with a name in backquotes, no name on both sides) are kept from both too ([`rows`]);
+// - an audit page, `docs/process/audits/`: whole paragraphs or sections too, each a dated finding that stands alone ([`findings`]).
+//
+// ONE HUNK WITH BASE LINES IS NO STOP: a Makefile's list of variable names (`FREE_TEXT`), where each side only added names. Their order
+// says nothing, so the names of both are kept ([`names`]).
 //
 // In any file but a Markdown one, lines that each only name a rule, as a comment above a test or an item does, are kept from both
 // sides, each once ([`rule_lines`]): what such a line says does not turn on its place among the others.
@@ -54,7 +59,7 @@ fn make_blocks(ours: &str, theirs: &str) -> Result<String, String> {
 fn blocks(ours: &str, theirs: &str, kind: Prose) -> Result<String, String> {
     let marker = match kind {
         Prose::Makefile => Some("#"),
-        Prose::Markdown => None,
+        Prose::Markdown | Prose::Audit => None,
         Prose::Rust => Some("//"),
     };
     if let Some(both) = marker.and_then(|m| rule_lines(ours, theirs, m)) {
@@ -62,9 +67,59 @@ fn blocks(ours: &str, theirs: &str, kind: Prose) -> Result<String, String> {
     }
     match kind {
         Prose::Makefile => make_blocks(ours, theirs),
-        Prose::Markdown => both(&split(ours), &split(theirs), Kind::Tasks),
+        Prose::Markdown | Prose::Audit => both(&split(ours), &split(theirs), Kind::Tasks)
+            .or_else(|why| rows(ours, theirs).ok_or(why))
+            .or_else(|why| {
+                let audit = Some((ours, theirs)).filter(|_| kind == Prose::Audit);
+                audit.and_then(|(o, t)| findings(o, t)).ok_or(why)
+            }),
         Prose::Rust => Err("both sides added lines at one place of a source file".to_owned()),
     }
+}
+
+// Two sides' rows of a table that lists code, the clone's first; `None` where a line is no such row or both name one thing.
+fn rows(ours: &str, theirs: &str) -> Option<String> {
+    let named = |side: &str| -> Option<Vec<String>> {
+        let name = |line: &str| Some(line.strip_prefix("| `")?.split_once('`')?.0.to_owned());
+        side.lines().map(name).collect()
+    };
+    let (mine, yours) = (named(ours)?, named(theirs)?);
+    (!yours.iter().any(|name| mine.contains(name))).then(|| format!("{ours}{theirs}"))
+}
+
+// Two sides' findings on an audit page, the clone's first; `None` where a side's lines are not whole paragraphs, set apart by the blank
+// line they open or end with as the other's are, or where both wrote under one heading.
+fn findings(ours: &str, theirs: &str) -> Option<String> {
+    let apart = |side: fn(&str) -> bool| side(ours) && side(theirs);
+    let whole = apart(|s| s.starts_with('\n')) || apart(|s| s.ends_with("\n\n"));
+    let mut headings = theirs.lines().filter(|l| l.starts_with('#'));
+    (whole && !headings.any(|h| ours.lines().any(|l| l == h))).then(|| format!("{ours}{theirs}"))
+}
+
+// A passage of a Makefile's list of variable names that both sides only added names to: ours, with the names of theirs it lacks at its
+// end; `None` where the passage holds anything else, or a side took a name out or moved one.
+fn names(ours: &str, base: &str, theirs: &str) -> Option<String> {
+    let words = |side: &'_ str| -> Option<Vec<String>> {
+        let all = side.split_whitespace().filter(|w| *w != "\\");
+        let name = |w: &str| {
+            w.starts_with(|c: char| c.is_ascii_uppercase())
+                && w.chars()
+                    .all(|c| c == '_' || c.is_ascii_uppercase() || c.is_ascii_digit())
+        };
+        all.map(|w| name(w).then(|| w.to_owned())).collect()
+    };
+    let (was, mine, yours) = (words(base)?, words(ours)?, words(theirs)?);
+    let grown = |side: &[String]| {
+        let mut rest = side.iter();
+        was.iter().all(|w| rest.any(|s| s == w))
+    };
+    if was.is_empty() || !grown(&mine) || !grown(&yours) {
+        return None;
+    }
+    let new = yours.iter().filter(|w| !mine.contains(w));
+    let new: String = new.flat_map(|w| [" ", w.as_str()]).collect();
+    let body = ours.trim_end_matches(['\n', '\\', ' ', '\t']);
+    Some(format!("{body}{new}{}", &ours[body.len()..]))
 }
 
 // Is `line` a comment opened by `marker` that names rules and says nothing else: `Asserts`, or the citation's mark, then idents, each
@@ -193,12 +248,18 @@ fn changed(base: &str) -> String {
     format!("both sides changed the passage at `{short}`")
 }
 
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
 // A diff3 merge (`git merge-file -p --diff3`) with every conflict resolved by its hunk's rule, and the rule used - or why not.
 pub fn merged(text: &str, kind: Prose) -> Result<(String, &'static str), String> {
     let mut rule = HELD;
     let out = hunks(text, &mut |[ours, base, theirs]| {
         if !base.is_empty() {
-            return Err(changed(base));
+            let list = Some(base).filter(|_| kind == Prose::Makefile);
+            let Some(text) = list.and_then(|b| names(ours, b, theirs)) else {
+                return Err(changed(base));
+            };
+            rule = "both sides' names";
+            return Ok(text);
         }
         if let Some(fuller) = held(ours, theirs) {
             return Ok(fuller.to_owned());

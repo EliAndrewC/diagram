@@ -16,6 +16,8 @@ use l7r_gate_core::difflib::{opcodes, Tag};
 pub(super) enum Prose {
     // A Markdown file.
     Markdown,
+    // A page of `docs/process/audits/`, a Markdown file whose paragraphs are each a finding of its own.
+    Audit,
     // A Makefile, or a piece of one.
     Makefile,
     // A Rust source.
@@ -29,6 +31,7 @@ pub fn kind(path: &str) -> Option<Prose> {
         return Some(Prose::Makefile);
     }
     match name.rsplit_once('.').map(|(_, ext)| ext) {
+        Some("md") if path.starts_with("docs/process/audits/") => Some(Prose::Audit),
         Some("md") => Some(Prose::Markdown),
         Some("rs") => Some(Prose::Rust),
         _ => None,

@@ -5,8 +5,8 @@
 
 use std::path::Path;
 
-use super::super::unfinished::{git, git_dir};
-use super::{refs_ident, text_at};
+use super::super::unfinished::{git, git_dir, lines};
+use super::{new_layout, refs_ident, text_at};
 
 // Whether `path`, a file of the commit `sha` laid onto `before` and standing in the tree as `held`, is a generated `refs.json` the
 // pick did not lose: the clean merge of `before` and `sha` over the commit's parent first, the generator's scan of the tree after.
@@ -33,4 +33,26 @@ pub fn kept(root: &Path, before: &str, sha: &str, path: &str, held: &str) -> Res
     let _ = std::fs::remove_dir_all(&scratch);
     Ok((conflicts == 0 && merged == held)
         || l7r_gate_process_checks::checks::process_idents::refs_stand(root, name))
+}
+
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified
+// Each `refs.json` the commit `sha` changes, of an ident that stands in the tree, written anew from the tree as its resolver left it and
+// staged: each as its line of the resolved list. It is asked when a stopped hand-in goes on: a list resolved by hand beside its decision's
+// other files is as good as any its generator then replaces, and comparing it only sent the builder back.
+pub fn anew(root: &Path, sha: &str) -> Result<Vec<String>, String> {
+    let changed = ["diff-tree", "--no-commit-id", "--name-only", "-r", sha];
+    let named = lines(&git(root, &changed)?.1);
+    let of = |p: &String| refs_ident(p).is_some_and(|name| new_layout(root, name));
+    let lists: Vec<String> = named.into_iter().filter(of).collect();
+    if lists.is_empty() {
+        return Ok(lists);
+    }
+    let names: Vec<&str> = lists.iter().filter_map(|p| refs_ident(p)).collect();
+    l7r_gate_process_checks::checks::process_idents::regenerate_refs(root, &names)?;
+    let mut done = Vec::new();
+    for path in lists {
+        git(root, &["add", "--", &path])?;
+        done.push(format!("{path} (regenerated)"));
+    }
+    Ok(done)
 }

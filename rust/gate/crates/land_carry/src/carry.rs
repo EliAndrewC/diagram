@@ -31,22 +31,24 @@
 // - `docs/generated/make-targets.html`, generated from the Makefile, is never merged: once every other conflict is resolved it is
 //   regenerated (`make docs`' own code, `l7r_gate_cohort::make_docs::write`) and staged. Where that fails, the carry stops with the
 //   other files resolved and staged and says what to run.
-// - a hunk with base lines, both sides having changed the passage, stops in prose as in code ([`added`]).
+// - a hunk with base lines, both sides having changed the passage, stops in prose as in code, but for a Makefile's list of names ([`added`]).
 // - a hunk with no base lines, both sides having added whole lines at one place ([`added`]): two Makefile target blocks or two
 //   Markdown bullets, both kept, the clone's first. Where one side's added lines hold the other's whole, the fuller side is taken,
-//   also in a file no other rule names. Comment lines that each only name a process rule are kept from both sides, each once.
+//   also in a file no other rule names. Findings on an audit page and rows of a table that lists code are kept both. Comment lines that each only name a process rule are kept from both sides, each once.
 // - a `.jsonl`, by record ([`records`]): each side's appended records kept, what either pruned dropped.
 // - a file `.gitattributes` gives git's `union` merge ([`ledger`]): the pick runs with that driver failing too, so the file stops where
 //   both sides changed it. A month file of the review ledger (`.tooling/logs/review-ledger/`) is merged by its rows, a row the clone
 //   gained since the base never added again; any other, and the ledger where that rule does not apply, by git's own union.
 // - a part of the process reviewer's notes, by item ([`notes`]).
+// - a decision's history, its file and its rolled-over parts, by entry ([`history`]).
+// - a task's own file, where a note folded in met its filled plan section ([`noted`]).
 // - `docs/process/<IDENT>/ident.json` ([`ident_json`]): its `untested_by_design` list by whole entry, as a set, the rest as text. The
 //   ident's `refs.json` is regenerated after it, conflicted or not.
 // - the process claims' index and the decision blocks beside it, `docs/process/claims-index.json` and `claims-blocks.json`
 //   ([`claims_rows`]): the index key by key, the blocks then those its rows cite. A row both sides changed stops only where one day's
 //   checks gave it two verdicts.
 // - every other file a tool writes as records under keys, by key ([`keyed`]): the research claims' index and its page snapshots, the guard
-//   messages' verdicts, the task map, the glossary and its variants, `rust/Cargo.lock` and the settings commands write. Git's driver for
+//   messages' verdicts, the task map, the glossary and its variants, `rust/Cargo.lock`, the builders' steps and the settings commands write. Git's driver for
 //   these files fails in a pick, so a file both sides changed stops unmerged and is merged here.
 //
 // During a merge of two merge bases, a file's rule is asked of each real base first, and of git's virtual one only where those do not agree
@@ -84,6 +86,8 @@ pub mod decided;
 mod deleted;
 pub mod foresee;
 mod generated;
+pub use generated::anew;
+mod history;
 pub mod keyed;
 pub mod ledger;
 mod once;
@@ -91,6 +95,7 @@ pub mod overlap;
 mod paths;
 pub use paths::tasks_md;
 pub use paths::{feature_dir, plan_file, spec_file};
+mod noted;
 mod notes;
 pub use notes::{holds_itself as notes_hold_themselves, is_part as is_notes_part};
 pub mod pick;
@@ -284,6 +289,12 @@ fn resolved(
     if let Some(done) = crossed::checks_brief(root, path)? {
         return Ok(done);
     }
+    // a part of a decision's history both sides rolled over
+    if read.lacks.get(path) == Some(&BOTH_ADDED) {
+        if let Some(done) = history::part(root, path, sha)? {
+            return Ok(done);
+        }
+    }
     let sides = match read.sides.get(path) {
         Some(sides) if !(none && sides.iter().any(|t| t.contains('\0'))) => sides.clone(),
         _ => {
@@ -386,10 +397,14 @@ fn ruled(
         return Ok((text, "its lists by entry"));
     }
     // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
-    // an ident's history: two tasks' entries added at its end are both kept
-    if ident_file(path, "history.md").is_some() {
-        if let Ok(text) = keep_both(&merge_file(root, &files)?, Kind::Request) {
-            return Ok((text, "both sides' entries"));
+    // an ident's history: two tasks' entries are both kept, beside what either rolled over
+    if history::dir(path).is_some() {
+        let sides = [&*sides[0], &*sides[1], &*sides[2]];
+        return Ok((history::merged(root, path, sha, sides)?, history::BY_ENTRY));
+    }
+    if noted::is_task(path) {
+        if let Some(text) = noted::merged(&merge_file(root, &files)?) {
+            return Ok((text, noted::NOTES));
         }
     }
     if let Some(kind) = prose {
@@ -406,7 +421,8 @@ fn ruled(
 //   the clone already held), which the pick's commit then does not touch;
 // - the base deleted it where the commit changed it, or moved it and changed its paths alone, and the resolution kept it deleted
 //   ([`deleted::kept`]);
-// - it is an ident's generated `refs.json` that the pick did not lose ([`generated::kept`]).
+// - it is an ident's generated `refs.json` that the pick did not lose ([`generated::kept`]);
+// - it is a decision's history, and each entry the commit wrote stands in one of its files ([`history::kept`]).
 //
 // The tree asked is HEAD, or in the no-commit form, where HEAD never moves, the working tree: there `before` is HEAD, and a file the
 // commit deletes is held where the working tree lacks it too. That form is given the commit as [`relaid::onto`] laid it, which is not asked again.
@@ -476,6 +492,7 @@ pub fn missing(
         let stands = held == theirs
             || change_held(root, sha, path, form)?
             || (held.is_none() && deleted::kept(root, before, sha, path)?)
+            || history::kept(root, sha, path, form)?
             || generated::kept(root, before, sha, path, &standing(root, path, form)?)?;
         if !stands {
             lacks.push(path.to_owned());

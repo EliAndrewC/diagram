@@ -183,3 +183,18 @@
 - **Rejected**: every `git status` run with `--no-optional-locks`: sessions and git's own tools run it too. The filing's repair alone: a
   commit made by hand meanwhile would still take the old version in.
 - **Reopens**: a filing says it put an index entry back more than once a week (a GUESS), or puts back one somebody had staged.
+
+## Entries, findings, rows and notes that stand alone are kept from both sides (2026-12-28, S1280)
+
+- **Weighed**: a further attempt after 451 T300, 464 T118, 477 T501, 493 T24, S124, S1976, 495 T29, S2210, 461 T73, 477 T65, 477 T90 and S1982, not enough because other:
+  each mended the kind it had met. S2210 kept two entries added at the end of a
+  history, and stopped where `staging` had rolled that history over meanwhile, which git reads as one passage both changed. 493 T24 passed over
+  the list of builders' steps as a person's decisions. **The cause**: such a conflict is one of place, and the rules asked git's lines.
+- **Taken**: `conflict_ruled_or_stopped` merges a history by entry over its file and parts, and keeps findings of an audit page, rows that list code,
+  folded-in notes beside a filled plan section, and names in a Makefile's list. `keyed_files_by_key` takes in the builders' steps, by field within a row.
+  `carry_verified` holds an entry wherever it stands, and a resumed hand-in writes each `refs.json` anew.
+- **Rejected**: sections of any Markdown file, as S2210 has it. Code: `mod` lines and test cases too. A verdict on one step that both sides gave differently.
+- **Rejected**: a rule for `plan-review.json`, asked by the filing: S1518 took that file out of git.
+- **Reopens**: a merged history, audit page or step's row lacks what one side wrote, or holds it twice.
+- **Measurements**: `measurements/2026-12-28/s1280-stopped-carries/`: of 316 carries that stopped from 2026-12-26 to 12-28, 47 pass by the rules as they
+  stood and 72 by these; of the 104 of 2026-12-28, 1 and 22. The 13 histories merged lost no entry and doubled none.

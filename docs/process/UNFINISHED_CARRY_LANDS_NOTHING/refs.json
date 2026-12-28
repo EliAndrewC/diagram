@@ -54,12 +54,20 @@
       "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/carry/added.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/carry/apply.rs",
       "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/decided.rs",
       "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/generated.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/keyed.rs",
@@ -185,12 +193,15 @@
     "rust/gate/crates/land_carry/src/carry/added.rs",
     "rust/gate/crates/land_carry/src/carry/apply.rs",
     "rust/gate/crates/land_carry/src/carry/decided.rs",
+    "rust/gate/crates/land_carry/src/carry/generated.rs",
+    "rust/gate/crates/land_carry/src/carry/history/tests.rs",
     "rust/gate/crates/land_carry/src/carry/keyed.rs",
     "rust/gate/crates/land_carry/src/carry/keyed/settings.rs",
     "rust/gate/crates/land_carry/src/carry/keyed/settings/tests.rs",
     "rust/gate/crates/land_carry/src/carry/keyed/tests.rs",
     "rust/gate/crates/land_carry/src/carry/keyed/tests/git.rs",
     "rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs",
+    "rust/gate/crates/land_carry/src/carry/noted/tests.rs",
     "rust/gate/crates/land_carry/src/carry/once.rs",
     "rust/gate/crates/land_carry/src/carry/relaid/followed.rs",
     "rust/gate/crates/land_carry/src/carry/relaid/followed/tests.rs",
@@ -228,6 +239,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/relocated.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/reverted.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/reverted/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/regenerated.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/relocated.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/waived.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/waived.rs",
@@ -250,6 +262,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
       "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
+      "name": "docs/process/audits"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
@@ -286,6 +302,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "S124"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "S1280"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -377,6 +397,10 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "461 T73"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "462 T626"
     },
     {
@@ -386,6 +410,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "464 T118"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "477 T65"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -410,6 +438,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "477 T328"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "477 T501"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -549,6 +581,10 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
       "name": "rust/gate/crates/land_base/src/unfinished.rs"
     },
     {
@@ -614,6 +650,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
       "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "S1280"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
@@ -1372,6 +1412,778 @@
       "name": "499 T94"
     },
     {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S86"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S92"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S96"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S122"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S137"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S148"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S151"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S152"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S834"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S862"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S968"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1008"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1059"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1104"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1111"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1123"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1161"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1167"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1187"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1188"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1217"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1223"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1229"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1231"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1245"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1251"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1266"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1271"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1296"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1304"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1310"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1311"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1329"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1330"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1331"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1333"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1334"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1335"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1341"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1354"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1355"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1356"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1368"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1370"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1377"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1390"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1413"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1419"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1426"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1435"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1436"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1450"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1455"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1467"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1479"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1499"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1535"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1536"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1541"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1548"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1577"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1610"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1677"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1756"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1765"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1771"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1774"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1776"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1785"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1805"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1811"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1813"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1819"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1828"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1835"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1842"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1844"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1845"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1872"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1877"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1880"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1895"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1906"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1911"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1918"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1924"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1931"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1935"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1949"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1950"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1957"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1959"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1961"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1974"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S1988"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2002"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2003"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2014"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2023"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2033"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2037"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2056"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2063"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2064"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2066"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2075"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2077"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2083"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2088"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2089"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2090"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2091"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2100"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2113"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2114"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2134"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2138"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2139"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2159"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2170"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2173"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2186"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2187"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2195"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2216"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2225"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2233"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2236"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2237"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2264"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2275"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2276"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2279"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2284"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2288"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2292"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2298"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2301"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2302"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2304"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2307"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2311"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2312"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2314"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2320"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2326"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2329"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2331"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2333"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2346"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2348"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2363"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2365"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2374"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2388"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2391"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2400"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2415"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2417"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2425"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2428"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2438"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2441"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2445"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2448"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2453"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2455"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2460"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2465"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2497"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2507"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2513"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2532"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2535"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2556"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2592"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2596"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2617"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2625"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2633"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/cases.tsv",
+      "name": "S2647"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/results.md",
+      "name": "S1280"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/results.md",
+      "name": "S1805"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/results.md",
+      "name": "S2314"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-12-28/s1280-stopped-carries/results.md",
+      "name": "S2415"
+    },
+    {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/looks.jsonl",
       "name": ".settings/switches.toml"
     },
@@ -1538,6 +2350,14 @@
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/carry/generated.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/history/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/carry/keyed.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
     },
@@ -1560,6 +2380,10 @@
     {
       "file": "rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/noted/tests.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/once.rs",
@@ -1616,6 +2440,10 @@
     {
       "file": "rust/gate/crates/land_carry/src/carry/tests/e2e.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/carry/tests/files.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/tests/files.rs",
@@ -1736,6 +2564,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/reverted/tests.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/regenerated.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/relocated.rs",

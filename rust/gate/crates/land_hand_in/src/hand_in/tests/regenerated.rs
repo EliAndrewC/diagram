@@ -50,3 +50,41 @@ fn a_refs_json_the_hand_in_regenerated_to_the_base_s_text_is_held_on_its_resume(
     );
     assert_eq!(names, "docs/named.md");
 }
+
+// Catches a resume refused over a decision's list that its builder resolved to the base's side, which the generator writes anyway (S2302).
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.carry_verified.
+#[test]
+fn a_refs_json_resolved_by_hand_beside_a_conflict_is_written_anew_on_the_resume() {
+    let (_dir, root, tree) = pool("hand-in-resolved-refs");
+    let why = "docs/process/FLOW_RULE/why.md";
+    let list = |named: &str| format!("{{\n  \"named_by\": [\n    \"{named}\"\n  ]\n}}\n");
+    let base = [
+        ("docs/process/FLOW_RULE/CLAUDE.md", "the summary\n"),
+        (why, "Why.\n"),
+        (REFS, &*list("docs/was.md")),
+    ];
+    commit(&root, "the ident", &base);
+    handed_out(&root, &tree);
+    let landed_first = [
+        (why, "Why, by staging.\n"),
+        ("docs/a.md", "FLOW_RULE\n"),
+        (REFS, &*list("docs/a.md")),
+    ];
+    commit(&root, "landed first", &landed_first);
+    put(&tree, why, "Why, by the work.\n");
+    put(&tree, "docs/b.md", "FLOW_RULE\n");
+    put(&tree, REFS, &list("docs/b.md"));
+    nothing_done(&root, &handed_at_head(&tree, &clear), 2, "STOPPED");
+    put(&tree, why, "Why, by both.\n");
+    git(&tree, &["checkout", "-q", "--ours", "--", REFS]);
+    git(&tree, &["add", "--", why, REFS]);
+    landed(&handed_at_head(&tree, &clear));
+    let done = git(
+        &root,
+        &["show", &format!("refs/heads/task/9001-T01:{REFS}")],
+    );
+    assert!(
+        done.contains("docs/a.md") && done.contains("docs/b.md"),
+        "{done}"
+    );
+}

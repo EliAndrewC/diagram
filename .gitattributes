@@ -42,6 +42,7 @@ docs/generated/claims-pages.json merge=keyed
 map-data/interactive/assets/glossary.json merge=keyed
 research/assets/glossary-variants.txt merge=keyed
 rust/Cargo.lock merge=keyed
+rust/gate/crates/checks/builder-steps.json merge=keyed
 .settings/switches.toml merge=keyed
 .settings/step-back.toml merge=keyed
 specs/task-map.tsv merge=keyed
