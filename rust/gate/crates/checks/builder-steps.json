@@ -1550,7 +1550,13 @@
       "later": "The review itself is what finds it now, and a block after the code is written means rework. Promotion and validation compare no work with what was asked: of the 40 blocks, 39 would have been caught by no later stage.",
       "approved": "nobody yet: filed by 494 T14 with the condition that builder-step-check judges it first (S131)",
       "logged": [],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "refuse",
+        "by": "builder-step-check-2026-12-28T182323Z",
+        "on": "2026-12-28",
+        "key": "716f876821410147"
+      }
     },
     {
       "step": "make decide",
