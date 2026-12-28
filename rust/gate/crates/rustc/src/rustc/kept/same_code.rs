@@ -27,10 +27,15 @@
 // then vouch for the text no build had read, against a touch and a fresh run alike. So before anything is built, in every tree, a file
 // that is not the one the record knows and whose time is no time of its writing (`set_back`) is made new.
 // PROCESS: BUILDER_TREES_FROM_POOL.comments_compile_nothing, BUILDER_TREES_FROM_POOL.same_bytes_keep_time, BUILDER_TREES_FROM_POOL.put_back_file_compiled
+//
+// WHAT IT READS (S2373): the tree is listed once as a run begins and, where a unit was begun, once as it ends ([`files`]), and git is asked
+// of the files whose time moved alone ([`ids_of`]). It was asked for the ids of the whole tree, of which every file at its recorded time
+// has one: that look at 44,700 files was most of a run's end.
+// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::fs::{metadata, read_dir, read_to_string, File};
+use std::fs::{metadata, read_dir, read_to_string, File, Metadata};
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -39,10 +44,10 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use l7r_os::os_lock::{asked, LOCK_NB, LOCK_SH};
 use l7r_text::{builder_pool, given_times, layout};
 
-use super::super::{phase, rust_sources, World};
+use super::super::{phase, World};
+use super::blob_ids;
 use super::code::compiled;
 use super::sources::holds;
-use super::{content_ids, content_ids_over, indexed};
 use crate::Reply;
 
 // The record, in the tree's own git directory.
@@ -85,7 +90,7 @@ pub(in crate::rustc) fn takes(cmd: &str, fresh: bool) -> Option<Takes> {
 }
 
 // One file as a run left it: its time, git's id of its text, and what the text gives the compiler ([`compiled`]) where git holds no copy
-// of it. Git's index knows the ids, so a record reads no file but the few with an edit; git gives the old text of a file that moves.
+// of it. Git gives the old text of a file that moves.
 struct Seen {
     at: SystemTime,
     id: String,
@@ -148,7 +153,7 @@ impl Record {
     // is left out, and so compiles; one put back meanwhile is named with nothing known of it.
     //
     // WHERE NO UNIT WAS BEGUN SINCE THE RECORD CLOSED it is left as it is: it tells of the last builds, and they are still the last. A file
-    // edited since stands in it as they read it, and one it does not know is compiled. Writing it asks git for the whole tree.
+    // edited since stands in it as they read it, and one it does not know is compiled.
     // PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
     fn close(&self, root: &Path, target: &Path, file: &Path) -> Option<()> {
         if self.closed.is_some_and(|c| !built_since(target, c)) {
@@ -165,27 +170,38 @@ impl Record {
             said(closed)
         };
         text.push('\n');
-        let held = indexed(root);
-        let ids = content_ids_over(root, held.clone());
-        let mut before = sources(root);
-        let named = Texts::of(root, &before).named;
-        before.extend(beside(root, &ids, &named));
-        for (path, at) in before {
-            let known = self.files.get(&path).filter(|s| s.at == at);
-            if known.is_none() && self.kept && set_back(&root.join(&path), at) {
+        let mut all = files(root);
+        let named = Texts::of(root, &rust_of(&all)).named;
+        for path in named {
+            // the files under `rust/` stand in the listing
+            if let Some(at) = time(&root.join(&path)) {
+                all.entry(path).or_insert(at);
+            }
+        }
+        let mut moved = Vec::new();
+        for (path, at) in &all {
+            if let Some(Seen { id, code, .. }) = self.files.get(path).filter(|s| s.at == *at) {
+                let code = code.as_deref().unwrap_or(UNSAID);
+                if *at < closed {
+                    let _ = writeln!(text, "{} {id} {code} {path}", said(*at));
+                }
+            } else if self.kept && set_back(&root.join(path), *at) {
                 // no file stands at this time, nor has one this id: the next run finds it moved, and its text not the one known
                 let _ = writeln!(text, "0 0  {UNSAID} {path}");
-                continue;
+            } else {
+                moved.push(path.clone());
             }
-            // a file git does not list has no id, and its code is read
-            let id = known.map(|s| &s.id).or_else(|| ids.get(&path));
-            let code = match known {
-                Some(seen) => seen.code.clone(),
-                None if id.is_some() && held.get(&path) == id => None,
-                None => read_to_string(root.join(&path)).ok().map(|t| compiled(&t)),
+        }
+        let ids = ids_of(root, moved);
+        let held = held(root, ids.values());
+        for (path, id) in &ids {
+            let code = if held.contains(id) {
+                None
+            } else {
+                read_to_string(root.join(path)).ok().map(|t| compiled(&t))
             };
-            let id = id.map_or("", String::as_str);
-            if at < closed && time(&root.join(&path)) == Some(at) {
+            let at = all[path];
+            if at < closed && time(&root.join(path)) == Some(at) {
                 let code = code.as_deref().unwrap_or(UNSAID);
                 let _ = writeln!(text, "{} {id} {code} {path}", said(at));
             }
@@ -194,14 +210,16 @@ impl Record {
         std::fs::rename(&new, file).ok()
     }
 
-    // The files that stand at their recorded time under another text than stood there then.
+    // The files that stand at their recorded time under another text than stood there then. A text written after that time leaves the time of
+    // the file's last change past it, so git is asked of those files alone.
     fn old(&self, root: &Path) -> Vec<String> {
-        let ids = content_ids(root);
-        let other = |(path, seen): (&String, &Seen)| {
-            let moved = *ids.get(path)? != seen.id;
-            (moved && time(&root.join(path))? == seen.at).then(|| path.clone())
+        let given = |(path, seen): (&String, &Seen)| {
+            let m = metadata(root.join(path)).ok()?;
+            (m.modified().ok()? == seen.at && last_change(&m) > seen.at).then(|| path.clone())
         };
-        self.files.iter().filter_map(other).collect()
+        let ids = ids_of(root, self.files.iter().filter_map(given).collect());
+        let other = |(path, id): (String, String)| (self.files[&path].id != id).then_some(path);
+        ids.into_iter().filter_map(other).collect()
     }
 
     // What each of `paths` gave the compiler then.
@@ -242,33 +260,62 @@ fn blobs(root: &Path, ids: &[&str]) -> Vec<Option<String>> {
     ids.iter().map(|_| next()).collect()
 }
 
-// The tree's Rust files and their times, by their paths from its root.
-fn sources(root: &Path) -> Vec<(String, SystemTime)> {
-    let mut found = Vec::new();
-    rust_sources(&root.join("rust"), &mut found);
-    let named = |p: PathBuf| {
-        let rel = p.strip_prefix(root).ok()?.to_str()?.to_owned();
-        Some((rel, time(&p)?))
-    };
-    found.into_iter().filter_map(named).collect()
+// Git's id of the text of each of `paths` as it stands; one that is gone has none.
+fn ids_of(root: &Path, mut paths: Vec<String>) -> BTreeMap<String, String> {
+    paths.retain(|p| root.join(p).is_file());
+    let ids = blob_ids(root, &paths);
+    paths.into_iter().zip(ids).collect()
 }
 
-// The files that are no Rust source and that a crate may compile in, with their times: what git lists under `rust/`, and what a string
-// of a compiling-in macro names outside it, as the Makefile.
-fn beside(
-    root: &Path,
-    ids: &BTreeMap<String, String>,
-    named: &BTreeSet<String>,
-) -> Vec<(String, SystemTime)> {
-    let rust = |p: &str| {
-        Path::new(p)
-            .extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case("rs"))
-    };
-    ids.keys()
-        .filter(|p| !rust(p) && (p.starts_with("rust/") || named.contains(*p)))
-        .filter_map(|p| Some((p.clone(), time(&root.join(p))?)))
+// Which of `ids` git holds a text of.
+fn held<'a>(root: &Path, ids: impl Iterator<Item = &'a String>) -> BTreeSet<String> {
+    let asked: String = ids.map(|id| format!("{id}\n")).collect();
+    if asked.is_empty() {
+        return BTreeSet::new();
+    }
+    let mut git = Command::new("git");
+    git.arg("-C").arg(root).args(["cat-file", "--batch-check"]);
+    let done = l7r_os::spawn::fed(&mut git, asked);
+    let out = done.map(|o| o.stdout).unwrap_or_default();
+    // `<id> blob <bytes>`, or `<id> missing`
+    let known = |line: &str| Some(line.split_once(" blob ")?.0.to_owned());
+    String::from_utf8_lossy(&out)
+        .lines()
+        .filter_map(known)
         .collect()
+}
+
+// The files of a tree and their times, by their paths from its root.
+type Files = BTreeMap<String, SystemTime>;
+
+// What a crate of the tree may be made of: every file under `rust/`, but for what a build left in its `target`.
+fn files(root: &Path) -> Files {
+    fn walk(dir: &Path, at: &str, out: &mut Files) {
+        for e in read_dir(dir).into_iter().flatten().flatten() {
+            let name = e.file_name();
+            let Some(name) = name.to_str() else { continue };
+            let path = format!("{at}/{name}");
+            if e.file_type().is_ok_and(|t| t.is_dir()) {
+                if path != "rust/target" {
+                    walk(&e.path(), &path, out);
+                }
+            } else if let Some(time) = time(&e.path()) {
+                out.insert(path, time);
+            }
+        }
+    }
+    let mut out = Files::new();
+    walk(&root.join("rust"), "rust", &mut out);
+    out
+}
+
+// The Rust files among `files`.
+fn rust_of(files: &Files) -> Vec<String> {
+    let rust = |p: &&String| {
+        let end = Path::new(p.as_str()).extension();
+        end.is_some_and(|e| e.eq_ignore_ascii_case("rs"))
+    };
+    files.keys().filter(rust).cloned().collect()
 }
 
 // Whether a unit was begun under `target` since `since`, or a cargo is at work there.
@@ -313,10 +360,11 @@ fn stamps_gone(target: &Path, since: SystemTime, deep: usize) -> bool {
 }
 
 // The files of `root` that hold again the very bytes the record knows, each given its time of then.
-fn put_back_same(root: &Path, target: &Path, record: &Record) {
+fn put_back_same(root: &Path, target: &Path, record: &Record, files: &mut Files) {
     let Some(closed) = record.closed else { return };
     let moved = |(path, seen): (&String, &Seen)| {
-        let now = time(&root.join(path))?;
+        let now = files.get(path).copied();
+        let now = now.or_else(|| time(&root.join(path)))?;
         (seen.at != now && !seen.id.is_empty()).then(|| path.clone())
     };
     let found: Vec<String> = record.files.iter().filter_map(moved).collect();
@@ -326,29 +374,31 @@ fn put_back_same(root: &Path, target: &Path, record: &Record) {
     // read before git is asked, so that an edit made meanwhile is seen by one or the other
     let read = |p: &String| Some((p.clone(), read_to_string(root.join(p)).ok()?));
     let texts: Vec<(String, String)> = found.iter().filter_map(read).collect();
-    let ids = content_ids(root);
+    let ids = ids_of(root, texts.iter().map(|(path, _)| path.clone()).collect());
     let mut given = Vec::new();
     for (path, text) in texts {
         let seen = &record.files[&path];
         if ids.get(&path) == Some(&seen.id) {
             given.extend(give_back(&root.join(&path), seen.at, &text));
+            files.extend(time(&root.join(&path)).map(|now| (path, now)));
         }
     }
     given_times::note(root, &given);
 }
 
 // The files of `root` that hold again the code the record knows, each given its time of then.
-fn put_back(root: &Path, target: &Path, record: &Record) {
+fn put_back(root: &Path, target: &Path, record: &Record, files: &mut Files) {
     let Some(closed) = record.closed else { return };
-    let moved = |(path, now): (String, SystemTime)| {
-        let seen = record.files.get(&path)?;
-        (seen.at != now).then_some(path)
+    let sources = rust_of(files);
+    let moved = |path: &&String| {
+        let seen = record.files.get(*path);
+        seen.is_some_and(|s| s.at != files[*path])
     };
-    let mut found: Vec<String> = sources(root).into_iter().filter_map(moved).collect();
+    let mut found: Vec<String> = sources.iter().filter(moved).cloned().collect();
     if found.is_empty() || built_since(target, closed) || !stamps_gone(target, closed, 0) {
         return;
     }
-    let texts = Texts::of(root, &sources(root));
+    let texts = Texts::of(root, &sources);
     found.retain(|path| !texts.hold(path));
     let mut given = Vec::new();
     for (path, code) in record.codes(root, &found) {
@@ -356,6 +406,7 @@ fn put_back(root: &Path, target: &Path, record: &Record) {
         let text = read_to_string(&file).unwrap_or_default();
         if compiled(&text) == code {
             given.extend(give_back(&file, record.files[&path].at, &text));
+            files.extend(time(&file).map(|now| (path, now)));
         }
     }
     given_times::note(root, &given);
@@ -364,30 +415,26 @@ fn put_back(root: &Path, target: &Path, record: &Record) {
 // Whether the file at `path` was given the time `at` well after `at`: the system's own time of the file's last change, which no command
 // can set, says so.
 fn set_back(path: &Path, at: SystemTime) -> bool {
-    metadata(path).is_ok_and(|m| {
-        let changed = Duration::new(
-            m.ctime().unsigned_abs(),
-            u32::try_from(m.ctime_nsec()).unwrap_or(0),
-        );
-        UNIX_EPOCH + changed >= at + WRITING
-    })
+    metadata(path).is_ok_and(|m| last_change(&m) >= at + WRITING)
+}
+
+fn last_change(m: &Metadata) -> SystemTime {
+    let nanos = u32::try_from(m.ctime_nsec()).unwrap_or(0);
+    UNIX_EPOCH + Duration::new(m.ctime().unsigned_abs(), nanos)
 }
 
 // Each file of `root` that is not as `record` knows it, and stands at a time from before the last builds, made new. A file written since,
-// at the time of its writing, is left: cargo sees it, and a build of it may stand.
-fn renew(root: &Path, record: &Record) {
-    if !record.kept {
-        return;
-    }
-    let mut paths: BTreeSet<String> = record.files.keys().cloned().collect();
-    paths.extend(sources(root).into_iter().map(|(path, _)| path));
-    for path in paths {
-        let file = root.join(&path);
-        let old = time(&file).is_some_and(|at| {
-            let known = record.files.get(&path).is_some_and(|s| s.at == at);
-            !known && (record.closed.is_some_and(|c| at < c) || set_back(&file, at))
-        });
-        if old {
+// at the time of its writing, is left: cargo sees it, and a build of it may stand. `files` are the tree's, at their times by now.
+fn renew(root: &Path, record: &Record, files: &Files) {
+    let beside = record
+        .files
+        .keys()
+        .filter(|path| !files.contains_key(*path));
+    let beside = beside.filter_map(|path| Some((path, time(&root.join(path))?)));
+    for (path, at) in files.iter().map(|(p, at)| (p, *at)).chain(beside) {
+        let file = root.join(path);
+        let known = record.files.get(path).is_some_and(|s| s.at == at);
+        if !known && (record.closed.is_some_and(|c| at < c) || set_back(&file, at)) {
             give(&file, SystemTime::now());
         }
     }
@@ -416,11 +463,10 @@ struct Texts {
 }
 
 impl Texts {
-    // Those of `files`, the tree's Rust sources.
-    fn of(root: &Path, files: &[(String, SystemTime)]) -> Self {
+    // Those of `paths`, the tree's Rust sources.
+    fn of(root: &Path, paths: &[String]) -> Self {
         let mut found = Self::default();
-        let paths: Vec<String> = files.iter().map(|(path, _)| path.clone()).collect();
-        for (by, holds) in holds(root, &paths) {
+        for (by, holds) in holds(root, paths) {
             found.named.extend(holds.named);
             let (handed, built): (Vec<_>, Vec<_>) =
                 holds.built.into_iter().partition(Vec::is_empty);
@@ -473,20 +519,27 @@ pub(in crate::rustc) fn around(world: &World, cmd: &str, go: &dyn Fn() -> Reply)
     reply
 }
 
-// What a run does to its tree's files before it builds: the old times given back, or new ones given.
+// What a run does to its tree's files before it builds: the old times given back, or new ones given. Nothing where no run has looked at
+// the tree.
 fn given(world: &World, (whose, takes): (Whose, Takes), record: &Record) {
     let root: &Path = &world.root;
-    match (whose, takes) {
-        (Whose::Builder, Takes::Code) => put_back(root, &world.target, record),
-        (Whose::Builder, Takes::Text) => {
-            for path in record.old(root) {
-                give(&root.join(path), SystemTime::now());
-            }
-        }
-        (Whose::Other, _) if world.no_reuse => {}
-        (Whose::Other, _) => put_back_same(root, &world.target, record),
+    if !record.kept {
+        return;
     }
-    renew(root, record);
+    if (whose, takes) == (Whose::Builder, Takes::Text) {
+        for path in record.old(root) {
+            give(&root.join(path), SystemTime::now());
+        }
+    }
+    let mut files = files(root);
+    match (whose, takes) {
+        (Whose::Builder, Takes::Code) => put_back(root, &world.target, record, &mut files),
+        (Whose::Other, _) if !world.no_reuse => {
+            put_back_same(root, &world.target, record, &mut files);
+        }
+        _ => {}
+    }
+    renew(root, record, &files);
 }
 
 // What a red run says of the files `old`, compiled before a change of their comments.

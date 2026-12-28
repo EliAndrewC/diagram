@@ -91,3 +91,12 @@
 - **Rejected**: the pick under that row too, which takes 30 processor seconds: a pick ten times too dear would not show there.
 - **Rejected**: rows for `run-start` and `run-keep` here: S2361 holds them.
 - **Reopens**: a step of `make builder-checks` that the event log names and no row does.
+
+## 2026-12-28: the test run's two ends still have no row (S2373)
+
+- **Weighed**: a further attempt after S2366, not enough because other: a reader refused these steps a row while they read the sources up to four times.
+  A row now that they do not, against their log lines left under the row of the tests.
+- **Taken**: the second, by `should_stated` and `row_judged`, unchanged. A second reader (ae44aca17cb1a3a7a) called the saving real and refused the row for its
+  counts: two of its three faults uncounted, the runs that build nothing left out of its minutes, and three listings left out of its sum. S2409 counts them on
+  the build that builders run.
+- **Reopens**: S2409 withdrawn with no row.

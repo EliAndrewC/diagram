@@ -110,7 +110,7 @@
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
-    "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+    "docs/process/GATE_PREFLIGHT_FIRST/history/03.md",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",

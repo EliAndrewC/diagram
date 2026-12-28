@@ -109,8 +109,8 @@ struct Cache {
     dir: PathBuf,
     // Whether the tree is promotion's, which fills it.
     promotion: bool,
-    // Whether the tree holds a task's change: neither of promotion's does.
-    task: bool,
+    // The task whose change the tree holds, and since when; neither of promotion's trees holds one.
+    task: Option<String>,
     own: OnceLock<String>,
     server: OnceLock<Option<Server>>,
 }
@@ -236,7 +236,7 @@ impl Shared {
                 proc: proc.to_owned(),
                 dir: base.join("cache"),
                 promotion: t.check(),
-                task: !t.reserved(),
+                task: (!t.reserved()).then(|| format!("{t:?}")),
                 own: OnceLock::new(),
                 server: OnceLock::new(),
             }),
@@ -249,9 +249,8 @@ impl Shared {
     pub(super) fn began(&self, world: &World) {
         self.began_with_wrapper(world);
         if let Some(cache) = self.cache.as_ref().filter(|c| !c.promotion) {
-            let own = || cache.own(&world.root).to_owned();
-            let own = || untracked::given(&world.root.var(super::reaching::TREE), own);
-            given_back::given_back(world, &cache.notes(), &own);
+            let own = || cache.own(world).to_owned();
+            given_back::given_back(world, &cache.notes(), cache.task.as_deref(), &own);
         }
     }
 
@@ -298,7 +297,7 @@ impl Shared {
             env.extend(cache.settings(server));
             env.extend(for_tree(&world.root, &world.target));
             env.insert(CACHE.to_owned(), cache.exe.display().to_string());
-            env.insert(OWN.to_owned(), cache.own(&world.root).to_owned());
+            env.insert(OWN.to_owned(), cache.own(world).to_owned());
         }
     }
 
@@ -488,11 +487,17 @@ impl Cache {
         self.dir.with_file_name("stands")
     }
 
-    // The names of the crates of the tree at `root` that are its task's own ([`own_crates`]), read once a run; promotion's trees have none.
-    fn own(&self, root: &Path) -> &str {
+    // The names of the crates of `world`'s tree that are its task's own ([`own_crates`]), read once a run and only where something asks, of
+    // the tree as the checks before this run read it, where they did; promotion's trees have none.
+    fn own(&self, world: &World) -> &str {
+        let read = || {
+            untracked::given(&world.root.var(super::reaching::TREE), || {
+                own_crates(&world.root)
+            })
+        };
         self.own.get_or_init(|| match self.task {
-            true => own_crates(root),
-            false => String::new(),
+            Some(_) => read(),
+            None => String::new(),
         })
     }
 

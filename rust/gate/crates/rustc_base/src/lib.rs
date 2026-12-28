@@ -62,10 +62,18 @@ static COVERAGE_CFG: LazyLock<Regex> =
 // Where the crates are, from the tree's root.
 pub const CRATES: &str = "rust";
 
+// Whether a listing's entry is a directory, or a link to one: the listing itself says so of all but a link.
+fn directory(entry: &std::fs::DirEntry) -> bool {
+    match entry.file_type() {
+        Ok(t) if !t.is_symlink() => t.is_dir(),
+        _ => entry.path().is_dir(),
+    }
+}
+
 fn find_manifests(dir: &Path, out: &mut Vec<PathBuf>) {
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let path = entry.path();
-        if path.is_dir() {
+        if directory(&entry) {
             find_manifests(&path, out);
         } else if entry.file_name() == "Cargo.toml" {
             out.push(path);
@@ -104,7 +112,7 @@ pub fn crates(root: &Path, named: &[String]) -> Vec<PathBuf> {
 pub fn rust_sources(dir: &Path, out: &mut Vec<PathBuf>) {
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let path = entry.path();
-        if path.is_dir() {
+        if directory(&entry) {
             rust_sources(&path, out);
         } else if has_ext(&path.to_string_lossy(), "rs") {
             out.push(path);

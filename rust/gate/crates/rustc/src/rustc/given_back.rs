@@ -13,6 +13,12 @@
 // NO MORE IS COMPILED FOR IT: a library no note tells of is left, since the cache may not have it. Each is given back once: the wrapper
 // marks what it asked the cache for ([`ASKED`]), and what was asked for is never taken away, whatever the answer.
 //
+// ASKED ONCE FOR A TASK AND WHAT IS NOTED ([`TOLD`], S2373): which libraries go rests on the task, whose own stay, on the libraries compiled
+// past the cache and on the notes of them. A run that finds all three as the last one left them stops there: it reads no change and no text
+// of a crate, which took more than the rest of a run's beginning. NOT SEEN: a task that takes back its change of a crate keeps its own copy
+// of that library until the next note of it, or the tree's next task.
+// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
+//
 // THE NOTES go by the cache's own rule: one last written before the oldest entry of the cache is taken away, since what it tells of may be.
 //
 // NOT SEEN: a text a crate compiles in from outside itself, and the workspace's manifests. A note then tells of another text, and the
@@ -26,6 +32,8 @@ use l7r_base::sha256;
 use l7r_gate_rustc_base::why::SERVED;
 use serde_json::json;
 
+use l7r_text::layout;
+
 use super::kept::{alone, built_from, sources::holds};
 use super::{cover, crates, phase, World};
 
@@ -33,6 +41,8 @@ use super::{cover, crates, phase, World};
 pub(super) const STEP: &str = "shared-back";
 // The mark in a unit's fingerprint directory that says the cache was asked for it; the wrapper leaves it.
 pub(super) const ASKED: &str = "l7r-asked";
+// What the last asking rested on, in the tree's own git directory.
+pub(super) const TOLD: &str = "given-back";
 
 // Whether a file of a crate is one of its tests', which no library holds.
 pub(super) fn of_tests(path: &str) -> bool {
@@ -152,8 +162,14 @@ fn past_the_cache(target: &Path) -> Vec<PathBuf> {
 }
 
 // The libraries of a task's tree compiled past the cache that are none of the task's `own` crates and that `notes` tell of, taken away, so
-// that cargo asks the cache for them: with them the short lane's keys, which say that they stand.
-pub(super) fn given_back(world: &World, notes: &Path, own: &dyn Fn() -> String) {
+// that cargo asks the cache for them: with them the short lane's keys, which say that they stand. `task` names the task as the tree was
+// handed to it, none for a tree that is asked at each run.
+pub(super) fn given_back(
+    world: &World,
+    notes: &Path,
+    task: Option<&str>,
+    own: &dyn Fn() -> String,
+) {
     let began = l7r_event_log::guards::event_log_hooks::began();
     let mut found = past_the_cache(&world.target);
     // the usual run ends here, or at the next: nothing is read of the crates
@@ -161,27 +177,48 @@ pub(super) fn given_back(world: &World, notes: &Path, own: &dyn Fn() -> String) 
         return;
     }
     // a library with no note of any text of its unit stays whatever its text is, so neither the change nor a text is read for it
-    let noted: BTreeSet<String> = std::fs::read_dir(notes)
-        .into_iter()
-        .flatten()
-        .filter_map(|e| Some(e.ok()?.file_name().to_str()?.rsplit_once('-')?.0.to_owned()))
-        .collect();
-    found.retain(|at| {
-        unit(at).is_some_and(|(name, hash)| noted.contains(&format!("{name}-{hash}")))
-    });
+    let mut noted: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for e in std::fs::read_dir(notes).into_iter().flatten().flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        if let Some((unit, text)) = name.rsplit_once('-') {
+            let texts = noted.entry(unit.to_owned()).or_default();
+            texts.insert(text.to_owned());
+        }
+    }
+    let of = |at: &PathBuf| unit(at).and_then(|(name, hash)| noted.get(&format!("{name}-{hash}")));
+    found.retain(|at| of(at).is_some());
     if found.is_empty() {
         return;
     }
-    let own = own();
+    found.sort();
+    let rests: Vec<_> = found.iter().map(|at| (unit(at), of(at))).collect();
+    let told = task.map(|task| sha256::hex(format!("{task} {rests:?}").as_bytes()));
+    let file = layout::own_git_dir(&world.root).join(TOLD);
+    if told.is_some() && std::fs::read_to_string(&file).ok() == told {
+        return;
+    }
+    let gone = taken(world, notes, found, &own());
+    if gone > 0 {
+        let fields = [("libraries".to_owned(), json!(gone))];
+        phase::wrote_with(world, STEP, (began, 0), fields.into_iter().collect());
+    }
+    // last, so that a run cut short is asked again
+    if let Some(told) = told {
+        let _ = std::fs::write(file, told);
+    }
+}
+
+// Those of the libraries `found` that are none of `own` and whose text a note in `notes` tells of, taken away: how many.
+fn taken(world: &World, notes: &Path, mut found: Vec<PathBuf>, own: &str) -> usize {
     let own: BTreeSet<String> = own.split(' ').map(|n| n.replace('-', "_")).collect();
     found.retain(|at| unit(at).is_some_and(|(name, _)| !own.contains(name)));
     if found.is_empty() {
-        return;
+        return 0;
     }
     let texts = texts(&world.root);
     found.retain(|at| note(at, &texts).is_some_and(|n| notes.join(n).exists()));
     if found.is_empty() {
-        return;
+        return 0;
     }
     let _ = std::fs::remove_dir_all(world.target.join(alone::DIR));
     for at in &found {
@@ -189,6 +226,5 @@ pub(super) fn given_back(world: &World, notes: &Path, own: &dyn Fn() -> String) 
             let _ = std::fs::remove_file(made);
         }
     }
-    let fields = [("libraries".to_owned(), json!(found.len()))];
-    phase::wrote_with(world, STEP, (began, 0), fields.into_iter().collect());
+    found.len()
 }

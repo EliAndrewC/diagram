@@ -1,8 +1,12 @@
 // A file whose comments alone changed keeps the time of its last compile in a builder's tree, and in any other one that holds its very
 // bytes again; one put back at the time it was saved is compiled.
 
+use std::cell::RefCell;
+use std::collections::BTreeSet;
 use std::fs::File;
 use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::rc::Rc;
 use std::time::{Duration, SystemTime};
 
 use l7r_os::os_lock::{asked, LOCK_EX, LOCK_NB, LOCK_UN};
@@ -175,6 +179,41 @@ fn the_record_is_written_again_only_where_a_unit_was_begun() {
     // and now the first code is the change
     pool.put(CODE, 10);
     pool.anew("test");
+}
+
+// Catches git asked of the whole tree at a run's two ends, where the files whose time moved are known (S2373): the run of an edit, a red
+// one, a lint's and promotion's; and what a build left under `rust/target` listed as a crate's.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn git_is_asked_of_the_files_that_moved_alone() {
+    for pool in [Pool::new(), Pool::lanes()] {
+        let left = pool.root.join("rust/target/left.json");
+        std::fs::create_dir_all(left.parent().unwrap()).unwrap();
+        std::fs::write(&left, "{}").unwrap();
+        pool.go("test", true);
+        let inner = l7r_os::spawn::answering(None).unwrap();
+        let asked = Rc::new(RefCell::new(Vec::new()));
+        let seen = Rc::clone(&asked);
+        l7r_os::spawn::answering(Some(Rc::new(move |cmd: &Command, input: &str| {
+            let word = cmd.get_args().nth(2).unwrap().to_string_lossy();
+            seen.borrow_mut()
+                .push((word.into_owned(), input.to_owned()));
+            inner(cmd, input)
+        })));
+        pool.put(OTHER, 40);
+        pool.anew("test");
+        around(&pool.world, "test", &|| reply(1));
+        pool.go("lint", true);
+        let asked = asked.borrow();
+        let words: BTreeSet<&str> = asked.iter().map(|(word, _)| word.as_str()).collect();
+        assert!(words.contains("hash-object"), "{words:?}");
+        let whole = ["status", "ls-files", "diff"];
+        assert!(!whole.iter().any(|w| words.contains(w)), "{words:?}");
+        let most = asked.iter().map(|(_, input)| input.lines().count()).max();
+        assert_eq!(most, Some(1), "{asked:?}");
+        let record = std::fs::read_to_string(pool.root.join(".git").join(RECORD)).unwrap();
+        assert!(!record.contains("left.json"), "{record}");
+    }
 }
 
 // Catches an old time given over a build of other code that no run recorded: a launcher's, a killed run's, or one still at work.

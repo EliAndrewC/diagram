@@ -83,7 +83,7 @@ impl Place {
 
     // The libraries that stand after a run whose task owns `own` began.
     fn after(&self, world: &World, own: &str) -> Vec<String> {
-        given_back(world, &self.notes(), &|| own.to_owned());
+        given_back(world, &self.notes(), None, &|| own.to_owned());
         let deps = std::fs::read_dir(world.target.join("debug/deps")).unwrap();
         let names = deps.map(|e| e.unwrap().file_name().into_string().unwrap());
         let found: BTreeSet<String> = names.collect();
@@ -99,7 +99,7 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
     let place = Place::new();
     let world = place.world();
     // nothing built, and then nothing noted
-    given_back(&world, &place.notes(), &String::new);
+    given_back(&world, &place.notes(), None, &String::new);
     let all = [
         place.built(&world, "l7r_a", &[]),
         place.built(&world, "l7r_b", &[(ASKED, 1)]),
@@ -108,7 +108,7 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
     let whole = place.after(&world, "");
     assert_eq!(whole.len(), 6, "{whole:?}");
     // with no note of any text of it, the task's change is not read for it (S2286)
-    given_back(&world, &place.notes(), &|| unreachable!("asked"));
+    given_back(&world, &place.notes(), None, &|| unreachable!("asked"));
     noted(
         &place.notes(),
         &place.root,
@@ -137,6 +137,37 @@ fn a_tree_gives_up_its_own_copy_of_a_library_the_cache_has_and_no_other() {
     // a mark of a build before this one tells nothing: the library was compiled past the cache since
     place.built(&world, "l7r_b", &[(ASKED, -1), (SERVED, -1)]);
     assert_eq!(place.after(&world, ""), whole[4..]);
+}
+
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first, RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches the change and every crate's text read at each run of a task (S2373); and a library kept though a note of it has come since the
+// last asking, or though the tree is another task's by now.
+#[test]
+fn a_task_s_runs_ask_again_only_where_a_note_or_the_task_is_new() {
+    let place = Place::new();
+    let world = place.world();
+    let a = place.built(&world, "l7r_a", &[]);
+    let since = SystemTime::UNIX_EPOCH;
+    let asked = |task: &str, own: &str| {
+        let times = std::cell::Cell::new(0);
+        given_back(&world, &place.notes(), Some(task), &|| {
+            times.set(times.get() + 1);
+            own.to_owned()
+        });
+        times.get()
+    };
+    place.write("rust/a/src/lib.rs", "// another text\n");
+    noted(&place.notes(), &place.root, [&a].into_iter(), since);
+    place.write("rust/a/src/lib.rs", "");
+    assert_eq!([asked("one", ""), asked("one", "")], [1, 0]);
+    let stands = || std::path::Path::new(&a).exists();
+    assert!(stands());
+    // the tree's own text is noted now: once more, and the library is the task's own
+    noted(&place.notes(), &place.root, [&a].into_iter(), since);
+    assert_eq!([asked("one", "l7r_a"), asked("one", "l7r_a")], [1, 0]);
+    assert!(stands());
+    assert_eq!(asked("two", ""), 1);
+    assert!(!stands());
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.

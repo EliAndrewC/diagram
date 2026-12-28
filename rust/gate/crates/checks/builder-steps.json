@@ -338,7 +338,7 @@
         "builder-checks:cache-stop"
       ],
       "should": 4.5,
-      "should_sum": "one build of a crate's tests 3.5, the tests that reach the change 1 (GUESS from measured parts, S2311, 2026-12-28; takes: S2227 taken apart). Not in the sum: the run's two ends (shared-began, shared-back, times-back, times-kept, cache-stop), which should take 0.21 and take 3.1. A row of their own was refused by its reader (aa4eff7b62364b290, 2026-12-28), and S2373 acts on it",
+      "should_sum": "one build of a crate's tests 3.5, the tests that reach the change 1 (GUESS from measured parts, S2311, 2026-12-28; takes: S2227 taken apart). Not in the sum: the run's two ends (shared-began, shared-back, times-back, times-kept, cache-stop), which should take 0.28 and take 0.55 since S2373, 3.1 before. A row of their own was refused by its reader twice (aa4eff7b62364b290, ae44aca17cb1a3a7a, 2026-12-28), the second time for its counts, and S2409 acts on it",
       "takes": 30,
       "judged": {
         "verdict": "adopt",
