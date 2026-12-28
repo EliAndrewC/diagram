@@ -118,7 +118,7 @@ pub(super) fn bisect(
     let spans = spans(snap.chain, lane);
     let cures = cures::of(t.common, snap, lane, hand_ins)?;
     let known = Runs::of(snap);
-    let part = snap.part.map(tip::Runs::targets);
+    let part = snap.part.map(|p| p.runs.targets());
     let with = With {
         lane,
         spans: &spans,
@@ -298,7 +298,7 @@ fn search(
 // holds them now, at whatever commit: a wrong guess costs a run and no wrong answer.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked
 fn likely(snap: &Snap) -> Vec<usize> {
-    let crates = snap.part.map_or(&[][..], tip::Runs::crates);
+    let crates = snap.part.map_or(&[][..], |p| p.runs.crates());
     if snap.from == 0 || crates.is_empty() {
         return Vec::new();
     }

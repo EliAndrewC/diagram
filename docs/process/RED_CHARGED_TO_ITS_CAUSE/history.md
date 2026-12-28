@@ -192,3 +192,14 @@
 - **Rejected**: a larger fixed size: the next growth of the code meets it again.
 - **Taken**: `develop_asked_first` stands as it is. The directory is emptied past twice (a GUESS) what it held once built, which the lane keeps with the mark that it was built.
 - **Reopens**: more than one `develop-built` row with crates in a day.
+
+## A repair closed with nothing tested (2026-12-28, S2318)
+
+- **Weighed**: a further attempt after 489 T77, 501 T72 and S1788, not enough because a plain bug: `check-4441`'s repair r752 was closed in 23 seconds
+  on a pass of the crate's folder, given to `make` as if it were a check, and `check-4442` was red in the same test. Which of a part's units are
+  checks told by the snapshot's own red checks, or by the unit's form; and whether a pass of `make` with no recipe counts.
+- **Rejected**: by the unit's form: a red of a new kind would be read wrong again.
+- **Rejected**: that pass counted, with the units alone told apart: the next name that is no check would close a repair too.
+- **Taken**: `mended_red_starts_no_builder` stands as it is. A part keeps the checks its snapshot was red in, and in promotion a run in which
+  `make` had no recipe for a word is red.
+- **Reopens**: a repair closed as passing on `staging`'s tip by a run in which no test and no check ran.

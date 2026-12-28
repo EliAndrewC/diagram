@@ -577,7 +577,7 @@ pub(crate) fn minutes_since(t: &Tier, began: f64) -> f64 {
 
 // The production check run (the module's doc, step 3): `make --no-print-directory check-tier <target>` in `tree`, its standard
 // streams appended to `attempt` after a header line, the caller's make and session variables removed (`crate::ask::STRIPPED`). A
-// make that cannot start is -1.
+// make that cannot start is -1. So is one that passes with no recipe for a word of the target: it checked nothing ([`unmade`]).
 #[must_use]
 pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
     run_make(tree, target, attempt, &|_| {})
@@ -613,13 +613,33 @@ fn run_command(
     let Some((mut out, err)) = open().and_then(|o| o.try_clone().map(|e| (o, e))).ok() else {
         return -1;
     };
+    let before = out
+        .metadata()
+        .map_or(0, |m| usize::try_from(m.len()).unwrap_or(0));
     let _ = writeln!(out, "== make {GOAL} {target} ==");
     c.stdout(out).stderr(err);
     let Ok(mut child) = c.spawn() else {
         return -1;
     };
     began(child.id());
-    child.wait().map_or(-1, |s| s.code().unwrap_or(-1))
+    let exit = child.wait().map_or(-1, |s| s.code().unwrap_or(-1));
+    if exit == 0 && unmade(attempt, before) {
+        let said = format!(
+            "lane: make has no recipe for {target}: nothing was checked, so this is no pass\n"
+        );
+        let _ = append_to(attempt, &said);
+        return -1;
+    }
+    exit
+}
+
+// What `make` says of a word it was given and has no recipe for, a file or folder of the tree among them, before it exits 0.
+const UNMADE: &str = "make: Nothing to be done for ";
+
+// Whether the run that wrote to `attempt` from its byte `from` on was given a word that `make` has no recipe for.
+fn unmade(attempt: &Path, from: usize) -> bool {
+    let said = untested::output(attempt, from);
+    said.lines().any(|l| l.starts_with(UNMADE))
 }
 
 // The check run's `make` in `tree`, its streams the caller's to set.

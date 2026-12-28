@@ -6,6 +6,7 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
+use super::order::staged;
 use super::promotion::onto_staging;
 use super::repair::MENDED;
 use super::{World, DEVELOP, STAGING};
@@ -73,6 +74,35 @@ fn a_change_s_red_beside_develop_s_own_is_put_out_and_develop_s_is_waited_for() 
     onto_staging(&w, &[MENDED], "develop's red mended");
     assert!(w.promote_by(&code));
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+}
+
+// THE SAME, THE CHANGE'S REVERT NOT TO BE MADE (check-4441, 2026-12-28): its repair is asked on `staging`'s tip by the crate's tests, not by its
+// unit given to `make`, which has nothing to do for a folder and passes. Red there, the repair stays open for a builder.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
+#[test]
+fn a_repair_of_a_part_of_a_red_stays_open_while_its_crate_is_red() {
+    let w = World::new("flow-own-red-on-top");
+    let recipes = "check-tier:\n\t@:\ntest:\n\t@:\n";
+    staged(&w, &[("Makefile", recipes)], "900: the recipes");
+    let base = onto_staging(&w, &["notes/a.txt", "other/a.txt"], "both crates");
+    git(&w.root, &["update-ref", DEVELOP, &base]);
+    onto_staging(&w, &["x/one.txt"], "a change of neither");
+    let bad = onto_staging(&w, &[BAD], "a change that breaks other");
+    // a later commit in the change's file and another: the revert would reach past the change's own files
+    staged(
+        &w,
+        &[(BAD, "again\n"), ("x/swept.txt", "x\n")],
+        "901: a sweep",
+    );
+    assert!(w.promote_by(&|tree: &Path, target: &str| red(&w, tree, target)));
+    let log = crate::log::read(&w.common).to_vec();
+    let put_out = log.iter().find(|l| l["event"] == "eject").unwrap();
+    assert_eq!(
+        (&put_out["change"], &put_out["on_top"]),
+        (&json!(bad), &json!(true))
+    );
+    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    assert!(open.iter().any(|r| put_out["repair"] == r.id.as_str()));
 }
 
 // TWO CHANGES, EACH RED IN A CRATE OF ITS OWN (check-4217, 2026-12-27): both are put out in the one red, and what is left goes through whole.

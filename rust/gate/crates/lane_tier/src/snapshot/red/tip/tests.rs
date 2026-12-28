@@ -135,6 +135,56 @@ fn a_repair_s_reds_are_run_by_crate_and_by_suite_each_once() {
     assert_eq!(of(&both, &[]), None);
 }
 
+// Catches a part's crate given to `make` as if it were a check, and a quick check of a part that is no more run whole.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
+#[test]
+fn a_part_s_quick_check_is_run_whole_and_its_crate_s_unit_by_the_crate_s_tests() {
+    let w = world("tip-part", PANIC);
+    let recipes = "check-tier:\n\t@:\ntest:\n\t@:\nquick:\n\t@:\n";
+    std::fs::write(w.dir.join("Makefile"), recipes).unwrap();
+    std::fs::create_dir_all(w.dir.join("rust/crate_b/src")).unwrap();
+    std::fs::write(w.dir.join("rust/crate_b/src/a.rs"), "").unwrap();
+    let (common, units) = (w.common(), words(&["quick", TEST]));
+    let (runs, checks) = (Runs::default(), words(&["quick", "rust-changed"]));
+    let snap = Snap {
+        part: Some(crate::snapshot::red::Part {
+            runs: &runs,
+            checks: &checks,
+        }),
+        ..w.snap(&units)
+    };
+    let t = Tier {
+        common: &common,
+        now: &|| 100.0,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &|_: &str| Err("not asked".to_owned()),
+        make: &|_: &Path, _: &str, _: &Path| 0,
+        push: &|_: &Path, _: &str| Ok(()),
+        mirror: &|_: &Path| Ok(()),
+        refresh: &|_: &Path| {},
+        env: &|_: &str| None,
+        second: None,
+    };
+    let asked = again(&t, &snap, &units, None).unwrap();
+    assert_eq!(asked.targets(), ["quick", RUN]);
+}
+
+// Catches a unit given to `make` as a check: `make` exits 0 for a file or folder that no recipe makes, having run nothing (S2318).
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
+#[test]
+fn a_target_make_has_no_recipe_for_is_no_pass() {
+    let w = world("tip-unmade", "");
+    let recipes = "check-tier:\n\t@:\nok:\n\t@echo fine\n";
+    std::fs::write(w.dir.join("Makefile"), recipes).unwrap();
+    let make = |target: &str| crate::snapshot::make(w.dir.path(), target, &w.attempt);
+    assert_eq!(make("rust/crate_b ok"), -1);
+    let said = std::fs::read_to_string(&w.attempt).unwrap();
+    assert!(said.contains("no recipe for rust/crate_b ok"), "{said}");
+    // what an earlier run left in the file is not this one's
+    assert_eq!(make("ok"), 0);
+}
+
 // Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
 #[test]
 fn a_target_none_of_whose_reds_was_read_or_a_red_no_run_answers_runs_nothing() {

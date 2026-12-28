@@ -58,7 +58,7 @@ pub(super) fn asked_already(t: &Tier, snap: &Snap) -> bool {
 // The checks the snapshot is red in, or the runs that answer the part of its red searched for.
 pub(super) fn red_checks(t: &Tier, snap: &Snap) -> Vec<String> {
     if let Some(p) = snap.part {
-        return p.targets();
+        return p.runs.targets();
     }
     let red = t.checks.iter().filter(|c| snap.red.contains(c));
     red.cloned().collect()

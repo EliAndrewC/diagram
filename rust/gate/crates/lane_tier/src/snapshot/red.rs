@@ -155,8 +155,8 @@ pub(super) struct Snap<'a> {
     pub chain: &'a [String],
     // the commit its Rust tests are taken from in place of `develop` (`untested.rs`)
     pub since: Option<&'a str>,
-    // where `red` is the units of one part of the snapshot's red, the rest `develop`'s own: the runs that answer them (step 4a)
-    pub part: Option<&'a tip::Runs>,
+    // where `red` is the units of one part of the snapshot's red, the rest `develop`'s own (step 4a)
+    pub part: Option<Part<'a>>,
     // how many searches of this snapshot's red came before (step 4b)
     pub nth: usize,
     // the longest prefix a run showed without the red searched for, 0 where none did (step 1)
@@ -165,7 +165,21 @@ pub(super) struct Snap<'a> {
     pub asked: &'a [Answer],
 }
 
+// What a part of a red keeps beside its units: the runs that answer them, and the checks the whole snapshot was red in.
+#[derive(Clone, Copy)]
+pub(super) struct Part<'a> {
+    pub runs: &'a tip::Runs,
+    pub checks: &'a [String],
+}
+
 impl Snap<'_> {
+    // Whether `unit` is a check the snapshot was red in, which `make` runs by its name. A part's `red` holds units too, and a crate's
+    // (`rust/gate test`) is none: the crate's folder stands in every tree, so `make` has nothing to do for it and passes (S2318).
+    // PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder
+    fn is_check(&self, unit: &String) -> bool {
+        self.part.map_or(self.red, |p| p.checks).contains(unit)
+    }
+
     // Whether a red run with the output `now` is red in the part of the red searched for (`attribute::shown`); true of the whole red.
     fn shown(&self, now: &str) -> bool {
         let whole = std::fs::read_to_string(self.attempt).unwrap_or_default();
@@ -542,7 +556,10 @@ fn parts(
 fn part_of<'a>(snap: &Snap<'a>, units: &'a [String], runs: &'a tip::Runs, nth: usize) -> Snap<'a> {
     Snap {
         red: units,
-        part: Some(runs),
+        part: Some(Part {
+            runs,
+            checks: snap.red,
+        }),
         nth,
         ..*snap
     }

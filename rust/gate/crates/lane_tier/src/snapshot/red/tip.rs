@@ -513,7 +513,8 @@ pub(super) fn known(t: &Tier, snap: &Snap, runs: &Runs) -> Result<Runs, String> 
 
 // The runs that answer the red `units`, short of the snapshot's whole checks; those a part of the red is searched by, where it is one.
 pub(super) fn answering(t: &Tier, snap: &Snap, units: &[String]) -> Option<Runs> {
-    snap.part.cloned().or_else(|| again(t, snap, units, None))
+    let part = snap.part.map(|p| p.runs.clone());
+    part.or_else(|| again(t, snap, units, None))
 }
 
 // Whether a run short of the snapshot's whole red checks answers its red, so that [`mends`] can ask it.
@@ -558,7 +559,7 @@ pub(super) fn beside(
         .collect();
     let short_runs = snap
         .part
-        .cloned()
+        .map(|p| p.runs.clone())
         .or_else(|| again(t, snap, &own, output.as_deref()));
     let whole = short_runs.is_none();
     let runs = short_runs.unwrap_or_else(|| self::whole(t, snap, &own));
@@ -768,7 +769,7 @@ fn again(t: &Tier, snap: &Snap, units: &[String], output: Option<&str>) -> Optio
     let (red, mut others): (Vec<String>, Vec<String>) = units
         .iter()
         .cloned()
-        .partition(|u| snap.red.contains(u) && !named::runs_hooks(u));
+        .partition(|u| snap.is_check(u) && !named::runs_hooks(u));
     let order = order::of(t, snap.tree, &red);
     others.extend(order.slow);
     let checks = order.quick;
@@ -796,7 +797,7 @@ fn afresh(common: &Path, snap: &Snap, units: &[String], quick: &[String]) -> Opt
     reds.retain(|r| !quick.iter().any(|q| r.unit == *q || r.of_step(q)));
     let mut asked: Vec<&Red> = Vec::new();
     for u in units {
-        if snap.red.contains(u) {
+        if snap.is_check(u) {
             // a red of the target's own kind was read, or the reds read are not all there are
             let hooks = named::runs_hooks(u);
             reds.iter().find(|r| named::is_suite(&r.unit) == hooks)?;

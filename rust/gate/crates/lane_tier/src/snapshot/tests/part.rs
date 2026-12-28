@@ -171,6 +171,43 @@ fn the_part_develop_does_not_show_is_searched_for_and_no_snapshot_is_run_over_th
     assert_eq!(of(&w, "snapshot").len(), 2);
 }
 
+// CHECK-4441 REPLAYED: the change of the part `develop` does not show cannot be reverted, so its repair is asked on the tip. Its units are a
+// crate's, for which `make` has nothing to do and passes: taken for checks, they close the repair with nothing tested.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder.
+#[test]
+fn a_part_s_repair_is_asked_by_its_crate_s_tests_and_stays_open_while_they_are_red() {
+    let w = World::new("check-part-on-top");
+    let recipes = "check-tier:\n\t@:\ntest:\n\t@:\n";
+    std::fs::write(w.root.join("Makefile"), recipes).unwrap();
+    git(&w.root, &["add", "Makefile"]);
+    git(&w.root, &["commit", "-qm", "the recipes"]);
+    let (w, bad) = broken(w);
+    // its revert would touch a file it never changed
+    w.on_staging(
+        &[(BAD, Some("again\n")), ("swept.txt", Some("x\n"))],
+        "a sweep",
+    );
+    assert!(stepped(&w, &reds, &|_| {}));
+    let ejects = of(&w, "eject");
+    assert_eq!(ejects.len(), 1, "{ejects:?}");
+    assert_eq!(
+        (&ejects[0]["change"], &ejects[0]["on_top"]),
+        (&bad.as_str().into(), &true.into())
+    );
+    let repair = ejects[0]["repair"].as_str().unwrap();
+    let asked = of(&w, "recheck");
+    let asked = asked.iter().rfind(|l| l["repair"] == repair).unwrap();
+    assert_eq!(
+        (&asked["code"], &asked["checks"][0]["target"]),
+        (
+            &2.into(),
+            &"rust-test CRATE=rust/crate_a L7R_RUST_FRESH=1".into()
+        )
+    );
+    let open = l7r_queue::builder_queue::repairs::open(&w.common);
+    assert!(open.iter().any(|r| r.id == repair), "{open:?}");
+}
+
 // The other part mended on `staging` while `develop` was asked: nothing is ejected, and that green is no answer to `develop`'s part.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]

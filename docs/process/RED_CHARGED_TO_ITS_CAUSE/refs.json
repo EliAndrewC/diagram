@@ -94,6 +94,10 @@
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first, RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.absence_not_charged"
     },
@@ -358,6 +362,10 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "S2318"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
       "name": "464 T88"
     },
     {
@@ -371,6 +379,10 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
       "name": "477 T500"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "489 T77"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
@@ -399,6 +411,10 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
       "name": "501 T60"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "501 T72"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
@@ -662,6 +678,10 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "S2318"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "525 T04"
     },
     {
@@ -887,6 +907,10 @@
       "rule": "RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again"
     },
     {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/own_red.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/refused.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
     },
@@ -1021,6 +1045,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
@@ -1209,6 +1237,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/part.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/part.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/part.rs",
