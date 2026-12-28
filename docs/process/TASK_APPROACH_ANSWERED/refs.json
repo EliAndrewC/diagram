@@ -566,7 +566,23 @@
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
+      "name": "S1991a"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
+      "name": "S2014a"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
       "name": "S2170"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
+      "name": "S2288a"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/looks.jsonl",
