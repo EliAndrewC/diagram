@@ -171,3 +171,15 @@
 - **Rejected**: the run's number written by `last-run.sh`. The lines already say which run they are of, and a new field would mend no line written so far.
 - **Rejected**: what is left of a call told as the builder's own reading. Nothing in the log says so, and a wait hidden there would not be asked of.
 - **Reopens**: a walk whose reader finds a step's runs or a call's time summed wrong again.
+
+## 2026-12-28: a build is judged by the dependencies its tree had (S2448)
+
+- **Weighed**: a further attempt after S2120, not enough because of a plain bug: it read the texts below a crate through the branch's manifests at the
+  look. S2363 took `l7r_held_git` out from under `l7r_os` while S2370, which changed it, was at work, and S2370 was charged 1,105 s that were due.
+- **Taken**: `finished_tasks_looked_at` adds to the manifests each dependency that cargo named as its reason in a task's own build lines. At the look of
+  13:52Z `moved-s` goes from 157.3 s a task to 72.3; over 07:51Z to 12:24Z, 87 tasks, from 21.8 to 5.2, three more tasks that had changed that
+  crate among them; at 14:23Z from 445.9 to 3.3 (measured 2026-12-28, `make pace` by both builds). It is a recount and no speed-up.
+- **Rejected**: the manifests of the commit the tree stood on. No build line names it, and a tree's own uncommitted manifests are in none.
+- **Rejected**: a crate made again at another setting still charged where it stands on one the task changed. `moved-s` never did; S2449 holds that cause.
+- **Rejected**: the kept rows written again. Each says what its look judged by.
+- **Reopens**: a look whose reader finds a crate named under `moved-s` that stood, as it was built, on one the task had changed.

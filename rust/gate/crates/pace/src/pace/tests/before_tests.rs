@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::{figures, unit, World, KNOWN, MOVED, T0};
+use super::{figures, unit, World, KNOWN, MOVED, NEW_TEXT, T0};
 
 // The needless seconds of S1, whatever the settings and of the same ones, after the builds of `earlier` by others and `own` of its own, each a
 // tree and its crates, a build every two minutes.
@@ -94,4 +94,60 @@ fn tests_stand_on_what_their_crate_does_not() {
     };
     let earlier = [("b1", over("k"))];
     assert_eq!(needless("pace-kit", &earlier, &[over("n")]), (5.0, 5.0));
+}
+
+// The seconds of S1, which changed `l7r_guard`: needless, and due to others' new texts. Its tree built `l7r_text` over `l7r_guard` of the text
+// `guard`, as the manifests of the branch no longer have it, for the reason `why`; another's had built both so before.
+fn over_a_dependency_gone(tag: &str, path: &str, guard: &str, why: &str) -> (f64, f64) {
+    let w = World::new(tag);
+    w.file(path, "words\n");
+    w.commit("S1: a change");
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
+    let over = |guard: &str, why: &str| {
+        let text = unit("l7r_text", "t", "opt 0", 40.0, why);
+        json!({"units": [plain("l7r_guard", guard, 5.0), text, unit("l7r_low", "l", "opt 0", 20.0, "dep l7r_text")]})
+    };
+    w.line(("S9", "b1"), "build", 1, &over("a", "dep l7r_guard"));
+    w.line(("S1", "b2"), "build", 5, &over(guard, why));
+    let look = w.look(T0);
+    let of = |k: &str| figures(&look)[k].as_f64().unwrap();
+    (of(MOVED), of(NEW_TEXT))
+}
+
+// Catches a build judged by the branch's manifests where its tree had others: S2370 changed `l7r_held_git`, and was charged 1,105 s on 2026-12-28 for
+// the crates over it, since S2363 had taken the dependency out before S2370's commit. A task that changed neither is due them by a new text below.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_build_is_judged_by_the_dependencies_its_tree_had() {
+    let own = "rust/guard/src/lib.rs";
+    let gone = "dep l7r_guard";
+    let of = over_a_dependency_gone;
+    assert_eq!(of("pace-gone-own", own, "b", gone), (0.0, 0.0));
+    // no reason names the dependency, so nothing tells that it stood there: the crates are needless as before
+    assert_eq!(of("pace-gone-untold", own, "b", "none"), (60.0, 0.0));
+    // others' change, first compiled here, and then one that had stood before
+    let words = "docs/x.md";
+    assert_eq!(of("pace-gone-new", words, "b", gone), (0.0, 65.0));
+    assert_eq!(of("pace-gone-old", words, "a", gone), (65.0, 0.0));
+}
+
+// Catches a dependency that a crate's tests alone had given to the crate itself, and a reason that names the crate or one not ours taken for one.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_dependency_of_the_tests_is_none_of_the_crate_s() {
+    let w = World::new("pace-gone-tests");
+    w.file("rust/guard/src/lib.rs", "// one\n");
+    w.commit("S1: guard");
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
+    let units = |tests: &str| {
+        let mut of = unit("l7r_text", "t", "opt 0", 30.0, tests);
+        of["kind"] = json!("test-lib-l7r_text");
+        let itself = unit("l7r_text", "t", "opt 0", 5.0, "dep l7r_text");
+        let outside = unit("l7r_low", "l", "opt 0", 3.0, "dep serde_core");
+        json!({"units": [of, itself, outside]})
+    };
+    w.line(("S9", "b1"), "build", 1, &units("none"));
+    w.line(("S1", "b2"), "build", 5, &units("dep l7r_guard"));
+    let look = w.look(T0);
+    assert_eq!(figures(&look)[MOVED], json!(8.0));
 }

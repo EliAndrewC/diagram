@@ -2,7 +2,8 @@
 // library is compiled again when one below it has a new text, though its own is the old one, and no kept result could have served it: held by
 // its own text alone, a task was charged for compiling that was due (S2120).
 //
-// The text of a crate below is the one its tree last made, by the lines of every task that worked there.
+// The text of a crate below is the one its tree last made, by the lines of every task that worked there. Which crates stand below is told by the
+// manifests as each task's tree had them ([`Crates::as_built`]).
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::{BTreeMap, HashMap};
@@ -33,19 +34,33 @@ fn same(a: &Below<'_>, b: &Below<'_>) -> bool {
 impl<'a> Before<'a> {
     // Of all that `lines`, the oldest first, compiled.
     #[must_use]
-    pub fn of(lines: &'a [Line], tree: &'a Crates) -> Self {
+    pub fn of(lines: &'a [Line], tree: &Crates) -> Self {
         let mut done: HashMap<_, Vec<_>> = HashMap::new();
         let mut below = HashMap::new();
         let mut trees: HashMap<&str, BTreeMap<&str, &str>> = HashMap::new();
+        let mut works: HashMap<_, Vec<&Line>> = HashMap::new();
+        for l in lines {
+            works.entry((l.tree(), &l.task)).or_default().push(l);
+        }
+        let built = works
+            .into_iter()
+            .filter_map(|(work, of)| Some((work, tree.as_built(of.into_iter())?)));
+        let built: HashMap<_, Crates> = built.collect();
         let mut under = HashMap::new();
         for l in lines.iter().filter(|l| l.is("build")) {
+            let its = built.get(&(l.tree(), &l.task));
+            // those with nothing of their own share one reading of the manifests
+            let work = its.map(|_| (l.tree(), &l.task));
+            let tree = its.unwrap_or(tree);
             let stood = trees.entry(l.tree()).or_default();
             // a line's crates stand in the order they were done, which need not be that of who stands on whom
             stood.extend(l.texts());
             for (u, _) in l.compiled() {
-                let of = (u.name.as_str(), u.tests());
-                let on = under.entry(of).or_insert_with(|| tree.below(of.0, of.1));
-                let has = on.iter().filter_map(|c| Some((*c, *stood.get(c)?)));
+                let (name, tests) = (u.name.as_str(), u.tests());
+                let on = under.entry((work, name, tests));
+                let on = on.or_insert_with(|| tree.below(name, tests));
+                let has = on.iter().filter_map(|c| stood.get_key_value(*c));
+                let has = has.map(|(c, text)| (*c, *text));
                 let has: Below<'a> = Rc::new(has.collect());
                 below.insert(std::ptr::from_ref(u), Rc::clone(&has));
                 done.entry(u.text()).or_default().push((l.to, u, has));

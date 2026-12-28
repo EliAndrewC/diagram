@@ -111,9 +111,15 @@ impl Work<'_> {
         if mine.is_empty() {
             return of;
         }
-        self.compiled(&mine, &mut of, spent);
+        // a build is judged by the manifests its tree had then, not by those of the branch now
+        let built = self.tree.as_built(mine.iter().copied());
+        let then = Work {
+            tree: built.as_ref().unwrap_or(self.tree),
+            ..*self
+        };
+        then.compiled(&mine, &mut of, spent);
         if minutes::small(self.size) {
-            of.extend(small::of(&mine, self.tree, self.own));
+            of.extend(small::of(&mine, then.tree, self.own));
         }
         let count = |n: usize| f64::from(u32::try_from(n).unwrap_or(u32::MAX));
         let red = |l: &Line| (l.is("build") || l.is("test")) && l.code != Some(0);
@@ -122,7 +128,7 @@ impl Work<'_> {
         of.insert(REDS, count(reds.len()));
         let waits = mine.iter().filter(|l| l.is("slot-wait"));
         of.insert(WAIT, waits.map(|l| l.took()).sum());
-        let tools = mine.iter().filter(|l| self.needless_tool(l));
+        let tools = mine.iter().filter(|l| then.needless_tool(l));
         of.insert(TOOLS, count(tools.count()));
         of
     }

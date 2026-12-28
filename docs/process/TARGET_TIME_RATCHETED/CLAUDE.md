@@ -24,7 +24,7 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
 - `target_is_a_row`: a new target is a row of `rust/gate/crates/tree/ratchets.json`. A target with no row, or a row not armed, is not
   judged; `test-full` is not armed.
 - `finished_tasks_looked_at`: every four hours the lane's runner holds what the tasks finished since the last look took against what each
-  one's change needed, by the logs they left, building nothing. Only the look the runner starts (`make pace KEEP=1`) is kept, by the limits and the steps' list of `develop`; any other call prints its figures and keeps nothing. A library first compiled over a text new to every tree is due, and told apart. The limits, `.settings/pace.json`, come from what the work should take.
+  one's change needed, by the logs they left, building nothing. Only the look the runner starts (`make pace KEEP=1`) is kept, by the limits and the steps' list of `develop`; any other call prints its figures and keeps nothing. A library first compiled over a text new to every tree is due, and told apart. Which crates stand on which is told by the manifests and by the dependencies cargo named as it built. The limits, `.settings/pace.json`, come from what the work should take.
   So are its minutes at work, by the size of its change (its code lines, and its test lines too where it took out more of them than it changed
   code, or changed no code), and where they went beside the compiler: checks, refused hand-ins, plan review and the
   time between two builders. What they went to in all is told by part, held to no limit, and what no part names is told too, as is what of

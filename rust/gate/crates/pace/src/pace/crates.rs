@@ -5,8 +5,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use super::git;
+use super::lines::Line;
 
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default)]
 pub struct Crates {
     // each crate's directory with its slash, and its name
     dirs: Vec<(String, String)>,
@@ -76,6 +77,39 @@ impl Crates {
             .collect();
         all.programs = all.changed(&files);
         Ok(all)
+    }
+
+    // The crates as they stood where `lines` were built: with each dependency that cargo gave as its reason to make a crate again, though the
+    // manifests read name it no more. None where the reasons tell nothing new. A tree builds by the manifests it has then, and another's
+    // landing may take a dependency out before the task's own commit does (S2363's and S2370's, 2026-12-28).
+    // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+    #[must_use]
+    pub fn as_built<'l>(&self, lines: impl Iterator<Item = &'l Line>) -> Option<Self> {
+        let mut all: Option<Self> = None;
+        for (u, _) in lines.filter(|l| l.is("build")).flat_map(Line::units) {
+            let Some(dep) = u.why.as_deref().and_then(|w| w.strip_prefix("dep ")) else {
+                continue;
+            };
+            let known = all.as_ref().unwrap_or(self).names(&u.name, u.tests(), dep);
+            if known || dep == u.name || !self.ours(dep) {
+                continue;
+            }
+            let all = all.get_or_insert_with(|| self.clone());
+            let on = if u.tests() {
+                &mut all.tests
+            } else {
+                &mut all.on
+            };
+            on.entry(u.name.clone()).or_default().insert(dep.to_owned());
+        }
+        all
+    }
+
+    // Whether `name`, or its tests where `tests`, names `dep` itself among its dependencies.
+    fn names(&self, name: &str, tests: bool, dep: &str) -> bool {
+        let has =
+            |of: &BTreeMap<String, BTreeSet<String>>| of.get(name).is_some_and(|d| d.contains(dep));
+        has(&self.on) || tests && has(&self.tests)
     }
 
     // The crates that `files` are in, each by the deepest directory.
