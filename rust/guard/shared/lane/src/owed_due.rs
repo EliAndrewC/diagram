@@ -17,7 +17,7 @@ use l7r_os::os_lock;
 pub const FILE: &str = "l7r-owed.jsonl";
 const LOCK: &str = "l7r-owed.lock";
 // The field of an item that is news for the GM: the words a helper gave for them. The Stop closes such an item once a message shown to them
-// holds it, and nothing else does (the escalation guard's `owed/news.rs`).
+// holds it, and `make owed-done ANSWERED=` once they have answered it (the escalation guard's `owed/news.rs`).
 // PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
 pub const GM_NEWS: &str = "gm";
 

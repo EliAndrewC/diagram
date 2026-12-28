@@ -24,8 +24,10 @@ Findings, questions and offers reach the GM only after an independent check has 
   (`COORDINATOR_KEPT_AWAKE.wait_for_conditions`).
 - `gm_news_kept`: a helper's `GM:` line (`COORDINATOR_KEPT_AWAKE.desk_answers_first`) is written on the owed list by the runner, before it wakes
   the session with it. It leaves the list by itself, at the Stop of a turn that showed the GM a message with a third (GUESS) of its words or more, and where it
-  asks something, a question with a third of that question's: any text of the turn, whoever started it. `make owed-done` on it is refused, with no escape. Till then it is named first at every
-  prompt, and holds a Stop once an hour.
+  asks something, a question with a third of that question's: any text of the turn, whoever started it. Told without that question it stays, and says so. News they have answered
+  closes by `make owed-done ID= ANSWERED="<their words>"`: two words or more of a message of theirs since it came, or all of one, looked up in the
+  transcripts; or, answered in another session, words of that session's message that name the GM. `NOTE=` alone is refused. Till then it is named
+  first at every prompt, and holds a Stop once an hour.
 - `standing_change_ruled`: a promised change in how the session works (`from now on I ...`) is held until `escalation-check`
   (`MODE: PROMISE`) has ruled it and `make promise-ruled` recorded that, one recorded ruling ending the hold for every
   promise then open; ruled NOT ENFORCED, the message says it is an intention and no guarantee. No such change in

@@ -55,14 +55,24 @@ impl World {
     }
 
     fn done(&self) -> l7r_hooks::protocol::Reply {
+        self.answered("")
+    }
+
+    // `make owed-done ID=1 NOTE=told`, with `words` as ANSWERED=.
+    fn answered(&self, words: &str) -> l7r_hooks::protocol::Reply {
         let at = self.0.to_string_lossy().into_owned();
-        owed::cli(&[
-            "owed-done".to_owned(),
-            at,
-            "1".to_owned(),
-            "told".to_owned(),
-        ])
-        .unwrap()
+        owed::cli(&["owed-done", &at, "1", "told", words].map(str::to_owned)).unwrap()
+    }
+
+    // The session's transcript, as the count of its turns names it.
+    fn transcript(&self, records: &[Value]) {
+        let lines: Vec<String> = records.iter().map(ToString::to_string).collect();
+        let tr = self.0.join("said.jsonl");
+        std::fs::write(&tr, lines.join("\n")).unwrap();
+        let lane = l7r_text::names::lane_dir(&self.0.join(".git"));
+        std::fs::create_dir_all(&lane).unwrap();
+        let count = json!({"files": {"/no/such.jsonl": 0, (tr.to_string_lossy()): 9}});
+        std::fs::write(lane.join("turns.json"), count.to_string()).unwrap();
     }
 }
 
@@ -75,7 +85,7 @@ fn only_a_message_that_tells_it_takes_news_off_the_list() {
     assert!(w.open());
     let said = w.done();
     assert!(said.code == 2 && w.open(), "{}", said.stdout);
-    assert!(said.stderr.contains("no command closes it") && said.stderr.contains(SPLIT));
+    assert!(said.stderr.contains("no NOTE= closes it") && said.stderr.contains(SPLIT));
     w.turn(&[SPLIT, "Done."]);
     assert!(!w.open());
     assert_eq!(owed::list(&w.0)[0]["done_note"], "said to the GM");
@@ -106,9 +116,74 @@ fn news_that_asks_is_told_only_with_its_question() {
         "The Makefile split is built and waiting; the main file shows no token saving.",
     ]);
     assert!(w.open());
+    // and the refusal says why that telling did not count
+    let why = "told at 1970-01-01T00:16:40Z without its question, so it stays";
+    assert!(w.done().stderr.contains(why));
     w.turn(&[&other]);
     assert!(w.open());
     assert!(holds("So. Is it up?", "Is it up?") && !holds("It is up.", "Is it up?"));
+}
+
+// A message of the GM's, written at `at`.
+fn gm(at: &str, words: &str) -> Value {
+    json!({"type": "user", "timestamp": at, "origin": {"kind": "human"}, "message": {"content": words}})
+}
+
+const LATER: &str = "1970-01-01T01:00:00.000Z";
+
+// Would catch news that the GM has answered kept on the list for ever; and news closed by words that they never wrote, wrote before it came,
+// or that are no more than a piece of one of their words.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn the_gm_s_answer_closes_it() {
+    let w = World::new("answered");
+    let none = "no message since 1970-01-01T00:16:40Z holds ANSWERED=\"keep the split\"";
+    assert!(w.answered("keep the split").stderr.contains(none));
+    w.transcript(&[
+        gm("1970-01-01T00:10:00.000Z", "yes, go ahead"),
+        json!({"type": "assistant", "timestamp": LATER, "message": {"content": "drop it now"}}),
+        gm(
+            LATER,
+            "Yesterday's was fine. Keep  the split, whatever it shows.",
+        ),
+    ]);
+    for words in ["go ahead", "drop it now", "yes", "the split was"] {
+        assert_eq!(w.answered(words).code, 2, "{words}");
+        assert!(w.open(), "{words}");
+    }
+    let said = w.answered("keep the split");
+    assert_eq!((said.code, w.open()), (0, false), "{}", said.stderr);
+    let note = "answered by the GM at 1970-01-01T01:00:00Z: keep the split";
+    assert_eq!(owed::list(&w.0)[0]["done_note"], note);
+    let again = w.answered("keep the split").stderr;
+    assert!(again.contains("no open item ID=1"), "{again}");
+}
+
+// Would catch a one-word answer refused, which is all that a yes or no question needs.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn a_whole_message_of_one_word_is_an_answer() {
+    let w = World::new("yes");
+    w.transcript(&[gm(LATER, "Yes.")]);
+    assert_eq!(w.answered("yes").code, 0);
+}
+
+// Would catch the item #646 of 2026-12-28, which the GM answered in another session, whose message said so; and a message of a session's that
+// says nothing of them taken for their answer.
+// Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+#[test]
+fn an_answer_given_in_another_session_closes_it_by_that_session_s_message() {
+    let host = json!({"kind": "peer", "name": "Host", "body": "Eli approved your S2031 patch. Nothing for you to do."});
+    let sent = json!({"type": "user", "timestamp": LATER, "origin": host, "message": {"content": "Another session sent a message"}});
+    let queued = json!({"type": "attachment", "timestamp": LATER, "attachment": {"origin": host, "prompt": "x"}});
+    for rec in [sent, queued] {
+        let w = World::new("relayed");
+        w.transcript(&[rec, json!({"timestamp": LATER, "by": "peer"})]);
+        assert_eq!(w.answered("Nothing for you to do").code, 2);
+        assert_eq!(w.answered("Eli approved your S2031 patch").code, 0);
+        let note = "answered by the GM, as the session Host said, at 1970-01-01T01:00:00Z: Eli approved your S2031 patch";
+        assert_eq!(owed::list(&w.0)[0]["done_note"], note);
+    }
 }
 
 // Would catch short news that nothing can close, or that anything closes.

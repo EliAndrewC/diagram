@@ -46,8 +46,9 @@ desk:           ## [project] lay an ask for the coordinating session's helper, i
 # PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`
 wait-for:       ## [project] the conditional waiter, run with run_in_background: true - exits 0 (waking the session) the moment its condition holds, AT ONCE where it already holds as it starts; reads git refs and the lane's and pool's logs every L7R_WAIT_FOR_POLL_S (15, a GUESS knob) and gives up, exit 1 naming the wait to arm again, after L7R_WAIT_FOR_CEILING_S (5400, a GUESS knob; 0 none) (477 T397, the GM 2026-12-12, RN-188)   COND="on-develop:<F> T<n>[,T<n>] (each task's line on develop) | landed:<F> T<n>[,T<n>] (each task's hand-in on origin/main) | ref:<ref> <commit> (the ref at or past it) | batch:<lane batch> (the batch landed)" or OWED=<id> (an owed item's own WHEN=)
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation wait-for "$$root" "$${OWED:-$$COND}"
-owed-done:      ## [project] close an owed item once it is done (461 T143)   ID=<n> [NOTE="<what was done>"]
-	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owed-done "$$root" "$(ID)" "$$NOTE"
+# PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
+owed-done:      ## [project] close an owed item once it is done (461 T143); news for the GM, once they have answered it, by their words, which are looked up in the session's transcripts (S2388)   ID=<n> [NOTE="<what was done>"] | ID=<n> ANSWERED="<two words or more of the GM's, or of another session's message that name the GM; a cut marked [...]>"
+	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation owed-done "$$root" "$(ID)" "$$NOTE" "$$ANSWERED"
 # PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled
 stop-pass:      ## [project] pass the Stop hold standing now, over the lines it named and no others, its reason recorded for the process reviewer and written in no message   RULE=owed|unfiled WHY="<reason>"
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation stop-pass "$$root" "$(RULE)" "$$WHY"

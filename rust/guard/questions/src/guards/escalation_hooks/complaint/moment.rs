@@ -23,7 +23,7 @@ const NEAR_S: f64 = 60.0;
 const SHOWN: usize = 300;
 
 // Whether `message` holds `words`, whose cuts are marked `[...]`.
-pub(super) fn holds(message: &str, words: &str) -> bool {
+pub(crate) fn holds(message: &str, words: &str) -> bool {
     let (message, words) = (norm(message).to_lowercase(), norm(words).to_lowercase());
     let parts = words.split("[...]").map(str::trim);
     parts.clone().any(|p| !p.is_empty()) && parts.into_iter().all(|p| message.contains(p))

@@ -364,6 +364,20 @@ rc=0; final_stop 'Measured.' || rc=$?
 grep -q "names #<n>" "$HOOK_ERR" && ok "...its message saying how an agent's work holds an item" || no "the message names no in-flight pass" "$(cat "$HOOK_ERR")"
 owe_cmd owed-done "$FIX" 3 "counted" >/dev/null; rm -rf "$FIX/../transcript"
 
+echo "14b. NEWS FOR THE GM closes by their answer, and says why a telling did not count (S2388)"
+# Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
+OWED="$FIXG/l7r-owed.jsonl"; KEPT="$(cat "$OWED")"
+jq -nc '{utc:"1970-01-24T06:20:00Z",at:2010000,note:"news for the GM: The split is built. Keep it whatever the figures show?",when:"1970-01-24T06:20:00Z",state:"open",reminded:0,gm:"The split is built. Keep it whatever the figures show?"}' >> "$OWED"
+: > "$TR"; turn_starts "1970-01-24T08:33:00.000Z"
+rc=0; final_stop 'The split is built, whatever the figures show.' || rc=$?
+[ "$rc" -eq 2 ] && grep -q "told at 1970-01-24T08:33:20Z without its question" "$HOOK_ERR" && ok "news told without its question holds the Stop and says so" || no "the unasked question" "(rc=$rc) $(cat "$HOOK_ERR")"
+out=$(owe_cmd owed-done "$FIX" 4 "told them" 2>&1) || true; seen out -q "no NOTE= closes it" && ok "...and no note closes it" || no "a note on news" "$out"
+out=$(owe_cmd owed-done "$FIX" 4 "" "yes, keep it" 2>&1) || true; seen out -q 'holds ANSWERED="yes, keep it"' && ok "...nor words that the GM never wrote" || no "words not found" "$out"
+mkdir -p "$FIXG/l7r-lane"; jq -nc '{type:"user",timestamp:"1970-01-24T08:40:00.000Z",origin:{kind:"human"},message:{content:"Yes, keep it."}}' > "$FIXG/said.jsonl"
+jq -nc '{files:{($ARGS.positional[0]):1}}' --args -- "$FIXG/said.jsonl" > "$FIXG/l7r-lane/turns.json"
+out=$(owe_cmd owed-done "$FIX" 4 "" "yes, keep it" 2>&1) || true; seen out -q "closed #4" && ok "...and the words they did write close it" || no "the GM's answer" "$out"
+rm -f "$FIXG/l7r-lane/turns.json" "$FIXG/said.jsonl"; printf '%s\n' "$KEPT" > "$OWED"
+
 echo "15. a STANDING CHANGE in how the session works is held until escalation-check has ruled it (461 T143)"
 # Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 export L7R_OWED_NOW=3000000   # 1970-02-04T17:20:00Z

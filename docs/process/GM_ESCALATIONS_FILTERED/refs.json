@@ -258,6 +258,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/news.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/owed/stop_pass.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
     },
@@ -328,6 +332,10 @@
     {
       "file": "scripts/make/gm.mk",
       "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept"
     },
     {
       "file": "scripts/make/gm.mk",
@@ -463,18 +471,6 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "docs/process/audits/complaints.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "docs/process/audits/question-misses.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "docs/process/audits/unasked-turns-shown.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "docs/process/question-lists/aim.md"
     },
     {
@@ -483,19 +479,11 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "docs/process/reviewer-notes/part-21.md"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S153"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S1509"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S1530"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -551,10 +539,6 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "S2058"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2060"
     },
     {
@@ -576,6 +560,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2284"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2388"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -676,6 +664,74 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history/04.md",
       "name": "526 T81"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "docs/process/audits/complaints.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "docs/process/audits/question-misses.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "docs/process/audits/unasked-turns-shown.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "docs/process/reviewer-notes/part-21.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "S153"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "S1509"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "S1530"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "S1532"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "S1588"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "S1746"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "S1784"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "S1791"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "S1832"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "S1842"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "S1897"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "S2058"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history/05.md",
+      "name": "524 T13"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -808,6 +864,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S2284"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2388"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
@@ -1377,6 +1437,10 @@
     },
     {
       "file": "scripts/make/gm.mk",
+      "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
+    },
+    {
+      "file": "scripts/make/gm.mk",
       "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
@@ -1398,6 +1462,10 @@
     {
       "file": "tests/hooks/test-escalation-hooks.sh",
       "rule": "GM_ESCALATIONS_FILTERED.disposed_review_passes"
+    },
+    {
+      "file": "tests/hooks/test-escalation-hooks.sh",
+      "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
     },
     {
       "file": "tests/hooks/test-escalation-hooks.sh",

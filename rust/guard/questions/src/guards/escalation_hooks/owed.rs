@@ -166,7 +166,7 @@ fn secs(row: &Value, key: &str) -> u64 {
 fn shown(id: usize, row: &Value) -> String {
     let (note, when, utc) = (field(row, "note"), field(row, "when"), field(row, "utc"));
     if is_news(row) {
-        return format!("#{id} {note} (since {utc}: {})", news::HOW);
+        return format!("#{id} {note} (since {utc}: {})", news::how(id, row));
     }
     format!("#{id} {note} (when: {when}; owed {utc})")
 }
@@ -593,8 +593,19 @@ fn open_list(clone: &Path) -> Reply {
     ok(open.join("\n"))
 }
 
-fn done(clone: &Path, id: &str, note: &str) -> Reply {
+// `make owed-done`: closes the open item `id` for `note`, or for the GM's answer to it where `answered` gives their words.
+fn done(clone: &Path, id: &str, note: &str, answered: &str) -> Reply {
     let at = id.parse::<usize>().ok().and_then(|n| n.checked_sub(1));
+    // the transcript is read before the list is locked
+    let item = at.and_then(|i| list(clone).into_iter().nth(i));
+    let answer = item
+        .filter(|_| !answered.trim().is_empty())
+        .map(|row| news::answer(clone, &row, answered));
+    let answer = match answer.transpose() {
+        Ok(answer) => answer,
+        Err(why) => return no(&format!("make owed-done: {why}")),
+    };
+    let note = answer.as_deref().unwrap_or(note);
     let (closed, _) = change(clone, |items| {
         let row = at
             .and_then(|i| items.get_mut(i))
@@ -603,11 +614,11 @@ fn done(clone: &Path, id: &str, note: &str) -> Reply {
                 format!("make owed-done: no open item ID={id}; `make owed` lists them")
             })?;
         // PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
-        if is_news(row) {
+        if is_news(row) && answer.is_none() {
             return Err(format!(
-                "make owed-done: #{id} is news the GM has not been told, and no command closes it:\n  {}\nTo close it, {}.",
+                "make owed-done: #{id} is news for the GM, and no NOTE= closes it:\n  {}\nTo close it, {}.",
                 field(row, GM_NEWS),
-                news::HOW
+                news::how(id, row)
             ));
         }
         Ok(close(row, note))
@@ -846,7 +857,7 @@ fn cli_by(args: &[String], pace: Pace) -> Option<Reply> {
     Some(match arg(0) {
         "owe" => owe(&clone, (arg(4), arg(2)), arg(3), arg(5)),
         "owed" => open_list(&clone),
-        "owed-done" => done(&clone, arg(2), arg(3)),
+        "owed-done" => done(&clone, arg(2), arg(3), arg(4)),
         "prompt-reads" => {
             reads::make(&clone, arg(2));
             ok(String::new())
