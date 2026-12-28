@@ -1,63 +1,3 @@
-## 2026-12-16: memory steps the count only under a lowered limit (477 T631; 489 T76, 2026-12-18)
-
-- **Weighed**: a step down while the memory in use leaves no room for a compile, against none, and what a lowered memory limit asks.
-- **Taken**: none at the 10 GiB every count was measured at, and steps under a lower limit, in `stepped_by_sampler`.
-- **Rejected**: the step on memory in use at the whole limit: a builder held adds 0.10 GiB on the mean, while a reading's next five
-  minutes rose by up to 6.02 GiB, so no line on it bounds anything.
-- **Reopens**: the memory guard kills a process at the whole limit with the build slots within their number.
-
-## 2026-12-17: the count no longer holds a Stop (477 T633)
-
-- **Weighed**: the coordinating session's Stop, held while fewer trees than the count were in use, against leaving a free tree to the
-  lane's runner and the watchdog.
-- **Taken**: `filled_to_count` keeps the count as target and limit; no Stop is held for it, on the GM's ruling of 2026-12-16 (feature
-  477's `request.md`, "the per-turn scheduler demand"). The Stop's exemptions and its escape `POOL_IDLE_OK` went with it. What fills a
-  tree is `POOL_TREES_KEPT_BUSY`'s `idle_pick` and `wake_elsewhere`.
-- **Rejected**: the held Stop, for the figures in `docs/process/POOL_TREES_KEPT_BUSY/history.md`'s entry on 477 T633.
-- **Reopens**: as that entry says.
-
-## 2026-12-19: builders that compile nothing have their own count (497 T07, 497 T09)
-
-- **Weighed**: the GM's proposal of 2026-12-19 (497 T07; `specs/497-lane-builder-followups-6/request.md`): the builder count was held
-  down by the memory and CPU of Rust builds, which a documents task never runs.
-- **Taken**: `light_counted_apart`, at none until nothing could build in such a tree (497 T07), then at two (497 T09).
-  Answers RN-218 with `light_counted_apart`. Answers RN-237 with `light_counted_apart`.
-- **Rejected**: one count of 6 for every kind of task, where a full set of Rust builders holds a documents task back.
-- **Reopens**: Rust builds wait longer for a build slot with the light builders at work than before them.
-
-## 2026-12-19: what passes a full count (468 T219, 485 T129, 477 T643, 497 T07)
-
-- **Weighed**: which handouts beside an owed repair (470 T66) take a tree at a full count: the lane's runner's own brief (468 T219, the
-  GM, 2026-12-05), a close-out's fix round (485 T129), the task that builds its feature's open tooling fix (477 T643); and which of
-  them pass the light builders' count (497 T07).
-- **Taken**: all three pass the builder count, in `refused_at_count`. An owed repair, the tooling fix's task and the close-out's round pass
-  the light count too, in `light_counted_apart`; the runner's own brief does not. `why.md` has the reasons.
-  Answers RN-200 with `refused_at_count`.
-- **Rejected**: each held to the count. A fix's own task got no tree while the trees were held by builders whose hand-ins waited on that
-  fix, and one repair was briefed three times to no end (477 T643); each of 485 T66's three fix rounds cost the main session a resume (485 T129).
-- **Rejected**: the runner's own brief let past the light count: nothing else bounds the light set.
-- **Reopens**: of the last 50 landed tasks (a GUESS), over 5 waited for a build slot longer than they built, with trees held past the
-  count by one of these.
-
-## 2026-12-20: the process slots' line goes from half the limit to 0.7 (499 T09, built by 499 T11)
-
-- **Weighed**: a step down at half the container's process limit, 1,024 of 2,048, against one at 0.7.
-- **Taken**: 0.7, in `stepped_by_sampler`: over 44,408 samples the peak was 1,261 and the largest rise between two samples 548, which still
-  fits above the line.
-- **Rejected**: half: the three steps it took on 2026-12-20 each answered a burst gone within a minute, and each cost a builder for ten.
-- **Reopens**: a fork fails on the limit (`pids.events`' `max` rises), a sample passes the line and the count holds there, or a rise between
-  two samples passes 614.
-- **Measurements**:
-  - `measurements/2026-12-20/499-t09-pids-line/`: processes by trees held, 2026-12-15 to 2026-12-20.
-
-## 2026-12-21: the pool's cap is the count plus spare trees (499 T89)
-
-- **Weighed**: a cap equal to the count, against the GM's count plus three, room for two repairs and a fix-up beside every builder.
-- **Taken**: `cap_follows_count`, the spare trees added to it by `BUILDER_TREES_FROM_POOL`'s `shed_past_count`.
-- **Rejected**: the cap at the count alone: one repair tree was dropped and made cold four times in a day, 14 to 30 minutes of
-  compiling each.
-- **Reopens**: the build caches no longer fit the disk.
-
 ## 2026-12-21: a measurement takes a light tree (501 T23)
 
 - **Weighed**: a measurement told by its kind tag, as 497 T07 left it, against every measurement being light, as the GM ruled on
@@ -230,3 +170,14 @@
 - **Rejected**: the lines kept for a later trial. The host's io was measured, and no builder was slower over its line (470 T118). The build-slot waits
   were not: their trial (470 T106) has no recorded result, and they go because `count_recorded` has since ruled that no wait sends a count back.
 - **Reopens**: a measurement in which either reading goes with fewer tasks landed an hour.
+
+## 2026-12-27: what could be limited in place of the sampler's steps is measured (S2151)
+
+- **Weighed**: `stepped_by_sampler`'s three readings, against `SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers`, by which a count of
+  builders is lowered last. In four weeks they took 15.5 builder-hours: the process slots 6.0, a lowered memory limit 5.9, another container 3.6.
+- **Taken**: no rule changes yet. S2242 limits the programs that fill the slots, the compiler cache's servers first. S2244 takes out the steps
+  on a lowered limit, which the compiler places answer already, and on another container, which has slowed no build measured.
+- **Rejected**: all three taken out at once: 10 to 14 compilers ran at once on 2026-12-22 where the lowered limit left 4 places, and nothing limits the slots yet.
+- **Reopens**: S2242 or S2244 lands, or a fork fails on the limit.
+- **Measurements**:
+  - `measurements/2026-12-27/s2151-steps-by-reading/`: each step down by its reading, 2026-11-30 to 2026-12-28.

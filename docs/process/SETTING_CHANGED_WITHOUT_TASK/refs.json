@@ -546,6 +546,10 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
     },
     {

@@ -312,6 +312,7 @@
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/history.md",
+    "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-27/s2151-steps-by-reading/results.md",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/why.md",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
@@ -3949,6 +3950,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "rule": "COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-27/s2151-steps-by-reading/results.md",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/why.md",
