@@ -99,6 +99,7 @@ fn left() -> Vec<Call> {
             kind: "size-audit".to_owned(),
             key: format!("size-audit: family quarters {i:02} (round-trip)"),
             refused: true,
+            capped: false,
             why: "round 3 of size-audit--family-quarters for size-audit in this feature - the cap is two (feature 294 FR-009).".to_owned(),
         })
         .collect()

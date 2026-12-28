@@ -685,7 +685,11 @@ check "with no turn end before it in a fresh transcript's window, a refusal stil
 printf '{"type":"assistant","timestamp":"2026-10-18T10:07:00Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"a5","name":"Agent","input":{"subagent_type":"impl-drift","description":"d","prompt":"Judge %s"}}]}}\n' "$BUN" > "$TR"; refused 2026-10-18T10:07:01Z a5 >> "$TR"
 ( cd "$CLONE" && printf '%s' "$STOP22" | "$HOOK" stop >/dev/null 2>&1 ); rc=$?
 check "a session with no turn ended yet reads from its start" '[ "$rc" -eq 2 ]'
-rm -f "$G/dropped-dispatches.jsonl" "$TR"
+rm -f "$G/dropped-dispatches.jsonl"
+{ call 2026-10-18T10:08:00Z a6; refused 2026-10-18T10:08:01Z a6 | sed "s/BLOCKED: .*: decide first/BLOCKED: this builder's context is 340045 tokens, past the cap of 300000./"; } > "$TR"
+( cd "$CLONE" && printf '%s' "$STOP22" | "$HOOK" stop >/dev/null 2>&1 ); rc=$?
+check "STAYS QUIET: a dispatch the context cap refused, its answer refused too (S2234)" '[ "$rc" -eq 0 ] && grep -q "past the cap of" "$TR"'
+rm -f "$TR"
 
 printf '\ntest-pair-hooks: %d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

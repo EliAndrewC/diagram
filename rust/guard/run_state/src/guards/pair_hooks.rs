@@ -196,7 +196,8 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
 // review lookup.
 // PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered
 fn stop(cx: &Ctx) -> Vec<Answer> {
-    let Some(why) = dropped::refusal_for(&cx.clone, &cx.event.input) else {
+    let lane = l7r_lane_facts::agent::headless_here();
+    let Some(why) = dropped::held(&cx.clone, &cx.event.input, lane) else {
         return Vec::new();
     };
     cx.log("blocked", "stop", "dispatch-dropped");

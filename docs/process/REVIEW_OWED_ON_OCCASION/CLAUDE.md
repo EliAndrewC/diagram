@@ -34,4 +34,5 @@ A map or sheet review is owed only when what it judges is new or changed, and th
 **Refused at a turn's end** by `rust/guard/run_state/src/guards/pair_hooks/dropped.rs`:
 
 - `dispatch_answered`: an agent dispatch a guard refused, neither sent again nor dropped. Instead: send it, or `make
-  dispatch-dropped TYPE=<agent type> BUNDLE=<path> WHY="<reason>"`. No escape.
+  dispatch-dropped TYPE=<agent type> BUNDLE=<path> WHY="<reason>"`. Nothing is asked for a dispatch that the context cap refused, or of
+  a headless builder past the cap's ceiling (`BUILDER_CONTEXT_CAP.wrap_up_band`): what is owed goes on in its handoff. No escape.

@@ -1,4 +1,4 @@
-// The wrap-up band: from the cap to [`CEILING_TOKENS`] a builder may run only the steps of its stop point, where its
+// The wrap-up band: from the cap to `l7r_lane_facts::context::CEILING_TOKENS` a builder may run only the steps of its stop point, where its
 // brief tells it to stop building and only check its work, have it reviewed and hand it in. The cap prices new work;
 // without the band it would also stop a builder with a few mechanical commands left, and the coordinating session would
 // have to run them. Code still owed goes to a fresh builder.
@@ -23,14 +23,9 @@ use l7r_base::state::field;
 use l7r_text::spelled::{command_at, name_of};
 use l7r_tree_walk::tree::{command_head, commands, shown, walk};
 
-// The hard ceiling of the band, in tokens: past it only the exit is let through. A GUESS: 40k over the cap is about ten
-// mechanical turns of a builder near 300k.
-// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band
-pub const CEILING_TOKENS: u64 = 340_000;
-
 // The make targets of a stop point: the decision and its review, the wait for that review's reply, filing and
-// withdrawing a task found, a builder's own checks (`builder-checks`), and the hand-in. No claims command: the promotion
-// asks them (516 T19).
+// withdrawing a task found, a builder's own checks (`builder-checks`), the hand-in, and the record that a refused dispatch
+// is not owed, which the turn's end asks for (`pair_hooks/dropped.rs`). No claims command: the promotion asks them (516 T19).
 pub(super) const MAKE: &[&str] = &[
     "decide",
     "plan-delta",
@@ -40,6 +35,7 @@ pub(super) const MAKE: &[&str] = &[
     "task-withdraw",
     "builder-checks",
     "builder-done",
+    "dispatch-dropped",
 ];
 
 // The plan reviewers and their prompt's opening.

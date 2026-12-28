@@ -21,6 +21,21 @@ pub const TAIL_BYTES: u64 = 16 << 20;
 // PROCESS: BUILDER_CONTEXT_CAP.idle_shared
 pub const CAP_TOKENS: u64 = 300_000;
 
+// The hard ceiling of the wrap-up band, in tokens: past it only the exit is let through. A GUESS: 40k over the cap is about ten
+// mechanical turns of a builder near 300k. Kept here so that the turn-end hold can tell a builder that may run no command at all.
+// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band
+pub const CEILING_TOKENS: u64 = 340_000;
+
+// The wrap-up band's ceiling over the cap `cap`: as far above it as [`CEILING_TOKENS`] is above the default.
+// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band
+#[must_use]
+pub const fn ceiling_of(cap: u64) -> u64 {
+    cap + (CEILING_TOKENS - CAP_TOKENS)
+}
+
+// How both of the cap's refusals open after `BLOCKED: `. The turn-end hold knows by it a dispatch that the cap refused.
+pub const PAST_CAP: &str = "this builder's context is ";
+
 // The bytes read in one step, backwards.
 const CHUNK: u64 = 64 << 10;
 
@@ -71,6 +86,15 @@ pub fn headless(input: &Value, lane: bool) -> Option<(String, PathBuf)> {
     let own = PathBuf::from(Some(text("transcript_path")).filter(|t| !t.is_empty())?);
     crate::builder_brief::parse(&brief(&own))?;
     Some((text("session_id").to_owned(), own))
+}
+
+// Whether the call or stop `input` is of a [`headless`] builder whose context is past the ceiling over `cap`, where the context cap
+// lets nothing through but its handoff and its report.
+#[must_use]
+pub fn past_ceiling(input: &Value, lane: bool, cap: u64) -> bool {
+    headless(input, lane)
+        .and_then(|(_, own)| context(&own))
+        .is_some_and(|tokens| tokens > ceiling_of(cap))
 }
 
 // The builder behind a call and its own transcript: a subagent's `agent_id` and [`own_transcript`], else a [`headless`] builder's

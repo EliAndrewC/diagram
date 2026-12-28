@@ -62,14 +62,6 @@
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.resume_refused"
     },
     {
-      "file": "rust/guard/command_rules/src/guards/context_cap_hooks.rs",
-      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band"
-    },
-    {
-      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs",
-      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band"
-    },
-    {
       "file": "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band"
     },
@@ -126,6 +118,14 @@
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.own_iteration"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/context.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/context.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band"
+    },
+    {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.idle_shared"
     },
@@ -175,6 +175,8 @@
     "docs/process/RESEARCH_SESSION_LOAD_CAPPED/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
+    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/TOOL_CALLS_BATCHED/history.md",
     "docs/process/TOOL_CALLS_BATCHED/refs.json",
@@ -471,10 +473,6 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
       "name": "rust/guard/command_rules/src/guards/context_cap_hooks.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
@@ -3195,6 +3193,10 @@
       "rule": "BUILDER_CONTEXT_CAP.cap"
     },
     {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/CLAUDE.md",
+      "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
+    },
+    {
       "file": "docs/process/audits/builder-read-bar.md",
       "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
     },
@@ -3375,6 +3377,10 @@
       "rule": "BUILDER_CONTEXT_CAP.own_iteration"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/context.rs",
+      "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/context/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.builders_only"
     },
@@ -3385,6 +3391,10 @@
     {
       "file": "rust/guard/shared/lane_facts/src/context/tests.rs",
       "rule": "BUILDER_CONTEXT_CAP.stop_point_split"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/context/tests.rs",
+      "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",

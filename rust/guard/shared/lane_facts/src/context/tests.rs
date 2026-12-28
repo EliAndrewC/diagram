@@ -6,8 +6,8 @@ use std::path::PathBuf;
 use serde_json::json;
 
 use super::{
-    brief, builder_transcript, call_of, context, context_of, headless, own_transcript, usage_of,
-    Call,
+    brief, builder_transcript, call_of, context, context_of, headless, own_transcript,
+    past_ceiling, usage_of, Call,
 };
 use l7r_os::tempdir::TempDir;
 
@@ -209,4 +209,27 @@ fn a_headless_lane_builder_is_known_by_its_marker_and_its_first_prompt() {
     std::fs::write(&own, row(marker)).unwrap();
     assert_eq!(headless(&json!({"transcript_path": own}), true), None);
     assert_eq!(headless(&json!({"session_id": "s"}), true), None);
+}
+
+// Would catch the main session, or a builder still in its band, read as one that may run nothing.
+#[test]
+fn only_a_headless_builder_past_the_ceiling_is_past_it() {
+    // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
+    let d = TempDir::new("context-ceiling");
+    let own = d.path().join("s.jsonl");
+    let input = json!({"session_id": "s", "transcript_path": own});
+    let at = |prompt: &str, tokens: u64| {
+        let first = json!({"type": "user", "message": {"content": prompt}});
+        std::fs::write(&own, format!("{first}\n{}\n", call(tokens))).unwrap();
+    };
+    let marker = "BUILDER-BRIEF 468 T92 KIND=fix JOBS=1 TREE=/pool/b1";
+    at(marker, 340_001);
+    assert!(past_ceiling(&input, true, 300_000));
+    assert!(!past_ceiling(&input, false, 300_000));
+    // a cap set higher moves the ceiling with it
+    assert!(!past_ceiling(&input, true, 400_000));
+    at(marker, 340_000);
+    assert!(!past_ceiling(&input, true, 300_000));
+    at("a prompt of the main session", 900_000);
+    assert!(!past_ceiling(&input, true, 300_000));
 }

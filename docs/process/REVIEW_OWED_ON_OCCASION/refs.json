@@ -214,6 +214,10 @@
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
     },
     {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/dropped.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
       "file": "scripts/gates/review-gate.sh",
       "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.change_detected"
     },
@@ -288,6 +292,7 @@
     ".tooling/logs/review-ledger/2026-12-148.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
     ".tooling/logs/review-ledger/2026-12-45.md",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
@@ -415,6 +420,14 @@
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
       "name": "S1989"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "S2225"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "S2234"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
@@ -567,6 +580,10 @@
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
       "name": "S1989"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
+      "name": "S2234"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/measurements/looks.jsonl",

@@ -45,8 +45,8 @@ use l7r_base::state::field;
 use l7r_event_log::guards::event_log_hooks::filed_at;
 use l7r_event_log::guards::event_log_hooks::read::pick_jsonl;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_lane_facts::context::{builder_transcript, ceiling_of, context, own_transcript, PAST_CAP};
 use l7r_lane_facts::{agent::headless_by, agent::ENV as LANE_ENV};
-use l7r_lane_facts::{context::builder_transcript, context::context, context::own_transcript};
 use l7r_os::log::fire;
 use l7r_os::session::Session;
 use l7r_records::features::tasks::{all_text, archived};
@@ -690,19 +690,13 @@ fn refusal(tokens: u64, cap: u64, handoff: &Path, code: bool) -> String {
         ""
     };
     format!(
-        "\nBLOCKED: this builder's context is {tokens} tokens, past the cap of {cap}.\n\n\
+        "\nBLOCKED: {PAST_CAP}{tokens} tokens, past the cap of {cap}.\n\n\
 Long contexts slow model calls, so the task goes on in a fresh builder:\n\n\
   1. Write the handoff file with the Write tool, the one call this guard lets through:\n\n       {path}{split}\n\n\
      {HOLDS}\n\n\
   2. Stop, and reply with that path; the main session dispatches a fresh builder from it.\n\n\
 Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in a Bash command, recorded in the guard log.\n"
     )
-}
-
-// The wrap-up band's ceiling over the cap `cap`: as far above it as [`band::CEILING_TOKENS`] is above the default.
-// PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band
-const fn ceiling_of(cap: u64) -> u64 {
-    cap + (band::CEILING_TOKENS - CONTEXT_CAP_TOKENS)
 }
 
 // The wrap-up band's refusal: where the builder stands, what was refused, what it may still run, the handoff.
@@ -712,7 +706,7 @@ fn band_refusal((tokens, cap): (u64, u64), handoff: &Path, what: &str) -> String
     let ceiling = ceiling_of(cap);
     let make = band::MAKE.join(", ");
     format!(
-        "\nBLOCKED: this builder's context is {tokens} tokens, past the cap of {cap}: up to {ceiling} it only finishes its stop point (BUILDER_CONTEXT_CAP.wrap_up_band).\n\n\
+        "\nBLOCKED: {PAST_CAP}{tokens} tokens, past the cap of {cap}: up to {ceiling} it only finishes its stop point (BUILDER_CONTEXT_CAP.wrap_up_band).\n\n\
 Refused: {what}.\n\
 Still allowed: make {make}; git status, git diff; Read, Grep; head, tail, grep, cut, cat, echo, ls, wc, sort, tr, date, and\n\
 sed or awk that write no file; cd, export; an Edit of its own plan section; the one plan review `make decide` or\n\
@@ -761,7 +755,7 @@ mod own;
 mod split;
 mod unedited;
 
-pub const WRAP_UP_CEILING_TOKENS: u64 = band::CEILING_TOKENS;
+pub const WRAP_UP_CEILING_TOKENS: u64 = l7r_lane_facts::context::CEILING_TOKENS;
 
 use split::Split;
 

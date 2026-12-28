@@ -7,7 +7,8 @@
 // a refusal still unanswered.
 //
 // A refusal is answered by a later `Agent` call of the same type and key that was not refused, or by `make dispatch-dropped`, which
-// appends to `<gitdir>/dropped-dispatches.jsonl`.
+// appends to `<gitdir>/dropped-dispatches.jsonl`. One that the context cap refused is asked nothing, and a builder past the cap's
+// ceiling is asked nothing at all: the cap lets it neither send nor record, and what is still owed goes on in its handoff.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -20,6 +21,8 @@ use l7r_base::escape::enough;
 use l7r_base::listed;
 use l7r_base::state::field;
 use l7r_hooks::protocol::Reply;
+use l7r_lane_facts::context::{past_ceiling, PAST_CAP};
+use l7r_lane_facts::knobs::context_cap_at;
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -100,6 +103,8 @@ pub struct Call {
     pub kind: String,
     pub key: String,
     pub refused: bool,
+    // Refused by the context cap, which would refuse the answer too.
+    pub capped: bool,
     pub why: String,
 }
 
@@ -115,6 +120,7 @@ fn calls(rows: &[Value]) -> Vec<Call> {
                     kind: field(input, "subagent_type").to_owned(),
                     key: key_of(input),
                     refused: false,
+                    capped: false,
                     why: String::new(),
                 };
                 by_id.insert(field(block, "id"), out.len());
@@ -135,6 +141,7 @@ fn calls(rows: &[Value]) -> Vec<Call> {
                         .flatten()
                         .and_then(|m| m.get(1))
                         .map_or("", |m| m.as_str());
+                    call.capped = reason.starts_with(PAST_CAP);
                     call.why = reason.chars().take(160).collect();
                 }
             }
@@ -157,9 +164,12 @@ fn unanswered(rows: &[Value], since: &str, gone: &HashSet<(String, String)>) -> 
     let same = |a: &Call, b: &Call| a.kind == b.kind && a.key == b.key;
     let mut left: Vec<Call> = Vec::new();
     for (i, call) in seq.iter().enumerate() {
-        let answered = seq[i + 1..].iter().any(|d| !d.refused && same(d, call));
+        let answered = seq[i + 1..]
+            .iter()
+            .any(|d| (!d.refused || d.capped) && same(d, call));
         let recorded = gone.contains(&(call.kind.clone(), call.key.clone()));
         if call.refused
+            && !call.capped
             && call.t.as_str() > since
             && !recorded
             && !answered
@@ -208,9 +218,16 @@ pub fn refusal(left: &[Call], git_dir: &Path) -> String {
     .join("\n")
 }
 
+// The refusal that holds a turn's end: none for a builder past the context cap's ceiling, whose only call left is its handoff.
+// `lane` is whether the hook runs in a headless session (`l7r_lane_facts::agent::headless_here`).
+// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered
+pub(crate) fn held(root: &Path, payload: &Value, lane: bool) -> Option<String> {
+    refusal_for(root, payload).filter(|_| !past_ceiling(payload, lane, context_cap_at(root)))
+}
+
 // The refusal for a turn's end, or None when every refused dispatch is answered.
 // PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered
-pub(crate) fn refusal_for(root: &Path, payload: &Value) -> Option<String> {
+fn refusal_for(root: &Path, payload: &Value) -> Option<String> {
     let transcript = Path::new(field(payload, "transcript_path"));
     if !transcript.is_file() {
         return None;

@@ -6,7 +6,9 @@ use serde_json::{json, Value};
 
 use l7r_os::testkit::git;
 
-use super::{calls, cli, key_of, refusal_for, rows_of};
+use l7r_lane_facts::context::PAST_CAP;
+
+use super::{calls, cli, held, key_of, refusal_for, rows_of};
 
 fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = l7r_os::tempdir::TempDir::new(&format!("guard-dropped-{tag}"));
@@ -255,4 +257,58 @@ fn in_the_develop_branch_layout_a_drop_is_kept_in_the_checkouts_common_directory
             .contains("the round was folded")
     );
     assert_eq!(refusal_for(&tree, &payload), None);
+}
+
+fn capped(id: &str) -> Value {
+    let said = format!("PreToolUse:Agent hook error: x\nBLOCKED: {PAST_CAP}340045 tokens, past the cap of 300000.\nmore");
+    json!({"message": {"content": [{"type": "tool_result", "tool_use_id": id, "is_error": true, "content": said}]}})
+}
+
+// Would catch S2225's builder held at its turn's end for a review the cap had refused, its record then refused too.
+// Asserts REVIEW_OWED_ON_OCCASION.dispatch_answered.
+#[test]
+fn a_dispatch_the_context_cap_refused_is_asked_nothing() {
+    let dir = clone("capped");
+    let said = |rows: &[Value]| refusal_for(&dir, &transcript(&dir, rows));
+    let alone = [agent("2", "a", "plan-review", BUN), capped("a")];
+    assert_eq!(said(&alone), None);
+    // one refused for another reason, then sent again past the cap
+    let again = [
+        agent("2", "a", "plan-review", BUN),
+        refused("a"),
+        agent("3", "b", "plan-review", BUN),
+        capped("b"),
+    ];
+    assert_eq!(said(&again), None);
+    // another check refused beside it is still held, and alone named
+    let beside = [
+        agent("2", "a", "plan-review", BUN),
+        capped("a"),
+        agent("3", "b", "impl-drift", BUN),
+        refused("b"),
+    ];
+    let why = said(&beside).unwrap();
+    assert!(why.starts_with("BLOCKED: 1 ") && why.contains("impl-drift on"));
+}
+
+// Would catch a builder past the ceiling held for a dispatch that another guard refused before it, or the hold lost to the main session
+// and to a builder in its band, both of which can answer.
+// Asserts REVIEW_OWED_ON_OCCASION.dispatch_answered.
+#[test]
+fn a_builder_past_the_ceiling_is_asked_nothing() {
+    let dir = clone("ceiling");
+    let at = |tokens: u64, lane: bool| {
+        let rows = [
+            json!({"type": "user", "message": {"content": "BUILDER-BRIEF 468 T92 KIND=fix JOBS=1 TREE=/pool/b1"}}),
+            agent("2", "a", "x", BUN),
+            refused("a"),
+            json!({"type": "assistant", "message": {"usage": {"input_tokens": tokens}}}),
+        ];
+        let mut payload = transcript(&dir, &rows);
+        payload["session_id"] = json!("s");
+        held(&dir, &payload, lane).is_some()
+    };
+    assert!(!at(340_001, true));
+    assert!(at(340_000, true));
+    assert!(at(340_001, false));
 }

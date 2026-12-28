@@ -186,3 +186,13 @@
 - **Taken**: `failed_ask_refused` covers the two. An exit past 1 is refused as unknown, `spec-unknown` in the guard log for a spec. An
   exit of 1 is still the answer no, with whatever the tool said printed under it, since the launcher's own refusals end 1 too.
 - **Reopens**: a `spec-unknown` row in the guard log: its refusal names the cause that was not found here.
+
+## A dispatch the context cap refused (2026-12-28, S2234)
+
+- **Weighed**: a first attempt at this trouble, which 385 T22's hold and the cap made between them: the hold asked for `make
+  dispatch-dropped`, and the cap refused it. The hold asking nothing where the cap would refuse the answer; the cap letting that one
+  command through at any size; or both, each where it is true.
+- **Taken**: both, in `dispatch_answered`. Nothing is asked for a dispatch the cap itself refused, or past the ceiling; in the wrap-up band
+  `dispatch-dropped` is one of the stop point's commands, for a dispatch another guard refused that is not owed.
+- **Rejected**: the command let through at any size, alone: a review still owed would be recorded as dropped, as S2225's was.
+- **Reopens**: a builder's successor that never sent a review which the cap had refused.

@@ -21,7 +21,7 @@
       "value": 340000,
       "date": "2026-12-07",
       "measurement": null,
-      "at": "rust/guard/command_rules/src/guards/context_cap_hooks/band.rs:CEILING_TOKENS"
+      "at": "rust/guard/shared/lane_facts/src/context.rs:CEILING_TOKENS"
     },
     {
       "name": "TAIL_BYTES",
