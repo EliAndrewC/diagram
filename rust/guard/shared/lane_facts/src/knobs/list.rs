@@ -17,7 +17,7 @@ use serde_json::{Map, Value};
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant
 pub const LIST: &str = ".settings/knobs.json";
 
-// The sheets of figures a setting's value is judged by, a page a setting, and the general one for a setting with none of its own.
+// The sheets of figures a setting's value is judged by, a page a setting or for several that share one, and the general one for a setting with none of its own.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.placed_when_added
 pub const SHEETS: &str = ".settings/sheets";
 
@@ -77,8 +77,8 @@ impl Takes {
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.placed_when_added
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Place {
-    // `sheet`: a page of its own under [`SHEETS`].
-    Sheet,
+    // A page under [`SHEETS`], by its name: `sheet` is one of the setting's own, `sheet: <page>` one that several share.
+    Sheet(String),
     // `general`: the general sheet.
     General,
     // `never moved: <why>`: moved by nobody to see how it goes, and why.
@@ -86,12 +86,16 @@ pub enum Place {
 }
 
 impl Place {
-    // A row's `place`; none where it has none or one of no such form.
-    fn read(v: &Value) -> Option<Self> {
+    // The `place` of the row `name`; none where it has none or one of no such form.
+    fn read(name: &str, v: &Value) -> Option<Self> {
         match v.as_str()? {
-            "sheet" => Some(Self::Sheet),
+            "sheet" => Some(Self::Sheet(name.to_owned())),
             "general" => Some(Self::General),
             other => {
+                if let Some(page) = other.strip_prefix("sheet:") {
+                    let page = page.trim();
+                    return target(page).then(|| Self::Sheet(page.to_owned()));
+                }
                 let why = other.strip_prefix("never moved:")?.trim();
                 (!why.is_empty()).then(|| Self::Never(why.to_owned()))
             }
@@ -140,11 +144,14 @@ impl Knob {
     #[must_use]
     pub fn placed(&self) -> String {
         match &self.place {
-            Some(Place::Sheet) => format!("judged by its own sheet, {SHEETS}/{}.md", self.name),
+            Some(Place::Sheet(page)) if *page == self.name => {
+                format!("judged by its own sheet, {SHEETS}/{page}.md")
+            }
+            Some(Place::Sheet(page)) => format!("judged by a shared sheet, {SHEETS}/{page}.md"),
             Some(Place::General) => format!("no sheet of its own: judged by {SHEETS}/general.md"),
             Some(Place::Never(why)) => format!("never moved: {why}"),
             None => format!(
-                "NO PLACE: give its row of {LIST} a place - sheet, general or never moved: <why>"
+                "NO PLACE: give its row of {LIST} a place - sheet, sheet: <page>, general or never moved: <why>"
             ),
         }
     }
@@ -174,7 +181,7 @@ impl Knob {
     }
 }
 
-// Is `word` a make target's name: letters, digits and hyphens, at least one.
+// Is `word` a make target's name, or a page's: letters, digits and hyphens, at least one.
 fn target(word: &str) -> bool {
     !word.is_empty() && word.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
 }
@@ -248,7 +255,7 @@ impl Knobs {
             takes,
             default: default.to_owned(),
             sets: row["sets"].as_str().unwrap_or_default().to_owned(),
-            place: Place::read(&row["place"]),
+            place: Place::read(name, &row["place"]),
             set_by: row["set-by"].as_str().map(str::to_owned),
         })
     }

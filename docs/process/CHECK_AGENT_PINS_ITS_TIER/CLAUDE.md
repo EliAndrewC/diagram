@@ -9,6 +9,9 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
   blind to the first verdict, and a block by either holds the work (`make decide` prints both). It is judged by the GM's bars, serious faults
   missed in 5% and edge cases in 20%; past them its instructions are mended first, and only then does it go back.
 
+- `judged_by_sheet`: every move of a model or an effort, an agent's or a builder's, is judged by `.settings/sheets/model-and-effort.md`: seven
+  questions, a line each, in the reason of the move or the results of its reading. A task that reads one names that page and holds no list of
+  its own. `make agent-model` and `make tiers` name the page; that its questions were answered is seen by whoever reads the results.
 - `set_by_command`: an agent's model and effort are a setting. `make agent-model A=<agent> MODEL= EFFORT= WHY="<why>"` writes its row of
   `.settings/agent-models.json` and its file together, and in the coordinator's tree commits both and files them onto `staging`. No task,
   plan or hand-fix answers are owed, and nothing is compiled. It refuses, nothing written, a set with no reason, one that changes nothing,

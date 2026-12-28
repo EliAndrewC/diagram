@@ -105,3 +105,16 @@
   go back.
 - **Measurements**: before the move, `measurements/2026-12-28/sonnet-5-6/results.md`: right in 9 of 9 runs, at 143 k against 227 k a run.
   Three of the nine, S2087's, caught a missing earlier attempt, which is `rule-check`'s to judge since S2592.
+
+## One sheet for every model and effort (2026-12-28, S2647, the GM)
+
+- **Weighed**: each trial with its own list, as S2560, S2606, S2630 and S2644 had; a sheet for each setting; or one for the builders and the agents
+  alike. The GM: "when thinking about the model that we use and the effort level that we use, then we probably want to have a custom checklist
+  that exists only for evaluating those settings with the same sort of rigor around them".
+- **Taken**: one sheet, `.settings/sheets/model-and-effort.md` (`judged_by_sheet`), which two settings and every agent's row name. The questions are
+  the same for all; what differs, a check's misses, is a row of its table.
+- **Taken**: the price judges, with minutes and reds beside it, and the look after a set reckons it so. Tasks landed an hour follow the count of builders.
+- **Taken**: no tool refuses a move whose questions are unanswered: `trial_looked_at` never holds a set, and the GM moves ahead of trials.
+- **Rejected**: a list under `docs/process/question-lists/`: those are asked by a task's type, and a setting is moved with no task.
+- **Measurements**: `measurements/2026-12-28/s2647-model-effort-sheet/results.md`, the sheet filled in for two trials of the day.
+- **Reopens**: a move read by a list of its own again, or one kept that a later reader finds plainly worse on a figure the sheet does not ask.

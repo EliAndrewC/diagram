@@ -171,7 +171,7 @@
     "default": "by-turns",
     "sets": "the effort the lane's runner starts a run-list builder at: what the user's settings file says (session), low or medium for all, or a trial of the two (by-turns): a task whose first id is odd at low, one whose id is even at medium, its later builders at the same; a builder that mends a red is always at the user's",
     "why": "On trial from S2548: whether a finished task costs less at low effort, its second builders and its reds at promotion counted (`docs/process/audits/builder-effort.md`). To end the trial at once: `session`.",
-    "place": "general"
+    "place": "sheet: model-and-effort"
   },
   "builder-model": {
     "takes": [
@@ -183,7 +183,7 @@
     "default": "small-by-turns",
     "sets": "the model the lane's runner starts a run-list builder on: the session's for all (session); Sonnet for a plain measurement (measurements-on-sonnet): first type Measurement, kind docs, sort one figure or a quick count; that and a trial (small-by-turns): of the tasks filed as small changes to tooling (kind local/tooling, their rule served or none, not blocking, no red to mend) one whose first id has a 1 for its second binary digit on Sonnet, any other on the session's; or all of those on Sonnet (small-on-sonnet). A Sonnet builder runs at medium effort. A builder that mends a red, a plain measurement two Sonnet builders stopped on and a small change one builder stopped on are always on the session's",
     "why": "Plain measurements moved ahead of their trial at the GM's word (S2591, `docs/process/audits/builder-model.md`); small changes are on trial from S2596 (`docs/process/audits/small-changes-on-sonnet.md`), Sonnet costing half as much a token. To end the trial at once: `measurements-on-sonnet`; all of it: `session`.",
-    "place": "never moved: no before and after judges it; S2582 reads the plain measurements, and S2606 the trial, and each sets the value that stands"
+    "place": "sheet: model-and-effort"
   },
   "embed-places": {
     "takes": "count",

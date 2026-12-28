@@ -3,7 +3,8 @@
 Load this file when: you write or change the sheet of a setting, or read one after its value was set.
 
 A setting that is tuned has a page here, `<setting>.md`, and its row of `.settings/knobs.json` says `"place": "sheet"`: the page and
-the word come and go together. A setting whose row says `general` is judged by [general.md](general.md). A row that says `never moved: <why>` needs neither.
+the word come and go together. Settings judged alike share one: `"place": "sheet: <page>"`, as
+[model-and-effort.md](model-and-effort.md) is for the builders' model and effort, and for the agents' rows too. A setting whose row says `general` is judged by [general.md](general.md). A row that says `never moved: <why>` needs neither.
 
 ## The form of a sheet
 
@@ -14,8 +15,10 @@ the word come and go together. A setting whose row says `general` is judged by [
 | what is measured, with its unit | `judged by`, `must not get worse` or `explains` | the exact command, its hours left open as `<from>` and `<to>`; or, of one that takes both sides at once, as `<before>` and `<after>`, run at the look alone | the smallest difference that counts as one, first in the cell as a number or `<n>%`, with `GUESS` or where it was measured |
 
 - `judged by`: a value is kept or taken back on these figures alone, the five that `make how-sure` reckons, named as on the other sheets. A
-  setting that does not bear on tasks landed names another figure, and why; the tool learns to reckon it in the same task.
-- `must not get worse`: the price of a finished task and the reds of a hundred handed in, on every sheet. They choose no value, and a gain that
+  setting that does not bear on tasks landed is judged by the price of a finished task alone, its sheet saying why. One that needs another
+  figure names it, and the tool learns to reckon it in the same task.
+- `must not get worse`: the price of a finished task and the reds of a hundred handed in, on every sheet; where the
+  price judges, the minutes of a compiled task stand here in its place. They choose no value, and a gain that
   costs one of them is told as a trade.
 - `explains`: what tells you what to mend. No wait and no kill sends a value back by itself.
 
@@ -58,6 +61,7 @@ minutes of a compiled task, the price of a finished task and the reds of a hundr
 - **Documentation or research put first**: the value stands as long as the total is fine. The split is still told.
 - **Compiled work put first**: compiled tasks and their minutes judge, whatever the total did.
 <!-- PROCESS: NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated -->
+- **A sheet with no tasks landed on it**: the price judges, whatever is put first; longer minutes or more reds are written after the word and told as below.
 - **Whatever is put first**: a higher price a task (`FIGURE=price`) or more reds (`FIGURE=reds`), sure or possible, is written after the
   word. A sure one is told, a possible one beside BETTER alone. The value is not set back by it: whoever set it writes down the trade, or sets the value back.
 

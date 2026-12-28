@@ -142,7 +142,7 @@ fn others(tree: &Path, setting: &str) -> Value {
     let names = list.iter().flat_map(knobs::Knobs::names);
     names
         .filter(|n| *n != setting)
-        .filter(|n| knobs::knob(tree, n).is_ok_and(|k| k.place == Some(Judged::Sheet)))
+        .filter(|n| knobs::knob(tree, n).is_ok_and(|k| matches!(k.place, Some(Judged::Sheet(_)))))
         .filter_map(|n| Some((n.to_owned(), json!(knobs::value(tree, n).ok()?))))
         .collect::<Map<_, _>>()
         .into()

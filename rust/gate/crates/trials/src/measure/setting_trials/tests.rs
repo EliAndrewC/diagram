@@ -630,6 +630,66 @@ fn a_gain_at_a_higher_price_or_with_more_reds_is_written_and_told_whatever_is_pu
     }
 }
 
+// Catches a cheaper model or effort judged by the tasks landed, which it hardly moves, or called a gain with no word of what it cost.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
+#[test]
+fn a_sheet_with_no_tasks_landed_is_judged_by_the_price() {
+    for (price, minutes, reds, word, tell) in [
+        (Word::Better, Loss::No, Loss::No, "BETTER", false),
+        (Word::Worse, Loss::No, Loss::No, "WORSE", true),
+        (
+            Word::Better,
+            Loss::Possible,
+            Loss::Sure,
+            "BETTER, possibly longer minutes a compiled task, more put out for a red",
+            true,
+        ),
+        (
+            Word::CannotTell,
+            Loss::Possible,
+            Loss::No,
+            "CANNOT TELL, possibly longer minutes a compiled task",
+            false,
+        ),
+    ] {
+        let quiet = (Word::CannotTell, Loss::No);
+        let one = |word, loss| {
+            let mut c = figures(word, quiet, quiet).remove(0).1.unwrap();
+            c.loss = loss;
+            Ok(c)
+        };
+        let figs = vec![
+            (Figure::Price, one(price, Loss::No)),
+            (Figure::Minutes, one(Word::CannotTell, minutes)),
+            (Figure::Reds, one(Word::CannotTell, reds)),
+        ];
+        let word = word.to_owned();
+        for first in [vec![], vec!["compiled".to_owned()]] {
+            let word = word.clone();
+            assert_eq!(verdict(&figs, &first), Verdict { word, tell });
+        }
+    }
+}
+
+// Catches a setting that shares a sheet judged by the general one.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.placed_when_added.
+#[test]
+fn a_setting_is_judged_by_the_sheet_it_shares() {
+    let tree = scratch("trial-shared-sheet");
+    let row = |place: &str| json!({"takes": "count", "default": "4", "place": place});
+    let list = json!({"plain": row("sheet: both"), "places": row("sheet"), "still": row("never moved: nobody asked")});
+    put(&tree, LIST, &list.to_string());
+    for page in ["both", "places", "general"] {
+        let at = format!(".settings/sheets/{page}.md");
+        put(&tree, &at, &sheet("None.\n"));
+    }
+    let of = |setting| Sheet::of(&tree, setting).unwrap().0;
+    assert_eq!(
+        ["plain", "places", "still"].map(of),
+        ["both", "places", "general"]
+    );
+}
+
 // Catches a sheet the tool cannot read, which would cost its next trial its look.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
 #[test]
@@ -643,11 +703,13 @@ fn every_sheet_kept_can_be_read_by_the_tool() {
         if file.extension().is_some_and(|e| e == "md") && !file.ends_with("CLAUDE.md") {
             let sheet = Sheet::read(&std::fs::read_to_string(&file).unwrap())
                 .unwrap_or_else(|e| panic!("{}: {e}", file.display()));
-            assert_eq!(sheet.judged.len(), 7, "{}", file.display());
+            let total = sheet.judged.iter().any(|(f, _)| *f == Figure::All);
+            let asked = if total { 7 } else { 3 };
+            assert_eq!(sheet.judged.len(), asked, "{}", file.display());
             read += 1;
         }
     }
-    assert!(read >= 5);
+    assert!(read >= 6);
     let good = sheet("None.\n");
     for (from, to, why) in [
         ("| 2 an hour", "| some", "does not begin with a number"),

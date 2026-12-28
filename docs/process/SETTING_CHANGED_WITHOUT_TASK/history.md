@@ -171,3 +171,11 @@
 - **Taken**: a second command, which 499 T83 rejected as two ways to set one record. This is another record: `make tiers` sets none of its rows, and
   `make agent-model` refuses the builder, whose model and effort `make tiers` sets.
 - **Reopens**: another choice found in the code by whoever wanted it moved.
+
+## Settings judged alike share a sheet, and a sheet may be judged by the price (2026-12-28, S2647)
+
+- **Weighed**: after 529 T09 (`placed_when_added`), a page a setting, which would hold the same questions twice for `builder-model` and `builder-effort`
+  and leave the agents' rows with none; against a row that names its page.
+- **Taken**: `sheet: <page>`. A page that no setting names is refused, which nothing did before.
+- **Taken**: a sheet with no tasks landed on it is judged by the price (`judged_by_kind`): the count of builders moves the tasks landed, not a model.
+- **Reopens**: a shared sheet on which the settings need different figures to judge.

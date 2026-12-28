@@ -22,6 +22,10 @@ use super::BUILDER;
 // The settings that say what a builder is started on.
 const BUILDER_KNOBS: [&str; 2] = ["builder-model", "builder-effort"];
 
+// What a model or an effort is judged by, an agent's or a builder's.
+// PROCESS: CHECK_AGENT_PINS_ITS_TIER.judged_by_sheet
+const SHEET: &str = ".settings/sheets/model-and-effort.md";
+
 // What a set asks: an empty word is one not given.
 struct Ask<'a> {
     agent: &'a str,
@@ -103,6 +107,10 @@ fn listed(all: &Rows, root: &Path) -> String {
         let state = value(&home, name).unwrap_or_else(|why| format!("UNREADABLE - {why}"));
         let _ = writeln!(out, "  {name:<22} {state}");
     }
+    let _ = writeln!(
+        out,
+        "what each is judged by, before a move and after: {SHEET}"
+    );
     out
 }
 
@@ -186,7 +194,7 @@ fn set(root: &Path, today: &str, ask: &Ask<'_>) -> Result<String, String> {
         |f: &str, text: &str| std::fs::write(root.join(f), text).map_err(|e| format!("{f}: {e}"));
     put(&file, &new)?;
     put(FILE, &rows::written(&all))?;
-    Ok(format!("{said}\nwritten: {}\na session reads its agents' files as it starts: one at work keeps the old model until it is restarted; an agent the lane's runner starts takes the new one at once\n", files.join(" ")))
+    Ok(format!("{said}\nwritten: {}\na session reads its agents' files as it starts: one at work keeps the old model until it is restarted; an agent the lane's runner starts takes the new one at once\njudged by {SHEET}\n", files.join(" ")))
 }
 
 #[cfg(test)]

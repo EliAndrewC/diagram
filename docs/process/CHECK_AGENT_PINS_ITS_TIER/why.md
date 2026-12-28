@@ -7,6 +7,8 @@ the same page could pass one day and fail the next with nothing said.
   and running commands lost nothing.
 - **`downgrade_after_trial`: the cheaper tier has to show it finds what the dearer one found.** One run of a check says little, hence
   three; the count is a ruling of 2026-09-21. A row whose `tried` is `no` has had no trial.
+- **`judged_by_sheet`: a rate alone blames the wrong thing.** Of the four second builders at low effort on 2026-12-28, none is shown to come of the
+  effort (`measurements/2026-12-28/s2647-model-effort-sheet/results.md`).
 - **`session_tier_named`: these build, or were tried on the session's model**, so they follow the model the GM sets for it.
   A plain measurement is the exception: it follows a procedure, and Sonnet costs half as much a token. Small changes to tooling are on trial
   for the same price, against as many on the session's model.

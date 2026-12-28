@@ -581,11 +581,12 @@ fn each_setting_is_shown_with_its_place_and_a_switch_is_left_to_its_own_command(
     let row = |place: &str| json!({"takes": "whole", "default": "0", "sets": "x", "place": place});
     let mut switch = row("never moved: his word");
     switch["set-by"] = json!("make claims-clean");
-    let list = json!({"a": row("sheet"), "b": row("general"), "c": row(""), "claims": switch});
+    let list = json!({"a": row("sheet"), "b": row("general"), "d": row("sheet: both"), "c": row(""), "claims": switch});
     listed(&t, &list.to_string());
     let shown = describe(t.path());
     for line in [
         "sets x\n                     judged by its own sheet, .settings/sheets/a.md\n",
+        "sets x\n                     judged by a shared sheet, .settings/sheets/both.md\n",
         "sets x\n                     no sheet of its own: judged by .settings/sheets/general.md\n",
         "sets x\n                     NO PLACE: give its row of .settings/knobs.json a place",
         "sets x\n                     never moved: his word\n",

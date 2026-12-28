@@ -28,6 +28,7 @@
   ],
   "named_by": [
     ".settings/sheets/CLAUDE.md",
+    ".settings/sheets/model-and-effort.md",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
@@ -194,6 +195,10 @@
   "rules": [
     {
       "file": ".settings/sheets/CLAUDE.md",
+      "rule": "NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated"
+    },
+    {
+      "file": ".settings/sheets/model-and-effort.md",
       "rule": "NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated"
     },
     {

@@ -400,18 +400,34 @@ fn a_set_count_is_what_the_next_brief_and_the_next_call_read() {
 fn misplaced(tree: &Path) -> Vec<String> {
     let knobs = Knobs::of(tree).unwrap();
     let mut out = Vec::new();
+    let mut named = vec!["general".to_owned(), "CLAUDE".to_owned()];
     for name in knobs.names() {
         let k = knobs.knob(name).unwrap();
         let page = tree.join(SHEETS).join(format!("{name}.md")).exists();
         match k.place {
             None => out.push(format!("{name}: {}", k.placed())),
-            Some(Place::Sheet) if !page => {
-                out.push(format!("{name}: {SHEETS}/{name}.md is missing"))
+            Some(Place::Sheet(shared)) => {
+                if !tree.join(SHEETS).join(format!("{shared}.md")).exists() {
+                    out.push(format!("{name}: {SHEETS}/{shared}.md is missing"));
+                }
+                named.push(shared);
             }
             Some(Place::General | Place::Never(_)) if page => {
                 out.push(format!("{name}: has a sheet, so its place is sheet"));
             }
             Some(_) => {}
+        }
+    }
+    for page in std::fs::read_dir(tree.join(SHEETS)).into_iter().flatten() {
+        let stem = page
+            .unwrap()
+            .path()
+            .file_stem()
+            .unwrap()
+            .to_string_lossy()
+            .into_owned();
+        if !named.contains(&stem) && !knobs.has(&stem) {
+            out.push(format!("{SHEETS}/{stem}.md: no setting names it"));
         }
     }
     let index = std::fs::read_to_string(tree.join(".settings/CLAUDE.md")).unwrap_or_default();
@@ -462,10 +478,16 @@ fn a_setting_with_no_place_or_a_wrong_one_is_named_and_a_placed_one_passes() {
     std::fs::write(settings.join("CLAUDE.md"), index).unwrap();
     let never = json!("never moved: nobody asked");
     assert!(judge(&[("a", json!("general")), ("b", never.clone())]).is_empty());
-    for bad in [Value::Null, json!("never moved: "), json!("Sheet")] {
+    for bad in [
+        Value::Null,
+        json!("never moved: "),
+        json!("Sheet"),
+        json!("sheet: "),
+        json!("sheet: ../a"),
+    ] {
         assert_eq!(
             judge(&[("a", bad)]),
-            ["a: NO PLACE: give its row of .settings/knobs.json a place - sheet, general or never moved: <why>"]
+            ["a: NO PLACE: give its row of .settings/knobs.json a place - sheet, sheet: <page>, general or never moved: <why>"]
         );
     }
     assert_eq!(
@@ -478,6 +500,19 @@ fn a_setting_with_no_place_or_a_wrong_one_is_named_and_a_placed_one_passes() {
     assert_eq!(
         judge(&[("a", never)]),
         ["a: has a sheet, so its place is sheet"]
+    );
+    // a sheet that two share: both name its page, which is missing for each, and is nobody's once neither does
+    let shared = json!("sheet: both");
+    let two = [("a", json!("sheet")), ("b", shared.clone()), ("c", shared)];
+    assert_eq!(
+        judge(&two),
+        ["b", "c"].map(|k| format!("{k}: .settings/sheets/both.md is missing"))
+    );
+    std::fs::write(settings.join("sheets/both.md"), "").unwrap();
+    assert!(judge(&two).is_empty());
+    assert_eq!(
+        judge(&two[..1]),
+        [".settings/sheets/both.md: no setting names it"]
     );
 }
 

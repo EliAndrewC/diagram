@@ -338,6 +338,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2647"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "451 T284"
     },
     {
@@ -379,6 +383,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "519 T27"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "529 T09"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -909,6 +917,10 @@
     {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.placed_when_added"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",

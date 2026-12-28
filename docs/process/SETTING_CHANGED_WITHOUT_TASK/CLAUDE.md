@@ -25,6 +25,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   What must not get worse stands beside it: the price of a finished task and the reds of a hundred handed in. Either one worse by what matters,
   sure or possible, is written after the word whatever is put first, as a trade and no gain (`NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated`): a sure
   one is told, a possible one beside BETTER alone.
+  On a sheet with no tasks landed the price judges instead, and the minutes and the reds stand beside it (a model or an effort).
   The trial's look applies it from the setting's sheet (`.settings/sheets/CLAUDE.md`); `make tasks-landed` prints the figures.
 - `trial_looked_at`: every command that sets a setting opens a trial of the value and never holds the set. It starts the sheet's commands
   over the hours before, and shows whoever sets it each trial running on another setting, with the command that says whether the change
@@ -48,11 +49,11 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 - `row_not_a_constant`: a new setting is a row of `.settings/knobs.json` (what it takes, its default, what it sets), and its
   reader names it as text. It has a row in the compiled `built_in.json` too only where the shared crates' own code names it.
   No tool refuses a count written as a constant, or a built-in row nothing there names: both are left to review.
-- `placed_when_added`: every setting has a place, which says how a new value of it is judged: a sheet of its own under
-  `.settings/sheets/`, the general sheet there, or `never moved: <why>`. It is the `place` of its row of `knobs.json`, for the claims,
+- `placed_when_added`: every setting has a place, which says how a new value of it is judged: a sheet under
+  `.settings/sheets/`, its own (`sheet`) or one it shares (`sheet: <page>`), the general sheet there, or `never moved: <why>`. It is the `place` of its row of `knobs.json`, for the claims,
   port and research switches too, and a line in `.settings/CLAUDE.md` for `step-back.toml` and `builder-policy.toml`. `make tiers` prints
-  it. A test of the list (`make builder-checks`) refuses a setting with no place, a `sheet` with no page and a page whose setting does not say
-  `sheet`. To choose: one that has been moved to see how it goes is `general` until its sheet is written.
+  it. A test of the list (`make builder-checks`) refuses a setting with no place, a `sheet` with no page, a page whose setting does not say
+  `sheet` and one that no setting names. To choose: one that has been moved to see how it goes is `general` until its sheet is written.
 
 **Refused** by `make tiers SET=`, nothing written: no reason, a tree other than the coordinator's, a name not on the list, a switch with a
 command of its own (named), and a value the setting does not take or already has. No escape: give what the refusal names. That a task was filed for a mere change of number is refused by no tool.

@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command -->"
     },
     {
+      "file": ".settings/sheets/model-and-effort.md",
+      "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.judged_by_sheet -->"
+    },
+    {
       "file": "docs/process/feature-work/part-2.md",
       "citation": "<!-- PROCESS: CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial -->"
     },
@@ -28,6 +32,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
       "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.tier_pinned"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
+      "citation": "// PROCESS: CHECK_AGENT_PINS_ITS_TIER.judged_by_sheet"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
@@ -66,6 +74,7 @@
     ".claude/agents/plan-review.md",
     ".settings/CLAUDE.md",
     ".settings/agent-models.json",
+    ".settings/sheets/model-and-effort.md",
     "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
     "docs/process/CHEAPER_CHECK_PROVED/history.md",
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
@@ -94,6 +103,14 @@
       "name": ".settings/agent-models.json"
     },
     {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/CLAUDE.md",
+      "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "docs/process/audits/builder-effort.md"
     },
@@ -104,6 +121,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "docs/process/audits/small-changes-on-sonnet.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "docs/process/question-lists"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -167,6 +188,14 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2644"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2647"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "470 T103"
     },
     {
@@ -187,11 +216,31 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": ".settings/agent-models.json"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2532"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2560"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2582"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
@@ -203,11 +252,31 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2606"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2609"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2630"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2635"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2644"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2645"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2647"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/read.py",
@@ -288,6 +357,78 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/splits.py",
       "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S131"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S2548"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S2560"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S2582"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S2587"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S2605"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S2606"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S2610"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S2621"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S2625"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S2635"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/results.md",
+      "name": "S2647"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/trouble.py",
+      "name": "docs/generated"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/trouble.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/trouble.py",
+      "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2647-model-effort-sheet/trouble.py",
+      "name": "S2647"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/known.md",
@@ -408,6 +549,10 @@
       "rule": "CHECK_AGENT_PINS_ITS_TIER.set_by_command"
     },
     {
+      "file": ".settings/sheets/model-and-effort.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.judged_by_sheet"
+    },
+    {
       "file": "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
@@ -438,6 +583,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.tier_pinned"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.judged_by_sheet"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",

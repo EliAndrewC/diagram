@@ -1,4 +1,4 @@
-// A setting's sheet (`.settings/sheets/<setting>.md`, or `general.md`) as the trial tool reads it: the figures that judge a value with
+// A setting's sheet (`.settings/sheets/<setting>.md`, the page it shares with others, or `general.md`) as the trial tool reads it: the figures that judge a value with
 // the smallest difference that matters, the commands, the hours until the look, and the settings that affect a trial.
 
 use std::path::Path;
@@ -117,21 +117,20 @@ impl Sheet {
         Ok(sheet)
     }
 
-    // The sheet `setting` is judged by in `tree`, with its page's name: its own where its place says so, else the general one.
+    // The sheet `setting` is judged by in `tree`, with its page's name: the one its place names, else the general one.
     //
     // # Errors
     //
     // A page that is not there or does not read.
     pub fn of(tree: &Path, setting: &str) -> Result<(String, Self), String> {
-        let own = matches!(
-            knobs::knob(tree, setting).map(|k| k.place),
-            Ok(Some(Place::Sheet))
-        );
-        let name = if own { setting } else { GENERAL };
+        let name = match knobs::knob(tree, setting).map(|k| k.place) {
+            Ok(Some(Place::Sheet(page))) => page,
+            _ => GENERAL.to_owned(),
+        };
         let page = format!("{SHEETS}/{name}.md");
         let text = std::fs::read_to_string(tree.join(&page)).map_err(|e| format!("{page}: {e}"))?;
         let sheet = Self::read(&text).map_err(|why| format!("{page}: {why}"))?;
-        Ok((name.to_owned(), sheet))
+        Ok((name, sheet))
     }
 
     // Why a change of `setting` spoils a trial, by the sheet; none where the sheet does not name it.

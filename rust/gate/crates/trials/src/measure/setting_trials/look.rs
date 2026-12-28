@@ -64,14 +64,19 @@ fn lost(figures: &Figures, of: &[Figure]) -> Loss {
         .unwrap_or(Loss::No)
 }
 
-// The verdict with the kinds `first` put first: compiled work's own figures where it is among them, else the total, beside which a squeeze
+// The verdict of a sheet that asks no tasks landed, as that of a model or an effort: the price a finished task judges, whatever kind is put
+// first, and a longer compiled task or more reds is written after it and told as a trade is.
+// The verdict of any other, with the kinds `first` put first: compiled work's own figures where it is among them, else the total, beside which a squeeze
 // is always written and told where no kind was put first. What must not get worse, the price a task and the reds, is written whichever kind was
 // put first; it is told where it is sure, and a possible one beside a gain alone, since one evening in five shows one by chance.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind, NO_SINGLE_MEASURE_IS_THE_AIM.trade_stated
 pub fn verdict(figures: &Figures, first: &[String]) -> Verdict {
+    let by_price = !figures.iter().any(|(f, _)| *f == Figure::All);
     let squeeze = lost(figures, &[Figure::Compiled, Figure::Minutes]);
     let compiled = first.iter().any(|k| k == "compiled");
-    let judged = if compiled {
+    let judged = if by_price {
+        word(figures, Figure::Price)
+    } else if compiled {
         let both = [Figure::Compiled, Figure::Minutes].map(|f| word(figures, f));
         [Word::Worse, Word::CannotTell, Word::Better]
             .into_iter()
@@ -82,7 +87,7 @@ pub fn verdict(figures: &Figures, first: &[String]) -> Verdict {
     };
     let mut said = judged.said().to_owned();
     // a total that fell too is a loss, not a squeeze
-    let pressed = squeeze != Loss::No && (compiled || judged != Word::Worse);
+    let pressed = !by_price && squeeze != Loss::No && (compiled || judged != Word::Worse);
     if pressed {
         said += if squeeze == Loss::Sure {
             ", a squeeze of compiled work"
@@ -91,10 +96,12 @@ pub fn verdict(figures: &Figures, first: &[String]) -> Verdict {
         };
     }
     let mut tell = judged == Word::Worse || pressed && (compiled || first.is_empty());
-    for (figure, what) in [
-        (Figure::Price, "a higher price a task"),
-        (Figure::Reds, "more put out for a red"),
-    ] {
+    let beside = if by_price {
+        (Figure::Minutes, "longer minutes a compiled task")
+    } else {
+        (Figure::Price, "a higher price a task")
+    };
+    for (figure, what) in [beside, (Figure::Reds, "more put out for a red")] {
         match lost(figures, &[figure]) {
             Loss::Sure => {
                 said += &format!(", {what}");
