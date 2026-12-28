@@ -70,12 +70,56 @@
       "citation": "# PROCESS: SPEC_AMENDMENT_ONE_CYCLE.request_frozen"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.open_items_ruled_in_round"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_drafted_beside_review"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.request_frozen"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/hands.rs",
+      "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/sweep.rs",
+      "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
+    },
+    {
       "file": "rust/gate/crates/wait_reply/src/wait_reply.rs",
       "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped"
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks.rs",
       "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.request_frozen"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
     },
     {
       "file": "scripts/make/reviews.mk",
@@ -95,13 +139,24 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
+    "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+    "rust/gate/crates/lane_dispatch/src/spec_cycle/hands.rs",
+    "rust/gate/crates/lane_dispatch/src/spec_cycle/sweep.rs",
+    "rust/gate/crates/lane_dispatch/src/spec_cycle/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/spec_cycle/tests/real.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/spec_cycle.rs",
     "rust/gate/crates/wait_reply/src/wait_reply.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/tests.rs",
     "rust/guard/session/src/guards/review_round_hooks.rs",
     "rust/guard/session/src/guards/review_round_hooks/frozen_tests.rs",
+    "scripts/make/gm.mk",
     "scripts/make/reviews.mk"
   ],
   "names": [
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/CLAUDE.md",
+      "name": "S2631"
+    },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
       "name": ".claude/agents/spec-cycle.md"
@@ -117,6 +172,22 @@
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
       "name": "S1585"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
+      "name": "S2603"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
+      "name": "S2615"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
+      "name": "S2616"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
+      "name": "S2631"
     },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
@@ -156,6 +227,10 @@
     },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
       "name": "rust/gate/crates/wait_reply/src/wait_reply.rs"
     },
     {
@@ -177,6 +252,10 @@
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
       "name": "tests/hooks/test-review-round-hooks.sh"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
+      "name": "S2616"
     },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/CLAUDE.md",
@@ -265,6 +344,78 @@
       "rule": "SPEC_AMENDMENT_ONE_CYCLE.request_frozen"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.open_items_ruled_in_round"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.plan_drafted_beside_review"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.request_frozen"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/hands.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/sweep.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/tests.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/tests.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/tests.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.open_items_ruled_in_round"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/tests.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.plan_drafted_beside_review"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/tests.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/tests.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.request_frozen"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/tests/real.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/tests/real.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/tests/real.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/spec_cycle.rs",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
+    },
+    {
       "file": "rust/gate/crates/wait_reply/src/wait_reply.rs",
       "rule": "SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped"
     },
@@ -287,6 +438,10 @@
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/frozen_tests.rs",
       "rule": "SPEC_AMENDMENT_ONE_CYCLE.request_frozen"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop"
     },
     {
       "file": "scripts/make/reviews.mk",

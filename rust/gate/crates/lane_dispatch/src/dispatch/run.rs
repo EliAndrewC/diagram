@@ -498,6 +498,7 @@ pub fn in_flight(common: &Path, proc: &Path) -> bool {
         || complaints::in_flight(&lines, proc)
         || pace::in_flight(&lines, proc)
         || step_readers::in_flight(&lines, proc)
+        || crate::spec_cycle::sweep::in_flight(common, proc)
 }
 
 // Whether the builder of dispatch line `d` lives.
@@ -804,7 +805,7 @@ pub fn ends_until(
     let stood = stood.unwrap_or(finished::FINAL_S);
     let at = || restart::At { common, env, now };
     let run = || l7r_lane::tiers::run_dispatches(common);
-    let steps: [&dyn Fn() -> Vec<Value>; 10] = [
+    let steps: [&dyn Fn() -> Vec<Value>; 11] = [
         &|| finished::reap(common, now, proc, &home, stood),
         &|| moves::ended(common, env, now, proc),
         // the GM's corrections, whose two days run whatever the knob says
@@ -815,6 +816,8 @@ pub fn ends_until(
         &|| pace::sweep(at(), proc),
         // and the readers of the builders' steps that landed on staging, whose verdicts promotion would else wait for
         &|| step_readers::sweep(at(), proc),
+        // and the spec cycles asked for, which run whatever the knob says
+        &|| crate::spec_cycle::sweep::sweep(at(), proc),
         // and the settings' trials whose hours have passed
         &|| trials::sweep(at()).into_iter().collect(),
         &|| {

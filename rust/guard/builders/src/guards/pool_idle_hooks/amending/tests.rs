@@ -127,6 +127,32 @@ fn a_session_spec_cycle_beside_a_running_one_on_its_feature_is_refused() {
     assert_eq!(dispatch(&transcript, "spec-cycle", second, &none).code, 0);
 }
 
+// Would catch the session's agent started beside the program's drafter, in one feature's directory.
+// Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
+#[test]
+fn a_spec_cycle_beside_the_program_s_on_its_feature_is_refused() {
+    l7r_os::log::quiet();
+    let dir = TempDir::new("guard-pool-idle-amending-program");
+    let asks = dir.join("repo/.git/l7r-spec-cycle/asks");
+    std::fs::create_dir_all(&asks).unwrap();
+    std::fs::write(dir.join("repo/.git/HEAD"), "ref: refs/heads/main\n").unwrap();
+    let at = json!({"cwd": dir.join("repo").to_string_lossy()});
+    let sent = || {
+        dispatch(
+            &dir.join("sess.jsonl"),
+            "spec-cycle",
+            "TREE=/t FEATURE=483 WHAT=x",
+            &at,
+        )
+    };
+    std::fs::write(asks.join("484.json"), "{}").unwrap();
+    assert_eq!(sent().code, 0);
+    std::fs::write(asks.join("483.json"), "{}").unwrap();
+    let r = sent();
+    assert_eq!(r.code, 2);
+    assert!(r.stderr.contains("feature 483 already has a cycle by `make spec-cycle` standing; a second spec-cycle would draft"));
+}
+
 // The feature is the prompt's first form of four, in order; a prompt naming none has none.
 // Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 #[test]

@@ -41,3 +41,12 @@
     2026-12-23, while a fault since fixed (502 T36) made the guard take the coordinating session for a child session. The same dispatch
     replayed is refused.
 - **Reopens**: a second agent found on another kind of job, as a close-out's, that no rule here holds.
+
+## The program's cycle counts as a drafter (2026-12-28, S2616)
+
+- **Weighed**: `one_drafter_a_feature` left to the agents alone until S2631 ends the `spec-cycle` agent, or reading the program's ask too.
+- **Rejected**: leaving it: the session may use either way until then, and a drafter that `make spec-cycle` starts is no subagent of the session's,
+  so the guard could not see it.
+- **Taken**: a feature whose ask file stands refuses the session's drafter, and `make spec-cycle` refuses a second ask. Not covered: an
+  agent already running when the program is asked.
+- **Reopens**: a feature drafted by the agent and the program at once.

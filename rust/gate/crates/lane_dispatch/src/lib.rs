@@ -8,6 +8,7 @@ pub mod moves;
 pub mod offer;
 pub mod research;
 pub mod review;
+pub mod spec_cycle;
 
 use l7r_gate_lane_base::{ask, gate, git, lines, locks, log, repairs, ruling, supervised, tier};
 

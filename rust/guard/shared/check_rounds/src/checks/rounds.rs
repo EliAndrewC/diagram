@@ -30,6 +30,8 @@ pub const PAGE_CHECKS: &[&str] = &[
     "modal-research",
     "modal-depiction",
 ];
+// What the guard on a round says where its search finds an old value still standing: `make spec-cycle` tells that refusal from any other by it.
+pub const STALE: &str = "still carries the OLD value";
 // Rounds a check may have on one subject before the round arbiter rules. The count follows its unit whatever feature is active, or the
 // rounds of one unit spread over several features would never reach it.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped

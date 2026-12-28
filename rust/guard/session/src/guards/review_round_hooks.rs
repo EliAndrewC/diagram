@@ -20,6 +20,7 @@ use l7r_base::difflib::unified;
 use l7r_base::escape::{enough, reason};
 use l7r_base::state::field;
 use l7r_check_rounds::checks;
+use l7r_check_rounds::checks::rounds::STALE;
 use l7r_hooks::protocol::{Answer, Event, Guard, OnPass, Reply};
 use l7r_os::log::{self, civil};
 use l7r_os::session::Session;
@@ -428,7 +429,7 @@ pub fn stale_refusal(feature: &str, rendered: &str) -> String {
     // The check runs before a round because a later round costs nearly what a first reading does, and what it most often finds is
     // text left saying the old thing. The message leaves that reason out, since its reader has only to act.
     format!(
-        "\nBLOCKED: feature {feature} still carries the OLD value of something this change moved.\n{rendered}\n\nNothing was dispatched and no round was counted. Either:\n  - fix the lines above (and anything else the change made untrue), then dispatch again; or\n  - if they are NOT stale, dispatch again with {STALE_TOKEN}=\"<why they stand: 2+ words, 8+ characters>\" in the prompt.\n"
+        "\nBLOCKED: feature {feature} {STALE} of something this change moved.\n{rendered}\n\nNothing was dispatched and no round was counted. Either:\n  - fix the lines above (and anything else the change made untrue), then dispatch again; or\n  - if they are NOT stale, dispatch again with {STALE_TOKEN}=\"<why they stand: 2+ words, 8+ characters>\" in the prompt.\n"
     )
 }
 

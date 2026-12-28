@@ -96,6 +96,7 @@ mod run_stop;
 mod shared_red;
 mod shelved;
 mod soft_cap;
+mod spec_cycle;
 // a small speed-up, its sum and the judge of it
 mod speed_sum;
 // `specs/` moved, a day's work after it, and the move undone

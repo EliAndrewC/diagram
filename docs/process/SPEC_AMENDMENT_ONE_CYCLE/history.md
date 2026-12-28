@@ -81,3 +81,14 @@
     of 1,788 builder runs opened a spec.
 - **Reopens**: either of the next two features drafted this way over 30 minutes from dispatch to a CLEAR plan (a GUESS; about 24 is
   expected of four points), or a reviewer or builder stopped by something a short draft left out.
+
+## The loop is a program (2026-12-28, S2616)
+
+- **Weighed**: a further attempt after 464 T84, not enough because its agent paid a model for every turn of the loop (17.5 M over 67 runs):
+  the agent kept at a cheaper tier, a workflow script, or a program that the lane's runner starts.
+- **Rejected**: the agent at a cheaper tier: it still reads its whole context at each turn of a loop (S2603).
+- **Rejected**: a workflow script, which reaches no shell (S2615's report).
+- **Taken**: `one_agent_runs_loop` by `make spec-cycle`. What 464 T84 held against a script is gone: a reply is read by its form, and the
+  drafter aligns the task line and judges the lines that may hold an old value, the one judgment the loop had (16 of 67 runs). The agent
+  stands until two amendments have run so (S2631).
+- **Reopens**: over 1 in 4 of the first 20 cycles by the program ended by its own fault (a GUESS).

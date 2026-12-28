@@ -160,6 +160,13 @@ done
 printf '{"agentType":"spec-cycle","description":"483 amendment: the GM pilot review","finished":true}' > "$SA/agent-a483.meta.json"
 cycle spec-cycle "$SC"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-cycle after 483's finished one is refused, got rc=$RC: $OUT"; }
+# a cycle that `make spec-cycle` asked for stands on 485: the session's own is refused beside it, and passes once the ask is gone
+mkdir -p "$CM/l7r-spec-cycle/asks"; echo '{}' > "$CM/l7r-spec-cycle/asks/485.json"
+beside() { OUT=$(jq -nc --arg t "$W/s/sess.jsonl" --arg c "$CM/.." '{hook_event_name: "PreToolUse", tool_name: "Agent", transcript_path: $t, cwd: $c, tool_input: {subagent_type: "spec-cycle", prompt: "TREE=/t FEATURE=485 WHAT=x"}}' | "$HOOK" pretool 2>&1); RC=$?; }
+beside
+[ "$RC" -eq 2 ] && grep -qF 'pool-idle: feature 485 already has a cycle by `make spec-cycle` standing' <<< "$OUT" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-cycle beside the program's on 485 is not refused, got rc=$RC: $OUT"; }
+rm -r "$CM/l7r-spec-cycle"; beside
+[ "$RC" -eq 0 ] && [ -z "$OUT" ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: a spec-cycle after the program's cycle is refused, got rc=$RC: $OUT"; }
 # --- 477 T332: a SendMessage resuming a finished drafter of a feature is refused while another drafter of that feature runs
 # Asserts ONE_AGENT_PER_JOB.one_drafter_a_feature.
 send() {  # send <to> <message> [agent_id] -> sets RC and OUT

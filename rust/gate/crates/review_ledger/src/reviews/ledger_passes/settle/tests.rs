@@ -331,3 +331,16 @@ fn a_transcript_the_costing_found_lists_no_wave() {
     // the waves are listed only now, so one put there since is found
     assert!(index.wave("w1").is_some());
 }
+
+// Would catch the pass of a reviewer that `make spec-cycle` started, a session of its own, left with no row for want of a transcript.
+#[test]
+fn a_headless_reviewer_s_transcript_is_found() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
+    let (_d, env) = world("settle-headless", &[]);
+    let root = Path::new(&env.home).join("headless");
+    put(&root, "p/0a-1b.jsonl", "");
+    let mut index = Transcripts::new(&root);
+    assert_eq!(index.find("0a-1b"), Some(root.join("p/0a-1b.jsonl")));
+    assert_eq!(index.find("0a-2c"), None);
+    assert_eq!(index.find("h1"), None);
+}

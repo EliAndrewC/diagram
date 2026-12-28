@@ -327,7 +327,7 @@ SECTION="MODE 4: PLAN REVIEW of one task's section - feature 386-y, task T14 (a 
 sagent() { jq -nc '{"session_id":"t-rr-section","cwd":$ARGS.positional[1],"tool_name":"Agent","tool_input":{"subagent_type":"spec-fidelity","prompt":$ARGS.positional[0]}}' --args -- "$1" "$SC" | ( cd "$SC" && "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"; }
 blocked_verdict() { # what the reviewer records: the section's digest, a NOT LEGITIMATE narrowing ($1 its id)
   sha=$( cd "$SC" && "$GATE" plan section-sha 386-y T14 | tr -d '[:space:]' )
-  jq -nc --arg sha "$sha" --arg id "$1" '{"section_sha256": $sha, "decisions": [{"id": $id, "summary": "the toe left unmeasured", "class": "narrowing", "ruling": "NOT LEGITIMATE", "why": "w"}]}' > "$T/verdict.json"
+  jq -nc --arg sha "$sha" --arg id "$1" '{"section_sha256": $sha, "decisions": [{"id": $id, "summary": "the toe left unmeasured", "class": "narrowing", "ruling": "NOT LEGITIMATE", "asks_more": true, "why": "w"}]}' > "$T/verdict.json"
   ( cd "$SC" && under_make "$GATE" plan record-task 386-y T14 "$T/verdict.json" --as spec-fidelity ) >/dev/null 2>"$T/rec-err" || no "the plan tool refused the verdict" "$(head -c 200 "$T/rec-err")"
 }
 sagent "$SECTION"; [ "$(rc)" -eq 0 ] && ok "round 1 is dispatched" || no "round 1 was held" "(rc=$(rc))"

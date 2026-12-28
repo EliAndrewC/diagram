@@ -6,12 +6,20 @@
       "citation": "<!-- PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature -->"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/ask.rs",
+      "citation": "// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `ONE_AGENT_PER_JOB.one_drafter_a_feature`"
     },
     {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "citation": "// PROCESS: `ONE_AGENT_PER_JOB.one_tier_cycle_a_batch`"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs",
+      "citation": "// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature"
     },
     {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs",
@@ -63,6 +71,8 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/spec-cycle-one-a-feature.md",
+    "rust/gate/crates/lane_dispatch/src/spec_cycle/ask.rs",
+    "rust/gate/crates/lane_dispatch/src/spec_cycle/tests/real.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks/amending.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks/amending/tests.rs",
@@ -78,6 +88,14 @@
     {
       "file": "docs/process/ONE_AGENT_PER_JOB/history.md",
       "name": "docs/process/audits/spec-cycle-one-a-feature.md"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/history.md",
+      "name": "S2616"
+    },
+    {
+      "file": "docs/process/ONE_AGENT_PER_JOB/history.md",
+      "name": "S2631"
     },
     {
       "file": "docs/process/ONE_AGENT_PER_JOB/history.md",
@@ -135,6 +153,14 @@
   "rules": [
     {
       "file": "docs/process/audits/spec-cycle-one-a-feature.md",
+      "rule": "ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/ask.rs",
+      "rule": "ONE_AGENT_PER_JOB.one_drafter_a_feature"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/tests/real.rs",
       "rule": "ONE_AGENT_PER_JOB.one_drafter_a_feature"
     },
     {

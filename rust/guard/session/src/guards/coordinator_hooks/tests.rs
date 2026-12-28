@@ -119,6 +119,7 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
         "subagent_type: \"spec-cycle\", run_in_background: true, prompt: \"TREE="
     ));
     assert!(refused(&spec, " FEATURE=461 WHAT=<what to draft> HEADING="));
+    assert!(refused(&spec, "or  make spec-cycle F=461 WHAT="));
     assert!(refused(
         &spec,
         "COORDINATOR_EDIT_OK=\"<why: 2+ words, 8+ characters>\" true  then edit within 10 minutes"
@@ -411,7 +412,7 @@ fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
         spec.contains("TREE=/diagram/.worktrees/coordinator FEATURE=461 ")
             && spec.contains("before the command")
     );
-    assert!(spec.contains("[TASK=T<n>]\")  - it returns one line.\n"));
+    assert!(spec.contains("HEADING=\"...\" [TASK=T<n>]  - either returns one line.\n"));
     assert!(!spec.contains("(recorded)"));
     let code = refusal(Rule::Code, "scripts/x.sh", false, clone);
     assert!(code.contains("a builder.\n") && code.contains("true  then edit within 10 minutes"));

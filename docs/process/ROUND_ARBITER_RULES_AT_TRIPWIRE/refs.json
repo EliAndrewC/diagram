@@ -98,6 +98,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
@@ -463,6 +467,7 @@
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/lane_batch/src/run/repeat.rs",
     "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/pending/tests.rs",
     "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
     "rust/gate/crates/plan/src/plan/rule_first/alone/tests.rs",
@@ -1900,6 +1905,10 @@
     {
       "file": "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.batch_bar_tripped"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/pending/tests.rs",

@@ -278,6 +278,14 @@ pub fn transcript(agent: &str, root: &Path) -> Option<PathBuf> {
     hits.pop().map(|(p, _)| p)
 }
 
+// The transcript under `root` of the headless session `id`, a file of its project's own directory and no subagent's.
+#[must_use]
+pub fn session_transcript(id: &str, root: &Path) -> Option<PathBuf> {
+    let name = format!("{id}.jsonl");
+    let mut found = listed(root).into_iter().map(|project| project.join(&name));
+    found.find(|f| f.is_file())
+}
+
 // The cost cells of the latest return of `agent` under `root`, which `make append AGENT=` closes a row with.
 //
 // # Errors

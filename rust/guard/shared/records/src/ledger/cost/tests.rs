@@ -4,8 +4,8 @@
 use serde_json::json;
 
 use super::{
-    cells, cost, int_text, last_cells, read_segments, round_seconds, segments, subagent_files,
-    transcript, Cost,
+    cells, cost, int_text, last_cells, read_segments, round_seconds, segments, session_transcript,
+    subagent_files, transcript, Cost,
 };
 use l7r_os::tempdir::TempDir;
 
@@ -177,4 +177,19 @@ fn the_subagent_files_are_those_kept_with_their_times() {
     assert_eq!(got.len(), 1);
     assert_eq!(got[0].0, sub.join("agent-ab.jsonl"));
     assert!(got[0].1 > 0.0);
+}
+
+// A headless session's transcript is its project's own file; a subagent's of the same name is none.
+#[test]
+fn a_headless_session_s_transcript_is_found_by_its_id() {
+    let root = TempDir::new("guard-ledger-headless");
+    std::fs::create_dir_all(root.join("a/s/subagents")).unwrap();
+    std::fs::create_dir_all(root.join("b")).unwrap();
+    std::fs::write(root.join("a/s/subagents/u-1.jsonl"), "x").unwrap();
+    assert_eq!(session_transcript("u-1", &root), None);
+    std::fs::write(root.join("b/u-1.jsonl"), "x").unwrap();
+    assert_eq!(
+        session_transcript("u-1", &root),
+        Some(root.join("b/u-1.jsonl"))
+    );
 }

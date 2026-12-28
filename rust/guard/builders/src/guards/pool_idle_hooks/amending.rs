@@ -16,6 +16,9 @@
 // names) is refused while another drafter of that feature runs - the resumed one itself is not counted. The escape is the same token
 // in the message.
 //
+// A PROGRAM'S CYCLE TOO: `make spec-cycle` leaves its ask at `<common>/l7r-spec-cycle/asks/<feature>.json` until its end is said, and while
+// that file stands the feature's drafter is the program's.
+//
 // IT PASSES: a subagent's dispatch (a spec-cycle's own spec-amend: the payload carries `agent_id`), another agent type, a prompt
 // naming no feature, another feature's agent, a finished one. THE ESCAPE: `SPEC_CYCLE_OK: <why, two words or more>` in the prompt
 // (`l7r_base::escape`), recorded. ITS COST: only a spec-cycle or spec-amend dispatch reads anything - the subagents directory listed
@@ -81,6 +84,21 @@ struct Running {
     kind: String,
     description: String,
     age: u64,
+}
+
+impl std::fmt::Display for Running {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let Self {
+            id,
+            kind,
+            description,
+            age,
+        } = self;
+        write!(
+            f,
+            "a {kind} running (agent {id}, \"{description}\", last written {age} s ago)"
+        )
+    }
 }
 
 // The prompt a transcript opens with: its first record's message text.
@@ -220,8 +238,13 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         return Vec::new();
     };
     let live = running(&dir, &feature);
-    let Some(first) = live.iter().find(|r| Some(r.id.as_str()) != resumed) else {
-        return Vec::new();
+    let first = live.iter().find(|r| Some(r.id.as_str()) != resumed);
+    let theirs = match first {
+        Some(first) => first.to_string(),
+        None if asked(field(&event.input, "cwd"), &feature) => {
+            "a cycle by `make spec-cycle` standing".to_owned()
+        }
+        None => return Vec::new(),
     };
     let log = |kind: &str, detail: &str, rule: &str| {
         fire("pool-idle", kind, detail, rule, &event.input, session);
@@ -241,27 +264,28 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
                 &feature,
                 &what,
                 resumed.is_some(),
-                first,
+                &theirs,
             ))]
         }
     }
 }
 
-// The refusal of `what` (a dispatch, or a resume where `resume`) on `feature` while `first` runs.
-fn refusal(feature: &str, what: &str, resume: bool, first: &Running) -> String {
-    let Running {
-        id,
-        kind: theirs,
-        description,
-        age,
-    } = first;
+// Whether a cycle that `make spec-cycle` asked for stands on `feature`, in the repository of `cwd`.
+// PROCESS: ONE_AGENT_PER_JOB.one_drafter_a_feature
+fn asked(cwd: &str, feature: &str) -> bool {
+    let ask = format!("l7r-spec-cycle/asks/{feature}.json");
+    l7r_text::layout::common_dir(Path::new(cwd)).is_some_and(|common| common.join(ask).is_file())
+}
+
+// The refusal of `what` (a dispatch, or a resume where `resume`) on `feature` while `theirs` drafts.
+fn refusal(feature: &str, what: &str, resume: bool, theirs: &str) -> String {
     let anyway = if resume {
         "To resume it anyway: a message line"
     } else {
         "To dispatch one anyway: a prompt line"
     };
     format!(
-        "pool-idle: feature {feature} already has a {theirs} running (agent {id}, \"{description}\", last written {age} s ago); {what} would draft beside it in the same specs/ directory. Wait for its notice that it finished - one that repeats an earlier stop is not its end. {anyway} {TOKEN}=\"<why, two words and eight characters or more>\".\n"
+        "pool-idle: feature {feature} already has {theirs}; {what} would draft beside it in the same specs/ directory. Wait for its notice that it finished - one that repeats an earlier stop is not its end. {anyway} {TOKEN}=\"<why, two words and eight characters or more>\".\n"
     )
 }
 

@@ -3,10 +3,30 @@
   "summary": "A spec or plan amendment runs from draft to FAITHFUL as one cycle, by one agent, on one text of the GM's request",
   "values": [],
   "triggers": [
+    {
+      "kind": "looks",
+      "task": "S2616",
+      "rule": "one_agent_runs_loop",
+      "figures": {
+        "works": {
+          "by_hand": "the session: of the spec-cycle-ended moves of /diagram/.git/l7r-lane/lane.jsonl, those whose said holds FAITHFUL; under half of them is a miss; 0 of 0 on 2026-12-28",
+          "no_command": "whether a stop was the program's fault or the amendment's own is read from its line by a person"
+        },
+        "unbroken": {
+          "by_hand": "the session: spec-cycle-ended moves whose said holds 'no line of report' or 'NOT written'; 0 on 2026-12-28, above 0 is a miss",
+          "no_command": "the line's words are read by a person beside the replies kept in /diagram/.git/l7r-spec-cycle"
+        },
+        "used": {
+          "by_hand": "the session: spec-cycle-started moves of the same log beside the runs of the agent spec-cycle since S2616 landed; no start while the agent ran is a miss; 0 on 2026-12-28",
+          "no_command": "no command sets the lane's moves beside an agent's transcripts"
+        }
+      }
+    },
     {"kind": "event", "case": "over 1 in 4 of the last 40 cycle reports a stop on an item left open (NOT SETTLED or NOT RULABLE), a GUESS (11 of 78 measured 2026-12-25); or a draft or verdict resting on words the GM added after the cycle's start"}
   ],
   "enforcement": [
     {"kind": "checklist", "what": ".claude/agents/spec-cycle.md, the loop its agent runs, step by step"},
+    {"kind": "tool", "what": "make spec-cycle: rust/gate/crates/lane_dispatch/src/spec_cycle.rs runs the loop as a program that the lane's runner starts"},
     {"kind": "tool", "what": "make wait-reply PRIOR= passes over a resumed drafter's earlier reply (rust/gate/crates/wait_reply/src/wait_reply.rs)"},
     {"kind": "tool", "what": "rust/guard/session/src/guards/review_round_hooks.rs leaves the request out of a later round's diff where the prompt names REQUEST_AT="}
   ],

@@ -254,6 +254,7 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("lane review fixed", "tier-review"),
     ("lane desk", "desk"),
     ("lane quiet-job", "quiet-job"),
+    ("lane spec-cycle", "spec-cycle"),
     ("lane watchdog stop", "watchdog-stop"),
     ("lane watchdog restart", "watchdog-restart"),
     ("builder-tree landed", "builder-tree-release"),

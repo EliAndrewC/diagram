@@ -46,6 +46,14 @@
       "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/hands.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.return_logged"
+    },
+    {
       "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
       "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.commit_told"
     },
@@ -199,6 +207,9 @@
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs",
     "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
+    "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+    "rust/gate/crates/lane_dispatch/src/spec_cycle/hands.rs",
+    "rust/gate/crates/lane_dispatch/src/spec_cycle/tests/real.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/owed_pass.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes/left.rs",
@@ -821,6 +832,18 @@
     {
       "file": "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/hands.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.return_logged"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle/tests/real.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.return_logged"
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/owed_pass.rs",

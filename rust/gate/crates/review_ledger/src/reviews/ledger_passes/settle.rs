@@ -177,7 +177,12 @@ impl<'a> Transcripts<'a> {
                 newest = Some((at, path));
             }
         }
-        newest.map(|(_, p)| p.clone())
+        // a reviewer that a program started headless is a session of its own, its id a UUID
+        let own = || {
+            let uuid = agent.contains('-');
+            uuid.then(|| l7r_records::ledger::cost::session_transcript(agent, root))
+        };
+        newest.map(|(_, p)| p.clone()).or_else(|| own().flatten())
     }
 
     // A check-wave unit's transcript. A Workflow agent's stands under `<session>/subagents/workflows/<run>/`, one level below where

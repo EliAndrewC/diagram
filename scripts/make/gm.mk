@@ -39,6 +39,15 @@ owed:           ## [project] the owed list's open items, each with its id, its t
 # PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
 quiet-job:      ## [project] run a script apart from the session, for work whose good end asks nothing of it (a landing, a filing, a sweep): it runs detached and the target returns at once; a good end wakes nobody and is said in the lane's log alone, and a failure, or a job that dies without a word, wakes the session; its output is kept under l7r-lane/jobs in the git common directory. Work whose RESULT the session needs next runs with run_in_background as ever (feature 526 T20)   SCRIPT=<a file of shell commands> WHAT="<what it does>"
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane quiet-job
+# PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_agent_runs_loop
+spec-cycle: export F := $(value F)
+spec-cycle: export WHAT := $(value WHAT)
+spec-cycle: export HEADING := $(value HEADING)
+spec-cycle: export LINES := $(value LINES)
+spec-cycle: export TASK := $(TASK)
+spec-cycle: export PLAN := $(PLAN)
+spec-cycle:     ## [project] one spec or plan amendment, or a new feature's first spec, taken from its draft to FAITHFUL by a program the lane's runner starts, in a paperwork tree of its own: spec-amend drafts, spec-fidelity judges, and the end is one line said to the session (S2616)   F=<feature> WHAT="<what to draft>" HEADING="<the request.md section>" [TASK=T<n>] [PLAN=1] [LINES="<a first spec's Approved and Affects lines>"]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane spec-cycle
 # PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
 desk:           ## [project] lay an ask for the coordinating session's helper, in place of doing it by hand, starting an agent whose end wakes the session, or writing to the session: a headless helper takes it within the minute and wakes the session only with news for the GM or what the session alone can do; EVERY= keeps one laid each 30 minutes (S1844)   ASK="<what to do or find out>" | EVERY=<file>|none
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane desk
