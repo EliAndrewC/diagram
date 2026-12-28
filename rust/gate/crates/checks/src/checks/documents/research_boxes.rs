@@ -93,7 +93,7 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
 const TASK_READS: [(&str, &str); 6] = [
     (
         "task_brief",
-        r#"reads = ["Makefile", "scripts/make/", "docs/process/procedures/", "docs/instructions/builder/common.md"]"#,
+        r#"reads = ["Makefile", "scripts/make/", "docs/process/procedures/", "docs/instructions/builder/light.md"]"#,
     ),
     (
         "task_add",

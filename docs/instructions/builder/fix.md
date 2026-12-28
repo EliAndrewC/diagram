@@ -1,13 +1,15 @@
 # The fix builder's own rules
 
-Load this file when: your brief's marker says `KIND=fix` (a batch gate's repair is briefed as a fix too); read `common.md` beside
-it.
+Load this file when: your brief's marker says `KIND=fix`; read `common.md` beside it, and
+`repair.md` where the brief names it.
 
-`fix` - its own plan section and review first, the work with its tests beside them (at review-tier `builder`; past it, the
-`Decisions:` list of `common.md`'s REVIEW TIER in their place). It stops at the FIRST TIER's checks and hands itself in (`common-end.md`).
+`fix` - its own plan section and review first, the work with its tests beside them. It stops at the FIRST TIER's checks and hands itself in (`common-end.md`).
 <!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->
 A bug's fix holds a test that reproduces the bug, written and run with the fix. Where you have only read the fault in the
 code, not seen it in a log, a transcript or a run, show that test failing on the old code first (`common.md`, Code; 494 T94).
+<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.old_run_sends_no_signal -->
+A test that sends signals runs on the old code only against children it started itself, by their own pids: a bad pid there has ended every
+process in the container (468 T190).
 Work that lands NO CODE (documents and records alone) takes a filing checklist in place of the plan review: `make task-add` asked its first three items of a docs task, and `make decide` prints it where the section has none (489 T89); or
 the two lines of a small change, below (S2009).
 
@@ -55,24 +57,3 @@ inputs, the other callers), and fix and test the class, not the one case. Where 
 
 Before any edit, check develop: a task already built there ends at `make builder-done T= F= ALREADY_BUILT="<commit or
 evidence>"`, the tree unchanged (`common-end.md`, A TASK FOUND ALREADY BUILT; 468 T104).
-
-<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.old_run_sends_no_signal -->
-A RUN ON THE OLD CODE THAT SENDS SIGNALS (468 T190; the kept case above) runs its case only with the pids of children its test spawned itself - never a computed,
-out-of-range, 0 or 1 pid handed to the old code, which may have no guard: show that red without a send (the old target computation
-pulled out as a pure function, its output asserted; or signal 0, which reaches no process), and test the guard on the new code.
-WHY: on 2026-12-05 at 14:04:14Z and 14:08:04Z 468 T189's red-first handed the old pre-warm kill 4294967295, which procps-ng's
-`/bin/kill` read as -1, and kill(-1, SIGKILL) ended every process in the container, twice. Every send since goes through
-`l7r_os::signal` (a pid above 1 or its group, refused otherwise and said once).
-
-A builder whose JOB is the coverage repair of a red batch gate runs `make crate-checks CRATE="<the crates its brief names>"` -
-coverage is what it was sent to mend (`common.md`, TWO TIERS). Its hand-in confirms that green of the
-crates (516 T01) and wants `make builder-checks` with no `CRATE=` once beside it.
-
-A REPAIR OF A TICKED TASK (an integrate repair whose task's section is archived; 477 T342) writes its OWN section in the open plan,
-headed `### T<n> repair r<m> (<why>)`, never an item in the archived one: `make decide` and `make plan-delta` read the open plan
-alone, and the plan-round cap counts that heading's rounds from its own first, not the task's settled ones.
-
-A CORRECTNESS-TIER REPAIR (staging -> develop; the REPAIR line names a `check-<n>` batch) mends small things beside its red in its
-one commit as a fix-up does (468 T91, the GM 2026-12-03: "Should that also apply for the staging -> develop promotion too?"): a
-lint, a format, a comment, a doc line or a small behavior fix the gate's output names in the repair's own files, with its test,
-in one pass - filed (`make task-add`, its reason in the title) only where one pass cannot fix it.

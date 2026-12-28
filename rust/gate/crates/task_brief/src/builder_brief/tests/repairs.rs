@@ -234,6 +234,10 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
     let line = format!("REPAIR r1 (batch main-{main}, integrate: main not taken): your tree stands at staging's tip, origin/main {} merged in uncommitted - resolve what stands unmerged, `git add` it, make it green; your hand-in is the merge. Read first: the merge {attempt}; in conflict: rust/lib.rs (both changed)\n", &main[..10]);
     assert!(r.stdout.contains(&line), "{}", r.stdout);
     assert!(!r.stdout.contains("SPECIFY_FEATURE"), "{}", r.stdout);
+    // a repair's own page is named to its builder, and by no other brief
+    assert!(r
+        .stdout
+        .contains("common-end.md, fix.md, repair.md. Scratch:"));
     assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
     assert!(
         r.stdout.contains("`make builder-done T=r1 F=main MSG="),

@@ -13,9 +13,12 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     let light = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
     assert!(light.stderr.contains("a LIGHT tree"), "{}", light.stderr);
     assert!(light.stdout.contains(super::super::LIGHT_LINE));
+    assert!(light
+        .stdout
+        .contains("common-end.md, fix.md, light.md. Scratch:"));
     // would catch the line sending a tree of documents alone to the hand-in, which takes them for the finished task (S1572): the two
-    // ends are common.md's to tell, and it tells both
-    assert!(super::super::LIGHT_LINE.ends_with("code needed: as common.md says.\n"));
+    // ends are light.md's to tell, and it tells both
+    assert!(super::super::LIGHT_LINE.ends_with("where code is needed: light.md.\n"));
     // a light tree runs its guard's suite on develop's kept guard, so its CHECKS line names guard-messages as a Rust tree's does
     assert!(light.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's"), "{}", light.stdout);
     // its SHAPE line leaves out the code half, so the longest light block, the sweep hint's, is under the cap too
@@ -26,6 +29,19 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     assert!(swept.stdout.contains(&format!("{shape}{HINT}")));
     let n = real_length(&swept.stdout, &dir);
     assert!(n < 2000, "{n}");
+}
+
+// Catches the switch read and left out of the block, or a block taken past its cap by it.
+#[test]
+fn a_drawing_task_s_brief_says_that_research_is_deferred() {
+    let (dir, root) = world("brief-deferred");
+    let list = "# Tasks\n\n- [ ] T01 [kind: docs/map] a guide\n";
+    task_files(&root.join("specs/open/features/9001-x"), list);
+    let set = serde_json::json!({"review-tier": {"state": "builder"}, "research": {"state": "deferred", "why": "w", "who": "x", "utc": "t"}});
+    l7r_os::testkit::knobs::write(&root, &set.to_string());
+    l7r_gate_task_tree::world::filed_on_develop(&root);
+    let said = checked(&dir, &root, &env(&dir), &["T01", "9001", "fix"]).stdout;
+    assert!(said.contains("\nResearch switch: deferred.\n"), "{said}");
 }
 
 // The make targets `text` names as commands, in backticks.
@@ -47,12 +63,12 @@ fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
     let brief = checked(&dir, &root, &e, &["T01", "9001", "fix"]).stdout;
     assert!(brief.contains(super::super::LIGHT_LINE), "{brief}");
     let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let common = std::fs::read_to_string(top.join("docs/instructions/builder/common.md")).unwrap();
+    let page = std::fs::read_to_string(top.join("docs/instructions/builder/light.md")).unwrap();
     // the citations of process decisions stand above the paragraph they are of
     let cites = |l: &&str| !l.starts_with("<!-- PROCESS: ");
-    let common: Vec<&str> = common.lines().filter(cites).collect();
-    let common = common.join("\n");
-    let rules = common
+    let page: Vec<&str> = page.lines().filter(cites).collect();
+    let page = page.join("\n");
+    let rules = page
         .split("\n\n")
         .find(|p| p.starts_with("A LIGHT TREE ("))
         .unwrap();
@@ -65,7 +81,7 @@ fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
     }
     let mut sent = vec![
         ("the brief".to_owned(), brief),
-        ("common.md".to_owned(), rules.to_owned()),
+        ("light.md".to_owned(), rules.to_owned()),
     ];
     for name in l7r_records::procedure::check(&top).unwrap() {
         let read = l7r_records::procedure::find(&top, &name).unwrap().unwrap();

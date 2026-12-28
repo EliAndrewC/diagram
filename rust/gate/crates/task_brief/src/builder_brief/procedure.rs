@@ -433,7 +433,7 @@ fn counted(count: usize, word: &str) -> String {
 
 // A BATCH'S FIX-UP OF TAGGED TASKS: one line a procedure with a file that any of the batch's `tasks` (`<feature>:<task>` or this
 // feature's bare id, their lines read at the tree's base) runs - `PROCEDURE <name>: <tasks>.` - so its builder fixes those tasks'
-// reds by the file's checklist; none where no task runs one. What the line asks is said once in `common.md`'s THE PROCEDURE, since
+// reds by the file's checklist; none where no task runs one. What the line asks is said once in `fixup.md`, since
 // the fix-up's block is near its 2,000 characters. No opening check runs: a fix-up mends the batch's reds in the files its tasks
 // already changed, so it declares no scope of its own, and refusing it would stall the batch the lane owes; the procedures'
 // close-outs stay the session's. Its block already asks none of the steps a procedure replaces.

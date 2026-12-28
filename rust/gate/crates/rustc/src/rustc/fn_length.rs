@@ -332,7 +332,7 @@ fn said(long: &[Long]) -> String {
     if past > 0 {
         let _ = writeln!(
             err,
-            "rust-checks: fn-length: {past} function(s) past clippy's too_many_lines bar of {BAR} lines (blank and comment-only lines not counted), each one the lane's lint refuses and `make lint-fix` cannot mend (477 T677). Fix: {how}. Once refused, it and each one split from it pass at {} lines or fewer (497 T37).",
+            "rust-checks: fn-length: {past} function(s) past clippy's too_many_lines bar of {BAR} lines (blank and comment-only lines not counted), each one the lane's lint refuses and `make lint-fix` cannot mend (477 T677). Fix: {how}. Once refused, it and each one split from it pass at {} lines or fewer, or under `// ONE STEP: <reason>` directly above it where it is truly one step (497 T37).",
             split::LOWER
         );
     }

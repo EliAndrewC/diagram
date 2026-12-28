@@ -1237,217 +1237,192 @@
     {
       "step": "read: docs/instructions/builder/common.md",
       "does": "read by each builder it is for, with the commands it names",
-      "catches": "a builder that does not know the rule it holds",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 5,
+      "catches": "a builder that breaks a rule of the project no command would tell it of in time: house style, the research labels, git, how a check is waited on, where scratch goes",
+      "seen": "on 2026-12-26 guards refused builders for breaking a rule of this page 1,761 times: working outside its tree or reading past its share 1,510, in 586 of 698 builder transcripts, a wait by polling 178, work thrown away 39, git on a branch 34 (counted by the guard named in each refusal in ~/.claude/projects). The rules no guard holds, the research labels and the GM's words, have no count; the root CLAUDE.md is left out of a builder's launch (docs/process/audits/builder-agent.md), so nothing else tells them",
+      "minutes_day": 28.4,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "Keep the page. Put A LIGHT TREE in a page the light brief names, and leave STOP POINT, A FUNCTION REFUSED and the verdict steps of A CHANGED GUARD to the commands that refuse. Lost: a turn (median 14 s) where a rule is met late.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 2.9 s, times 594 briefs of 2026-12-26 (builder-pool.log); no wait in it",
+      "later": "A builder writes and waits by these from its first edit. S2279 took out what S2256's reader named: the light-tree rules (light.md), the claims round's account, the form past review-tier builder, the split of a refused function, the procedure, which the brief's own line says, the guard's rewrite of a background run and the history; 15,320 bytes before.",
+      "approved": "it stood before this list; its first verdict was a refusal (S2256), which S2279 acted on",
       "logged": [],
       "commands": [
-        "builder-brief",
         "builder-checks",
         "builder-done",
         "comment-form-fix",
-        "crate-checks",
         "decide",
         "guard-messages",
-        "hooks-test",
-        "land",
         "plan-section",
         "rust-test",
-        "static",
-        "switches",
-        "task-add",
-        "tiers",
         "wait-reply"
       ],
-      "bytes": 14810,
+      "bytes": 9801,
       "readings": [
-        "builder-brief",
         "comment-form-fix"
-      ],
-      "task": "S2279",
-      "judged": {
-        "verdict": "refuse",
-        "by": "aa91762c383ebd0bc",
-        "on": "2026-12-28",
-        "key": "3feed5272b90c42b"
-      }
+      ]
     },
     {
       "step": "read: docs/instructions/builder/common-end.md",
       "does": "read by each builder it is for, with the commands it names",
-      "catches": "a builder that does not know the rule it holds",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 5,
+      "catches": "a hand-in, a report or a filing in a form that is refused or that wakes the session for nothing",
+      "seen": "160 hand-ins of 2026-12-26 ended in a conflict its builder had to resolve (from builder-pool.log, hand-in-conflict); 325 of 580 runs of make task-add over 2026-12-26 and 27 were refused for their form (S2256's reader, from transcripts)",
+      "minutes_day": 18.9,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "Keep the hand-in, report, ALREADY_BUILT and conflict rules. The `make task-add` arguments can be said by that command's own refusals, and ARBITER_FIX by the brief. Lost: perhaps one refused filing, a turn each.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 1.9 s, times 594 briefs of 2026-12-26 (builder-pool.log); no wait in it",
+      "later": "The builder ends here and nobody after it can hand in or report for it. S2279 took out the arbiter's fix, which the brief prints filled in, the fields that make task-add names itself, and the history; 8,357 bytes before.",
+      "approved": "it stood before this list; its first verdict was a refusal (S2256), which S2279 acted on",
       "logged": [],
       "commands": [
-        "arbiter-fix-done",
         "builder-checks",
         "builder-done",
         "repair-moot",
         "task-add"
       ],
-      "bytes": 7397,
-      "task": "S2279",
-      "judged": {
-        "verdict": "refuse",
-        "by": "aa91762c383ebd0bc",
-        "on": "2026-12-28",
-        "key": "d86ce5ae86c53a14"
-      }
+      "bytes": 6527
     },
     {
       "step": "read: docs/instructions/builder/fix.md",
       "does": "read by each builder it is for, with the commands it names",
-      "catches": "a builder that does not know the rule it holds",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 5,
+      "catches": "a plan reviewed after the work, a small change sent to a review, a fix of the one case and not of its cause",
+      "seen": "of 561 plan reviews waited on, 233 had nothing left beside them (docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2278-review-waits/results.md)",
+      "minutes_day": 12.6,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "Keep plan-beside-work, small change, process change, and fix the cause. The three repair passages belong in a page named only by a brief with a REPAIR line, which the brief already knows. Lost: nothing for a repair; other builders read less.",
-      "approved": "the GM 2026-12-23 (RN-243) for the plan reviewed while the work goes on (516 T28); for the rest nobody: it stood before this list and was never weighed (516 T08); the verdict below is the first on its cost, a refusal, which S2279 acts on (S2256)",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 1.3 s, times 572 briefs of 2026-12-26 (builder-pool.log); no wait in it",
+      "later": "The order of a fix is chosen at its start. S2279 moved the three repair passages to repair.md and cut the passage on signals to one sentence, kept since a bad pid ended every process in the container twice; 6,362 bytes before.",
+      "approved": "the GM 2026-12-23 (RN-243) for the plan reviewed while the work goes on (516 T28); for the rest nobody: it stood before this list and was never weighed (516 T08); the first verdict on its cost was a refusal (S2256), which S2279 acted on",
       "logged": [],
       "commands": [
-        "builder-checks",
         "builder-done",
-        "crate-checks",
         "decide",
-        "plan-delta",
         "task-add",
         "wait-reply"
       ],
-      "bytes": 5376,
-      "task": "S2279",
-      "judged": {
-        "verdict": "refuse",
-        "by": "aa91762c383ebd0bc",
-        "on": "2026-12-28",
-        "key": "706ca182066f0bcf"
-      }
+      "bytes": 4512
     },
     {
       "step": "read: docs/instructions/builder/measurement.md",
       "does": "read by each builder it is for, with the commands it names",
-      "catches": "a builder that does not know the rule it holds",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 5,
+      "catches": "a measurement that ticks a task it did not finish, or saves its record where the push refuses it",
+      "seen": "2 tasks ticked so on 2026-11-29 (464 T69); 95 of 143 landings that saved a record named it nowhere (474 T31)",
+      "minutes_day": 0.2,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "Keep the kind's rule, the Measurement questions, time in a record, where the record goes and its decision entry. The old filing checklist can be printed by `make decide` where a section has none. Lost: nothing found.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 0.6 s, times 16 briefs of 2026-12-25, the most of a day since then (builder-pool.log); no wait in it",
+      "later": "Read by the few builders that measure. S2279 took out the filing checklist, which make decide prints, and the history; 4,333 bytes before.",
+      "approved": "it stood before this list; its first verdict was a refusal (S2256), which S2279 acted on",
       "logged": [],
       "commands": [
         "decide",
         "task-add"
       ],
-      "bytes": 3738,
-      "task": "S2279",
-      "judged": {
-        "verdict": "refuse",
-        "by": "aa91762c383ebd0bc",
-        "on": "2026-12-28",
-        "key": "1eda44b153892089"
-      }
+      "bytes": 2176
     },
     {
       "step": "read: docs/instructions/builder/build-half.md",
       "does": "read by each builder it is for, with the commands it names",
-      "catches": "a builder that does not know the rule it holds",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 5,
+      "catches": "a mechanism whose one builder reaches the context cap before it closes, or whose first half is handed in and breaks something without the other",
+      "seen": "three of three such tasks reached the context cap before closing (T285, T298, T316, 2026-11-26)",
+      "minutes_day": 0.1,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "Keep the handoff, what may go onto `staging`, and the one-hand-in ending: only this builder can act on them. The history of why the hand-in puts off two asks can stand in the decision's why.md. Lost: nothing a builder acts on.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 0.4 s, times 9 briefs of 2026-12-26 (builder-pool.log); no wait in it",
+      "later": "Read by the few that build a half. S2279 took out the history; 2,270 bytes before.",
+      "approved": "it stood before this list; its first verdict was a refusal (S2256), which S2279 acted on",
       "logged": [],
       "commands": [],
-      "bytes": 1611,
-      "task": "S2279",
-      "judged": {
-        "verdict": "refuse",
-        "by": "aa91762c383ebd0bc",
-        "on": "2026-12-28",
-        "key": "21fae8e66fb7450f"
-      }
+      "bytes": 1499
     },
     {
       "step": "read: docs/instructions/builder/closing-half.md",
       "does": "read by each builder it is for, with the commands it names",
-      "catches": "a builder that does not know the rule it holds",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 5,
+      "catches": "a closing half that builds again what stands in its tree",
+      "seen": "three of three mechanisms left to one builder reached the context cap before closing (T285, T298, T316, 2026-11-26), so the work is split and its closing half starts in a tree that holds the first; 112 briefs of the kind since. How often one built a thing again was never counted",
+      "minutes_day": 0.0,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "Keep it, less two clauses of history. The handoff, the review beside the owed tests and the build half's code in the tree must be known before the work. Lost: nothing.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 0.3 s, times 9 briefs of 2026-12-26 (builder-pool.log); no wait in it",
+      "later": "Read by the few that close a half. S2279 took out two clauses of history; 1,079 bytes before.",
+      "approved": "it stood before this list; its first verdict was a refusal (S2256), which S2279 acted on",
       "logged": [],
       "commands": [
-        "builder-done",
-        "builder-tree",
-        "crate-checks"
+        "builder-tree"
       ],
-      "bytes": 1144,
-      "task": "S2279",
-      "judged": {
-        "verdict": "refuse",
-        "by": "aa91762c383ebd0bc",
-        "on": "2026-12-28",
-        "key": "8e0541ab5ac82794"
-      }
+      "bytes": 877
     },
     {
       "step": "read: docs/instructions/builder/fixup.md",
       "does": "read by each builder it is for, with the commands it names",
-      "catches": "a builder that does not know the rule it holds",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 5,
+      "catches": "a batch's one fix-up spent on a run a line, or on part of its reds",
+      "seen": "27 fix-ups on 2026-12-05 spent 47% of their time in their own checks (468 T220)",
+      "minutes_day": 0.0,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "Keep the merge, head start, coverage in one run, small findings and what one pass cannot fix: a batch has one fix-up, so a rule learned late costs the batch. The function-length rule is said by the lint. Lost: nothing found.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 1.6 s, times 0 briefs of 2026-12-26: none since 2026-12-22 (builder-pool.log); no wait in it",
+      "later": "A batch has one fix-up, so a rule learned late costs the batch. S2279 took out the function's length, which the lint says, and the history, and took in the two lines on a batch's procedures that common.md told every builder; 6,763 bytes before.",
+      "approved": "it stood before this list; its first verdict was a refusal (S2256), which S2279 acted on",
       "logged": [],
       "commands": [
         "builder-done",
-        "builder-next",
         "crate-checks",
         "lint-fix",
         "task-add",
         "tier-review"
       ],
-      "bytes": 6401,
-      "task": "S2279",
-      "judged": {
-        "verdict": "refuse",
-        "by": "aa91762c383ebd0bc",
-        "on": "2026-12-28",
-        "key": "3ffefa49f8eb4afb"
-      }
+      "bytes": 5340
+    },
+    {
+      "step": "read: docs/instructions/builder/repair.md",
+      "does": "read by each builder that mends a repair, with the commands it names",
+      "catches": "a repair that writes in an archived plan section, or files what it could mend in one pass",
+      "seen": "15 of the 572 fix briefs of 2026-12-26 were repairs, and 16 repairs were opened that day (l7r-lane/repairs.jsonl); how often one wrote in an archived section was never counted",
+      "minutes_day": 0.1,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 0.4 s, times 15 briefs of 2026-12-26 (builder-pool.log); no wait in it",
+      "later": "A repair's builder needs them before it writes its section. No new words: the passages stood in fix.md, read by every fix builder, and only a repair's brief names this page (S2279).",
+      "approved": "nobody yet: its words stood in a page every builder read before this list",
+      "logged": [],
+      "commands": [
+        "builder-checks",
+        "crate-checks",
+        "decide",
+        "plan-delta",
+        "task-add"
+      ],
+      "bytes": 1369
+    },
+    {
+      "step": "read: docs/instructions/builder/light.md",
+      "does": "read by each builder of a light tree, with the commands it names",
+      "catches": "a light tree's builder that writes code there, hands in a deletion with no reason, or hands in documents alone as the finished task",
+      "seen": "62 light tasks were turned back to a Rust builder from 2026-12-20 to 28, 27 of them on 2026-12-25 and 12 on 2026-12-26 (from builder-pool.log, light-back); a tree of documents alone was handed in as finished work once (S1572)",
+      "minutes_day": 2.3,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 0.4 s, times 359 briefs of 2026-12-25, the most of a day; 56 on 2026-12-26 (builder-pool.log); no wait in it",
+      "later": "A light tree cannot compile, and only its builder can turn the task back. No new words: the passage stood in common.md, read by every builder, and only a light brief names this page (S2279).",
+      "approved": "nobody yet: its words stood in a page every builder read before this list",
+      "logged": [],
+      "commands": [
+        "builder-checks",
+        "builder-done",
+        "task-add"
+      ],
+      "bytes": 1325
     },
     {
       "step": "read: docs/instructions/builder-report-format.md",
       "does": "read by each builder it is for, with the commands it names",
-      "catches": "a builder that does not know the rule it holds",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 5,
+      "catches": "a report whose need the session, the runner or the record cannot read",
+      "seen": "5 of 40 reports were silent on a part not built, one costing a duplicate task (docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-18/489-t92-left-undone/results.md)",
+      "minutes_day": 19.6,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "Keep the headline, the three-line small report and the field list. No command checks a report, so nothing else can say the form. The adoption history and WHYs can stand in the decision's why.md. Lost: nothing a builder writes by.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 2.0 s, times 594 briefs of 2026-12-26 (builder-pool.log); no wait in it",
+      "later": "No command checks a report, so nothing else says its form. S2279 put the small change's three lines before the fields and took out the adoption's account and the history; 8,173 bytes before. Counted for every brief, though 108 of 497 reports of 2026-12-26 were small and stop at the three lines.",
+      "approved": "it stood before this list; its first verdict was a refusal (S2256), which S2279 acted on",
       "logged": [],
       "commands": [
         "builder-checks",
@@ -1455,38 +1430,24 @@
         "claims-owed",
         "task-add"
       ],
-      "bytes": 7178,
-      "task": "S2279",
-      "judged": {
-        "verdict": "refuse",
-        "by": "aa91762c383ebd0bc",
-        "on": "2026-12-28",
-        "key": "af45ec6c0480210f"
-      }
+      "bytes": 6788
     },
     {
       "step": "read: .claude/agents/builder.md",
       "does": "read by each builder it is for, with the commands it names",
-      "catches": "a builder that does not know the rule it holds",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 5,
+      "catches": "a builder launched with the root CLAUDE.md, or one that reads its files one at a time",
+      "seen": "21,128 tokens at launch without this type and 18,935 with it, 2026-12-04 (docs/process/audits/builder-agent.md)",
+      "minutes_day": 4.2,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "Keep the file: it makes a builder launch without the root CLAUDE.md, and says how to start. Its account of the model setting and of its own origin is for the session, and stands in audits/builder-agent.md. Lost: nothing.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
+      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 0.4 s, times 594 briefs of 2026-12-26 (builder-pool.log); no wait in it",
+      "later": "It is the launch itself. S2279 took out the account of the model and of the file's own origin, and what common.md says of a folder's index; 2,043 bytes before.",
+      "approved": "it stood before this list; its first verdict was a refusal (S2256), which S2279 acted on",
       "logged": [],
       "commands": [
         "builder-brief"
       ],
-      "bytes": 1904,
-      "task": "S2279",
-      "judged": {
-        "verdict": "refuse",
-        "by": "aa91762c383ebd0bc",
-        "on": "2026-12-28",
-        "key": "4408ac7e2acd7278"
-      }
+      "bytes": 1451
     },
     {
       "step": "make rust-test",
@@ -1538,33 +1499,6 @@
         "by": "a57186d92c607c715",
         "on": "2026-12-28",
         "key": "d0789245e5298e5e"
-      }
-    },
-    {
-      "step": "make hooks-test",
-      "does": "every guard's suite; common.md tells a builder not to run it",
-      "catches": "a guard broken by the change, which the landing tier asks once for all",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 18.6,
-      "gb_min_day": 1.3,
-      "runs_day": 15,
-      "waited": "not measured",
-      "measured": "2026-12-26, 15 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
-      "later": "It is already done once for all: promotion runs the suites of changed guards and validation runs every one. Lost: nothing a builder is asked for, since common.md tells them not to run it.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
-      "logged": [
-        "make hooks-test"
-      ],
-      "logged_only": true,
-      "should": 2.5,
-      "should_sum": "what 74 suites were last green on compared 0.1, the guard built 1.8, one changed guard's suite of some 100 starts 0.6 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine, of calls that ran no other command, S2425)",
-      "takes": 7.5,
-      "task": "S2279",
-      "judged": {
-        "verdict": "refuse",
-        "by": "a57186d92c607c715",
-        "on": "2026-12-28",
-        "key": "760f6d7ca516c863"
       }
     },
     {
@@ -1755,60 +1689,6 @@
         "make tiers"
       ],
       "state": "out"
-    },
-    {
-      "step": "make switches",
-      "does": "prints the project's switches",
-      "catches": "a decision made under the wrong switch",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 5.0,
-      "gb_min_day": 0.9,
-      "runs_day": 16,
-      "waited": "not measured",
-      "measured": "2026-12-26, 16 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
-      "later": "The brief could print the one word a builder needs, whether research is open or deferred, once for all. Lost: nothing, unless the switch is thrown while a builder works.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
-      "logged": [
-        "make switches"
-      ],
-      "logged_only": true,
-      "should": 0.12,
-      "should_sum": "make and a start 0.11, two settings files read 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
-      "takes": 0.78,
-      "task": "S2279",
-      "judged": {
-        "verdict": "refuse",
-        "by": "a57186d92c607c715",
-        "on": "2026-12-28",
-        "key": "4675d59ae4d9b1a2"
-      }
-    },
-    {
-      "step": "make builder-next",
-      "does": "names a fix-up's next task",
-      "catches": "a fix-up that skips a task",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 6.2,
-      "gb_min_day": 0.2,
-      "runs_day": 13,
-      "waited": "not measured",
-      "measured": "2026-12-22, the 13 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22). 13 runs. Left at that day, since this step was refused and a refused row that states more stops every promotion: 12.1 min and 2.2 GB-min over 24 runs on 2026-12-26 (S2084)",
-      "later": "Handing out work is the coordinating session's job, and make builder-done already prints the next pick. Lost: nothing; a fix-up's task comes in its brief.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
-      "logged": [
-        "make builder-next"
-      ],
-      "logged_only": true,
-      "should": 0.3,
-      "should_sum": "make and a start 0.12, 620 open tasks of 2.6 MB read 0.1, the ends of the pool's and the lane's logs 0.08 (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
-      "takes": 7.4,
-      "task": "S2279",
-      "judged": {
-        "verdict": "refuse",
-        "by": "a57186d92c607c715",
-        "on": "2026-12-28",
-        "key": "83853b77eea6c927"
-      }
     }
   ]
 }

@@ -470,6 +470,7 @@
     "docs/process/process-decisions/part-11.md",
     "docs/process/process-decisions/part-3.md",
     "docs/process/reviewer-notes/part-17.md",
+    "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",

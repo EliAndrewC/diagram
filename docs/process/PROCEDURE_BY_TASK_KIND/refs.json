@@ -2,7 +2,7 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/common.md",
+      "file": "docs/instructions/builder/fixup.md",
       "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->"
     },
     {
@@ -120,7 +120,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
-    "docs/instructions/builder/common.md",
+    "docs/instructions/builder/fixup.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/CLAUDE.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
@@ -260,7 +260,7 @@
   ],
   "rules": [
     {
-      "file": "docs/instructions/builder/common.md",
+      "file": "docs/instructions/builder/fixup.md",
       "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
     },
     {

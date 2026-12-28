@@ -10,10 +10,6 @@
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.stop_point_split -->"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band -->"
-    },
-    {
       "file": "docs/process/audits/builder-read-bar.md",
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred -->"
     },
@@ -3012,10 +3008,6 @@
     {
       "file": "docs/instructions/builder/common.md",
       "rule": "BUILDER_CONTEXT_CAP.stop_point_split"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",

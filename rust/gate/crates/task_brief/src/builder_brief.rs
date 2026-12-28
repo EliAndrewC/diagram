@@ -270,7 +270,7 @@ pub(super) const STAGING: &str = "refs/heads/staging";
 
 // What a light tree's block says of it.
 const LIGHT_LINE: &str =
-    "LIGHT TREE: nothing compiles here. Change documents and comments, or delete (common.md); code needed: as common.md says.\n";
+    "LIGHT TREE: nothing compiles here. What to change, and what to do where code is needed: light.md.\n";
 
 // Where a measurement is saved (`l7r_text::measurements`), in fewer words than `PLACES` has: the blocks stand near their cap.
 const SAVED: &str = "in its <IDENT>'s/feature's measurements/";
@@ -337,7 +337,7 @@ fn block(
         // one rule for every kind's landing
         "measurement" => (
             if tier.at_builder() {
-                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) {SAVED}, {NAMED}, and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's checklist its review) and `make decide`.", a.measures)
+                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) {SAVED}, {NAMED}, and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's questions its review) and `make decide`.", a.measures)
             } else {
                 format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) {SAVED}, {NAMED}, and file each priced lever; then {listed}", a.measures)
             },
@@ -379,7 +379,7 @@ fn block(
     // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
     // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
     let mut out = format!(
-        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` there each command, work ONLY there, make/remove no worktree.{}\nRead first: docs/instructions/builder/common.md, common-end.md, {}.md. Scratch: `{}*`.\n{}",
+        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` there each command, work ONLY there, make/remove no worktree.{}\nRead first: docs/instructions/builder/common.md, common-end.md, {}.md{}{}. Scratch: `{}*`.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
         named.held,
@@ -393,6 +393,9 @@ fn block(
         // the rules every builder holds and its own kind's part, never the session's whole rules file, which nearly every builder
         // would then read. Its words are kept few: the closing half's block is near its 2,000 characters.
         a.kind,
+        // what only some builders need stands in a page only their brief names
+        if a.kind == "fix" && fixing.is_some() { ", repair.md" } else { "" },
+        if builder_pool::is_light(tree) { ", light.md" } else { "" },
         scratch,
         // a fix-up writes no plan section, nor does a `why` `main` repair: none to read; a procedure task's is its procedure;
         // and `common.md` tells a repair's builder how a section is read
@@ -854,6 +857,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     } else {
         rule::line((&tree, &common), (&key, &bundle), &lines)
     };
+    let switch = research::line(&tree, &lines);
     // the block's first line stays its marker
     let resumed = |block: String| {
         let block = if repair.is_some() {
@@ -868,7 +872,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
         };
         let went = went.unwrap_or_default();
         let left = handoffs::notes(&common, held_key, held_tasks, &went);
-        let after = went + &left + &ruled;
+        let after = went + &left + &ruled + switch;
         block.replacen('\n', &format!("\n{after}"), 1)
     };
     reply(
@@ -921,6 +925,7 @@ mod red_beside;
 mod repair_fit;
 mod repair_lines;
 pub(crate) mod repair_of;
+mod research;
 mod rule;
 mod taking;
 #[cfg(test)]

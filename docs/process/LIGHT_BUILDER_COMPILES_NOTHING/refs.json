@@ -2,15 +2,15 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/common.md",
+      "file": "docs/instructions/builder/light.md",
       "citation": "<!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back -->"
     },
     {
-      "file": "docs/instructions/builder/common.md",
+      "file": "docs/instructions/builder/light.md",
       "citation": "<!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back -->"
     },
     {
-      "file": "docs/instructions/builder/common.md",
+      "file": "docs/instructions/builder/light.md",
       "citation": "<!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there -->"
     },
     {
@@ -76,7 +76,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
-    "docs/instructions/builder/common.md",
+    "docs/instructions/builder/light.md",
     "docs/process/BUILDER_MEMORY_WARNED/CLAUDE.md",
     "docs/process/BUILDER_MEMORY_WARNED/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -277,15 +277,15 @@
   ],
   "rules": [
     {
-      "file": "docs/instructions/builder/common.md",
+      "file": "docs/instructions/builder/light.md",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
     {
-      "file": "docs/instructions/builder/common.md",
+      "file": "docs/instructions/builder/light.md",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back"
     },
     {
-      "file": "docs/instructions/builder/common.md",
+      "file": "docs/instructions/builder/light.md",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
     },
     {

@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->"
-    },
-    {
-      "file": "docs/instructions/builder/fixup.md",
-      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender -->"
-    },
-    {
       "file": "docs/process/rust-code.md",
       "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->"
     },
@@ -65,8 +57,6 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
     "clippy.toml",
-    "docs/instructions/builder/common.md",
-    "docs/instructions/builder/fixup.md",
     "docs/process/FILE_LINE_CAP/CLAUDE.md",
     "docs/process/FILE_LINE_CAP/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
@@ -152,14 +142,6 @@
     {
       "file": "clippy.toml",
       "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
-    },
-    {
-      "file": "docs/instructions/builder/fixup.md",
-      "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/CLAUDE.md",

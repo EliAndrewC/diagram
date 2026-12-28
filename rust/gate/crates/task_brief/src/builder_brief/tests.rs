@@ -203,7 +203,7 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
     assert!(n < 2000, "{n}");
     // a builder reads the rules every builder holds and its own kind's part, not the session's whole rules file
     let read = format!(
-        "\nRead first: docs/instructions/builder/common.md, common-end.md, {}.md.",
+        "\nRead first: docs/instructions/builder/common.md, common-end.md, {}.md",
         a[2]
     );
     assert!(r.stdout.contains(&read), "{}", r.stdout);
@@ -396,7 +396,7 @@ fn a_measurement_s_block_changes_no_source_and_names_earlier_scripts() {
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks
     let measured = checked(&dir, &root, &e, &["T01", "9001", "measurement", "2", "6"]);
     assert_eq!(parse(&measured.stdout), Some(marker));
-    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source. Write the record (commands, figures, units) in its <IDENT>'s/feature's measurements/, named in its history.md or docs/process/audits/ (push-checked), and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's checklist its review) and `make decide`.\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
+    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source. Write the record (commands, figures, units) in its <IDENT>'s/feature's measurements/, named in its history.md or docs/process/audits/ (push-checked), and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's questions its review) and `make decide`.\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
     assert!(measured.stdout.contains("earlier scripts for its question: none matched its line. A repeat analysis becomes a `measure` subcommand (rust/gate/crates/measure/), never a copied script.\nMake no advisor call.\nHAND IN last, the record and checklist written, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
     // the earlier records' scripts for its question, named by the words they share with its line, the block under its cap
     for rel in [

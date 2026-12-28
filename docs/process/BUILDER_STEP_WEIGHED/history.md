@@ -1,3 +1,15 @@
+## 2026-12-28: a page every builder reads holds only what every builder needs (S2279)
+
+- **Weighed**: a further attempt after S2256, not enough because it only judged: it refused the nine pages as long as they stood and left the cuts to this
+  task. After S1840, which declined one short page in place of them all: reading takes 9 s of a change, so length alone is no reason.
+- **Taken**: by `row_judged`, unchanged: the light tree's rules and the repair's in pages that only such a brief names, and what a command says as it
+  refuses left to it. A fix builder's pages go from 40,255 bytes to 29,079 (`wc -c` less the citing lines).
+- **Taken**: the brief of a task that may draw says when research is deferred, and nothing where it is open. The rows of `make switches`,
+  `make hooks-test` and `make builder-next` are gone, since no page sends a builder to them.
+- **Taken**: against the reader, one sentence on tests that send signals stays in `fix.md`: the old code may lack the guard, and such a run ended the container twice.
+- **Rejected**: the switch in every brief: a tooling task draws nothing, and the block is near its cap.
+- **Reopens**: a light tree's or a repair's builder that breaks a rule of its page, or `common.md` past 12,000 bytes again.
+
 ## 2026-12-28: the first row added since the sum was asked, and its step made cheap first (S2352)
 
 - **Weighed**: a further attempt after S2296 and S2311, not enough because other: S862's row for `check make-lists` was written beside them with no sum,

@@ -178,8 +178,8 @@ pub(super) fn line_over(r: &Repair, rest: &dyn Fn() -> Option<PathBuf>) -> Strin
 // with its test, in the batch's own files - is mended in the one commit, `make lint-fix` first for a lint the lane's head start
 // left; the fix-up check reviews it (`tier_review::check_text`). What one pass cannot fix is said, with why, in the Decisions list
 // and filed by no builder: the check leaves it `OPEN` with that reason and `make tier-review DO=fixed` files it (a builder's own
-// `make task-add` would file it twice). A function too long is split by its steps, not trimmed under the bar (`fixup.md` says the
-// rest). The words are few because the block is near the prefix guard's 2,000 characters.
+// `make task-add` would file it twice). A function too long is split by its steps, not trimmed under the bar (the lint's
+// refusal says the rest). The words are few because the block is near the prefix guard's 2,000 characters.
 pub(super) const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR and the gate's output name - lint first by `make lint-fix CRATE=`; long functions split by step; each review finding, a small behavior fix too, with its test. Its task line may be restated to match the code. No plan section, decide, review, claims, task-start. One pass cannot: say why in Decisions, file nothing.";
 
 // The reds a fix-up's line names before "(+k more, in the gate's output)": the block stays under the prefix guard's 2,000

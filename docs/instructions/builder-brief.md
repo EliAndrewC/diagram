@@ -6,9 +6,11 @@ instead, as its brief's `Read` line names it (472 T22: on 2026-12-01 247 of 249 
 
 | file | holds |
 |---|---|
-| `builder/common.md` | what every builder holds to: why the stop point, the wrap-up band, the review tier, the two tiers of checks, foreground waits, guard messages, the plan read, scratch names |
+| `builder/common.md` | what every builder holds to: the stop point, the two tiers of checks, foreground waits, guard messages, the plan read, scratch names |
 | `builder/common-end.md` | its second part (500 T12), every builder's end: the report file, the hand-in, a task already built, absorbing, filing |
-| `builder/fix.md` | the `fix` kind (a batch gate's coverage repair too) |
+| `builder/fix.md` | the `fix` kind |
+| `builder/repair.md` | beside `fix.md`, for a brief with a `REPAIR` line: a batch gate's coverage repair, a ticked task's, the correctness tier's |
+| `builder/light.md` | beside the kind's file, for a brief that says `LIGHT TREE`: what may change there, and where the task goes when it needs code |
 | `builder/measurement.md` | the `measurement` kind: no source, the record, its hand-in's account and when it hands in |
 | `builder/build-half.md` | the `build-half` kind: the handoff and when it hands in |
 | `builder/closing-half.md` | the `closing-half` kind: the handoff read first, no carry first |

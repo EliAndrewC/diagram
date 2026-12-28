@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.refused_taken_out_next -->"
     },
     {
+      "file": "docs/instructions/builder/common.md",
+      "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->"
+    },
+    {
       "file": "docs/process/builder-step-checklist.md",
       "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->"
     },
@@ -238,6 +242,7 @@
     ".claude/agents/builder-step-check.md",
     ".claude/agents/pace-look.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
+    "docs/instructions/builder/common.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
@@ -340,6 +345,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S862"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S1840"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -631,7 +640,19 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": ".claude/agents/builder.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "docs/generated/make-targets.html"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "docs/instructions/builder"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "docs/instructions/builder-report-format.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -1278,6 +1299,10 @@
     {
       "file": ".claude/agents/pace-look.md",
       "rule": "BUILDER_STEP_WEIGHED.refused_taken_out_next"
+    },
+    {
+      "file": "docs/instructions/builder/common.md",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",

@@ -38,7 +38,8 @@
     "docs/process/TOOL_CALLS_BATCHED/refs.json",
     "docs/process/audits/builder-report-format.md",
     "docs/process/audits/review-tier.md",
-    "docs/process/process-decisions/part-1.md"
+    "docs/process/process-decisions/part-1.md",
+    "rust/gate/crates/checks/builder-steps.json"
   ],
   "names": [
     {

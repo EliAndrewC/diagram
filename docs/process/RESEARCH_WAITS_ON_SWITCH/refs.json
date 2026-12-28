@@ -46,6 +46,10 @@
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/research.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent"
+    },
+    {
       "file": "rust/gate/crates/task_tick/src/tick/text.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered"
     },
@@ -144,6 +148,8 @@
     "rust/gate/crates/task_add/src/task_add/research.rs",
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/tests/research.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/research.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/research/tests.rs",
     "rust/gate/crates/task_tick/src/tick/text.rs",
     "rust/gate/crates/task_tick/src/tick/text/tests.rs",
     "rust/guard/shared/lane/src/pool_hold/category.rs",
@@ -459,6 +465,14 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/research.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/research.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/research/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.open_is_silent"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/text.rs",

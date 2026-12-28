@@ -172,6 +172,6 @@ pub(super) fn too_long(ran: &Ran) -> String {
     named(&ran.stderr)
         .get("too_many_lines")
         .map_or_else(String::new, |n| {
-            format!("rust-checks: too_many_lines: {n} function(s) too long: {how}. Once refused, it and each one split from it pass at {lower} lines or fewer (497 T37).\n")
+            format!("rust-checks: too_many_lines: {n} function(s) too long: {how}. Once refused, it and each one split from it pass at {lower} lines or fewer, or under `// ONE STEP: <reason>` directly above it where it is truly one step (497 T37).\n")
         })
 }
