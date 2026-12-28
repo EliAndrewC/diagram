@@ -1,11 +1,11 @@
 // A BATCH'S LANDING REFUSED ON A FILE ITS OWN FIX-UP WROTE LAST: the batch ends and names the file main's own, never the fix-up's
 // commit as a filing of the session's, which would send the session to mend a commit it never made. A batch so ended whose fix-up git
-// cannot keep says so on its `owed` line.
+// cannot keep says so on its `owed` line. Refused on a file that only a review-only commit of the batch wrote, it names that commit.
 
 use std::cell::RefCell;
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_gate_lane_snapshot::run::step;
+use l7r_gate_lane_snapshot::run::{resume, step};
 use serde_json::json;
 
 use super::bisect::{commit, env, handed, lines, world_of};
@@ -56,5 +56,36 @@ fn a_batch_refused_on_the_file_its_fix_up_wrote_last_does_not_name_the_fix_up_a_
     assert_eq!(owners, format!("main's own file: {FILE}"), "{log:#?}");
     let lost = "BUT refs/l7r/fixup-ended/lane-1 was NOT written (";
     let said = |x: &serde_json::Value| x["line"].as_str().is_some_and(|s| s.contains(lost));
+    assert!(lines(&w, "owed").iter().any(said), "{log:#?}");
+}
+
+// Would catch such a file said to be main's own, where main never held it: the session would look for a fault of main's.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
+#[test]
+fn a_batch_refused_on_a_file_only_its_review_only_commit_wrote_names_that_commit() {
+    let w = world_of("flow-review-only-owner", MAKEFILE, &|_| {});
+    let one = handed(&w, "T03", &[("notes/a.md", "a\n")], None);
+    let by_hand = commit(&w, &[(FILE, "by hand\n")], None, "a repair by hand");
+    for r in [STAGING, DEVELOP] {
+        git(&w.root, &["update-ref", r, &by_hand]);
+    }
+    let open = json!({"batch": "lane-1", "mode": "snapshot", "snapshot": by_hand, "changes": [one], "review_only": [by_hand]});
+    crate::log::append(&w.common, "2026-12-20T00:00:02Z", "batch", &open).unwrap();
+    let moved = RefCell::new(None);
+    let l = Lane {
+        common: &w.common,
+        now: &|| 1000.0,
+        env: &env,
+        moved: &moved,
+    };
+    let batch = crate::log::batches(&crate::log::read(&w.common)).remove(0);
+    let ran = resume(&l, &batch, &[one]);
+    let log = crate::log::read(&w.common).to_vec();
+    assert_eq!(ran, Ok(()), "{log:#?}");
+    let commit = &by_hand[..10];
+    let named =
+        format!("the batch's own review-only commit {commit} (\"a repair by hand\"): {FILE}");
+    assert_eq!(lines(&w, "unowned")[0]["owners"], named, "{log:#?}");
+    let said = |x: &serde_json::Value| x["line"].as_str().is_some_and(|s| s.contains(&named));
     assert!(lines(&w, "owed").iter().any(said), "{log:#?}");
 }

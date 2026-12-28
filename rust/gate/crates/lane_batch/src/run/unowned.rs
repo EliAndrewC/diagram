@@ -10,10 +10,12 @@
 // next snapshot is reviewed afresh. That is what a fault of a filing, and not of the batch, costs.
 //
 // A file's owner is the last commit of the candidate past `origin/main` that wrote it and is not the batch's own, so the session's
-// filing; where there is none, a file under `specs/open/features/<feature>/` is that feature's spec's, and any other is main's own. The batch's own
-// commits (its changes, its review-only commits and its fix-up's, [`own`]) are passed over because one of them may be the last to have
-// written in a directory whose fault is not its own. So is a copy of one that the lane picked onto a candidate formed again
-// ([`others`]), whose sha no line of the batch names.
+// filing. The batch's own commits (its changes, its review-only commits and its fix-up's, [`own`]) are passed over at first, because one of
+// them may be the last to have written where the fault is a filing's. So is a copy of one that the lane picked onto a candidate formed
+// again, whose sha no line of the batch names: it is read as the commit it copies ([`copied`]). Where no filing wrote the file and a
+// commit of the batch's own did, the last of those is its owner, named as the batch's own, by its kind, sha and subject. Where nobody past
+// `origin/main` wrote it, a file under `specs/open/features/<feature>/` is that feature's spec's, and any other is main's own. A feature's
+// whole directory, which a `closing` row names, is never the batch's own: what the closing owes is no writer's fault.
 //
 // Two kinds of row are read in their own way:
 //
@@ -115,18 +117,18 @@ pub fn paths(tree: &Path, text: &str) -> Vec<String> {
 // What a pick of a commit keeps of it, as git's format: the author, the author's time, and the subject last.
 const KEPT: &str = "%an%x00%ae%x00%at%x00%s";
 
-// The commits past `origin/main` that wrote `p` in `tree` and are no pick of the batch's `own` ([`kept`]), the last first, each
-// `<sha>\t<subject>`.
-fn written(tree: &Path, p: &str, own: &[String]) -> String {
+// The commits past `origin/main` that wrote `p` in `tree`, the last first, each `<sha>\t<subject>`, a pick of one of the batch's `own`
+// ([`kept`]) under that one's sha.
+fn written(tree: &Path, p: &str, own: &[(String, String)]) -> String {
     let format = format!("--format=%H%x09{KEPT}");
-    others(
+    copied(
         &git(tree, &["log", &format, "origin/main..HEAD", "--", p]).1,
         own,
     )
 }
 
-// What a pick keeps ([`KEPT`]) of each of `commits` that `tree` holds.
-fn kept(tree: &Path, commits: &[String]) -> Vec<String> {
+// Each of `commits` that `tree` holds, with what a pick keeps of it ([`KEPT`]).
+fn kept(tree: &Path, commits: &[Own]) -> Vec<(String, String)> {
     let format = format!("--format={KEPT}");
     let read = |sha: &String| {
         git(tree, &["show", "-s", &format, sha])
@@ -134,17 +136,26 @@ fn kept(tree: &Path, commits: &[String]) -> Vec<String> {
             .trim_end()
             .to_owned()
     };
-    commits.iter().map(read).filter(|k| !k.is_empty()).collect()
-}
-
-// The commits of `log`, each `<sha>\t<KEPT>`, that keep what none of `own` does, as `<sha>\t<subject>`.
-fn others(log: &str, own: &[String]) -> String {
-    log.lines()
-        .filter_map(|x| x.split_once('\t'))
-        .filter(|(_, k)| !own.iter().any(|o| o == k))
-        .map(|(sha, k)| format!("{sha}\t{}\n", k.rsplit('\0').next().unwrap_or(k)))
+    commits
+        .iter()
+        .map(|(sha, _)| (sha.clone(), read(sha)))
+        .filter(|(_, k)| !k.is_empty())
         .collect()
 }
+
+// The commits of `log`, each `<sha>\t<KEPT>`, as `<sha>\t<subject>`: one that keeps what a commit of `own` does has that commit's sha.
+fn copied(log: &str, own: &[(String, String)]) -> String {
+    log.lines()
+        .filter_map(|x| x.split_once('\t'))
+        .map(|(sha, k)| {
+            let of = own.iter().find(|(_, o)| o == k).map_or(sha, |(s, _)| s);
+            format!("{of}\t{}\n", k.rsplit('\0').next().unwrap_or(k))
+        })
+        .collect()
+}
+
+// A commit of the batch's own: its sha, and what it is to the batch in the words of the `owed` line.
+type Own = (String, &'static str);
 
 // What [`refused`] reads of the candidate, handed in so that its tests need no repository: the files each of the batch's changes
 // writes, the commits that wrote a path ([`written`]), a commit's subject, and `develop`'s tip where it is past a snapshot
@@ -157,14 +168,18 @@ struct Reads<'a> {
 }
 
 // The owner of `p`, as the file's opening comment says it.
-fn owner(p: &str, batch: &[String], written: &dyn Fn(&str) -> String) -> String {
+fn owner(p: &str, batch: &[Own], written: &dyn Fn(&str) -> String) -> String {
     let said = written(p);
-    let filed = said
-        .lines()
-        .filter_map(|x| x.split_once('\t'))
-        .find(|(sha, _)| !batch.iter().any(|b| b == sha));
-    if let Some((sha, subject)) = filed {
-        return format!("the session's filing {} (\"{subject}\")", short(sha));
+    let mut last: Option<String> = None;
+    for (sha, subject) in said.lines().filter_map(|x| x.split_once('\t')) {
+        let named = format!("{} (\"{subject}\")", short(sha));
+        let Some((_, kind)) = batch.iter().find(|(b, _)| b == sha) else {
+            return format!("the session's filing {named}");
+        };
+        last.get_or_insert(format!("the batch's own {kind} {named}"));
+    }
+    if let Some(own) = last.filter(|_| !p.ends_with('/')) {
+        return own;
     }
     match spec_dir::feature_of(p) {
         Some((f, _)) => format!("feature {f}'s spec"),
@@ -173,7 +188,7 @@ fn owner(p: &str, batch: &[String], written: &dyn Fn(&str) -> String) -> String 
 }
 
 // `files` by owner, in the order first named: `<owner>: <path>, <path>; <owner>: ...`.
-fn by_owner(files: &[String], batch: &[String], written: &dyn Fn(&str) -> String) -> String {
+fn by_owner(files: &[String], batch: &[Own], written: &dyn Fn(&str) -> String) -> String {
     let mut groups: Vec<(String, Vec<&str>)> = Vec::new();
     for f in files {
         let o = owner(f, batch, written);
@@ -189,28 +204,29 @@ fn by_owner(files: &[String], batch: &[String], written: &dyn Fn(&str) -> String
     each.join("; ")
 }
 
-// Every commit of batch `id`'s own, never a file's owner: those its line names ([`of_batch`]) and its fix-up's, where it arrived and
-// no run dropped it.
-fn own(l: &Lane, lines: &[Value], id: &str) -> Vec<String> {
+// Every commit of batch `id`'s own: those its line names ([`of_batch`]) and its fix-up's, where it arrived and no run dropped it.
+fn own(l: &Lane, lines: &[Value], id: &str) -> Vec<Own> {
     let mut commits = of_batch(lines, id);
-    commits.extend(fixup::Fix::read(l, id).commit);
+    commits.extend(fixup::Fix::read(l, id).commit.map(|c| (c, "fix-up")));
     commits
 }
 
 // The commits batch `id`'s line names, its changes and its review-only ones; [`own`] adds the fix-up's.
-fn of_batch(lines: &[Value], id: &str) -> Vec<String> {
+fn of_batch(lines: &[Value], id: &str) -> Vec<Own> {
     let Some(first) = lines
         .iter()
         .find(|x| x["event"] == "batch" && x["batch"] == id)
     else {
         return Vec::new();
     };
-    ["changes", crate::lines::REVIEW_ONLY]
-        .iter()
-        .filter_map(|k| first[*k].as_array())
-        .flatten()
-        .filter_map(|s| s.as_str().map(str::to_owned))
-        .collect()
+    let named = |key: &str, kind: &'static str| -> Vec<Own> {
+        let shas = first[key].as_array().into_iter().flatten();
+        shas.filter_map(|s| Some((s.as_str()?.to_owned(), kind)))
+            .collect()
+    };
+    let mut commits = named("changes", "change");
+    commits.extend(named(crate::lines::REVIEW_ONLY, "review-only commit"));
+    commits
 }
 
 // Batch `id`'s changes without its review-only commits: only a change can have a row routed to it ([`beside`]).

@@ -103,7 +103,8 @@ pub fn ended(
     }
     let output = std::fs::read_to_string(&r.attempt).unwrap_or_default();
     let lines = log::read(l.common);
-    let each = by_files(tree, &own(l, &lines, id));
+    let commits: Vec<String> = own(l, &lines, id).into_iter().map(|(c, _)| c).collect();
+    let each = by_files(tree, &commits);
     let said = preflight::refusals(&output);
     let sure = foreign(tree, &said, &each, &|sha, f| added(tree, sha, f));
     if bisected(sure, &|| develop::rebuilt(&lines, id)) {

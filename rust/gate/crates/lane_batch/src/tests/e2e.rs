@@ -214,10 +214,11 @@ fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_pas
 }
 
 // Would catch a change picked onto a candidate formed again, its sha in no line of the batch, named as the session's filing: the
-// file's owner is the filing under it.
+// file's owner is the filing under it. And such a copy that alone wrote the file named by its own sha, which the session cannot look up in
+// the batch's line, or the file said to be the feature's.
 // Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
 #[test]
-fn a_copy_of_the_batch_s_change_is_no_file_s_owner() {
+fn a_copy_of_the_batch_s_change_is_read_as_the_change_it_copies() {
     let dir = repo("lane-seam-copy");
     let p = dir.path();
     git(p, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -237,9 +238,20 @@ fn a_copy_of_the_batch_s_change_is_no_file_s_owner() {
     let text = row(TAKEN);
     let reds = attribute::reds(&[], ("", ""), &Place::read(p, &[]), &text);
     let units: Vec<String> = reds.into_iter().map(|r| r.unit).collect();
-    let out = unowned::read(&l, ("lane-1", p), (1, false), &units, (&text, "at"));
-    let stop = out.err().unwrap();
+    let stop = || {
+        let out = unowned::read(&l, ("lane-1", p), (1, false), &units, (&text, "at"));
+        out.err().unwrap()
+    };
+    let only = format!(
+        "the batch's own change {} (\"461 T01: one\"): {PART}",
+        &change[..10]
+    );
+    let stopped = stop();
     let owner = format!("the session's filing {} (", &filing[..10]);
-    assert!(stop.contains(&owner), "{stop}");
-    assert!(!stop.contains("461 T01: one"), "{stop}");
+    assert!(stopped.contains(&owner), "{stopped}");
+    assert!(!stopped.contains("461 T01: one"), "{stopped}");
+    // the filing is on main: the copy alone wrote the file past it
+    git(p, &["update-ref", "refs/remotes/origin/main", &filing]);
+    let stopped = stop();
+    assert!(stopped.contains(&only), "{stopped}");
 }

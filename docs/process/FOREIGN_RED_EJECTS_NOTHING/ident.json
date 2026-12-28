@@ -3,6 +3,7 @@
   "label": "CONVENTION",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S2020", "rule": "named_file_ends_batch", "figures": {"works": {"by_hand": "the session: `unowned` lines of the lane's log since S2020 reached develop whose `owners` says main's own file or a feature's spec of a file (no directory) that git log origin/main..HEAD of that attempt's candidate shows a commit of the batch wrote; 0 known before, the fault seen in a flow test alone, 1 is a miss"}, "unbroken": {"by_hand": "the session: `unowned` lines since then whose `owners` says the batch's own of a file that a filing wrote past origin/main too; 0 before, 1 is a miss"}, "used": {"by_hand": "the session: `unowned` lines since then, and those of them whose `owners` says the batch's own; 82 lines from 2026-12-02 to 2026-12-22, none so worded; no `unowned` line at all by the third look says nothing was tried, and is no miss"}}},
     {
       "kind": "event",
       "case": "a change is ejected for a row that names no change, or more than 50 of the last 200 landed changes stood in a batch ended or held by these rules (25%, a GUESS)"

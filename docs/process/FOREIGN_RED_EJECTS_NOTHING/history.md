@@ -105,3 +105,14 @@
   round stops a landing, not what becomes of the batch.
 - **Taken**: this ident: the same rule, a stop that is no change's fault ejecting none, at another place.
 - **Reopens**: a change ejected after a gate refused before it ran, or after a green one.
+
+## A file only the batch's own commit wrote is said to be its (2026-12-28, S2020)
+
+- **Weighed**: such a file said to be main's own or its feature's spec's, as before; the batch's own commit named as its owner; the same for
+  a feature's whole directory, which the push's `closing` row names.
+- **Rejected**: as before: a test of the lane's flow showed a file that a review-only commit alone had written called `main's own file`,
+  though main had never held it.
+- **Rejected**: the directory too: what a closing owes is no fault of the last commit to have written there.
+- **Taken**: `named_file_ends_batch` as it stands, its `owed` line naming the batch's own commit by kind, sha and subject where no filing
+  wrote the file.
+- **Reopens**: an `owed` line of such an end naming as owner one that never wrote the file.

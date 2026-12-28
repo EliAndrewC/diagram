@@ -130,6 +130,10 @@
     },
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
+      "name": "S2020"
+    },
+    {
+      "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
       "name": "464 T88"
     },
     {
@@ -223,6 +227,10 @@
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs"
+    },
+    {
+      "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
+      "name": "S2020"
     }
   ],
   "rules": [

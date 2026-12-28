@@ -109,22 +109,34 @@ fn a_spec_directory_s_owner_passes_over_the_batch_s_own_changes_to_the_filing_be
     let wrote = |_: &str| format!("{change}\t477 T36: noted\n{FILED}\tc\n");
     let paths = ["specs/open/features/449-a/".to_owned()];
     assert_eq!(
-        by_owner(&paths, &[change.clone()], &wrote),
+        by_owner(&paths, &[(change.clone(), "change")], &wrote),
         format!(
             "the session's filing {} (\"c\"): specs/open/features/449-a/",
             short(FILED)
         )
     );
     // every commit that wrote it the batch's: the feature's spec, never one of the batch's changes
+    let all = [
+        (change.clone(), "change"),
+        (FILED.to_owned(), "review-only commit"),
+    ];
     assert_eq!(
-        by_owner(&paths, &[change.clone(), FILED.to_owned()], &wrote),
+        by_owner(&paths, &all, &wrote),
         "feature 449-a's spec: specs/open/features/449-a/"
     );
     let lane = [
         json!({"event": "batch", "batch": "lane-1", "changes": ["a", "b"], "review_only": ["c"]}),
         json!({"event": "batch", "batch": "lane-1", "changes": ["z"]}),
     ];
-    assert_eq!(of_batch(&lane, "lane-1"), ["a", "b", "c"]);
+    let own = |sha: &str, kind| (sha.to_owned(), kind);
+    assert_eq!(
+        of_batch(&lane, "lane-1"),
+        [
+            own("a", "change"),
+            own("b", "change"),
+            own("c", "review-only commit")
+        ]
+    );
     assert!(of_batch(&lane, "lane-2").is_empty());
 }
 
@@ -489,11 +501,33 @@ fn two_rows_name_a_file_and_a_command_once() {
     assert!(twice.contains(&said), "{twice}");
 }
 
+// Would catch a file that only commits of the batch's own wrote said to be main's own or a feature's spec's, and one of them named where
+// a filing wrote the file too.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
+#[test]
+fn a_file_only_the_batch_s_own_commits_wrote_is_said_to_be_the_last_one_s() {
+    let own = [
+        ("f1", "fix-up"),
+        ("e1", "review-only commit"),
+        ("c1", "change"),
+    ];
+    let batch = own.map(|(sha, kind)| (sha.to_owned(), kind));
+    let file = "specs/open/features/461-x/spec.md".to_owned();
+    let said = |log: &str| by_owner(std::slice::from_ref(&file), &batch, &|_| log.to_owned());
+    for (sha, kind) in own {
+        let named = format!("the batch's own {kind} {sha} (\"s\"): {file}");
+        assert_eq!(said(&format!("{sha}\ts\nc1\tt\n")), named);
+    }
+    let filing = format!("the session's filing 99 (\"c\"): {file}");
+    assert_eq!(said("f1\ts\n99\tc\n"), filing);
+    assert_eq!(said(""), format!("feature 461-x's spec: {file}"));
+}
+
 // Would catch a batch ended on a file its own fix-up wrote last with that fix-up named the session's filing, which would send the
 // session to mend a commit it never made; and one whose dropped fix-up is still passed over.
 // Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
 #[test]
-fn a_batch_s_own_fix_up_is_no_file_s_owner() {
+fn a_batch_s_own_fix_up_is_not_the_owner_of_a_file_a_filing_wrote() {
     let fix = "f1f1f1f1f1";
     let owners = |code: i32| {
         let dir = bare("lane-unowned-fixup");
@@ -525,12 +559,15 @@ fn a_batch_s_own_fix_up_is_no_file_s_owner() {
     assert_eq!(owners(1), dropped);
 }
 
-// Would catch a commit of another author, time or subject passed over as a pick of the batch's own.
+// Would catch a pick of the batch's own commit left under its own sha, and a commit of another author, time or subject read as one.
 // Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
 #[test]
-fn a_pick_of_the_batch_s_commit_is_passed_over_and_a_commit_that_differs_from_it_is_not() {
-    let own = strings(&["a\0a@x\x001\0461 T01: one"]);
+fn a_pick_of_the_batch_s_commit_is_read_as_that_commit_and_a_commit_that_differs_from_it_is_not() {
+    let own = [("a0".to_owned(), "a\0a@x\x001\0461 T01: one".to_owned())];
     let log = "c0\ta\0a@x\x001\0461 T01: one\nc1\ta\0a@x\x002\0461 T01: one\nc2\ta\0a@x\x001\0two\tparts\n";
-    assert_eq!(others(log, &own), "c1\t461 T01: one\nc2\ttwo\tparts\n");
-    assert_eq!(others("", &own), "");
+    assert_eq!(
+        copied(log, &own),
+        "a0\t461 T01: one\nc1\t461 T01: one\nc2\ttwo\tparts\n"
+    );
+    assert_eq!(copied("", &own), "");
 }
