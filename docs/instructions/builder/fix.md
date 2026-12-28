@@ -20,8 +20,7 @@ thought of, an exception with no bound - with its tests. Work is thrown away onl
 the task itself should not be done, stop and report that. The review judges the section alone, never your code: put in it what you decide and why, and what
 you leave; a figure measured later goes in the report, since a decision changed in the section owes its block another review. Where
 the work does change a decision, change the section and have that block reviewed. The hand-in still asks for a CLEAR. Where your
-brief's STOP POINT puts the section after the work, this order holds. WHY: 61 of 67 reviews in 24 h came after
-the builder's checks: a wrong plan was built first.
+brief's STOP POINT puts the section after the work, this order holds.
 
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed -->
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->
@@ -49,9 +48,7 @@ sent, the rule is judged once landed.
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.one_case_says_why -->
 FIX THE CAUSE, NOT THE SYMPTOM (the GM, 2026-12-21, RN-229): before the fix, name in your plan section (a) the
 cause - why the case failed, not only which input - and (b) every other site sharing that cause (`git grep` the pattern, the sibling
-inputs, the other callers), and fix and test the class, not the one case. Where you fix only the case, say why in one line. WHY: the
-conversion trials met the same faults again after their fixes landed - procedure-close's scope refusal fixed one input at a time eight
-times, a comment-only change compiled as code four times.
+inputs, the other callers), and fix and test the class, not the one case. Where you fix only the case, say why in one line.
 
 Before any edit, check develop: a task already built there ends at `make builder-done T= F= ALREADY_BUILT="<commit or
 evidence>"`, the tree unchanged (`common-end.md`, A TASK FOUND ALREADY BUILT; 468 T104).
