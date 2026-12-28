@@ -507,7 +507,7 @@ fn a_kept_offer_restated_by_its_id_is_no_new_offer() {
     let ask = said("Should I keep it, 1432#0?");
     assert_eq!(judge_ask(&ask, &d).map(|(w, _)| w), Some("ask"));
     let got = stop_with(&said("I can revert it."), &d);
-    assert!(refused(&got, "name its id"), "{got:?}");
+    assert!(refused(&got, "Name its id"), "{got:?}");
 }
 
 #[test]

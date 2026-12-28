@@ -197,12 +197,9 @@ pub fn refusal(left: &[Call], git_dir: &Path) -> String {
         _ => "    make dispatch-dropped TYPE=<type> BUNDLE=\"<its key, as listed above>\" WHY=\"<why it is not owed>\"".to_owned(),
     };
     [
-        format!(
-            "BLOCKED: {} dispatch(es) refused, neither sent again nor recorded dropped:",
-            left.len()
-        ),
+        format!("BLOCKED: {} dispatch(es) a guard refused this turn were neither sent again nor recorded dropped:", left.len()),
         listed::capped_kept(&sent, "    ", git_dir),
-        "Send each again once its refusal is met, or drop it:".to_owned(),
+        "Send each again once its refusal is met, or, if it is no longer wanted:".to_owned(),
         drop,
     ]
     .join("\n")

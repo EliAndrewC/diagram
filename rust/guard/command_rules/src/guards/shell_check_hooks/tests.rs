@@ -344,7 +344,7 @@ fn the_answers() {
     // the cut-conflict rule's message is whole, without the wrapper of the other rules
     let cut = run("git merge x | tail -3");
     assert!(refused(&cut, "BLOCKED: a `git merge` piped into `tail`"));
-    assert!(!refused(&cut, "Refused correct work:"));
+    assert!(!refused(&cut, "Refused correct work?"));
     assert!(run("echo fine").is_empty());
     assert!(run("").is_empty());
     assert!(run("echo \"a `b`\"  # SHELL_CHECK_OK: quoting a transcript verbatim").is_empty());
@@ -367,12 +367,12 @@ fn the_answers() {
     // a sed -i script opening on a variable, refused whole under its own rule
     let edited = run("sed -i \"${n}s/a/b/\" f");
     assert!(refused(&edited, "BLOCKED: `sed -i` with the script"));
-    assert!(!refused(&edited, "Refused correct work:"));
+    assert!(!refused(&edited, "Refused correct work?"));
     // a search of the whole container, refused whole under its own rule: of plain words alone, and with a quote
     for walk in ["find / -name x", "find / -name 'x*'"] {
         let walked = run(walk);
         assert!(refused(&walked, "BLOCKED: this `find` walks the whole"));
-        assert!(!refused(&walked, "Refused correct work:"));
+        assert!(!refused(&walked, "Refused correct work?"));
     }
     assert!(run("find / -name x  # SHELL_CHECK_OK: the file may be anywhere").is_empty());
     let e = Event {

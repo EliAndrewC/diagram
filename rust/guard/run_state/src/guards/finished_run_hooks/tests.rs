@@ -288,7 +288,7 @@ fn an_unwatched_run_refuses_the_turn_once_per_root() {
     let first = refused(&w.run("Stop"));
     assert!(
         // the wait names the output, so the run line says it once
-        first.contains("IS STILL RUNNING; nothing will wake you for it. Wait in the background:\n")
+        first.contains("IS STILL RUNNING; NOTHING WILL WAKE THIS SESSION FOR IT. Wait on it in the background:\n")
             && first.contains(&format!(
                 "pid 100 `make done`: tail --pid=100 -f /dev/null; tail -20 {}\n",
                 log.display()

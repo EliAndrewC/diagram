@@ -706,20 +706,20 @@ const fn ceiling_of(cap: u64) -> u64 {
 }
 
 // The wrap-up band's refusal: where the builder stands, what was refused, what it may still run, the handoff.
-// PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind
 fn band_refusal((tokens, cap): (u64, u64), handoff: &Path, what: &str) -> String {
     let path = handoff.display();
     let ceiling = ceiling_of(cap);
     let make = band::MAKE.join(", ");
     format!(
-        "\nBLOCKED: this builder's context is {tokens} tokens, past the cap of {cap}: up to {ceiling} it only finishes its stop point (BUILDER_CONTEXT_CAP.wrap_up_band).\n\n\
+        "\nBLOCKED: this builder's context is {tokens} tokens, past the cap of {cap}: in its wrap-up band, up to {ceiling}, it only finishes its stop point.\n\n\
 Refused: {what}.\n\
-Still allowed: make {make}; git status, git diff; Read, Grep; head, tail, grep, cut, cat, echo, ls, wc, sort, tr, date, and\n\
-sed or awk that write no file; cd, export; an Edit of its own plan section; the one plan review `make decide` or\n\
-`make plan-delta` prints (spec-fidelity, its prompt opening MODE 4: PLAN REVIEW).\n\
-Code still owed goes in the handoff's Write, for a fresh builder, the one call let through past {ceiling}:\n\n       {path}\n\n\
+Still allowed: make {make}; git status or git diff; a Read or Grep; the reads head, tail, grep, cut, cat, echo,\n\
+ls, wc, sort, tr, date, and sed or awk that write no file; cd and export; an Edit of its own plan section;\n\
+the one plan review `make decide` or `make plan-delta` prints (spec-fidelity, its prompt opening MODE 4: PLAN REVIEW);\n\
+and the handoff's Write:\n\n       {path}\n\n\
 {HOLDS}\n\n\
-Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in a Bash command.\n"
+Code or a fix still owed goes in the handoff, for a fresh builder. Past {ceiling} only the handoff's Write is let through.\n\n\
+Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in a Bash command, recorded in the guard log.\n"
     )
 }
 

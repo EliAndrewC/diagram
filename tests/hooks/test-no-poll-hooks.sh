@@ -144,7 +144,7 @@ SELF=$(run 'pgrep -f "cherryd"' 2>/dev/null)
 seen SELF -q "finds the searching shell itself" && { echo "  ok      the correction names the self-match fault"; PASS=$((PASS+1)); } || { echo "  FAIL    self-match not explained"; FAIL=$((FAIL+1)); }
 seen SELF -q "was bracketed for you" && { echo "  ok      ...and says it was corrected for you (451 T170: the history behind it is the code's comment)"; PASS=$((PASS+1)); } || { echo "  FAIL    the correction does not say it was made"; FAIL=$((FAIL+1)); }
 run 'while :; do sleep 5; done' >/dev/null
-grep -q "completion notice wakes you" "$HOOK_ERR" && { echo "  ok      a real busy-wait still points at the notification"; PASS=$((PASS+1)); } || { echo "  FAIL    no alternative offered"; FAIL=$((FAIL+1)); }
+grep -q "completion notification" "$HOOK_ERR" && { echo "  ok      a real busy-wait still points at the notification"; PASS=$((PASS+1)); } || { echo "  FAIL    no alternative offered"; FAIL=$((FAIL+1)); }
 run 'while :; do sleep 5; done' >/dev/null
 grep -q "POLL_OK" "$HOOK_ERR" && { echo "  ok      documents the escape hatch"; PASS=$((PASS+1)); } || { echo "  FAIL    escape hatch not documented"; FAIL=$((FAIL+1)); }
 

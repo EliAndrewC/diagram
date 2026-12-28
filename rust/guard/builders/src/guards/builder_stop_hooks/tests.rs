@@ -567,7 +567,7 @@ fn the_background_rule_reads_its_launches_waits_and_exits() {
     let held = at("done");
     assert!(matches!(&held, Said::Running(r, d) if d == "451 T84: ba bb"
             && r.starts_with("builder-stop: your own background work still runs: ba (pid 100), bb (pid 200).")
-            && r.contains("`timeout 170 tail --pid=100 -f /dev/null`, then `timeout 170 tail --pid=200 -f /dev/null` as a foreground Bash call")
+            && r.contains("`timeout 170 tail --pid=100 -f /dev/null`, then `timeout 170 tail --pid=200 -f /dev/null` as a Bash call")
             && r.ends_with("BACKGROUND_STOP_OK=\"<reason: 2+ words, 8+ characters>\".\n")),);
     // the background token opens its own hold alone: the undecided section holds the stop still, and a decided one lets it pass
     let escaped = "BACKGROUND_STOP_OK=\"the GM asked to stop\"";

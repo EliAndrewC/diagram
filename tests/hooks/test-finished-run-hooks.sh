@@ -144,8 +144,8 @@ check "a live make in the tree is found, with its target" yes "$(has "$("$HOOK" 
 
 lstop() { printf '{"session_id":"t","cwd":"%s"%s}' "$LV" "${1:-}" | "$HOOK" stop >/dev/null 2>"$T/fr.err"; }
 lstop; check "stop refuses a turn that would close over a live run" 2 "$?"
-check "...and says so" yes "$(has "$(cat "$T/fr.err")" 'IS STILL RUNNING; nothing will wake')"
-check "...and what to do about it" yes "$(has "$(cat "$T/fr.err")" 'report what it said')"
+check "...and says so" yes "$(has "$(cat "$T/fr.err")" 'IS STILL RUNNING; NOTHING WILL WAKE')"
+check "...and what to do about it" yes "$(has "$(cat "$T/fr.err")" 'REPORT WHAT IT SAID')"
 lstop; check "ONCE per run, never a loop" 0 "$?"
 
 # NO TOKEN ESCAPE EXISTS, and this is the test that established why: a Stop payload carries no command, so

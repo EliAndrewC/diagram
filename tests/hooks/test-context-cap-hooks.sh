@@ -217,20 +217,20 @@ for tokens in 300001 340000; do
   for cmd in 'make quick' 'make claims-triage' 'make claims-owed' 'make land F=451 T=T05' 'cargo build' 'make decide F=451 T=T05 && rm -rf x' 'xargs "make decide"' 'git commit -m x' \
       "sed -i 's/a/b/' $C/x.rs" "awk '{ print > \"$C/x.rs\" }' /t/a" 'sort -o /t/a.rs /t/a.rs'; do
     run builder Bash "$(bash_in "$cmd")"
-    [ "$RC" -eq 2 ] && seen OUT -q "up to 340000 it only finishes its stop point" && seen OUT -q 'Still allowed: make decide, plan-delta' && seen OUT -qF "$HB" \
+    [ "$RC" -eq 2 ] && seen OUT -q "in its wrap-up band, up to 340000" && seen OUT -q 'Still allowed: make decide, plan-delta' && seen OUT -qF "$HB" \
       && ok "at $tokens: $cmd refused, naming the band, what is left and the handoff" || no "at $tokens: $cmd" "(rc=$RC: $OUT)"
   done
   for call in "Edit|$(jq -nc --arg f "$C/x.rs" '{file_path: $f, old_string: "a", new_string: "b"}')" \
       "Write|$(jq -nc --arg f "$C/x.rs" '{file_path: $f, content: "b"}')" \
       "Agent|$(agent_in general-purpose 'build T06')" "Agent|$(agent_in claims-triage)" "SendMessage|$(send 'go on')"; do
     run builder "${call%%|*}" "${call#*|}"
-    [ "$RC" -eq 2 ] && seen OUT -q 'only finishes its stop point' && ok "at $tokens: a ${call%%|*} ($(cut -c1-40 <<<"${call#*|}")) refused" || no "at $tokens: ${call%%|*} passed" "(rc=$RC: $OUT)"
+    [ "$RC" -eq 2 ] && seen OUT -q 'wrap-up band' && ok "at $tokens: a ${call%%|*} ($(cut -c1-40 <<<"${call#*|}")) refused" || no "at $tokens: ${call%%|*} passed" "(rc=$RC: $OUT)"
   done
 done
 grep -lq '"wrap-up"' "$GUARD_LOG_DIR"/* && grep -lq 'wrap-up-refused' "$GUARD_LOG_DIR"/* && ok "the band's passes and refusals are recorded" || no "the band left no record"
 brief "$BRIEFED" 340001
 run builder Bash "$(bash_in 'make decide F=451 T=T05')"
-[ "$RC" -eq 2 ] && seen OUT -q 'Stop, and reply with that path' && ! seen OUT -q 'only finishes its stop point' && ok "past the ceiling (340001) make decide is refused as before" || no "past the ceiling" "(rc=$RC: $OUT)"
+[ "$RC" -eq 2 ] && seen OUT -q 'Stop, and reply with that path' && ! seen OUT -q 'wrap-up band' && ok "past the ceiling (340001) make decide is refused as before" || no "past the ceiling" "(rc=$RC: $OUT)"
 
 echo "11. the handoff the brief names (451 T352): its Write passes past the ceiling, through the whole chain"
 # Asserts BUILDER_CONTEXT_CAP.handoff_exit.

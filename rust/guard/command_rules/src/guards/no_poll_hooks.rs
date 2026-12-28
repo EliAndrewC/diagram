@@ -311,14 +311,15 @@ fn detach_refusal(rule: &str) -> String {
         return leak::REFUSAL.to_owned();
     }
     let what = match rule {
-        "detached-nohup" => "a make or cargo run is started under nohup or setsid",
-        "detached-disown" => "a make or cargo job is disowned, so no `wait` covers it",
-        _ => "a make or cargo job is put in the background with a lone `&` and no `wait` covers it",
+        "detached-nohup" => "a make or cargo run is started under nohup or setsid, so it outlives the call and nothing tracks its end",
+        "detached-disown" => "a make or cargo job is disowned: it leaves the shell's job table, so no `wait` covers it and nothing tracks its end",
+        _ => "a make or cargo job is put in the background with a lone `&` and no `wait` covers it, so the call returns while it runs and nothing tracks its end",
     };
     format!(
-        "BLOCKED (no-poll): {what}: nothing tracks its end (NO_POLLING.untracked_runs).\nRun it as the Bash call itself with \
-run_in_background: true; its completion notice wakes you.\nKept in the call, it needs a `wait` after it, in the same shell, \
-unconditional, not backgrounded: a bare `wait`,\n`wait $!` with no other `&` between, or `wait %N`.\nEscape: DETACH_OK=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
+        "BLOCKED (no-poll): {what}.\n\nDo this instead: run it \
+as the Bash call itself with run_in_background: true; its completion notice wakes you.\nA job kept in the call passes when a `wait` \
+after it covers it - in the same shell, unconditional, not itself backgrounded - and is a bare `wait`,\n`wait $!` with no other `&` \
+between, or `wait %N` naming the job.\nEscape: DETACH_OK=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
     )
 }
 
@@ -361,13 +362,12 @@ fn file_wait(cx: &Ctx, ti: &Value) -> Vec<Answer> {
 }
 
 // A refusal naming what to do instead.
-// PROCESS: NO_POLLING.busy_waits
-// PROCESS: NO_POLLING.disguised_sleeps
 fn block(cx: &Ctx, reason: &str, rule: &str) -> Vec<Answer> {
     cx.log("blocked", rule);
     vec![Answer::Refuse(format!(
-        "BLOCKED (no-poll): {reason}\nRun the work with run_in_background: true; its completion notice wakes you.\n\
-State the harness cannot see (a port, a remote queue): POLL_OK=\"<what you wait for: 2+ words, 8+ characters>\" in the command."
+        "BLOCKED (no-poll): {reason}\n\nDo this instead: run the work as a Bash call with run_in_background: true and act \
+on its completion notification.\nFor EXTERNAL state the harness cannot see (a port, a remote queue), put POLL_OK=\"<what you are \
+waiting for: 2+ words, 8+ characters>\" in the command."
     ))]
 }
 

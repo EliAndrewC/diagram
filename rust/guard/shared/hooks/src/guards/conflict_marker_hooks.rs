@@ -785,9 +785,10 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
     let listed = capped(&files, "  ", "git diff HEAD --check");
     vec![Answer::Refuse(format!(
         "\nBLOCKED: this would stage or commit a file that still carries a merge conflict:\n{listed}\n\n\
-Resolve, add and commit in three separate commands: files are read before the command runs.\n\
-Markers meant in a tracked file: start one of its first 40 lines with `CONFLICT_MARKERS_OK: <reason: 2+ words, 8+ characters>`.\n\
-In a scratch repository: CONFLICT_MARKERS_OK=\"<reason>\" in the command, which the push does not honor.\n"
+Files are read before the command runs. Resolve, add and commit in three separate commands.\n\n\
+To keep a tracked file's markers, start one of its first 40 lines with `CONFLICT_MARKERS_OK: <reason: 2+ words, 8+ characters>`.\n\
+CONFLICT_MARKERS_OK=\"<reason>\" in the command (same floor) passes this command alone, for a\n\
+scratch repository: the push still refuses the file.\n"
     ))]
 }
 
