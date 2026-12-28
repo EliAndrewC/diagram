@@ -147,7 +147,7 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/STATIC_RUNS_PER_TASK/ident.json",
     "docs/process/STATIC_RUNS_PER_TASK/refs.json",
-    "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+    "docs/process/STOP_HOOKS_TIME_BUDGET/history/02.md",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/TASK_USAGE_LOGGED/history.md",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
@@ -161,6 +161,7 @@
     "rust/guard/shared/event_log/src/guards/event_log_hooks/dispatches.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/filed/own_starts/tests.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/read.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/read/tests.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/soft_cap.rs",
@@ -489,6 +490,10 @@
     },
     {
       "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed.rs",
+      "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/filed/own_starts/tests.rs",
       "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
     },
     {

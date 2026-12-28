@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_text::regex::Lazy;
 use serde_json::Value;
 
 use crate::guards::finished_run_hooks::runs::realpath;
@@ -39,9 +40,13 @@ fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-static FETCHER: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?:^|[\s;&|(`$])(?:curl|wget|lynx|w3m|xh|https?)\s|python3?\s+-m\s+urllib")
-});
+static FETCHER: Lazy = Lazy::new(
+    |t| {
+        let programs = ["curl", "wget", "lynx", "w3m", "xh", "http", "urllib"];
+        programs.iter().any(|p| t.contains(p))
+    },
+    || re(r"(?:^|[\s;&|(`$])(?:curl|wget|lynx|w3m|xh|https?)\s|python3?\s+-m\s+urllib"),
+);
 // The make targets that fetch, looked for among the targets `l7r_base::make::invoked` reads: a pattern over the text would take
 // `echo make archive` for a run.
 const MAKE_FETCH: [&str; 6] = [
@@ -103,7 +108,7 @@ fn fetch_of(event: &Event) -> Option<Fetch> {
     let maker = l7r_base::make::invoked(cmd)
         .iter()
         .any(|t| MAKE_FETCH.contains(&t.as_str()));
-    let fetcher = found(&FETCHER, cmd);
+    let fetcher = FETCHER.is_match(cmd);
     if !(fetcher || maker) {
         return None;
     }
@@ -125,7 +130,7 @@ fn fetch_of(event: &Event) -> Option<Fetch> {
         urls,
         sought: cmd.trim().to_owned(),
         // a fetch named only in a heredoc's body is a script's text, refused if blocked yet never logged as an attempt
-        record: fetcher && !maker && found(&FETCHER, &strip_heredocs(cmd)),
+        record: fetcher && !maker && FETCHER.is_match(&strip_heredocs(cmd)),
     })
 }
 

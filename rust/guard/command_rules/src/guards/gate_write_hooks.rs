@@ -183,6 +183,16 @@ struct Gate<'a> {
     own: bool,
 }
 
+// Whether `done` stands in `line` as a word of its own, neither within a longer one nor joined by a hyphen (`builder-done`). Searched for
+// and not split out, since a session's command line can hold a whole brief and every call asks this of every program.
+fn holds_done(line: &str) -> bool {
+    let joined = |c: char| c.is_alphanumeric() || c == '-' || c == '_';
+    line.match_indices("done").any(|(at, word)| {
+        let after = &line[at + word.len()..];
+        !line[..at].ends_with(joined) && !after.starts_with(joined)
+    })
+}
+
 // Every work tree where a `make done` runs: the program is told by its name and its goals (never a
 // variable's text, S1218), the tree by its cwd. Every
 // tree is asked for, not only the one the hook's process stands in, because a command can write into another (`git -C
@@ -190,7 +200,12 @@ struct Gate<'a> {
 fn gated(c: &Ctx) -> Vec<PathBuf> {
     let mut trees: Vec<PathBuf> = Vec::new();
     for p in c.procs.pids() {
-        let goals = l7r_base::make::running_goals(c.procs.read(p, "cmdline").as_bytes());
+        // the goals are read by patterns built anew in every call, so only of a program whose words hold the goal (`builder-done` is none)
+        let line = c.procs.read(p, "cmdline");
+        if !holds_done(&line) {
+            continue;
+        }
+        let goals = l7r_base::make::running_goals(line.as_bytes());
         if !goals.is_some_and(|g| g.iter().any(|t| t == "done")) {
             continue;
         }
@@ -531,7 +546,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         session,
         &Ctx {
             procs: Procs {
-                root: PathBuf::from("/proc"),
+                root: l7r_text::env::opt(l7r_os::session::PROC_ENV)
+                    .map_or_else(|| PathBuf::from("/proc"), PathBuf::from),
                 mine: std::process::id(),
             },
             top,

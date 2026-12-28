@@ -48,7 +48,9 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use super::{dispatches, feature_of, first_group, make_target, re, text_of, TASK, TASK_NAMED};
+use super::{
+    dispatches, feature_of, first_group, first_of, make_target, re, text_of, TASK, TASK_NAMED,
+};
 use crate::agents::{agent_builder, page_session_brief, page_session_listed};
 use l7r_text::layout::common_git_dir;
 use l7r_text::layout::log_path_in;
@@ -215,14 +217,14 @@ fn own_step(command: &str) -> Option<String> {
     if !steps.iter().any(|t| OWN_STEPS.contains(&t.as_str())) {
         return None;
     }
-    first_group(&TASK, &strip_heredocs(command))
+    first_of(&TASK, &strip_heredocs(command))
 }
 
 // The task that agent `aid`'s lines are filed under now, whatever this line itself says: its correction, else the `T<n>` of its
 // description, else the first task it builds.
 fn current(events: &Path, payload: &Value, sid: &str, aid: &str) -> Option<String> {
     dispatches::corrected(events, sid, aid)
-        .or_else(|| meta_brief(payload, aid).and_then(|b| first_group(&TASK_NAMED, &b)))
+        .or_else(|| meta_brief(payload, aid).and_then(|b| first_of(&TASK_NAMED, &b)))
         .or_else(|| builder_named(payload, aid).and_then(|(_, tasks)| tasks.into_iter().next()))
 }
 
@@ -299,29 +301,20 @@ pub type Start = (String, String, Option<f64>);
 
 // The task starts made in the tree at `root`, in file order. A start that names another tree is another builder's and is left out;
 // one that names no tree is from before starts named theirs, and counts. A line that does not parse is skipped, and a missing file
-// is no starts.
+// is no starts. Read from what the tree's last call kept (`own_starts`).
 #[must_use]
 pub fn starts(root: &Path) -> Vec<Start> {
-    starts_where(root, &|e: &Value| {
-        e.get("tree")
-            .and_then(Value::as_str)
-            .is_none_or(|t| l7r_records::features::marks::same_tree(Path::new(t), root))
-    })
+    own_starts::read(root).0
 }
 
 // Every task start of the clone, whichever tree made it, for `make events-refile`, which files old lines again and does not ask
 // which tree each was written in.
 #[must_use]
 pub fn every_start(root: &Path) -> Vec<Start> {
-    starts_where(root, &|_: &Value| true)
-}
-
-fn starts_where(root: &Path, keep: &dyn Fn(&Value) -> bool) -> Vec<Start> {
     // a start that `make task-unstart` took back is no start
     l7r_records::features::marks::starts_text(&common_git_dir(root))
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l.trim()).ok())
-        .filter(|e| keep(e))
         .map(|e| {
             let at = l7r_os::iso::parse(&text_of(e.get("utc")));
             (text_of(e.get("feature")), text_of(e.get("task")), at)
@@ -485,10 +478,10 @@ pub(super) fn filed(
     // brief. The first line of an Agent call's prompt is asked for a task and never for a feature: it is free text, and a bare
     // number in it could name the wrong one
     let carried = carried.map(str::to_owned).or_else(|| own_step(&command));
-    let briefed_task = agreed(briefs.iter().map(|b| first_group(&TASK_NAMED, b)));
+    let briefed_task = agreed(briefs.iter().map(|b| first_of(&TASK_NAMED, b)));
     let own_brief = text_of(payload.get("tool_name")) == "Agent"
         && !text_of(payload.get("tool_input").and_then(|t| t.get("description"))).is_empty();
-    let head = || first_group(&TASK_NAMED, prompt_head(payload));
+    let head = || first_of(&TASK_NAMED, prompt_head(payload));
     let task = carried
         .clone()
         .or_else(|| {
@@ -562,6 +555,8 @@ pub(super) fn filed(
         fallback,
     }
 }
+
+mod own_starts;
 
 #[cfg(test)]
 mod moved_tests {

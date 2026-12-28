@@ -15,6 +15,9 @@ pub mod suite_tools;
 // `-- --include-ignored stop_budget`.
 #[cfg(all(test, not(coverage)))]
 mod stop_budget;
+// what one tool call builds of the guards' patterns, counted
+#[cfg(test)]
+mod call_cost;
 
 use protocol::{run, Answer, Event, Guard, Reply};
 

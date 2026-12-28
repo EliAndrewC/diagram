@@ -22,7 +22,6 @@
 // file-watching wait. `pace.rs` says how it is judged.
 
 use std::path::PathBuf;
-use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use serde_json::Value;
@@ -38,6 +37,7 @@ use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log::fire;
 use l7r_os::session::Session;
 use l7r_os::tool::ask;
+use l7r_text::regex::Lazy;
 use l7r_text::shape::{strip_heredocs, strip_quotes};
 use pace::{longest_wait_sleep, slow_poll};
 
@@ -52,26 +52,34 @@ fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
 
-static LOOP_WORD: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(^|[;&|[:space:]])(while|until|for)[[:space:]]"));
-static SLEEP_RE: LazyLock<Regex> = LazyLock::new(|| {
+// What a pattern of a sleep needs in its text.
+fn sleeps(text: &str) -> bool {
+    text.contains("sleep")
+}
+
+static LOOP_WORD: Lazy = Lazy::new(
+    |t| ["while", "until", "for"].iter().any(|w| t.contains(w)),
+    || re(r"(^|[;&|[:space:]])(while|until|for)[[:space:]]"),
+);
+static SLEEP_RE: Lazy = Lazy::new(sleeps, || {
     re(
         r"(^|[;&|(]|[[:space:]]|\bdo\b|\bthen\b)[\\]?((command|env|busybox)[[:space:]]+)?(/(bin|usr/bin)/)?sleep[[:space:]]+[0-9.]",
     )
 });
-static DISGUISED: LazyLock<Regex> = LazyLock::new(|| {
+static DISGUISED: Lazy = Lazy::new(sleeps, || {
     re(
         r"(^|[;&|(]|[[:space:]])([\\]|(command|env|busybox)[[:space:]]+|/(bin|usr/bin)/)sleep[[:space:]]+[0-9.]",
     )
 });
 
-static PGREP_F: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?:\A|(?<=[|;&]))(?>[^|;&]*?\b(pgrep|pkill)\b)[^|;&]*[[:space:]]-[a-zA-Z]*f")
-});
+static PGREP_F: Lazy = Lazy::new(
+    |t| t.contains("pgrep") || t.contains("pkill"),
+    || re(r"(?:\A|(?<=[|;&]))(?>[^|;&]*?\b(pgrep|pkill)\b)[^|;&]*[[:space:]]-[a-zA-Z]*f"),
+);
 
 // `grep -E`'s reading: a pattern matched against each line alone.
-fn grep(p: &Regex, text: &str) -> bool {
-    text.split('\n').any(|l| p.is_match(l).unwrap_or(false))
+fn grep(p: &Lazy, text: &str) -> bool {
+    text.split('\n').any(|l| p.is_match(l))
 }
 
 // What one decision reads: the event, its command, the sanitized form, the tree's helpers and the local minute's source.
