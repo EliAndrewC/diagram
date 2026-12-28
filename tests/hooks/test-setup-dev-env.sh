@@ -78,12 +78,16 @@ ok "the main checkout's plan.md merge driver is set, git's own merge behind it" 
 # Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 ok "the main checkout's keyed files' merge driver is set, git's own merge behind it" \
    'cfg "$M" merge.keyed.driver | grep -F "land --merge-keyed %O %A %B %P; rc=" >/dev/null'
+# Asserts DISK_SWEPT_BY_AGE.git_cleaned_nightly.
+ok "git starts no cleanup of its own behind a commit until 200,000 loose objects" '[ "$(git -C "$C" config --get gc.auto)" = 200000 ]'
 ok "an origin that is not GitHub's is said and left as it is" 'grep -F "NOTE - origin of $M is" "$T/out" >/dev/null && [ -z "$(cfg "$M" remote.origin.url)" ]'
 ok "nothing was installed: no sudo, apt-get, curl or rustup call" '[ ! -e "$T/forbidden" ]'
 ok "no ~/.bashrc was written" '[ ! -e "$HOME/.bashrc" ]'
 
-echo "case 2: a second run changes nothing - the include is not added twice"
+echo "case 2: a second run changes nothing but a cleanup setting made by hand - the include is not added twice"
+git -C "$M" config gc.auto 30000
 run
+ok "a gc.auto set by hand is set again" '[ "$(cfg "$M" gc.auto)" = 200000 ]'
 ok "exit 0" '[ "$RC" = 0 ]'
 ok "one include line" '[ "$(grep -cF "path = ~/.claude/gitconfig" "$HOME/.gitconfig")" = 1 ]'
 ok "receive.denyCurrentBranch not set again" '! grep -F "set receive.denyCurrentBranch" "$T/out" >/dev/null'

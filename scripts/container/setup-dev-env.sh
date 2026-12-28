@@ -102,6 +102,13 @@ main_git_config() {
         git -C "$MAIN" config merge.keyed.driver "$driver" && echo "    set the keyed files' merge driver"
     fi
 
+    # GIT'S OWN CLEANUP IS THE NIGHT'S (S1418): a lane runner starts one a night (git_cleanup.rs), and git's own start behind a commit stands
+    # at this many loose objects, for a time when no runner does. GUESS: some days' worth, the busiest hour seen having made 4,500.
+    # PROCESS: DISK_SWEPT_BY_AGE.git_cleaned_nightly
+    if [ "$(git -C "$MAIN" config --get gc.auto || true)" != 200000 ]; then
+        git -C "$MAIN" config gc.auto 200000 && echo "    set gc.auto=200000 (git's own cleanup is started by night)"
+    fi
+
     # ORIGIN IS THE GM'S: said where it is not GitHub's HTTPS address, never re-pointed (2026-10-03, 463 T071)
     url=$(git -C "$MAIN" config --get remote.origin.url || true)
     if [ "$url" != https://github.com/EliAndrewC/diagram ]; then

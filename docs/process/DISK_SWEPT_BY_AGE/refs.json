@@ -18,6 +18,18 @@
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/git_cleanup.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.git_cleaned_nightly"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/git_cleanup.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.git_cleaned_nightly"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/git_cleanup.rs",
+      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.git_cleaned_nightly"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/disk.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.swept_hourly"
     },
@@ -418,6 +430,10 @@
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.variants_last"
     },
     {
+      "file": "scripts/container/setup-dev-env.sh",
+      "citation": "# PROCESS: DISK_SWEPT_BY_AGE.git_cleaned_nightly"
+    },
+    {
       "file": "scripts/hooks/lib/tool-refresh.sh",
       "citation": "# PROCESS: DISK_SWEPT_BY_AGE.tools_replaced"
     },
@@ -478,6 +494,8 @@
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.theirs",
     "rust/gate/crates/lane_dispatch/src/dispatch/disk.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/disk/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/git_cleanup.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/git_cleanup/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/disk.rs",
     "rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs",
     "rust/gate/crates/lane_watch/src/watchdog/disk/filling/tests.rs",
@@ -516,12 +534,14 @@
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants/tests.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs",
+    "scripts/container/setup-dev-env.sh",
     "scripts/hooks/lib/tool-refresh.sh",
     "scripts/make/lane.mk",
     "scripts/make/upkeep.mk",
     "tests/hooks/test-l7r-gate.20.sh",
     "tests/hooks/test-l7r-gate.6.sh",
-    "tests/hooks/test-scratch-sweep-hooks.sh"
+    "tests/hooks/test-scratch-sweep-hooks.sh",
+    "tests/hooks/test-setup-dev-env.sh"
   ],
   "names": [
     {
@@ -535,6 +555,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "name": "S1208"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "S1418"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
@@ -702,6 +726,10 @@
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/git_cleanup.rs"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
       "name": "rust/gate/crates/lane_watch/src/watchdog/disk.rs"
     },
     {
@@ -771,6 +799,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
       "name": "S1208"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
+      "name": "S1418"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements.jsonl",
@@ -1045,6 +1077,14 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/disk/tests.rs",
       "rule": "DISK_SWEPT_BY_AGE.swept_hourly"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/git_cleanup.rs",
+      "rule": "DISK_SWEPT_BY_AGE.git_cleaned_nightly"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/git_cleanup/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.git_cleaned_nightly"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/disk.rs",
@@ -1411,6 +1451,10 @@
       "rule": "DISK_SWEPT_BY_AGE.swept_at_prompt"
     },
     {
+      "file": "scripts/container/setup-dev-env.sh",
+      "rule": "DISK_SWEPT_BY_AGE.git_cleaned_nightly"
+    },
+    {
       "file": "scripts/hooks/lib/tool-refresh.sh",
       "rule": "DISK_SWEPT_BY_AGE.tools_replaced"
     },
@@ -1441,6 +1485,10 @@
     {
       "file": "tests/hooks/test-scratch-sweep-hooks.sh",
       "rule": "DISK_SWEPT_BY_AGE.dead_directory"
+    },
+    {
+      "file": "tests/hooks/test-setup-dev-env.sh",
+      "rule": "DISK_SWEPT_BY_AGE.git_cleaned_nightly"
     }
   ]
 }

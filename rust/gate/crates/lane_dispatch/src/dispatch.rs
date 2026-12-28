@@ -32,6 +32,7 @@ pub mod builder;
 pub mod capped;
 pub mod disk;
 pub mod finished;
+pub mod git_cleanup;
 pub mod reap;
 pub mod respawn;
 pub mod run;

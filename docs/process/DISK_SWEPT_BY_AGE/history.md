@@ -197,3 +197,14 @@
 - **Taken**: the code brought to `scratch_by_age` as it stands: the cache's share reads its one idle time itself, and no caller passes one.
 - **Rejected**: the text brought to the code, 3 days in the day's sweep alone, since no build reads or writes these files.
 - **Reopens**: a build that fails for want of a loose file or a shell the sweep took.
+
+## Git's own cleanup made the night's (2026-12-28, S1418)
+
+- **Weighed**: git starts its cleanup behind a commit once `gc.auto` loose objects stand. At its default of 6,700 that was nearly every
+  commit of 2026-12-24 (S1418's title). The 30,000 set by hand that day was in no file, and too low: 4,489 objects were made in the hour
+  from 11 PM ET on 2026-12-27 (file times), and 2026-12-25 left 43,852 that no branch holds (the cruft pack's times). One cleanup of a copy,
+  at a load of 50, took 292 s and 253 s of processor (measured 2026-12-28, one run).
+- **Taken**: `git_cleaned_nightly`, by the runner that starts the hourly sweep, at idle priority.
+- **Rejected**: `gc.auto` at 0, since with the runners down nothing would ever clean; and the hourly sweep itself, whose 15 minutes the
+  cleanup would take a third of.
+- **Reopens**: a cleanup by day that no hand started, or a builder's git command that fails while the night's runs.

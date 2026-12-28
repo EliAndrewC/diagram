@@ -89,6 +89,7 @@ pub fn with_beside_as<T>(
                 &stop,
                 &|_| {
                     crate::dispatch::disk::sweep(common, env);
+                    crate::dispatch::git_cleanup::sweep(common);
                 },
             );
         });

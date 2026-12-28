@@ -123,3 +123,7 @@ goes only when space is short.
   removal into its root's or another folder's. The roots are three: the build cache (`~/.cache/l7r-cargo-target`), `/tmp`, which scratch is
   moved out of, and `.git/l7r-tmp-kept`, which it is moved into and later deleted from. A path that fails the test is left where it
   stands and not counted. The sweeps at a prompt run with nobody watching too; why the rule covers the hourly one alone is not recorded.
+- **`git_cleaned_nightly`: once a night is enough, and a commit is the wrong moment.** The builders commit all day, so a cleanup started
+  by a commit runs beside their builds. Loose objects cost little until then. The hours (`NIGHT`) and the 200,000 are GUESSES: the
+  first are the hours when the container has more memory, the second is some days' objects, so git cleans by itself only where the
+  runners have been down that long. A cleanup that fails is not said: the next night tries again.
