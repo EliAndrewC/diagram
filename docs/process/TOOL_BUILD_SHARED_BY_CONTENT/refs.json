@@ -1266,6 +1266,14 @@
       "name": "502 T38"
     },
     {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/looks.jsonl",
+      "name": "S1921"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/looks.jsonl",
+      "name": "503 T80"
+    },
+    {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/why.md",
       "name": "scripts/hooks/lib/suite-build.sh"
     }

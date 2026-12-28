@@ -231,6 +231,10 @@
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
       "name": "S2020"
+    },
+    {
+      "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/measurements/looks.jsonl",
+      "name": "S2020"
     }
   ],
   "rules": [

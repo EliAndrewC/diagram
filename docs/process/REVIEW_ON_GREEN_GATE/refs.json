@@ -319,6 +319,10 @@
       "name": "S1503"
     },
     {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/measurements/looks.jsonl",
+      "name": "S1503"
+    },
+    {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
       "name": "scripts/gates/review-tree.sh"
     }
