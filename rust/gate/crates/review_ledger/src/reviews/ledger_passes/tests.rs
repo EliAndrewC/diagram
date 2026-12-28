@@ -860,6 +860,8 @@ fn the_default_ledger_is_the_folder_of_month_files() {
     )];
     let (_d, env) = world("folder", &log);
     std::fs::remove_file(env.cwd.join(".tooling/logs/review-ledger.md")).unwrap();
+    let october = l7r_records::ledger::folder::head("2026-10", 1);
+    put(&env.cwd, ".tooling/logs/review-ledger/2026-10.md", &october);
     let got = cli(&args(&["--write", "the folder"]), &env);
     assert_eq!(got.code, 0, "{}", got.stderr);
     let month = env.cwd.join(".tooling/logs/review-ledger/2026-11.md");
@@ -918,4 +920,109 @@ fn a_filing_is_named_beside_its_refusal_alone() {
     let got = cli(&args(&["--filing"]), &env);
     assert_eq!(got.code, 2);
     assert!(got.stderr.contains("--filing says whose --refuse it is"));
+}
+
+// Catches the hand-ins of 2026-12-26, whose build was older than the ledger's move: they found no ledger at the old path and wrote
+// every pass since October there as their own.
+// Asserts CHECK_PASS_OWES_LEDGER_ROW.no_ledger_no_write.
+#[test]
+fn no_ledger_where_the_run_looks_is_said_and_nothing_is_written() {
+    let log = [pass("quote-check", "a1", "Check it", &json!({}))];
+    let (_d, env) = world("moved", &log);
+    let old = "docs/records/review-ledger";
+    let runs: [&[&str]; 4] = [
+        &["--write", "x"],
+        &["--write-plan-reviews"],
+        &["--refuse"],
+        &[],
+    ];
+    // no folder there, then a folder that holds no month file
+    for _ in 0..2 {
+        for run in runs {
+            let got = cli(&args(&[&["--ledger", old], run].concat()), &env);
+            assert_eq!(got.code, 1, "{run:?}");
+            assert!(
+                got.stderr.contains("no review ledger at "),
+                "{}",
+                got.stderr
+            );
+            assert!(l7r_records::ledger::folder::files(&env.cwd.join(old)).is_empty());
+        }
+        std::fs::create_dir_all(env.cwd.join(old)).unwrap();
+    }
+    // nothing owed: nothing to say
+    let none = ["--ledger", old, "--write", "x", "--before", "2026-01-01"];
+    assert_eq!(cli(&args(&none), &env).code, 0);
+}
+
+// Catches a standalone hand-in writing every session's owed passes as its own, since its records' directory carries no feature number.
+// Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
+#[test]
+fn a_standalone_hand_in_writes_its_own_tasks_passes_alone() {
+    let review =
+        |t: &str| format!("MODE 4: PLAN REVIEW - feature standalone-tasks, task {t} (one)");
+    let log = [
+        pass("spec-fidelity", "o7", &review("S7"), &json!({})),
+        pass(
+            "message-check",
+            "m7",
+            "guard-messages of S7",
+            &json!({"wall": "6 s"}),
+        ),
+        pass(
+            "spec-fidelity",
+            "o8",
+            &review("S8"),
+            &json!({"wall": "7 s"}),
+        ),
+        pass(
+            "escalation-check",
+            "a1",
+            "Judge this draft",
+            &json!({"wall": "8 s"}),
+        ),
+    ];
+    let (d, env) = world("standalone", &log);
+    for t in ["S7", "S8"] {
+        let task = format!("---\nid: {t}\ntitle: one\n---\n");
+        put(
+            &env.cwd,
+            &format!("specs/open/standalone-tasks/{t}.md"),
+            &task,
+        );
+    }
+    // S7's builder holds the pool tree its message-check was dispatched from
+    let held = json!({"utc": "2026-11-01T10:00:00Z", "event": "take", "tree": "/pool/b1", "detail": "standalone S7"});
+    put(&env.cwd, ".git/builder-pool.log", &format!("{held}\n"));
+    let sub = d.join("home/.claude/projects/p/s/subagents");
+    let line = |v: serde_json::Value| format!("{v}\n");
+    let opens = |text: &str| {
+        line(
+            json!({"type": "user", "timestamp": "2026-11-01T11:00:00Z", "message": {"content": text}}),
+        )
+    };
+    put(&sub, "agent-m7.jsonl", &opens("guard-messages"));
+    put(
+        &sub,
+        "agent-m7.meta.json",
+        &line(json!({"parentAgentId": "b7"})),
+    );
+    put(
+        &sub,
+        "agent-b7.jsonl",
+        &opens("BUILDER-BRIEF TREE=/pool/b1"),
+    );
+    let hand_in = [
+        &L[..],
+        &["--write", "specs/open/standalone-tasks/ (its hand-in)"],
+        &["--landing", "standalone-tasks", "--tasks", "S7"],
+    ]
+    .concat();
+    let got = cli(&args(&hand_in), &env);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    let said = "ledger-owed: 2 row(s) written for standalone-tasks S7; 2 pass(es) not traced to it";
+    assert!(got.stdout.contains(said), "{}", got.stdout);
+    let rows = ledger(&env);
+    let named = ["task S7", "guard-messages", "task S8", "Judge this"].map(|n| rows.contains(n));
+    assert_eq!(named, [true, true, false, false], "{rows}");
 }

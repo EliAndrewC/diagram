@@ -410,6 +410,12 @@ fn still_owed(
         .into_iter()
         .filter(|p| pick::dated_before(p, o.before))
         .collect();
+    // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.no_ledger_no_write
+    // The pass log is outside the tree, so with no ledger here every pass ever logged reads as owed. That happens where the ledger has
+    // moved and this build or this tree is from the other side of the move; a write would record them all again in the wrong place.
+    if text.is_empty() && !owed.is_empty() {
+        return Err(format!("no review ledger at {}, so no pass can be told from one already recorded, and nothing was written: this build or this tree is from before the ledger moved, or after it - run it from a tree and a build of one age", ledger.display()));
+    }
     trace::told(owed, found)
 }
 
@@ -632,6 +638,48 @@ fn by_hand<'a>(
     Ok((kept, refused, left_to, left_passes))
 }
 
+// Those of `mine` a write with no session takes: the passes of the landing's own tasks, and those traced to the feature `feat` that no
+// other open task owns. A write with no `--landing` goes by the trace alone. A standalone hand-in names no feature to trace, so it
+// takes its own tasks' passes and leaves every other to its own hand-in or the session.
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only
+fn traced<'a>(
+    o: &Opts,
+    env: &Env,
+    mine: Vec<Pass>,
+    feat: Option<&str>,
+    repo: &'a Path,
+    transcripts: &mut settle::Transcripts<'a>,
+) -> Result<Vec<Pass>, String> {
+    // a page session's own passes are its feature's already
+    let questions = feat
+        .map(|num| trace::feature_questions(num, repo, env))
+        .transpose()?
+        .unwrap_or_default();
+    let landing = left::Landing {
+        feature: o.landing,
+        tasks: o.tasks.split_whitespace().collect(),
+    };
+    let sides = if o.landing.is_empty() {
+        mine.into_iter().map(|p| (p, left::Side::Unowned)).collect()
+    } else {
+        left::sides(&mine, repo, transcripts, &landing)
+    };
+    let mut kept = Vec::new();
+    for (p, side) in sides {
+        let written = match (side, feat) {
+            (left::Side::Own, _) => true,
+            (left::Side::Unowned, Some(num)) => {
+                trace::belongs(&p, num, &questions, repo, transcripts)?
+            }
+            (left::Side::Left(_), _) | (left::Side::Unowned, None) => false,
+        };
+        if written {
+            kept.push(p);
+        }
+    }
+    Ok(kept)
+}
+
 // `--write`: each owed pass of the session (every session's where none is named) appended as a row filled from its agent's reply;
 // with no session and a feature's specs directory for the place, each pass traced to that feature.
 // `transcripts` is the run's one index of them, as each pass looked up on its own would list every session again.
@@ -655,32 +703,8 @@ fn write_owed<'a>(
     }
     // a filter names its passes already, so the trace drops none of them
     let feat = trace::feature_of(o.write).filter(|_| !o.pick.on());
-    if let Some(num) = feat.as_deref().filter(|_| o.session.is_empty()) {
-        // a page session's own passes are its feature's already
-        let questions = trace::feature_questions(num, repo, env)?;
-        // a hand-in's write is for its own tasks: another open task's pass is left even where the feature's trace reaches it, and a
-        // pass of its own tasks is written even where the trace does not. A write with no `--landing` goes by the trace alone.
-        let landing = left::Landing {
-            feature: o.landing,
-            tasks: o.tasks.split_whitespace().collect(),
-        };
-        let sides = if o.landing.is_empty() {
-            mine.into_iter().map(|p| (p, left::Side::Unowned)).collect()
-        } else {
-            left::sides(&mine, repo, transcripts, &landing)
-        };
-        let mut kept = Vec::new();
-        for (p, side) in sides {
-            let written = match side {
-                left::Side::Left(_) => false,
-                left::Side::Own => true,
-                left::Side::Unowned => trace::belongs(&p, num, &questions, repo, transcripts)?,
-            };
-            if written {
-                kept.push(p);
-            }
-        }
-        mine = kept;
+    if o.session.is_empty() && (feat.is_some() || !o.landing.is_empty()) {
+        mine = traced(o, env, mine, feat.as_deref(), repo, transcripts)?;
     }
     // a recorded plan review's row is written by whatever hands in or files its task (`--write-plan-reviews`). Written here first,
     // uncommitted, it would be written again there under another `acted on` cell, and one of the two would have to be dropped at
@@ -712,7 +736,11 @@ fn write_owed<'a>(
     let left = owed.len() - outside - mine.len() - refused - left_passes;
     record_usage(env, outcome(mine.is_empty()));
     let whom = if o.session.is_empty() {
-        feat.map_or_else(|| "every session".to_owned(), |n| format!("feature {n}"))
+        match feat {
+            Some(n) => format!("feature {n}"),
+            None if o.landing.is_empty() => "every session".to_owned(),
+            None => format!("{} {}", o.landing, o.tasks),
+        }
     } else {
         o.session.to_owned()
     };

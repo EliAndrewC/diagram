@@ -7,6 +7,8 @@ Every pass of a check owes a measured row in the review ledger, so how often the
 - `row_from_reply`: `make ledger-owed WRITE="<where you recorded what you did>"` writes the rows from the agents' replies, `SUBJECT=`
   or `AGENT=` only the passes named, whichever session ran them, `BEFORE=<day>` every session's of before that day. A recorded plan review's row is written by its hand-in, `make file-staged`
   or `make land-tooling`, never by `WRITE=`.
+- `no_ledger_no_write`: a run that finds passes owed and no ledger where it looks writes and lists nothing, and says so. A hand-in then
+  goes through without its rows, which its landing writes.
 - `row_complete`: a commit staging a measured row short of its check, class, author-missed or cost cell is refused,
   and so is one staging the ledger while a month file of it cannot be read, that file named: `LEDGER_LINT_OK="<reason>"` in the
   command, for a row that cannot carry a cell or a file that must be committed unread.
@@ -17,7 +19,8 @@ Every pass of a check owes a measured row in the review ledger, so how often the
   `make file-staged MSG=` until each pass no open task owns, older than a day (`FILING_WAIT_DAYS`, a GUESS), has its own: `LEDGER_ROWS_OK="<reason>"` in the environment, for passes
   whose rows another tree is to write, or nobody can. A landing's first pass and a hand-in ask with no escape.
 - `own_tasks_only`: a lane batch, its push too, and a hand-in are each refused on their own tasks' passes alone; any other
-  landing also on every pass no other open task owns. The rest is `push_refuses`'s to ask.
+  landing also on every pass no other open task owns. A hand-in writes the rows of its own tasks' passes, a feature's also of those
+  traced to the feature that no other open task owns. The rest is `push_refuses`'s to ask.
 - `staging_row_counts`: a landing, a lane batch or the session's filing also takes a row standing on `staging`.
 - `row_never_a_task_state`: a row is the history of a pass that ran, and no code takes it for a task's state. Each Rust source that reads
   the ledger is listed in `rust/gate/crates/checks/ledger-readers.jsonl` with what it reads the rows for. A push is refused for an unlisted

@@ -519,3 +519,44 @@ fn a_standalone_task_s_restart_and_stop_reach_the_lane_with_its_key() {
     let r = answered("run-stop", &["T=T01", "F=900"]);
     assert!(r.stderr.contains("900 T01 not stopped"), "{}", r.stderr);
 }
+
+// A HAND-IN'S ROWS ARE ITS OWN: beside S2's plan review the log holds an open task's of another feature and one tied to no task. The
+// hand-in carries S2's row alone. Where `staging` holds no ledger at the path the build looks at, as after a move of it, the hand-in
+// goes through with no row and no mark, so the landing files the row.
+// Catches a standalone hand-in that records every session's passes as its own.
+#[test]
+fn a_standalone_hand_in_carries_its_own_ledger_row_and_none_where_there_is_no_ledger() {
+    let dir = l7r_records::ledger::folder::DIR;
+    let mark = l7r_gate_land_base::MARK;
+    for (tag, there) in [("flow-own-rows", true), ("flow-no-ledger", false)] {
+        let w = World::new(tag);
+        let log: String = [
+            ("spec-fidelity", "MODE 4: PLAN REVIEW - feature standalone-tasks, task S2 (one)", "5 s"),
+            ("spec-fidelity", "MODE 4: PLAN REVIEW - feature 900-flow, task T02 (two)", "6 s"),
+            ("escalation-check", "Judge this draft", "7 s"),
+        ]
+        .map(|(check, subject, wall)| {
+            let pass = serde_json::json!({"date": "2026-12-13", "check": check, "agent": wall, "subject": subject,
+                "segment": 0, "wall": wall, "tokens": "1k in (0k cached) / 0.5k out"});
+            format!("{pass}\n")
+        })
+        .concat();
+        put(&w.common, "check-passes.jsonl", &log);
+        filed(&w);
+        if !there {
+            let gone = w.root.parent().unwrap().join("filing");
+            git(&gone, &["rm", "-rq", dir]);
+            git(&gone, &["commit", "-qm", "the ledger moved"]);
+            let at = git(&gone, &["rev-parse", "HEAD"]).trim().to_owned();
+            git(&w.root, &["update-ref", STAGING, &at]);
+            git(&w.tree, &["checkout", "-q", "--detach", &at]);
+        }
+        let tip = handed_in_at(&w);
+        let rows = w.ledger_at(&tip);
+        let body = git(&w.root, &["log", "-1", "--format=%B", &tip]);
+        assert_eq!(rows.contains("task S2 (standalone S2"), there, "{rows}");
+        assert_eq!(body.contains(mark), there, "{body}");
+        let others = rows.contains("task T02") || rows.contains("Judge this");
+        assert!(!others, "{rows}");
+    }
+}

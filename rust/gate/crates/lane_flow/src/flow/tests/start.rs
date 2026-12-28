@@ -87,6 +87,12 @@ fn made() -> TempDir {
     put(&root, &format!("{SPEC}/plan.md"), PLAN);
     put(&root, &format!("{SPEC}/spec.md"), SPEC_MD);
     put(&root, "a.txt", "a\n");
+    let month = format!("{}/2026-10.md", l7r_records::ledger::folder::DIR);
+    put(
+        &root,
+        &month,
+        &l7r_records::ledger::folder::head("2026-10", 1),
+    );
     // the gate's tools a stand-in that passes
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     l7r_gate_core::write_executable(&root.join(TOOL), "#!/bin/sh\nexit 0\n");

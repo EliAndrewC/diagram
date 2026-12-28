@@ -14,6 +14,11 @@ fn tree(tag: &str) -> TempDir {
     dir
 }
 
+fn with_ledger(dir: &TempDir) {
+    let at = format!("{}/2026-11.md", l7r_records::ledger::folder::DIR);
+    put(dir, &at, &l7r_records::ledger::folder::head("2026-11", 1));
+}
+
 #[test]
 fn the_hand_in_s_own_plan_review_row_is_written_into_its_tree() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
@@ -29,6 +34,11 @@ fn the_hand_in_s_own_plan_review_row_is_written_into_its_tree() {
         &dir.join("specs/open/features/900-flow"),
         &format!("{record}\n"),
     );
+    // a tree without the ledger, as a build from before the ledger's move finds it: said, no row written, so no mark either
+    let said = written(&dir, "900", &tasks, "");
+    has(&said, "no review ledger at ");
+    assert!(!dir.join(l7r_records::ledger::folder::DIR).exists());
+    with_ledger(&dir);
     assert_eq!(written(&dir, "900", &tasks, ""), "");
     let rows =
         l7r_records::ledger::folder::read(&dir.join(l7r_records::ledger::folder::DIR)).unwrap();

@@ -26,6 +26,12 @@ fn repo(tag: &str, passes: &str) -> TempDir {
     crate::held::init(&dir);
     tasks(&dir, "specs/open/features/900-flow", &["T02 two"]);
     put(&dir, ".git/check-passes.jsonl", passes);
+    let month = format!("{}/2026-10.md", l7r_records::ledger::folder::DIR);
+    put(
+        &dir,
+        &month,
+        &l7r_records::ledger::folder::head("2026-10", 1),
+    );
     dir
 }
 
@@ -45,6 +51,12 @@ fn an_old_pass_of_the_session_s_stops_its_filing_until_the_same_filing_carries_i
         &w.root,
         ".git/check-passes.jsonl",
         &pass("2026-11-01", "Judge this draft"),
+    );
+    let month = format!("{}/2026-10.md", l7r_records::ledger::folder::DIR);
+    put(
+        &w.root,
+        &month,
+        &l7r_records::ledger::folder::head("2026-10", 1),
     );
     tasks(&w.root, HOME, &["T77 filed"]);
     let (head, tip) = (w.rev("HEAD"), w.rev("refs/heads/staging"));

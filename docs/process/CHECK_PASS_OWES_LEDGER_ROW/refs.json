@@ -47,6 +47,14 @@
     },
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.no_ledger_no_write"
+    },
+    {
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
+    },
+    {
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
       "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
     },
     {
@@ -260,6 +268,18 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "S1923"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "S1926"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "S2096"
     },
     {
@@ -317,6 +337,10 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "502 T73"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "503 T67"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
@@ -540,6 +564,10 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "S1926"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
       "name": "S2096"
     },
     {
@@ -706,6 +734,14 @@
     },
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.no_ledger_no_write"
+    },
+    {
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
+    },
+    {
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
     },
     {
@@ -775,6 +811,14 @@
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/settle/tests.rs",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.no_ledger_no_write"
+    },
+    {
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/tests.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only"
     },
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/tests.rs",

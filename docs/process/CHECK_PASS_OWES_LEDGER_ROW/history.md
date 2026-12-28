@@ -138,3 +138,15 @@
 - **Taken**: `row_from_reply`: such a reply's row says `no verdict`, class `nothing`, as do the 33 older rows, put right once.
 - **Rejected**: the words sought anywhere in the reply, since one that rules on 16 of 17 blocks says so of the last.
 - **Reopens**: a row with a verdict over a reply that gives none, in an opening the reader does not know.
+
+## 2026-12-28: a hand-in writes its own passes' rows, and none where it finds no ledger (S1926)
+
+- **Weighed**: no further attempt: 503 T67's move and S1923's clearing dealt with where the rows stand, not with who writes them. On 2026-12-26 hand-ins
+  run on a build from before the ledger's move found none at the old path and wrote every pass since October there, 9,982 rows under
+  S1900's name alone. Two causes: an absent ledger was read as an empty one, and a standalone hand-in, whose records' directory carries
+  no feature number to trace, took every session's passes.
+- **Taken**: `no_ledger_no_write`, whichever of the build and the tree is the older; `own_tasks_only`, the writer held to the split its refusal
+  already asks.
+- **Rejected**: the old path read as well: a build from before a move cannot know the new one.
+- **Rejected**: the hand-in refused: its builder can mend neither the build nor the move, and the landing writes the rows it lacks.
+- **Reopens**: a ledger folder that a hand-in made anew, or a standalone hand-in's row for a pass of another task.

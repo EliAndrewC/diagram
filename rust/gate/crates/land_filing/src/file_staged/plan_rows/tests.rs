@@ -27,6 +27,12 @@ fn a_recorded_plan_review_of_no_open_task_is_written_into_the_clone_s_ledger() {
         "subject": "MODE 4: PLAN REVIEW of one task's section - feature 900-flow, task T01 (one)",
         "segment": 0, "wall": "5 s", "tokens": "1k in (0k cached) / 0.5k out"});
     put(&dir, ".git/check-passes.jsonl", &format!("{pass}\n"));
+    let month = format!("{}/2026-10.md", l7r_records::ledger::folder::DIR);
+    put(
+        &dir,
+        &month,
+        &l7r_records::ledger::folder::head("2026-10", 1),
+    );
     let record = serde_json::json!({"feature": "900-flow", "tasks": {"T01": {"verdict": "CLEAR", "reviewed": "2026-12-14"}}});
     l7r_records::features::testkit::review(
         &dir.join("specs/open/features/900-flow"),
