@@ -27,6 +27,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/also_elsewhere.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.held_elsewhere_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/also_elsewhere.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
@@ -208,6 +212,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/section_built.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/also.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
@@ -273,11 +278,19 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S151"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "S152"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "S945"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S962"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
@@ -366,6 +379,14 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "485 T66"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "485 T92"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "485 T94"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
@@ -949,6 +970,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "S962"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "S1053"
     },
     {
@@ -1403,6 +1428,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/also_elsewhere.rs",
+      "rule": "TASK_TICK_BRANCH.held_elsewhere_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/also_elsewhere.rs",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
@@ -1428,6 +1457,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/section_built.rs",
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/also.rs",
+      "rule": "TASK_TICK_BRANCH.held_elsewhere_refused"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",

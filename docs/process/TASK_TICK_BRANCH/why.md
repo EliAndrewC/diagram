@@ -28,6 +28,9 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   builder can leave it out; a close-out run elsewhere ticks by `make tick`. Where the ticks close their feature, its report is written into
   the same commit (`FEATURE_CLOSES_WITH_REPORT`'s). Two hand-ins ticking one `tasks.md` meet at the carry's rules as two edits
   of one file do, the pointer line a feature's first tick writes laid on each side so they differ in their boxes alone.
+- **`held_elsewhere_refused`: a box is not ticked under a builder at work on it.** That builder is told nothing, and builds on to a hand-in
+  that is refused. No builder can stop another, so the refusal gives the line that wakes the session, which stops one of the two. No
+  escape: instead, hand in without the task; it stays open until the session settles it.
 - **`hand_in_accounts_for_tasks`: a tick must not close work that was only filed.** The builder alone knows whether a hand-in finishes
   its task, so its message may say so, and a message with no such line finishes all it names, as nearly every hand-in does. The lines
   are not demanded: what a measurement leaves is asked by question 10 of its list, written from the two tasks that began this rule. A

@@ -4,6 +4,8 @@ A task is done when its box stands ticked on `develop`, ticked inside the hand-i
   rests close; one open under the ticked task it was built inside is owed it at once.
 - `tick_in_hand_in`: a hand-in ticks, in its one commit, each task it completes, builds inside (`ALSO=`, or a `Built here:` line of its
   plan section, CLEAR or owing no review) or closes out, every tick check asked but the landed check. A refused tick refuses the hand-in.
+- `held_elsewhere_refused`: a hand-in that names as built inside it a task another builder's tree holds is refused, with the line for its
+  report's FOR THE SESSION field.
 - `hand_in_accounts_for_tasks`: a hand-in completes each task it names, but where its message has a `Completes:` or `Leaves open:` line:
   then those a `Completes:` line names and no `Leaves open:` line does. No hand-in is refused for want of a line. A
   `Leaves open: T<n> -> T<m>` line is refused where no T<m> is an open task.

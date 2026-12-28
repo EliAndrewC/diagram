@@ -179,3 +179,13 @@
 - **Rejected**: no escape. The reading is by words (`owed ticks` anywhere in the line), so a task that mends how ticks are counted reads as one.
 - **Taken**: the brief refuses it before a tree is taken and prints the `make tick`; `SIZING_OK` passes a misread line.
 - **Reopens**: two `SIZING_OK` briefs of misread lines in a month: the reading is then too wide.
+
+## A task built inside a hand-in while another tree's builder works on it: ticked and told, or refused (2026-12-28, S962)
+
+- **Weighed**: a further attempt after S151, not enough because other: it refuses the line in a plan section at `make decide`, and
+  `ALSO=` is read at the hand-in alone. 485 T94 named 485 T92 so, and T92's builder went on in b3 for 13 minutes, its
+  whole task built twice.
+- **Rejected**: the tick made and a notice printed: the box is then ticked under a builder at work, and nothing holds the notice to be read.
+- **Rejected**: the runner ending the other builder by itself: its work may be the better or the further on, which the session judges.
+- **Taken**: `held_elsewhere_refused`. The work is handed in without the other task, whose line wakes the session to settle the two.
+- **Reopens**: a hand-in refused for a tree whose builder is gone, or a task built twice after its line stood in a report.

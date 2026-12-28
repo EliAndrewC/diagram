@@ -31,7 +31,7 @@ Each ask holds up every builder, so it has a row in `checks/builder-steps.json`;
 
 - `confirmed.rs`: work with no green `make builder-checks` over it. The hand-in tests, builds and checks nothing itself.
 - `light.rs`: code from a documentation tree.
-- `also_elsewhere.rs`: an `ALSO=` task of another feature that no tick could close.
+- `also_elsewhere.rs`: an `ALSO=` task that another builder's tree holds, or one of another feature that no tick could close.
 - `process_exits.rs`: a changed refusal or setting with no answer for its process decision.
 - `record.rs`: a measurement with no record.
 - `procedure.rs`: a procedure's task with questions unanswered.

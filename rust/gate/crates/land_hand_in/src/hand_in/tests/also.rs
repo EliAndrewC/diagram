@@ -7,6 +7,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_queue::builder_queue::policy::on_main::{self, At};
+use l7r_text::builder_pool;
 use serde_json::Value;
 
 use super::super::super::tests::has;
@@ -179,4 +180,43 @@ fn a_build_half_naming_another_feature_s_task_is_not_refused_for_it() {
     std::fs::write(&log, format!("{was}{brief}\n")).unwrap();
     let msg = l7r_gate_task_brief::builder_done::also("9001 T01: the work", "902:T87").unwrap();
     assert!(super::super::also_elsewhere::refused(&found_saying(&t01, &msg)).is_none());
+}
+
+// It would catch a task ticked under the builder at work on it in another tree (S962: 485 T94's `ALSO=T92` while b3 built 485 T92), of the
+// hand-in's own feature or another's, from a build half too; a refusal that names no holder or no way on; and a task of the hand-in's own
+// tree, or one no tree holds, refused with it.
+// Asserts TASK_TICK_BRANCH.held_elsewhere_refused.
+#[test]
+fn a_task_another_builder_s_tree_holds_is_refused_naming_the_tree_and_the_line_for_the_session() {
+    let (_dir, root, t01) = pool("also-held");
+    let common = root.join(".git");
+    let holds = |tree: &Path, feature: &str, tasks: &[&str]| builder_pool::Tree {
+        tree: tree.to_path_buf(),
+        feature: feature.to_owned(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        since: String::new(),
+    };
+    let trees = [
+        holds(&t01, "9001", &["T01"]),
+        holds(Path::new("/w/b3"), "9001", &["T03"]),
+        holds(Path::new("/w/b4"), "902", &["T87"]),
+    ];
+    builder_pool::write(&common, &trees).unwrap();
+    super::super::super::tests::layout::coordinator(&root);
+    put(&t01, "rust/a.rs", "fn a() {}\n");
+    let said =
+        |also: &str| l7r_gate_task_brief::builder_done::also("9001 T01: the work", also).unwrap();
+    let refused = |also: &str| {
+        super::super::also_elsewhere::refused(&found_saying(&t01, &said(also))).map(|r| r.stderr)
+    };
+    let whole = handed(&t01, &said("T03 902:T87"));
+    assert_eq!((whole.code, whole.stdout.as_str()), (2, ""));
+    has(&whole.stderr, "put its line in your report's FOR THE SESSION field:\n  9001 T03, held by /w/b3, is built in full by 9001 T01: make run-stop T=T03 F=9001 ");
+    has(&whole.stderr, "\n  902 T87, held by /w/b4, ");
+    assert_eq!(git(&root, &["for-each-ref", "refs/l7r/"]), "");
+    // its own tree's task, and one no tree holds
+    assert_eq!((refused("T01"), refused("T05")), (None, None));
+    let brief = serde_json::json!({"utc": "2026-12-25T00:00:01Z", "event": "brief", "tree": t01, "detail": "9001 T01", "kind": "build-half"});
+    std::fs::write(common.join("builder-pool.log"), format!("{brief}\n")).unwrap();
+    assert!(refused("T03").is_some());
 }

@@ -97,7 +97,8 @@
           "by_hand": "the session: tasks that make builder-next prints in the transcripts pass over with the words handed in by its repair, counted; 0 before the change, below 1 is a miss"
         }
       }
-    }
+    },
+    {"kind": "looks", "task": "S962", "rule": "held_elsewhere_refused", "past_cases": "caught 2 of 2, stopped 0 of 140", "figures": {"works": {"by_hand": "the look's reader: done lines of builder-pool.log since S962 reached develop whose also list names a task that another tree held then, each hold read from its take line to its release or done line; 2 of 142 from 2026-11-26 to 2026-12-28, above 0 is a miss", "no_command": "no command joins a done line's also list to the holds of the moment", "ongoing": true}, "unbroken": {"by_hand": "the look's reader: hand-ins refused with the words names a task another builder's tree holds, in the builders' transcripts, where the holding tree had no builder at work; 0 before the change, above 0 is a miss", "no_command": "a refusal's words stand in the transcripts alone, which no command counts by their text"}, "used": {"by_hand": "the look's reader: hand-ins refused with the words names a task another builder's tree holds, in the builders' transcripts; 0 before the change, below 1 at the third look is a miss", "no_command": "a refusal's words stand in the transcripts alone, which no command counts by their text"}}}
   ],
   "enforcement": [
     {
