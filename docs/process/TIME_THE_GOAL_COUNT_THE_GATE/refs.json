@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/builder/fix.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another -->"
+    },
+    {
       "file": "docs/process/hand-edit-checklist.md",
       "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
     },
@@ -96,6 +100,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/instructions/builder/fix.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history/01.md",
@@ -1668,6 +1673,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/instructions/builder/fix.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
+    },
     {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"

@@ -18,6 +18,10 @@
       "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.old_run_sends_no_signal -->"
     },
     {
+      "file": "docs/instructions/builder/fix.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
+    },
+    {
       "file": "docs/process/rust-code.md",
       "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code -->"
     },
@@ -233,6 +237,10 @@
     {
       "file": "docs/instructions/builder/fix.md",
       "rule": "TESTS_WRITTEN_WITH_CODE.old_run_sends_no_signal"
+    },
+    {
+      "file": "docs/instructions/builder/fix.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
     },
     {
       "file": "docs/process/rust-code.md",

@@ -317,14 +317,13 @@ fn a_refusal_opens_with_the_size_that_makes_the_change_no_small_one() {
     limit(&root, "50");
     plan_files(&dir, &plan);
     let decide = || run(&root, &["decide", "375", "T05"]).stderr;
-    assert_eq!(size_note(&root, false), "");
+    assert_eq!(size_note(&root), "");
     let said = decide();
     let begun = "decide: refused - T05: its section says small change, but nothing outside `specs/` is changed yet";
     assert!(said.starts_with(begun), "{said}");
     put(&root, "rust/a.rs", &code(20 + 49));
-    let small = size_note(&root, true);
-    assert!(small.starts_with("this tree changes 49 code lines ("));
-    assert!(small.ends_with(" under 50 (`small-change-lines`)"));
+    assert!(size_note(&root).starts_with("this tree changes 49 code lines ("));
+    assert!(size_note(&root).ends_with(" under 50 (`small-change-lines`)"));
     assert_eq!(not_small(&root, &plan), None);
     // the size once, and not in a tree of several tasks (below)
     let said = decide();
@@ -342,29 +341,6 @@ fn a_refusal_opens_with_the_size_that_makes_the_change_no_small_one() {
     write_pool(&root.join(".git"), &[]).unwrap();
     assert_eq!(not_small(&root, &plan), None);
     assert!(!decide().contains("code lines ("));
-}
-
-// Would catch: the form of a small change's section, which the fix builder's page no longer holds, not printed for work that may take it, code
-// or a page alone; one printed that the checks then refuse; and one printed where the size allows none or the section stands in it already.
-// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
-#[test]
-fn work_under_the_bound_is_given_the_form_of_its_section() {
-    let (root, _) = held("## T05 the well\n");
-    limit(&root, "50");
-    let form = "`**Small change.** <what changed and why>`\n`**Aims.** (1) <";
-    put(&root, "README.md", "a word\n");
-    let page = size_note(&root, false);
-    assert!(page.starts_with("this tree changes 0 code lines (") && page.contains(form));
-    put(&root, "rust/a.rs", &code(20 + 49));
-    let given = size_note(&root, false);
-    for part in [form, "`**Guard.** (4)", "`**Should take.** <"] {
-        assert!(given.contains(part), "{given}");
-    }
-    assert!(!size_note(&root, true).contains(form));
-    let decide = || run(&root, &["decide", "375", "T05"]).stderr;
-    assert!(decide().contains(form));
-    put(&root, "rust/a.rs", &code(20 + 50));
-    assert!(!size_note(&root, false).contains(form));
 }
 
 // Would catch: two tasks held for one tree judged by one section's word, so that a task whose own section claims nothing is asked nothing.

@@ -56,8 +56,7 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/hand-edit-checklist.md",
     "docs/process/question-lists/aim.md",
-    "docs/process/question-lists/checks.md",
-    "rust/gate/crates/checks/builder-steps.json"
+    "docs/process/question-lists/checks.md"
   ],
   "names": [
     {

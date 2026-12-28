@@ -369,10 +369,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     if !why.is_empty() {
         // the size first, since it is why the rest is asked
         let size = small::not_small(&top, &section);
-        let told = size
-            .is_none()
-            .then(|| size_told(&top, &section))
-            .unwrap_or_default();
+        let told = size.is_none().then(|| size_told(&top)).unwrap_or_default();
         let size = size.map_or_else(String::new, |s| format!("{lead}: {s}. "));
         return fail(format!("decide: refused - {size}{why}\n{told}"), 2);
     }
@@ -422,17 +419,16 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
                 .iter()
                 .map(|t| questions::change_note(&top, &dir, t))
                 .collect();
-            let also = size_told(&top, &section) + &delta_told(&dir, &section);
+            let also = size_told(&top) + &delta_told(&dir, &section);
             reply(text + "\n", settled + &tried + &also + &owed + kept, 0)
         }
         Err(why) => fail(why + "\n", 1),
     }
 }
 
-// What `make decide` says of the size of a builder's work, which settles whether it is reviewed; "" elsewhere and where nothing is changed.
-fn size_told(top: &Path, section: &str) -> String {
-    let size = checklist::builders(top)
-        .then(|| small::size_note(top, checklist::says_small_change(section)));
+// What `make decide` says of the size of a builder's work, which settles whether it is reviewed; "" elsewhere and for no code line.
+fn size_told(top: &Path) -> String {
+    let size = checklist::builders(top).then(|| small::size_note(top));
     let size = size.filter(|s| !s.is_empty());
     size.map_or_else(String::new, |s| format!("decide: {s}\n"))
 }
