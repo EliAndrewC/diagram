@@ -1,6 +1,6 @@
 // The repair a red already stands on: the entry of one `why` that shares a unit with the red, so that no second builder is sent
 // for it. It is an open one, or else one handed in since the snapshot was cut: a `done` line of the pool's log answers it with a
-// commit that `staging` holds, that the snapshot lacks and that nothing has ejected since. Reading only the open ones would send
+// commit that `staging` holds, that the snapshot lacks on git's own word and that nothing has ejected since. Reading only the open ones would send
 // a builder for work that is already on `staging`. The next snapshot holds that commit and judges it: where it is red again the
 // repair is one the snapshot holds, which joins nothing, and the red is filed.
 
@@ -44,7 +44,7 @@ pub(super) fn on(
         pool.iter()
             .filter(|l| l["event"] == "done" && l["repair_of"] == id)
             .filter_map(|l| l["commit"].as_str())
-            .any(|c| holds(c, STAGING) && !holds(c, s) && !ejected(c, &lane))
+            .any(|c| holds(c, STAGING) && crate::git::lacks(tree, s, c) && !ejected(c, &lane))
     };
     crate::repairs::read(common)
         .iter()
@@ -62,3 +62,6 @@ pub(super) fn on(
             said: format!("repair {id}, handed in on staging since this snapshot was cut"),
         })
 }
+
+#[cfg(test)]
+mod tests;

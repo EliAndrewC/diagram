@@ -9,7 +9,7 @@ use l7r_records::features::lookup::{home, Folder, Kind};
 use serde_json::Value;
 
 use super::{id_of, said, whole_header, Batch, Test};
-use crate::git::git;
+use crate::git::{git, lacks};
 use crate::log;
 
 // What an attempt ran at: the commit, the repairs and cures applied on it, and the change of it taken out.
@@ -112,11 +112,11 @@ fn ran(r: &Value) -> Option<Ran> {
 }
 
 impl Ran {
-    // Whether the run held the change `commit`.
-    fn held(&self, tree: &Path, commit: &str) -> bool {
-        let before = ["merge-base", "--is-ancestor", commit, &self.sha];
-        self.with.iter().any(|c| c == commit)
-            || self.without.as_deref() != Some(commit) && git(tree, &before).is_some()
+    // Whether the run did not hold the change `commit`, as far as git can say: where it gives no answer the failure is told, not passed over.
+    // PROCESS: RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone
+    fn lacked(&self, tree: &Path, commit: &str) -> bool {
+        self.with.iter().all(|c| c != commit)
+            && (self.without.as_deref() == Some(commit) || lacks(tree, &self.sha, commit))
     }
 }
 
@@ -143,7 +143,7 @@ pub(super) fn mended(
         let log = ["log", "--first-parent", "--no-renames", "--diff-filter=A"];
         let log = [&log[..], &["--format=%H", &span, "--", path]].concat();
         let closing = git(tree, &log).unwrap_or_default();
-        let lacked = closing.lines().find(|c| !ran.held(tree, c))?;
+        let lacked = closing.lines().find(|c| ran.lacked(tree, c))?;
         Some((id_of(path).to_owned(), lacked.to_owned()))
     })
 }

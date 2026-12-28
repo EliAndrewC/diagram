@@ -14,3 +14,16 @@ fn git_s_stdout_is_read_where_it_succeeded_and_the_clone_is_its_common_directory
     let tree = coordinator_of(common.parent().unwrap());
     assert_eq!(pool_tree(&common), tree);
 }
+
+// Would catch a git that gave no answer read as its word that the commit is missing.
+#[test]
+fn a_commit_is_lacked_only_where_git_says_so() {
+    let dir = repo("lane-git-lacks");
+    let one = ["commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", "later"];
+    let later = git(&dir, &one).unwrap();
+    let later = later.trim();
+    assert!(lacks(&dir, "HEAD", later));
+    assert!(!lacks(&dir, later, "HEAD"));
+    assert!(!lacks(&dir, "nosuch", later) && !lacks(&dir, "HEAD", "nosuch"));
+    assert!(!lacks(Path::new("/nosuch"), "HEAD", later));
+}

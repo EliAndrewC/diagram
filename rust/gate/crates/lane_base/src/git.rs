@@ -23,6 +23,15 @@ pub fn git(cwd: &Path, args: &[&str]) -> Option<String> {
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
 }
 
+// Whether `tip` lacks `commit`, on git's own word: false where git gave no answer, as for a commit it does not know, so that a git that
+// failed is never read as a commit that is missing.
+#[must_use]
+pub fn lacks(cwd: &Path, tip: &str, commit: &str) -> bool {
+    let ask = ["merge-base", "--is-ancestor", commit, tip];
+    let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(cwd).args(ask));
+    done.is_ok_and(|o| o.status.code() == Some(1))
+}
+
 // The tree whose task files say what the pool of builders has to do: the coordinator's. Never the common directory's parent, the
 // main checkout, whose `tasks.md` files lag behind the coordinator's filings.
 #[must_use]

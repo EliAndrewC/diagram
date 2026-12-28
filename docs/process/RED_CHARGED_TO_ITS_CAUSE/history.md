@@ -103,3 +103,14 @@
 - **Rejected**: `make develop-fix` run by promotion itself: which commit is the mend is a judgment.
 - **Taken**: `no_test_red_filed`, `limits_read_from_tree`, `standing_red_told_with_fix`.
 - **Reopens**: `develop` without code for over an hour while a change waited; or a task filed by `no_test_red_filed` open 24 hours after.
+
+## A git that gave no answer (2026-12-28, S2612)
+
+- **Weighed**: a further attempt after S2087, not enough because a plain bug: any failure of `git merge-base --is-ancestor` was read as "the run did not hold the mend", so a
+  failure was passed over with no task, though S2087 said such a case is filed. `red/stands.rs` read a red snapshot the same way. Read in the
+  code, then shown by a test at each site; not seen in the lane's log. Whether every site that asks so is changed, or those where the wrong answer loses something.
+- **Rejected**: every site: elsewhere no answer already leads to a refusal, a wait or a run more. In `waits.rs` "came after the revert" is
+  the answer that charges no sound dependent with a red, and three tests hold it.
+- **Rejected**: git asked again until it answers: a commit that is gone never answers, and the task filed costs less than a fault lost.
+- **Taken**: `failed_test_run_again_alone` and `mended_red_starts_no_builder` stand as they are. That a run lacks a commit is taken on git's own word alone.
+- **Reopens**: a failure passed over, or a red joined to a repair handed in since, whose run's commit git could not read.
