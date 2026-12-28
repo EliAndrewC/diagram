@@ -121,7 +121,7 @@ pub fn pass(w: &World) -> Result<String, String> {
     }
     let n = about.len();
     if n > 0 {
-        let prompt = format!("Fixes made by hand, or small changes, have landed with no reviewer: {n}. Judge each by itself, as its own MANIFEST says, and record its verdict before you open the next. Nobody answers you, and there is no second round.{prompt}");
+        let prompt = format!("Fixes made by hand, small changes, or changes of documents alone have landed with no reviewer: {n}. Judge each by itself, as its own MANIFEST says, and record its verdict before you open the next. Nobody answers you, and there is no second round.{prompt}");
         let more = [
             ("prompt", json!(prompt)),
             ("about", json!(about)),
