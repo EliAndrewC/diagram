@@ -22,7 +22,7 @@ use serde_json::{json, Value};
 //   - `arbiter`: the round arbiter's whole replies
 //   - `builder`, `review`: the builder's and the plan review's, else `handed in` and `CLEAR`
 //   - `runner`: fields laid over a step's clean replies, by the step's name, also where one call holds several steps;
-//     `leftOut: true` ends such a call's reply before that step, no entry for it
+//     `leftOut: true` ends such a call's reply before that step, no entry for it; `died: true` gives it no reply at all
 //
 // A call of several runner steps is recorded as a call a step, `whole` the prompt sent; `beside` names the calls it was started beside.
 //
@@ -454,14 +454,25 @@ fn a_resume_reruns_the_step_that_stopped() {
 // A runner that answers for some of its steps alone leaves the next with no result (524 T77, 2026-12-24: step 1 of 2 returned). The step
 // the stop names must rerun all the same, else the resume replays the stop from the cache. The drift bundle runs only where the triage
 // before it returned NONE, which its own call has to be told.
+// The stop says the runner left the step out, not that the agent died, and the prompt asks an entry of a step told to run nothing.
+// The runners that left one out had read a triage's NONE as nothing left to do, so the bundle's condition says that NONE makes it owed.
 #[test]
 fn a_resume_reruns_a_step_the_runner_left_out() {
     let left = json!({"leftOut": true});
     for step in ["drift1 bundle", "ledger", "record"] {
         let scene = json!({"runner": {step: [left]}});
-        let (result, _) = scene_run(&json!({}), "", &scene);
-        let named = result.contains("no reply") && result.ends_with(&format!("rerun: '{step}'"));
+        let (result, calls) = scene_run(&json!({}), "", &scene);
+        let why = " - the runner left this step out of its reply; last reply ";
+        let named = result.contains(why) && result.ends_with(&format!("rerun: '{step}'"));
         assert!(named, "{result}");
+        let shared = calls.iter().find(|c| c["label"] == "runner triage1 bundle");
+        let whole = shared.unwrap()["whole"].as_str().unwrap();
+        for asked in [
+            "every step up to the first that fails, one that says to run nothing included",
+            "Else, its \"NONE\" too, this step is owed.",
+        ] {
+            assert!(whole.contains(asked), "{whole}");
+        }
         let (result, calls) = scene_run(&json!({"rerun": step}), "", &scene);
         ends(&result, "; fallback none");
         let sent = prompt_of(&calls, &format!("runner {step}"));
@@ -471,6 +482,11 @@ fn a_resume_reruns_a_step_the_runner_left_out() {
         let told = sent.contains(before);
         assert_eq!(told, step == "drift1 bundle", "{sent}");
     }
+    // an agent that died gave no reply, which its stop still says
+    let scene = json!({"runner": {"ledger": [{"died": true}]}});
+    let (result, _) = scene_run(&json!({}), "", &scene);
+    let died = result.contains("no reply (the agent died or was skipped)");
+    assert!(died, "{result}");
     // stopped again in its own call, the next resume's number reaches it too
     let failed = json!({"ok": false, "line": "refused - x"});
     let scene = json!({"runner": {"drift1 bundle": [left, failed]}});

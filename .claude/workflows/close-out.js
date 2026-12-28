@@ -244,14 +244,17 @@ const said = r => {
 // Each keeps its name and its result, in its own place of the list returned; the runner stops at the first that fails, those after it
 // null. A RESUME RERUNS ONE BY NAME: the saved call failed at a step holds the good results before it, so its prompt is sent as it was,
 // and a second call, the step's `RERUN:` line in it, takes that step and those after it. A bundle's step that ran clean is rerun
-// too, since a judge that judged nothing stops by its name. A step the runner LEFT OUT of its reply has no result and stops the call all
-// the same, so it is rerun like one that failed (S1422: 524 T77's resume replayed such a stop from the cache). A step rerun by itself that
-// hangs on what the step before returned is told it, that step being in another call.
+// too, since a judge that judged nothing stops by its name. A step the runner LEFT OUT of its reply is a failed one, its
+// line saying so (S2071), and is rerun like any other (S1422: 524 T77's resume replayed such a stop from the cache). A step rerun by
+// itself that hangs on what the step before returned is told it, that step being in another call.
 const SKIPPED = 'SKIPPED'
+// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.order_is_code
+// Not null, which says the agent died: here it replied.
+const LEFT_OUT = { ok: false, line: 'the runner left this step out of its reply' }
 const runAll = async (steps, phase) => {
   const out = steps.map(() => null)
   const told = ([step, body], i) => {
-    const before = i && /^Only where the step before returned /.test(body) ? out[i - 1] : null
+    const before = i && /^Where the step before returned /.test(body) ? out[i - 1] : null
     return [step, before ? `${body}\nThe step before was run already and returned: "${`${before.line || ''} ${before.text || ''}`.trim()}"` : body]
   }
   const reran = new Set()
@@ -265,10 +268,10 @@ const runAll = async (steps, phase) => {
     } else {
       const names = left.map(([step]) => step).join(' + ')
       const each = left.map(([step, body], i) => `STEP ${i + 1}: ${step}\n${body}${!i && listed ? `\nRERUN: ${listed.entry} (485 T157)` : ''}`)
-      const prompt = `${HEAD} ${names}\nTREE=${TREE}\n${left.length} steps, each run and reported as your file says of one, in this order; the first that fails ends them, those after it not run. Return one entry in \`parts\` for each step you ran, its number in \`step\` and its fields as that step asks.\n\n${each.join('\n\n')}`
+      const prompt = `${HEAD} ${names}\nTREE=${TREE}\n${left.length} steps, each run and reported as your file says of one, in this order; the first that fails ends them, those after it not run. Return one entry in \`parts\` for every step up to the first that fails, one that says to run nothing included, its number in \`step\` and its fields as that step asks.\n\n${each.join('\n\n')}`
       const opts = { label: `runner ${names}`, phase, schema: PARTS }
       const r = await typed('close-out-runner', prompt, opts, () => agent(prompt, { agentType: 'close-out-runner', ...opts }))
-      left.forEach((_, i) => { out[from + i] = (r && (r.parts || []).find(p => p.step === i + 1)) || null })
+      left.forEach((_, i) => { out[from + i] = r ? (r.parts || []).find(p => p.step === i + 1) || LEFT_OUT : null })
     }
     bad = out.findIndex(failed)
     const last = bad < 0 ? steps.length - 1 : bad
@@ -805,8 +808,10 @@ const driftBundle = pass => [`drift${pass} bundle`, `Run: cd ${TREE} && make cla
 const claimsRead = async (pass, format) => {
   const phase = format ? 'Format' : 'Claims'
   const [name, body, n] = driftBundle(pass)
-  // a triage owed is recorded before the ident's claims are bundled, as the claims it names go to that bundle
-  const ifNone = [name, `Only where the step before returned "NONE"; else run nothing, ok true and line "${SKIPPED}". ${body}`, n]
+  // a triage owed is recorded before the ident's claims are bundled, as the claims it names go to that bundle. The condition names the
+  // case that skips: worded `Only where the step before returned "NONE"; else run nothing`, 3 runners of 29 took the NONE for nothing left
+  // to do, and neither ran nor reported this step (S2071: 524 T48, T51 twice)
+  const ifNone = [name, `Where the step before returned "BUNDLE", run nothing: ok true, line "${SKIPPED}". Else, its "NONE" too, this step is owed. ${body}`, n]
   const first = await stepsOf([...(format ? [format.bundle] : []), triageBundle(pass), ifNone], phase)
   if (first.stop) return first
   const [cb0, tb, fb] = [...first.got].reverse()

@@ -34,11 +34,12 @@ const dry = async ({ args, failType, scene }) => {
         const parts = []
         for (const [, n, step, body] of prompt.matchAll(/^STEP (\d+): (.*)\n([^]*?)(?=\n\nSTEP \d+: |$(?![^]))/gm)) {
           const before = parts.length ? parts[parts.length - 1].line : ''
-          if (/^Only where the step before returned "NONE"/.test(body) && before !== 'NONE' && !/TRIAGE=/.test(before + parts[parts.length - 1].text)) {
+          if (/^Where the step before returned "BUNDLE", run nothing/.test(body) && before !== 'NONE' && !/TRIAGE=/.test(before + parts[parts.length - 1].text)) {
             parts.push({ step: Number(n), label: step, ok: true, line: 'SKIPPED', prompt: '', path: '', text: '', count: 0 })
             continue
           }
           const over = next((scene.runner || {})[step], {})
+          if (over.died) return null
           if (over.leftOut) break
           calls.push({ ...call, label: `runner ${step}`, prompt: `${prompt.match(/^TREE=.*$/m)[0]}\n${body}` })
           parts.push({ step: Number(n), label: step, ok: true, line: 'NONE', prompt: 'p', path: '/t', text: 'sha', count: 0, ...over })

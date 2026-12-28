@@ -176,3 +176,15 @@
 - **Taken**: `order_is_code`, its sort step now `make procedure-sort`, on the record's own reading. 1 of 3 findings of 526 T07's
   close-out had been classed two ways, and its record refused (524 T58).
 - **Reopens**: a finding the sort gives as new ground that `make procedure-close` refuses as old.
+
+## Why a runner left a step out, and what its stop says (2026-12-28, S2071)
+
+- **Weighed**: a further attempt after S1422, not enough because it mended the resume and left the step still left out. In the saved calls
+  every step told to run nothing had its entry, 60 of 60; the 3 left out were drift bundles owed after a triage's `NONE`, 3 of 29 (524 T48,
+  T51 twice), which the runner neither ran nor reported.
+- **Rejected**: asking an entry of every step alone: a runner that misread the condition would then write `SKIPPED`, which the script mends at
+  the cost of one more call.
+- **Rejected**: the script asking for the bundle in a call of its own each time: one more runner after every such triage, to spare 3 of 29.
+- **Taken**: `order_is_code` as it stands. The bundle's condition names the case that skips it and says a `NONE` makes it owed; the prompt
+  asks an entry of every step up to the first that fails; and a step left out stops as a failed one, its line saying so.
+- **Reopens**: a runner that leaves a step out under the new words.
