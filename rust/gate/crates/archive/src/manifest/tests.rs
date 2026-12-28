@@ -303,7 +303,10 @@ fn a_dead_page_keeps_the_caches_text_and_a_blocked_url_or_a_bad_table_is_refused
         false,
     )
     .unwrap();
-    assert_eq!(dead["outcome"], "unreachable");
+    assert_eq!(
+        [&dead["outcome"], &dead["held"], &dead["reason"]],
+        ["pending-upload", "unreachable", "not pushed yet"]
+    );
     let first = dead["first"].as_str().unwrap();
     assert_eq!(
         std::fs::read_to_string(store.dir.join(first).join("page-cache-text.txt")).unwrap(),
@@ -393,6 +396,15 @@ fn a_sync_whose_push_is_refused_or_whose_row_will_not_read_fails() {
     table(&w, &json!({"new.pdf": {"keys": ["src-a"]}}));
     let err = sync_gm_copies(&w.root, &store).unwrap_err();
     assert_eq!(err.kind, "RuntimeError");
+    // a copy that is not pushed is named in no row; the next sync names it
+    let a = || read_row(&w.root, "https://e.org/a").unwrap()["outcome"].clone();
+    assert_eq!(a(), "partial");
+    git(
+        &store.dir,
+        &["remote", "set-url", "origin", &w.remote.to_string_lossy()],
+    );
+    sync_gm_copies(&w.root, &store).unwrap();
+    assert_eq!(a(), "archived-gm-copy");
     write_row(
         &w.root,
         "https://e.org/z",
@@ -485,12 +497,7 @@ fn an_earlier_copy_stands_when_the_page_cannot_be_had_again() {
     };
     let row = archive_url(&w.root, url, &who, &mut Fake::default(), &w.store(), false).unwrap();
     assert_eq!(
-        [
-            &row["outcome"],
-            &row["path"],
-            &row["keys"],
-            &row["captured"]
-        ],
+        [&row["held"], &row["path"], &row["keys"], &row["captured"]],
         [
             &json!("archived"),
             &json!("e1/x/t"),
@@ -561,7 +568,7 @@ fn a_bot_check_archived_as_a_copy_does_not_stand() {
     )
     .unwrap();
     assert_eq!(
-        [&row["outcome"], &row["path"], &row["first"]],
+        [&row["held"], &row["path"], &row["first"]],
         [&json!("unreachable"), &json!(""), &json!("")]
     );
 }
@@ -605,12 +612,48 @@ fn a_snapshots_own_bytes_are_the_copy_where_its_text_was_a_notice() {
     write_row(&w.root, url, &old("archived-earlier-snapshot")).unwrap();
     let mut gone = Fake::default();
     let row = archive_url(&w.root, url, &Cited::default(), &mut gone, &store, false).unwrap();
-    assert_eq!(row["outcome"], "archived-earlier-snapshot");
-    assert_eq!([&row["captured"], &row["reason"]], ["2026-12-25", "gone"]);
+    assert_eq!(row["held"], "archived-earlier-snapshot");
+    assert_eq!(
+        [&row["captured"], &row["held_reason"]],
+        ["2026-12-25", "gone"]
+    );
     assert_eq!(row["sha256"], "abc");
     let path = row["path"].as_str().unwrap();
     assert_ne!(path, "e2/x/old");
     assert_eq!(row["first"], path);
     let text = std::fs::read_to_string(store.dir.join(path).join("text.txt")).unwrap();
     assert_eq!(text, "the entry");
+}
+
+// Catches a waiting copy lost to a later fetch that failed, a settled row that no longer says why its page could not be had, and a
+// waiting row that the GM's copy does not reach.
+#[test]
+fn a_waiting_row_keeps_its_copy_its_reason_and_takes_the_gms_copy() {
+    let w = World::new("manifest-waiting");
+    let store = w.store();
+    let url = "https://e.org/w";
+    let mut row = json!({"url": url, "keys": ["src-a"], "outcome": "pending-upload", "held": "archived", "held_reason": "", "held_since": "2026-12-01", "path": "e1/x/t", "captured": "2026-11-01", "reason": "not pushed yet"});
+    write_row(&w.root, url, &row).unwrap();
+    let mut gone = Fake::default();
+    let again = archive_url(&w.root, url, &Cited::default(), &mut gone, &store, false).unwrap();
+    assert_eq!(
+        [&again["held"], &again["path"], &again["captured"]],
+        ["archived", "e1/x/t", "2026-11-01"]
+    );
+    assert_ne!(again["held_since"], "2026-12-01");
+    row["held"] = json!("unreachable");
+    row["held_reason"] = json!("HTTP 404");
+    write_row(&w.root, url, &row).unwrap();
+    assert_eq!(settle(&w.root).unwrap(), 1);
+    let settled = json!({"url": url, "keys": ["src-a"], "outcome": "unreachable", "path": "e1/x/t", "captured": "2026-11-01", "reason": "HTTP 404"});
+    assert_eq!(Value::Object(read_row(&w.root, url).unwrap()), settled);
+    write_row(&w.root, url, &row).unwrap();
+    table(&w, &json!({"g.pdf": {"keys": ["src-a"]}}));
+    std::fs::write(w.gm.join("g.pdf"), b"x").unwrap();
+    sync_gm_copies(&w.root, &store).unwrap();
+    let row = read_row(&w.root, url).unwrap();
+    assert_eq!(
+        [&row["outcome"], &row["held"]],
+        ["pending-upload", "archived-gm-copy"]
+    );
 }

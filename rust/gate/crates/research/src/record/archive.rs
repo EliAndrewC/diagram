@@ -287,6 +287,11 @@ pub fn error_page(row: &Value) -> bool {
             .is_some_and(|r| BARE_STATUS.is_match(r).unwrap_or(false))
 }
 
+// When a pending row began to wait: `held_since`, or the capture's date in a row written before there was one.
+fn waiting_since(row: &Value) -> Option<&Value> {
+    row.get("held_since").or_else(|| row.get("captured"))
+}
+
 // A row answers for its URL: any outcome of [`OUTCOMES`], a pending upload only for `PENDING_DAYS`, an [`error_page`] never; `today` is
 // `YYYY-MM-DD`.
 //
@@ -300,10 +305,8 @@ pub fn covered(row: &Value, today: &str) -> Result<bool> {
                 .and_then(Value::as_str)
                 .is_some_and(|o| OUTCOMES.contains(&o)));
     }
-    let captured = row
-        .get("captured")
-        .ok_or_else(|| Error::new("KeyError", "'captured'"))?;
-    Ok(iso_day(today)? - iso_day(&first10(captured))? <= PENDING_DAYS)
+    let since = waiting_since(row).ok_or_else(|| Error::new("KeyError", "'captured'"))?;
+    Ok(iso_day(today)? - iso_day(&first10(since))? <= PENDING_DAYS)
 }
 
 // What a row that [`covered`] refuses holds, in the refusal's words.
@@ -315,7 +318,7 @@ fn uncovered_state(row: &Value) -> String {
         None => "a manifest row with no outcome".to_owned(),
         Some(o) if o == "pending-upload" => format!(
             "its upload pending since {}",
-            row.get("captured").map_or_else(String::new, first10)
+            waiting_since(row).map_or_else(String::new, first10)
         ),
         Some(o) => format!("a manifest row of unknown outcome {o}"),
     }

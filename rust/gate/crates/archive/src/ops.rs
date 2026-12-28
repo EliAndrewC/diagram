@@ -25,7 +25,8 @@ use serde_json::{json, Map, Value};
 use crate::backfill::{lane, lanes, Lane};
 use crate::fetch::Client;
 use crate::manifest::{
-    archive_url, gm_table, load_row, manifest_dir, place_gm, research, row_files, settle, LOCK_WAIT,
+    archive_url, gm_table, load_row, manifest_dir, place_gm, push_settled, research, row_files,
+    LOCK_WAIT,
 };
 use crate::store::Archive;
 use crate::{Error, Result};
@@ -666,10 +667,7 @@ pub fn consulted(root: &Path, limit: i64, workers: i64, reach: &Reach<'_>) -> Re
     if let Some(e) = first_error.lock().ok().and_then(|mut f| f.take()) {
         return Err(e);
     }
-    let failure = {
-        let _held = store.locked(LOCK_WAIT)?;
-        store.push()?
-    };
+    let failure = push_settled(root, store)?;
     if !failure.is_empty() {
         (reach.say)(&format!(
             "archive: the final push failed - {failure}; the captures wait in {}",
@@ -677,7 +675,6 @@ pub fn consulted(root: &Path, limit: i64, workers: i64, reach: &Reach<'_>) -> Re
         ));
         return Ok(1);
     }
-    settle(root)?;
     Ok(0)
 }
 

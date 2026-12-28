@@ -13,3 +13,11 @@
 - **Reopens**: the archive given up.
 - **Measurements**: the archive's rows
   - `2026-12-26T12-50-31Z`: 7,401
+
+## A copy counts once it is pushed (2026-12-28, S2008)
+
+- **Weighed**: a row called archived when its copy is committed on this machine, against one that waits until the push goes through.
+- **Taken**: the second, for `every_page`: a run of `make archive-sources` writes each row `pending-upload` and settles them after its push.
+  The next run pushes what waits before it fetches.
+- **Rejected**: a push after every page, since a run takes hundreds and pushes them by the batch.
+- **Reopens**: a row that says archived with no copy in the private repository, or one left waiting for good.

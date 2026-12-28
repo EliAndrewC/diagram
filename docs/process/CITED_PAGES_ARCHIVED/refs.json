@@ -1,10 +1,17 @@
 {
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
-  "citations": [],
+  "citations": [
+    {
+      "file": "rust/gate/crates/archive/src/backfill.rs",
+      "citation": "// PROCESS: CITED_PAGES_ARCHIVED.every_page"
+    }
+  ],
   "named_by": [
     "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
     "docs/process/CITATION_QUOTES_ITS_SOURCE/refs.json",
-    "research/downloads.md"
+    "research/downloads.md",
+    "rust/gate/crates/archive/src/backfill.rs",
+    "rust/gate/crates/archive/src/backfill/tests.rs"
   ],
   "names": [
     {
@@ -16,8 +23,24 @@
       "name": "S1900"
     },
     {
+      "file": "docs/process/CITED_PAGES_ARCHIVED/history.md",
+      "name": "S2008"
+    },
+    {
+      "file": "docs/process/CITED_PAGES_ARCHIVED/ident.json",
+      "name": "research/archive"
+    },
+    {
+      "file": "docs/process/CITED_PAGES_ARCHIVED/ident.json",
+      "name": "rust/gate/crates/archive/src/backfill/tests.rs"
+    },
+    {
       "file": "docs/process/CITED_PAGES_ARCHIVED/ident.json",
       "name": "rust/gate/crates/research/src/record/archive.rs"
+    },
+    {
+      "file": "docs/process/CITED_PAGES_ARCHIVED/ident.json",
+      "name": "S2008"
     },
     {
       "file": "docs/process/CITED_PAGES_ARCHIVED/measurements/results/2026-12-26T12-50-31Z/commands.txt",
@@ -32,6 +55,14 @@
     {
       "file": "research/downloads.md",
       "rule": "CITED_PAGES_ARCHIVED.kept_private"
+    },
+    {
+      "file": "rust/gate/crates/archive/src/backfill.rs",
+      "rule": "CITED_PAGES_ARCHIVED.every_page"
+    },
+    {
+      "file": "rust/gate/crates/archive/src/backfill/tests.rs",
+      "rule": "CITED_PAGES_ARCHIVED.every_page"
     }
   ]
 }

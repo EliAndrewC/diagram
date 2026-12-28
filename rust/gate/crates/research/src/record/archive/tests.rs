@@ -96,6 +96,10 @@ fn a_row_covers_its_url_and_names_its_copy() {
     let pending = json!({"outcome": "pending-upload", "captured": "2026-11-01T00:00"});
     assert!(covered(&pending, "2026-11-08").unwrap());
     assert!(!covered(&pending, "2026-11-09").unwrap());
+    // an old copy whose upload began to wait lately is counted from the wait
+    let lately = json!({"outcome": "pending-upload", "captured": "2026-01-01", "held_since": "2026-11-01T00:00"});
+    assert!(covered(&lately, "2026-11-08").unwrap());
+    assert!(!covered(&lately, "2026-11-09").unwrap());
     assert!(!covered(&json!({"outcome": "weird"}), "2026-01-01").unwrap());
     assert!(covered(&json!({"outcome": "partial"}), "2026-01-01").unwrap());
     let held = json!({"outcome": "partial", "reason": "HTTP 403: the page cache's text is kept"});

@@ -270,11 +270,11 @@ fn strings(v: &[String]) -> Value {
     json!(v)
 }
 
-// What came of a capture: its directory (none where it had no files), the GM's copies placed, and git's complaint where the push failed.
+// What came of a capture: its directory (none where it had no files), the GM's copies placed, and why it is not pushed (empty where it is).
 struct Landed<'a> {
     rel: Option<&'a str>,
     gm_paths: Vec<String>,
-    failure: &'a str,
+    waits: &'a str,
 }
 
 // The page a row's capture truly holds in its served bytes where its text is a [`stand_in`]: a capture of those bytes, with the text read
@@ -331,7 +331,8 @@ fn drop_stand_ins(url: &str, row: &mut Map<String, Value>, archive: &Path) -> bo
 }
 
 // The URL's row after a capture. Where the capture brought no files, the old row's path stays; its first capture and its copies always
-// do. A capture whose push failed is `pending-upload`, its real outcome under `held` until [`settle`] puts it back.
+// do. A capture not pushed, or whose push failed, is `pending-upload` since `held_since`, its real outcome under `held` and its reason under
+// `held_reason` until [`restore`] puts them back.
 fn row_of(
     url: &str,
     who: &Cited,
@@ -368,18 +369,32 @@ fn row_of(
     row.insert("final_url".into(), json!(text_of(&got.record, "final_url")));
     row.insert("reason".into(), json!(got.reason));
     row.insert("gm_copies".into(), json!(gm));
-    if !landed.failure.is_empty() {
+    if !landed.waits.is_empty() {
         row.insert("held".into(), json!(got.outcome));
+        row.insert("held_reason".into(), json!(got.reason));
+        row.insert("held_since".into(), json!(now_iso()));
         row.insert("outcome".into(), json!("pending-upload"));
-        row.insert(
-            "reason".into(),
-            json!(format!("push failed: {}", landed.failure)),
-        );
+        row.insert("reason".into(), json!(landed.waits));
     }
     row
 }
 
-// Archives one cited URL with the GM's files for its keys, writes its row, and pushes where `push` asks. Returns the row.
+// Gives a row that waits for its upload its real outcome and reason back. Returns whether it waited.
+fn restore(row: &mut Map<String, Value>) -> bool {
+    let waits = row.get("outcome").and_then(Value::as_str) == Some("pending-upload")
+        && row.get("held").is_some_and(truthy);
+    if waits {
+        let outcome = row.shift_remove("held").unwrap_or_default();
+        let reason = row.shift_remove("held_reason").unwrap_or(json!(""));
+        row.shift_remove("held_since");
+        row.insert("outcome".into(), outcome);
+        row.insert("reason".into(), reason);
+    }
+    waits
+}
+
+// Archives one cited URL with the GM's files for its keys, writes its row, and pushes where `push` asks. A row not pushed waits for the
+// caller's [`push_settled`]. Returns the row.
 //
 // # Errors
 // A blocked URL, the GM's table, the lock, a write or a commit.
@@ -425,6 +440,8 @@ pub fn archive_from(
     mine.dedup();
     let cache = l7r_gate_research::pages::cached(&store.home, &url, CACHE_ANY_AGE_DAYS, false)?;
     let mut old = read_row(root, &url).unwrap_or_default();
+    // a copy that still waits for its upload is an earlier copy as much as any
+    restore(&mut old);
     let behind = page_behind(&old, &store.dir);
     let walled = drop_stand_ins(&url, &mut old, &store.dir);
     let mut got = viewer::capture(
@@ -457,7 +474,7 @@ pub fn archive_from(
     record.insert("outcome".into(), json!(got.outcome));
     record.insert("parts".into(), Value::Object(parts));
     let mut gm_paths: Vec<String> = Vec::new();
-    let failure = {
+    let waits = {
         let _held = store.locked(LOCK_WAIT)?;
         store.ensure()?;
         if !files.is_empty() {
@@ -474,10 +491,11 @@ pub fn archive_from(
                 gm_paths.push(p);
             }
         }
-        if push {
-            store.push()?
-        } else {
-            String::new()
+        let failure = if push { store.push()? } else { String::new() };
+        match (push, failure.is_empty()) {
+            (true, true) => String::new(),
+            (true, false) => format!("push failed: {failure}"),
+            (false, _) => "not pushed yet".to_owned(),
         }
     };
     let had = |k: &str| old.get(k).map_or_else(String::new, py_str);
@@ -498,7 +516,7 @@ pub fn archive_from(
     let landed = Landed {
         rel: (!files.is_empty() && !stands).then_some(rel.as_str()),
         gm_paths,
-        failure: &failure,
+        waits: &waits,
     };
     let mut row = row_of(&url, who, &got, &landed, &old);
     if stands {
@@ -511,12 +529,12 @@ pub fn archive_from(
     Ok(row)
 }
 
-// Copies every GM file that the table matches to a key into the archive, and names it in every row of that key; nothing is fetched. A row
-// whose live fetch left it `partial` or `unreachable` becomes `archived-gm-copy`. Returns the number of changes, in which a row
+// Copies every GM file that the table matches to a key into the archive, pushes, and names it in every row of that key; nothing is
+// fetched. A row whose live fetch left it `partial` or `unreachable` becomes `archived-gm-copy`. Returns the number of changes, in which a row
 // changed for two keys counts twice.
 //
 // # Errors
-// A row or the table that will not read, the lock, a copy; a failed push (`RuntimeError`), when the rows are written already.
+// A row or the table that will not read, the lock, a copy; a failed push (`RuntimeError`), when no row is written.
 pub fn sync_gm_copies(root: &Path, store: &Archive) -> Result<usize> {
     let copies = gm_copies(root)?;
     let table = gm_table(root)?;
@@ -524,47 +542,19 @@ pub fn sync_gm_copies(root: &Path, store: &Archive) -> Result<usize> {
         .iter()
         .map(|p| load_row(p))
         .collect::<Result<_>>()?;
-    let mut changed = 0;
+    let mut placed: Vec<(String, Vec<String>)> = Vec::new();
     let failure = {
         let _held = store.locked(LOCK_WAIT)?;
         store.ensure()?;
-        for (key, names) in &copies {
+        for (key, names) in copies {
             let mut paths = Vec::new();
-            for name in names {
+            for name in &names {
                 let p = place_gm(store, name, table.get(name).unwrap_or(&Value::Null))?;
                 if !p.is_empty() {
                     paths.push(p);
                 }
             }
-            for row in &mut rows {
-                let keyed = row
-                    .get("keys")
-                    .and_then(Value::as_array)
-                    .is_some_and(|ks| ks.iter().any(|k| py_str(k) == *key));
-                if !keyed || paths.is_empty() {
-                    continue;
-                }
-                let before = row.clone();
-                let mut gm: Vec<String> = row
-                    .get("gm_copies")
-                    .and_then(Value::as_array)
-                    .map(|a| a.iter().map(py_str).collect())
-                    .unwrap_or_default();
-                gm.extend(paths.iter().cloned());
-                gm.sort();
-                gm.dedup();
-                row["gm_copies"] = json!(gm);
-                let outcome = row
-                    .get("outcome")
-                    .ok_or_else(|| Error::new("KeyError", "'outcome'"))?;
-                if matches!(outcome.as_str(), Some("partial" | "unreachable")) {
-                    row["outcome"] = json!("archived-gm-copy");
-                }
-                if *row != before {
-                    write_row(root, &py_str(&row["url"]), row)?;
-                    changed += 1;
-                }
-            }
+            placed.push((key, paths));
         }
         store.push()?
     };
@@ -574,7 +564,48 @@ pub fn sync_gm_copies(root: &Path, store: &Archive) -> Result<usize> {
             format!("the GM's copies are committed but the push failed: {failure}"),
         ));
     }
+    let mut changed = 0;
+    for (key, paths) in &placed {
+        for row in &mut rows {
+            changed += usize::from(name_copies(root, row, key, paths)?);
+        }
+    }
     Ok(changed)
+}
+
+// Names the GM's copies at `paths` in a row that `key` cites. Returns whether the row changed.
+fn name_copies(root: &Path, row: &mut Value, key: &str, paths: &[String]) -> Result<bool> {
+    let keyed = row
+        .get("keys")
+        .and_then(Value::as_array)
+        .is_some_and(|ks| ks.iter().any(|k| py_str(k) == key));
+    if !keyed || paths.is_empty() {
+        return Ok(false);
+    }
+    let before = row.clone();
+    let mut gm: Vec<String> = row
+        .get("gm_copies")
+        .and_then(Value::as_array)
+        .map(|a| a.iter().map(py_str).collect())
+        .unwrap_or_default();
+    gm.extend(paths.iter().cloned());
+    gm.sort();
+    gm.dedup();
+    row["gm_copies"] = json!(gm);
+    // a row that waits for its upload has its own outcome under `held`
+    let waits = row.get("held").is_some_and(truthy);
+    let at = if waits { "held" } else { "outcome" };
+    let outcome = row
+        .get(at)
+        .ok_or_else(|| Error::new("KeyError", "'outcome'"))?;
+    if matches!(outcome.as_str(), Some("partial" | "unreachable")) {
+        row[at] = json!("archived-gm-copy");
+    }
+    if *row == before {
+        return Ok(false);
+    }
+    write_row(root, &py_str(&row["url"]), row)?;
+    Ok(true)
 }
 
 // Every cited URL that has no row, whose row still waits for its upload, or whose row calls a viewer a copy ([`viewer::passed_for_copy`]).
@@ -596,6 +627,20 @@ pub fn owed(root: &Path) -> Result<Vec<(String, Cited)>> {
         .collect())
 }
 
+// Pushes the archive and, where that goes through, settles the rows that waited for it. Returns git's complaint, empty where it went.
+// Both stand under one lock: a capture is committed under it before its row is written, so every row met waiting here was in the push.
+//
+// # Errors
+// The lock, git, or a row that will not settle.
+pub fn push_settled(root: &Path, store: &Archive) -> Result<String> {
+    let _held = store.locked(LOCK_WAIT)?;
+    let failure = store.push()?;
+    if failure.is_empty() {
+        settle(root)?;
+    }
+    Ok(failure)
+}
+
 // Gives the rows that waited for an upload their real outcome back; called once a push has gone through. Returns their number.
 //
 // # Errors
@@ -604,13 +649,7 @@ pub fn settle(root: &Path) -> Result<usize> {
     let mut n = 0;
     for path in row_files(root) {
         let mut row = load_row(&path)?;
-        let held = row.get("held").filter(|v| truthy(v)).is_some();
-        if row.get("outcome").and_then(Value::as_str) == Some("pending-upload") && held {
-            if let Value::Object(m) = &mut row {
-                let held = m.shift_remove("held").unwrap_or(Value::Null);
-                m.insert("outcome".into(), held);
-                m.insert("reason".into(), json!(""));
-            }
+        if row.as_object_mut().is_some_and(restore) {
             write_row(root, &py_str(&row["url"]), &row)?;
             n += 1;
         }

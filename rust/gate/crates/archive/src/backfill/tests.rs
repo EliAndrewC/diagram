@@ -4,6 +4,7 @@ use std::sync::Mutex;
 
 use super::{backfill, lane, lanes, Lane};
 use crate::fetch::Client;
+use crate::manifest::{owed, read_row};
 use crate::testkit::{Fake, World};
 use crate::Error;
 
@@ -31,6 +32,7 @@ fn every_url_of_a_host_is_in_one_lane() {
     assert_eq!(lanes(&urls, 9).len(), 3);
 }
 
+// Asserts CITED_PAGES_ARCHIVED.every_page.
 #[test]
 fn a_lane_archives_its_urls_recycles_its_browser_and_pushes_past_the_limit() {
     let w = World::new("backfill-lane");
@@ -60,7 +62,7 @@ fn a_lane_archives_its_urls_recycles_its_browser_and_pushes_past_the_limit() {
         say: &say,
     };
     let rows = lane(&how, &urls[..1], &store).unwrap();
-    assert_eq!(rows[0]["outcome"], "unreachable");
+    assert_eq!(rows[0]["held"], "unreachable");
     assert_eq!(
         said.lock().unwrap()[0],
         format!("{:26} https://e.org/n0", "unreachable")
@@ -100,6 +102,7 @@ fn a_lane_archives_its_urls_recycles_its_browser_and_pushes_past_the_limit() {
     assert!(lane(&broken, &urls[..0], &store).is_err());
 }
 
+// Asserts CITED_PAGES_ARCHIVED.every_page.
 #[test]
 fn the_backfill_runs_its_lanes_pushes_settles_and_reports() {
     let w = World::new("backfill-all");
@@ -158,4 +161,53 @@ fn the_backfill_runs_its_lanes_pushes_settles_and_reports() {
     gone.home = w.dir.path().join("file");
     std::fs::write(&gone.home, "x").unwrap();
     assert!(backfill(&w.root, 1, &w.joined(&start), &say, &mut err, &gone).is_err());
+}
+
+// Catches a row that calls its page archived while the copy is on this machine alone: after a last push that failed, or a run killed
+// before it.
+// Asserts CITED_PAGES_ARCHIVED.every_page.
+#[test]
+fn a_row_waits_until_its_capture_is_pushed_and_the_next_run_settles_it_unfetched() {
+    const PAGE: &str = "https://e.org/more";
+    let w = World::new("backfill-waits");
+    // one cited page alone, so that the run is short
+    std::fs::remove_dir_all(w.research().join("sources/010-works-cited/00000")).unwrap();
+    l7r_gate_research::fixture::put(
+        &w.research(),
+        "sources/010-works-cited/00000/0040-more.html",
+        &format!("<h3 id=\"more\"><code>more</code></h3>\n<p>{PAGE}</p>\n"),
+    );
+    let store = w.store();
+    let start = |_: &std::path::Path| -> crate::Result<Box<dyn Client>> {
+        let mut fake = Fake::default();
+        fake.serve(PAGE, 200, "text/html", b"<p>a</p>");
+        fake.renders
+            .insert(PAGE.into(), ("M".into(), "shown".into()));
+        Ok(Box::new(fake))
+    };
+    let said = Mutex::new(Vec::new());
+    let say = |l: &str| said.lock().unwrap().push(l.to_owned());
+    let to = |url: &str| crate::testkit::git(&store.dir, &["remote", "set-url", "origin", url]);
+    let owes = || owed(&w.root).unwrap().iter().any(|(u, _)| u == PAGE);
+    to("/no/such/remote.git");
+    let mut err = String::new();
+    let run = |err: &mut String| backfill(&w.root, 1, &w.joined(&start), &say, err, &store);
+    assert_eq!(run(&mut err).unwrap(), 1);
+    let row = read_row(&w.root, PAGE).unwrap();
+    assert_eq!(
+        [&row["outcome"], &row["held"]],
+        ["pending-upload", "archived"]
+    );
+    assert!(owes());
+    // the lane's line says what the fetch brought
+    let line = format!("{:26} {PAGE}", "archived");
+    assert!(said.lock().unwrap().contains(&line));
+    to(&w.remote.to_string_lossy());
+    run(&mut err).unwrap();
+    let after = read_row(&w.root, PAGE).unwrap();
+    assert_eq!(after["outcome"], "archived");
+    assert_eq!(after["path"], row["path"]);
+    assert!(!owes());
+    let taken = said.lock().unwrap().iter().filter(|l| **l == line).count();
+    assert_eq!(taken, 1);
 }

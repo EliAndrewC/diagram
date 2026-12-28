@@ -7,7 +7,7 @@ use serde_json::{json, Map};
 use super::{capture, earlier_text, is_viewer, kept_pictures, passed_for_copy, picture_of, Kept};
 use crate::capture::Held;
 use crate::fetch::{Client, Fetched};
-use crate::manifest::{archive_url, owed, read_row, write_row};
+use crate::manifest::{archive_url, owed, read_row, settle, write_row};
 use crate::testkit::{Fake, World};
 use l7r_gate_research::record::archive::Cited;
 
@@ -151,6 +151,7 @@ fn a_row_that_calls_a_viewer_a_copy_is_owed_until_the_picture_is_in() {
     for url in [PAGE, WORK] {
         archive_url(&w.root, url, &who, &mut fake, &store, false).unwrap();
     }
+    assert_eq!(settle(&w.root).unwrap(), 2);
     assert_eq!(waiting(&w), Vec::<String>::new());
     let row = read_row(&w.root, PAGE).unwrap();
     assert_eq!(row["outcome"], "archived");
@@ -163,6 +164,7 @@ fn a_row_that_calls_a_viewer_a_copy_is_owed_until_the_picture_is_in() {
     // the picture stands when the library fails later
     let mut down = viewers(&[PAGE]);
     archive_url(&w.root, PAGE, &who, &mut down, &store, false).unwrap();
+    settle(&w.root).unwrap();
     assert_eq!(read_row(&w.root, PAGE).unwrap(), row);
 }
 

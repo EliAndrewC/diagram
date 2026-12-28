@@ -5,6 +5,25 @@
     {
       "kind": "event",
       "case": "a citation whose page is gone and of which no copy was kept"
+    },
+    {
+      "kind": "looks",
+      "task": "S2008",
+      "rule": "every_page",
+      "figures": {
+        "works": {
+          "by_hand": "the session: rows under research/archive whose outcome opens with archived and whose path is no folder of git ls-tree -r origin/main in .tooling/source-archive; 0 of 7,293 paths on 2026-12-28, above 0 is a miss",
+          "no_command": "no make target compares the rows with the private repository's pushed tree"
+        },
+        "unbroken": {
+          "by_hand": "the session: rows under research/archive on develop whose outcome is pending-upload and whose held_since is over a day old; 0 on 2026-12-28, above 0 is a miss",
+          "no_command": "make archive-sources REPORT=1 counts the waiting rows of cited pages alone, and not their age"
+        },
+        "used": {
+          "by_hand": "the session: rows under research/archive captured since S2008 landed by a run of make archive-sources, with CONSULTED=1 or without; 0 on 2026-12-28, below 1 at the third look is a miss",
+          "no_command": "no make target counts the rows by their date of capture"
+        }
+      }
     }
   ],
   "enforcement": [
@@ -17,6 +36,12 @@
     {
       "kind": "tool",
       "what": "the pages the archive has a row for, counted by the command in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/archive/src/backfill/tests.rs::every_url_of_a_host_is_in_one_lane",
+      "why": "how the pages are dealt to the lanes, so that no site is asked twice at once; which pages are copied is not asked"
     }
   ]
 }

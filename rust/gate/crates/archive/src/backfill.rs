@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use crate::client::netloc;
 use crate::fetch::Client;
-use crate::manifest::{archive_url, owed, report, settle, LOCK_WAIT};
+use crate::manifest::{archive_url, owed, push_settled, report, LOCK_WAIT};
 use crate::store::Archive;
 use crate::{Error, Result};
 
@@ -81,8 +81,9 @@ pub fn lane(
             .map(|(_, c)| c.clone())
             .unwrap_or_default();
         let row = archive_url(how.root, url, &who, client.as_mut(), store, false)?;
+        // the row waits for the push: the line says what the fetch brought
         let outcome = row
-            .get("outcome")
+            .get("held")
             .map_or_else(String::new, l7r_text::pyjson::py_str);
         (how.say)(&format!("{outcome:26} {url}"));
         out.push(row);
@@ -101,8 +102,9 @@ pub fn lane(
     Ok(out)
 }
 
-// `make archive-sources`: the owed URLs archived in up to `workers` lanes, then a last push, the waiting rows settled and the coverage
-// table. Where the last push fails it stops there with exit 1; else the exit is [`report`]'s, 1 where a cited URL still has no row.
+// `make archive-sources`: what an earlier run left waiting is pushed and settled, so that it is not fetched again; then the owed URLs are
+// archived in up to `workers` lanes, then a last push, the waiting rows settled and the coverage table. Where the last push fails it
+// stops there with exit 1; else the exit is [`report`]'s, 1 where a cited URL still has no row.
 //
 // # Errors
 // The first error a lane met, once every lane has ended; the record's refusal.
@@ -114,15 +116,17 @@ pub fn backfill(
     err: &mut String,
     store: &Archive,
 ) -> Result<i32> {
+    {
+        let _held = store.locked(LOCK_WAIT)?;
+        store.ensure()?;
+    }
+    // a push refused here is said by the last one, which meets the same remote; the rows still waiting are owed
+    push_settled(root, store)?;
     let todo = owed(root)?;
     out(&format!(
         "archive: {} cited URL(s) owed a copy, in up to {workers} lane(s)",
         todo.len()
     ));
-    {
-        let _held = store.locked(LOCK_WAIT)?;
-        store.ensure()?;
-    }
     let who = l7r_gate_research::record::archive::cited(&root.join("research"))?;
     let mut urls: Vec<String> = todo.into_iter().map(|(u, _)| u).collect();
     urls.sort();
@@ -149,10 +153,8 @@ pub fn backfill(
     if let Some(e) = first_error.lock().ok().and_then(|mut f| f.take()) {
         return Err(e);
     }
-    let failure = {
-        let _held = store.locked(LOCK_WAIT)?;
-        store.push()?
-    };
+    // PROCESS: CITED_PAGES_ARCHIVED.every_page
+    let failure = push_settled(root, store)?;
     if !failure.is_empty() {
         let _ = writeln!(
             err,
@@ -161,7 +163,6 @@ pub fn backfill(
         );
         return Ok(1);
     }
-    settle(root)?;
     let mut table = String::new();
     let code = report(root, &mut table)?;
     out(table.trim_end_matches('\n'));
