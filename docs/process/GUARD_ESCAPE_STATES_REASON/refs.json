@@ -504,6 +504,10 @@
       "name": "S2025"
     },
     {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
+      "name": "S2072"
+    },
+    {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
       "name": "docs/process/FILE_LINE_CAP"
     },

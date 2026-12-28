@@ -229,6 +229,10 @@
       "name": "S1466"
     },
     {
+      "file": "docs/process/README_WRITTEN_BY_GM/measurements/looks.jsonl",
+      "name": "S2063"
+    },
+    {
       "file": "docs/process/README_WRITTEN_BY_GM/measurements/results/2026-12-24T15-25-03Z/commands.txt",
       "name": "tests/hooks/readme-hooks.sh"
     },
