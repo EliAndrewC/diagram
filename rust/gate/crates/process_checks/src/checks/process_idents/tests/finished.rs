@@ -4,7 +4,7 @@ use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use l7r_gate_plan::plan::questions::past_cases::LOG;
 use l7r_os::tempdir::TempDir;
 
-use super::super::finished::{owed, said};
+use super::super::finished::{made_for, owed, said};
 use super::super::DIR;
 use super::{cite, layouts::new_ident};
 use crate::checks::tests::{based, commit, git, held, put};
@@ -118,7 +118,70 @@ fn a_closing_half_rests_on_what_its_build_half_cited_and_on_nothing_else() {
     assert_eq!(asked(&root, "closing-half"), "");
     put(&root, CODE, "fn f() -> u8 {}\n");
     assert_eq!(asked(&root, "closing-half"), "");
-    assert!(asked(&root, "fix").contains(CITED));
+    // the same half, taking up a lane's repair of its build half, is briefed as a fix; the builder's own checks name no kind
+    assert_eq!(asked(&root, "fix"), "");
+    assert_eq!(asked(&root, ""), "");
+}
+
+// Would catch a repair of a landed task told that its rule is cited nowhere, though the task's first commit cites it (S2298, r754), or one let by
+// on a commit that only speaks of the task, is another feature's of the same number, or cited the rule in words since taken out.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded.
+#[test]
+fn a_repair_rests_on_what_the_task_s_own_commits_cited_and_on_nothing_else() {
+    let root = world("finished-repair", "serves NEW_RULE.bites");
+    let cited = format!("{}fn g() {{}}\n", cite("//", "NEW_RULE.bites"));
+    let lands = |path: &str, text: &str, says: &str| {
+        put(&root, path, text);
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", says]);
+        based(&root);
+    };
+    entry(&root);
+    trigger(&root);
+    for (at, says) in [
+        "901 T02: as 901 T01 had it",
+        "a note on 901 T01",
+        "902 T01: x",
+        "901 T02, 902 T01: x",
+        "901 T011: x",
+        "901 T02: x\n\n901 T01: its words",
+    ]
+    .iter()
+    .enumerate()
+    {
+        lands(&format!("rust/gate/o{at}.rs"), &cited, says);
+    }
+    lands(CODE, &cited, "901 T01: x");
+    lands(CODE, "fn f() {}\n", "901 T03: its citation gone");
+    put(&root, "rust/gate/mend.rs", "fn m() {}\n");
+    for kind in ["fix", ""] {
+        assert!(asked(&root, kind).contains(CITED));
+    }
+    lands(CODE, &cited, "901 T03, T01 repair r7: x");
+    put(&root, "rust/gate/mend.rs", "fn m() -> u8 {}\n");
+    for kind in ["fix", ""] {
+        assert_eq!(asked(&root, kind), "");
+    }
+}
+
+// Would catch a standalone task's own commits, which name no feature, passed over, or a filing's subject taken for one.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded.
+#[test]
+fn a_commit_is_the_task_s_whose_subject_opens_with_it() {
+    let mine = [
+        ("S9: x", "", "S9"),
+        ("S1610, S9 repair r740: x", "", "S9"),
+        ("529 T15 (build half): x", "529", "T15"),
+        ("F529 T14 and T15: x", "529", "T15"),
+    ];
+    assert!(mine.iter().all(|(s, f, id)| made_for(s, f, id)));
+    let others = [
+        ("S9 filed from the coordinator's tree", "", "S9"),
+        ("process-looks: S9 look 1 taken", "", "S9"),
+        ("S99: after S9", "", "S9"),
+        ("530 T15: x", "529", "T15"),
+    ];
+    assert!(!others.iter().any(|(s, f, id)| made_for(s, f, id)));
 }
 
 // Would catch a rule reworded on its card alone held for a citation, one taken off its card asked for more than its entry, or one said to be

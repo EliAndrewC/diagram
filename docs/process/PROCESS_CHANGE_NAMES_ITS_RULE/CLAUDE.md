@@ -87,7 +87,7 @@ A process change is any change to how our process behaves or what it asks: a rul
   figure to a person with no word why no command could print it (`DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at`), or no `looks`
   trigger of the task, in any decision, marks a figure `ongoing` where its sixth answer names one whose miss is damage that goes on. Instead: write what the refusal lists. A rule taken off
   its card owes the entry alone, a change of the decision's own pages no citation, and a build half nothing, its closing half owing it for the
-  files of both. No escape: a rule the work does not bear on is taken out of the field.
+  files of both. A repair's citation may stand in an earlier commit of its task. No escape: a rule the work does not bear on is taken out of the field.
 - `rule_on_a_card`: `serves` or `changes` with a rule that stands on no card, `adds` with one that stands already, and words of none of
   these forms. Instead: the rule that fits, found by `docs/process/placement-checklist.md`, or `adds`. No escape: `none: <why>` is there
   for work that has no rule.

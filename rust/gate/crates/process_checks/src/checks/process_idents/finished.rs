@@ -5,7 +5,7 @@
 //
 // A rule the work takes off its card owes the entry alone. Where the work changes no file but the decision's own and records, the card is what
 // carries the rule, and no citation is owed. A build half is asked nothing, since its closing half finishes the change; the closing half's
-// own files may cite nothing, so the files its build half changed are read with them.
+// own files may cite nothing, nor a repair's of work already handed in, so the files the task's earlier commits changed are read with them.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -34,42 +34,60 @@ fn carriers(root: &Path, rule: &Named, files: &[String]) -> Vec<String> {
         .collect()
 }
 
-// The files that the build halves of the task `named` (`529 T05`, `S9`) changed: those of each commit whose message names the task and
-// leaves it open.
-fn build_half(root: &Path, named: &str) -> Vec<String> {
-    let (feature, id) = named.rsplit_once(' ').unwrap_or(("", named));
-    let subject = format!("--grep=^{feature}.*\\b{id}\\b");
-    let open = format!("--grep=^Leaves open:.*\\b{id}\\b");
-    let args = [
-        "log",
-        "--format=",
-        "--name-only",
-        "-E",
-        "--all-match",
-        &subject,
-        &open,
-    ];
-    let said = git(root, &args).unwrap_or_default();
-    let files: BTreeSet<&str> = said.lines().filter(|l| !l.is_empty()).collect();
-    files.into_iter().map(str::to_owned).collect()
+// Whether the commit whose subject is `subject` was made for the task `id` of `feature` ("" for a standalone one): its words before the colon
+// name it, as in `529 T15 (build half): ...`, `S9, S12 repair r7: ...`. A subject that speaks of a task after the colon is another's work.
+pub(super) fn made_for(subject: &str, feature: &str, id: &str) -> bool {
+    let Some((head, _)) = subject.split_once(':') else {
+        return false;
+    };
+    let mut under = "";
+    for word in head.split(|c: char| !c.is_ascii_alphanumeric()) {
+        let number = word.trim_start_matches('F');
+        if number.len() > 2 && number.bytes().all(|b| b.is_ascii_digit()) {
+            under = number;
+        }
+        if word == id && under == feature {
+            return true;
+        }
+    }
+    false
 }
 
-// Whether the work on the task `named` cites `rule` in a file that it, or for a closing half its build half too, changes; true where no such
-// file can carry it.
+// The files that the earlier commits of the task `named` (`529 T05`, `S9`) changed: its build half's, or the work a repair mends.
+fn earlier(root: &Path, named: &str) -> Vec<String> {
+    let (feature, id) = named.rsplit_once(' ').unwrap_or(("", named));
+    let feature = feature.split('-').next().unwrap_or_default();
+    // git finds the few commits that name it anywhere, and `made_for` those that are its own
+    let names = format!("--grep={feature}.*\\b{id}\\b");
+    let args = ["log", "--format=%x01%s", "--name-only", "-E", &names];
+    let said = git(root, &args).unwrap_or_default();
+    let mut files = BTreeSet::new();
+    for commit in said.split('\u{1}') {
+        let mut lines = commit.lines();
+        if made_for(lines.next().unwrap_or_default(), feature, id) {
+            files.extend(lines.filter(|l| !l.is_empty()).map(str::to_owned));
+        }
+    }
+    files.into_iter().collect()
+}
+
+// Whether the work on the task `named` cites `rule`: in a file that it changes, or in one that an earlier commit of the task changed, as the
+// file now stands. True where no file it changes can carry a citation; a closing half's are its build half's too.
+//
+// The earlier commits are read whatever the builder's kind: a lane's repair is briefed as a fix, though the work it mends is a build half's or
+// a landed task's and holds the citation, and the builder's own checks know no kind.
 fn carried(root: &Path, rule: &Named, changed: &[String], (named, kind): (&str, &str)) -> bool {
     let of = (rule.ident.clone(), rule.rule.clone());
     let cites = |t: &String| {
         let mut lines = t.lines().filter(|l| l.contains("PROCESS:"));
         lines.any(|l| rule::cited(l).contains(&of))
     };
-    let mut texts = carriers(root, rule, changed);
-    if texts.iter().any(cites) {
+    let own = carriers(root, rule, changed);
+    if own.iter().any(cites) || (own.is_empty() && kind != CLOSING) {
         return true;
     }
-    if kind == CLOSING {
-        texts.extend(carriers(root, rule, &build_half(root, named)));
-    }
-    texts.is_empty() || texts.iter().any(cites)
+    let before = carriers(root, rule, &earlier(root, named));
+    before.iter().any(cites) || (own.is_empty() && before.is_empty())
 }
 
 // The `looks` triggers of the task `id` in the `ident.json` of the decision at `dir`.

@@ -1,3 +1,13 @@
+## A repair rests on the citation its task's earlier commit holds (2026-12-28, S2040, `finished_change_recorded`)
+
+- **Weighed**: a further attempt after 529 T05, not enough because a plain bug: the build half's files were read for the kind `closing-half`
+  alone, and a lane's repair is briefed as a fix. r737 was asked for three rules its build half cites, r754 for one its first commit cites.
+- **Taken**: the files of every earlier commit made for the task, whatever the kind. A commit is the task's where its subject names it before
+  the colon; the file is read as it now stands, so a citation since taken out counts for nothing.
+- **Rejected**: a repair briefed by the kind of the work it mends: a landed task's repair has none, and `make builder-checks` knows no kind.
+- **Rejected**: a repair of pages alone held for its earlier commits: that work was let in once already.
+- **Reopens**: a repair told of a citation that an earlier commit of its task holds, or a change let by on another task's commit.
+
 ## A changed rule says beforehand how many past cases it would have caught (2026-12-28, S2302)
 
 - **Weighed**: a first attempt; 529 T02 asked for figures after the work and left what is known before it aside. The GM: "by looking at past
