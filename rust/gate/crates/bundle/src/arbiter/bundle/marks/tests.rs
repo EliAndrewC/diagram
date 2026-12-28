@@ -59,6 +59,9 @@ fn rounds_are_marked_new_repeated_and_reversing() {
             && marks[1][5].1.contains("adds back words")
     );
     assert!(marks[2].is_empty());
+    // a passing reply's statements of what held are no findings, whether or not its counts name the check
+    let passed = "pairs 22: FAITHFUL 22, LOOSE 0, WRONG 0, CANNOT-TELL 0\n\n- **Round 1's two fixes hold.** Both now give years.\n- **The other 13 pairs are unchanged** and stay passed.\n";
+    assert!(mark_rounds(&[passed.to_owned()], &[])[0].is_empty());
     assert_eq!(insertion("", "a"), None);
     assert_eq!(insertion("a c", "a b c"), Some("b".to_owned()));
 }

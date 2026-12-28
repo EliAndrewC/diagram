@@ -1,5 +1,5 @@
 // The counts a check agent's reply opens with (`process-drift: 6 claims - IN-STEP 5, DRIFTED 1`), read for whether the reply holds a
-// finding. A check quotes the words it judges, so its reply can hold any verdict word: only its own counts say what it found.
+// finding. Three agents' instructions give their counts line with no check's name (`BARE`). A check quotes the words it judges, so its reply can hold any verdict word: only its own counts say what it found.
 
 use std::sync::LazyLock;
 
@@ -16,6 +16,13 @@ pattern!(
     SUMMARY,
     r"^[*`#\s]*(process-format|process-drift|impl-drift|quote-check|record-format|record-style|source-applicability|source-reader|translation-check|intro-check|modal-form|modal-research|modal-depiction): (.+)$"
 );
+// the counts lines that `translation-check`, `intro-check` and `record-style` are told to open with, which name no check; each is taken
+// with its first label, so that no line of prose reads as one. The match stands for the check's name
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
+pattern!(
+    BARE,
+    r"^[*`#\s]*((pairs(?= \d+: FAITHFUL )|questions(?= \d+: NO-INTRO-NEEDED )|rules judged(?= \d+, FAIL )).+)$"
+);
 // a count that is no finding: of what was judged, or of what passed. A label this list lacks reads as a finding, so that a new one is
 // never logged clean
 pattern!(
@@ -24,7 +31,7 @@ pattern!(
     (?<![\w.-]) (?:\d+\ of\ )? \d+ \s+ (?:distinct\ |prepass\ )?
         (?:claims?|notes?|pairs?|questions?|keys?|words?|candidates|listings|citations?|absences?|grounds?
           |IN-STEP|READ|READABLE|VERBATIM|SUPPORTS|FAITHFUL|APPLICABLE|HONEST|RIGHT|NO-INTRO-NEEDED|INTRO-OK) (?![\w-])
-    | (?<![\w-]) (?:claims|notes|pairs|questions|IN-STEP|READ|FAITHFUL|NO-INTRO-NEEDED|INTRO-OK) \s+ \d+ (?= \s* (?:[,;:.()*`]|-\s|$))"
+    | (?<![\w-]) (?:claims|notes|pairs|questions|rules\ judged|IN-STEP|READ|FAITHFUL|NO-INTRO-NEEDED|INTRO-OK) \s+ \d+ (?= \s* (?:[,;:.()*`]|-\s|$))"
 );
 // a count, and no part of a name (`0147-rice`) nor a question's zero-padded id (`0470`)
 pattern!(COUNT, r"(?<![\w.-])(?:0|[1-9]\d*)(?![\w-])");
@@ -32,7 +39,7 @@ pattern!(COUNT, r"(?<![\w.-])(?:0|[1-9]\d*)(?![\w-])");
 // a word of prose, and so no label: a count line that goes on in words (`0 CONTRADICTED. One wording to fix`) may tell a finding there
 pattern!(
     PROSE,
-    r"(?<![\w-])(?!(?:ruled|on|and|of|findings?|s|unfootnoted|assertions?|tags|limits|edits?)\b)[A-Z]?[a-z]+(?![\w-])"
+    r"(?<![\w-])(?!(?:ruled|on|and|of|merge|findings?|s|unfootnoted|assertions?|tags|limits|edits?)\b)[A-Z]?[a-z]+(?![\w-])"
 );
 
 pattern!(NONE_FOUND, r"(?<![\w.-])0 findings?\b");
@@ -41,8 +48,13 @@ pattern!(EDIT, r"(?m)^[*`#\s]*EDIT\s");
 
 // The check that a count line names, and whether the line tells of a finding.
 fn counted(line: &str) -> Option<(String, bool)> {
-    let c = SUMMARY.captures(line).ok().flatten()?;
-    let (name, counts) = (c.get(1)?.as_str(), c.get(2)?.as_str());
+    let (name, counts) = match SUMMARY.captures(line).ok().flatten() {
+        Some(c) => (c.get(1)?.as_str(), c.get(2)?.as_str()),
+        None => {
+            let c = BARE.captures(line).ok().flatten()?;
+            (c.get(2)?.as_str(), c.get(1)?.as_str())
+        }
+    };
     if !found(&COUNT, counts) {
         return None;
     }

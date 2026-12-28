@@ -274,6 +274,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
     },
     {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/summary.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
       "file": "rust/guard/shared/lane/src/fix_task.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
@@ -495,6 +499,7 @@
     "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/summary.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/reversal.rs",
     "rust/guard/shared/lane/src/fix_task.rs",
     "rust/guard/shared/lane/src/fix_task/tests.rs",
@@ -536,6 +541,10 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "S1447"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "S1471"
     },
     {
@@ -561,6 +570,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "S2613"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "S2623"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -1161,6 +1174,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "S2251"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "S2623"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -2063,6 +2080,10 @@
     {
       "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal/index.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/summary.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
     {
       "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/reversal.rs",

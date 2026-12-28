@@ -1,3 +1,12 @@
+## A passing reply with a bare counts line is marked nothing (2026-12-28, S2623)
+
+- **Weighed**: a further attempt after S1447, not enough because a plain bug: it read the counts only after the check's name, and
+  `translation-check`, `intro-check` and `record-style` are told to give none, so a round's passes were marked NEW (S2613).
+- **Rejected**: the agents told to write their names: kept replies stay misread and 511 of 607 `pairs` replies omitted it.
+- **Rejected**: passing statements told apart in `findings_of` by their words: the counts already say there is no finding.
+- **Taken**: `ruling_binds`, its words unchanged: the bare forms are read, so a clean round shows the arbiter no mark.
+- **Reopens**: a passing round of a record check shown with a NEW mark.
+
 ## Rules the code carried and the card did not state (2026-12-25, 528 T52)
 
 - **Weighed**: six rules found in the code, by `docs/process/placement-checklist.md`: against this card, `BUILDER_SCHEDULING_POLICY`

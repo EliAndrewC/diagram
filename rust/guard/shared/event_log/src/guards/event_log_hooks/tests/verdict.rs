@@ -147,6 +147,15 @@ fn a_counted_reply_is_read_by_its_counts() {
         ("intro-check: 0512\nnothing to act on", "clean"),
         ("CHANGES REQUIRED\na\nb\nprocess-drift: 1 claims - IN-STEP 1", "CHANGES REQUIRED"),
         ("process-drift: 1 claims - IN-STEP 1\nimpl-drift: 2 claims - DRIFTED 2", "clean"),
+        // the counts as the three agents' own instructions give them, with no check named
+        ("pairs 2: FAITHFUL 2, LOOSE 0, WRONG 0, CANNOT-TELL 0\n\n- Both hold.", "clean"),
+        ("pairs 15: FAITHFUL 13, LOOSE 2, WRONG 0, CANNOT-TELL 0", "findings"),
+        ("questions 4: NO-INTRO-NEEDED 4, NEEDS-INTRO 0, INTRO-OK 0, INTRO-FIX 0", "clean"),
+        ("questions 2: NO-INTRO-NEEDED 1, NEEDS-INTRO 1, INTRO-OK 0, INTRO-FIX 0", "findings"),
+        ("rules judged 40, FAIL 0, NOTE 0", "clean"),
+        ("**rules judged 40, FAIL 0, NOTE 0; merge: LOST 0**", "clean"),
+        ("rules judged 40, FAIL 0, NOTE 2", "findings"),
+        ("rules judged 40, FAIL 0, NOTE 0; merge: LOST 1", "findings"),
     ] {
         assert_eq!(verdict_of(text), want, "{text}");
     }

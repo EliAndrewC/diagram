@@ -131,6 +131,27 @@
     {"kind": "looks", "task": "S2251", "rule": "ruling_binds", "figures": {"works": {"by_hand": "the session: rulings made since the landing that a later one takes back over a setting, a branch, a command or a bundle's tree that was not as the ruling had it, from the pairs of measurements/2026-12-28/s2251-stated-facts/rulings.sh; 8 in the 30 days to 2026-12-28 among 771, above 1 in 300 rulings is a miss"}, "unbroken": {"by_hand": "the session: round-arbiter dispatches since the landing that ended with no ruling recorded, by their transcripts; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: rulings on an ask since the landing whose why names a fact looked up, or says it rests on the session's word; below half of them is a miss"}}},
     {"kind": "looks", "task": "S2017", "rule": "ruling_binds", "figures": {"works": {"by_hand": "the session: reviews of a process rule alone sent past a recorded accept on the same answers, or for a third round with no ruling, from the rows marked alone in rule_rounds of l7r-plan-reviews/*.json beside the rulings; 1 on 2026-12-26 (S1154, its sixth round), above 0 since the landing is a miss", "no_command": "a ruling and the round it let by stand in two records with no key in common, and whether the answers were the same is read from both"}, "unbroken": {"by_hand": "the session: first or second rounds of such a review that the cap refused, from the guard log's plan-round-cap rows that name the review of a process rule; above 0 is a miss", "ongoing": true, "clock": false, "no_command": "the guard log is read by no make target that joins a refusal to the rounds its task had"}, "used": {"by_hand": "the session: such reviews the cap held, or whose rule stands CLEAR by round-arbiter in process_rules; 0 on 2026-12-28, below 1 is a miss", "no_command": "it adds rows of the guard log to rows of the reviews' record, which no make target reads together"}}},
     {
+      "kind": "looks",
+      "task": "S2623",
+      "rule": "ruling_binds",
+      "figures": {
+        "works": {
+          "by_hand": "the session: rounds of translation-check, intro-check or record-style in the arbiter's bundles whose reply's counts hold no finding and that show a NEW mark; 1 round seen on 2026-12-28 (q:0372, round 2), above 0 since the landing is a miss",
+          "no_command": "a bundle is scratch, rebuilt per trigger, and no make target keeps or reads its marks against the replies' counts"
+        },
+        "unbroken": {
+          "by_hand": "the session: replies of those three checks whose counts hold a finding and whose logged verdict is clean; above 0 is a miss",
+          "ongoing": true,
+          "clock": false,
+          "no_command": "no make target joins a kept reply to the verdict its event line carries"
+        },
+        "used": {
+          "by_hand": "the session: kept replies in check-replies since the landing that open with a counts line naming no check; 579 to 2026-12-28, below 1 is a miss",
+          "no_command": "no make target reads the kept replies' first lines"
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "a tripwire (reversal, red-gate or cascade) in the span of the last 50 landed tasks past 5 of the 50, each trigger taken as a task (10%, an upper bound, a GUESS), or any ARBITER_OK escape in that span"
     }
