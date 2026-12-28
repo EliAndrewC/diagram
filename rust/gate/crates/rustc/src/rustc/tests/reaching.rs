@@ -483,3 +483,32 @@ fn the_tree_is_read_again_where_the_checks_beside_it_wrote_a_file_it_reads() {
     assert_eq!(again(Some("docs/x.json\nrust/a/src/lib.rs\n")), both);
     assert_eq!(again(Some("docs/x.json\n")), ["a-lib tests::holds"]);
 }
+
+// Catches S2340's fault let through: a new tests file that no line names, in a crate none of whose tests reaches the change, so that it
+// was compiled alone and passed. The other tests ran, or something was built, before it was said.
+// Asserts COVERAGE_FLOOR_FULL.every_file_named.
+#[test]
+fn a_file_no_mod_line_names_is_refused_before_anything_is_built() {
+    let (root, world) = shape();
+    write(&root, "rust/b/src/own/tests.rs", "#[test]\nfn it() {}\n");
+    // with a crate that has tests to run, and alone
+    edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
+    for named in ["rust/a rust/b", "rust/b"] {
+        let (done, exes, compiled) = reaching(&root, &world, named);
+        assert_eq!((done.code, exes.len(), compiled), (1, 0, 0), "{named}");
+        assert!(done.stderr.contains("so nothing compiles them and no test in them runs:\n  rust/b/src/own/tests.rs\n  fix: "), "{}", done.stderr);
+    }
+    assert!(super::super::unwired::refused(
+        &world,
+        "lint",
+        [root.join("rust/b/Cargo.toml")].iter()
+    )
+    .is_none());
+    edit(
+        &root,
+        "rust/b/src/lib.rs",
+        "pub fn own",
+        "mod own {\n    mod tests;\n}\n\npub fn own",
+    );
+    assert_eq!(reaching(&root, &world, "rust/b").0.code, 0);
+}

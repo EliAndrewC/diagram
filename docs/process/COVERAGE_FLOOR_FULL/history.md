@@ -215,3 +215,16 @@
 - **Taken**: deleted, and `exempt_record` with it: no Python engine is left to exempt, and the Rust coverage step never read the record.
 - **Rejected**: keeping it - a landing asked a question that could have one answer, and the documents told of an exemption that let nothing off.
 - **Reopens**: the GM exempts a kind of code by name, and no switch holds it as one holds the map crates.
+
+## 2026-12-28: a Rust file that no `mod` line names is refused (S2354)
+
+- **Weighed**: a first attempt. Where to ask it: a step of its own in `make builder-checks`; the format step there, which reads the changed files;
+  `make static` alone; or the run of a crate's tests. What to look at: the changed files, or every file of the crate.
+- **Taken**: `every_file_named`, in the run of a crate's tests before it compiles, over every file of the crate. Two such files were found
+  among 4,929 by S2340: `rust/gate/crates/rustc_base/src/tests/reads.rs`, on `develop` from 2026-12-25 to 2026-12-28, and the tests of
+  `rust/guard/shared/tree_walk/src/tree/py_c/files.rs`, handed in so by a builder whose checks were green.
+- **Rejected**: a step of its own - every builder would start one more program, where the test run reads the crate already. The format step:
+  `builder-step-check` refused it, and S2274 is to take it out. `make static` alone: the test would first run in a batch of many tasks' work, far from
+  whoever wrote it.
+- **Rejected**: the changed files alone - a `mod` line deleted leaves its file unchanged.
+- **Reopens**: a file refused though some build compiles it, or one found that no build does.

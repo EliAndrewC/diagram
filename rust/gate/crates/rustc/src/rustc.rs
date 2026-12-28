@@ -60,6 +60,7 @@ mod target_lock;
 mod times;
 mod tmpfs;
 mod under_load;
+mod unwired;
 mod words;
 use cover::{covered_each, uncovered_each};
 use dead::dead_public;
@@ -587,6 +588,13 @@ fn answer_wide(
             }
         }
     };
+    // before anything is built (`unwired.rs`), and of the crates left to run alone, not of every one the pick was made from
+    if let Some(refused) = unwired::refused(world, cmd, found.iter().chain(&beside)) {
+        return Reply {
+            stdout: stdout + &refused.stdout,
+            ..refused
+        };
+    }
     let tests = Part {
         cmd,
         found: &found,

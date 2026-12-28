@@ -95,16 +95,23 @@ fn a_crate_naming_nothing_altered_waits_for_validation() {
 // Asserts CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion.
 #[test]
 fn an_item_is_named_through_the_module_that_holds_it() {
-    for (file, tested) in [
-        ("closing.rs", true),
-        ("closing/mod.rs", true),
-        ("closing/tests.rs", false),
-        ("other.rs", false),
+    for (file, named, tested) in [
+        ("closing.rs", "mod closing;", true),
+        ("closing/mod.rs", "mod closing;", true),
+        (
+            "closing/tests.rs",
+            "mod closing {\n    mod tests;\n}",
+            false,
+        ),
+        ("other.rs", "mod other;", false),
     ] {
         let (root, world) = based("callers-module");
         let path = root.join("rust/a/src").join(file);
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, "pub fn held() -> u8 {\n    1\n}\n").unwrap();
+        let lib = root.join("rust/a/src/lib.rs");
+        let was = std::fs::read_to_string(&lib).unwrap();
+        std::fs::write(&lib, format!("{was}{named}\n")).unwrap();
         std::fs::write(
             root.join("rust/b/src/lib.rs"),
             "fn f() { closing::held(); }\n",

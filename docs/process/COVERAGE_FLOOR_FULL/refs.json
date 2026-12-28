@@ -82,6 +82,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.clean_result_stands"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/unwired.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.every_file_named"
+    },
+    {
       "file": "rust/gate/crates/rustc_base/src/lib.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes"
     },
@@ -199,7 +203,10 @@
     "rust/gate/crates/rustc/src/rustc/tests/kept.rs",
     "rust/gate/crates/rustc/src/rustc/tests/kept/e2e.rs",
     "rust/gate/crates/rustc/src/rustc/tests/outside.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
     "rust/gate/crates/rustc/src/rustc/tests/side/e2e.rs",
+    "rust/gate/crates/rustc/src/rustc/unwired.rs",
+    "rust/gate/crates/rustc/src/rustc/unwired/tests.rs",
     "rust/gate/crates/rustc_base/src/lib.rs",
     "rust/gate/crates/rustc_base/src/tests.rs",
     "rust/gate/crates/rustc_base/src/tests/reads.rs",
@@ -221,6 +228,14 @@
   "names": [
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "rust/gate/crates/rustc_base/src/tests/reads.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "rust/guard/shared/tree_walk/src/tree/py_c/files.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "rust/phases"
     },
     {
@@ -234,6 +249,18 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "S1187"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S2340"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S2354"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -717,6 +744,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/unwired.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/rustc_base/src/tests.rs"
     },
     {
@@ -733,6 +764,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "rust/parked"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "scripts/gates/static-run.sh"
     },
     {
@@ -746,6 +781,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "S1187"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "S2354"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
@@ -1030,8 +1069,20 @@
       "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs",
+      "rule": "COVERAGE_FLOOR_FULL.every_file_named"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/tests/side/e2e.rs",
       "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/unwired.rs",
+      "rule": "COVERAGE_FLOOR_FULL.every_file_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/unwired/tests.rs",
+      "rule": "COVERAGE_FLOOR_FULL.every_file_named"
     },
     {
       "file": "rust/gate/crates/rustc_base/src/lib.rs",

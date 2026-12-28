@@ -113,7 +113,9 @@ fn a_program_that_is_not_the_crate_s_own_as_it_stands_is_built() {
     type Move = fn(&Path, &mut World);
     let moves: [(&str, Move); 5] = [
         ("own", |root, _| {
-            std::fs::write(root.join("rust/b/src/new.rs"), "pub fn new() {}\n").unwrap();
+            // a program of its own, which no `mod` line has to name
+            std::fs::create_dir_all(root.join("rust/b/src/bin")).unwrap();
+            std::fs::write(root.join("rust/b/src/bin/new.rs"), "fn main() {}\n").unwrap();
         }),
         ("gone", |_, w| {
             std::fs::remove_file(w.target.join("b-it")).unwrap();

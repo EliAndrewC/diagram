@@ -20,6 +20,8 @@ fn the_crates_run_are_those_git_says_changed_since_the_merge_base() {
     git(&root, &["commit", "-qam", "a moved"]);
     assert_eq!(run(), ["a"]);
     // untracked, in the crate built on it: the first one's green is kept
-    std::fs::write(root.join("rust/b/src/new.rs"), "pub fn new() {}\n").unwrap();
+    // a program of its own, which no `mod` line has to name
+    std::fs::create_dir_all(root.join("rust/b/src/bin")).unwrap();
+    std::fs::write(root.join("rust/b/src/bin/new.rs"), "fn main() {}\n").unwrap();
     assert_eq!(run(), ["b"]);
 }

@@ -46,6 +46,16 @@ decided to let off.
 - It does not read `#[cfg(not(test))]`, which leaves code out of the same build under another name: the author holds that one. The check
   stops there because the uses of that form, 43 on 2026-12-23, have not been ruled on.
 
+## `every_file_named`
+
+- The floor counts the lines a build holds. A file that no line names is in no build, so the count is whole without it and nothing else
+  says so: its tests look written and are never run.
+- The whole crate is walked, not the changed files alone: the line that named a file can be deleted while the file stays.
+- It is asked in the test run itself, so it is no step of its own: about 40 ms of processor time a crate. It stands in a builder's run
+  because the same run is promotion's, and the mend, one line, belongs to whoever has the file in hand; the tests it brings in may fail.
+- A file read as text by `include_str!` counts as named, and so does a `mod` under any `cfg`. A file that only a `build.rs` or another
+  crate's `#[path]` names is refused though it is compiled: none stood when the rule was made.
+
 ## `older_standard_refused`
 
 - The stamp's key is salted with a name for the gate's standard, `GATE_RECIPE`, changed when what the gate demands changes, never
