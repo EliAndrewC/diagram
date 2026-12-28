@@ -44,3 +44,15 @@ So the project's own page on its name holds all three with their kanji, and says
 ## 2026-12-28, about 10:25 AM ET: its repository
 
 > https://github.com/EliAndrewC/karo/ now exists as the eventual destination of the karo software factory and your PAT has access to push to it..
+
+## 2026-12-28, about 11:20 AM ET: the decisions split, other projects, Python, one container a project
+
+> are we, I guess, splitting up our process decisions so that the ones that are about the software factory go into the karo project, and then the ones that are about maps stay in the diagram repo? Does that sound correct to you and like something we're already doing?
+
+> one reason why I want to move the software factory out into the karo project is that I would like to be able to have the maps stuff just in its own repo, and maybe even have some of my other projects make use of the karo project to see whether the project can be made to work on something a bit simpler with fewer issues, you know?
+
+> Th-this project is optimized for the diagram repository, but I want to be able to essentially do what we're doing, but for a Python code base as well, which probably will require some work, I realize.
+
+> I should keep one container per project, or like, should the gm-assistant project, or really just should every project that uses karo just run within the same container, and then at that point, the karo orchestrator is orchestrating tasks between the different projects or whatever. That, my instinct is that my guess is that that is not something that we want to do right away, because it would just be simpler for any individual karo- ... setup to be running for a single project, because then we can tweak all of the settings for that project, and we can... We don't have to worry about cross-project prioritization and stuff like that.
+
+He is thinking aloud here, not ordering ("that's just kind of what I'm thinking through and what I would like to puzzle through over the next few days"). For the amendment that plans stages 3 to 5, with RN-221's third sort of decision (optional, pulled in by a project that wants it), which the spec's three sides do not hold.
