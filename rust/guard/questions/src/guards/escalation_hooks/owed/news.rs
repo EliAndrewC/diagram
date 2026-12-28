@@ -1,6 +1,6 @@
 // News for the GM that a helper handed the session, on the owed list since the runner wrote it there (`l7r_lane::owed_due::keep_news`). The
 // session is woken with it once, and one that judged it could wait let it go: on 2026-12-26 a question for the GM, asleep then, was answered
-// "NOT NEEDED" and stood nowhere after. So it stays till a message that was shown to them holds it, which is read here at each Stop, and no
+// "NOT NEEDED" and stood nowhere after. So it stays till a message to them holds it, which is read here at each Stop, and no
 // command closes it.
 
 use std::path::Path;
@@ -8,13 +8,13 @@ use std::path::Path;
 use l7r_base::state::field;
 use l7r_hooks::protocol::Event;
 use l7r_lane::owed_due::GM_NEWS;
-use l7r_lane_facts::shown::marked;
 
 use super::super::{backward, SAID};
 use super::{boundary, change, close, is_news, open_rows, parts, record, words, Part, SHARED};
 
 // How it is closed, as the session is told.
-pub(crate) const HOW: &str = "say it to the GM in these words or near them, under a mark (`CHANGED:`, `QUESTION:`) in a turn they did not start, and it closes by itself";
+pub(crate) const HOW: &str =
+    "say it to the GM in these words or near them, and it closes by itself";
 
 // The part of the news' words that a message must share to hold it, one in so many. The session may tell it shorter than the helper did, but a
 // line that only names its subject does not tell it.
@@ -48,8 +48,8 @@ fn shares(message: &str, news: &str) -> bool {
     shared >= of.len().div_ceil(PART).max(SHARED).min(of.len())
 }
 
-// What the GM was shown of the turn that `event` ends: each text of it, or in a turn they did not start (`quiet`) those under a mark.
-fn told(event: &Event, quiet: bool) -> Vec<String> {
+// What the GM was told in the turn that `event` ends: each text of it.
+fn told(event: &Event) -> Vec<String> {
     let mut texts = vec![field(&event.input, SAID).to_owned()];
     let _ = backward(field(&event.input, "transcript_path"), &mut |rec| {
         texts.extend(parts(rec).into_iter().filter_map(|p| match p {
@@ -58,20 +58,19 @@ fn told(event: &Event, quiet: bool) -> Vec<String> {
         }));
         boundary(rec)
     });
-    texts.retain(|t| !quiet || marked(t).is_some());
     texts
 }
 
 // Closes the news that the turn `event` ends has told the GM.
 // PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
-pub(crate) fn said(event: &Event, clone: &Path, quiet: bool) {
+pub(crate) fn said(event: &Event, clone: &Path) {
     let mut waiting = open_rows(clone);
     waiting.retain(|(_, r)| is_news(r));
     // the transcript is read only where news stands open; a subagent tells the GM nothing
     if waiting.is_empty() || !field(&event.input, "agent_id").is_empty() {
         return;
     }
-    let shown = told(event, quiet);
+    let shown = told(event);
     waiting.retain(|(_, r)| shown.iter().any(|t| holds(t, field(r, GM_NEWS))));
     if waiting.is_empty() {
         return;

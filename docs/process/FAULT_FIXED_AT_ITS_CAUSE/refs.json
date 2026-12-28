@@ -148,12 +148,20 @@
       "name": "docs/process/question-lists/checks.md"
     },
     {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "530 T20"
+    },
+    {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",
       "name": "docs/process/question-lists"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",
       "name": "docs/process/question-lists/aim.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "530 T20"
     }
   ],
   "rules": [

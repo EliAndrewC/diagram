@@ -74,7 +74,7 @@ pub(super) const NAMED: &[Entry] = &[
     Entry::Subcommand("lane watchdog report"),
     // the restart reviews by verdict, and how many the session overrode
     Entry::Subcommand("lane restart-reviews"),
-    // the session's turns by day and cause, and those that drew a line with no news in it
+    // the session's turns by day and cause, and those that drew a line on the GM's screen
     Entry::Subcommand("lane watchdog turns"),
     Entry::Subcommand("lane watchdog screen-turns"),
     // everything drawn on the GM's screen that they did not ask for

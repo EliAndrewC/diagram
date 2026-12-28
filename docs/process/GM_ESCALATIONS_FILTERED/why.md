@@ -99,8 +99,10 @@ session's, because it needs the lists and his words and nothing waits on it: ask
 day. What the helper leaves files itself, so that nobody has to remember it. He may say one thing twice, and a second row for it would send a question back after one failure: so a new
 correction is first held against the last day's.
 
-`unasked_turn_quiet` keeps the text off the screen because asking for silence failed four times: the harness itself asks a turn that ends empty
-for a visible response. A mark makes the session say which of the four reasons it has. The harness asks the prompt hook on every wake, so the
+`unasked_turn_quiet` hides nothing, because hiding cured the sight of the trouble and not the trouble: each wake was still a turn paid for, and the
+GM lost what they had asked for along with the chatter. On 2026-12-28 a whole breakdown was held back from them. What they see is now the
+measure of the wakes, so that a needless one is met and mended. The line that asks for news alone stays, though asking failed four times to
+bring silence: it costs one line and hides nothing. The harness asks the prompt hook on every wake, so the
 transcript tells who started the turn: its last turn's end, a timer's mark, or the prompt's own record. A turn that a held Stop sends on asks
 no prompt hook and keeps the owner it had.
 

@@ -177,8 +177,16 @@
       "name": "scripts/gates/review-gate.sh"
     },
     {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
+      "name": "530 T25"
+    },
+    {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/measurements/looks.jsonl",
       "name": ".tooling/logs/review-ledger"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/measurements/looks.jsonl",
+      "name": "530 T25"
     }
   ],
   "rules": [

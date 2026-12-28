@@ -755,7 +755,7 @@ pub fn turns_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     )
 }
 
-// `l7r-gate lane watchdog screen-turns` (`make screen-turns SINCE= [UNTIL=]`): the turns that drew a line with no news in it
+// `l7r-gate lane watchdog screen-turns` (`make screen-turns SINCE= [UNTIL=]`): the turns that drew a line on the GM's screen
 // ([`turns::screen`]).
 #[must_use]
 pub fn screen_turns_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {

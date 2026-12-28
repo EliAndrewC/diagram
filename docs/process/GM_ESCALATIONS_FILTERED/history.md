@@ -185,3 +185,20 @@
   32.7 and 55.8 in the two quiet stretches of 2026-12-20T18Z to 12-21T06Z. The 14th time, 2026-12-26T13:06Z, 15.5: they had slept, and answered the session's
   report of the night; 9 jobs ended in it, 75 or more before each other. A second count, written apart, gave the same 16 totals.
 - **Reopens**: a way found to lower the figure with the screen as full, or the GM complaining of chatter while it stands within its bar.
+
+## Nothing the session writes is hidden from the GM (2026-12-28, S2284)
+
+- **Weighed**: a further attempt after S153, S1509, S1532, S1588 and S1746, not enough because the first three asked for silence with nothing to
+  enforce it, and the last two hid the text and judged that by the words shown, while the wakes went on. The hold kept with a better choice of
+  what passes, against the hold taken out.
+- **Taken**: out: `unasked_turn_quiet` shows every text, and the marks, the display hook and the list of held texts are gone. The GM: "Why do our
+  quiet-turns hide that stuff?  That sounds like an earlier iteration of when the proposed 'solution' to wasting turns on wakeups was to hide
+  them from me, which was pointless and counterproductive." S1588's Reopens was met: at 12:06 AM ET that day a time breakdown they had asked for
+  was held, and they had to ask for it.
+- **Taken**: with it, a Stop judges every message of such a turn, `gm_news_kept` takes any text of it for told, and a verdict on a wake (`wake_said`)
+  is counted with no hold to go by. A helper's own message (`<agent-message`) opens such a turn too: at 2026-12-25T22:49:13Z one was
+  taken for the GM's (S2060).
+- **Rejected**: a better choice of what is hidden: the cause is needless wakes, which hiding leaves and puts out of sight.
+- **Rejected**: the line at the prompt dropped too: it hides nothing, and says that a turn with no news ends in a word, since the harness asks
+  one that ends empty for text.
+- **Reopens**: the GM asking again for fewer such turns: the answer is a wake taken away, never a text hidden.

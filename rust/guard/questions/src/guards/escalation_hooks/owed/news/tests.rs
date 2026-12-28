@@ -38,11 +38,8 @@ impl World {
         judge(&event, &Session::from_input(&event.input), &self.0)
     }
 
-    // A turn of the session `s`, `quiet` where the GM did not start it, that wrote `texts`, the last its final message.
-    fn turn(&self, quiet: bool, texts: &[&str]) -> Vec<Answer> {
-        if quiet {
-            l7r_lane_facts::shown::quiet(&self.0.join(".git"), "s", false);
-        }
+    // A turn of the session `s` that wrote `texts`, the last its final message.
+    fn turn(&self, texts: &[&str]) -> Vec<Answer> {
         let mut lines = vec![json!({"type": "user", "message": {"content": "go on"}})];
         lines.extend(texts.iter().map(
             |t| json!({"type": "assistant", "message": {"content": [{"type": "text", "text": t}]}}),
@@ -69,35 +66,31 @@ impl World {
     }
 }
 
-// Would catch news taken off the list by a turn that did not show it to the GM, by one that only named it, or by a command.
+// Would catch news taken off the list by a turn that only named it or by a command, or left on by one that told it before its last text.
 // Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
 #[test]
-fn only_a_message_shown_to_the_gm_takes_news_off_the_list() {
+fn only_a_message_that_tells_it_takes_news_off_the_list() {
     let w = World::new("shown");
-    w.turn(true, &[LET_GO]);
-    assert!(w.open());
-    // the whole of it, but in a turn whose text the GM is not shown
-    w.turn(true, &[SPLIT, "Done."]);
+    w.turn(&[LET_GO]);
     assert!(w.open());
     let said = w.done();
     assert!(said.code == 2 && w.open(), "{}", said.stdout);
     assert!(said.stderr.contains("no command closes it") && said.stderr.contains(SPLIT));
-    let marked = format!("QUESTION: {SPLIT}");
-    w.turn(true, &[&marked, "Done."]);
+    w.turn(&[SPLIT, "Done."]);
     assert!(!w.open());
     assert_eq!(owed::list(&w.0)[0]["done_note"], "said to the GM");
 }
 
-// Would catch news told in the GM's own turn, shorter than the helper worded it, asked for again; and a subagent's words taken for the session's.
+// Would catch news told shorter than the helper worded it, asked for again; and a subagent's words taken for the session's.
 // Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
 #[test]
-fn a_turn_of_the_gm_s_tells_it_in_its_own_words() {
+fn a_turn_tells_it_in_its_own_words() {
     let w = World::new("own");
     let sub = json!({"session_id": "s", "agent_id": "a", "last_assistant_message": SPLIT});
     w.event("Stop", sub);
-    w.turn(false, &["The Makefile is fine."]);
+    w.turn(&["The Makefile is fine."]);
     assert!(w.open());
-    w.turn(false, &["While you slept: the Makefile split is built, the main file 11 KB with its targets in 22 files. No token saving so far. Keep the split whatever the figures are, or decide then?", "Anything else?"]);
+    w.turn(&["While you slept: the Makefile split is built, the main file 11 KB with its targets in 22 files. No token saving so far. Keep the split whatever the figures are, or decide then?", "Anything else?"]);
     assert!(!w.open());
 }
 
@@ -108,15 +101,12 @@ fn news_that_asks_is_told_only_with_its_question() {
     let w = World::new("asks");
     let facts = SPLIT.split(" Do you").next().unwrap();
     let other = format!("{facts} Shall I start the map?");
-    w.turn(
-        false,
-        &[
-            facts,
-            "The Makefile split is built and waiting; the main file shows no token saving.",
-        ],
-    );
+    w.turn(&[
+        facts,
+        "The Makefile split is built and waiting; the main file shows no token saving.",
+    ]);
     assert!(w.open());
-    w.turn(false, &[&other]);
+    w.turn(&[&other]);
     assert!(w.open());
     assert!(holds("So. Is it up?", "Is it up?") && !holds("It is up.", "Is it up?"));
 }
@@ -154,9 +144,9 @@ fn it_is_named_first_at_a_prompt_and_holds_a_stop_after_an_hour() {
     assert!(said.contains("and 2 more due"), "{said}");
     let owed = owed::cli(&["owed".to_owned(), at]).unwrap();
     assert!(owed.stdout.contains("#5 news for the GM: "));
-    assert!(w.turn(false, &["Good morning."]).is_empty());
+    assert!(w.turn(&["Good morning."]).is_empty());
     l7r_text::env::set("L7R_OWED_NOW", "4600");
-    let held = w.turn(false, &["Good morning."]);
+    let held = w.turn(&["Good morning."]);
     let Some(Answer::Refuse(why)) = held.first() else {
         panic!("not held")
     };

@@ -661,6 +661,18 @@
       "name": "S2139"
     },
     {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "525 T04"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "525 T05"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "525 T07"
+    },
+    {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
       "name": "S1304"
     },
@@ -675,6 +687,18 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
       "name": "S2139"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "525 T04"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "525 T05"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "525 T07"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",

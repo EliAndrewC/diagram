@@ -127,10 +127,6 @@
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
-      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
-    },
-    {
-      "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
       "citation": "// PROCESS: `GM_ESCALATIONS_FILTERED`"
     },
     {
@@ -290,10 +286,6 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
-      "file": "rust/guard/questions/src/guards/escalation_hooks/unasked.rs",
-      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
-    },
-    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/woken.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.wake_said"
     },
@@ -308,10 +300,6 @@
     {
       "file": "rust/guard/shared/lane/src/owed_due.rs",
       "citation": "// PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`"
-    },
-    {
-      "file": "rust/guard/shared/lane_facts/src/shown.rs",
-      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/shown.rs",
@@ -568,6 +556,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2060"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2115"
     },
     {
@@ -581,6 +573,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2176"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2284"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -780,6 +776,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/shown/tests.rs"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "rust/guard/shared/records/src/ledger.rs"
     },
     {
@@ -805,6 +805,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S2116"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2284"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
@@ -1177,10 +1181,6 @@
       "rule": "GM_ESCALATIONS_FILTERED.review_filtered"
     },
     {
-      "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
-      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
-    },
-    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/complaint.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -1318,6 +1318,10 @@
     },
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/unasked/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.offer_significant"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/unasked/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
@@ -1342,15 +1346,7 @@
     },
     {
       "file": "rust/guard/shared/lane_facts/src/shown.rs",
-      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
-    },
-    {
-      "file": "rust/guard/shared/lane_facts/src/shown.rs",
       "rule": "GM_ESCALATIONS_FILTERED.wake_said"
-    },
-    {
-      "file": "rust/guard/shared/lane_facts/src/shown/tests.rs",
-      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/shown/tests.rs",

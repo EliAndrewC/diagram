@@ -30,5 +30,5 @@
 |  | `watchdog/looks.rs`: the looks at process changes asked for; `looks/asked.rs` the agent they ask for, started and ended |  |
 |  | `watchdog/judge.rs`: `make watchdog-report` |  |
 |  | `turns.rs`: the session's turns counted by day and cause, `make session-turns` and the status line's day past the bar |  |
-|  | `turns/screen.rs`: the turns that drew a line with no news in it, `make screen-turns` |  |
+|  | `turns/screen.rs`: the turns that drew a line on the GM's screen, `make screen-turns` |  |
 |  | `turns/drawn.rs`: everything drawn that the GM did not ask for, `make screen-drawn` |  |

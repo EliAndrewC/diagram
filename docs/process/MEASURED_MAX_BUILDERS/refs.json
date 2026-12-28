@@ -538,6 +538,10 @@
       "name": "S1378"
     },
     {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "530 T21"
+    },
+    {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-26/builder-count/m1-results.md",
       "name": "451 T245"
     },
@@ -1280,6 +1284,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/looks.jsonl",
       "name": "S1378"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/looks.jsonl",
+      "name": "530 T21"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/results/2026-12-24T12-41-55Z/sampler-report.txt",

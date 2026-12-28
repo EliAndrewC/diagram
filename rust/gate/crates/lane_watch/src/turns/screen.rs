@@ -2,7 +2,8 @@
 // their complaint that the session is chatty (S1842). The words shown were counted before it, and fell by nine tenths while the GM
 // complained four times more, since each such turn still draws its notice and its tool lines.
 //
-// A turn that carried a marked message is left out: that one was news. The screen itself is recorded nowhere, so a line is known by what
+// From 2026-12-25 to 2026-12-28 a mark told the GM's news from the rest, and a turn that carried it is left out (S1588). Since then all is
+// shown with no mark (S2284), so every turn that drew a line counts, one with news too. The screen itself is recorded nowhere, so a line is known by what
 // draws one: the notice that opened the turn, a text shown, a call of a tool.
 //
 // What the session said of a wake, needed or not, stands at the end of its line (the look at finished tasks counts by it, the `pace` crate).
@@ -80,8 +81,8 @@ impl Seen {
         if r["type"] == "assistant" {
             turn.texts += wrote(r, turn.held).1;
             turn.calls += commands(r);
-            let marked = text(&r["message"]["content"]).and_then(|t| shown::marked(&t));
-            turn.news |= turn.held && marked.is_some();
+            let marked = text(&r["message"]["content"]).is_some_and(|t| shown::marked(&t));
+            turn.news |= turn.held && marked;
             let said = text(&r["message"]["content"]).and_then(|t| shown::verdict_within(&t));
             turn.verdict = turn.verdict.take().or(said);
         }
@@ -187,7 +188,7 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
     let rate = drew.len() as f64 / hours;
     let _ = writeln!(
         said,
-        "{} of the {} turns the GM did not start drew a line with no news in it, in {hours:.1} hours\nNUMBER {rate:.1} WORK {}",
+        "{} of the {} turns the GM did not start drew a line on their screen, in {hours:.1} hours\nNUMBER {rate:.1} WORK {}",
         drew.len(),
         turns.len(),
         turns.iter().filter(ended).count()

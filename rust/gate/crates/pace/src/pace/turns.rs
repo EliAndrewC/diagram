@@ -1,4 +1,4 @@
-// THE SESSION'S TURNS over the look's hours, by `make screen-turns`: how many an hour the GM did not start and that drew a line with no news.
+// THE SESSION'S TURNS over the look's hours, by `make screen-turns`: how many an hour the GM did not start and that drew a line on their screen.
 //
 // They are counted in two (the GM, 2026-12-26): a NEEDLESS wake, with nothing for the session to judge or do, is mended in what wakes it; a RIGHT
 // wake, for a real fault or decision, is mended in the fault behind it and the waking left alone. In a perfect system both are none. Both together

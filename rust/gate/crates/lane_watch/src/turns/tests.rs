@@ -205,7 +205,7 @@ fn the_command_prints_a_row_a_day() {
         .map(|l| l.split_whitespace().collect())
         .collect();
     assert_eq!(rows.len(), 16, "{said}");
-    assert!(said.contains("\nturns the GM did not start, 2026-12-23: 301, - of them showed the GM a text (- words in all), - texts held back\n"));
+    assert!(said.contains("\nturns the GM did not start, 2026-12-23: 301, - of them showed the GM a text (- words in all)\n"));
     assert_eq!(rows[1][..4], ["2026-12-22", "300", "0", "300"]);
     // a day whose words and lines were never counted
     assert_eq!(rows[1][11..], ["255,000,000", "-", "-"]);
@@ -398,7 +398,7 @@ fn a_turn_that_ended_with_nothing_to_tell_is_counted_by_what_woke_it() {
             json!([{"command": 1}, 1]),
         ),
         (
-            vec![job(), end("News"), call(), thought(), over.clone()],
+            vec![job(), end("The news"), call(), thought(), over.clone()],
             json!([{"command": 1}, 0]),
         ),
         // the end of one turn is the next one's start, where the harness left no mark; a held Stop sends the GM's own turn on
@@ -407,7 +407,7 @@ fn a_turn_that_ended_with_nothing_to_tell_is_counted_by_what_woke_it() {
                 job(),
                 thought(),
                 typed(),
-                end("Yes"),
+                end("Yes, done"),
                 held,
                 end("."),
                 over.clone(),
@@ -415,12 +415,16 @@ fn a_turn_that_ended_with_nothing_to_tell_is_counted_by_what_woke_it() {
             json!([{"command": 1, "hook": 1}, 1]),
         ),
         (
-            vec![job(), thought(), end("News"), end("."), over.clone()],
+            vec![job(), thought(), end("The news"), end("."), over.clone()],
             json!([null, null]),
         ),
         // a line that says there is nothing to tell, and lines that open so and tell something
         (
             vec![job(), end("Nothing for you yet."), over.clone()],
+            json!([{"command": 1}, 0]),
+        ),
+        (
+            vec![job(), end("Done."), over.clone()],
             json!([{"command": 1}, 0]),
         ),
         (
@@ -526,8 +530,32 @@ fn the_verdicts_on_wakes_are_counted_apart() {
     count(&d, &t, &day).unwrap();
     assert_eq!(
         spoke_line(&kept(&d), "2026-12-24"),
-        "turns the GM did not start, 2026-12-24: 4, 1 of them showed the GM a text (5 words in all), 0 texts held back; a hook's wakes, by the \
+        "turns the GM did not start, 2026-12-24: 4, 1 of them showed the GM a text (5 words in all); a hook's wakes, by the \
          session's own word: 2 needed, 2 not\n"
+    );
+}
+
+// Would catch a wake's verdict left uncounted, or not counted among the words, since the prompt's line no longer says that a text is held.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.busy_day_said.
+#[test]
+fn a_verdict_the_gm_is_shown_is_counted_as_one_and_as_words() {
+    let (d, t) = scratch("turns-shown-verdict");
+    let woke = notice("<summary>Stop hook feedback</summary>");
+    let of_gm = wrote("r2", "NEEDED: no wake")[1].clone();
+    put(
+        &t,
+        &[
+            woke,
+            wrote("r1", "NOT NEEDED: said before")[1].clone(),
+            typed(),
+            of_gm,
+        ],
+    );
+    count(&d, &t, &day).unwrap();
+    assert_eq!(
+        spoke_line(&kept(&d), "2026-12-24"),
+        "turns the GM did not start, 2026-12-24: 1, 1 of them showed the GM a text (4 words in all); a hook's wakes, by the session's own word: \
+         0 needed, 1 not\n"
     );
 }
 

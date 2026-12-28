@@ -6,8 +6,8 @@
 // And of those turns, the ones that ended with nothing to tell, by what started each (`quiet`): a wake that asked nothing. Those that said
 // so by a lone mark (`marks`) showed the GM a message with nothing in it (2026-12-25, S1532).
 //
-// From S1588 on the GM is shown only the marked messages of such a turn (`l7r_lane_facts::shown`), which its prompt's line says in the
-// transcript. There the words and the lines are those shown, the others are counted apart (`held`), and `spoke` is the turns that showed any.
+// `spoke` is the turns that showed the GM any text. From 2026-12-25 to 2026-12-28 (S1588, S2284) they were shown only the marked messages of
+// such a turn (`l7r_lane_facts::shown`), which its prompt's line says in the transcript: there the others are counted apart (`held`).
 //
 // Beside them the commands it ran, by the hour (`hours`): with the turns the GM did not start they are the day's two rates ([`pace`]), and
 // an ended day past either's line waits to be filed as a task ([`l7r_lane_facts::busy_day`]).
@@ -179,7 +179,7 @@ fn wrote(r: &Value, held: bool) -> (u64, u64, u64) {
             if held && shown::verdict(t).is_some() {
                 return (words, lines, unshown);
             }
-            if held && shown::marked(t).is_none() {
+            if held && !shown::marked(t) {
                 return (words, lines, unshown + 1);
             }
             let more = t.split_whitespace().count() as u64;
@@ -239,8 +239,8 @@ const EMPTY: [&str; 18] = [
     "yet", "now", "right", "here", "at", "all",
 ];
 
-// Whether `said` is a line that says in words that there is nothing to tell (`Nothing for you yet.`, `Nothing new for you.`, `Noted.`), the
-// forms the session's transcript held to 2026-12-25.
+// Whether `said` is a line that says in words that there is nothing to tell (`Nothing for you yet.`, `Nothing new for you.`), the
+// forms the session's transcript held to 2026-12-25, or is one word (`Noted.`), as the prompt's line asks such a turn to end.
 fn says_nothing(said: &str) -> bool {
     let said = said.to_lowercase();
     let mut words = said
@@ -248,8 +248,8 @@ fn says_nothing(said: &str) -> bool {
         .filter(|w| !w.is_empty());
     match words.next() {
         Some("nothing") => words.all(|w| EMPTY.contains(&w)),
-        Some("noted") => words.next().is_none(),
-        _ => false,
+        Some(_) => words.next().is_none(),
+        None => false,
     }
 }
 
@@ -273,7 +273,7 @@ const ENDS: [(End, &str); 4] = [
 impl End {
     // The end after the session's record `r`, one block of a request or several. A text that is `held` back from the GM tells them nothing.
     fn after(self, r: &Value, held: bool) -> Self {
-        let empty = |t: &str| says_nothing(t) || (held && shown::marked(t).is_none());
+        let empty = |t: &str| says_nothing(t) || (held && !shown::marked(t));
         let blocks = r["message"]["content"].as_array();
         let ended = r["message"]["stop_reason"] == "end_turn";
         blocks.into_iter().flatten().fold(self, |end, b| {
@@ -395,7 +395,7 @@ impl Place {
             lines,
             held,
             spoke: u64::from(spoke),
-            judged: if self.held { judged(r) } else { [0, 0] },
+            judged: if self.gm { [0, 0] } else { judged(r) },
             commands: commands(r),
         })
     }
@@ -701,11 +701,13 @@ fn spoke_line(state: &Value, day: &str) -> String {
         (0, 0) => String::new(),
         (yes, no) => format!("; a hook's wakes, by the session's own word: {yes} needed, {no} not"),
     };
+    // none has been held since 2026-12-28
+    let held = d["held"].as_u64().filter(|n| *n > 0);
+    let held = held.map_or(String::new(), |n| format!(", {n} texts held back"));
     format!(
-        "turns the GM did not start, {day}: {unasked}, {} of them showed the GM a text ({} words in all), {} texts held back{wakes}\n",
+        "turns the GM did not start, {day}: {unasked}, {} of them showed the GM a text ({} words in all){held}{wakes}\n",
         of("spoke"),
-        of("words"),
-        of("held")
+        of("words")
     )
 }
 

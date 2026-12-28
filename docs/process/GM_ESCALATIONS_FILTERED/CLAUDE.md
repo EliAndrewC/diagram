@@ -24,7 +24,7 @@ Findings, questions and offers reach the GM only after an independent check has 
   (`COORDINATOR_KEPT_AWAKE.wait_for_conditions`).
 - `gm_news_kept`: a helper's `GM:` line (`COORDINATOR_KEPT_AWAKE.desk_answers_first`) is written on the owed list by the runner, before it wakes
   the session with it. It leaves the list by itself, at the Stop of a turn that showed the GM a message with a third (GUESS) of its words or more, and where it
-  asks something, a question with a third of that question's: any text of their own turn, or one under a mark in another. `make owed-done` on it is refused, with no escape. Till then it is named first at every
+  asks something, a question with a third of that question's: any text of the turn, whoever started it. `make owed-done` on it is refused, with no escape. Till then it is named first at every
   prompt, and holds a Stop once an hour.
 - `standing_change_ruled`: a promised change in how the session works (`from now on I ...`) is held until `escalation-check`
   (`MODE: PROMISE`) has ruled it and `make promise-ruled` recorded that, one recorded ruling ending the hold for every
@@ -50,14 +50,12 @@ Findings, questions and offers reach the GM only after an independent check has 
   sources, and within it a reader who built none of it sets out to prove the thing not done. Only that reader's `DONE` closes it, or the GM's own
   word drops it. Raised again after its number passed, it starts over, and that number is refused. The lane's runner starts the two agents
   (`complaint-count`, `complaint-read`) and wakes nobody. A final message that calls an open one done is refused, once a message; no escape.
-- `unasked_turn_quiet`: in a turn the GM did not start (a job's end, a hook's wake, a timer, another session's message), the screen shows
-  only a message that opens with a mark: `ANSWER:`, `CHANGED:`, `FAULT:` or `QUESTION:` (a question put to them, by its id). The mark is
-  taken off, the transcript keeps every text, and the prompt hook says so where the turn opens. The Stop rules here judge only what was
-  shown. At the GM's next message the session is given the first lines of what was held, to tell what they still need. A turn they write
-  into is theirs, and every doubt shows the text. `make session-turns` counts the words and turns shown
+- `unasked_turn_quiet`: the GM is shown everything the session writes, in a turn they did not start (a job's end, a hook's wake, a timer, a
+  message of another session or of a helper) as in their own: no hook takes a word off the screen. Where such a turn opens, the prompt
+  hook tells the session so, and to say only what is news to them, else to end in a word (a hook's wake: in its verdict, below). The Stop rules here judge every such message. Its
+  quiet is made by fewer wakes: `make screen-turns` counts the turns an hour that drew a line, `make session-turns` the words
   (`STATUS_LINE_SAYS_EACH_ONCE.busy_day_said`).
 - `wake_said`: where a hook wakes the session (the bare "Stop hook feedback" on the screen), the prompt hook shows the GM what came,
   `Woken: <the first thing its text asks>`, cut at 160 characters (GUESS), the rest counted. The session is asked for one line on it,
-  `NEEDED: <what it had it do>` or `NOT NEEDED: <why>`, shown to 120 characters (GUESS), one a wake; the rest of that turn is held as
-  before. `make session-turns` counts both kinds, on
+  `NEEDED: <what it had it do>` or `NOT NEEDED: <why>`, under 120 characters (GUESS). `make session-turns` counts both kinds, on
   whichever line of a text the verdict stands.

@@ -195,3 +195,12 @@
 - **Rejected**: the picks: he asked for "the number of designated tasks". Nothing at 0: the line would not show that the mode stands.
 - **Taken**: `queued_leaves_out_held` as it now reads. The GM: "don't list them individually, just say e.g. `21 designated queued`".
 - **Reopens**: a count under a designation that differs from `make designate`'s open members less those held or in a tree.
+
+## The turns that spoke, with nothing held back (2026-12-28, S2284)
+
+- **Weighed**: the count of S1588 kept for its days, or every day counted alike by all its words.
+- **Taken**: `busy_day_said`: kept for its days, since a transcript shows by the prompt's line which texts the GM never saw. From S2284 on all are
+  shown (`GM_ESCALATIONS_FILTERED.unasked_turn_quiet`), so all are counted, a wake's verdict among them, and an end in one word is an end
+  with nothing to tell, as that line asks for one.
+- **Rejected**: all alike: the days before and after could not be set beside each other.
+- **Reopens**: a text the GM saw that the count leaves out.

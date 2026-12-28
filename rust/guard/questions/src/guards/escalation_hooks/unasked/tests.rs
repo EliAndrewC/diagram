@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::{listed, note, LINE, MARKED};
+use super::{note, LINE};
 use crate::guards::escalation_hooks::{judge, woken::JUDGE};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_lane_facts::shown;
@@ -11,6 +11,12 @@ use l7r_os::tempdir::TempDir;
 
 const NOTICE: &str = "<task-notification>\n<task-id>b1</task-id>";
 const PEER: &str = "<cross-session-message from=\"u\">done</cross-session-message>";
+const HELPER: &str = "<agent-message from=\"a8e\">\nKeep it from a builder.\n</agent-message>";
+
+// The line as a turn that no hook's wake opened has it.
+fn plain() -> Answer {
+    Answer::Print(LINE.to_owned())
+}
 
 fn ended() -> Value {
     json!({"type": "system", "subtype": "turn_duration"})
@@ -37,7 +43,7 @@ fn said(records: &[Value], prompt: &str) -> bool {
     note(prompt, &at.to_string_lossy()).is_some()
 }
 
-// Would catch a job's end, another session's message or the session's timer that says nothing, before the harness has written the prompt's
+// Would catch a job's end, another session's message, a helper's (2026-12-25T22:49Z) or the session's timer that says nothing, before the harness has written the prompt's
 // record and after; and the line said to a prompt the GM typed.
 // Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
 #[test]
@@ -51,11 +57,13 @@ fn a_turn_the_gm_did_not_start_says_it() {
     assert!(said(&[wrote(), ended()], NOTICE));
     assert!(said(&[wrote(), ended(), summary, hook], NOTICE));
     assert!(said(&[wrote(), ended()], PEER));
+    assert!(said(&[wrote(), ended()], HELPER));
     assert!(said(&[wrote(), ended(), fired.clone()], "CHECK"));
     assert!(!said(&[wrote(), ended()], "Go on"));
     // the record written
     assert!(said(&[ended(), opened("task-notification")], NOTICE));
     assert!(said(&[ended(), opened("peer")], PEER));
+    assert!(said(&[ended(), opened("peer")], HELPER));
     assert!(said(&[ended(), fired, timed], "CHECK"));
     assert!(!said(&[ended(), opened("human")], "Go on"));
     // a turn of another prompt's that the GM broke off before a word of it was written
@@ -66,8 +74,7 @@ fn a_turn_the_gm_did_not_start_says_it() {
     assert!(!said(&[ended(), fire], "Go on"));
 }
 
-// Would catch a timer whose prompt is longer than its mark keeps read as the GM's own, which showed them all that turn wrote and threw
-// away the list of what was held; and a short timer's prompt taken for the start of what the GM typed.
+// Would catch a timer whose prompt is longer than its mark keeps read as the GM's own, and a short timer's prompt taken for the start of what the GM typed.
 // Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
 #[test]
 fn a_timers_long_prompt_is_known_by_the_start_its_mark_keeps() {
@@ -115,7 +122,7 @@ fn the_prompt_hook_prints_it_to_the_session_alone() {
         };
         judge(&e, &Session::from_input(&e.input), &d)
     };
-    assert_eq!(asked(""), [Answer::Print(LINE.to_owned())]);
+    assert_eq!(asked(""), [plain()]);
     assert!(asked("a1").is_empty());
 }
 
@@ -150,49 +157,34 @@ impl Told {
     fn prompt(&self, words: &str) -> Vec<Answer> {
         self.event("UserPromptSubmit", json!({"prompt": words}))
     }
-
-    // What the screen shows of a message's first line; none where it stands.
-    fn shows(&self, id: &str, line: &str) -> Option<String> {
-        let more = json!({"message_id": id, "index": 0, "final": true, "delta": line});
-        let got = self.event("MessageDisplay", more);
-        let Some(Answer::Print(out)) = got.first() else {
-            assert!(got.is_empty());
-            return None;
-        };
-        let out: Value = serde_json::from_str(out).unwrap();
-        assert_eq!(out["hookSpecificOutput"]["hookEventName"], "MessageDisplay");
-        let text = &out["hookSpecificOutput"]["displayContent"];
-        Some(text.as_str().unwrap().to_owned())
-    }
 }
 
-// Would catch a routine line of a job's end on the GM's screen, their news held back, a subagent's text touched, or a held text never
-// told of.
+// Would catch the ended day's figure given to a turn the GM did not start, lost, or said twice.
 // Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
 #[test]
-fn a_quiet_turn_shows_only_what_a_mark_opens() {
-    let t = Told::new("unasked-shows");
-    assert_eq!(t.shows("a", "Before any prompt."), None);
-    t.prompt(NOTICE);
-    assert_eq!(t.shows("b", "Queued as S1.").as_deref(), Some(""));
-    assert_eq!(
-        t.shows("c", "CHANGED: it is in.").as_deref(),
-        Some("it is in.")
-    );
-    let sub = json!({"agent_id": "a1", "message_id": "d", "delta": "x"});
-    assert!(t.event("MessageDisplay", sub).is_empty());
-    // the ended day's figure with it, once
+fn the_gm_s_prompt_brings_the_ended_days_figure_once() {
+    let t = Told::new("unasked-day");
     std::fs::create_dir_all(l7r_text::names::lane_dir(&t.d.join(".git"))).unwrap();
     shown::day_ended(&t.d.join(".git"), "yesterday: 3\n");
-    let line = listed(&["Queued as S1.".to_owned()]).unwrap();
+    assert_eq!(t.prompt(NOTICE), [plain()]);
     assert_eq!(
         t.prompt("Go on"),
-        [Answer::Print(format!("{line}\nyesterday: 3"))]
+        [Answer::Print("yesterday: 3".to_owned())]
     );
     assert!(t.prompt("Go on").is_empty());
 }
 
-// Would catch a hook's wake that shows the GM nothing of what came or asks for no verdict, a verdict held back, and one asked where a job's
+// Would catch a hook that takes any of the session's words off the GM's screen again: the event by which one can has no entry.
+// Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
+#[test]
+fn no_hook_stands_between_the_session_s_words_and_the_screen() {
+    let settings = include_str!("../../../../../../../.claude/settings.json");
+    let settings: Value = serde_json::from_str(settings).unwrap();
+    assert!(settings["hooks"]["Stop"].is_array());
+    assert!(settings["hooks"]["MessageDisplay"].is_null());
+}
+
+// Would catch a hook's wake that shows the GM nothing of what came or asks for no verdict, or asks for one beside an end in a word, and one asked where a job's
 // end opened the turn. A wake that comes while a turn runs is said on the screen, and asks for none.
 // Asserts GM_ESCALATIONS_FILTERED.wake_said.
 #[test]
@@ -203,55 +195,32 @@ fn a_hooks_wake_is_said_to_the_gm_and_judged_by_the_session() {
     let shown = Answer::Show("Woken: a tree is free".to_owned());
     assert_eq!(
         t.prompt(wake),
-        [Answer::Print(format!("{LINE}\n{JUDGE}")), shown.clone()]
+        [Answer::Print(JUDGE.to_owned()), shown.clone()]
     );
-    let not = "NOT NEEDED: it was filled.";
-    assert_eq!(t.shows("a", not), Some(format!("{not}\n")));
     std::fs::write(&t.at, format!("{}\n{}\n", ended(), wrote())).unwrap();
     assert_eq!(t.prompt(wake), [shown]);
     std::fs::write(&t.at, format!("{}\n", ended())).unwrap();
-    assert_eq!(t.prompt(NOTICE), [Answer::Print(LINE.to_owned())]);
-    assert_eq!(t.shows("b", not).as_deref(), Some(""));
+    assert_eq!(t.prompt(NOTICE), [plain()]);
 }
 
-// Would catch an answer to the GM withheld: after their prompt nothing is, also where it comes while a quiet turn runs or breaks it off.
-// Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
+// Would catch an offer passed because the GM did not start the turn that made it: they are shown it.
+// Asserts GM_ESCALATIONS_FILTERED.offer_significant.
 #[test]
-fn a_typed_prompt_shows_everything() {
-    let t = Told::new("unasked-typed");
-    t.prompt(NOTICE);
-    std::fs::write(&t.at, format!("{}\n{}\n", ended(), wrote())).unwrap();
-    assert!(t.prompt("And the lane?").is_empty());
-    assert_eq!(t.shows("a", "It runs."), None);
-    // a notice that arrives in the GM's turn leaves it theirs
-    assert!(t.prompt(NOTICE).is_empty());
-    assert_eq!(t.shows("b", "It runs."), None);
-}
-
-// Would catch a Stop that judges words the GM was not shown, or passes the same offer where it was shown; and a refused one that does not
-// say how the rewritten message is shown.
-// Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
-#[test]
-fn a_held_message_offers_nothing() {
+fn an_offer_in_a_turn_they_did_not_start_is_judged() {
     let t = Told::new("unasked-stop");
     t.prompt(NOTICE);
-    let stop = |said: &str| t.event("Stop", json!({"last_assistant_message": said}));
-    assert!(stop("I can revert it if you want.").is_empty());
-    let shown = stop("CHANGED: it is in. I can revert it if you want.");
-    let [Answer::Refuse(why)] = &shown[..] else {
-        unreachable!("{shown:?}")
+    let more = json!({"last_assistant_message": "It is in. I can revert it if you want."});
+    let held = t.event("Stop", more);
+    let [Answer::Refuse(why)] = &held[..] else {
+        unreachable!("{held:?}")
     };
-    assert!(why.starts_with("OFFER UNFILTERED") && why.ends_with(MARKED));
+    assert!(why.starts_with("OFFER UNFILTERED"));
 }
 
-// Would catch the list growing with the texts held, or the line's words parting from those the count of turns looks for.
+// Would catch the line taken by the count of turns for that of the days when texts were held, which would count none of them as shown.
 // Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
 #[test]
-fn the_list_names_the_last_five() {
-    let held: Vec<String> = (0..20).map(|n| format!("line {n}.")).collect();
-    let said = listed(&held).unwrap();
-    assert!(said.contains("20 of your messages, the last 5") && said.contains("- line 15.\n"));
-    assert!(!said.contains("line 14."));
-    assert_eq!(listed(&[]), None);
-    assert!(LINE.contains(shown::HELD_WORDS));
+fn the_line_says_that_all_is_shown() {
+    assert!(!LINE.contains(shown::HELD_WORDS));
+    assert!(LINE.contains("is shown everything you write in it"));
 }

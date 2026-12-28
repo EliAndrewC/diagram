@@ -1,4 +1,4 @@
-// The turns that drew a line with no news in it: which count, which are the GM's or news, and the stretch of time that is read.
+// The turns that drew a line on the GM's screen: which count, which are the GM's or marked news, and the stretch of time that is read.
 
 use std::io::Write as _;
 
@@ -68,7 +68,7 @@ pub(in crate::turns) const NOON: &str = "2026-12-25T12:00:00Z";
 // Would catch a held text taken for a quiet screen, news counted against the session, and a turn of the GM's own counted.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]
-fn a_turn_counts_where_it_drew_a_line_and_carried_no_news() {
+fn a_turn_counts_where_it_drew_a_line_and_carried_no_marked_news() {
     let d = world(
         "screen-kinds",
         &[
@@ -90,6 +90,9 @@ fn a_turn_counts_where_it_drew_a_line_and_carried_no_news() {
             at(6, sent(JOB)),
             at(6, queued()),
             at(6, call()),
+            // all shown, so no mark sets it apart
+            at(7, sent(JOB)),
+            at(7, wrote("CHANGED: the map is up.")),
         ],
     );
     let said = cli(&d, (NOON, "2026-12-25T13:00:00Z"), "");
@@ -99,8 +102,9 @@ fn a_turn_counts_where_it_drew_a_line_and_carried_no_news() {
         [
             "2026-12-25T12:01:00.000Z command: 0 texts shown, 0 tool calls",
             "2026-12-25T12:04:00.000Z session: 0 texts shown, 1 tool calls",
-            "2 of the 4 turns the GM did not start drew a line with no news in it, in 1.0 hours",
-            "NUMBER 2.0 WORK 2",
+            "2026-12-25T12:07:00.000Z command: 1 texts shown, 0 tool calls",
+            "3 of the 5 turns the GM did not start drew a line on their screen, in 1.0 hours",
+            "NUMBER 3.0 WORK 3",
         ]
     );
 }

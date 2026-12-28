@@ -396,6 +396,10 @@
       "name": "S2225"
     },
     {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "525 T03"
+    },
+    {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "S1218"
     },
@@ -406,6 +410,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "S2225"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "525 T03"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-13T11-42-01Z/answers-reader.md",

@@ -98,6 +98,7 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
+    "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
@@ -160,6 +161,10 @@
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
       "name": "S1588"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "S2284"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
@@ -285,6 +290,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
     },
     {

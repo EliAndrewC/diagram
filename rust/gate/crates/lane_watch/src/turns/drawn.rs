@@ -95,7 +95,7 @@ impl Drawn {
 
     // The lines of `said` that the screen shows. Of a text held back, that is a wake's one verdict.
     fn shows(&mut self, said: &str) -> u64 {
-        if !self.held || shown::marked(said).is_some() {
+        if !self.held || shown::marked(said) {
             return lines(said);
         }
         let verdict = self.woken && shown::verdict(said).is_some();

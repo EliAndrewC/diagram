@@ -143,6 +143,7 @@ key	verdict	chars	guard	kind	by	over	head
 2ab7505037d1b915	PASS	981	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: this builder's context is N tokens, past the cap of N:
 2b838103d9dd6cc4	BASELINE	596	discard-hooks	refuse	unreviewed - discard, its refusals reworded by S96 alone, a family of 3 keys: 146 shown in its busiest 7 days, 87,016 characters at most, under 3 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (discard): this command would throw away UNCOMMITTED work in: <path> <path>
 2bc0273b230d794a	BASELINE	390	budget-change-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a work budget changes only with the GM's own words (feature
+2c0317d1a17020e1	PASS	244	escalation-hooks	notice	message-check a729f41594b0bb006		A hook woke you, not the GM, who is shown what it
 2c65c104790a0abc	PASS	516	escalation-hooks	notice	message-check aaea2ee4507ebb08d		NOT SHOWN TO THE GM since they last wrote, N of your
 2cbffca234705da5	PASS	280	builder-pool-hooks	refuse	ab0926c48b58e560b		BLOCKED (builder-pool): this kill reaches pid N (sleep infinity), which keeps the
 2da2687f3e0cb20f	PASS	504	escalation-hooks	refuse	message-check a86aec18df8c571c0		STANDING PROMISE, NOT RULED: you promised a change in how you work,
@@ -404,6 +405,7 @@ key	verdict	chars	guard	kind	by	over	head
 73115bbb9b1eef21	BASELINE	71	finished-run-hooks	refuse	unreviewed - stood before 451 T170		still: A MAKE RUN THIS SESSION STARTED IS STILL - unchanged since
 732b4357b3441732	PASS	446	builder-confine-hooks	refuse	message-check		BLOCKED (builder-confine): read your plan sections with `make plan-section T=TN F=N` (T=D<n>
 736aa10906866d17	PASS	477	check-bundle-hooks	refuse	ac5c34ad93aacce62		BLOCKED: this `intro-check` dispatch points the agent at files IN the repository.
+73774502cfbcf297	PASS	152	escalation-hooks	notice	message-check a0ccde7713e5a25f1		The GM did not start this turn, and is shown everything you
 73956570f0108627	PASS	182	set-down-hooks	refuse	message-check a93787f300b371f65		BLOCKED: feature N-x has N open task(s) and nothing is running -
 73e5b27008fce832	BASELINE	202	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new glossary file takes a RESERVED prefix, so parallel queues
 7404b24323fec470	BASELINE	526	builder-brief-hooks	refuse	unreviewed - builder-brief, its refusals reworded by S96 alone, a family of 20 keys: 20 shown in its busiest 7 days, 10,520 characters at most, under 20 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (builder-brief): this dispatch has a STOP POINT line and no BUILDER-BRIEF

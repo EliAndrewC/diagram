@@ -1,5 +1,4 @@
-// The prompt's line on a turn that the GM did not start: that they are shown none of what it writes but a message under a mark, and which
-// mark is for what. The display hook does the withholding (`l7r_lane_facts::shown`).
+// The prompt's line on a turn that the GM did not start: that they are shown all it writes, and that it says only what is news.
 //
 // A prompt also comes with a background job's end, a hook's wake, the session's own timer and another session's message, and those are
 // most of the coordinating session's turns. The harness asks the prompt hook on each. The line is said once a turn, at the prompt that
@@ -8,42 +7,20 @@
 use serde_json::Value;
 
 use super::backward;
+use super::woken::{woken, JUDGE};
 use l7r_base::state::field;
 
-// The line itself.
+// The line itself; where a hook's wake opened the turn, [`JUDGE`] says the same and asks for a verdict on it.
 // PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet
-const LINE: &str = "The GM did not start this turn, so nothing you write in it is shown to them, except a message that opens with a mark: \
-`ANSWER:` what they asked and no message has answered; `CHANGED:` a thing they asked for is finished, or works otherwise than they were told; \
-`FAULT:` work is stopped and only they can free it; `QUESTION:` one put to them, by its id. A step of a thing, a count that moved, a save, a \
-filing, a refused or repeated command, a job started or ended and what you do next are none of these: do the work and end, in a word or none.";
+const LINE: &str = "The GM did not start this turn, and is shown everything you write in it. Say only what is news to them; where nothing is, do the \
+work and end in a word.";
 
-// What a refused Stop of such a turn adds, since its rewritten message is held too.
-pub(crate) const MARKED: &str =
-    "The GM is not shown this turn's text: open the message they must see with its mark (`QUESTION:`, `CHANGED:`).";
-
-// The prompt's line on the texts held back since the GM last wrote, `held` their first lines; none where there are none. The last ones are
-// named, the others counted.
-// PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet
-pub(crate) fn listed(held: &[String]) -> Option<String> {
-    let last = &held[held.len().saturating_sub(NAMED)..];
-    (!held.is_empty()).then(|| {
-        format!(
-            "NOT SHOWN TO THE GM since they last wrote, {} of your messages, the last {} by their first lines:\n- {}\nSay in your answer only what they still need of these.",
-            held.len(),
-            last.len(),
-            last.join("\n- ")
-        )
-    })
-}
-
-// How many held texts the line names.
-// PROCESS: GUESS
-const NAMED: usize = 5;
-
-// How a prompt that nobody typed opens: a notice of the harness's, or a message of another session, as sent and as the transcript has it.
-const SENT: [&str; 3] = [
+// How a prompt that nobody typed opens: a notice of the harness's, a message of another session or of the session's own
+// helper, as sent, and either message as the transcript has it.
+const SENT: [&str; 4] = [
     "<task-notification>",
     "<cross-session-message",
+    "<agent-message",
     "Another Claude session sent a message:",
 ];
 
@@ -108,7 +85,8 @@ pub(crate) fn note(prompt: &str, transcript: &str) -> Option<String> {
         found = said == Some(true);
         said.is_some()
     });
-    found.then(|| LINE.to_owned())
+    let line = if woken(prompt) { JUDGE } else { LINE };
+    found.then(|| line.to_owned())
 }
 
 #[cfg(test)]
