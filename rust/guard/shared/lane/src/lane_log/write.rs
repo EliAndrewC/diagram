@@ -202,8 +202,17 @@ pub const EVENTS: &[&str] = &[
     // (`lane_tier/src/snapshot/early.rs`): `id`, `snapshot`, `check`, `code`, `minutes` (since the snapshot was taken up), `attempt`
     "failed",
     // `develop` asked that check at once: `id`, `snapshot`, `develop`, `check`, `code`, `same` (whether every finding of the snapshot's
-    // stands there too), `minutes`, `attempt`
+    // stands there too), `minutes`, `attempt`. A test that
+    // failed twice has both rows too, while its run goes on (`snapshot/asked.rs`), with `crate` and `tests` for `check`; the answer's
+    // `passed`, `failed` and `lacking` are lists of tests, `after` the minutes since the failure, `why` a second tree not brought
     "asked-develop",
+    // such tests that `develop` passed, run once more on the snapshot: `id`, `snapshot`, `crate`, `tests`, `code`, `passed`, `failed`,
+    // `minutes`, `attempt`
+    "asked-again",
+    // those that passed then, charged to nobody: `id`, `snapshot`, `tests`, `red` (the checks still red), `promotes`
+    "cleared",
+    // the second tree's first build, or why it stopped: `crates`, `minutes`, `kib`, `attempt`; `why`
+    "develop-built",
     // what a killed runner's check left running, ended by the correctness tier's next runner before it moves the tree
     // (`lane_tier/src/snapshot/leftover.rs`): `target`, `tree`, `pids`
     "leftover",

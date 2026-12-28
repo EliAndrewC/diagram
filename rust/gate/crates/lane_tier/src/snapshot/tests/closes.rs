@@ -112,6 +112,7 @@ fn a_bisection_s_green_prefix_that_closes_a_feature_with_no_report_moves_no_deve
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap();
     let own = lines(&w.common);

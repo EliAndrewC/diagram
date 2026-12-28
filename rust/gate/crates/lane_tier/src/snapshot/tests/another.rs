@@ -64,6 +64,7 @@ fn stepped(w: &World, silent: bool) -> bool {
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap()
 }

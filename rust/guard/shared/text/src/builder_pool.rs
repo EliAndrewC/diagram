@@ -54,6 +54,9 @@ pub const LANE: &str = "lane";
 // the lane's is by [`LANE`] - never free, never handed out, outside the cap, kept by the sweep.
 pub const CHECK: &str = "check";
 
+// The holder of the correctness tier's second tree, where `develop` is asked a failed test while a batch's run goes on in [`CHECK`]'s.
+pub const CHECK_DEVELOP: &str = "check-develop";
+
 // The coordinator's reserved holder: the coordinator's tree is held by this one word as the lane's is by [`LANE`]. Its entry also
 // decides the repository's layout: `crate::layout` reads the worktree layout exactly where the registry holds one.
 pub const COORDINATOR: &str = "coordinator";
@@ -62,7 +65,15 @@ pub const COORDINATOR: &str = "coordinator";
 // reviews' (`review`), the page sessions' (`pages`) and the tooling landings' (`tooling`). None is ever a builder's, whatever the
 // registry says of it: only three of them have a reserved holder, and the others stand in the registry as free, so a reading by
 // holder alone would hand `review` to a builder.
-pub const ROLES: [&str; 6] = [COORDINATOR, "land", CHECK, "review", "pages", "tooling"];
+pub const ROLES: [&str; 7] = [
+    COORDINATOR,
+    "land",
+    CHECK,
+    CHECK_DEVELOP,
+    "review",
+    "pages",
+    "tooling",
+];
 
 // A research queue's own tree, taken at its start and given back at its end: `pages`, then `pages2`, `pages3`, as many as the
 // knob `research-trees` says. A light tree would not do in its place: it is held by a task and handed in by it, and a queue has
@@ -140,6 +151,12 @@ impl Tree {
         self.tasks.len() == 1 && self.tasks[0] == CHECK
     }
 
+    // It is the correctness tier's second tree: held by [`CHECK_DEVELOP`] alone.
+    #[must_use]
+    pub fn check_develop(&self) -> bool {
+        self.tasks.len() == 1 && self.tasks[0] == CHECK_DEVELOP
+    }
+
     // It is the coordinator's tree: held by [`COORDINATOR`] alone.
     #[must_use]
     pub fn coordinator(&self) -> bool {
@@ -150,7 +167,7 @@ impl Tree {
     // [`COORDINATOR`]), or one named for a tool's role ([`Tree::role`]) whoever holds it.
     #[must_use]
     pub fn reserved(&self) -> bool {
-        self.lane() || self.check() || self.coordinator() || self.role()
+        self.lane() || self.check() || self.check_develop() || self.coordinator() || self.role()
     }
 
     // It is a light builder's tree, `light<N>` ([`LIGHT_NAME`]): no build cache, outside the Rust builders' count.
@@ -529,6 +546,12 @@ mod tests {
         write(&common, &[check.clone(), held.clone()]).unwrap();
         assert_eq!(read(&common), vec![held.clone()]);
         assert_eq!(read_all(&common), vec![check.clone(), held.clone()]);
+        let second = Tree {
+            tasks: vec![CHECK_DEVELOP.to_owned()],
+            ..lane.clone()
+        };
+        assert!(second.check_develop() && second.reserved() && !second.check());
+        assert!(!check.check_develop());
         assert!(check.check() && check.reserved() && !check.lane() && lane.reserved());
         assert!(!held.reserved() && !free.reserved() && check.holder() == "check");
         // the coordinator's tree: reserved as the lane's is, out of the builders' reading, kept by the whole one

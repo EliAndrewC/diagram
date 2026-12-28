@@ -47,6 +47,7 @@ impl World {
             part: None,
             nth: 0,
             from: 0,
+            asked: &[],
         }
     }
 
@@ -91,6 +92,7 @@ impl World {
             mirror: &|_: &Path| Ok(()),
             refresh: &|_: &Path| {},
             env: &|_: &str| None,
+            second: None,
         };
         let fields = json!({"id": "check-1", "repair": repair, "line": "red"});
         owe(&t, &self.snap(&words(&["rust-changed"])), units, &fields).unwrap();
@@ -202,6 +204,7 @@ fn a_taken_turn_or_a_tree_that_cannot_be_read_runs_nothing() {
         mirror: &|_: &Path| Ok(()),
         refresh: &|_: &Path| {},
         env: &|_: &str| None,
+        second: None,
     };
     assert_eq!(answered(&t, &w.snap(&units), &units, &r), Ok(None));
     drop(turn);
@@ -230,6 +233,7 @@ fn a_repair_whose_tests_were_left_on_the_tip_is_not_closed() {
         mirror: &|_: &Path| Ok(()),
         refresh: &|_: &Path| {},
         env: &|_: &str| None,
+        second: None,
     };
     assert_eq!(answered(&t, &w.snap(&units), &units, &r), Ok(None));
     assert!(log::pool(&common).iter().all(|l| l["event"] != "moot"));

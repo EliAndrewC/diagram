@@ -124,6 +124,7 @@ fn a_placed_change_is_not_spared_for_a_cure_whose_base_the_prefix_before_it_lack
         mirror: &no_mirror,
         refresh: &|_: &Path| {},
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap();
     assert!(of(&w, "spared").is_empty(), "{:?}", of(&w, "spared"));
@@ -161,6 +162,7 @@ pub(super) fn said_step(
         mirror: &no_mirror,
         refresh: &|_: &Path| {},
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap();
 }

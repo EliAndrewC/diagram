@@ -11,6 +11,7 @@
 // - A test reported within the last [`SOON_S`] goes to the front of the queue (`PRIORITY=first`).
 // - One `test-again` row a test goes into the lane's log, a test that failed again too, with `passed` false and no task. The rows count the
 //   reruns, and they show what was reported: a runner stopped before it filed leaves lines with no row, and the next batch takes them up.
+// - A test that failed that second time too, passed on `develop` and passed on the batch the third time (`asked.rs`) is reported alike.
 // - A filing that fails, or outlasts [`LIMIT_S`], writes one `owed` line with the command that files it.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone
 
@@ -30,7 +31,7 @@ use crate::log;
 use crate::tier::{at, line, lines};
 
 // What opens a rerun's line in an attempt's file.
-const SAID: &str = "rust-checks: AGAIN ";
+pub(super) const SAID: &str = "rust-checks: AGAIN ";
 
 // The lane log's event, and the `owed` line's `why`.
 const EVENT: &str = "test-again";
@@ -76,15 +77,48 @@ fn records(common: &Path, id: &str) -> Vec<Value> {
     let mut all = Vec::new();
     for f in files {
         let text = std::fs::read(f).unwrap_or_default();
-        let text = String::from_utf8_lossy(&text);
-        let said = text.lines().filter_map(|l| l.strip_prefix(SAID));
-        all.extend(said.filter_map(|l| serde_json::from_str::<Value>(l).ok()));
+        all.extend(said(&String::from_utf8_lossy(&text)));
     }
     all
 }
 
+// The reruns' records in `text`, an attempt's output.
+pub(super) fn said(text: &str) -> Vec<Value> {
+    let said = text.lines().filter_map(|l| l.strip_prefix(SAID));
+    said.filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .collect()
+}
+
+// The tests `passed` of the crate at `dir`, which failed twice in the run whose output is `whole` and passed when run a third time, said in
+// `attempt` as a rerun of that run is, so that [`report`] files each; `asked.rs` runs them.
+//
+// # Errors
+//
+// `attempt` could not be written.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop
+pub(super) fn third(
+    attempt: &Path,
+    whole: &str,
+    dir: &str,
+    passed: &[String],
+) -> Result<(), String> {
+    let mut text = String::new();
+    for mut r in said(whole).into_iter().filter(|r| r["crate"] == dir) {
+        let failed = names(&r, "failed").into_iter();
+        let now: Vec<String> = failed
+            .filter(|n| passed.iter().any(|p| p == n))
+            .map(str::to_owned)
+            .collect();
+        if !now.is_empty() {
+            (r["passed"], r["failed"], r["third"]) = (json!(now), json!([]), json!(true));
+            text.push_str(&format!("{SAID}{r}\n"));
+        }
+    }
+    super::append_to(attempt, &text)
+}
+
 // The strings of a record's list `key`.
-fn names<'v>(record: &'v Value, key: &str) -> Vec<&'v str> {
+pub(super) fn names<'v>(record: &'v Value, key: &str) -> Vec<&'v str> {
     let list = record[key].as_array().into_iter().flatten();
     list.filter_map(Value::as_str).collect()
 }
@@ -135,14 +169,16 @@ fn reported(t: &Files, id: &str, found: &[Value]) -> Result<(), String> {
     let (s, d) = (sha("snapshot"), sha("develop"));
     let batch = Batch { id, s, d };
     let now = t.now;
+    // one that failed twice and passed the third time is told once, as passed
+    let passed = tests(found, "passed");
     for (test, cases) in tests(found, "failed") {
-        if !told(&test) {
+        if !told(&test) && !passed.contains_key(&test) {
             let row = json!({"id": id, "crate": test.0, "test": test.1, "passed": false, "cases": cases.len(), "at": now});
             line(t.common, EVENT, &row)?;
         }
     }
     let dir = t.common.join(log::DIR).join(KEPT).join(id);
-    for (n, (test, cases)) in tests(found, "passed").into_iter().enumerate() {
+    for (n, (test, cases)) in passed.into_iter().enumerate() {
         if told(&test) {
             continue;
         }
@@ -189,8 +225,13 @@ fn case(dir: &Path, n: usize, r: &Value) -> String {
     } else {
         format!(", left behind by the failed run: {left}")
     };
+    let third = if r["third"] == true {
+        ", it failed that second time too, `develop` passed it, and it passed on the batch when run a third time, so the cause is likely the machine"
+    } else {
+        ""
+    };
     format!(
-        "the failed output {}, the second one {}, the load {}{left}",
+        "the failed output {}, the second one {}, the load {}{left}{third}",
         kept("first"),
         kept("second"),
         r["load"].as_str().unwrap_or_default()

@@ -101,6 +101,7 @@ mod stood_before;
 // a stopped builder's task briefed again first
 mod stopped;
 mod stray;
+mod third_run;
 mod tick;
 mod tick_lookup;
 mod too_early;
@@ -277,6 +278,7 @@ impl World {
             mirror: &|_: &Path| Ok(()),
             refresh: &|_: &Path| {},
             env: &|_: &str| None,
+            second: None,
         };
         let stepped = snapshot::step(&tier, &mut None).unwrap();
         // the seams the promotion leaves unasked answer as the flow has them: no push to main, a mirror that holds, no knob set

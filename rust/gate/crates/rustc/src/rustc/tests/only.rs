@@ -304,3 +304,62 @@ fn a_run_s_line_names_three_and_how_many_more() {
     assert_eq!(first_three(&names), "a b c and 2 more");
     assert_eq!(first_three(&names[..2]), "a b");
 }
+
+// Would catch a name read as a filter that matches others, a flag taken for one, or a run by name with no crate.
+#[test]
+fn tests_asked_by_name_are_run_exactly_and_one_at_a_time() {
+    let parsed = args(&["test", "--crate", "x", "--again", "t::a,t::b"]);
+    assert_eq!(parse(&parsed), Some(("test", vec!["x".to_owned()], false)));
+    let words = super::super::only::of(&parsed);
+    assert_eq!(words, ["t::a", "t::b", "--exact", "--test-threads=1"]);
+    assert!(super::super::only::by_name(&words) && !super::super::only::by_name(&args(&["t"])));
+    for refused in [
+        &["test", "--crate", "x", "--again"][..],
+        &["test", "--crate", "x", "--again", ""],
+        &["test", "--crate", "x", "--again", "t::a,--nocapture"],
+        &["test", "--crate", "x", "--again", "t::a t::b"],
+        &["lint", "--crate", "x", "--again", "t::a"],
+        &["test", "--again", "t::a"],
+    ] {
+        assert_eq!(parse(&args(refused)), None, "{refused:?}");
+    }
+}
+
+// Would catch a test the crate lacks told as passed, one that failed told as passed, and an answer read off a run that did not end.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
+#[test]
+fn each_test_asked_by_name_is_answered_passed_failed_or_lacking() {
+    let only = args(&["t::a", "t::b", "t::c", "--exact", "--test-threads=1"]);
+    let said = |out: &str| {
+        super::super::only::answered(&only, "rust/a", out).map(|l| {
+            let json = l.strip_prefix(super::super::only::BY_NAME).unwrap();
+            serde_json::from_str::<Value>(json).unwrap()
+        })
+    };
+    let red = "test t::a ... ok\ntest t::b ... FAILED\n\nfailures:\n    t::b\n\ntest result: FAILED. 1 passed; 1 failed; 0 ignored\n";
+    let told = serde_json::json!({"crate": "rust/a", "passed": ["t::a"], "failed": ["t::b"], "lacking": ["t::c"]});
+    assert_eq!(said(red), Some(told));
+    let none = said("test result: ok. 0 passed; 0 failed; 0 ignored\n").unwrap();
+    assert_eq!(none["lacking"].as_array().unwrap().len(), 3);
+    assert_eq!(said("test t::a ... ok\n"), None);
+    assert_eq!(said("test result: FAILED. 0 passed; 1 failed\n"), None);
+}
+
+// Would catch a crate made red for a test it does not hold, by which `develop` would be charged with a batch's own failure.
+#[test]
+fn a_crate_that_lacks_every_test_asked_by_name_is_no_failure() {
+    let (_root, world) = built("by-name");
+    let world = only(world, &["t::gone", "--exact", "--test-threads=1"]);
+    let done = answer(&world, "test", &["rust/a".to_owned()], false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    let line = done
+        .stdout
+        .lines()
+        .find(|l| l.starts_with(super::super::only::BY_NAME));
+    assert!(
+        line.unwrap().contains("\"lacking\":[\"t::gone\"]"),
+        "{}",
+        done.stdout
+    );
+    assert!(!kept(&world.root, "test-rust_a"));
+}

@@ -99,6 +99,7 @@ pub(super) fn stepped_by(
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap()
 }

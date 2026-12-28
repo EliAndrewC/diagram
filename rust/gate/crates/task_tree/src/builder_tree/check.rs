@@ -6,9 +6,12 @@
 // its build cache cold that first time - and brings it to `<commit>` (default `refs/heads/staging`, else the clone's HEAD) by `reset
 // --hard`, `clean -fdq` and `checkout --detach`: nobody's work lives there, so whatever it holds goes. Its path is on stdout. A tree in the
 // registry but gone from disk is made again at its path, and is still warm: its cache is kept apart, by the tree's name.
+//
+// `builder-tree check-develop [<commit>]` is the same for the tier's second tree, `.worktrees/check-develop`: there the runner asks
+// `develop` a test that failed twice, while the batch's run goes on in the first (`rust/gate/crates/lane_tier/src/snapshot/asked.rs`).
 
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_text::builder_pool::{self, Tree};
@@ -18,12 +21,28 @@ use super::{git, lock, note, refused, reply, save, text, Env, Pool};
 // The runner's lock, in the lane's directory: the lane crate's `runner::check::LOCK` (this crate cannot build on that one).
 const RUNNER_LOCK: &str = "check.lock";
 
-// Where the correctness tier's tree is made: the resolver's tree of the role `check`.
-pub(super) fn path_of(p: &Pool) -> PathBuf {
-    p.layout.role_tree(builder_pool::CHECK)
+// One of the tier's trees: its role, which is its holder and its verb too, what a message calls it, and which entry of the registry it is.
+pub(super) struct Which {
+    role: &'static str,
+    what: &'static str,
+    is: fn(&Tree) -> bool,
 }
 
-// Why the correctness tier's tree may not be dropped yet, None when it may: its runner lives (it holds [`RUNNER_LOCK`]), or its
+// The tree a batch is checked in.
+pub(super) const BATCH: Which = Which {
+    role: builder_pool::CHECK,
+    what: "the correctness tier's tree",
+    is: Tree::check,
+};
+
+// The tree `develop` is asked in.
+pub(super) const DEVELOP: Which = Which {
+    role: builder_pool::CHECK_DEVELOP,
+    what: "the correctness tier's second tree",
+    is: Tree::check_develop,
+};
+
+// Why a tree of the correctness tier's may not be dropped yet, None when it may: its runner lives (it holds [`RUNNER_LOCK`]), or its
 // supervisor is restarting it (`l7r_lane::lane_wake::check_restarting`).
 pub(super) fn busy(common: &Path) -> Option<String> {
     let f = std::fs::File::open(common.join("l7r-lane").join(RUNNER_LOCK)).ok()?;
@@ -38,39 +57,40 @@ pub(super) fn busy(common: &Path) -> Option<String> {
     Some("the correctness tier's runner lives - make lane-stop TIER=check".to_owned())
 }
 
-pub fn check(p: &Pool, commit: &str, env: &Env) -> Reply {
+pub(super) fn check(p: &Pool, which: &Which, commit: &str, env: &Env) -> Reply {
+    let Which { role, what, is } = which;
     let mut said = String::new();
     let tree = {
         let _turn = lock(&p.common, env.lock_tries);
         let mut trees = builder_pool::read_all(&p.common);
-        if let Some(t) = trees.iter().find(|t| t.check()) {
+        if let Some(t) = trees.iter().find(|t| is(t)) {
             t.tree.clone()
         } else {
-            let tree = path_of(p);
+            let tree = p.layout.role_tree(role);
             if !add(p, &tree) {
-                return refused(format!("builder-tree check: the correctness tier's tree {} could not be made (git -C {} worktree add --detach {} says why)\n", tree.display(), p.clone.display(), tree.display()));
+                return refused(format!("builder-tree {role}: {what} {} could not be made (git -C {} worktree add --detach {} says why)\n", tree.display(), p.clone.display(), tree.display()));
             }
             trees.push(Tree {
                 tree: tree.clone(),
                 feature: String::new(),
-                tasks: vec![builder_pool::CHECK.to_owned()],
+                tasks: vec![(*role).to_owned()],
                 since: env.now.clone(),
             });
-            note(p, env, "make", &tree, builder_pool::CHECK);
+            note(p, env, "make", &tree, role);
             let failed = save(p, &trees);
             if !failed.is_empty() {
                 return refused(failed);
             }
-            said = format!("builder-tree check: the correctness tier's tree {} is made, held by check - its build cache is cold, its first run compiles everything once (plan D20)\n", tree.display());
+            said = format!("builder-tree {role}: {what} {} is made, held by {role} - its build cache is cold, its first run compiles everything once (plan D20)\n", tree.display());
             tree
         }
     };
     if !tree.is_dir() {
         if !add(p, &tree) {
-            return refused(format!("builder-tree check: the correctness tier's tree {} is gone from disk and could not be made there again - clear what stands at that path\n", tree.display()));
+            return refused(format!("builder-tree {role}: {what} {} is gone from disk and could not be made there again - clear what stands at that path\n", tree.display()));
         }
-        note(p, env, "remake", &tree, builder_pool::CHECK);
-        let _ = writeln!(said, "builder-tree check: the correctness tier's tree {} was gone from disk: made again there, its build cache kept", tree.display());
+        note(p, env, "remake", &tree, role);
+        let _ = writeln!(said, "builder-tree {role}: {what} {} was gone from disk: made again there, its build cache kept", tree.display());
     }
     let wanted = if commit.is_empty() {
         "refs/heads/staging"
@@ -101,7 +121,7 @@ pub fn check(p: &Pool, commit: &str, env: &Env) -> Reply {
         .iter()
         .all(|a| git(&tree, a).0 == Some(0));
     if !moved {
-        return refused(format!("{said}builder-tree check: the correctness tier's tree {} could not be brought to {wanted} (it names no commit, or the reset, the clean or the checkout failed: git -C {} status says where it stands)\n", tree.display(), tree.display()));
+        return refused(format!("{said}builder-tree {role}: {what} {} could not be brought to {wanted} (it names no commit, or the reset, the clean or the checkout failed: git -C {} status says where it stands)\n", tree.display(), tree.display()));
     }
     reply(format!("{}\n", tree.display()), said, 0)
 }

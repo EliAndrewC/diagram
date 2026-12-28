@@ -34,6 +34,7 @@ fn stepped(w: &World, run: &dyn Fn(&Path, &str) -> (i32, &'static str)) -> Vec<S
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap();
     asked.into_inner()

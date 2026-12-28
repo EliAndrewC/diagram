@@ -25,6 +25,7 @@ fn poll(w: &World, (wait_s, now): (f64, f64), passes: &Cell<usize>, held: &mut H
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     polled(&tier, &mut held.0, &mut held.1).unwrap()
 }

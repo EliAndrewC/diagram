@@ -684,9 +684,9 @@ tools_unknown() {
   return 1
 }
 
-# tools_check_tree <tree>: true where <tree> is the correctness tier's, whose HEAD is a promotion's snapshot (the layout's `check` role
-# tree; TOOLS_COMMON as `tools_clone_of` read it)
-tools_check_tree() { [ -n "${TOOLS_COMMON:-}" ] && [ "$1" = "${TOOLS_COMMON%/.git}/.worktrees/check" ]; }
+# tools_check_tree <tree>: true where <tree> is one of the correctness tier's: `check`, whose HEAD is a promotion's snapshot, or `check-develop`, where
+# `develop` is asked a failed test (the layout's role trees; TOOLS_COMMON as `tools_clone_of` read it)
+tools_check_tree() { [ -n "${TOOLS_COMMON:-}" ] && { [ "$1" = "${TOOLS_COMMON%/.git}/.worktrees/check" ] || [ "$1" = "${TOOLS_COMMON%/.git}/.worktrees/check-develop" ]; }; }
 
 # tools_beside_kept <tree> <name> <stamp> <own path>...: TOOLS_BIN, the <name> of the kept build `tools_beside` matched before, true while that build
 # stands, the tree's HEAD is the one matched and no <own path> is newer than the stamp: one `git rev-parse` and one `find` a call;

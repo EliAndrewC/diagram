@@ -24,7 +24,7 @@ use std::sync::{mpsc, Mutex, PoisonError};
 use super::cover::{next, package_name, side_by_side};
 use super::kept::Verdict;
 use super::once::{self, Built, Part};
-use super::{again, alive, family, leak_checked, own, run_seen, tests_tmp, Ran, World};
+use super::{again, alive, family, leak_checked, only, own, run_seen, tests_tmp, Ran, World};
 
 // A crate's test run as the workers are given it: its manifest, its built test binaries and its tree-reading tests (`Verdict`'s `exes`
 // and `readers`), and whether the binaries are those that stand from an earlier run and may be old (`standing.rs`).
@@ -231,7 +231,7 @@ fn run_built(world: &World, job: &Job) -> Ran {
                 got = past;
                 ran
             };
-            let (stdout, tests) = alive::split(&ran.stdout);
+            let (stdout, tests) = only::read_of(world.only_of(manifest), &ran.stdout);
             ran.stdout = stdout;
             if again {
                 ran = again::once(world, manifest, ran, |names| {

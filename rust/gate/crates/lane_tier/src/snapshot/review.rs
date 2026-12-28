@@ -179,6 +179,7 @@ pub(super) fn poll(t: &Tier) -> Result<Poll, String> {
                 part: None,
                 nth: 0,
                 from: 0,
+                asked: &[],
             };
             red(t, &snap, &reviewed, &open).map(|()| Poll::Ended)
         }

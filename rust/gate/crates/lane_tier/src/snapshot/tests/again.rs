@@ -116,6 +116,7 @@ pub(super) fn batch(w: &World, now: f64, file: &str, text: &str) {
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     assert!(step(&tier, &mut None).unwrap());
 }
@@ -186,7 +187,7 @@ fn each_test_that_passed_again_is_a_task_of_its_own_and_develop_has_moved() {
 }
 
 // `path` on `develop` and `staging` alike, before any batch.
-fn commit_on_develop(w: &World, path: &str, text: &str) {
+pub(super) fn commit_on_develop(w: &World, path: &str, text: &str) {
     w.hand_in("seed.txt");
     on_staging(&w.root, path, Some(text));
     git(&w.root, &["update-ref", DEVELOP, STAGING]);
@@ -345,4 +346,28 @@ fn a_filing_past_its_limit_is_ended_with_what_it_started() {
     let said = again::within(&dir, "0.5", &words);
     assert_eq!((said.code, said.out.as_str()), (124, "begun"));
     assert!(start.elapsed() < Duration::from_secs(30));
+}
+
+// Would catch a test that failed twice and passed at last reported nowhere, as a failure, or without what tells the machine is the cause.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
+#[test]
+fn a_test_that_passed_only_the_third_time_is_filed_as_passed_and_says_so() {
+    let w = World::real("again-third");
+    let filer = filer(&w);
+    let run = said(&w, &[], &["t::x"]);
+    batch(&w, 100.0, "rust/c/b.rs", &run);
+    let third = w.common.join("l7r-lane/attempts/check-1-third.log");
+    std::fs::write(&third, "").unwrap();
+    crate::snapshot::again::third(&third, &run, "rust/c", &["t::x".to_owned()]).unwrap();
+    batch(&w, 200.0, "rust/d/b.rs", "");
+    assert_eq!(filer.count(), 1);
+    let rows = of(&w, "test-again");
+    assert_eq!(rows.len(), 1, "{rows:?}");
+    assert_eq!(
+        (&rows[0]["test"], &rows[0]["passed"]),
+        (&json!("t::x"), &json!(true))
+    );
+    let text = std::fs::read_to_string(kept(&w, "check-1").join("0.md")).unwrap();
+    assert!(text.contains("`develop` passed it"), "{text}");
+    assert!(text.contains("the cause is likely the machine"), "{text}");
 }

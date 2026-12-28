@@ -73,6 +73,7 @@ fn settled(w: &World, sha: &str) -> (String, String) {
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     let d = w.tip(DEVELOP);
     let chain = [sha.to_owned(), revert.clone()];
@@ -92,6 +93,7 @@ fn settled(w: &World, sha: &str) -> (String, String) {
         part: None,
         nth: 0,
         from: 0,
+        asked: &[],
     };
     let moved = super::super::red::one(&tier, &snap, &[], sha, &units, &d).unwrap();
     assert!(!moved);

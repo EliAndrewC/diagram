@@ -255,6 +255,7 @@ fn one_step(w: &World, m: &Make, wait_s: f64, now: f64, seen: &mut Option<Seen>)
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, seen).unwrap()
 }
@@ -381,6 +382,7 @@ fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     assert_eq!(step(&tier, &mut None), Err("no tree".to_owned()));
     git(&w.root, &["update-ref", "-d", DEVELOP]);
@@ -425,6 +427,20 @@ fn the_production_make_runs_the_goal_first_and_appends_its_output() {
         "== make check-tier ok ==\nfine\n== make check-tier bad ==\nbroke\nmake: *** [Makefile:6: bad] Error 3\n"
     );
     assert_eq!(super::make(&w.root, "ok", &w.root.join("no/such/file")), -1);
+}
+
+// Would catch the second tree's first build in the compiler place kept for what promotion waits on.
+#[test]
+fn a_build_nothing_waits_for_takes_no_critical_place() {
+    let w = World::new("check-make-apart");
+    let recipe = "check-tier:\n\t@:\nok:\n\t@echo place=$$L7R_BUILD_CRITICAL\n";
+    std::fs::write(w.root.join("Makefile"), recipe).unwrap();
+    let (kept, apart) = (w.root.join("kept.log"), w.root.join("apart.log"));
+    assert_eq!(super::make(&w.root, "ok", &kept), 0);
+    assert_eq!(super::make_apart(&w.root, "ok", &apart), 0);
+    let read = |p: &Path| std::fs::read_to_string(p).unwrap();
+    assert!(read(&kept).ends_with("place=1\n"));
+    assert!(read(&apart).ends_with("place=\n"));
 }
 
 // The goal `target` runs, its variables left out: a suite or crate asked by name is red as the whole run is.
@@ -507,6 +523,7 @@ fn tried(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> Result<bool, String>
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, seen)
 }
@@ -826,6 +843,7 @@ fn a_merge_that_took_main_found_red_while_an_earlier_red_merge_is_open_is_mooted
 mod again;
 mod ahead;
 mod another;
+mod asked;
 mod base;
 mod base_lint;
 mod bases;

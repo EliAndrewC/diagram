@@ -19,7 +19,7 @@ use crate::{git, reply};
 
 // The roles of the trees the tools make and own, in the words of `l7r_text::layout::Layout::role_tree`. No builder's task adopts
 // one; the lane's tree, `land`, is adopted as the lane's.
-const TOOLS_ROLES: [&str; 6] = builder_pool::ROLES;
+const TOOLS_ROLES: [&str; 7] = builder_pool::ROLES;
 
 // The size of a tree's build cache as `du -sh` says it, `none` where there is none.
 fn cache_size(cache: &Path) -> String {
@@ -99,7 +99,7 @@ pub(super) fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
             "builder-tree-drop: {arg} is not a pool tree (make builder-trees lists them)\n"
         ));
     };
-    if trees[i].check() {
+    if trees[i].check() || trees[i].check_develop() {
         if let Some(why) = check::busy(&p.common) {
             return refused(format!(
                 "builder-tree-drop: {arg} is the correctness tier's tree and {why} first\n"

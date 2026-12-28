@@ -48,6 +48,7 @@ fn stepped(w: &World, meanwhile: &dyn Fn(usize)) -> usize {
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap();
     n.get()

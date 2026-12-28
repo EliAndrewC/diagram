@@ -535,3 +535,24 @@ fn the_builders_steps_are_asked_after_the_knob_s_checks() {
     l7r_os::testkit::knobs::write(&home, set);
     assert_eq!(knobs(&w.common).unwrap().1, [STEPS, "rust-test"]);
 }
+
+// Would catch a runner that never builds the second tree, or one with no place for its build that stops.
+#[test]
+fn the_second_tree_s_build_is_started_beside_the_runner_and_an_error_is_said() {
+    let dir = TempDir::new("check-second-built");
+    super::second_built(&dir, &|_| None);
+    std::fs::create_dir_all(dir.join("l7r-lane")).unwrap();
+    crate::tier::line(&dir, "probe", &json!({"crate": "rust/a"})).unwrap();
+    let home = dir.join("home").display().to_string();
+    super::second_built(&dir, &|n| (n == "HOME").then(|| home.clone()));
+    let began = std::time::Instant::now();
+    let said = || {
+        lines(&dir)
+            .iter()
+            .any(|l| l["event"] == "develop-built" && l["why"].is_string())
+    };
+    while !said() && began.elapsed().as_secs() < 20 {
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    assert!(said());
+}

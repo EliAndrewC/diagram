@@ -35,6 +35,7 @@ fn hooked(
         mirror: &|_: &Path| Ok(()),
         refresh: &|_: &Path| {},
         env: &|_: &str| None,
+        second: None,
     };
     step(&tier, &mut None)
 }

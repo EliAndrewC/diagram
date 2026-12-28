@@ -69,6 +69,7 @@ pub(super) fn tier<'a>(
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     }
 }
 

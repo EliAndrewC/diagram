@@ -218,3 +218,36 @@ fn the_coordinator_s_word_is_reserved_as_the_lane_s_and_the_check_s_are() {
     }
     assert_eq!(registry(&root), before);
 }
+
+// Would catch the second tree handed to a builder, one tree brought where the other was asked, or it dropped under its runner.
+#[test]
+fn the_tier_s_second_tree_stands_beside_the_first_and_is_nobody_else_s() {
+    let (dir, root) = layout_world("pool-check-develop");
+    dir.real_locks();
+    let e = env(&dir);
+    let first = git(&root, &["rev-parse", "HEAD"]);
+    commit(&root, "next.txt", "next\n");
+    let next = git(&root, &["rev-parse", "HEAD"]);
+    let batch = run(&words(&["check", &next]), &root, &e);
+    let second = run(&words(&["check-develop", &first]), &root, &e);
+    assert_eq!(second.code, 0, "{}", second.stderr);
+    let tree = dir.join("repo/.worktrees/check-develop");
+    assert_eq!(second.stdout, format!("{}\n", tree.display()));
+    assert!(second.stderr.contains("held by check-develop"));
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), first);
+    let at = Path::new(batch.stdout.trim());
+    assert_eq!(git(at, &["rev-parse", "HEAD"]), next);
+    // made once, and in no builder's reading
+    let again = run(&words(&["check-develop", &next]), &root, &e);
+    assert_eq!((again.code, again.stderr.as_str()), (0, ""));
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), next);
+    assert!(pool_of(&root).is_empty());
+    let lane = common_of(&root).join("l7r-lane");
+    std::fs::create_dir_all(&lane).unwrap();
+    let held = std::fs::File::create(lane.join("check.lock")).unwrap();
+    assert!(l7r_os::tool::flock(&held, "-n"));
+    let mut e = env(&dir);
+    e.reason = "the test's own drop".to_owned();
+    let kept = run(&words(&["drop", second.stdout.trim()]), &root, &e);
+    assert!(kept.stderr.contains("runner lives"), "{}", kept.stderr);
+}

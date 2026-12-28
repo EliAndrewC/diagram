@@ -206,6 +206,7 @@ fn a_develop_that_cannot_be_brought_is_the_step_s_error() {
         mirror: &no_mirror,
         refresh: &|_: &Path| {},
         env: &no_env,
+        second: None,
     };
     assert_eq!(step(&tier, &mut None), Err("no develop".to_owned()));
     assert!(ejected(&w).is_empty());

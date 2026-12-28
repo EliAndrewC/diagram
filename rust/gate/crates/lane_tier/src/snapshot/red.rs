@@ -131,6 +131,7 @@ use serde_json::{json, Value};
 
 use red_lines::events;
 
+use super::asked::{self, Answer};
 use super::waits::{self, Repair};
 use super::{unreverted, Tier, RED, REPORTED, REPORTED_STEPS};
 use crate::attribute::afresh::probe;
@@ -160,6 +161,8 @@ pub(super) struct Snap<'a> {
     pub nth: usize,
     // the longest prefix a run showed without the red searched for, 0 where none did (step 1)
     pub from: usize,
+    // what `develop` answered of its failed tests while its checks ran (`asked.rs`)
+    pub asked: &'a [Answer],
 }
 
 impl Snap<'_> {
@@ -266,6 +269,13 @@ fn hand_in<'a>(hand_ins: &'a [log::HandIn], sha: &str) -> Option<&'a log::HandIn
     hand_ins.iter().rev().find(|h| log::names(&h.commit, sha))
 }
 
+// The reds of a run by its red Phase lines `events` and its `output`, a reported check's left out: it is placed on no change.
+fn read(events: &[Value], span: (&str, &str), place: &Place, output: &str) -> Vec<Red> {
+    let mut reds = attribute::reds(events, span, place, output);
+    reds.retain(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)));
+    reds
+}
+
 // The red snapshot `snap` read, placed or bisected, and its change ejected (the module's doc): true where `staging` moved by an
 // ejection, so the caller runs the snapshot again.
 //
@@ -278,14 +288,31 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     let pool = crate::log::pool(t.common);
     let hand_ins = log::hand_ins(&pool);
     let changes = changes(snap.tree, snap.chain, &lane, &hand_ins);
-    let output = std::fs::read_to_string(snap.attempt).unwrap_or_default();
+    let mut output = std::fs::read_to_string(snap.attempt).unwrap_or_default();
     let events = events(t.common, snap.span);
     let place = Place::read(snap.tree, &events);
-    let mut reds = attribute::reds(&events, snap.span, &place, &output);
-    // a reported check's red is placed on no change
-    reds.retain(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)));
+    let mut reds = read(&events, snap.span, &place, &output);
     // `develop` is asked first of all: a red that is all its own holds no batch
     let probed = probed(t, snap, &reds)?;
+    // a test it passes and the snapshot passes too, when run once more, is nobody's
+    let left = asked::left(t, snap, &probed.answers, &shared::quick(t, snap))?;
+    let cleared;
+    let snap = match &left {
+        None => snap,
+        Some(l) => {
+            if l.red.is_empty() {
+                return shared::moves(t, snap);
+            }
+            output = std::fs::read_to_string(&l.attempt).unwrap_or_default();
+            reds = read(&l.events(events), snap.span, &place, &output);
+            cleared = Snap {
+                attempt: &l.attempt,
+                red: &l.red,
+                ..*snap
+            };
+            &cleared
+        }
+    };
     if shared::all(t, snap, &reds, &probed) {
         return shared::promoted(t, snap, &reds, &probed);
     }
@@ -712,16 +739,18 @@ enum Shared {
 struct Probed {
     attempt: String,
     red: Vec<(String, String)>,
+    // the crates asked by the names of their failed tests
+    answers: Vec<Answer>,
 }
 
 // Step 4's probe: every crate a red `test` or `build` unit of the snapshot names, run on `develop` alone before anything else is asked of
 // the red. A crate `develop` does not hold is green there. Each is probed once a snapshot, in one tree brought once, and afresh
-// ([`probe`]): it asks whether `develop` is red now, on this machine, which no kept green says.
+// ([`probe`]): it asks whether `develop` is red now, on this machine, which no kept green says. Where the crate's failed tests are named,
+// those alone are asked, and not again where they were asked while the run went on (`asked.rs`).
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first
 fn probed(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Probed, String> {
-    let attempt = snap
-        .attempt
-        .with_file_name(format!("{}-develop.log", snap.id));
+    let attempt = asked::develop_attempt(snap.attempt, snap.id);
+    let whole = std::fs::read_to_string(snap.attempt).unwrap_or_default();
     let at = attempt.to_string_lossy().into_owned();
     let mut tree: Option<PathBuf> = None;
     // every crate a red `test` or `build` unit names, once, in the order the reds name them
@@ -734,20 +763,38 @@ fn probed(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Probed, String> {
     let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
     // each crate red there, with its probe's output
     let mut red: Vec<(String, String)> = Vec::new();
+    let mut answers: Vec<Answer> = Vec::new();
     for dir in dirs {
-        let before = read(&attempt).len();
-        let here = match &tree {
-            Some(p) => p.clone(),
-            None => tree.insert((t.tree)(snap.d)?).clone(),
-        };
-        // a crate the change itself makes is no red of develop's
-        // the probe is timed as a check is
-        let (code, minutes) = if here.join(dir).is_dir() {
-            let (c, said) = super::timed(t, &here, &probe(dir), &attempt);
-            (c, said["minutes"].clone())
+        let names = asked::twice(&whole, reds, dir);
+        let answer = if names.is_empty() {
+            None
         } else {
-            (0, Value::from(0.0))
+            Some(by_name(t, snap, (dir, &names), (&attempt, &mut tree))?)
         };
+        if let Some(answer) = answer.filter(Answer::judged) {
+            line(
+                t.common,
+                "probe",
+                &json!({"id": snap.id, "develop": snap.d, "crate": dir, "tests": names, "code": answer.code, "minutes": answer.minutes, "attempt": at}),
+            )?;
+            if answer.code != 0 {
+                red.push((dir.clone(), answer.said.clone()));
+            }
+            answers.push(answer);
+            continue;
+        }
+        let before = read(&attempt).len();
+        // a crate the change itself makes is no red of develop's; the probe is timed as a check is
+        let began = (t.now)();
+        let run = |here: &Path, run: &dyn Fn(&str) -> i32| {
+            if here.join(dir).is_dir() {
+                run(&probe(dir))
+            } else {
+                0
+            }
+        };
+        let code = on_develop(t, snap, (&attempt, &mut tree), &run)?;
+        let minutes = super::minutes_since(t, began);
         line(
             t.common,
             "probe",
@@ -758,7 +805,50 @@ fn probed(t: &Tier, snap: &Snap, reds: &[Red]) -> Result<Probed, String> {
             red.push((dir.clone(), said));
         }
     }
-    Ok(Probed { attempt: at, red })
+    Ok(Probed {
+        attempt: at,
+        red,
+        answers,
+    })
+}
+
+// `asked` run on `develop`, its output appended to `attempt`: in the second tree where the tier has one that can be brought there,
+// else in `tree`, the tier's own brought there once.
+fn on_develop<R>(
+    t: &Tier,
+    snap: &Snap,
+    (attempt, tree): (&Path, &mut Option<PathBuf>),
+    asked: &dyn Fn(&Path, &dyn Fn(&str) -> i32) -> R,
+) -> Result<R, String> {
+    if let Some(second) = &t.second {
+        // a tree that cannot be brought holds no batch: its row says why (`asked.rs`)
+        if let Ok(r) = asked::in_second(t.common, second, (snap.d, attempt), asked) {
+            return Ok(r);
+        }
+    }
+    let here = match tree {
+        Some(p) => p.clone(),
+        None => tree.insert((t.tree)(snap.d)?).clone(),
+    };
+    Ok(asked(&here, &|target| {
+        super::waited(t, &here, target, attempt)
+    }))
+}
+
+// `develop`'s answer for the tests `names` of the crate at `dir`: the one it gave while the run went on, else asked now.
+fn by_name(
+    t: &Tier,
+    snap: &Snap,
+    (dir, names): (&str, &[String]),
+    (attempt, tree): (&Path, &mut Option<PathBuf>),
+) -> Result<Answer, String> {
+    let of = |a: &&Answer| a.dir == dir && a.names == names;
+    if let Some(a) = snap.asked.iter().find(of) {
+        return Ok(a.clone());
+    }
+    on_develop(t, snap, (attempt, tree), &|here, run| {
+        asked::ask(here, (dir, names), attempt, run)
+    })
 }
 
 // The red `test` and `build` units of `reds` whose every crate is red on `develop` alone too, and the failing tests' files of such a crate

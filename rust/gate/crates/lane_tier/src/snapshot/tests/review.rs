@@ -228,6 +228,7 @@ fn a_snapshot_frozen_before_the_switch_owes_its_review_before_it_moves_develop()
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap();
     assert_eq!(w.tip(DEVELOP), before);

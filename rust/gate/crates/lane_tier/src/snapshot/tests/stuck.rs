@@ -71,6 +71,7 @@ fn one(w: &World) -> bool {
         mirror: &no_mirror,
         refresh: &|_: &Path| {},
         env: &|_: &str| None,
+        second: None,
     };
     step(&tier, &mut None).unwrap()
 }

@@ -22,7 +22,7 @@ use crate::snapshot::{green, review};
 use crate::tier::DEVELOP_RED;
 
 // The snapshot's failed quick checks that `develop` fails alike.
-fn quick(t: &Tier, snap: &Snap) -> Vec<String> {
+pub(super) fn quick(t: &Tier, snap: &Snap) -> Vec<String> {
     let lane = log::read(t.common);
     let alike = |c: &&String| {
         lane.iter().any(|l| {
@@ -123,6 +123,15 @@ pub(super) fn promoted(
         same: Shared::Whole,
     };
     owe_develop(t, snap, &own)?;
+    moves(t, snap)
+}
+
+// The snapshot promoted though its run was red, its failed checks named as `reported`. Always false: there is nothing to run again.
+//
+// # Errors
+//
+// A tree that could not be brought, or the promotion's own.
+pub(super) fn moves(t: &Tier, snap: &Snap) -> Result<bool, String> {
     let lane = log::read(t.common);
     let run = lane
         .iter()
@@ -153,7 +162,10 @@ pub(super) fn goes_on(lane: &[Value], repair: &str) -> bool {
 // Whether the snapshot `sha` is one to promote though its run was red: a stop or a conflict may have come before `develop` moved.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted
 pub(in crate::snapshot) fn promotes(own: &[Value], sha: &str) -> bool {
-    let of =
-        |l: &&Value| l["event"] == "owed" && l["snapshot"] == sha && l["promotes"].is_boolean();
+    let of = |l: &&Value| {
+        (l["event"] == "owed" || l["event"] == "cleared")
+            && l["snapshot"] == sha
+            && l["promotes"].is_boolean()
+    };
     own.iter().rfind(of).is_some_and(|l| l["promotes"] == true)
 }

@@ -11,7 +11,7 @@ use l7r_gate_rustc_base::why;
 use l7r_os::tempdir::TempDir;
 
 use super::tmpfs::{self, Tmpfs};
-use super::{again, alive, drain, left, own, own_writes, shown, slot, test_args, World};
+use super::{again, alive, drain, left, only, own, own_writes, shown, slot, test_args, World};
 
 pub(super) struct Ran {
     pub(super) code: i32,
@@ -245,7 +245,7 @@ pub(super) fn tested(
         caught = got;
         ran
     });
-    ran.stdout = alive::split(&ran.stdout).0;
+    ran.stdout = only::read_of(world.only_of(manifest), &ran.stdout).0;
     let ran = again::once(world, manifest, ran, |names| {
         let mut names: Vec<&str> = names.iter().map(String::as_str).collect();
         names.extend(PRETTY);

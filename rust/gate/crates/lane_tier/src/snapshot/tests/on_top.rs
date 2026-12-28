@@ -119,6 +119,7 @@ fn step_once(w: &World) -> bool {
         mirror: &no_mirror,
         refresh: &|_: &Path| {},
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap()
 }

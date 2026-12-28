@@ -33,6 +33,7 @@ fn poll(w: &World, during: &dyn Fn()) -> Result<bool, String> {
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     polled(&tier, &mut None, &mut Rest::default())
 }

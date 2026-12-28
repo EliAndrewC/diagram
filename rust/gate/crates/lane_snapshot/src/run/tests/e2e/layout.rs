@@ -113,6 +113,7 @@ fn checked(w: &World, red_file: &str) -> bool {
         mirror: &|_: &Path| Ok(()),
         refresh: &|_: &Path| {},
         env: &|_: &str| None,
+        second: None,
     };
     let mut seen: Option<Seen> = None;
     check::step(&tier, &mut seen).unwrap()

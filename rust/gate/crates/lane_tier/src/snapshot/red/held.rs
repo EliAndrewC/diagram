@@ -60,6 +60,7 @@ pub(in crate::snapshot) fn mended(
         part: None,
         nth: 0,
         from: 0,
+        asked: &[],
     };
     Ok(tip::mends(t, &snap)?.is_some())
 }

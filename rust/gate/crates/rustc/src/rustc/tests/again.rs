@@ -270,3 +270,80 @@ fn cargo_test_s_failed_tests_are_run_again_too() {
 fn a_line_said_at_once_goes_to_the_run_s_own_output() {
     super::super::again::to_stdout("");
 }
+
+// Would catch a question by name asked twice over: its answer is one run's.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
+#[test]
+fn a_run_that_asks_tests_by_name_runs_none_of_them_again() {
+    let (_root, world) = built("again-by-name");
+    let (world, said) = under(world, "check-tier");
+    let world = world.map(|w| World {
+        only: ["t::a", "--exact", "--test-threads=1"]
+            .map(str::to_owned)
+            .to_vec(),
+        ..w
+    });
+    a_lib(&world, || green(1), || red(&["t::a"]));
+    let done = answer(&world, "test", &["rust/a".to_owned()], false);
+    assert_ne!(done.code, 0);
+    assert!(
+        done.stdout.contains("\"failed\":[\"t::a\"]"),
+        "{}",
+        done.stdout
+    );
+    assert!(said.lock().unwrap().is_empty());
+}
+
+// What a program says of two tests asked by name, one of which it lacks.
+fn one_of_two() -> Ran {
+    fakes::says(
+        0,
+        "\nrunning 1 test\ntest t::a ... ok <0.001s>\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out\n",
+    )
+}
+
+// `world` asking `t::a` and `t::gone` by name.
+fn asking_two(world: Held<World>) -> Held<World> {
+    world.map(|w| World {
+        only: ["t::a", "t::gone", "--exact", "--test-threads=1"]
+            .map(str::to_owned)
+            .to_vec(),
+        ..w
+    })
+}
+
+// Would catch a test that passed told as lacking, by which `develop`'s pass is never seen and no third run is made: a run's per-test
+// lines are taken out of its output before the checks read it.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
+#[test]
+fn a_test_that_passes_is_answered_as_passed_by_the_built_program() {
+    let (_root, world) = built("by-name-passes");
+    let world = asking_two(world);
+    a_lib(&world, one_of_two, one_of_two);
+    let done = answer(&world, "test", &["rust/a".to_owned()], false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    let told = "\"passed\":[\"t::a\"],\"failed\":[],\"lacking\":[\"t::gone\"]";
+    assert!(done.stdout.contains(told), "{}", done.stdout);
+}
+
+// Would catch the same where the crate's tests go through `cargo test`, whose quiet format names no test that passed.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
+#[test]
+fn a_test_that_passes_is_answered_as_passed_by_cargo_test() {
+    let (root, ..) = kept_crates();
+    let mut world = fakes::world_of(&root, |c| {
+        if c.opens("test --no-fail-fast --tests") {
+            return one_of_two();
+        }
+        fakes::says(0, "")
+    });
+    world.no_reuse = true;
+    let (world, _) = under(asking_two(world), "check-tier");
+    let done = answer(&world, "test", &["rust/a".to_owned()], false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    let told = "\"passed\":[\"t::a\"],\"failed\":[],\"lacking\":[\"t::gone\"]";
+    assert!(done.stdout.contains(told), "{}", done.stdout);
+    let by_name = calls(&world);
+    let asked = by_name.iter().find(|c| c.contains("--exact")).unwrap();
+    assert!(asked.contains("--format pretty"), "{asked}");
+}

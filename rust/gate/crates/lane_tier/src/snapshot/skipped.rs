@@ -156,6 +156,7 @@ fn run(t: &Tier, fix: &Fix) -> Result<(), String> {
         part: None,
         nth: 0,
         from: 0,
+        asked: &[],
     };
     let hand_ins = log::hand_ins(&log::pool(t.common));
     red::one(t, &snap, &hand_ins, fix.change, &reds, fix.from)?;

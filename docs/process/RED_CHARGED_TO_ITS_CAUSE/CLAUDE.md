@@ -4,7 +4,8 @@ Promotion checks a snapshot of `staging` before `develop` moves to it; validatio
 set by running prefixes of it.
 
 - `develop_asked_first`: before a change is put out, `develop` is asked for the red. One it has is owed as one repair of `develop`, and
-  promotion searches for the rest of the red alone, by its own crates' and suites' runs.
+  promotion searches for the rest of the red alone, by its own crates' and suites' runs. A test that failed twice is said in the lane's
+  log at once, and `develop` is asked it by name while the batch's run goes on, in a tree of its own.
   Validation asks `origin/main` the same of a crate's or a hook suite's red.
 - `develop_red_promoted`: promotion asks that before anything else of the red. Where every failed test fails on `develop` by name and says
   the same there, but for what each run words anew, and every finding of a quick check is there, figures aside, the batch is promoted, and `develop`'s one repair is filed or
@@ -29,6 +30,9 @@ set by running prefixes of it.
 - `failed_test_run_again_alone`: in promotion a Rust test that fails is run once more at once, by name and alone, in the program already
   built. Where every failed test of a program passes, the program counts as passed, its crate keeps no green, and each test is filed as a
   task or noted in its open one, put first if it was reported within 7 days (a GUESS). One that fails again is a red like any other.
+- `asked_again_after_develop`: a test that failed twice and that `develop` holds and passes is run once more on the batch, alone, after its
+  run. It passes: no change is charged with it, it is reported as a test that failed and passed, and the batch is promoted unless something
+  else holds it. A test `develop` does not hold is not run again so.
 - `unrun_check_is_no_red`: a check of promotion's, or of `make develop-fix`, that another live run's lock refuses judged nothing: once that run has ended it is asked
   again. Promotion's runner first ends what a killed runner's check left running, before it moves the tree. A refusal naming no live run
   three times in a row (a GUESS) is the check's own red.

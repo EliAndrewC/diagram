@@ -83,6 +83,7 @@ fn stepped_while(w: &World, step_name: &str, crates: &[&str], meanwhile: &dyn Fn
         mirror: &|_: &Path| Ok(()),
         refresh: &|_: &Path| {},
         env: &|_: &str| None,
+        second: None,
     };
     step(&tier, &mut None).unwrap()
 }
@@ -376,6 +377,7 @@ fn a_develop_red_in_another_test_of_the_crate_is_not_the_snapshot_s_red() {
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap();
     let probes = of(&w, "probe");
@@ -419,6 +421,7 @@ fn a_develop_red_a_kept_green_hides_is_found_by_the_fresh_probe() {
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap();
     assert_eq!(of(&w, "probe")[0]["code"], 2);
@@ -464,6 +467,7 @@ fn a_test_s_file(
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap();
     (w, change)
@@ -532,6 +536,7 @@ fn a_red_build_of_a_crate_develop_builds_is_the_change_s() {
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap();
     assert_eq!(of(&w, "probe")[0]["code"], 2);

@@ -32,6 +32,7 @@ fn step_timed(w: &World, secs: &[(&str, f64)], run: &dyn Fn(&Path, &str, &Path) 
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None).unwrap()
 }

@@ -14,13 +14,77 @@
 // alone already. A word starting with `-` is refused, since libtest would read it as its own flag. A filter that runs no test of a
 // crate is that crate's failure, so that a mistyped module is not read as a pass. So a filter has to name its crate: with no `--crate`
 // every crate the filter misses would fail, and the line is refused with the command to run (`uncrated`).
+//
+// TESTS ASKED BY NAME. `make rust-test CRATE=<dir> AGAIN="<test>,<test>"` (`--again`) runs those tests alone, one at a time, as promotion
+// runs a failed one again (`again.rs`), and none of them a second time. Promotion asks `develop` so whether it fails a batch's failed test
+// too, and the batch once more where it does not (`rust/gate/crates/lane_tier/src/snapshot/asked.rs`). It reads the answer off one line a crate, [`BY_NAME`]
+// and a JSON record: the tests that `passed`, those that `failed` and those the crate is `lacking`. A crate that lacks them all is no
+// failure, and a run whose failures cannot be read says no such line.
 
 use std::path::Path;
 
-use super::{Ran, World};
+use serde_json::json;
+
+use super::{again, alive, Ran, World};
 
 // The command-line flag; its value is the filter words, split on white space.
 pub(super) const FLAG: &str = "--only";
+
+// The flag of a run that asks tests by name; its value is their names, commas between.
+pub(super) const NAMED: &str = "--again";
+
+// What opens the line that answers for each test asked by name.
+pub(super) const BY_NAME: &str = "rust-checks: BY NAME ";
+
+// libtest's word for a filter that is a test's whole name. No `--only` can hold it, so it marks a run that asks tests by name.
+const EXACT: &str = "--exact";
+
+// The test names of one `--again` value: none where it is empty or holds what is no name.
+pub(super) fn names(value: &str) -> Option<Vec<String>> {
+    let names: Vec<String> = value.split(',').map(|n| n.trim().to_owned()).collect();
+    let is = |n: &String| !n.is_empty() && !n.starts_with('-') && !n.contains(char::is_whitespace);
+    names.iter().all(is).then_some(names)
+}
+
+// Whether `only` asks its tests by name.
+pub(super) fn by_name(only: &[String]) -> bool {
+    only.iter().any(|w| w == EXACT)
+}
+
+// A run's output as the checks read it, and its per-test lines (`alive::split`). A run that asks its tests by name keeps those lines in
+// its output too, since only they say which test passed (`answered`).
+pub(super) fn read_of(only: &[String], stdout: &str) -> (String, Vec<String>) {
+    let (kept, tests) = alive::split(stdout);
+    if by_name(only) {
+        (stdout.to_owned(), tests)
+    } else {
+        (kept, tests)
+    }
+}
+
+// The line that answers for each test `only` names on the crate `shown`, by its run's `stdout`; none where its failures cannot be read.
+pub(super) fn answered(only: &[String], shown: &str, stdout: &str) -> Option<String> {
+    let failed = if stdout.contains(again::NOT_OK) {
+        again::listed(stdout)?
+    } else {
+        Vec::new()
+    };
+    let ran = |n: &&String| {
+        let head = format!("test {n} ... ");
+        stdout.lines().any(|l| l.starts_with(&head))
+    };
+    let names = only.iter().filter(|w| !w.starts_with('-'));
+    let (held, lacking): (Vec<&String>, Vec<&String>) =
+        names.partition(|n| failed.contains(n) || ran(n));
+    let (failed, passed): (Vec<&String>, Vec<&String>) =
+        held.into_iter().partition(|n| failed.contains(n));
+    // a program that did not end says nothing of the tests it did not come to
+    if !stdout.contains("test result: ") {
+        return None;
+    }
+    let said = json!({"crate": shown, "passed": passed, "failed": failed, "lacking": lacking});
+    Some(format!("{BY_NAME}{said}\n"))
+}
 
 // The filter words of one `--only` value: none where it is empty or a word would be a libtest flag.
 pub(super) fn words(value: &str) -> Option<Vec<String>> {
@@ -37,6 +101,11 @@ impl World {
 
 // Every filter word the arguments name (`parse` has refused a malformed one).
 pub(super) fn of(args: &[String]) -> Vec<String> {
+    let mut asked = args.windows(2).filter(|w| w[0] == NAMED);
+    if let Some(mut named) = asked.find_map(|w| names(&w[1])) {
+        named.extend([EXACT, "--test-threads=1"].map(str::to_owned));
+        return named;
+    }
     args.windows(2)
         .filter(|w| w[0] == FLAG)
         .filter_map(|w| words(&w[1]))

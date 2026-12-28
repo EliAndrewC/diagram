@@ -22,6 +22,7 @@ fn step_with(w: &World, m: &Make, seen: &mut Option<Seen>) -> bool {
         mirror: &|_: &Path| Ok(()),
         refresh: &refreshed,
         env: &|_: &str| None,
+        second: None,
     };
     step(&tier, seen).unwrap()
 }

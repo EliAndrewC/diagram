@@ -52,6 +52,7 @@ fn ended(
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     let ended = step(&tier, &mut None);
     (w, shas, ended)

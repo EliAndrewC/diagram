@@ -498,13 +498,13 @@ impl Said {
         if cmd == "hamlet" {
             self.stdout.push_str(&done.stdout);
         }
-        test_line(
-            world.only_of(manifest),
-            cmd,
-            shown,
-            &mut done,
-            &mut self.stdout,
-        );
+        let only = world.only_of(manifest);
+        if only::by_name(only) {
+            self.stdout
+                .push_str(&only::answered(only, shown, &done.stdout).unwrap_or_default());
+        } else {
+            test_line(only, cmd, shown, &mut done, &mut self.stdout);
+        }
         if done.code == 0 {
             // a run past its bound says what it stood in on a green crate too (`alive.rs`'s `SLOW`)
             self.stdout.push_str(&alive::slow_lines(&done.stderr));

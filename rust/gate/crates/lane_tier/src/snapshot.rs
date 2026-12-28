@@ -90,6 +90,7 @@ use crate::log;
 use crate::tier::{at, line, lines, CLOSES, TAKEN};
 
 mod again;
+mod asked;
 mod beside;
 mod busy_day;
 mod carry;
@@ -116,7 +117,8 @@ mod untested;
 mod waits;
 mod watched;
 
-pub(crate) use leftover::asked;
+pub use asked::{readied, Second, LOOK};
+pub(crate) use leftover::asked as unrefused;
 pub use leftover::recorded;
 pub use rest::{polled, Rest};
 pub use reverts::REVERTS;
@@ -159,6 +161,8 @@ pub struct Tier<'a> {
     // The runner's environment, naming the programs a repair's headless builder is briefed and started with
     // (`crate::dispatch::builder::tier`): the process's own in production.
     pub env: &'a dyn Fn(&str) -> Option<String>,
+    // The second tree, where `develop` is asked a failed test while the checks run (`asked.rs`); none asks it in the first, after them.
+    pub second: Option<Second<'a>>,
 }
 
 // The tip of `staging` the tier last saw move, and when: the wait's clock.
@@ -397,7 +401,8 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
         .until
         .clone()
         .unwrap_or_else(|| now_stamp(SystemTime::now()));
-    let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
+    let over = ran.over.unwrap_or_else(|| (t.now)());
+    let minutes = ((over - began) / 6.0).round() / 10.0;
     let mut said = json!({"id": id, "snapshot": s, "code": ran.code, "red": ran.red, "reported": ran.reported, "minutes": minutes,
                 "setup_minutes": setup, "checks": ran.checks, "attempt": attempt.to_string_lossy()});
     if let Some(by) = &ran.ended {
@@ -423,6 +428,7 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
             part: None,
             nth: 0,
             from: 0,
+            asked: &ran.asked,
         };
         return red::red(t, &snap);
     }
@@ -530,7 +536,7 @@ pub(crate) fn timed(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> (i32
 pub(crate) fn waited(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> i32 {
     l7r_lane::lane_log::tail::release(t.common);
     l7r_os::arena::settle();
-    asked(t.common, target, attempt, &|| {
+    unrefused(t.common, target, attempt, &|| {
         (t.make)(tree, target, attempt)
     })
 }
@@ -548,8 +554,26 @@ pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
     run_make(tree, target, attempt, &|_| {})
 }
 
+// [`make`] in an ordinary compiler place: a build that nothing waits for.
+#[must_use]
+pub fn make_apart(tree: &Path, target: &str, attempt: &Path) -> i32 {
+    let mut c = command(tree, target);
+    c.env_remove(l7r_gate_rustc_base::BUILD_CRITICAL);
+    run_command(c, target, attempt, &|_| {})
+}
+
 // [`make`], its pid given to `began` once it runs.
 fn run_make(tree: &Path, target: &str, attempt: &Path, began: &dyn Fn(u32)) -> i32 {
+    run_command(command(tree, target), target, attempt, began)
+}
+
+// `c`, the check run of `target`, run as [`make`] runs it.
+fn run_command(
+    mut c: std::process::Command,
+    target: &str,
+    attempt: &Path,
+    began: &dyn Fn(u32),
+) -> i32 {
     let open = || {
         std::fs::OpenOptions::new()
             .create(true)
@@ -561,7 +585,6 @@ fn run_make(tree: &Path, target: &str, attempt: &Path, began: &dyn Fn(u32)) -> i
         return -1;
     };
     let _ = writeln!(out, "== make {GOAL} {target} ==");
-    let mut c = command(tree, target);
     c.stdout(out).stderr(err);
     let Ok(mut child) = c.spawn() else {
         return -1;
@@ -607,9 +630,23 @@ fn append_to(attempt: &Path, text: &str) -> Result<(), String> {
 //
 // The pool's refusal, as it said it.
 pub fn tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
+    brought(common, l7r_text::builder_pool::CHECK, commit)
+}
+
+// The production second tree (`asked.rs`): `builder-tree check-develop <commit>`, run so too.
+//
+// # Errors
+//
+// The pool's refusal, as it said it.
+pub fn second_tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
+    brought(common, l7r_text::builder_pool::CHECK_DEVELOP, commit)
+}
+
+// `builder-tree <verb> [<commit>]` run in process, its path.
+fn brought(common: &Path, verb: &str, commit: &str) -> Result<PathBuf, String> {
     // the coordinator's tree, from which the lane runner's `coordinator_tree` asks the pool too
     let clone = &l7r_text::layout::Layout::from_common(common).coordinator();
-    let mut args = vec!["check".to_owned()];
+    let mut args = vec![verb.to_owned()];
     if !commit.is_empty() {
         args.push(commit.to_owned());
     }

@@ -47,6 +47,7 @@ fn stepped_with(w: &World, t: &dyn Fn(&str) -> Result<PathBuf, String>) -> Resul
         mirror: &no_mirror,
         refresh: &|_: &Path| {},
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None)
 }

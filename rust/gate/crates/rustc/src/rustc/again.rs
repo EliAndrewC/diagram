@@ -34,7 +34,7 @@ const SAID: &str = "rust-checks: AGAIN ";
 const PASSED: &str = "rust-checks: PASSED AGAIN ";
 
 // How a program with a failed test closes its output.
-const NOT_OK: &str = "test result: FAILED.";
+pub(super) const NOT_OK: &str = "test result: FAILED.";
 
 // What opens the line of a leftover (`leak_checked` in `run.rs`).
 const LEFT: &str = "rust-checks: the tests left ";
@@ -72,7 +72,7 @@ fn passes(stdout: &str) -> usize {
 
 // The failed tests of `stdout`, as the list before each program's closing line names them, as many as that line counts; none where one
 // cannot be read. A test may print another run's output, so no other line is taken for a failure.
-fn listed(stdout: &str) -> Option<Vec<String>> {
+pub(super) fn listed(stdout: &str) -> Option<Vec<String>> {
     let lines: Vec<&str> = stdout.lines().collect();
     let mut names: Vec<String> = Vec::new();
     for (at, line) in lines.iter().enumerate() {
@@ -117,7 +117,8 @@ pub(super) fn once(
     first: Ran,
     go: impl FnOnce(&[String]) -> Ran,
 ) -> Ran {
-    if !asked(world) || first.code != FAILED {
+    // a run that asks its tests by name is itself such a second run
+    if !asked(world) || first.code != FAILED || only::by_name(world.only_of(manifest)) {
         return first;
     }
     let Some(names) = listed(&first.stdout) else {

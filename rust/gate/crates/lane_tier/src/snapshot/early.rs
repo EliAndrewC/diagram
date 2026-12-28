@@ -14,6 +14,7 @@ use std::time::SystemTime;
 use l7r_event_log::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
+use super::asked::{self, Answer};
 use super::{line, minutes_since, order, timed, untested, Tier, REPORTED};
 use crate::attribute::alike::alike;
 
@@ -44,6 +45,10 @@ pub(super) struct Ran {
     pub unrun: Vec<String>,
     // where the run ended early, when its own last check did, `develop`'s answer after it: the events log is read up to here
     pub until: Option<String>,
+    // the tier's clock as the last check ended, before the wait for `develop`'s answers
+    pub over: Option<f64>,
+    // what `develop` answered beside the run (`asked.rs`)
+    pub asked: Vec<Answer>,
 }
 
 impl Ran {
@@ -119,9 +124,14 @@ pub(super) fn checks(t: &Tier, at: &At) -> Result<Ran, String> {
         ran.until = Some(until);
         return Ok(ran);
     }
-    for target in &order.slow {
-        ran.run(t, at, target);
-    }
+    let run = || {
+        for target in &order.slow {
+            ran.run(t, at, target);
+        }
+        (now_stamp(SystemTime::now()), (t.now)())
+    };
+    let ((until, over), asked) = asked::beside(t, at, run)?;
+    (ran.until, ran.over, ran.asked) = (Some(until), Some(over), asked);
     Ok(ran)
 }
 

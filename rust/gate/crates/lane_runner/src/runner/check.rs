@@ -398,6 +398,27 @@ fn repair_builders(common: &Path) -> bool {
         || !crate::dispatch::builder::tier::held(common).is_empty()
 }
 
+// The second tree, where `develop` is asked a failed test, built beside the runner's work where it was not yet (`snapshot::readied`). The
+// thread ends with the runner, and the next one's goes on.
+fn second_built(common: &Path, env: &dyn Fn(&str) -> Option<String>) {
+    let set = |name: &str| env(name).filter(|v| !v.is_empty());
+    let root = set("L7R_BUILDER_CACHE").map(std::path::PathBuf::from);
+    let home = || Some(Path::new(&set("HOME")?).join(".cache/l7r-cargo-target"));
+    let Some(caches) = root.or_else(home) else {
+        return;
+    };
+    let common = common.to_path_buf();
+    std::thread::spawn(move || {
+        let tree = |commit: &str| snapshot::second_tree(&common, commit);
+        let second = snapshot::Second {
+            tree: &tree,
+            make: &snapshot::make_apart,
+            look: snapshot::LOOK,
+        };
+        snapshot::readied(&common, &second, &caches);
+    });
+}
+
 // [`work_cli`] with its `exec` and its clock handed in, so that a test can give an `exec` that fails and wait out no poll.
 fn work_cli_with(
     common: &Path,
@@ -442,6 +463,8 @@ fn work_cli_with(
     let make = |tree: &Path, target: &str, attempt: &Path| {
         snapshot::recorded(common, tree, target, attempt)
     };
+    let second_tree = |commit: &str| snapshot::second_tree(common, commit);
+    second_built(common, env);
     let mut seen: Option<Seen> = None;
     let mut rest = snapshot::Rest::default();
     let mut step = || {
@@ -457,6 +480,11 @@ fn work_cli_with(
             mirror: &snapshot::direct::mirror,
             refresh: &snapshot::tools,
             env,
+            second: Some(snapshot::Second {
+                tree: &second_tree,
+                make: &snapshot::make,
+                look: snapshot::LOOK,
+            }),
         };
         let ran = snapshot::polled(&t, &mut seen, &mut rest);
         let busy = repair_builders(common) || l7r_lane::lane_wake::promotion_dispatches(common);

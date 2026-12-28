@@ -114,3 +114,47 @@
   stops at `develop`.
 - Anything less: as today, `develop`'s own repair and the rest charged.
 
+<!-- plan-archive: archived 2026-12-28 -->
+### D7 `develop`'s answer within ten minutes, in a second tree (T05; FR-012)
+
+Promotion has one tree, and it is the batch's until the run ends. Of 518 runs since 2026-12-22, 120 took over ten minutes (observed 2026-12-25,
+method: `minutes` of the lane's `run` rows), and D5 brings failures forward in them. Weighed:
+
+| way | why not, or why |
+|---|---|
+| Ask at the run's end, as now | misses just the long runs, and D5 adds to them. Turned down |
+| Stop the batch's compiling, ask, go on | a group is one `cargo` call: what was half compiled is lost, `develop`'s build replaces the batch's, and every true failure pays. Turned down |
+| Keep each crate's program from the last promotion | it would have been `develop`'s own program in only 11 of 43 asks: in the others a crate it builds on had changed since (observed 2026-12-25, method: git over the lane's `probe` rows). Turned down |
+| **A second tree with its own build directory** | taken |
+
+- **Its memory**: its compiler processes come from the one count that all builds share (`slot/pool.rs`), so no more run at once than today. One
+  crate whose dependencies stand takes 1.42 GiB at the most (`slot.rs`), with about 8 GiB free of 15 (observed 2026-12-25, method: `free`).
+  Failed crates alone are asked, one at a time.
+- **Its disk**: 450 MB of files, and a build directory that can grow toward the first one's 12 GB, with 39 GB free (observed 2026-12-25, method: `du`,
+  `df`). Past 6 GB (GUESS, set anew from T05's first build) the runner empties it when idle and builds it again.
+- **Its first build**: as T05 lands, the runner makes the tree and builds in it, once, the tests of every crate `develop` was asked about since
+  2026-12-22 (the `probe` rows). It does so in an ordinary compiler place, and waits for nothing meanwhile.
+- **The tree**: `builder-tree check-develop <commit>` beside `check` in `builder_tree/check.rs`. `scripts/hooks/lib/tool-source.sh`, `tools_check_tree`,
+  must know it, for the kept tools.
+- **While the run goes on**: `snapshot.rs`, `make`, starts the check and looks each half second at whether it ended and at what its file gained. A test
+  failed twice in an `AGAIN` line: a `failed` row at once, and the ask is started in the second tree by a new `snapshot/beside.rs`; its end is an
+  `asked-develop` row. Neither is an `owed` row, so neither wakes anyone. At the run's end `develops` waits for an ask still going.
+- **What is asked**: the failed tests by name (`rust-test CRATE=<dir> AGAIN="<names>"`, D1's code as a command), on no kept result. The names that ran tell
+  whether `develop` holds the test. A failure with no name asks the whole crate at the run's end, in the second tree too.
+- **Why ten minutes should do**: today's ask, build and all, took a median 1.42 minutes and 7.58 at the longest (observed 2026-12-25, method: 44
+  `probe` rows, 41 with a time). It would start seconds after the failure and not at the end. The second tree has more to build where it was
+  last asked long ago. Every ask counts toward the 19 of 20, the first and one after an emptying too. Should they be missed, the next
+  step is to build the second tree after each promotion; not now, since it costs every batch.
+
+<!-- plan-archive: archived 2026-12-28 -->
+### D8 Asked again after `develop` passes (T05; FR-011)
+
+- In `red`, when `develop`'s answers are in and before D6's question: each test that failed twice and that `develop` holds and passes is run once more
+  by name in the batch's tree, whatever else failed. Every ask of `develop` was made in the second tree or, for a quick check, before the
+  compiling, so the program the batch built is still there.
+- It runs when the batch's run is over, so the batch's own load is gone. A test that passes is charged to nobody: its failure is taken out of
+  what `red` reads, and D3's report says what FR-011 asks.
+- Then D6 is asked of what is left. Nothing left, or only what `develop` has too: `green`. Else as today, for what is left.
+- `develop` lacks the test: the row says so, no third run is made, and the failure goes on as today.
+
+<!-- plan-archive: T06 to T06 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->

@@ -73,6 +73,7 @@ fn crate_step_while(
         mirror: &no_mirror,
         refresh: &|_: &Path| {},
         env: &no_env,
+        second: None,
     };
     step(&tier, &mut None)
 }

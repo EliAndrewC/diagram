@@ -59,6 +59,7 @@ fn step_while(w: &World, at: usize, meanwhile: &dyn Fn()) -> usize {
         mirror: &no_mirror,
         refresh: &refreshed,
         env: &no_env,
+        second: None,
     };
     assert!(step(&tier, &mut None).unwrap());
     n.get()
