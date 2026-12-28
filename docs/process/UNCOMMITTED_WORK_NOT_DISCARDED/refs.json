@@ -220,6 +220,10 @@
       "name": "S141"
     },
     {
+      "file": "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/measurements/looks.jsonl",
+      "name": "S1981"
+    },
+    {
       "file": "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/why.md",
       "name": "docs/process/NO_LOCAL_BRANCHES"
     }

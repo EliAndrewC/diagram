@@ -374,6 +374,10 @@
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
+      "name": "research/source-attempts.jsonl"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
       "name": "tests/hooks/test-guard-log.sh"
     },
     {
