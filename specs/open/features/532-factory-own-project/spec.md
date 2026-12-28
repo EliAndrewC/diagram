@@ -117,3 +117,4 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - 2026-12-28, round 3: FAITHFUL on 6fab9802d5, SC-007 and the comments line covered.
 - 2026-12-28, after round 3: each criterion given the ids of the requirements it tests, or `(spec-wide)`; no wording changed.
 - 2026-12-28, after round 3: SC-008 and SC-009 added for FR-010, FR-014 and FR-015, which no criterion tested; no requirement added.
+- 2026-12-28, round 4: FAITHFUL on f6f51d854a, SC-008, SC-009 and the ids on SC-001 to SC-007 covered.
