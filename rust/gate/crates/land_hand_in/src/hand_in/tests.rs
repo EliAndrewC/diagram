@@ -13,7 +13,7 @@ use l7r_text::builder_pool;
 use serde_json::Value;
 
 use super::super::tests::{has, key, push_call, tool, Fx};
-use super::{io, must, none as clear, pass, run, Asked, FirstPass};
+use super::{io, must, none as clear, pass, run, Asked, FirstPass, Found, Words};
 use l7r_gate_land_base::testkit::TASKS;
 
 use gated::{at_hand_in, handed_in, refused_by_the_first_pass, refused_by_the_tick, REFS_DONE};
@@ -121,6 +121,13 @@ pub(super) fn handed_out(root: &Path, tree: &Path) {
 // `make builder-done T=T01 F=9001` as a hand-in, run in the tree.
 pub(super) fn handed(tree: &Path, first: FirstPass) -> Reply {
     handed_saying(tree, first, "9001 T01: the work")
+}
+
+// The hand-in of T01 with `msg` as [`run`] finds it, nothing of it done yet: what a function that decides one thing is given.
+pub(super) fn found_saying(tree: &Path, msg: &str) -> Found {
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let (guard, model) = ("", "");
+    super::builder_done::found(&args, tree, Words { msg, guard, model }).unwrap()
 }
 
 // [`handed`] with `msg` as its MSG.

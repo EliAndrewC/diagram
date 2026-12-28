@@ -257,7 +257,16 @@ pub(super) fn bytes(at: &Path) -> Option<Vec<u8>> {
     Some(all)
 }
 
-fn read(dir: &Path, prefix: &str, out: &mut Tree) {
+#[cfg(test)]
+thread_local! {
+    // How many files' texts this thread has read off the disk.
+    // PROCESS: NONE - a test's own count, no process decision lies behind it.
+    pub(super) static OPENED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+// Every file under `dir` into `out`, each by its name after `prefix`, with its text where `wanted` says that the asker compares it, else with none.
+// A name comes with the listing; a text costs a file opened, read and closed.
+fn read(dir: &Path, prefix: &str, wanted: &dyn Fn(&str) -> bool, out: &mut Tree) {
     let entries = std::fs::read_dir(dir).unwrap().flatten();
     let entries: Vec<_> = entries.collect();
     // a tree or a repository of its own below the top is no file of this one
@@ -276,10 +285,13 @@ fn read(dir: &Path, prefix: &str, out: &mut Tree) {
         } else if kind.is_dir() {
             // git's own directory is no file either
             if !name.ends_with(".git") {
-                read(&path, &format!("{name}/"), out);
+                read(&path, &format!("{name}/"), wanted, out);
             }
         } else if name != ".git" {
-            let bytes = bytes(&path).unwrap_or_default();
+            let bytes = wanted(&name).then(|| bytes(&path)).flatten();
+            let bytes = bytes.unwrap_or_default();
+            #[cfg(test)]
+            OPENED.set(OPENED.get() + usize::from(wanted(&name)));
             out.insert(name, String::from_utf8_lossy(&bytes).into_owned());
         }
     }
@@ -822,8 +834,14 @@ impl Repo {
 
     // Every file on disk under the top.
     pub fn on_disk(&self) -> Tree {
+        self.on_disk_with(&|_| true)
+    }
+
+    // ... with the text of those alone that `wanted` names, the others' empty: for an asker that compares no other text.
+    // PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+    pub fn on_disk_with(&self, wanted: &dyn Fn(&str) -> bool) -> Tree {
         let mut all = Tree::new();
-        read(&self.top, "", &mut all);
+        read(&self.top, "", wanted, &mut all);
         all
     }
 
@@ -841,7 +859,12 @@ impl Repo {
     // rule that opens with `/` is a path from the top, as is one with a `/` inside it, any other a file's or a directory's name
     // anywhere, whole or as `*<ending>`.
     pub fn work(&self) -> Tree {
-        let mut all = self.on_disk();
+        self.work_with(&|_| true)
+    }
+
+    // ... with the text of those alone that `wanted` names, as [`Repo::on_disk_with`] gives them.
+    pub fn work_with(&self, wanted: &dyn Fn(&str) -> bool) -> Tree {
+        let mut all = self.on_disk_with(wanted);
         self.unignored(&mut all);
         let marked = self.marked.keys();
         all.extend(marked.map(|p| (p.clone(), self.index[p].clone())));
@@ -881,7 +904,7 @@ impl Repo {
 
     // The tracked files as they stand on disk.
     pub fn tracked(&self) -> Tree {
-        let mut work = self.work();
+        let mut work = self.work_with(&|p| self.holds(p));
         work.retain(|p, _| self.holds(p));
         work
     }

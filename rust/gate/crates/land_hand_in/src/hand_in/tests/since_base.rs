@@ -9,7 +9,8 @@ use l7r_os::tempdir::TempDir;
 use l7r_text::builder_pool::{self, Started};
 
 use super::super::none as clear;
-use super::{commit, done, handed, handed_at_head, landed, nothing_done, pool};
+use super::super::since_base::fold;
+use super::{commit, done, found_saying, handed_at_head, landed, nothing_done, pool};
 
 // The tree's start recorded on the registry as a handout records it, its base `base`.
 fn started_at(root: &Path, tree: &Path, base: &str) {
@@ -18,6 +19,15 @@ fn started_at(root: &Path, tree: &Path, base: &str) {
         base: base.to_owned(),
     };
     builder_pool::set_started(&root.join(".git"), tree, &at).unwrap();
+}
+
+// What `tree` hands in once its commits are folded: the commit it then stands on, and the files it changes from there. Two whole hand-ins
+// below show that it is what gets committed, and that a refusal puts it back.
+fn folded(tree: &Path) -> (String, String) {
+    fold(&found_saying(tree, "9001 T01: the work"), tree).unwrap();
+    git(tree, &["add", "-A"]);
+    let names = git(tree, &["diff", "--cached", "--name-only", "HEAD"]);
+    (git(tree, &["rev-parse", "HEAD"]), names)
 }
 
 #[test]
@@ -50,10 +60,8 @@ fn a_tree_whose_work_is_all_committed_hands_it_in() {
         &[("rust/carried.rs", "fn carried() {}\n")],
     );
     commit(&tree, "own", &[("rust/own.rs", "fn own() {}\n")]);
-    let said = handed_at_head(&tree, &clear);
-    landed(&said);
     let names = "rust/carried.rs\nrust/own.rs".to_owned();
-    assert_eq!(done(&root), (head, names));
+    assert_eq!(folded(&tree), (head, names));
 }
 
 #[test]
@@ -74,14 +82,12 @@ fn a_refusal_leaves_the_tree_s_commits_as_they_were() {
 
 #[test]
 fn a_tree_with_no_recorded_start_folds_nothing() {
-    let (_dir, root, tree) = pool("hand-in-since-base-none");
+    let (_dir, _root, tree) = pool("hand-in-since-base-none");
     // no start recorded: the commit is not the hand-in's, only the uncommitted work is
     commit(&tree, "kept", &[("rust/kept.rs", "fn kept() {}\n")]);
+    let kept = git(&tree, &["rev-parse", "HEAD"]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed_at_head(&tree, &clear);
-    landed(&said);
-    let head = git(&root, &["rev-parse", "HEAD"]);
-    assert_eq!(done(&root), (head, "rust/held.rs".to_owned()));
+    assert_eq!(folded(&tree), (kept, "rust/held.rs".to_owned()));
 }
 
 #[test]
@@ -94,16 +100,15 @@ fn a_recorded_base_the_tree_does_not_descend_from_folds_nothing() {
     git(&root, &["reset", "-q", "--hard", &head]);
     started_at(&root, &tree, &later);
     commit(&tree, "kept", &[("rust/kept.rs", "fn kept() {}\n")]);
+    let kept = git(&tree, &["rev-parse", "HEAD"]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed_at_head(&tree, &clear);
-    landed(&said);
-    assert_eq!(done(&root), (head, "rust/held.rs".to_owned()));
+    assert_eq!(folded(&tree), (kept, "rust/held.rs".to_owned()));
 }
 
 // The tree handed out at `head`, another task's commit made on `head` and kept under `kept_at`, the tree's HEAD moved to it, and the
-// builder's own work left uncommitted. Folding every commit since the recorded base would hand in the other task's commit as this one's
+// builder's own work left uncommitted: the tree and that commit. Folding every commit since the recorded base would hand in the other task's commit as this one's
 // own.
-fn moved_onto(tag: &str, kept_at: &str) -> (TempDir, PathBuf, PathBuf, String) {
+fn moved_onto(tag: &str, kept_at: &str) -> (TempDir, PathBuf, String) {
     let (dir, root, tree) = pool(tag);
     let head = git(&root, &["rev-parse", "HEAD"]);
     started_at(&root, &tree, &head);
@@ -111,39 +116,29 @@ fn moved_onto(tag: &str, kept_at: &str) -> (TempDir, PathBuf, PathBuf, String) {
     let other = git(&tree, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", kept_at, &other]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    (dir, root, tree, head)
+    (dir, tree, other)
 }
 
 #[test]
-fn a_tree_moved_onto_another_task_s_branch_hands_in_only_its_own_work() {
-    let (_dir, root, tree, head) = moved_onto("hand-in-moved-branch", "refs/heads/task/9001-T02");
-    let said = handed_at_head(&tree, &clear);
-    landed(&said);
-    assert_eq!(done(&root), (head, "rust/held.rs".to_owned()));
-}
-
-#[test]
-fn a_tree_moved_onto_staging_s_tip_hands_in_only_its_own_work() {
-    let (_dir, root, tree, _head) = moved_onto("hand-in-moved-staging", "refs/heads/staging");
-    let tip = git(&root, &["rev-parse", "refs/heads/staging"]);
-    let said = handed(&tree, &clear);
-    landed(&said);
-    assert_eq!(done(&root), (tip, "rust/held.rs".to_owned()));
+fn a_tree_moved_onto_other_work_hands_in_only_its_own() {
+    for (tag, kept_at) in [
+        ("hand-in-moved-branch", "refs/heads/task/9001-T02"),
+        ("hand-in-moved-staging", "refs/heads/staging"),
+    ] {
+        let (_dir, tree, other) = moved_onto(tag, kept_at);
+        assert_eq!(folded(&tree), (other, "rust/held.rs".to_owned()), "{tag}");
+    }
 }
 
 #[test]
 fn a_carry_by_hand_on_another_task_s_commit_is_still_folded() {
-    let (_dir, root, tree, head) = moved_onto("hand-in-moved-carried", "refs/heads/task/9001-T02");
+    let (_dir, tree, other) = moved_onto("hand-in-moved-carried", "refs/heads/task/9001-T02");
     // a carry by hand after the move: its cherry-pick's commit is no other's ref's, so it is the hand-in's
     commit(
         &tree,
         "carried",
         &[("rust/carried.rs", "fn carried() {}\n")],
     );
-    let said = handed_at_head(&tree, &clear);
-    landed(&said);
-    assert_eq!(
-        done(&root),
-        (head, "rust/carried.rs\nrust/held.rs".to_owned())
-    );
+    let names = "rust/carried.rs\nrust/held.rs".to_owned();
+    assert_eq!(folded(&tree), (other, names));
 }

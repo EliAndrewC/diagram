@@ -257,27 +257,20 @@ fn a_build_half_s_hand_in_goes_onto_staging_its_task_left_open() {
     assert!(super::super::completes::ticked("9001", &tasks, &message).is_empty());
 }
 
-// A build half whose message says that it built its whole task hands in as a fix does, onto `staging` with the base word `staged`. Kept
-// off `staging`, it would wait for a closing half that nobody briefs.
+// A build half whose message says that it built its whole task hands in as a fix does: its message stands as given, its task completed. Left
+// open, it would wait for a closing half that nobody briefs.
 #[test]
-fn a_build_half_that_completes_its_task_lands_on_staging_as_a_fix_does() {
-    let (_dir, root, t01, _t02) = two("staged-build-half-whole");
-    let mut log = std::fs::OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(root.join(".git/builder-pool.log"))
-        .unwrap();
+fn a_build_half_that_completes_its_task_is_not_left_open() {
+    let (_dir, root, t01) = pool("staged-build-half-whole");
     let brief = serde_json::json!({"event": "brief", "tree": t01, "detail": "9001 T01", "kind": "build-half"});
-    writeln!(log, "{brief}").unwrap();
-    put(&t01, "rust/a.rs", "fn a() {}\n");
-    let args = ["T01".to_owned(), "9001".to_owned()];
-    let msg = "9001 T01: the work\n\nCompletes: T01";
-    let said = run(&args, &t01, (msg, "", ""), &clear);
-    landed(&said);
-    has(&said.stdout, ", refs/heads/staging moved to it\n");
-    assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
-    let line = events(&root, "done").pop().unwrap();
-    assert_eq!(line["base"], Value::from("staged"));
+    put(&root, ".git/builder-pool.log", &format!("{brief}\n"));
+    let left = |msg: &str| {
+        super::super::staged::left_open(&super::found_saying(&t01, msg), msg.to_owned())
+    };
+    let whole = "9001 T01: the work\n\nCompletes: T01";
+    assert_eq!(left(whole), whole);
+    let half = "9001 T01: the work\n\nLeaves open: T01\n";
+    assert_eq!(left("9001 T01: the work"), half);
 }
 
 // `staging` moved in `root` by a commit adding a line to `path`.

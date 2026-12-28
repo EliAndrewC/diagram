@@ -10,13 +10,12 @@ fn a_hand_in_is_refused_until_a_green_stands_for_what_it_holds() {
     let (_dir, root, t01, _t02) = world("confirmed");
     put(&t01, "rust/one/src/lib.rs", "fn one() {}\n");
     put(&t01, "rust/two/src/lib.rs", "fn two() {}\n");
-    let refused = |why: &str| {
-        let said = handed(&t01, &clear);
-        nothing_done(&root, &said, 2, why);
-        // refused before anything was applied
-        assert!(!said.stderr.contains("the work applied onto"));
-    };
-    refused("run `make builder-checks CRATE=\"rust/one rust/two\"` to its green");
+    let refused = |reason: &str| has(&why(&t01), reason);
+    // refused before anything was applied
+    let said = handed(&t01, &clear);
+    let untested = "run `make builder-checks CRATE=\"rust/one rust/two\"` to its green";
+    nothing_done(&root, &said, 2, untested);
+    assert!(!said.stderr.contains("the work applied onto"));
     green(&t01, &["one"]);
     refused("run `make builder-checks CRATE=\"rust/two\"` to its green");
     // each crate's own green counts, whichever run it was of
@@ -102,15 +101,14 @@ fn work_brought_onto_staging_is_handed_in_on_its_green_alone() {
 // Asserts CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green.
 #[test]
 fn a_plan_section_written_while_the_tests_ran_costs_no_second_build() {
-    let (_dir, root, t01, _t02) = world("confirmed-beside");
+    let (_dir, _root, t01, _t02) = world("confirmed-beside");
     put(&t01, "rust/one/src/lib.rs", "fn one() {}\n");
     // what the script keeps of a green over which only documents moved
     green(&t01, &["--tests", "one"]);
     put(&t01, "specs/open/features/9002-y/notes.md", "a note\n");
-    let said = handed(&t01, &clear);
-    nothing_done(&root, &said, 2, "run `make builder-checks` with no CRATE=");
+    has(&why(&t01), "run `make builder-checks` with no CRATE=");
     green(&t01, &[]);
-    landed(&handed(&t01, &clear));
+    assert_eq!(why(&t01), "");
 }
 
 // A list the builder's green left unwritten, or that lacks what `staging` gained since, is written by the hand-in. Would catch a hand-in

@@ -12,3 +12,14 @@ fn a_git_that_refuses_is_said_in_its_words() {
     let said = super::new_below(nowhere, &paths).unwrap_err();
     assert!(said.contains("ls-files"), "{said}");
 }
+
+// Would catch a tree whose changes git could not list taken for one with none.
+#[test]
+fn a_tree_git_cannot_read_is_the_error() {
+    let (_dir, _root, tree) = super::super::tests::pool("staging-none");
+    let refuses = super::super::tests::refusing("status --porcelain -z", "fatal: not read");
+    super::super::tests::stepping(refuses);
+    let why = super::all(&tree).unwrap_err();
+    assert!(why.starts_with("git status --porcelain -z "), "{why}");
+    assert!(why.contains("fatal: not read"), "{why}");
+}

@@ -6,6 +6,7 @@
 use l7r_gate_core::ci::fixtures::put;
 
 use super::super::super::tests::has;
+use super::super::copied::notice;
 use super::super::none as clear;
 use super::{commit, done, handed_at_head, landed, pool};
 
@@ -95,7 +96,6 @@ fn a_hand_in_with_no_new_script_says_nothing_of_one() {
         "print(4)\n",
     );
     put(&tree, EARLIER, "print(3)\n");
-    let said = handed_at_head(&tree, &clear);
-    landed(&said);
-    assert!(!said.stdout.contains(FLAG), "{}", said.stdout);
+    commit(&tree, "9001 T01: the work", &[]);
+    assert_eq!(notice(&tree, "HEAD^", "HEAD"), "");
 }

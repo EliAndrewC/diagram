@@ -11,7 +11,6 @@ use l7r_gate_core::Reply;
 
 use super::super::super::tests::has;
 use super::super::run;
-use super::landed;
 
 const STAGING: &str = "refs/heads/staging";
 
@@ -24,6 +23,22 @@ fn at(fx: &super::Fx, tree: &Path) -> Reply {
     let args = ["T1".to_owned(), "449".to_owned()];
     let msg = "449 T1: the words\n\nDecisions: none";
     run(&args, tree, (msg, "", ""), &|a| super::pass(&fx.land, a))
+}
+
+// What the first pass says of the fixture's tree as it stands, with nothing committed: each reason it is refused for.
+fn asked(fx: &super::Fx, tree: &Path) -> Vec<String> {
+    let base = git(&fx.root, &["rev-parse", STAGING]);
+    let tasks = ["T1".to_owned()];
+    let asked = super::Asked {
+        tree,
+        base: &base,
+        feature: "449",
+        tasks: &tasks,
+        note: "449 T1: the words",
+        message: "449 T1: the words\n\nDecisions: none",
+        kind: "",
+    };
+    super::pass(&fx.land, &asked)
 }
 
 // The fixture's tree held for 449 T1, `staging` at its HEAD, its section wording only.
@@ -61,7 +76,7 @@ fn at_staged_a_wording_only_section_with_no_task_start_lands() {
     let (fx, tree) = wording_only("staged-wording-unstarted");
     std::fs::remove_file(tree.join("rust/held.rs")).unwrap();
     put(&tree, "specs/open/features/449-x/notes.md", "the words\n");
-    landed(&at(&fx, &tree));
+    assert_eq!(asked(&fx, &tree), Vec::<String>::new());
 }
 
 // A task whose filing checklist stands in place of its plan review, its tree changing code.
@@ -72,18 +87,15 @@ fn at_staged_a_filing_checklist_beside_code_is_refused_and_one_beside_a_document
     started(&fx);
     let plan = "# Plan\n\n## T1 a count\n\n### T1 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** Nothing left.\n";
     plan_files(&tree.join("specs/open/features/449-x"), plan);
-    let said = at(&fx, &tree);
-    super::refused_by_the_first_pass(
-        &fx,
-        &said,
-        "T1's filing checklist is for work that lands no code, but rust/held.rs changed",
-    );
+    let said = asked(&fx, &tree).join("\n");
+    let why = "T1's filing checklist is for work that lands no code, but rust/held.rs changed";
+    has(&said, why);
     let (fx, tree) = wording_only("staged-checklist-doc");
     started(&fx);
     std::fs::remove_file(tree.join("rust/held.rs")).unwrap();
     plan_files(&tree.join("specs/open/features/449-x"), plan);
     put(&tree, "docs/process/notes.md", "the words\n");
-    landed(&at(&fx, &tree));
+    assert_eq!(asked(&fx, &tree), Vec::<String>::new());
 }
 
 #[test]

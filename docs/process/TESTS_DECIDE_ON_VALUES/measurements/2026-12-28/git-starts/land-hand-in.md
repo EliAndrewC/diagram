@@ -81,3 +81,26 @@ What is left of `plan` is two whole hand-ins and 322 million for regexes, each b
 **The whole run**, processor seconds of the 330 tests one at a time, by turns, load 36 to 55: before 56.2, 52.7, 50.6, 51.7; after 48.8, 51.6, 37.5, 50.1.
 In the middle 52.2 and 49.5; `make how-sure MATTERS=10%` says CANNOT TELL: at this scatter a tenth would take some 28 runs a side. The gain is shown by the
 counts above, not by the seconds.
+
+## Refusals tried alone, and only the files compared read (S2412, 2026-12-28)
+
+By `turns.sh`'s way on the tests outside `e2e`, one at a time, the program before the change and after. Instructions, system calls and calls of
+a function by `valgrind --tool=callgrind --collect-systime=nsec`:
+
+| what | before | after |
+|---|---|---|
+| whole hand-ins (`run_named`) | 327 | 280 |
+| instructions | 16.3 billion | 14.3 billion |
+| system calls | 1.72 million | 1.47 million |
+| of them the git in memory's listing of a work tree (`state::read`) | 350,939 | 273,354 |
+| of them the opening and reading of its files (`state::bytes`) | 219,401 | 160,863 |
+
+Under callgrind, some 50 times slower, the same five tests fail on both sides, which start programs or time them.
+
+**The whole run**, processor seconds by turns, load 44 to 70, callgrind's own run beside it: before 46.5, 52.7, 54.7, 34.0; after 46.4, 44.7, 36.0,
+29.0. In the middle 49.6 and 40.4; `make how-sure MATTERS=10% LESS=1` says CANNOT TELL, and at this scatter would need about 112 blocks a side. The
+gain is shown by the counts, not by the seconds.
+
+**What is left**, each test in a process of its own (`cpu.py`), 73.6 s in all, 0.012 s of each a start: `staged` 6.5, `gated` 5.4, `ticks` 4.0,
+`confirmed::tests::whole` 4.0, `integrate` 3.6, `staged::once` 3.5 on the real git. A hand-in's log lines (`hand_in_line`) take 164,329 system calls, 9.6%
+of those before.

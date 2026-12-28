@@ -25,6 +25,11 @@ pub fn green(tree: &Path, crates: &[&str]) {
     std::fs::write(at, format!("{before}{held} {}\n", crates.join(" "))).unwrap();
 }
 
+// Why the work in `tree` may not be handed in, "" where a green stands for all of it.
+fn why(tree: &Path) -> String {
+    super::refused(tree, None).unwrap().unwrap_or_default()
+}
+
 // Two trees at `staging`'s tip, which holds the script and two crates.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
     let (dir, root, t01, t02) = two(tag);
@@ -54,17 +59,17 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 // Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
 #[test]
 fn a_tree_with_no_green_says_so() {
-    let (_dir, root, t01, _t02) = world("confirmed-none");
+    let (_dir, _root, t01, _t02) = world("confirmed-none");
     put(&t01, "docs/a.md", "a\n");
     let none = "(none stands in this tree)";
-    nothing_done(&root, &handed(&t01, &clear), 2, none);
+    has(&why(&t01), none);
     let gone = "0123456789012345678901234567890123456789 one\n";
     let at = git(&t01, &["rev-parse", "--absolute-git-dir"]);
     std::fs::write(Path::new(&at).join("builder-green"), gone).unwrap();
-    nothing_done(&root, &handed(&t01, &clear), 2, none);
+    has(&why(&t01), none);
     put(&t01, "rust/one/src/lib.rs", "fn one() {}\n");
     let crates = "CRATE=\"rust/one\"";
-    nothing_done(&root, &handed(&t01, &clear), 2, crates);
+    has(&why(&t01), crates);
 }
 
 #[test]

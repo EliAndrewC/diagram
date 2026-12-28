@@ -81,8 +81,8 @@ impl Repo {
         }
         let work = match (update, set('f', "--force")) {
             (true, _) => self.tracked(),
-            (_, true) => self.on_disk(),
-            _ => self.work(),
+            (_, true) => self.on_disk_with(&|p| under(&specs, p)),
+            _ => self.work_with(&|p| under(&specs, p)),
         };
         if let Some(p) = self
             .bare_below()
@@ -505,9 +505,9 @@ impl Repo {
         }
         let specs = self.specs(from, &words).unwrap();
         let work = if w.has("-ffdxq") {
-            self.on_disk()
+            self.on_disk_with(&|_| false)
         } else {
-            self.work()
+            self.work_with(&|_| false)
         };
         let work = limited(&work, &specs);
         for path in work.keys().filter(|p| !self.holds(p)) {

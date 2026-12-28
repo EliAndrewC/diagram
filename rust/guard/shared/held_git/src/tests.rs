@@ -685,3 +685,44 @@ fn a_text_s_id_is_worked_out_once_and_finds_the_text_in_its_own_repository_alone
     assert!(!shown(&other).0);
     assert_eq!(super::ids::made(), made);
 }
+
+// A question that compares no text opens no file, and one that compares some opens those alone. Would catch every file of a tree read again at
+// each question, and an answer changed by a text left unread.
+#[test]
+fn a_question_reads_the_files_it_compares_and_no_other() {
+    let held = top("opened");
+    let at = held.as_str();
+    let write = |name: &str, text: &str| std::fs::write(format!("{at}/{name}"), text).unwrap();
+    run(at, &["init", "-q"]);
+    write("one.md", "one\n");
+    write("two.md", "two\n");
+    run(at, &["add", "."]);
+    run(at, &["commit", "-q", "-m", "both"]);
+    write("two.md", "two, edited\n");
+    write("new.md", "new\n");
+    let opened = |ask: &dyn Fn() -> String| {
+        let before = super::state::OPENED.get();
+        (ask(), super::state::OPENED.get() - before)
+    };
+    let asked = |words: &[&str]| opened(&|| run(at, words).out);
+    let others = ["ls-files", "--others", "--exclude-standard"];
+    assert_eq!(asked(&others), ("new.md".to_owned(), 0));
+    assert_eq!(asked(&["ls-files", "--others"]).1, 0);
+    // the two tracked files, the new one named unread
+    let status = asked(&["status", "--porcelain"]);
+    assert_eq!(status, (" M two.md\n?? new.md".to_owned(), 2));
+    assert_eq!(asked(&["diff", "--name-only"]), ("two.md".to_owned(), 2));
+    let words = ["update-index", "-z", "--add", "--remove", "--stdin"];
+    let named = || given(Path::new(at), &words, "new.md\0").unwrap().status;
+    assert_eq!(
+        opened(&|| named().success().to_string()),
+        ("true".to_owned(), 1)
+    );
+    assert_eq!(run(at, &["show", ":new.md"]).out, "new");
+    assert_eq!(asked(&["add", "two.md"]).1, 1);
+    assert_eq!(run(at, &["show", ":two.md"]).out, "two, edited");
+    // what `clean` takes off the disk it names alone
+    write("gone.md", "gone\n");
+    assert_eq!(asked(&["clean", "-fdq"]).1, 0);
+    assert!(!Path::new(at).join("gone.md").exists());
+}

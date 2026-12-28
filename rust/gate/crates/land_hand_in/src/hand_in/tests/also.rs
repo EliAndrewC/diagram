@@ -11,7 +11,7 @@ use serde_json::Value;
 
 use super::super::super::tests::has;
 use super::super::{none as clear, run};
-use super::{landed, pool};
+use super::{found_saying, landed, pool};
 
 const ALSO_DONE: &str = "refs/l7r/done/9001-T03";
 
@@ -139,23 +139,23 @@ fn elsewhere(
 #[test]
 fn another_feature_s_task_with_an_unfilled_stub_is_refused_before_anything_is_done() {
     const REFUSED: &str = "ALSO= names a task of another feature";
-    let hand = |t01: &Path, also: &str| {
-        let msg = l7r_gate_task_brief::builder_done::also("9001 T01: the work", also).unwrap();
-        handed(t01, &msg)
+    let said =
+        |also: &str| l7r_gate_task_brief::builder_done::also("9001 T01: the work", also).unwrap();
+    let refused = |t01: &Path, also: &str| {
+        super::super::also_elsewhere::refused(&found_saying(t01, &said(also))).is_some()
     };
     let (_dir, t01) = elsewhere("also-elsewhere", false, true, "builder");
-    let said = hand(&t01, "902:T87");
-    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
-    has(&said.stderr, REFUSED);
+    let whole = handed(&t01, &said("902:T87"));
+    assert_eq!((whole.code, whole.stdout.as_str()), (2, ""));
+    has(&whole.stderr, REFUSED);
     has(
-        &said.stderr,
+        &whole.stderr,
         "\n  make task-withdraw F=902 T=T87 WHY=\"built in full by 9001 T01\"\n",
     );
     assert_eq!(git(&t01, &["for-each-ref", "refs/l7r/"]), "");
     // a task of the hand-in's own feature, and one of no feature there is, are not this refusal's
     for also in ["T03", "777:T01"] {
-        let said = hand(&t01, also);
-        assert!(!said.stderr.contains(REFUSED), "{}", said.stderr);
+        assert!(!refused(&t01, also), "{also}");
     }
     let closable = [
         (true, true, "builder"),
@@ -164,8 +164,7 @@ fn another_feature_s_task_with_an_unfilled_stub_is_refused_before_anything_is_do
     ];
     for (n, (done, stub, tier)) in closable.into_iter().enumerate() {
         let (_dir, t01) = elsewhere(&format!("also-closable-{n}"), done, stub, tier);
-        let said = hand(&t01, "902:T87");
-        assert!(!said.stderr.contains(REFUSED), "{n}: {}", said.stderr);
+        assert!(!refused(&t01, "902:T87"), "{n}");
     }
 }
 
@@ -180,10 +179,5 @@ fn a_build_half_naming_another_feature_s_task_is_not_refused_for_it() {
     let brief = serde_json::json!({"utc": "2026-12-25T00:00:01Z", "event": "brief", "tree": t01, "detail": "9001 T01", "kind": "build-half"});
     std::fs::write(&log, format!("{was}{brief}\n")).unwrap();
     let msg = l7r_gate_task_brief::builder_done::also("9001 T01: the work", "902:T87").unwrap();
-    let said = handed(&t01, &msg);
-    assert!(
-        !said.stderr.contains("ALSO= names a task"),
-        "{}",
-        said.stderr
-    );
+    assert!(super::super::also_elsewhere::refused(&found_saying(&t01, &msg)).is_none());
 }

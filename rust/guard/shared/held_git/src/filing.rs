@@ -73,7 +73,7 @@ impl Repo {
     // `update-index --refresh`: each path of the index whose file on disk is another or gone, named. The times that git's index keeps, which
     // this one does not, are what the real one writes: a test of a file's time asks the real git.
     pub fn refreshed(&self) -> Said {
-        let disk = self.on_disk();
+        let disk = self.on_disk_with(&|p| self.index.contains_key(p));
         let other = |(path, text): &(&String, &String)| disk.get(*path) != Some(*text);
         let named = self.index.iter().filter(other);
         let out: String = named.map(|(p, _)| format!("{p}: needs update\n")).collect();

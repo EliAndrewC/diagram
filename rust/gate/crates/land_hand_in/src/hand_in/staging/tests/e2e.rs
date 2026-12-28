@@ -98,13 +98,6 @@ fn a_change_of_more_paths_than_one_add_takes_is_staged_whole() {
     );
 }
 
-#[test]
-fn a_tree_git_cannot_read_is_the_error() {
-    let t = TempDir::new("staging-none");
-    let why = all(&t).unwrap_err();
-    assert!(why.starts_with("git status --porcelain -z "), "{why}");
-}
-
 // What `all` stages of the repository's tree after `change`, held against what `git add -A` stages of the same.
 fn same_as_the_walk(tag: &str, change: &dyn Fn(&Path)) {
     let t = repo(tag);

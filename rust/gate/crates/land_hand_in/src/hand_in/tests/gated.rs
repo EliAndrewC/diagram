@@ -201,16 +201,33 @@ const COMPLETED: &str = "449 T1: the work\n\nCompletes: T1\n";
 // The feature-close ask's refusal.
 const CLOSE: &str = "this tick would close the feature, and:\n  449-x has no report.md";
 
-// A tree of `kind`, "" one never briefed, refused at its hand-in for the section it owes.
+// What T1's own tick in `tree` refuses of a hand-in with `msg`, "" where it ticks. [`a_fix_still_owes_the_section_at_hand_in`] shows a whole
+// hand-in refused by it.
+fn tick_refuses(tree: &Path, msg: &str) -> String {
+    let args = ["T1".to_owned(), "449".to_owned()];
+    let (guard, model) = ("", "");
+    let words = super::Words { msg, guard, model };
+    let f = super::super::builder_done::found(&args, tree, words).unwrap();
+    let pairs = super::super::own_tick::closed(&f, msg);
+    assert_eq!(pairs, [("449".to_owned(), "T1".to_owned())]);
+    let changed = super::super::wording::against(tree, "HEAD");
+    let write = |_: &Path, feature: &str| panic!("{feature}'s report written");
+    super::super::own_tick::ticked(tree, &pairs, &changed, None, &write, &|_, _| ())
+        .err()
+        .unwrap_or_default()
+}
+
+// A tree of `kind`, "" one never briefed, refused by its tick for the section it owes.
 fn owes_its_section(kind: &str) {
-    let (fx, tree) = briefed_as(&format!("hand-in-owed-{}", kind.len()), kind);
-    refused_by_the_tick(&fx, &handed_in(&fx, &tree), UNREVIEWED);
+    let (_fx, tree) = briefed_as(&format!("hand-in-owed-{}", kind.len()), kind);
+    has(&tick_refuses(&tree, "449 T1: the work"), UNREVIEWED);
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
 #[test]
 fn a_fix_still_owes_the_section_at_hand_in() {
-    owes_its_section("fix");
+    let (fx, tree) = briefed_as("hand-in-owed-fix", "fix");
+    refused_by_the_tick(&fx, &handed_in(&fx, &tree), UNREVIEWED);
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
@@ -224,9 +241,9 @@ fn a_closing_half_still_owes_the_section_at_hand_in() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
 #[test]
 fn a_measurement_still_owes_the_section_at_hand_in() {
-    let (fx, tree) = briefed_as("hand-in-owed-measurement", "measurement");
+    let (_fx, tree) = briefed_as("hand-in-owed-measurement", "measurement");
     measured(&tree);
-    refused_by_the_tick(&fx, &hand(&fx, &tree, COMPLETED), UNREVIEWED);
+    has(&tick_refuses(&tree, COMPLETED), UNREVIEWED);
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
@@ -255,6 +272,7 @@ fn a_build_half_s_tree_still_owes_its_section_at_the_landing() {
     has(&stops, NO_APPROACH);
 }
 
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
 fn a_measurement_hands_in_its_record_beside_its_section() {
     let (fx, tree) = briefed_as("hand-in-measurement", "measurement");
@@ -299,9 +317,8 @@ fn hand(fx: &Fx, tree: &Path, msg: &str) -> Reply {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
 fn a_decisions_only_hand_in_is_refused_at_builder() {
-    let (fx, tree) = briefed_as("hand-in-tier-builder", "fix");
-    let said = hand(&fx, &tree, LISTED);
-    refused_by_the_tick(&fx, &said, UNREVIEWED);
+    let (_fx, tree) = briefed_as("hand-in-tier-builder", "fix");
+    has(&tick_refuses(&tree, LISTED), UNREVIEWED);
 }
 
 // Past that tier it is accepted, and a message with no list is refused for the list.

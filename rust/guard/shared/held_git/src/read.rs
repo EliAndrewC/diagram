@@ -592,10 +592,11 @@ impl Repo {
         );
         let mut each: Vec<String> = Vec::new();
         if both || others {
+            // named alone, so no text is read
             let work = if w.has("--exclude-standard") {
-                self.work()
+                self.work_with(&|_| false)
             } else {
-                self.on_disk()
+                self.on_disk_with(&|_| false)
             };
             each.extend(self.untracked(&work, &[], true));
         }
@@ -668,7 +669,8 @@ impl Repo {
             return fails(128);
         };
         let taken = |p: &str| specs.is_empty() || under(&specs, p);
-        let mut work = self.work();
+        // an untracked file is named and never compared
+        let mut work = self.work_with(&|p| taken(p) && self.index.contains_key(p));
         work.retain(|p, _| taken(p));
         let (mut head, mut index) = (self.head_tree(), self.index.clone());
         head.retain(|p, _| taken(p));

@@ -35,7 +35,12 @@ impl Repo {
 
     // `update-index -z --add --remove --stdin`: each path `named` as it stands on disk, one gone taken out. A directory is refused.
     fn take_named(&mut self, from: &str, named: &str) -> Said {
-        let disk = self.on_disk();
+        // each path is asked from `from`, so a text is read by its place under it
+        let asked: std::collections::BTreeSet<String> = named
+            .split_terminator('\0')
+            .filter_map(|p| self.spec(from, p))
+            .collect();
+        let disk = self.on_disk_with(&|p| asked.contains(p));
         for path in named.split_terminator('\0') {
             let Some(at) = self.spec(from, path) else {
                 return refused(128, format!("fatal: '{path}' is outside repository"));

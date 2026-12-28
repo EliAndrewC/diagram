@@ -12,7 +12,7 @@ use l7r_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
 use super::super::direct::{route, Said, COMMIT, ROUTE, SEAM};
-use super::{clear, commit, handed, handed_out, landed, pool, DONE};
+use super::{clear, commit, found_saying, handed, handed_out, landed, pool, DONE};
 
 type Calls = Rc<RefCell<Vec<(PathBuf, Vec<String>, String)>>>;
 
@@ -76,6 +76,13 @@ fn a_blocking_tooling_hand_in_lands_on_main_at_once_by_land_tooling_s_route() {
         "hand-in: [blocking] and tooling only - landed on main at once by land-tooling's route (",
     );
     has(&said.stdout, "; land-tooling: landed on main)\n");
+    // the task's own file the tick moves to the archive is the tick's by both its paths, so the work above is still tooling only
+    let from = format!("{DONE}^");
+    let moved = ["diff", "--no-renames", "--name-only", &from, DONE];
+    has(
+        &git(&root, &moved),
+        "specs/open/features/9001-x/tasks/F9001.T01.md",
+    );
 }
 
 #[test]
@@ -94,6 +101,16 @@ fn a_route_that_refuses_leaves_the_hand_in_in_the_queue_and_says_why() {
     has(&said.stdout, &format!(" {ROUTE} tests/hooks/test-x.sh\n"));
 }
 
+// What the hand-in says of the route once the work in `tree` is its commit, no tick's path among it: nothing where the route is not asked,
+// which would fail the test.
+fn routed(tree: &Path) -> Option<String> {
+    commit(tree, "9001 T01: the work", &[]);
+    let sha = git(tree, &["rev-parse", "HEAD"]);
+    let f = found_saying(tree, "9001 T01: the work");
+    let run = |_: &Path, files: &[String], _: &str| panic!("the route was asked of {files:?}");
+    super::super::direct::landed(&f, tree, (&sha, &[]), &run).unwrap()
+}
+
 #[test]
 fn a_hand_in_not_tagged_blocking_or_not_tooling_only_never_runs_the_route() {
     for (tag, title, file) in [
@@ -108,14 +125,7 @@ fn a_hand_in_not_tagged_blocking_or_not_tooling_only_never_runs_the_route() {
         let (_dir, _root, tree) = world(tag, title);
         put(&tree, "scripts/x.sh", "fixed\n");
         put(&tree, file, "x\n");
-        let seam = Seam::set(Ok(String::new()));
-        let said = handed(&tree, &clear);
-        landed(&said);
-        assert!(seam.0.borrow().is_empty(), "{tag}");
-        assert!(
-            !said.stdout.contains("[blocking] and tooling only"),
-            "{tag}"
-        );
+        assert_eq!(routed(&tree), None, "{tag}");
     }
 }
 
@@ -128,24 +138,7 @@ fn a_blocking_hand_in_that_moves_code_into_tooling_never_runs_the_route() {
     handed_out(&root, &tree);
     std::fs::remove_file(tree.join("rust/x.rs")).unwrap();
     put(&tree, "scripts/x.rs", "fn f() {}\n");
-    let seam = Seam::set(Ok(String::new()));
-    landed(&handed(&tree, &clear));
-    assert!(seam.0.borrow().is_empty());
-}
-
-// The task's own file the tick moves to the archive is the tick's by both its paths, and the hand-in is still tooling only.
-#[test]
-fn a_file_the_tick_moved_keeps_a_blocking_tooling_hand_in_on_the_route() {
-    let (_dir, root, tree) = world("direct-tick-moves", "[blocking] a fix");
-    put(&tree, "scripts/x.sh", "fixed\n");
-    let seam = Seam::set(Ok(String::new()));
-    landed(&handed(&tree, &clear));
-    let gone = ["show", "--no-renames", "--format=", "--name-only", DONE];
-    has(
-        &git(&root, &gone),
-        "specs/open/features/9001-x/tasks/F9001.T01.md",
-    );
-    assert_eq!(seam.0.borrow()[0].1, ["scripts/x.sh"]);
+    assert_eq!(routed(&tree), None);
 }
 
 #[test]

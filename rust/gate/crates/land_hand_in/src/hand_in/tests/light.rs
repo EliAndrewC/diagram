@@ -48,6 +48,11 @@ fn free(root: &Path) -> bool {
     builder_pool::read(&root.join(".git"))[0].free()
 }
 
+// What the hand-in of `tree` with `msg` is told of its being a light one: none where it may go on.
+fn judged(tree: &Path, msg: &str) -> Option<l7r_gate_core::Reply> {
+    super::super::light::judged(&super::found_saying(tree, msg), false).unwrap()
+}
+
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn documents_and_comments_are_handed_in_from_a_light_tree() {
@@ -65,7 +70,7 @@ fn documents_and_comments_are_handed_in_from_a_light_tree() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn the_stop_point_s_own_records_are_handed_in_from_a_light_tree() {
-    let (_dir, root, tree) = light("light-records", "[kind: docs/tooling] a guide");
+    let (_dir, _root, tree) = light("light-records", "[kind: docs/tooling] a guide");
     put(&tree, "docs/guide.md", "a guide\n");
     for record in [
         "docs/generated/claims-index.json",
@@ -74,8 +79,7 @@ fn the_stop_point_s_own_records_are_handed_in_from_a_light_tree() {
     ] {
         put(&tree, record, "{}\n");
     }
-    landed(&handed_at_head(&tree, &clear));
-    assert!(holds(&root, DONE));
+    assert!(judged(&tree, "the work").is_none());
 }
 
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
@@ -147,16 +151,11 @@ fn a_commit_made_in_a_light_tree_is_judged_from_the_base_its_handout_recorded() 
     };
     builder_pool::set_started(&root.join(".git"), &tree, &started).unwrap();
     commit(&tree, "by hand", &[("rust/a.rs", "// one\nfn b() {}\n")]);
-    let said = handed_at_head(&tree, &clear);
+    let said = judged(&tree, "the work").unwrap();
     has(&said.stderr, "TURNED BACK");
     has(&said.stderr, "(rust/a.rs)");
     assert_eq!(git(&root, &["rev-parse", &format!("{KEPT}^")]), base);
     assert!(free(&root));
-}
-
-// The hand-in of `tree` by the message `msg`.
-fn saying(tree: &Path, msg: &str) -> l7r_gate_core::Reply {
-    super::handed_at_head_saying(tree, &clear, msg)
 }
 
 const WHY: &str = "the work\n\nDeletion safe: rust/a.rs - git grep finds no mod line and no caller";
@@ -167,7 +166,7 @@ const WHY: &str = "the work\n\nDeletion safe: rust/a.rs - git grep finds no mod 
 fn a_deletion_said_to_be_safe_is_handed_in_from_a_light_tree() {
     let (_dir, root, tree) = light("light-deletion", "[kind: docs/tooling] an unused file");
     std::fs::remove_file(tree.join("rust/a.rs")).unwrap();
-    landed(&saying(&tree, WHY));
+    landed(&super::handed_at_head_saying(&tree, &clear, WHY));
     assert!(holds(&root, DONE));
     let message = git(&root, &["log", "-1", "--format=%B", DONE]);
     has(&message, "Deletion safe: rust/a.rs - ");
@@ -195,11 +194,7 @@ fn a_make_target_s_deletion_is_handed_in_with_its_page_regenerated() {
     let page = std::fs::read_to_string(tree.join(PAGE)).unwrap();
     assert!(page.contains("1 documented"), "{page}");
     let why = "the work\n\nDeletion safe: make old - git grep finds no caller";
-    let args = ["T01".to_owned(), "9001".to_owned()];
-    super::at_head(&tree);
-    let said = super::super::run(&args, &tree, (why, "an unused target", ""), &clear);
-    landed(&said);
-    assert!(holds(&root, DONE));
+    assert!(judged(&tree, why).is_none());
 }
 
 // Catches a move of research data turned back as code, or asked for the reason a deletion gives (S1627, 2026-12-25).
@@ -213,8 +208,7 @@ fn research_data_moved_unchanged_is_handed_in_from_a_light_tree() {
     handed_out(&root, &tree);
     put(&tree, &new, "<p>1</p>\n");
     std::fs::remove_file(tree.join(&old)).unwrap();
-    landed(&saying(&tree, "the works filed"));
-    assert_eq!(git(&root, &["show", &format!("{DONE}:{new}")]), "<p>1</p>");
+    assert!(judged(&tree, "the works filed").is_none());
 }
 
 // Catches record pages written in a light tree turned back as more than documents (S154, 2026-12-25).
@@ -227,10 +221,7 @@ fn record_pages_are_handed_in_from_a_light_tree() {
     handed_out(&root, &tree);
     put(&tree, &old, "<p>2</p>\n");
     put(&tree, &new, "<p>3</p>\n");
-    landed(&saying(&tree, "the figures written"));
-    for (path, text) in [(&old, "<p>2</p>"), (&new, "<p>3</p>")] {
-        assert_eq!(git(&root, &["show", &format!("{DONE}:{path}")]), text);
-    }
+    assert!(judged(&tree, "the figures written").is_none());
 }
 
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
@@ -238,7 +229,7 @@ fn record_pages_are_handed_in_from_a_light_tree() {
 fn a_deletion_without_a_reason_or_still_named_is_turned_back() {
     let (_dir, root, tree) = light("light-deletion-bare", "[kind: docs/tooling] an unused file");
     std::fs::remove_file(tree.join("rust/a.rs")).unwrap();
-    let said = saying(&tree, "the work");
+    let said = judged(&tree, "the work").unwrap();
     has(&said.stderr, "TURNED BACK");
     has(
         &said.stderr,
@@ -252,7 +243,7 @@ fn a_deletion_without_a_reason_or_still_named_is_turned_back() {
     );
     commit(&tree, "its caller", &[("run.cfg", "rust/a.rs\n")]);
     std::fs::remove_file(tree.join("rust/a.rs")).unwrap();
-    let said = saying(&tree, WHY);
+    let said = judged(&tree, WHY).unwrap();
     has(&said.stderr, "TURNED BACK");
     has(&said.stderr, "rust/a.rs, which run.cfg still names");
     assert!(free(&root) && !holds(&root, DONE));
@@ -264,7 +255,7 @@ fn code_added_beside_a_deletion_is_turned_back() {
     let (_dir, root, tree) = light("light-deletion-more", "[kind: docs/tooling] an unused file");
     std::fs::remove_file(tree.join("rust/a.rs")).unwrap();
     put(&tree, "rust/b.rs", "fn b() {}\n");
-    let said = saying(&tree, WHY);
+    let said = judged(&tree, WHY).unwrap();
     has(&said.stderr, "TURNED BACK");
     has(&said.stderr, "(rust/b.rs)");
     assert!(free(&root) && !holds(&root, DONE));

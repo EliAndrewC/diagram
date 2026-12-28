@@ -165,9 +165,13 @@ fn section(tree: &std::path::Path, clear: bool) {
     l7r_records::features::testkit::review(&tree.join(HOME), review.to_string());
 }
 
-// T01's hand-in with `msg`, its section as [`section`] writes it and its brief of `kind`: whether T02 is ticked by it, and its message.
-fn built_here(tag: &str, clear_section: bool, kind: &str, msg: &str) -> (bool, String) {
-    let (_dir, root, tree) = super::pool(tag);
+// T01's tree, its section as [`section`] writes it and its brief of `kind`.
+fn host(
+    tag: &str,
+    clear_section: bool,
+    kind: &str,
+) -> (super::TempDir, std::path::PathBuf, std::path::PathBuf) {
+    let (dir, root, tree) = super::pool(tag);
     l7r_gate_core::ci::fixtures::tasks_done(&root, HOME, &["T03 three"]);
     let open = ["T01 one", "T02 two", "T04 four"];
     filed(&root, "the tasks", &open, &[]);
@@ -178,11 +182,17 @@ fn built_here(tag: &str, clear_section: bool, kind: &str, msg: &str) -> (bool, S
     put(&root, ".git/builder-pool.log", &format!("{brief}\n"));
     put(&tree, "rust/a.rs", "fn a() {}\n");
     section(&tree, clear_section);
-    let args = ["T01".to_owned(), "9001".to_owned()];
-    landed(&super::run(&args, &tree, (msg, "", ""), &clear));
-    let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
-    let ticked = l7r_records::features::tasks::archived(&all, "T02");
-    (ticked, git(&root, &["log", "-1", "--format=%B", DONE]))
+    (dir, root, tree)
+}
+
+// What T01's hand-in from [`host`]'s tree with `msg` would tick and say: whether T02 is among the tasks it closes, and its message.
+fn built_here(tag: &str, clear_section: bool, kind: &str, msg: &str) -> (bool, String) {
+    let (_dir, _root, tree) = host(tag, clear_section, kind);
+    let mut f = super::found_saying(&tree, msg);
+    super::super::section_built::named(&mut f);
+    let body = f.message();
+    let closed = super::super::own_tick::closed(&f, &body);
+    (closed.iter().any(|(_, task)| task == "T02"), body)
 }
 
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
@@ -190,7 +200,12 @@ fn built_here(tag: &str, clear_section: bool, kind: &str, msg: &str) -> (bool, S
 fn a_hand_in_adds_what_its_clear_section_names_and_nothing_where_its_own_tick_waits() {
     let msg = "9001 T01: the work";
     let line = "Built here: T02 - as T01's plan section says";
-    let (ticked, body) = built_here("hand-in-section", true, "fix", msg);
+    // one whole hand-in: what the section names is ticked in its commit and said there
+    let (_dir, root, tree) = host("hand-in-section", true, "fix");
+    landed(&super::handed_saying(&tree, &clear, msg));
+    let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
+    let ticked = l7r_records::features::tasks::archived(&all, "T02");
+    let body = git(&root, &["log", "-1", "--format=%B", DONE]);
     assert!(ticked && body.contains(line), "{body}");
     // T03, ticked already, is named by no line
     assert_eq!(body.matches("Built here:").count(), 1, "{body}");
