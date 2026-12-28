@@ -163,7 +163,7 @@ fn a_check_in_a_script_file_is_given_the_stand_in() {
 }
 
 // The guard follows a script to those it runs. Catches a slow check two scripts deep, one named from a directory the script went to, one
-// behind a comment's apostrophe, and two scripts that run each other, which must end.
+// behind a comment's apostrophe, and two scripts that run each other, which must end; and one a comment alone names, followed.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
 #[test]
 fn a_check_in_a_script_that_another_script_runs_is_given_the_stand_in() {
@@ -176,7 +176,7 @@ fn a_check_in_a_script_that_another_script_runs_is_given_the_stand_in() {
         &format!("if true; then {at}/go.sh; fi\n"),
     );
     put(&w.base.join("went.sh"), &format!("cd {at}\nbash bc.sh\n"));
-    let quoted = format!("# the tree's own check\n{CHECK}\n");
+    let quoted = format!("date # the tree's own check\n{CHECK}\n");
     put(&w.base.join("quoted.sh"), &quoted);
     for script in ["quoted", "went", "go", "deep"] {
         let got = left(&w, &format!("bash {at}/{script}.sh"));
@@ -187,7 +187,30 @@ fn a_check_in_a_script_that_another_script_runs_is_given_the_stand_in() {
         &w.base.join("two.sh"),
         &format!("bash {at}/one.sh\nmake other\n"),
     );
-    assert!(ask(&w, "PreToolUse", "a1", &format!("bash {at}/one.sh")).is_empty());
+    put(&w.base.join("said.sh"), "  # as bc.sh does\ndate\n");
+    for script in ["one", "said"] {
+        let cmd = format!("cd {at}; bash {at}/{script}.sh");
+        assert!(ask(&w, "PreToolUse", "a1", &cmd).is_empty(), "{cmd}");
+    }
+}
+
+// A shell's name or a `.` that is another command's argument runs nothing. Catches a log read as a script: `grep -c . <log>` held the
+// guard for 238 s on 2026-12-28. The same words that open their command still have their file read.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+#[test]
+fn a_file_after_a_shell_s_name_is_read_only_where_the_shell_runs_it() {
+    let w = built("last-run-argument");
+    let log = w.base.join("log.jsonl");
+    put(&log, &format!("{CHECK}\n"));
+    let log = log.display();
+    for word in [".", "bash", "sh", "source"] {
+        let cmd = format!("cd /; grep -c {word} {log} | head -3");
+        assert!(ask(&w, "PreToolUse", "a1", &cmd).is_empty(), "{cmd}");
+        for before in ["", "cd /; ", "timeout 170 ", "echo `", "x=$("] {
+            let got = left(&w, &format!("{before}{word} \"{log}\""));
+            assert!(got.contains("scripts/gates/last-run:$PATH"), "{got}");
+        }
+    }
 }
 
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.

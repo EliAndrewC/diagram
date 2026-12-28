@@ -26,13 +26,16 @@
 // call. So is one in a script which that script runs. The hand-in's recipe puts itself under the stand-in besides, for a way of
 // asking no command shows.
 
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
+use fancy_regex::Regex;
 use serde_json::Value;
 
 use crate::guards::builder_confine_hooks::{briefed_tree_of, tree_of};
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::make::invoked;
+use l7r_base::make::{invoked, POS};
 use l7r_base::state::field;
 use l7r_event_log::guards::event_log_hooks::own_git_dir;
 use l7r_hooks::protocol::{Answer, Event, Guard};
@@ -134,7 +137,7 @@ pub(crate) fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 fn scripted(cmd: &str, cwd: &Path) -> Vec<String> {
     let mut found = Scripts {
         dirs: vec![cwd.to_owned()],
-        files: Vec::new(),
+        ..Scripts::default()
     };
     found.name(cmd);
     if found.files.is_empty() {
@@ -149,7 +152,10 @@ fn scripted(cmd: &str, cwd: &Path) -> Vec<String> {
             continue;
         }
         let text = std::fs::read_to_string(&file).unwrap_or_default();
-        // line by line too: an apostrophe in a comment hides what follows it from a reading of the whole
+        // a comment runs nothing, and the tree's scripts name each other in theirs: followed, one led to ten more
+        let lines = text.lines().filter(|l| !l.trim_start().starts_with('#'));
+        let text = lines.collect::<Vec<_>>().join("\n");
+        // line by line too: an apostrophe in a comment after a command hides what follows it from a reading of the whole
         targets.extend(invoked(&text));
         targets.extend(text.lines().flat_map(invoked));
         found.name(&text);
@@ -157,37 +163,58 @@ fn scripted(cmd: &str, cwd: &Path) -> Vec<String> {
     targets
 }
 
+// A shell or a `source` that opens its command, and the file it is given. Anywhere else the word is another command's argument: the
+// `.` of `grep -c . <log>` is a pattern, and read as a `source` it had the guard parse a log of megabytes as a script (S2325).
+static RAN: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    let name = "([^\\s\"'`();&|<>=-][^\\s\"'`();&|<>=]*)";
+    let pattern = format!("(?:{POS}|`\\s*)(?:bash|sh|source|\\.)\\s+[\"'(]*{name}");
+    l7r_text::regex::build(&pattern).ok()
+});
+
 // The script files found so far, each once, and the directories a name is looked for in: the call's, and each a `cd` names.
+#[derive(Default)]
 struct Scripts {
     dirs: Vec<PathBuf>,
     files: Vec<PathBuf>,
+    // the paths of `files`: a script's text can name thousands, and looking each up in the list itself took minutes
+    known: HashSet<PathBuf>,
 }
 
 impl Scripts {
     // Adds what the shell text `text` names.
     fn name(&mut self, text: &str) {
         let mut last = "";
+        let mut shells = false;
         // an operator may touch the name (`bash x.sh|tail -4`)
         let parts = text.split(|c: char| c.is_whitespace() || "\"'`();&|<>=".contains(c));
         for word in parts.filter(|w| !w.is_empty()) {
-            let ran = ["bash", "sh", "source", "."].contains(&last) && !word.starts_with('-');
             if last == "cd" {
                 let to = self.dirs[0].join(word);
-                add(&mut self.dirs, to);
-            } else if ran || Path::new(word).extension().is_some_and(|e| e == "sh") {
-                for dir in &self.dirs {
-                    add(&mut self.files, dir.join(word));
+                if !self.dirs.contains(&to) {
+                    self.dirs.push(to);
                 }
+            } else if Path::new(word).extension().is_some_and(|e| e == "sh") {
+                self.add(word);
             }
+            shells |= ["bash", "sh", "source", "."].contains(&word);
             last = word;
         }
+        // the pattern compiles anew in each hook's process, so only for a text that holds one of its words
+        if let Some(ran) = shells.then(|| RAN.as_ref()).flatten() {
+            for found in ran.captures_iter(text).map_while(Result::ok) {
+                self.add(&found[1]);
+            }
+        }
     }
-}
 
-// `path` at the end of `list`, once.
-fn add(list: &mut Vec<PathBuf>, path: PathBuf) {
-    if !list.contains(&path) {
-        list.push(path);
+    // Adds `word` as a file of each directory, once.
+    fn add(&mut self, word: &str) {
+        for dir in &self.dirs {
+            let file = dir.join(word);
+            if self.known.insert(file.clone()) {
+                self.files.push(file);
+            }
+        }
     }
 }
 

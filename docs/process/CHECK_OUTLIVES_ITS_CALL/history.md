@@ -131,3 +131,11 @@
 - **Taken**: each script read once, however deep, its name found beside an operator too, for `run_followed_not_restarted`. The calls it
   lost stand in S1937's plan section.
 - **Reopens**: a held check run from a script that starts again with its code unmoved, a name the shell works out (`"$D/x.sh"`) among them.
+
+## Only the scripts a call runs are read (2026-12-28, S2325)
+
+- **Weighed**: S1937's reading of scripts held a call for up to 305 s. A limit on the files or the time spent; or reading only what is run.
+- **Rejected**: a limit: it would hide the reading of files no call runs, and lose the check of a script past it.
+- **Taken**: for `run_followed_not_restarted`, a shell's name or a `.` counts only where it opens its command, a comment names no script, and
+  the paths found are a set. A file without `.sh` that `xargs bash` is given is no longer read.
+- **Reopens**: a run of `last-run-hooks` over 5 s outside a stall of the machine, or a held check lost from a script it no longer reads.
