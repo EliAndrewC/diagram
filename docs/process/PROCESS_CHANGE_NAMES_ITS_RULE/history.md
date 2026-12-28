@@ -1,3 +1,17 @@
+## The entries to read first stand whole in a review's bundle (2026-12-28, S2544, `reviewer_finds_the_rule_first`, `earlier_attempts_printed`)
+
+- **Weighed**: a further attempt after 529 T12, not enough because other: it put the entries' headings in the bundle and left their words in the
+  histories; and after S2037, S2095 and S2117, not enough because other: they took rounds off the review and left what one round reads. **The
+  cause**: a reviewer must judge each entry by its words and was handed its heading.
+- **Weighed**: 278 reviews that judged a rule on the day to 2026-12-28T16:00Z took 71.6 M of price, 25.0 M of it process pages; 256 opened a history.
+- **Taken**: the entries whole, 4.2 KB for the middle rule and 16.7 KB for the longest of 32, by S2550's own form; no entry is opened before
+  that file is, and after it only one that the file does not hold.
+- **Rejected**: here, and left to the GM (S2561), one change in five judged, by a lot: it would leave 98 of 523 rounds, and pass over 12 of 14 blocks for
+  an attempt that asks more of the work. He asked for the reviewer to validate the rule named (529's request), and 529 T08 left loosening it to him.
+- **Measurements**:
+  - `2026-12-28/s2544-lot/results.md`: the day's reviews by what they judged and read, the length of the entries, and the lot laid over 287 past tasks.
+- **Reopens**: half or more of the reviews of a day still opening a history (`opened.py` there).
+
 ## A figure called ongoing damage is marked in its trigger (2026-12-27, 529 T18)
 
 - **Weighed**: a further attempt after 529 T05, not enough because nothing enforced the rule: the sixth question's page said that the mark settles how

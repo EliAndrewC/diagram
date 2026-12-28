@@ -17,7 +17,7 @@ A process change is any change to how our process behaves or what it asks: a rul
 - `earlier_attempts_printed`: `make rule-history RULE=<IDENT>.<rule> [FILES="<paths>"]` prints the heading and `Reopens` line of each
   history entry to look at, newest first. To read first: those that name the rule, and those of any decision whose heading shares a reviewer
   note or a task with the heading of one of them, a note counting the tasks its own text names. Near: the decision's others, and those that name a rule the files
-  cite. A plan review's bundle holds the same for each rule its tasks name, in the file opened last.
+  cite. A plan review's bundle holds the same for each rule its tasks name, in the file opened last, those to read first with all their words.
   A builder runs nothing for it and opens no page of the decision: until question 2 is answered `make plan-section` shows, for each rule its task names, its
   words on the card, those to read first, the ones that name the rule whole while 6,000 bytes hold them, how many others the decision holds, and
   the form of the trigger it owes. A field with no rule yet is told so, and nobody is sent to find one there.
@@ -48,7 +48,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   `REVIEWER_CALIBRATION.one_ident` does that, for every reviewer by one measure.
 - `reviewer_finds_the_rule_first`: the bundle of a tooling task, or of any that names a rule, takes the rule and the answers out of its files
   and holds them in `open-last.md`, with the rule's card and its earlier attempts. The reviewer finds the rule that fits, runs its history
-  and searches the histories in its own words, writes that down, and only then opens that file and rules by `criteria.md`.
+  and searches the histories in its own words, by the headings and the lines found, writes that down, and only then opens that file and rules by
+  `criteria.md`. After that it opens a history only for an entry it found that the file does not hold.
 - `histories_open_to_the_reviewer`: for that search, and nothing else, the decisions' cards and histories and `make rule-history` are open to a
   reviewer who otherwise reads the bundle alone. The task's own file and `plan.md` stay closed.
 - `own_entry_left_out`: the cards and histories are searched at the commit the tree stood on when the bundle was built, never as they stand in

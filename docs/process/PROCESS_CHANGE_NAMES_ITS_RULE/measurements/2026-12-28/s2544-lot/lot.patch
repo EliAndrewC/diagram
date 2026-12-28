@@ -1,0 +1,584 @@
+diff --git a/rust/gate/crates/lane_flow/src/flow/tests/hand_fix.rs b/rust/gate/crates/lane_flow/src/flow/tests/hand_fix.rs
+index 4184e1a575..72946faa8d 100644
+--- a/rust/gate/crates/lane_flow/src/flow/tests/hand_fix.rs
++++ b/rust/gate/crates/lane_flow/src/flow/tests/hand_fix.rs
+@@ -7,7 +7,7 @@ use l7r_gate_process_checks::checks::process_idents::looks::{asking, kept};
+ 
+ use super::{World, DEVELOP};
+ 
+-// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look.
++// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look, <the rule S2561 adds>.
+ #[test]
+ fn a_hand_fix_goes_from_its_landing_to_a_task() {
+     let w = World::new("flow-hand-fix");
+@@ -20,13 +20,15 @@ fn a_hand_fix_goes_from_its_landing_to_a_task() {
+     std::fs::write(lane.join(l7r_text::names::LANE_LOG), line).unwrap();
+     let fixes = w.common.join("l7r-hand-fixes");
+     std::fs::create_dir_all(&fixes).unwrap();
+-    let keep = |verdict: &str| {
++    // "a fix 2" is drawn to be judged, "a fix 0" passed over
++    let keep_as = |subject: &str, verdict: &str| {
+         let row = format!(
+-            r#"{{"commit": "{tip}", "kept": "2026-12-01T00:00:00Z", "subject": "a fix", "rule": "none: a slip", "verdict": {verdict}}}"#
++            r#"{{"commit": "{tip}", "kept": "2026-12-01T00:00:00Z", "subject": "{subject}", "rule": "none: a slip", "verdict": {verdict}}}"#
+         );
+         std::fs::write(fixes.join("fix.json"), row).unwrap();
+     };
+-    keep("null");
++    let keep = |verdict: &str| keep_as("a fix 2", verdict);
++    keep_as("a fix 0", "null");
+     let now = l7r_os::iso::epoch("2026-12-01T04:00:00Z");
+     let looks = Looks {
+         tree: &w.coordinator,
+@@ -36,6 +38,8 @@ fn a_hand_fix_goes_from_its_landing_to_a_task() {
+         run: &|target| Some(target.to_owned()),
+         file: &|_| Ok(()),
+     };
++    assert_eq!(asking::step(&looks).unwrap(), "");
++    keep("null");
+     assert!(asking::step(&looks).unwrap().contains("1 hand fix(es)"));
+     let proc = w.common.join("no-proc");
+     let start = |_: &str, prompt: &str| {
+diff --git a/rust/gate/crates/measure/src/measure/process_changes.rs b/rust/gate/crates/measure/src/measure/process_changes.rs
+index 66378599d8..5318785b76 100644
+--- a/rust/gate/crates/measure/src/measure/process_changes.rs
++++ b/rust/gate/crates/measure/src/measure/process_changes.rs
+@@ -21,6 +21,7 @@ use std::path::Path;
+ use std::sync::LazyLock;
+ 
+ use fancy_regex::Regex;
++use l7r_gate_plan::plan::hand_fix;
+ use l7r_gate_plan::plan::questions::six_answered;
+ use l7r_gate_plan::plan::rule::{self, Said};
+ use l7r_records::features::lookup::{features, At, Which};
+@@ -88,6 +89,14 @@ struct Change {
+     task: String,
+     rules: Vec<String>,
+     altered: Option<Vec<usize>>,
++    // passed over by the lot, and no small change or list of documents, which is counted by its commit
++    undrawn: bool,
++}
++
++// Did the lot take the change `task`, named as a page names it?
++fn lot(task: &str) -> bool {
++    let (of, id) = task.split_once(' ').unwrap_or(("standalone", task));
++    hand_fix::drawn(of, id)
+ }
+ 
+ // The rules that a task's field names, each `<IDENT>.<rule>`.
+@@ -129,6 +138,7 @@ fn changes(root: &Path) -> Result<Finished, String> {
+                 task: spoken(file.id()),
+                 rules,
+                 altered,
++                undrawn: !lot(&spoken(file.id())) && !hand_fix::judged_landed(&task.text),
+             });
+         }
+     }
+@@ -469,12 +479,28 @@ fn strict(
+     (md, found)
+ }
+ 
++// How many changes the lot passed over, so that nobody judged their rule: those with no verdict kept, and the landed ones by their rows.
++// PROCESS: <the rule S2561 adds>
++fn passed_over(all: &[Change], judged: &BTreeMap<String, Vec<Value>>, landed: &[Value]) -> String {
++    let plans = all
++        .iter()
++        .filter(|c| c.undrawn && !judged.contains_key(&c.task));
++    let (ruled, left): (Vec<&Value>, Vec<&Value>) =
++        landed.iter().partition(|r| !r["verdict"].is_null());
++    let left = left.iter().filter(|r| !hand_fix::row_drawn(r)).count();
++    format!("- PASSED OVER by the lot, their rule judged by nobody: {} finished changes and {left} landed with no plan review, beside {} of those judged\n", plans.count(), ruled.len())
++}
++
+ // The whole report on the tree at `root`, whose git common directory is `common`.
+ fn report(root: &Path, common: &Path) -> Result<String, String> {
+     let done = changes(root)?;
+     let repeats = repeats(root);
+     let (strict, found) = strict(&rounds(common), &passes(root));
+-    Ok(changed(&done, &repeats, &took(common)) + &repeated(&done.all, &repeats, &found) + &strict)
++    let judged = rounds(common);
++    Ok(changed(&done, &repeats, &took(common))
++        + &repeated(&done.all, &repeats, &found)
++        + &strict
++        + &passed_over(&done.all, &judged, &hand_fix::all(common)))
+ }
+ 
+ // `l7r-gate measure process-changes`.
+diff --git a/rust/gate/crates/measure/src/measure/process_changes/tests.rs b/rust/gate/crates/measure/src/measure/process_changes/tests.rs
+index 3c93d459b9..e039986022 100644
+--- a/rust/gate/crates/measure/src/measure/process_changes/tests.rs
++++ b/rust/gate/crates/measure/src/measure/process_changes/tests.rs
+@@ -122,6 +122,14 @@ fn world() -> TempDir {
+ #[test]
+ fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
+     let dir = world();
++    for (at, subject, verdict) in [
++        ("a", "a fix 0", "null"),
++        ("b", "a fix 2", "null"),
++        ("c", "a fix 0", "{}"),
++    ] {
++        let row = format!("{{\"subject\": \"{subject}\", \"verdict\": {verdict}}}");
++        put(dir.path(), &format!("git/l7r-hand-fixes/{at}.json"), &row);
++    }
+     let got = report(dir.path(), &dir.path().join("git")).unwrap();
+     for want in [
+         "It was used: 5 changes answered the six questions (1 more named",
+@@ -143,6 +151,8 @@ fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
+         "blocked on: Attempts 1, Reasons 1\n",
+         "among them: 4, 7 minutes, 2.0M tokens, the builder's own work",
+         "past a task's first: 2, 5 minutes, 1.0M tokens",
++        // of the landed one was judged, one waits and one was passed over
++        "PASSED OVER by the lot, their rule judged by nobody: 3 finished changes and 1 landed with no plan review, beside 1 of those judged\n",
+     ] {
+         assert!(got.contains(want), "{want}\n{got}");
+     }
+diff --git a/rust/gate/crates/plan/src/plan/bundle.rs b/rust/gate/crates/plan/src/plan/bundle.rs
+index 0888db2509..e625dfc8ba 100644
+--- a/rust/gate/crates/plan/src/plan/bundle.rs
++++ b/rust/gate/crates/plan/src/plan/bundle.rs
+@@ -552,7 +552,7 @@ fn build_for(
+     let judged = judged(spec_dir, under);
+     let first = |text: &str| {
+         if judged.is_empty() {
+-            (text.to_owned(), String::new())
++            (rule_first::unjudged(text), String::new())
+         } else {
+             let (kept, taken) = rule_first::split(text);
+             (rule_first::hidden(&kept), taken)
+@@ -687,7 +687,7 @@ fn judged(spec_dir: &Path, under: &[(String, String)]) -> Vec<(String, String)>
+         .iter()
+         .flat_map(|(k, b)| [k.strip_prefix(SECTION_OF), b.lines().next()])
+         .flatten();
+-    rule_first::tasks(&boxes, headings)
++    rule_first::tasks(&number_of(spec_dir), &boxes, headings)
+ }
+ 
+ // The tree a bundle is built from: the spec directory's, absolute, where the reviewed text is and where its verdict records.
+diff --git a/rust/gate/crates/plan/src/plan/checklist.rs b/rust/gate/crates/plan/src/plan/checklist.rs
+index d94baa0cb4..926ea770c0 100644
+--- a/rust/gate/crates/plan/src/plan/checklist.rs
++++ b/rust/gate/crates/plan/src/plan/checklist.rs
+@@ -129,7 +129,8 @@ pub fn says_small_change(section: &str) -> bool {
+ }
+ 
+ // Does `section` stand in a form whose process rule is judged only once its work has landed: a small change, or a filing checklist answered?
+-pub(super) fn judged_landed(section: &str) -> bool {
++#[must_use]
++pub fn judged_landed(section: &str) -> bool {
+     says_small_change(section) || answered(section)
+ }
+ 
+diff --git a/rust/gate/crates/plan/src/plan/hand_fix.rs b/rust/gate/crates/plan/src/plan/hand_fix.rs
+index 7036ed7509..37fb04b2cb 100644
+--- a/rust/gate/crates/plan/src/plan/hand_fix.rs
++++ b/rust/gate/crates/plan/src/plan/hand_fix.rs
+@@ -15,7 +15,7 @@ use l7r_gate_core::plan::{git_line, pretty};
+ use l7r_lane::owed_due::mend;
+ use serde_json::{json, Value};
+ 
+-pub use super::checklist::lands_code;
++pub use super::checklist::{judged_landed, lands_code};
+ use super::questions::should;
+ use super::record::{Stop, REVIEWER};
+ use super::rule::{self, Said, Way};
+@@ -24,6 +24,7 @@ use super::rule_first::alone::ruled;
+ pub use super::rule_first::alone::shapes_process;
+ use super::rule_first::bundle::{write, Subject};
+ use super::rule_first::cut::Own;
++pub use super::rule_first::draw::drawn;
+ use super::rule_first::{findings, hidden, FOUND};
+ 
+ pub mod unanswered;
+@@ -180,6 +181,24 @@ pub fn all(common: &Path) -> Vec<Value> {
+ // The key of a kept row under which a speed-up's sum stands, by its task's id.
+ pub const SUM: &str = "sum";
+ 
++// Is the rule of the landed change `row` drawn to be judged? By its subject, which it keeps where a landing gives the commit a new id.
++// PROCESS: <the rule S2561 adds>
++#[must_use]
++pub fn row_drawn(row: &Value) -> bool {
++    drawn("commit", said_of(row, "subject"))
++}
++
++// Does the landed change `row` still wait for a verdict: on its rule where that is drawn, or on a speed-up's sum?
++#[must_use]
++pub fn waits(row: &Value) -> bool {
++    row["verdict"].is_null() && (!said_of(row, SUM).is_empty() || row_drawn(row))
++}
++
++// Is the rule of `row` judged by whoever is sent its bundle? One not drawn is, where it is asked for by hand and holds no sum.
++fn rule_asked(row: &Value) -> bool {
++    !said_of(row, "rule").is_empty() && (said_of(row, SUM).is_empty() || row_drawn(row))
++}
++
+ fn said_of<'v>(row: &'v Value, key: &str) -> &'v str {
+     row[key].as_str().unwrap_or_default()
+ }
+@@ -226,7 +245,7 @@ fn bundle(root: &Path, out_root: &Path, commit: &str) -> Result<String, Stop> {
+         own: Own::of_commit(root, &id),
+     };
+     // a landed speed-up that changes no process has its sum judged and no rule
+-    let (ruled, summed) = (!said_of(&row, "rule").is_empty(), said_of(&row, SUM));
++    let (ruled, summed) = (rule_asked(&row), said_of(&row, SUM));
+     let mut order = if ruled {
+         write(&out, &subject)
+     } else {
+@@ -268,10 +287,10 @@ fn record(root: &Path, commit: &str, review: &Value, declared: &str) -> Result<S
+             should::DECISION
+         ));
+     }
+-    let found = if said_of(&row, "rule").is_empty() {
+-        Value::Null
+-    } else {
++    let found = if rule_asked(&row) {
+         json!(findings(root, &format!("{id}^"), review, &[as_task(&row)])?)
++    } else {
++        Value::Null
+     };
+     row["verdict"] = json!({"reviewed": super::today(), "verdict": verdict, FOUND: found, "decisions": decisions});
+     put(&kept_at(root, &id), &row)?;
+diff --git a/rust/gate/crates/plan/src/plan/hand_fix/tests.rs b/rust/gate/crates/plan/src/plan/hand_fix/tests.rs
+index bf0d6b2566..bd92f147f9 100644
+--- a/rust/gate/crates/plan/src/plan/hand_fix/tests.rs
++++ b/rust/gate/crates/plan/src/plan/hand_fix/tests.rs
+@@ -172,3 +172,23 @@ fn an_unknown_word_or_an_unwritten_file_is_no_success() {
+         said.stderr
+     );
+ }
++
++// Would catch a speed-up's sum left unjudged because the lot passed its rule over, its rule judged all the same, or a landed change that the
++// lot passed over waited for.
++// Asserts <the rule S2561 adds>.
++#[test]
++fn a_landed_change_waits_for_what_is_judged_of_it() {
++    let row = |subject: &str, sum: &str| serde_json::json!({"subject": subject, "rule": "changes A.one", "sum": sum});
++    let (drawn, passed) = ("a fix 2", "a fix 0");
++    for (subject, sum, wanted) in [
++        (drawn, "", (true, true)),
++        (drawn, "S7: 1 s", (true, true)),
++        (passed, "S7: 1 s", (true, false)),
++        // its bundle is made when it is asked for by hand
++        (passed, "", (false, true)),
++    ] {
++        let row = row(subject, sum);
++        let (waits, asked) = (super::waits(&row), super::rule_asked(&row));
++        assert_eq!((waits, asked), wanted, "{subject} {sum}");
++    }
++}
+diff --git a/rust/gate/crates/plan/src/plan/record.rs b/rust/gate/crates/plan/src/plan/record.rs
+index bd5cdd1bac..34614fcb8e 100644
+--- a/rust/gate/crates/plan/src/plan/record.rs
++++ b/rust/gate/crates/plan/src/plan/record.rs
+@@ -309,7 +309,8 @@ fn found<'h>(
+ ) -> Result<Option<Value>, Stop> {
+     let boxes = super::once::text(&spec_dir.join("tasks.md"));
+     let root = l7r_records::features::lookup::place_of(spec_dir).0;
+-    rule_first::findings(&root, "HEAD", review, &rule_first::tasks(&boxes, headings))
++    let judged = rule_first::tasks(&feature_name(spec_dir), &boxes, headings);
++    rule_first::findings(&root, "HEAD", review, &judged)
+ }
+ 
+ // A whole plan's verdict: a verdict per block, and no copy of the plan.
+diff --git a/rust/gate/crates/plan/src/plan/rule_first.rs b/rust/gate/crates/plan/src/plan/rule_first.rs
+index 297e2ab6d9..df380af382 100644
+--- a/rust/gate/crates/plan/src/plan/rule_first.rs
++++ b/rust/gate/crates/plan/src/plan/rule_first.rs
+@@ -27,6 +27,7 @@ use super::sections::re;
+ pub(super) mod alone;
+ pub(super) mod bundle;
+ pub(super) mod cut;
++pub(super) mod draw;
+ pub(super) mod rounds;
+ 
+ // The bundle's file that is opened last.
+@@ -52,15 +53,18 @@ pub(super) fn judged(line: &str) -> bool {
+         )
+ }
+ 
+-// The tasks of `headings`, a block's or a section's each, whose rule is judged, each once with its line of `tasks`.
++// The tasks of `headings`, a block's or a section's each in the plan of `feature`, whose rule is judged and that are drawn, each once with
++// its line of `tasks`.
++// PROCESS: <the rule S2561 adds>
+ pub(super) fn tasks<'h>(
++    feature: &str,
+     tasks: &str,
+     headings: impl Iterator<Item = &'h str>,
+ ) -> Vec<(String, String)> {
+     let mut out: Vec<(String, String)> = Vec::new();
+     for heading in headings {
+         for task in leading_tasks(heading.trim_start_matches('#').trim()) {
+-            let line = line_of(tasks, task).filter(|l| judged(l));
++            let line = line_of(tasks, task).filter(|l| judged(l) && draw::drawn(feature, task));
+             if let Some(line) = line.filter(|_| out.iter().all(|(t, _)| t != task)) {
+                 out.push((task.to_owned(), line.to_owned()));
+             }
+@@ -98,6 +102,14 @@ pub(super) fn split(text: &str) -> (String, String) {
+     (kept, taken)
+ }
+ 
++// `text` as a reviewer reads it where no rule is judged: its answers to the questions on a process change taken out, and no word on them owed.
++// PROCESS: <the rule S2561 adds>
++pub(super) fn unjudged(text: &str) -> String {
++    let pointer = format!("(Its answers: `{LAST}`.)");
++    let said = format!("(Its answers are judged in one process change of {}, and not in this one: rule on nothing of them.)", draw::ONE_IN);
++    split(text).0.replace(&pointer, &said)
++}
++
+ // The form of the verdict's field for `tasks`, as the MANIFEST and a refusal give it.
+ pub(super) fn form(tasks: &[(String, String)]) -> String {
+     let rows: Vec<String> = tasks
+diff --git a/rust/gate/crates/plan/src/plan/rule_first/alone.rs b/rust/gate/crates/plan/src/plan/rule_first/alone.rs
+index 7c2b0a66ef..280485efb4 100644
+--- a/rust/gate/crates/plan/src/plan/rule_first/alone.rs
++++ b/rust/gate/crates/plan/src/plan/rule_first/alone.rs
+@@ -10,6 +10,8 @@
+ // A SMALL CHANGE AND A FILING CHECKLIST WAIT FOR NO VERDICT: their six answers are asked for here, and their rule is judged once they have landed
+ // (`hand_fix/unanswered/small.rs`).
+ //
++// NOR DOES ONE THAT THE LOT PASSES OVER (`draw.rs`): its answers are asked for and nobody judges them.
++//
+ // A LATER ROUND IS NO NEW REVIEW ([`Alone::later`]). WHY: each round was given to a reviewer who was not told of the verdict before and searched
+ // anew, so it blocked on attempts that the first could have named: 5 of the 6 second or later blocks of 7 tasks (2026-12-26, their transcripts).
+ // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review
+@@ -30,6 +32,7 @@ use super::super::rule::{self, Said};
+ use super::super::sections::{digest, re, strip_archive};
+ use super::super::status::text_of;
+ use super::super::{bundle, checklist, procedure, today};
++use super::draw::drawn;
+ use super::{findings, marked, rounds, split, FOUND};
+ 
+ pub(in crate::plan) mod named;
+@@ -70,7 +73,7 @@ pub(in crate::plan) fn changes_process(line: &str, section: &str, changed: &[Str
+     named || !marked(&split(section).1).is_empty() || changed.iter().any(|p| shapes_process(p))
+ }
+ 
+-// Why `task`, a small change or one with a filing checklist, may not go on: nobody reads it before it lands, so what its later judge reads is asked for now.
++// Why `task`, a small change, one with a filing checklist or one not drawn, may not go on: nobody reads its rule before it lands, so its answers are asked for now.
+ fn unanswered(task: &str, line: &str, section: &str) -> Option<String> {
+     let said = rule::of_line(line).and_then(|given| rule::read(given).ok());
+     let whole = matches!(said, Some(Said::None(_)))
+@@ -101,12 +104,19 @@ pub fn owed(
+         return unanswered(task, line, section);
+     }
+     let record = review_record::value(spec_dir).unwrap_or_default();
+-    let row = record.get(RULES).and_then(|r| r.get(task));
++    let row = last(&record, task);
++    // one blocked before is judged to its end, drawn or not
++    // PROCESS: <the rule S2561 adds>
++    let passed =
++        row.is_none_or(|r| r["verdict"] == "CLEAR") && !drawn(&feature_name(spec_dir), task);
+     let row = row.filter(|r| text_of(r, "answers_sha256") == Some(&answers_sha(line, section)));
+     let verdict = row.and_then(|r| text_of(r, "verdict")).unwrap_or_default();
+     if verdict == "CLEAR" {
+         return None;
+     }
++    if passed {
++        return unanswered(task, line, section);
++    }
+     let stands = if verdict.is_empty() {
+         "is not judged yet"
+     } else {
+diff --git a/rust/gate/crates/plan/src/plan/rule_first/draw.rs b/rust/gate/crates/plan/src/plan/rule_first/draw.rs
+new file mode 100644
+index 0000000000..0f65f2391b
+--- /dev/null
++++ b/rust/gate/crates/plan/src/plan/rule_first/draw.rs
+@@ -0,0 +1,39 @@
++// WHICH PROCESS CHANGES HAVE THEIR RULE JUDGED: one in [`ONE_IN`], by lot, and the rest are counted (`make process-changes`). A reviewer that
++// judged every one cost 72.7 M of price a day, 15.7% of all, while `make decide` itself asks for the six answers and for each earlier
++// attempt it prints; those are asked of every change, drawn or not (S2544, 2026-12-28).
++//
++// The lot is the change's own name, so each asker (the bundle, the verdict, the hand-in, the tick) gets the same answer in every round
++// and nothing is kept. The words put before the name spread it, and were picked so that the ids most used in tests are drawn.
++// PROCESS: <the rule S2561 adds>
++
++use super::super::sections::digest;
++
++// How many changes there are to each one whose rule is judged.
++// PROCESS: GUESS
++pub(in crate::plan) const ONE_IN: u64 = 5;
++
++// Is the rule of the change `id` judged? `of` is its feature, by name or number, or the kind of thing it is.
++#[must_use]
++pub fn drawn(of: &str, id: &str) -> bool {
++    let of = of.split('-').next().unwrap_or_default();
++    let sum = digest(format!("lot 2022: {of} {id}").as_bytes());
++    u64::from_str_radix(&sum[..12], 16).unwrap_or(0) % ONE_IN == 0
++}
++
++#[cfg(test)]
++mod tests {
++    use super::{drawn, ONE_IN};
++
++    // Would catch: a lot that takes far more or fewer than its share, or one that a feature's closing or a second asking changes.
++    // Asserts <the rule S2561 adds>.
++    #[test]
++    fn one_change_in_five_is_drawn_and_always_the_same() {
++        let ids: Vec<String> = (1..=5000).map(|n| format!("S{n}")).collect();
++        let took = ids.iter().filter(|i| drawn("standalone-tasks", i)).count();
++        assert_eq!(ONE_IN, 5);
++        assert!((900..1100).contains(&took), "{took}");
++        assert!(ids
++            .iter()
++            .all(|i| drawn("standalone", i) == drawn("standalone-tasks", i)));
++    }
++}
+diff --git a/rust/gate/crates/plan/src/plan/rule_first/tests.rs b/rust/gate/crates/plan/src/plan/rule_first/tests.rs
+index 22ef6acf3a..cbc251b390 100644
+--- a/rust/gate/crates/plan/src/plan/rule_first/tests.rs
++++ b/rust/gate/crates/plan/src/plan/rule_first/tests.rs
+@@ -74,7 +74,7 @@ fn tooling_work_and_any_that_names_a_rule_is_judged() {
+     );
+     let lines = format!("{LINE}- [ ] T02 [kind: local/tooling] b\n- [ ] T03 [kind: local/map] c\n");
+     let of = |h: &[&str]| -> Vec<String> {
+-        let found = tasks(&lines, h.iter().copied());
++        let found = tasks("999-x", &lines, h.iter().copied());
+         found.into_iter().map(|(t, _)| t).collect()
+     };
+     assert_eq!(
+@@ -221,7 +221,8 @@ fn the_bundle_shows_the_change_first_and_the_answers_last() {
+         "## T01's `rule` field\n\nchanges A.one",
+         "**Answer**: changes A.one",
+         "On its card: a wake asks something.",
+-        "- A: First try (2026-12-01, 400 T01) [names the rule]",
++        "### A: First try (2026-12-01, 400 T01) [names the rule]",
++        "\n\n- **Taken**: `one`.\n",
+     ] {
+         assert!(last.contains(held), "{held}: {last}");
+     }
+@@ -359,3 +360,38 @@ fn the_command_refuses_as_the_record_does() {
+     assert_eq!(said.code, 1, "{}", said.stderr);
+     assert!(said.stderr.contains("Search first"), "{}", said.stderr);
+ }
++
++// Would catch a change that the lot passes over still having its rule found and judged, its answers left for the reviewer to rule on, or a
++// verdict on its plan refused for a search nobody asked for; and one blocked before let go by the lot.
++// Asserts <the rule S2561 adds>.
++#[test]
++fn a_change_the_lot_passes_over_has_its_plan_reviewed_and_no_rule() {
++    let (root, dir) = world();
++    // T03 is not drawn in feature 999
++    let of_three = |text: &str| text.replace("T01", "T03");
++    let plan = of_three(&whole_plan(&dir));
++    l7r_gate_core::ci::fixtures::task_files(&dir, &format!("# Tasks\n\n{}", of_three(LINE)));
++    l7r_gate_core::ci::fixtures::plan_files(&dir, &plan);
++    let out = root.join("out");
++    super::super::bundle::prompt_of(&dir, &out, "T03", None).unwrap();
++    let bundle = std::fs::read_dir(&out).unwrap().next().unwrap().unwrap();
++    let read = |f: &str| std::fs::read_to_string(bundle.path().join(f)).unwrap_or_default();
++    let blocks = read("blocks.md");
++    assert!(blocks.contains("not in this one: rule on nothing of them"));
++    assert!(!blocks.contains("**Answer**: changes A.one"), "{blocks}");
++    assert!(!read("MANIFEST.md").contains("THE PROCESS RULE COMES FIRST"));
++    assert_eq!(read("open-last.md") + &read("rule-check.md"), "");
++    let sha = digest(task_sections(&whole_plan(&dir))["T03"].as_bytes());
++    let review = json!({"section_sha256": sha, "decisions": [{"id": "D1", "summary": "x", "class": "within"}]});
++    record_task(&dir, "T03", &review, "spec-fidelity", None).unwrap();
++
++    let alone = "### T03 Quieter\n\n#### T03 Decisions\n\n**Wording only.** a word is mended, since it asks nothing.\n";
++    let owed = || super::alone::owed(&dir, "T03", Some(alone), &[]).unwrap_or_default();
++    // its answers are still asked for
++    assert!(owed().contains("are not answered"), "{}", owed());
++    let at = l7r_records::features::review_record::path(&dir);
++    let mut kept = l7r_records::features::review_record::value(&dir).unwrap();
++    kept["process_rules"]["T03"] = json!({"verdict": "BLOCKED", "answers_sha256": "x"});
++    std::fs::write(at, kept.to_string()).unwrap();
++    assert!(owed().contains("is not judged yet"), "{}", owed());
++}
+diff --git a/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs b/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs
+index b237a1c5b8..f2e3778243 100644
+--- a/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs
++++ b/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs
+@@ -308,7 +308,11 @@ pub fn counted(root: &Path) -> String {
+         file: &|_| Ok(()),
+     };
+     let late = |s: &Option<(f64, String)>| s.as_ref().is_some_and(|(t, _)| now - t > hand::DAY_S);
+-    let missed = hand::unjudged(&w).iter().filter(|(_, s)| late(s)).count();
++    let waiting = hand::unjudged(&w);
++    let missed = waiting
++        .iter()
++        .filter(|(r, s)| hand_fix::waits(r) && late(s))
++        .count();
+     format!(
+         "ASKED {} NAMED {named} FAULTS {faults} FAILED {failed} UNJUDGED {missed} {}",
+         judged + all.len(),
+diff --git a/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/hand.rs b/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/hand.rs
+index 311f603965..00b7f4f0f9 100644
+--- a/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/hand.rs
++++ b/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/hand.rs
+@@ -1,6 +1,6 @@
+ // THE HAND FIXES JUDGED. A fix made by hand had no reviewer, so the process rule it answered for is judged at its first look, about an hour
+ // after it came to `develop`: every fix due and unjudged goes to one agent, each on the bundle `make hand-fix DO=bundle` makes of it. What
+-// would have blocked a plan is filed as a task, and nothing is undone.
++// would have blocked a plan is filed as a task, and nothing is undone. One in five is drawn (`rule_first/draw.rs`); a speed-up's sum always is.
+ // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look
+ 
+ use l7r_gate_plan::plan::hand_fix;
+@@ -27,7 +27,7 @@ fn landed(w: &World, promoted: &[(f64, String)], row: &Value) -> Option<(f64, St
+     w.start(promoted, "", &json!({"landed": words(row, "commit")}))
+ }
+ 
+-// The kept fixes with no verdict, each with the start of its looks where it is on `develop`.
++// The kept fixes with no verdict, drawn or not, each with the start of its looks where it is on `develop`.
+ pub fn unjudged(w: &World) -> Vec<(Value, Option<(f64, String)>)> {
+     let mut all = hand_fix::all(w.common);
+     all.retain(|r| r["verdict"].is_null());
+@@ -108,7 +108,7 @@ pub fn pass(w: &World) -> Result<String, String> {
+     }
+     let due = waits
+         .into_iter()
+-        .filter(|(_, start)| first_due(w, start.clone()));
++        .filter(|(row, start)| hand_fix::waits(row) && first_due(w, start.clone()));
+     let (mut about, mut prompt, mut unmade) = (Vec::new(), String::new(), Vec::new());
+     for (row, _) in due {
+         let commit = words(&row, "commit").to_owned();
+diff --git a/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/hand/tests.rs b/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/hand/tests.rs
+index 579216773c..4a14a6a871 100644
+--- a/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/hand/tests.rs
++++ b/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/hand/tests.rs
+@@ -190,3 +190,19 @@ fn a_refused_sum_is_filed_as_the_task_that_goes_on() {
+         .note
+         .contains("a bare time: no size. Its sum: S9: about 1 s"));
+ }
++
++// Would catch a landed change that the lot passes over sent to a reviewer all the same, or counted as one whose judging is late.
++// Asserts <the rule S2561 adds>.
++#[test]
++fn a_fix_the_lot_passes_over_is_sent_to_nobody() {
++    let c = Clone::held("asking-hand-passed");
++    let head = c.head();
++    c.fix(&head, &Value::Null);
++    let at = c.common().join(format!("l7r-hand-fixes/{head}.json"));
++    let row = std::fs::read_to_string(&at).unwrap();
++    std::fs::write(&at, row.replace("a fix 2", "a fix 0")).unwrap();
++    assert_eq!(c.step(3.0).unwrap(), "");
++    assert!(crate::checks::process_idents::looks::asking::counted(&c.dir).contains("UNJUDGED 0"));
++    std::fs::write(&at, row).unwrap();
++    assert!(c.step(3.1).unwrap().contains("1 hand fix(es) to be judged"));
++}
+diff --git a/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/landed/tests.rs b/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/landed/tests.rs
+index 8fc4abcdb3..16bf021f1d 100644
+--- a/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/landed/tests.rs
++++ b/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/landed/tests.rs
+@@ -16,7 +16,7 @@ fn a_small_change_that_landed_is_judged_with_the_hand_fixes() {
+             &text,
+         );
+         git(&c.dir, &["add", "-A"]);
+-        let said = format!("{id}: a word\n\nLedger-rows: written by the hand-in (486 T09)");
++        let said = format!("{id}: a word 3\n\nLedger-rows: written by the hand-in (486 T09)");
+         git(&c.dir, &["commit", "-qm", &said]);
+         let tip = c.head();
+         git(&c.dir, &["update-ref", "refs/heads/develop", &tip]);
+diff --git a/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/tests.rs b/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/tests.rs
+index ea0f001744..603557658b 100644
+--- a/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/tests.rs
++++ b/rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/tests.rs
+@@ -92,7 +92,7 @@ impl Clone {
+ 
+     // The answers of the fix `commit`, kept at `T0`, with `verdict`.
+     pub(super) fn fix(&self, commit: &str, verdict: &Value) {
+-        let row = json!({"commit": commit, "subject": "a fix", "kept": "2026-12-01T00:00:00Z", "rule": "changes SOME_RULE.one", "verdict": verdict});
++        let row = json!({"commit": commit, "subject": "a fix 2", "kept": "2026-12-01T00:00:00Z", "rule": "changes SOME_RULE.one", "verdict": verdict});
+         let dir = self.common().join("l7r-hand-fixes");
+         std::fs::create_dir_all(&dir).unwrap();
+         std::fs::write(dir.join(format!("{commit}.json")), row.to_string()).unwrap();

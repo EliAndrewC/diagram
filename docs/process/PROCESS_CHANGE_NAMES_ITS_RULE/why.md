@@ -41,7 +41,8 @@ A reviewer who reads the answer first tends to agree with it, so `reviewer_finds
 Nothing can prove the order was kept, since a shell shows no tool what was read when; `verdict_shows_the_search` makes a search
 left out show instead. The reviewer may otherwise read its bundle alone, so that no review rests on a file its author did not choose to show;
 `histories_open_to_the_reviewer` is no wider than the search needs. `own_entry_left_out` for the same reason as the rest: that entry is the
-answer in another place. Nothing else is cut, so an attempt that landed since is still found.
+answer in another place. Nothing else is cut, so an attempt that landed since is still found. The entries to read first stand whole in that
+file, since a reviewer who had their headings alone opened the histories for them, and a page opened early is paid for in every later call.
 
 `small_change_judged_at_first_look`: the GM let changes under 100 code lines off their review, and this rule's own had put a wait of about two
 minutes back on each. A fix made by hand was already judged after it lands, so a small change is too: every one is still judged. A

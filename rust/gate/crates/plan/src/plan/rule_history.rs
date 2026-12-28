@@ -211,7 +211,7 @@ pub fn cli(args: &[String]) -> Option<String> {
     };
     let rule = split(cite)?;
     let root = Path::new(root);
-    Some(report(root, from.unwrap_or(root), rule, files))
+    Some(report(root, from.unwrap_or(root), rule, files, false))
 }
 
 // The entries to read first and those near, each with why it is there.
@@ -244,9 +244,9 @@ fn parted<'e>(
 }
 
 // One entry with all its words, so that nobody opens its file for them.
-fn whole_entry(e: &Entry) -> String {
+fn whole_entry(e: &Entry, why: &str) -> String {
     let body = e.text.strip_prefix(&e.heading).unwrap_or_default().trim();
-    format!("- {}: {} [whole] {}\n{body}\n", e.ident, e.heading, e.at)
+    format!("- {}: {} [{why}] {}\n{body}\n", e.ident, e.heading, e.at)
 }
 
 // What is shown of the rule, the entry of the task `own` left out; None where the tree holds no decisions. The entries that name the rule are
@@ -268,7 +268,7 @@ pub(super) fn first(
                 return printed(e, why);
             }
             *room -= e.text.len();
-            whole_entry(e)
+            whole_entry(e, "whole")
         });
         let text = std::fs::read_to_string(root.join(card_path(ident))).unwrap_or_default();
         let words = card(&text).into_iter().find(|(name, _)| name == rule);
@@ -280,13 +280,16 @@ pub(super) fn first(
     })
 }
 
-// What is printed of the earlier attempts at a rule, the decisions under `from` in place of the tree's where it is another folder.
+// What is printed of the earlier attempts at a rule, the decisions under `from` in place of the tree's where it is another folder; the entries
+// to read first with all their words where `whole`.
 pub(super) fn report(
     root: &Path,
     from: &Path,
     (ident, rule): (&str, &str),
     files: &[String],
+    whole: bool,
 ) -> String {
+    let first_as = if whole { whole_entry } else { printed };
     let (texts, entries) = if from == root {
         (histories::of(root), of_tree(root))
     } else {
@@ -302,18 +305,18 @@ pub(super) fn report(
     if !entries.iter().any(|e| e.names(ident, rule)) {
         md.push_str("No history entry names it.\n");
     }
-    for (title, of) in [
-        ("TO READ FIRST, the entries that name the rule or share a reviewer note or a task with one that does", first),
-        ("NEAR, the decision's other entries and those naming a rule the files cite", near),
+    for (title, of, one) in [
+        ("TO READ FIRST, the entries that name the rule or share a reviewer note or a task with one that does", first, first_as),
+        ("NEAR, the decision's other entries and those naming a rule the files cite", near, printed),
     ] {
-        let _ = write!(md, "\n{title}: {}\n{}", of.len(), shown(&of));
+        let _ = write!(md, "\n{title}: {}\n{}", of.len(), shown(&of, one));
     }
     md
 }
 
-// `of` as it is printed.
-fn shown(of: &[(&Entry, String)]) -> String {
-    of.iter().map(|(e, why)| printed(e, why)).collect()
+// `of` as `one` prints each.
+fn shown(of: &[(&Entry, String)], one: fn(&Entry, &str) -> String) -> String {
+    of.iter().map(|(e, why)| one(e, why)).collect()
 }
 
 // What is said of a rule that stands on no card, "" for one that does.
