@@ -192,17 +192,22 @@ check "... and runs no suite" '[ "$(runs "$B" state-sync)" = "$s0" ]'
 # feature 470 T09: ONE GUARD'S SUITE, ITS WORDINGS JUDGED ALONE - the first tier's message check. Only `make hooks-test` filled the
 # store, a run the first tier forbids, so a builder's changed wording met its review at the landing tier (467 T21, T22, T32, T51 on
 # 2026-12-01). `make guard-messages SUITE=<guard>` runs that suite through hookrun.sh into the tree's store and judges its wordings
-# alone: a stale or another guard's rendering in the store is not this builder's. A (the main tree; B's launcher was broken above).
+# alone: a stale or another guard's rendering in the store is not this builder's. A wording no review has read is named and is no red
+# (S2277): validation reviews it. This would catch one that turned a builder's run red again, or a failed review let through as such. A (the main tree; B's launcher was broken above).
 suite "$A" fx-hooks "a wording only the one suite run renders"
 printf '{"guard":"state-sync","event":"PreToolUse","kind":"refuse","text":"an unreviewed wording another guard left in the store"}\n' > "$A/.git/hooks-test/messages/state-sync.sh.jsonl"
 f0=$(runs "$A" fx-hooks); s0=$(runs "$A" state-sync)
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check "SUITE= runs that guard's suite once, and no other" '[ "$(runs "$A" fx-hooks)" = $((f0 + 1)) ] && [ "$(runs "$A" state-sync)" = "$s0" ]'
-check "... its new wording is owed, and the run says so by its exit" '[ "$(owed "$out" fx-hooks)" = 1 ] && [ "$rc" != 0 ] && case $out in *"| a wording only the one suite run renders"*) true ;; *) false ;; esac'
-check "... and names the suite's own bundle" 'case $out in *"make guard-messages SUITE=fx-hooks BUNDLE=1"*) true ;; *) echo "$out"; false ;; esac'
+# Asserts GUARD_MESSAGE_TERSE.review_owed.
+check "... its new wording is named, and is no red of the run" '[ "$(owed "$out" fx-hooks)" = 1 ] && [ "$rc" = 0 ] && case $out in *"| a wording only the one suite run renders"*) true ;; *) false ;; esac'
+check "... left to validation, with no review asked here" 'case $out in *"message-check"*) echo "$out"; false ;; *"validation reviews each wording"*) true ;; *) echo "$out"; false ;; esac'
 check "... in the tree's store, where a verdict is recorded from" 'grep -q "a wording only the one suite run renders" "$A/.git/hooks-test/messages/fx-hooks.sh.jsonl"'
 check "... judged alone: another guard's stored wording is not its" '[ "$(owed "$out" state-sync)" = 0 ]'
 k=$(printf '%s\n' "$out" | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{16\}\),.*/\1/p' | head -1)
+mk "$A" guard-messages KEY="$k" VERDICT=FAIL BY=fixture > /dev/null
+out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
+check "a wording that failed its review is still a red, with the suite's own bundle named" '[ "$rc" != 0 ] && case $out in *"FAILED ITS REVIEW: fx-hooks"*"make guard-messages SUITE=fx-hooks BUNDLE=1"*) true ;; *) echo "$out"; false ;; esac'
 mk "$A" guard-messages KEY="$k" VERDICT=PASS BY=fixture > /dev/null
 out=$(mk "$A" guard-messages SUITE=test-fx-hooks.sh); rc=$?
 check "reviewed, the suite's run is green (its file name taken as well as its guard's)" '[ "$rc" = 0 ] && case $out in *"1 wordings, each reviewed"*) true ;; *) echo "$out"; false ;; esac'
@@ -252,7 +257,7 @@ out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check "... and outside PRUNE=1 neither rendering of a suite this tree lacks is judged (477 T137: no key of it here)" '[ "$rc" = 0 ] && case $out in *"1 wordings, each reviewed"*) true ;; *) echo "$out"; false ;; esac'
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"notice","text":"a wording of fx only another suite renders"}\n{"guard":"state-sync","event":"PreToolUse","kind":"refuse","text":"an unreviewed state-sync wording in that suite"}\n' > "$M/yy-hooks.sh.jsonl"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
-check "SUITE= owes a review for a guard's wording another suite in the tree's store renders" '[ "$rc" != 0 ] && [ "$(printf "%s\n" "$out" | grep -c "NOT REVIEWED: fx-hooks notice")" = 1 ] || { echo "$out"; false; }'
+check "SUITE= names a guard's wording another suite in the tree's store renders" '[ "$rc" = 0 ] && [ "$(printf "%s\n" "$out" | grep -c "NOT REVIEWED: fx-hooks notice")" = 1 ] || { echo "$out"; false; }'
 check "... never that suite's renderings of another guard" '[ "$(owed "$out" state-sync)" = 0 ]'
 rm -f "$M/yy-hooks.sh.jsonl"
 # feature 477 T137: ONLY A RENDERING AT THIS TREE'S KEY IS JUDGED. T128 judged a suite the store lacks on its NEWEST keyed rendering,
@@ -265,7 +270,9 @@ mv "$M/state-sync.sh.jsonl" "$D/ss-store"; mv "$R/state-sync.sh@$ssk.jsonl" "$D/
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"refuse","text":"a wording of fx at another tree'"'"'s content"}\n' > "$R/state-sync.sh@ffffffffffffffff.jsonl"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
 check "SUITE= owes nothing on another suite's rendering at a key not this tree's" '[ "$(owed "$out" fx-hooks)" = 0 ] || { echo "$out"; false; }'
-check "... names that suite with its run here, and fails" '[ "$rc" != 0 ] || echo "rc 0: $out"; [ "$rc" != 0 ] && case $out in *"fix: make guard-messages SUITE=state-sync"*) true ;; *) echo "$out"; false ;; esac'
+check "... and is no red for it, nor asks that suite's run (S2277)" '[ "$rc" = 0 ] && case $out in *"SUITE=state-sync"*) echo "$out"; false ;; *) true ;; esac'
+bundled=$(mk "$A" guard-messages SUITE=fx-hooks BUNDLE=1); rc=$?
+check "... but a bundle names that suite with its run here, and fails" '[ "$rc" != 0 ] && case $bundled in *"fix: make guard-messages SUITE=state-sync"*) true ;; *) echo "$bundled"; false ;; esac'
 check "... and judges nothing of it" 'case $out in *"at another tree"*) echo "$out"; false ;; *) true ;; esac'
 out=$(mk "$A" guard-messages SUITE=fx-hooks PRUNE=1); rc=$?
 check "PRUNE=1 owes nothing on it either" '[ "$rc" = 0 ] || { echo "$out"; false; }'
@@ -273,7 +280,7 @@ cp "$D/ss-keyed" "$R/state-sync.sh@$ssk.jsonl"
 printf '{"guard":"fx-hooks","event":"PreToolUse","kind":"notice","text":"a wording of fx at this tree'"'"'s content"}\n' >> "$R/state-sync.sh@$ssk.jsonl"
 touch "$R/state-sync.sh@ffffffffffffffff.jsonl"
 out=$(mk "$A" guard-messages SUITE=fx-hooks); rc=$?
-check "its rendering at this tree's key is judged, the newer one at another tree's not" '[ "$rc" != 0 ] && [ "$(owed "$out" fx-hooks)" = 1 ] && case $out in *"| a wording of fx at this tree"*) true ;; *) echo "$out"; false ;; esac'
+check "its rendering at this tree's key is judged, the newer one at another tree's not" '[ "$rc" = 0 ] && [ "$(owed "$out" fx-hooks)" = 1 ] && case $out in *"| a wording of fx at this tree"*) true ;; *) echo "$out"; false ;; esac'
 mv "$D/ss-store" "$M/state-sync.sh.jsonl"; mv "$D/ss-keyed" "$R/state-sync.sh@$ssk.jsonl"; rm -f "$R/state-sync.sh@ffffffffffffffff.jsonl"
 # Asserts HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier.
 # 477 T84: A GREEN STAMPED OUTSIDE THE CORRECTNESS TIER IS NOT GREEN INSIDE IT. From check-1595 (2026-12-07 10:54Z) the tier held

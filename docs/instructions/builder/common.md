@@ -139,16 +139,12 @@ kind that changes source stops at the FIRST TIER's checks.
   the closing run (`static`, `hooks-test`) beside a plan section, at review-tier `builder`; past it a builder
   has none, and `static_runs_hooks/order.rs`'s foreground refusal (451 T55) does not hold it.
 <!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->
-- A CHANGED GUARD'S MESSAGES ARE CHECKED IN THE FIRST TIER (470 T09): `make guard-messages SUITE=<guard>` runs that guard's suite
-  into the tree's store and judges its wordings alone, with its list-growing worst cases. Red on a new or changed wording, `make
-  guard-messages SUITE=<guard> BUNDLE=1` bundles it for one `message-check` dispatch, and `make guard-messages KEY= VERDICT= BY=`
-  records the verdict in the builder's own commit. The store holds only what a suite rendered, so a builder that adds or changes a
-  message gives it a suite case that renders it.
-  ONLY THE MESSAGES WHOSE OWN WORDS YOU CHANGED (S1282). One whose only change is a name or a path owes no `message-check` and no trim:
-  carry its old verdict, by the form in `docs/process/GUARD_MESSAGE_TERSE/CLAUDE.md`. Run the suite once the words are final.
+- A CHANGED GUARD'S SUITE IS RUN ONCE, ITS CODE AND WORDS FINAL (470 T09): `make guard-messages SUITE=<guard>`. Mend what is red. A
+  wording it names as new is no red: validation has it reviewed (S2277), so dispatch no `message-check` and record no verdict; cut
+  one it calls over budget. Give a message you add or change a suite case that renders it, or nothing holds it.
 <!-- PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent -->
 - A builder FORKS NO AGENT AND SPAWNS NO SUB-AGENT (477 T341): it works its crates itself, `make builder-checks` taking them all;
-  its one dispatch is a defined check (the plan review, a `message-check`). `context_cap_hooks/split.rs` refuses any other Agent
+  its one dispatch is a defined check (the plan review; a fix-up's `message-check`). `context_cap_hooks/split.rs` refuses any other Agent
   call. WHY: a fix-up split its crates to two forks, waited ~74 minutes and handed in nothing.
 - A builder reads its plan sections by `make plan-section T=<task[,task]>` (a section it names by `T=<that id>`; a `### Step <n>`
   unit by `STEP=<n>`, any other heading by `HEADING="<its opening text>"`, 474 T22), never by grep, sed or a Read over plan.md or

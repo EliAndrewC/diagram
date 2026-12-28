@@ -21,6 +21,9 @@ written; the length is held by a check that reads the text the guard suites rend
   characters, a `message-check` dispatch's 14.4k tokens read at 2.2 characters a token (the median over 703 guard refusals
   builders read), both measured 2026-11-23. The check asks only that a baseline's reason hold a number, never that the number is
   right, and refuses one past its budget.
+  It is asked once for all at validation, since an unread wording breaks nobody on `develop`: asked of each builder it took 531 and 122
+  minutes on 2026-12-26 and 27, 80 runs red on a wording alone
+  (`docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md`). What is lost: another than its author mends it.
   A wording whose only change is a name or a path says what it said, and whether the new name is right is settled by the search
   that found the old one, which a reviewer reading the text alone cannot do; so it carries the old wording's verdict. Sent to
   review, it is judged whole and faulted on words that stood before, and the guard's other messages are trimmed after it. A longer name that

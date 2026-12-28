@@ -44,6 +44,11 @@ crate's gap had a fix-up nobody could hand in).
 
 A repair's or a fix-up's builder stays fresh, never a reused one (461 T16).
 
+<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->
+GUARD MESSAGES OWED A REVIEW, ALL IN ONE (S2277): builders leave each new wording to you. Run the suite of each guard a `guard-message` red
+names, bundle them, send ONE `message-check` over all the bundles, record each verdict, mend what fails and send that once more; the
+commands: `docs/process/GUARD_MESSAGE_TERSE/CLAUDE.md`, `review_owed`.
+
 SMALL FINDINGS ARE MENDED HERE, NOT FILED (468 T91; the GM 2026-12-03: "if we discover simple things which need to be fixed, like
 linting or some minor comment tweak or something at the develop -> main stage, why can't the tooling spawn an agent to do it
 without filing a task?", and "Changing behavior in small ways seems okay if it's small for these kinds of things to me"):

@@ -226,6 +226,8 @@
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history/01.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/why.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
@@ -263,6 +265,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
     "scripts/make/builder-checks.mk",
     "scripts/make/builders.mk",
+    "scripts/make/hooks.mk",
     "scripts/make/switches.mk",
     "tests/hooks/test-makefile-layout.sh"
   ],

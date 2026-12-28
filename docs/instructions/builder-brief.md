@@ -83,7 +83,8 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   `builder/common.md`); the full gate runs once over the batch in the lane's tree (`/diagram/.worktrees/land`, `make land T="<tasks>"`). There the
   check of a repair is the batch gate itself: the order notice at `make decide` says the lane runs the staged batch there (`make lane-start`),
   and says nothing while a landing runs (451 T308).
-- A changed guard's messages are checked in a builder's first tier (470 T09, `make guard-messages SUITE=<guard>`; `builder/common.md`).
+- A changed guard's suite is run in a builder's first tier (470 T09, `make guard-messages SUITE=<guard>`); its new wordings are
+  reviewed at validation, by the batch's fix-up (S2277).
 - A builder ENDS at its report and is not kept for follow-up (the GM 2026-11-26; `builder/common.md`): a later fix goes to a
   fresh agent briefed from its plan section, its commit and its report. THE ONE EXCEPTION is the
   knob `builder-reuse` of `make tiers` (462 T588; the GM 2026-11-28, late evening: "that's the kind of thing that a process

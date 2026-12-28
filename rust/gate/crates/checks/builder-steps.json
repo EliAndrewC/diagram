@@ -1746,16 +1746,16 @@
     },
     {
       "step": "make guard-messages",
-      "does": "runs a changed guard's suite and judges its wordings",
-      "catches": "a refusal's wording nobody read",
+      "does": "runs a changed guard's suite; a wording no review has read is named alone",
+      "catches": "a guard whose suite its change broke",
       "seen": "not counted: the step stood before this list",
       "minutes_day": 81.8,
       "gb_min_day": 19.3,
       "runs_day": 38,
       "waited": "not measured",
       "measured": "2026-12-22, the 38 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22). 38 runs. Left at that day, since this step was refused and a refused row that states more stops every promotion: 530.8 min and 78.5 GB-min over 318 runs on 2026-12-26 (S2084)",
-      "later": "Validation's full hooks-test already judges every wording, and promotion runs the suites of changed guards. One message-check over all owed wordings there would do. Lost: a red suite or wording is seen later, by someone other than its author.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2277 acts on (S2256)",
+      "later": "The wordings' review is validation's since S2277. The suite is promotion's once S1686 puts hooks-changed back in check-tier-checks, out since 2026-12-21; till then it runs nowhere else, validation being off. Lost: a red suite is seen later.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal (S2256): S2277 took the review out, and the suite goes once S1686 lands (S2462)",
       "logged": [
         "make guard-messages"
       ],

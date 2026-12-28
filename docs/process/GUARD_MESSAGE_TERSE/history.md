@@ -185,3 +185,14 @@
   no suite rendered were pruned. No behavior of the rule changed.
 - **Rejected**: masking a relative path in the key, for S1282's reason: two messages differing by one path would share a verdict.
 - **Reopens**: a third sweep of wordings red by a moved path alone, over 10 of them (a GUESS).
+
+## Who has a new wording reviewed: each builder, or validation once for all (2026-12-28, S2277)
+
+- **Weighed**: `review_owed` asked in each builder's tree since 470 T09, or of the batch at validation. No further attempt at a
+  trouble tried before: S1282, S1462 and S1988 cut which wordings owe a review, never where it is asked. The step was refused by its reader (S2256).
+- **Taken**: validation. `make guard-messages SUITE=<guard>` in a builder names an unread wording and is no red for it, nor for another
+  suite with no rendering at the tree's content, which had made builders run a second suite: 104 of 187 reds in three days (`measurements/2026-12-28/s2277-suite-runs/results.md`). The batch's fix-up sends one `message-check`.
+- **Rejected**: the whole step out, as its reader asked. That verdict rested on promotion running a changed guard's suite, which it has not since
+  2026-12-21 (`check-tier-checks` is `rust-changed`), and validation has been off since 2026-12-22, so the suite would run
+  nowhere, and 25 runs of those two days were red on a suite. S1686 puts it back at promotion, and S2462 then takes the builder's run out.
+- **Reopens**: a batch of validation that a wording's review alone stops after its one fix-up; or S1686 landed.

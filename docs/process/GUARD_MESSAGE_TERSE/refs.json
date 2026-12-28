@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->"
     },
     {
+      "file": "docs/instructions/builder/fixup.md",
+      "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->"
+    },
+    {
       "file": "docs/process/audits/hook-output-cost.md",
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->"
     },
@@ -150,8 +154,10 @@
     ".claude/agents/message-check.md",
     ".tooling/logs/review-ledger/2026-12-31.md",
     "docs/instructions/builder/common.md",
+    "docs/instructions/builder/fixup.md",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/why.md",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
@@ -219,7 +225,8 @@
     "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
     "scripts/make/hooks-test.mk",
     "scripts/make/hooks.mk",
-    "tests/hooks/test-guard-log.sh"
+    "tests/hooks/test-guard-log.sh",
+    "tests/hooks/test-parts.3.sh"
   ],
   "names": [
     {
@@ -248,11 +255,27 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "S1686"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "S1985"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "S1988"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "S2462"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
@@ -444,6 +467,10 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "477 T312"
     },
     {
@@ -469,6 +496,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements.jsonl",
       "name": "451 T170"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/2026-12-28/s2277-suite-runs/results.md",
+      "name": "S2277"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/CLAUDE.md",
@@ -564,6 +595,10 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/why.md",
+      "name": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/why.md",
       "name": "tests/hooks/test-guard-log.sh"
     }
   ],
@@ -578,6 +613,10 @@
     },
     {
       "file": "docs/instructions/builder/common.md",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "docs/instructions/builder/fixup.md",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
     },
     {
@@ -774,6 +813,10 @@
     },
     {
       "file": "tests/hooks/test-guard-log.sh",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "tests/hooks/test-parts.3.sh",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
     }
   ]
