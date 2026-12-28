@@ -16,10 +16,10 @@ who = "Eli Courtwright"
 utc = "2026-12-28T17:41:41Z"
 
 [builders-light]
-state = "3"
-why = "the GM, 2026-12-28 11:32 AM ET: 'token savings should be the highest priority thing right now'"
+state = "1"
+why = "the GM, 2026-12-28 12:42 PM ET: 'anything that we can do to get that token spend under control should definitely be our highest priority thing'"
 who = "Eli Courtwright"
-utc = "2026-12-28T16:36:41Z"
+utc = "2026-12-28T17:41:45Z"
 
 [lane-dispatch]
 state = "runner"
