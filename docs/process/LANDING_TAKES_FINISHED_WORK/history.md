@@ -181,3 +181,15 @@
 - **Rejected**: `UNFINISHED_CARRY_LANDS_NOTHING` as the rule's decision: it keeps a carry whole, where this leaves the code out by design.
 - **Taken**: `trial_code_kept_off`. The builder is timed to a real move of `staging`, and its task ends as any other's.
 - **Reopens**: a trial's code found on `staging`, or a task that is no trial handed in with its code set aside.
+
+## 2026-12-28: real small tasks timed, no trial run (S2261)
+
+- **Weighed**: a further attempt after S1927 and S2236, not enough because a question was missing: S1927 judges finished tasks by limits and
+  S2236 built a trial of one change, and neither had said which steps hold up a real change of 10 code lines or fewer. The GM, 2026-12-28, on
+  five runs of one change: "I didn't realize the overnight plan used the **same** 4-line change.  Is this something where those small tasks
+  that we just identified could actually be pulled out and used?"
+- **Taken**: the steps read from 15 real tasks. Three were that small: 6.1 minutes at the middle, 4.2 to 9.0, against about 3
+  (`measurements/2026-12-28/s2261-small-tasks/results.md`). The slow steps are held by S2391, S2373, S2349 and S2403.
+- **Rejected**: `make standard-change RUNS=5`, on the GM's words above. `trial_code_kept_off` stands for a trial that is asked for, unused so far.
+- **Rejected**: a task for the model's turns and its reading, a third of the time and more: no needless part that recurs was found.
+- **Reopens**: S2391, S2373, S2349 and S2403 closed, and `work-min-to-10` of `make pace` still past its limit of 6.

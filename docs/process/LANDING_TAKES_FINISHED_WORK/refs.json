@@ -186,6 +186,26 @@
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "S2261"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "S2349"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "S2373"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "S2391"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "S2403"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
       "name": "375 T07"
     },
     {
@@ -322,6 +342,10 @@
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
       "name": "specs/open/features"
     },
     {
@@ -331,6 +355,26 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
       "name": "S2236"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "S2261"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "S2349"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "S2373"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "S2391"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "S2403"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
@@ -483,6 +527,198 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-27/s2236-standard-change/results.md",
       "name": "S2236"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/hand_in_tail.py",
+      "name": "S1404"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/hand_in_tail.py",
+      "name": "S1494"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/hand_in_tail.py",
+      "name": "S1503"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/hand_in_tail.py",
+      "name": "S1921"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/hand_in_tail.py",
+      "name": "S1988"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/hand_in_tail.py",
+      "name": "S2001"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/hand_in_tail.py",
+      "name": "S2239"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/hand_in_tail.py",
+      "name": "S2249"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/hand_in_tail.py",
+      "name": "S2308"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S72"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1023"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1131"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1175"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1178"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1404"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1418"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1494"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1503"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1667"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1682"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1921"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1935"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S1988"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2001"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2020"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2025"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2030"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2239"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2249"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2261"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2288"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2308"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2349"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2351"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2373"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2391"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/results.md",
+      "name": "S2403"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/steps-inside.txt",
+      "name": "S1404"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/steps-inside.txt",
+      "name": "S1494"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/steps-inside.txt",
+      "name": "S1503"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/steps-inside.txt",
+      "name": "S1921"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/steps-inside.txt",
+      "name": "S1988"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/steps-inside.txt",
+      "name": "S2001"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/steps-inside.txt",
+      "name": "S2239"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/steps-inside.txt",
+      "name": "S2249"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/steps-inside.txt",
+      "name": "S2308"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/steps.py",
+      "name": "S1404"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-28/s2261-small-tasks/steps.py",
+      "name": "S1494"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/looks.jsonl",
