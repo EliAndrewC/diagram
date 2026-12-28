@@ -361,6 +361,10 @@
       "name": "S1397"
     },
     {
+      "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/looks.jsonl",
+      "name": "S2064"
+    },
+    {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/measurements/quiz/2026-12-15T19-43-25Z/answers-no-history.md",
       "name": "451 T61"
     },

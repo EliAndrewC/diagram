@@ -106,6 +106,7 @@
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2208-promotion-reds/results.md",
+    "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
@@ -890,7 +891,15 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
+      "name": "rust/gate/crates/core/src/make_files/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
+      "name": "S862"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
@@ -917,6 +926,10 @@
       "name": "S2230"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
+      "name": "S2352"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/why.md",
       "name": "scripts/gates/builder-green.sh"
     }
@@ -929,6 +942,10 @@
     {
       "file": "docs/instructions/builder/common.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",

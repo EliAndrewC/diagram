@@ -260,6 +260,14 @@
       "name": "S1974"
     },
     {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": ".tooling/logs/review-ledger"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/measurements/looks.jsonl",
+      "name": "S1974"
+    },
+    {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/why.md",
       "name": ".claude/settings.json"
     },

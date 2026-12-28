@@ -565,6 +565,14 @@
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/ident.json",
       "name": "S1989"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/measurements/looks.jsonl",
+      "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/measurements/looks.jsonl",
+      "name": "S1989"
     }
   ],
   "rules": [

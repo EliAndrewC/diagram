@@ -513,11 +513,19 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/looks.jsonl",
+      "name": ".tooling/logs/guard-messages.tsv"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/looks.jsonl",
       "name": "tests/hooks/test-guard-log.sh"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/looks.jsonl",
       "name": "S1462"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/looks.jsonl",
+      "name": "S1988"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",

@@ -218,6 +218,7 @@
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history/01.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
@@ -1090,6 +1091,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "S862"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
       "name": "S1913"
     },
     {
@@ -1118,6 +1123,26 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "S2296"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "S2311"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "S2336"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "S2341"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "S2352"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
       "name": "529 T01"
     },
     {
@@ -1133,6 +1158,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
       "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
+      "rule": "BUILDER_STEP_WEIGHED.should_stated"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",

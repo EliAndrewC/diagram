@@ -303,6 +303,10 @@
     {
       "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/2026-12-28/standalone-s1981-left-commits/rows.txt",
       "name": "503 T77"
+    },
+    {
+      "file": "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/measurements/looks.jsonl",
+      "name": "S1981"
     }
   ],
   "rules": [

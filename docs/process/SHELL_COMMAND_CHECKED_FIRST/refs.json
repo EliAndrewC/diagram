@@ -340,6 +340,14 @@
       "name": "S1414"
     },
     {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/looks.jsonl",
+      "name": "S2007"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/looks.jsonl",
+      "name": "S2043"
+    },
+    {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/why.md",
       "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
     }

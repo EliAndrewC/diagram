@@ -403,6 +403,10 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
       "name": "tests/hooks"
     },
     {
@@ -424,6 +428,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
       "name": "S2161"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
+      "name": "S2371"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",

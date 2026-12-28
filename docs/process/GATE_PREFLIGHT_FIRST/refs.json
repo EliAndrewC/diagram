@@ -573,6 +573,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "S1111"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "S1218"
     },
     {
@@ -590,6 +594,14 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
       "name": "S2288"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "S2320"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",
+      "name": "S2366"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/looks.jsonl",

@@ -234,6 +234,18 @@
       "name": "S2052"
     },
     {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/looks.jsonl",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/looks.jsonl",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/looks.jsonl",
+      "name": "S2052"
+    },
+    {
       "file": "docs/process/PROCEDURE_BY_TASK_KIND/measurements/results/2026-12-25T07-09-02Z/commands.txt",
       "name": "specs/open"
     },

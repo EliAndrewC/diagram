@@ -222,6 +222,10 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
+      "name": ".tooling/logs/measurement-ruled-out.jsonl"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
       "name": "docs/process/measurement"
     },
     {
@@ -234,7 +238,15 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
       "name": "S72"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
+      "name": "S2018"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",

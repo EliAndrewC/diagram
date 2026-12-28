@@ -457,6 +457,10 @@
       "name": "477 T413"
     },
     {
+      "file": "docs/process/NO_POLLING/measurements/looks.jsonl",
+      "name": "S2069"
+    },
+    {
       "file": "docs/process/NO_POLLING/measurements/quiz/questions.md",
       "name": "rust/guard/command_rules/src/guards/no_poll_hooks.rs"
     },
