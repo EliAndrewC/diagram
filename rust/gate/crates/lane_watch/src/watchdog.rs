@@ -778,6 +778,14 @@ pub fn screen_turns_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now
     turns::screen::cli(common, (&of("SINCE"), &of("UNTIL")), now)
 }
 
+// `l7r-gate lane watchdog passed-over` (`make passed-over SINCE= [UNTIL=]`): the tasks started before a weightier one
+// ([`crate::passed_over`]).
+#[must_use]
+pub fn passed_over_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {
+    let of = |k: &str| env(k).unwrap_or_default().trim().to_owned();
+    crate::passed_over::cli(common, (&of("SINCE"), &of("UNTIL")), now)
+}
+
 // `l7r-gate lane watchdog screen-drawn` (`make screen-drawn SINCE= [UNTIL=]`): everything drawn that the GM did not ask for
 // ([`turns::drawn`]).
 #[must_use]

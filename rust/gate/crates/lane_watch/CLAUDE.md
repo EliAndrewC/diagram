@@ -32,3 +32,4 @@
 |  | `turns.rs`: the session's turns counted by day and cause, `make session-turns` and the status line's day past the bar |  |
 |  | `turns/screen.rs`: the turns that drew a line on the GM's screen, `make screen-turns` |  |
 |  | `turns/drawn.rs`: everything drawn that the GM did not ask for, `make screen-drawn` |  |
+|  | `passed_over.rs`: the tasks started before a weightier one, `make passed-over`; `worth.rs` a task's worth, `past.rs` the queue as it stood, `starts.rs` the pool's log, `free.rs` what kept a task |  |

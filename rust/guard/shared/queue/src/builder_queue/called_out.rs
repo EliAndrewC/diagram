@@ -51,18 +51,26 @@ pub fn quoted(title: &str) -> Vec<(&str, &str)> {
         .collect()
 }
 
+// The dates of what he said that `title` quotes or names, in the order [`fresh`] asks them: for a reader that asks of many moments, since
+// the title is searched once.
+#[must_use]
+pub fn dates(title: &str) -> Vec<&str> {
+    let named = MESSAGE.captures_iter(title).map_while(Result::ok);
+    let named = named.filter_map(|c| c.get(1).or_else(|| c.get(2)).map(|d| d.as_str()));
+    let quotes = quoted(title).into_iter().map(|(date, _)| date);
+    quotes.chain(named).collect()
+}
+
 // Whether `date` is one of the last [`FRESH_DAYS`] at `now` (epoch seconds). The clock's zone may put the GM's today a day ahead.
-fn is_fresh(date: &str, now: f64) -> bool {
+#[must_use]
+pub fn is_fresh(date: &str, now: f64) -> bool {
     iso::parse(date).is_some_and(|at| (-DAY_S..FRESH_DAYS * DAY_S).contains(&(now - at)))
 }
 
 // The date of what he said lately, where `title` quotes it or names the message; none where it does neither or it is older.
 #[must_use]
 pub fn fresh(title: &str, now: f64) -> Option<&str> {
-    let named = MESSAGE.captures_iter(title).map_while(Result::ok);
-    let named = named.filter_map(|c| c.get(1).or_else(|| c.get(2)).map(|d| d.as_str()));
-    let mut dates = quoted(title).into_iter().map(|(date, _)| date).chain(named);
-    dates.find(|date| is_fresh(date, now))
+    dates(title).into_iter().find(|date| is_fresh(date, now))
 }
 
 // The tasks of the ranking `r` over `clone` that hold what he called out lately and stand behind other work, each its place (from 1), its

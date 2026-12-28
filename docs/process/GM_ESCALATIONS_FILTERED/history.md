@@ -107,3 +107,20 @@
 - **Rejected**: the line: it may offer something else too.
 - **Taken**: `offer_significant` as it now reads: the GM alone sets the cap, by a word, so there is nothing for the filter to weigh.
 - **Reopens**: a decision put to the GM unfiltered on a line that names the cap.
+
+## The complaint of weighty tasks left behind is counted by the start (2026-12-28, S2455)
+
+- **Weighed**: a further attempt after S2287, S2203, 511 T22, 511 T23, 528 T73, 501 T23, 477 T626, 461 T248, 461 T228 and 461 T220, not enough because each
+  rule was too loose: it orders what its filer marked, and 637 of 679 open tasks tell no worth. None counted. For the GM's complaint of
+  2026-12-28T14:14Z, that a task which mattered more sat far back in the queue: a task's wait in days, or the share of starts that passed over a
+  weightier task standing free.
+- **Taken**: `complaint_proved` served: `make passed-over`, the share. A task's worth is read from its benefit, from the refused steps that name it, from the
+  minutes its title sums over days, and from what the GM called out, since a task with no benefit is the one nobody sees. The tasks whose worth nothing tells
+  are printed beside it, and so are the bugs with no word of their harm, which no filing gives yet (S2451).
+- **Rejected**: a measurement weighed above all minutes, as `[detection]` is: S2456 found no gain in it. Its bad starts are printed. `[detection]`
+  weighed as `[blocking]` is: what the GM called out goes before it (S2287).
+- **Rejected**: the wait: S2277 and S2278 had waited 8.6 hours as the GM complained. Every figure of a title taken for minutes a day: 16 of 23 were one
+  happening's length, and such a task never starts, so no hour could read well.
+- **Rejected**: a hold of the session's own as an excuse: holding a task would then make the figure good.
+- **Measurements**: measured 2026-12-28 by `make passed-over`: 98.1% of 107 starts in the 6 hours before the complaint, 93.6% of 156 in the 9 hours.
+- **Reopens**: a way found to lower the figure with weighty tasks left behind, or the GM raising it again while it stands within its bar.

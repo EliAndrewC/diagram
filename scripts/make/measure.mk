@@ -178,6 +178,10 @@ screen-turns:  ## [project] the coordinating session's turns that the GM did not
 screen-drawn:  ## [project] everything drawn on the GM's screen that they did not ask for, a line a kind: notices, those that come into a running turn too, Stop hook labels, lines of text, marked ones too, tool calls and a hook's own lines (not Claude Code's own recaps and warnings), then `NUMBER <so many an hour> WORK <jobs and agents that ended>` (S1877)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog screen-drawn
 
+# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+passed-over:   ## [project] the tasks started while a weightier one stood free in the queue: a line for each task passed over, its worth and where that was read, its filing, its hours of waiting and the starts before it, then those that could not start and `NUMBER <percent of the starts> WORK <tasks started>` (S2455)   SINCE=<utc> [UNTIL=<utc>, now]
+	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog passed-over
+
 phase-read:     ## [project] let ONE of a started phase task's held old-code files be read for ten minutes (to replace the stage's thin Python function, say), the reason logged - the phase-source guard's escape for the Read tool (feature 444)   FILE=<path> WHY="<reason>"
 	@if [ -z "$(FILE)" ] || [ -z "$$WHY" ]; then printf 'make phase-read: FILE=<path> and WHY="<reason>" are required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" phase-read allow "$(FILE)" "$$WHY"

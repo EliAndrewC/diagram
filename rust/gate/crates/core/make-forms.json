@@ -20,6 +20,7 @@
     "lane status",
     "lane tiers",
     "lane wait",
+    "lane watchdog passed-over",
     "lane watchdog report",
     "lane watchdog screen-drawn",
     "lane watchdog screen-turns",
