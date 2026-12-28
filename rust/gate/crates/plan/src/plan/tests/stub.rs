@@ -204,10 +204,13 @@ fn a_stub_that_names_the_old_measurements_folder_is_still_a_stub() {
     let was = "saved under docs/records/measurements/ (the push refuses";
     let now = "saved in docs/process/<IDENT>/measurements/ or its feature's measurements/ (the push refuses";
     let all = stubs("T07");
+    // the line on what the work leaves out came after that folder went, so no stub holds both
     for of_today in &all[..2] {
-        let old = of_today.replace(now, was);
+        let (before, after) = of_today.split_once("\n**Left as it is?**").unwrap();
+        let after = after.split_once("\n\n").unwrap().1;
+        let old = format!("{before}\n{after}").replace(now, was);
         assert_ne!(&old, of_today);
         assert!(all.contains(&old), "{old}");
     }
-    assert!(all[2..].iter().all(|s| !s.contains(now)));
+    assert!(all[2..22].iter().all(|s| !s.contains(now)));
 }

@@ -227,6 +227,14 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/template.rs",
+      "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.left_out_said`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/template.rs",
+      "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.left_out_said`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/template.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.measurement_is_perf`"
     },
     {
@@ -309,6 +317,10 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S131"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "S151"
     },
     {
@@ -357,6 +369,10 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "451 T17"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "451 T25"
     },
     {
@@ -402,6 +418,10 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "494 T13"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "494 T14"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
@@ -549,11 +569,19 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
       "name": "specs/closed/standalone-tasks"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
       "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "S131"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
@@ -570,6 +598,10 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
       "name": "S2576"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "494 T14"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-figures.py",
@@ -968,6 +1000,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/template.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.deferral_formed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/template.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.left_out_said"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/template.rs",
