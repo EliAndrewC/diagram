@@ -126,9 +126,7 @@ fn a_run_under_a_holder_takes_no_slot_and_the_cargo_a_holder_starts_carries_its_
     let dir = scratch("slot-nested");
     let (root, a, _) = two_crates();
     // the fake cargo notes the mark it was started with, and whether the one slot is held around it
-    // (a slot just let go may read held for a moment - a child another test's thread is starting holds a copy of the open file until
-    // its exec - so the call that should find it free waits for it, as a waiter's next look does; the two that should find it held
-    // do not wait)
+    // (the call that should find it free may wait for it; the two that should find it held do not)
     let body = "d=\"$(dirname \"$0\")\"\nWAIT=$(cat \"$d/wait\")\necho \"mark=$L7R_BUILD_SLOT_HELD\" >> \"$d/marks\"\nexec 9>>\"$SLOT\"; flock -w \"$WAIT\" 9 && echo free >> \"$d/marks\"\nexit 0";
     let slot = dir.join("slot-0");
     let world =
@@ -319,7 +317,6 @@ fn a_call_that_waited_writes_its_wait_as_a_phase_line_and_one_that_did_not_write
     assert_eq!(lines[0]["crates"], serde_json::json!([]));
     // a wait that ends with the slot is code 0
     drop(held);
-    // (taken by a taker that waits: a slot just let go may read held for a moment, as the nested test says)
     let again = take(&quick(&dir, 1), "holder\n", &mut quiet).hold;
     assert!(again.is_some());
     let (slots, waiting) = telling(&dir, 1);
@@ -397,8 +394,7 @@ fn a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not() 
 }
 
 // A fake cargo that notes, per call, whether the one slot `$SLOT` was free around it: the build (`--no-run`) looks at once, the run
-// waits up to 5 s for it (a slot just let go may read held for a moment, the module's words), but for a run a test expects to find it
-// held, which looks at once too (`held` beside it).
+// waits up to 5 s for it, but for a run a test expects to find it held, which looks at once too (`held` beside it).
 const SLOT_SEEN: &str = "d=\"$(dirname \"$0\")\"\nexec 9>>\"$SLOT\"\ncase \" $* \" in\n  *' --no-run '*) w=build; f=-n;;\n  *) w=run; f='-w 5'; [ ! -f \"$d/held\" ] || f=-n;;\nesac\nif flock $f 9; then echo \"$w free\" >> \"$d/slots\"; else echo \"$w held\" >> \"$d/slots\"; fi\n[ \"$w\" = run ] && [ -f \"$d/failrun\" ] && exit 101\nexit 0";
 
 // A crate's test run holds no build slot, because its binaries compile nothing and a slot held through them would keep a compile
@@ -449,8 +445,7 @@ fn a_test_run_holds_no_build_slot_while_its_binaries_run() {
 fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
     let dir = scratch("slot-every");
     // the other holder on slot 1, locked by its number, and slot 0 never opened. `take` signs the first free slot, so reaching slot 1
-    // with it would mean taking slot 0 and letting it go, and a slot just let go can read held a moment (a fork elsewhere in this test
-    // binary holds a copy of the file until it execs): the wide taker would then wait at slot 0
+    // with it would mean taking slot 0 and letting it go
     let first = lock_at(&quick(&dir, 2), 1, "one\n").unwrap().unwrap();
     let (patient, waiting) = telling(&dir, 2);
     let (tell, told) = channel();
@@ -483,8 +478,7 @@ fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
         );
         drop(every);
     });
-    // past the ceiling with one held elsewhere: it runs holding the one it took, said; no slots at all, nothing (slots of their own,
-    // as the ones just let go above can read held a moment)
+    // past the ceiling with one held elsewhere: it runs holding the one it took, said; no slots at all, nothing
     let dir = scratch("slot-every-ceiling");
     let other = lock_at(&quick(&dir, 2), 1, "other\n").unwrap().unwrap();
     let short = Slots {
@@ -509,7 +503,7 @@ fn a_take_of_every_slot_waits_for_each_in_order_and_holds_them_all() {
 #[test]
 fn a_take_of_every_slot_says_its_wait_and_runs_with_what_it_holds_where_one_cannot_be_asked() {
     let dir = scratch("slot-every-said");
-    // slot 1 held, slot 0 never opened (a slot just let go can read held a moment, the test above)
+    // slot 1 held, slot 0 never opened
     let other = lock_at(&quick(&dir, 2), 1, "other\n").unwrap().unwrap();
     // a stepped clock: a look every 30 s, a line each minute, the ceiling at 90 s
     let slots = Slots {

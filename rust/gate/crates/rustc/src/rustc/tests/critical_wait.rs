@@ -19,8 +19,7 @@ fn held(file: &Path) -> bool {
 }
 
 // Whether `held(file)` came to read `want` within 20 s (a bound no load reaches) - said, never asserted here, so a red test first
-// lets go what its waiter waits on and the scope's join never sits out the waiter's 15-minute ceiling. A mark just let go can read
-// held a moment: a child another test's thread forks keeps a copy of its open file until its exec.
+// lets go what its waiter waits on and the scope's join never sits out the waiter's 15-minute ceiling.
 fn came(file: &Path, want: bool) -> bool {
     let began = Instant::now();
     while held(file) != want {

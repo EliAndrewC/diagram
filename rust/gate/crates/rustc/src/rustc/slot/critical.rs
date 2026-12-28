@@ -25,9 +25,9 @@
 // `lane_log/promotion.rs`, which says which repairs count), so it ends with the hold. The shell's tool builds ask the same rule through `l7r-rust critical` ([`STEP`]; `build-slot.sh`'s
 // `build_slot_critical_of`).
 
-use std::fs::File;
 use std::path::Path;
 
+use l7r_os::tool::Held;
 use l7r_text::env::Rooted;
 // the mark the lane's runners set, named in a crate that both they and this one build on
 pub(in crate::rustc) use l7r_gate_rustc_base::BUILD_CRITICAL as MARK;
@@ -131,9 +131,9 @@ pub(in crate::rustc) fn waiting(slots: &Slots) -> bool {
             .is_ok_and(|f| ahead::look(&f))
 }
 
-// The wait mark taken and signed by `who`, a critical set's waiter, held until the file returned drops; none where another
+// The wait mark taken and signed by `who`, a critical set's waiter, held until what is returned drops; none where another
 // critical build holds it (it waits in the open already) or it cannot be opened - a throughput rule, never a refusal.
-pub(in crate::rustc) fn wait_mark(slots: &Slots, who: &str) -> Option<File> {
+pub(in crate::rustc) fn wait_mark(slots: &Slots, who: &str) -> Option<Held> {
     let path = slots.dir.join(WAIT);
     let file = std::fs::OpenOptions::new()
         .read(true)
@@ -146,5 +146,5 @@ pub(in crate::rustc) fn wait_mark(slots: &Slots, who: &str) -> Option<File> {
         return None;
     }
     let _ = std::fs::write(&path, who);
-    Some(file)
+    Some(Held(file))
 }

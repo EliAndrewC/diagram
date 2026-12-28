@@ -154,4 +154,9 @@ fn a_wait_mark_another_holds_is_not_taken() {
     let first = critical::wait_mark(&slots, "first");
     assert!(first.is_some());
     assert!(critical::wait_mark(&slots, "second").is_none());
+    // let go, it is free at once, though a copy of its open file stands, as in a child forked meanwhile
+    let copy = first.as_ref().unwrap().0.try_clone().unwrap();
+    drop(first);
+    assert!(critical::wait_mark(&slots, "third").is_some());
+    drop(copy);
 }

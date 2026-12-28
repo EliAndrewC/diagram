@@ -77,6 +77,8 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
 
+use l7r_os::tool::Held as Unlocked;
+
 use super::runlock::{Clock, Wall};
 use super::World;
 use stay::{At, Held};
@@ -289,9 +291,10 @@ impl Slots {
 }
 
 // A slot held: its open file, whose `flock` lasts as long as it does - or every counted wide slot, a workspace coverage build's
-// (`take_every`).
+// (`take_every`). Each is let go by an unlock and not by the close alone (`Unlocked`): a child that another thread forks holds a copy of the
+// open file until its exec, and a slot closed alone would read held through it, its last signer taken for its holder (`hung.rs`).
 pub(super) struct Hold {
-    _files: Vec<File>,
+    _files: Vec<Unlocked>,
     // The start mark's name of the room slot held (`room::place`); none for any other slot.
     room: Option<&'static str>,
     // The call joined to the token pool (`pool.rs`): its tokens and fifo, freed and removed with the hold.
@@ -299,7 +302,7 @@ pub(super) struct Hold {
 }
 
 impl Hold {
-    fn of(file: File) -> Self {
+    fn of(file: Unlocked) -> Self {
         Self {
             _files: vec![file],
             room: None,
@@ -370,7 +373,7 @@ pub(super) fn first_free(slots: &Slots, who: &str) -> Result<Option<Hold>, Strin
 }
 
 // Slot `i`, taken and signed with `who` where it is free; none where it is held; an error where there are no slots to ask.
-pub(super) fn lock_at(slots: &Slots, i: usize, who: &str) -> Result<Option<File>, String> {
+pub(super) fn lock_at(slots: &Slots, i: usize, who: &str) -> Result<Option<Unlocked>, String> {
     std::fs::create_dir_all(&slots.dir)
         .map_err(|e| format!("cannot make {}: {e}", slots.dir.display()))?;
     let path = slot_file(slots, i);
@@ -386,7 +389,7 @@ pub(super) fn lock_at(slots: &Slots, i: usize, who: &str) -> Result<Option<File>
     }
     let _ = file.set_len(0);
     let _ = (&file).write_all(who.as_bytes());
-    Ok(Some(file))
+    Ok(Some(Unlocked(file)))
 }
 
 // The signature of each slot HELD at this look. A free slot keeps its last signer's words, and that signer may well run on elsewhere,
@@ -440,7 +443,7 @@ pub(super) fn take_or(
 ) -> (Taken, bool) {
     let mut waited = None;
     // a critical build's wait mark, held while it waits (`critical.rs`): a kept place yields to it
-    let mut waiter: Option<File> = None;
+    let mut waiter: Option<Unlocked> = None;
     if first.count == 0 {
         return (Taken { hold: None, waited }, false);
     }
@@ -512,7 +515,7 @@ pub(super) fn take_every(slots: &Slots, who: &str, say: &mut dyn FnMut(&str)) ->
     let mut waited = None;
     let began = slots.clock.now();
     let mut next = slots.notice;
-    let held = |files: Vec<File>| {
+    let held = |files: Vec<Unlocked>| {
         (!files.is_empty()).then_some(Hold {
             _files: files,
             room: None,

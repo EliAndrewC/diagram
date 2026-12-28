@@ -8,7 +8,7 @@ use super::procs::process;
 use super::slot::{quick, quiet, telling};
 use crate::checks::scratch;
 use crate::rustc::slot::hung::{compiling, live, signer};
-use crate::rustc::slot::{take, take_every, try_lock, Slots};
+use crate::rustc::slot::{lock_at, take, take_every, try_lock, Slots};
 
 // A holder's process in a `/proc` of the test's own (`procs.rs`), a pid past any the kernel gives.
 const PID: u32 = 5_000_001;
@@ -71,6 +71,23 @@ fn past_the_ceiling_a_free_slot_s_old_signer_is_no_holder_whatever_it_compiles()
     assert!(!live(&[&slots], &proc), "free, its signer compiling");
     let taken = take(&slots, "patient\n", &mut quiet);
     assert!(taken.hold.is_none() && taken.waited.is_some());
+}
+
+// Catches a slot let go by its file's close alone: a child another thread forks holds a copy of the open file until its exec, and the slot
+// then read held through it, its last signer a live holder.
+#[test]
+fn a_slot_let_go_is_free_at_once_though_a_copy_of_its_open_file_stands() {
+    let dir = scratch("hung-copied");
+    let proc = scratch("hung-copied-proc");
+    process(&proc, PID, "cargo", 1);
+    let slots = quick(&dir, 1);
+    let held = lock_at(&slots, 0, &signed(PID)).unwrap().unwrap();
+    // the forked child's copy
+    let copy = held.0.try_clone().unwrap();
+    assert!(live(&[&slots], &proc));
+    drop(held);
+    assert!(!live(&[&slots], &proc), "free, though a copy stands");
+    drop(copy);
 }
 
 #[test]

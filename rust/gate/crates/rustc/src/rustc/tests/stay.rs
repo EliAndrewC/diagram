@@ -2,6 +2,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use l7r_os::tool::Held;
+
 use super::alone::{fixture, lane, since};
 use super::joined::{all_four, run_on, two_families};
 use super::phases::phases;
@@ -210,9 +212,16 @@ fn a_kept_place_is_let_go_where_a_critical_build_waits() {
     let mut kept = take(&world);
     assert_eq!(take(&world), kept);
     // its mark in the line for a slot, then in the line for a token
-    let waits: [&dyn Fn() -> Vec<std::fs::File>; 2] = [
+    let waits: [&dyn Fn() -> Vec<Held>; 2] = [
         &|| wait_mark(&world.slots, "a promotion").into_iter().collect(),
-        &|| promotion.want().split_off(2),
+        &|| {
+            promotion
+                .want()
+                .split_off(2)
+                .into_iter()
+                .map(Held)
+                .collect()
+        },
     ];
     for wait in waits {
         let mark = wait();
