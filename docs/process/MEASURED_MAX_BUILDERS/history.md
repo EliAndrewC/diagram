@@ -199,3 +199,11 @@
 - **Rejected**: a count of builders chosen from it: the six and the twelve ran at different power limits. S2505 compares them.
 - **Reopens**: a quiet stretch with the clock and the power limit recorded, or a step mended since its quiet day.
 - **Measurements**: `measurements/2026-12-28/s2551-steps-by-load/results.md`.
+
+## Six builders against twelve (2026-12-28, S2505, the GM)
+
+- **Weighed**: 12 against 6, with 7 compiler places in both, an hour a side.
+- **Taken**: 6 for now: 12 did some 20 to 25% more, a possible gain and not a sure one, each task slower, and tokens are the nearer limit.
+- **Rejected**: more places for 12: not tried, and the processor stood idle 6% of the time.
+- **Reopens**: usage under the GM's 1% of a week an hour; then 8 or 9 is tried first.
+- **Measurements**: `docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2505-six-and-twelve/results.md`.

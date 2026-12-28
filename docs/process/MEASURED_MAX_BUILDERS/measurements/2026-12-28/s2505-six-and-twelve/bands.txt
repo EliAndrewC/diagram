@@ -1,0 +1,6 @@
+3-4 builders, mean 3.6 ; 36 min; 20 compiles; {'idle%': 49.9, 'cores used': 8.64, 'wait cpu%': 4.7, 'wait disk%': 11.58, 'wait ram%': 1.04, 'reread MB/s': 180.93, 'read MB/s': 87.14, 'compile s': 4.23, 'compile cpu s': 3.84, 'read s': 0.41}
+    compile: quarter to quarter [3.0, 4.2, 6.5] ; builders over compile time: 0.86
+5-7 builders, mean 6.1 ; 109 min; 57 compiles; {'compile s': 7.54, 'compile cpu s': 6.89, 'read s': 0.58, 'idle%': 26.2, 'cores used': 12.34, 'wait cpu%': 11.68, 'wait disk%': 22.79, 'wait ram%': 2.4, 'reread MB/s': 146.96, 'read MB/s': 140.41}
+    compile: quarter to quarter [5.8, 7.5, 8.7] ; builders over compile time: 0.81
+10-13 builders, mean 11.8 ; 17 min; 10 compiles; {'compile s': 11.71, 'compile cpu s': 8.26, 'read s': 1.33, 'idle%': 6.18, 'cores used': 15.87, 'wait cpu%': 20.59, 'wait disk%': 32.42, 'wait ram%': 5.85, 'reread MB/s': 151.27, 'read MB/s': 171.93}
+    compile: quarter to quarter [9.4, 11.7, 15.1] ; builders over compile time: 1.0

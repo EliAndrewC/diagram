@@ -1298,6 +1298,22 @@
       "name": "S2151"
     },
     {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2505-six-and-twelve/bands.py",
+      "name": "S2505"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2505-six-and-twelve/blocked.txt",
+      "name": "461 T210"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2505-six-and-twelve/probe.py",
+      "name": "S2505"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2505-six-and-twelve/results.md",
+      "name": "S2505"
+    },
+    {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2551-steps-by-load/results.md",
       "name": "S2366"
     },

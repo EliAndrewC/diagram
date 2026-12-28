@@ -57,6 +57,7 @@ No trial before 2026-12-25 said which kind was put first. Rates are tasks an hou
 | 2026-12-22T19:51 | 8 to 9 | not said | not read | all 4.5 | all 6.3 | CANNOT TELL; split not taken |
 | 2026-12-26T02:29 | 8 to 12 | none | `builders-light` to 14 and back within a minute | 18.5, 17.0, 1.5; 19.2 | 18.8, 13.9, 4.8; 43.0 | CANNOT TELL, on each; a possible squeeze, by compiled tasks and by the minutes |
 | 2026-12-26T05:30 to 13:30, by turns, two a side | 8 against 12 | none | nothing | 12.0, 11.2, 0.8; 24.6 | 14.0, 11.2, 2.8; 40.3 | CANNOT TELL, on each; a possible squeeze, by the minutes; 12 kept |
+| 2026-12-28T18:20 and 19:59, an hour each | 6 against 12 | tokens | 7 places in both; power cap, battery and low effort moved (`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2505-six-and-twelve/results.md`) | 18.9, 13.4, 5.5; 18.0 | 22.8, 19.7, 3.1; 25.6 | not asked of `make how-sure`; 6 kept while tokens are short |
 
 At 12 a compiled task's middle time was longer in both trials, and as many or nearly as many landed. The count moved about 45 times from
 2026-11-29 to 2026-12-26; no figures were taken of the others, but for memory: the reasons are in `docs/process/MEASURED_MAX_BUILDERS/history.md`
