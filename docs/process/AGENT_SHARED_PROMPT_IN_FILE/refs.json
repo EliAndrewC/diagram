@@ -249,6 +249,10 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",
       "name": "S1777"
     },
     {
