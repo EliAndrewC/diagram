@@ -682,7 +682,7 @@ fn land_said(commands: &[String]) -> String {
 // The candidate (step 1): the lane's `tree`, at `origin/main`, brought to the batch's ref where that stands, else to `d`, and the
 // ref moved there. Where the tip holds main it is checked out; else main is merged into it with the tip as first parent, so that
 // the batch's chain stays the first-parent line that a bisection reads. A merge that does not end clean files one `integrate`
-// repair, `why` `main`, and the batch's end line is returned.
+// repair, `why` `main`, and the batch's end line is returned. A ref git will not move is the run's error ([`ref_moved`]).
 fn candidate(
     l: &Lane,
     id: &str,
@@ -698,8 +698,19 @@ fn candidate(
         return red::unmerged(l, id, tree, d, todo).map(Some);
     }
     let head = git(tree, &["rev-parse", "HEAD"]).1;
-    let _ = git(l.common, &["update-ref", &name, head.trim()]);
+    ref_moved(l, id, head.trim())?;
     Ok(None)
+}
+
+// Batch `id`'s ref moved to `at`. Where git refuses, the batch stays open with its ref as it was, for the next run to take up:
+// gone on with, the gate would run on one candidate while every reader of the ref read another, or none.
+fn ref_moved(l: &Lane, id: &str, at: &str) -> Result<(), String> {
+    let name = red::ref_of(id);
+    let (code, _, why) = git(l.common, &["update-ref", &name, at]);
+    if code == Some(0) {
+        return Ok(());
+    }
+    Err(format!("lane: batch {id}'s ref {name} could not be moved to its candidate {}: {} - the batch stays open", short(at), why.trim()))
 }
 
 // Step 3's taking of main into `staging`, in the lane's `tree` after its push. One that cannot be made is said on an `owed` line of

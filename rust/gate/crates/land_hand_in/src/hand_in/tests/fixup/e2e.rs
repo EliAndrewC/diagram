@@ -102,6 +102,18 @@ fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held()
     );
     assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
     assert!(held(&root) && !holds(&root, DONE));
+    // a commit made whose ref git refuses: undone, its work in the tree still
+    std::fs::remove_file(&hook).unwrap();
+    let lock = root.join(".git").join(format!("{CARRIED}.lock"));
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, "").unwrap();
+    let head = git(&tree, &["rev-parse", "HEAD"]);
+    let said = handed(&tree, &clear);
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+    has(&said.stderr, "was made but could not be kept at its ref (");
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
+    assert!(tree.join(REACH).exists());
+    assert!(held(&root) && !holds(&root, CARRIED));
 }
 
 // Would catch a fix-up handed in with a crate nobody tested; the green `make crate-checks` keeps is enough for it.

@@ -15,7 +15,8 @@
 // 3. It stages everything not ignored and commits it through `git commit -F <file>`: `MSG` the subject, a `GUARD_EDIT_OK:` line when
 //    `GUARD=` is given, the co-author trailer.
 // 4. It keeps the commit under a ref, so that it outlives the tree's next handout (git may prune a commit no ref names), and appends a
-//    `done` line to the pool's log. The ref is the handout's task branch ([`Found::keep_refs`]).
+//    `done` line to the pool's log. The ref is the handout's task branch ([`Found::keep_refs`]). Where git refuses the ref, the commit
+//    is undone and the tree stays held; a hand-in's, which `staging` holds by then, is said instead.
 // 5. It releases the tree, as `make builder-tree-release` does ([`builder_tree::release`]). A tree briefed for a repair whose builder
 //    hands in only some of its tasks stays held for the rest ([`Found::stays`]), and the last of them releases it.
 // 6. It prints, last, the two commands to run next, in this order: the next dispatch, then `make land` of these tasks, with `make
@@ -246,6 +247,17 @@ fn unfit_of(tree: &Path, s: &Stands, a: &Ask) -> Option<String> {
     None
 }
 
+// A ref git would not write, and its words.
+type Unkept = (String, String);
+
+// Where a commit is kept, for its line.
+fn kept_words(kept: &[String]) -> String {
+    if kept.is_empty() {
+        return "kept at no ref of its own".to_owned();
+    }
+    format!("kept at {}", kept.join(", "))
+}
+
 // The tree committed, kept and released: steps 2 to 6 of this file's opening.
 fn commit(f: &Found) -> Reply {
     let tree = &f.tree;
@@ -289,15 +301,20 @@ fn made(
     if read && !sha.is_empty() {
         return Ok(sha);
     }
+    let what = format!("its HEAD could not be read ({})", why.trim());
+    Err(undone(tree, &what, git))
+}
+
+// The commit at `tree`'s HEAD undone by a soft reset, nothing left staged, since `what` went wrong after it: the refusal's words.
+fn undone(tree: &Path, what: &str, git: &dyn Fn(&Path, &[&str]) -> Ran) -> String {
     let (undone, _, how) = git(tree, &["reset", "-q", "--soft", "HEAD~1"]);
     git(tree, &["reset", "-q"]);
     let at = tree.display();
-    let why = why.trim();
-    Err(if undone {
-        format!("builder-done: the commit in {at} was made but its HEAD could not be read ({why}) - undone: nothing committed, nothing left staged, the tree still held; run this again\n")
+    if undone {
+        format!("builder-done: the commit in {at} was made but {what} - undone: nothing committed, nothing left staged, the tree still held; run this again\n")
     } else {
-        format!("builder-done: the commit in {at} was made but its HEAD could not be read ({why}) nor the commit undone ({}) - the tree still held; run `git -C {at} reset -q --soft HEAD~1`, then this again\n", how.trim())
-    })
+        format!("builder-done: the commit in {at} was made but {what} nor the commit undone ({}) - the tree still held; run `git -C {at} reset -q --soft HEAD~1`, then this again\n", how.trim())
+    }
 }
 
 // A builder's tree found for its end: the arguments checked and the pool tree the tasks hold found, with what the refusals, the commit
@@ -529,14 +546,19 @@ impl Found {
         let (p, tree, a) = (&self.p, &self.tree, self.ask());
         let began = SystemTime::now();
         self.spend();
-        let kept = self.keep_refs(sha);
+        let (kept, unkept) = self.keep_refs(sha);
+        if handed_in.is_none() && !unkept.is_empty() {
+            return self.refused_unkept(sha, &kept, &unkept);
+        }
         self.supersede(&kept);
         self.part("refs", began);
         let began = SystemTime::now();
         builder_tree::log_line(p, &self.done_line(sha, handed_in, env));
         self.part("log", began);
         if !self.rest.is_empty() {
-            return self.stays(sha, &kept, handed_in);
+            let mut stays = self.stays(sha, &kept, handed_in);
+            stays.stdout.insert_str(0, &self.unkept_said(sha, &unkept));
+            return stays;
         }
         let mut freed = self.timed("release", || {
             (self.doors.release)(p, (a.tasks, a.feature), env)
@@ -557,7 +579,9 @@ impl Found {
             self.said(sha, &kept, handed_in, &freed.stdout, &next)
         });
         // an agent type the commit adds is not dispatchable by type in the running session
-        let out = out + &agents::notice(&(self.doors.git)(&p.clone, &agents::ask(sha)).1);
+        let out = self.unkept_said(sha, &unkept)
+            + &out
+            + &agents::notice(&(self.doors.git)(&p.clone, &agents::ask(sha)).1);
         reply(out, freed.stderr, freed.code)
     }
 
@@ -606,19 +630,61 @@ impl Found {
         }
     }
 
-    // `sha` kept under the hand-in's refs, each named: the held tasks' commit on their handout's task branch. An `ALSO=` task, which no handout named, always has a done ref; every reader
+    // `sha` kept under the hand-in's refs, each named as [`Found::write_refs`] says: the held tasks' commit on their handout's task branch. An `ALSO=` task, which no handout named, always has a done ref; every reader
     // reads both.
-    fn keep_refs(&self, sha: &str) -> Vec<String> {
+    fn keep_refs(&self, sha: &str) -> (Vec<String>, Vec<Unkept>) {
         let a = self.ask();
         let done = |t: &String| format!("{REFS}{}", a.ref_of(t));
         let names: Vec<&str> = a.tasks.iter().map(String::as_str).collect();
         let branch = l7r_text::names::branch_of(a.feature, &names);
         let mut kept = vec![format!("refs/heads/{branch}")];
         kept.extend(self.also.iter().map(done));
-        for name in &kept {
-            (self.doors.git)(&self.p.clone, &["update-ref", name, sha]);
+        self.write_refs(kept, sha)
+    }
+
+    // Each of `names` written at `sha`: those written, and those git refused (a lock left standing, a name in another's way), each
+    // with its words. A commit that no ref names is lost at the next prune, so no caller frees the tree on a refusal unsaid.
+    fn write_refs(&self, names: Vec<String>, sha: &str) -> (Vec<String>, Vec<Unkept>) {
+        let (mut kept, mut unkept) = (Vec::new(), Vec::new());
+        for name in names {
+            match (self.doors.git)(&self.p.clone, &["update-ref", &name, sha]) {
+                (true, ..) => kept.push(name),
+                (_, _, why) => unkept.push((name, why.trim().to_owned())),
+            }
         }
-        kept
+        (kept, unkept)
+    }
+
+    // The refusal of a commit at the tree's HEAD that a ref in `unkept` would not take, before anything is logged or freed: the refs
+    // written for it (`written`) put back to the commit that waits there, or deleted, or the next run would refuse them as another's
+    // work; and the commit undone.
+    fn refused_unkept(&self, sha: &str, written: &[String], unkept: &[Unkept]) -> Reply {
+        let waiting = self.waiting();
+        for name in written {
+            match waiting.iter().find(|d| d.refname == *name) {
+                Some(d) => {
+                    (self.doors.git)(&self.p.clone, &["update-ref", name, &d.sha, sha]);
+                }
+                None => (self.doors.delete)(&self.p.clone, name, sha),
+            }
+        }
+        let refs: Vec<String> = unkept
+            .iter()
+            .map(|(n, why)| format!("{n}: {why}"))
+            .collect();
+        let what = format!("could not be kept at its ref ({})", refs.join("; "));
+        let why = undone(&self.tree, &what, &*self.doors.git);
+        reply(String::new(), why, 1)
+    }
+
+    // The lines of a hand-in whose commit a ref would not take. `staging` was moved onto it before the keep, so it is not lost and
+    // the hand-in stands.
+    fn unkept_said(&self, sha: &str, unkept: &[Unkept]) -> String {
+        let clone = self.p.clone.display();
+        let line = |(name, why): &Unkept| {
+            format!("builder-done: NOT kept at {name}, staging alone holds it: {why} - to keep it there too: git -C {clone} update-ref {name} {sha}\n")
+        };
+        unkept.iter().map(line).collect()
     }
 
     // The hand-in's `done` line on the pool's log.
@@ -661,11 +727,11 @@ impl Found {
     ) -> String {
         let a = self.ask();
         let head = format!(
-            "builder-done: {} committed as {} (\"{}\"), kept at {}\n{freed}",
+            "builder-done: {} committed as {} (\"{}\"), {}\n{freed}",
             self.tree.display(),
             sha.get(..10).unwrap_or(sha),
             a.subject,
-            kept.join(", "),
+            kept_words(kept),
         );
         // a hand-in's commit stands on where work lands, its first pass answered: it is the lane's to land, not `make land`'s
         if handed_in.is_some() {
@@ -694,11 +760,11 @@ impl Found {
         let rest = self.rest.join(",");
         let lane = handed_in.map_or(String::new(), |_| self.lane_line());
         let out = format!(
-            "builder-done: {} committed as {} (\"{}\"), kept at {}\nbuilder-done: {} stays held by {} for {rest} (repair {}): build it there, then make builder-done T={rest} F={} MSG=\"<subject>\" - no next dispatch, the tree is not free\n{lane}",
+            "builder-done: {} committed as {} (\"{}\"), {}\nbuilder-done: {} stays held by {} for {rest} (repair {}): build it there, then make builder-done T={rest} F={} MSG=\"<subject>\" - no next dispatch, the tree is not free\n{lane}",
             tree.display(),
             sha.get(..10).unwrap_or(sha),
             a.subject,
-            kept.join(", "),
+            kept_words(kept),
             tree.display(),
             self.holder(),
             self.repair().unwrap_or_default(),

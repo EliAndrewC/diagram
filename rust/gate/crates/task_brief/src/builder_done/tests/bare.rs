@@ -41,6 +41,8 @@ pub struct Says {
     pub head: Option<String>,
     pub undo: Option<String>,
     pub git_dir: Option<String>,
+    // The refs git will not write, each with its words.
+    pub unkept: Vec<(String, String)>,
     // The done commits: the ref, the commit, its subject; and those the clone's HEAD lacks.
     pub dones: Vec<(String, String, String)>,
     pub uncarried: BTreeSet<String>,
@@ -308,6 +310,10 @@ fn answer(s: &Says, acts: &RefCell<Vec<String>>, args: &[&str]) -> (bool, String
     match args {
         ["commit", ..] => or(&s.commit, ""),
         ["reset", "-q", "--soft", ..] => or(&s.undo, ""),
+        ["update-ref", name, ..] => {
+            let why = s.unkept.iter().find(|(n, _)| n == name);
+            or(&why.map(|(_, why)| why.clone()), "")
+        }
         _ => yes(""),
     }
 }

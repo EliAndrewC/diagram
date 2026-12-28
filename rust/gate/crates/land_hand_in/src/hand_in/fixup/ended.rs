@@ -87,7 +87,10 @@ pub fn handed(f: &Found, id: &str, batch: &str) -> Result<Reply, String> {
     };
     let base = must(tree, &["rev-parse", "HEAD^"])?;
     let began = SystemTime::now();
-    let mut kept = f.kept_for_carry(&sha);
+    let mut kept = match f.kept_for_carry(&sha) {
+        Ok(kept) => kept,
+        Err(refusal) => return Ok(refusal),
+    };
     // folded into a later fix-up, which owes its reds now: parked off the done refs, never left to a carry
     let parked = folded::into(f.common(), id).map(|(r, b)| {
         let moved = folded::park(f.common(), &sha, batch);

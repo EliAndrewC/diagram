@@ -264,7 +264,7 @@ fn taken(l: &Lane, id: &str, tree: &Path, t: &Taking) -> Result<bool, String> {
 }
 
 // The taking's end: the batch's ref moved to the commit made and its [`TOOK`] line written. Where the commit could not be made, as
-// when a hook refuses it, the tree is put back and nothing is taken.
+// when a hook refuses it, or the ref would not move to it, the tree is put back and nothing is taken.
 fn ended(
     l: &Lane,
     id: &str,
@@ -277,7 +277,10 @@ fn ended(
     };
     let head = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
     let name = super::snapshot_base::ref_of(id);
-    let _ = git(l.common, &["update-ref", &name, &head]);
+    if git(l.common, &["update-ref", &name, &head]).0 != Some(0) {
+        let _ = git(tree, &["reset", "-q", "--hard", "HEAD~1"]);
+        return Ok(false);
+    }
     l.append(
         TOOK,
         &json!({"batch": id, "staging": s, "paths": paths, "commit": head}),

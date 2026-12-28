@@ -272,10 +272,10 @@ impl Making<'_> {
             Do::Commit(message) => {
                 let made = committed(tree, base, &message);
                 let _ = git(tree, &["reset", "-q", "--hard", base]);
-                if let Some(sha) = &made {
-                    let _ = git(l.common, &["update-ref", &format!("{KEPT}{id}"), sha]);
-                }
-                Outcome::Committed(made)
+                // one its ref would not keep is none: its builder is told to pick it from there
+                let at = format!("{KEPT}{id}");
+                let kept = |sha: &String| git(l.common, &["update-ref", &at, sha]).0 == Some(0);
+                Outcome::Committed(made.filter(kept))
             }
             // compare-and-swap from the `fixup` line's base, as the hand-in's own step does it (`hand_in/fixup.rs`)
             Do::Take(sha) => Outcome::Took(put(l.common, id, (base, &sha))),

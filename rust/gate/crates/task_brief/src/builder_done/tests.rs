@@ -357,6 +357,7 @@ mod found;
 mod marks;
 mod repair_held;
 mod subset;
+mod unkept;
 mod unread;
 mod whole;
 
@@ -407,7 +408,7 @@ fn a_mooted_repair_s_tree_is_logged_released_and_said_in_one_line() {
 fn a_superseded_batch_s_fix_up_is_kept_under_its_tasks_done_refs_for_a_carry() {
     let w = world("done-carry", "T01");
     let kept = w.found("T01", "9001 T01: kept").ok().unwrap();
-    let kept = kept.kept_for_carry(SHA);
+    let kept = kept.kept_for_carry(SHA).ok().unwrap();
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     let said = kept.stdout.contains(&format!("make carry COMMIT={SHA}"));
     assert!(said, "{}", kept.stdout);

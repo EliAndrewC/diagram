@@ -1,6 +1,7 @@
 // A taking's readings on rows, lines and indexes held in memory, and its actors on a bare directory: there every git call fails,
 // and the tests check what is written then.
 
+use l7r_gate_core::ci::fixtures::{commit, git, held_repo};
 use l7r_os::tempdir::TempDir;
 
 use super::*;
@@ -135,9 +136,24 @@ fn a_taking_whose_commit_fails_takes_nothing_and_one_made_writes_its_line() {
     let left: Value = serde_json::from_str(&left).unwrap();
     assert_eq!(left, json!({"parts": {"t.md": ["a.md"]}}));
     assert!(of(dir.path(), TOOK).is_empty());
+    let repo = held_repo("lane-spec-taken-made");
+    let l = lane(repo.path());
+    let first = git(repo.path(), &["rev-parse", "HEAD"]);
+    commit(repo.path(), PART, "a part\n");
+    let head = git(repo.path(), &["rev-parse", "HEAD"]);
     let made = Some((&t.staging, &t.paths));
-    assert_eq!(ended(&l, "lane-1", dir.path(), made), Ok(true));
-    let line = &of(dir.path(), TOOK)[0];
+    assert_eq!(ended(&l, "lane-1", repo.path(), made), Ok(true));
+    let name = crate::run::snapshot_base::ref_of("lane-1");
+    assert_eq!(git(repo.path(), &["rev-parse", &name]), head);
+    // a ref git will not move takes nothing: the commit is off the tree, no second line written
+    let lock = repo.path().join(".git").join(format!("{name}.lock"));
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, "").unwrap();
+    assert_eq!(ended(&l, "lane-1", repo.path(), made), Ok(false));
+    assert_eq!(git(repo.path(), &["rev-parse", "HEAD"]), first);
+    let took = of(repo.path(), TOOK);
+    assert_eq!(took.len(), 1);
+    let line = &took[0];
     assert_eq!(line["staging"], "s1");
     assert_eq!(line["paths"], json!(t.paths));
 }

@@ -44,22 +44,27 @@ impl Found {
     // batches it. It is kept under the tasks' done refs, which say that a commit waits on its carry (`make builder-trees` lists it,
     // `make carry` deletes them), and its `done` line names the closed entry with no `handed_in`.
     #[must_use]
-    pub fn kept_for_carry(&self, sha: &str) -> Reply {
+    //
+    // # Errors
+    //
+    // The refusal where a ref could not be written: the commit undone, the tree still held.
+    pub fn kept_for_carry(&self, sha: &str) -> Result<Reply, Reply> {
         self.kept_for_carry_in(sha, &(self.doors.env)())
     }
 
-    pub(crate) fn kept_for_carry_in(&self, sha: &str, env: &Env) -> Reply {
+    pub(crate) fn kept_for_carry_in(&self, sha: &str, env: &Env) -> Result<Reply, Reply> {
         let a = self.ask();
         let refs: Vec<String> = a
             .tasks
             .iter()
             .map(|t| format!("{REFS}{}", a.ref_of(t)))
             .collect();
-        for name in &refs {
-            (self.doors.git)(&self.p.clone, &["update-ref", name, sha]);
+        let (refs, unkept) = self.write_refs(refs, sha);
+        if !unkept.is_empty() {
+            return Err(self.refused_unkept(sha, &refs, &unkept));
         }
         let said = format!("kept at {} for a carry - no batch to take it, no hand-in for the lane to batch; where its work is still wanted: make carry COMMIT={sha}", refs.join(", "));
-        self.answered_in(sha, None, &said, env)
+        Ok(self.answered_in(sha, None, &said, env))
     }
 
     // The `done` line of a commit that answers a repair entry outside the lane's hand-ins ([`Found::integrated`],

@@ -1,6 +1,7 @@
 // The head start's actor where there is no repository to act on: nothing made, nothing taken, no line written. Its decisions are
 // tested in `step/tests.rs`; the commit, its ref and the side tree end to end (`lane_snapshot/src/run/tests/e2e/stream.rs`).
 
+use l7r_gate_core::ci::fixtures::{git, put, repo};
 use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
@@ -119,4 +120,36 @@ fn a_take_where_the_ref_cannot_move_is_not_taken() {
     };
     let took = making.act(Do::Take("c0ffee".to_owned()));
     assert_eq!(took, Outcome::Took(false));
+}
+
+// Its builder is told to pick the commit from its ref: one the ref would not take is no head start, and one it took is there.
+#[test]
+fn a_head_start_its_ref_would_not_keep_is_none() {
+    let t = repo("lane-head-unkept");
+    let common = t.path().join(".git");
+    let l = lane(&common);
+    let d = Desc {
+        base: git(t.path(), &["rev-parse", "HEAD"]),
+        ..desc()
+    };
+    let name = format!("{KEPT}lane-9");
+    let lock = common.join(format!("{name}.lock"));
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, "").unwrap();
+    let commit = || {
+        put(t.path(), "map-data/m.py", "x = 2\n");
+        let mut making = Making {
+            l: &l,
+            desc: &d,
+            tree: t.path(),
+            log: String::new(),
+            said: String::new(),
+        };
+        making.act(Do::Commit("the lint".to_owned()))
+    };
+    assert_eq!(commit(), Outcome::Committed(None));
+    std::fs::remove_file(&lock).unwrap();
+    let made = commit();
+    let at = git(t.path(), &["rev-parse", &name]);
+    assert_eq!(made, Outcome::Committed(Some(at)));
 }

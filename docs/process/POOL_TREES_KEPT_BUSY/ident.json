@@ -50,6 +50,10 @@
   ],
   "untested_by_design": [
     {
+      "tests": "rust/gate/crates/task_brief/src/builder_done/tests/unkept.rs",
+      "why": "a ref git refuses to write at a hand-in, plumbing no card rule states"
+    },
+    {
       "tests": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/misses.rs",
       "why": "the daily helper that answers the GM's corrections, GM_ESCALATIONS_FILTERED.correction_names_question's; no rule of this card"
     },

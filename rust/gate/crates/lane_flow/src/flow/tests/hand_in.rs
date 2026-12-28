@@ -80,6 +80,23 @@ fn a_reviewed_task_s_hand_in_carries_no_verdict() {
     assert_eq!(record["tasks"]["T01"]["verdict"], "CLEAR");
 }
 
+// A lock left on the task branch: the hand-in stands on `staging`, says that the branch does not keep it, and is promoted as any is.
+#[test]
+fn a_hand_in_its_task_branch_would_not_take_says_so_and_is_promoted() {
+    let w = World::new("flow-hand-in-unkept");
+    let branch = "refs/heads/task/900-T01";
+    let lock = w.common.join(format!("{branch}.lock"));
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, "").unwrap();
+    let said = w.hand_in();
+    handed(&said);
+    let tip = w.tip(STAGING);
+    let unkept = format!("builder-done: NOT kept at {branch}, staging alone holds it: ");
+    assert!(said.stdout.contains(&unkept), "{}", said.stdout);
+    assert!(w.promote());
+    assert_eq!(w.tip(DEVELOP), tip);
+}
+
 // A task a builder files in its tree with no form asked for is a file, which its hand-in carries: the feature's list is changed by the
 // tick alone, and the task stands open once promoted. A question for the GM that escalation-check has not judged holds neither the filing
 // nor the hand-in (S1530): it stands in the list outside git, and in an old row of the tree's record. Its field on the process rule it

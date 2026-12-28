@@ -64,7 +64,7 @@ pub struct HeldOut {
 //
 // # Errors
 //
-// A revert of the batch's that cannot be made again (the ejected code would return), or a line that could not be written.
+// A revert of the batch's that cannot be made again (the ejected code would return), a ref git will not move, or a line that could not be written.
 pub fn hold_out(
     l: &Lane,
     id: &str,
@@ -129,7 +129,7 @@ pub fn hold_out(
         )
     })?;
     let candidate = head(tree);
-    let _ = git(l.common, &["update-ref", &name, &candidate]);
+    super::ref_moved(l, id, &candidate)?;
     l.append(
         HELD_OUT,
         &json!({"batch": id, "held": held, "built_on": made.out.built_on, "picked": made.picked, "candidate": candidate, "at": (l.now)()}),

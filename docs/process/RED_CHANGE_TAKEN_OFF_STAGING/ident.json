@@ -81,6 +81,10 @@
   ],
   "untested_by_design": [
     {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/chain.rs::a_candidate_its_ref_would_not_move_to_stops_the_run_with_no_line_written",
+      "why": "a git call that fails, plumbing no card rule states"
+    },
+    {
       "tests": "rust/gate/crates/land_carry/src/eject_revert/tests.rs::an_ejection_under_an_entry_already_filed_files_none_its_eject_line_naming_that_entry",
       "why": "what a held or joined ejection writes on its lines, ROUND_ARBITER_RULES_AT_TRIPWIRE's and EJECTED_COMMITS_ONE_REPAIR's"
     },

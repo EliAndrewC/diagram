@@ -73,3 +73,29 @@ fn a_change_adding_into_a_directory_a_held_change_made_leaves_with_it() {
     let own: Vec<&String> = files.iter().filter(|f| !f.starts_with("specs/")).collect();
     assert_eq!(own, ["f/T01.txt", "f/T04.txt"]);
 }
+
+// A lock left on the batch's ref. Gone on with, the ref would still name the candidate that holds the held change, and the log would
+// say it was held out.
+#[test]
+fn a_candidate_its_ref_would_not_move_to_stops_the_run_with_no_line_written() {
+    let w = world("lane-out-locked", &[], |_, _| (0, String::new()));
+    let one = w.change("T01", &[("f/T01.txt", "1\n")]);
+    let two = w.change("T02", &[("f/T02.txt", "2\n")]);
+    let at = git(&w.tree, &["rev-parse", &ref_of(ID)]);
+    let lock = w.common.join(format!("{}.lock", ref_of(ID)));
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, "").unwrap();
+    let refused = |why: &str| {
+        let first = format!(
+            "lane: batch {ID}'s ref {} could not be moved to its candidate ",
+            ref_of(ID)
+        );
+        assert!(why.starts_with(&first), "{why}");
+        assert!(why.ends_with(" - the batch stays open"), "{why}");
+        assert_eq!(git(&w.tree, &["rev-parse", &ref_of(ID)]), at);
+    };
+    refused(&hold_out(&w.lane(), ID, &w.tree, &[two.commit], None).unwrap_err());
+    assert!(w.of(HELD_OUT).is_empty());
+    // so it is where the candidate is first formed
+    refused(&super::super::super::candidate(&w.lane(), ID, &w.tree, &at, &[one]).unwrap_err());
+}
