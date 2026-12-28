@@ -1,7 +1,7 @@
 ---
 name: process-format
 description: Reviews one new-layout process ident's directory against the GM's format standards in docs/process/process-format.md, adversarially and never as its author - each judged rule ruled HOLDS or BROKEN with the words quoted, a checked rule reported only where the check missed it - run on each ident a delta adds or changes, from the bundle `make process-format-bundle` writes.
-model: opus
+model: sonnet
 effort: medium
 omitClaudeMd: true
 tools: Read

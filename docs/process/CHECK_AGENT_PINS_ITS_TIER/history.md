@@ -62,3 +62,10 @@
   digit parts the arms: `docs/process/audits/small-changes-on-sonnet.md`.
 - **Reopens**: S2606's figures, which make it every small change or none.
 - **Measurements**: `measurements/2026-12-28/s2596-small-by-turns/results.md`, the two halves before it.
+
+## Two more agents on Sonnet, and the plan review, ahead of a trial (2026-12-28, the GM)
+
+- **Weighed**: a trial first for process-format, fix-reader and the plan review of a task's section, against the move first.
+- **Taken**: the move first (`downgrade_after_trial`): the first two at once, the plan review by S2609. The GM: "I'm generally fine moving things
+  to Sonnet that we think would work well in Sonnet, as long as we are keeping track of whether or not they have been tested and measured".
+- **Reopens**: what S2630 and S2609 read of them, past the GM's bars of 5% serious and 20% edge cases.
