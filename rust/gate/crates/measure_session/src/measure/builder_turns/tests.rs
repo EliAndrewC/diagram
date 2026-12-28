@@ -57,13 +57,50 @@ fn a_builders_turns_are_told_by_phase_and_its_refusals_by_guard() {
         got,
         (
             "S1a".to_owned(),
-            [3.0, 2.0, 12.0, 3.0, 20.0, 1.0, 1.0, 1.0, 3.0]
+            [3.0, 2.0, 12.0, 3.0, 20.0, 1.0, 1.0, 1.0, 3.0, 1.0, 0.0, 0.0, 0.0]
         )
     );
     // one that never edited nor handed in spent every turn reading
     let mut idle = vec![builder(20, BRIEF)[0].clone()];
     idle.extend((0..15).map(|i| turn(i, "ls")));
     assert_eq!(one(&idle, "").unwrap().1[..5], [15.0, 0.0, 0.0, 0.0, 15.0]);
+}
+
+// Catches an early read, a refused one or a check's output counted as read late, two refusals of one turn counted as two turns, and a
+// context at the cap taken for one past it.
+#[test]
+fn what_is_read_late_and_a_context_past_the_cap_are_counted() {
+    let call = |id: usize, name: &str, cmd: &str, context: u64| {
+        json!({"type": "assistant", "message": {"id": format!("m{id}"),
+            "usage": {"input_tokens": 1, "cache_read_input_tokens": context - 2, "cache_creation_input_tokens": 1},
+            "content": [{"type": "tool_use", "id": format!("c{id}"), "name": name, "input": {"command": cmd}}]}})
+    };
+    let said = |id: usize, bytes: usize, error: bool| {
+        let lead = "BLOCKED (builder-confine): a builder's call reads at most";
+        json!({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": format!("c{id}"),
+            "is_error": error, "content": format!("{lead:<bytes$}")}]}})
+    };
+    let of = |peak: u64| {
+        let mut records = vec![builder(20, BRIEF)[0].clone()];
+        for (id, name, cmd, context, sizes, error) in [
+            (0, "Bash", "cat a", 99_999, vec![9_000], false),
+            (1, "Bash", "cat a", 100_000, vec![16_000], false),
+            (2, "Read", "", 100_000, vec![16_001], false),
+            (3, "Bash", "cat a", 100_000, vec![8_000], false),
+            (4, "Bash", "make decide", 100_000, vec![9_000], false),
+            (5, "Bash", "cat a", 100_000, vec![9_000, 9_000], true),
+            (6, "Bash", "cat a", 100_000, vec![9_000], true),
+        ] {
+            records.push(call(id, name, cmd, context));
+            records.extend(sizes.iter().map(|n| said(id, *n, error)));
+        }
+        records.extend((7..15).map(|id| call(id, "Edit", "", peak)));
+        one(&records, "").unwrap().1
+    };
+    let got = of(300_000);
+    assert_eq!((got[5], got[9], got[10], got[12]), (3.0, 2.0, 1.0, 0.0));
+    assert!((got[11] - 40.001).abs() < 1e-6, "{}", got[11]);
+    assert!((of(300_001)[12] - 100.0).abs() < 1e-6);
 }
 
 // Catches a builder counted that began before the window, one stopped early, one of another kind, and a session that is no builder.

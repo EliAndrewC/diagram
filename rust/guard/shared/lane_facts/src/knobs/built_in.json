@@ -18,7 +18,7 @@
   "map-work": {"takes": ["on", "off"], "default": "on"},
   "validation": {"takes": ["on", "off"], "default": "on"},
   "session-restart": {"takes": ["off", "on"], "default": "off"},
-  "builder-read-bar": {"takes": "whole", "default": "8000"},
+  "builder-read-bar": {"takes": "whole", "default": "16000"},
   "builder-account": {"takes": ["inherit", "julie", "eli"], "default": "inherit"},
   "embed-places": {"takes": "count", "default": "1"},
   "compiler-places": {"takes": "count", "default": "8"},

@@ -19,10 +19,10 @@ covers: BUILDER_READ_BAR
 
 One call's reads count together since 501 T84: judged file by file, the bar let through several `cat`s and `sed` ranges in one call,
 84,000 of the 173,000 tokens of reads a session in the 24 capped sessions started 2026-12-21 on, and a range as long as the file.
-Two calls sent together are two calls, each with its own 8,000 bytes: the estimate cuts each result, so a builder that splits a
+Two calls sent together are two calls, each with its own bar: the estimate cuts each result, so a builder that splits a
 read instead of narrowing it saves nothing, which the first audit counts.
 
-The bar's 8,000 bytes is T16's own row, the one its winner names; the half read back is a bound, not a measurement, which the
+The bar's first 8,000 bytes is T16's own row, the one its winner names; the half read back is a bound, not a measurement, which the
 first audit replaces. A file the builder's brief orders read whole (its `Read first` and `REPORT` lines) is read whole; a file it names elsewhere is a working read and stays refused: T16's cut (b) shows those reads are
 not where the context goes.
 
@@ -33,5 +33,5 @@ tokens against the 6,479 they replaced: 89% is read back, where the estimate sup
 typed for it the two are about even, so what the bar saves can only be in the reads builders narrow before they ask. The sum had been live
 2.75 days, not a week; the next audit, 30 days on, reads a longer stretch. Filed: S1506 (the builder rules' own `common-end.md` refused in
 274 sessions) and S1508 (this measurement as one `measure` subcommand).
-SINCE 2026-12-27 (S2211) the bar is three times the knob's while the builder's context is under a third of its cap; why, with its
-figures, is in `docs/process/BUILDER_CONTEXT_CAP/history.md`.
+SINCE 2026-12-28 (S2538) the bar is 16,000 bytes, and 24,000 while the builder's context is under a third of its cap (S2211, then three
+times 8,000); why, with the figures, is in `docs/process/BUILDER_CONTEXT_CAP/history.md`.

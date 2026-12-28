@@ -57,8 +57,9 @@ for the one pass that writes its handoff, not yet written. Any other resume is t
 dispatch resumes - from a stalled builder that a message would wake.
 
 `call_reads_barred` works before the cap does: large reads are much of what fills a context up to it. The reads of one call are added up
-because calls of many reads brought in 84,000 of the 173,000 tokens of reads in a session that passed the cap. The bar is 8,000 bytes on
-an estimate, not a trial: for whole reads alone it would have kept 67 of 97 capped sessions under the cap with half the cut read back. It
+because calls of many reads brought in 84,000 of the 173,000 tokens of reads in a session that passed the cap. The bar was
+8,000 bytes on an estimate. It is 16,000 since refusals were priced over 297 builders: under 12,000 bytes one cost more than the text it kept
+out, to 16,000 about as much, and past that about a third (`docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/results.md`). It
 counts a Read, whole or by its range, and what `cat`, `nl`, `sed`, `head` and `tail` print. It leaves out a file the brief orders read
 whole, on its `Read first` or `REPORT` line or as the procedure its `PROCEDURE` line runs, since the builder needs all of it; an image or a PDF, which is shown and not printed; a
 read piped on or written to a file; and what cannot be sized before the call runs, such as what `grep` prints or a `sed` address by
@@ -67,8 +68,8 @@ pattern. Two calls sent together are two calls, because the guard sees one at a 
 guard that carries it does. Since the bar
 counts a call's reads together, 8.1% of builders pass the cap, against 25.5% before, though their tasks changed over the same days. A refused read
 itself saves about nothing, 89% of it being read back (`docs/process/audits/builder-read-bar.md`). Under a third of `cap` the bar is
-three times as high (both a GUESS): a builder there has room for what it reads, and small tasks, which peaked at 187,000 tokens at the
-90th percentile, paid 1.5 turns each for refusals. Three times 8,000 bytes still prints whole under the harness's 30,000 characters.
+half as high again (the third a GUESS): a builder there has room for what it reads, and small tasks, which peaked at 187,000 tokens at the
+90th percentile, paid 1.5 turns each for refusals. The 24,000 bytes still print whole under the harness's 30,000 characters.
 
 `conversion_reads_in_parts` is the same economy where a guard cannot judge it. A conversion has more to read than any other kind of
 task: one builder read for five minutes, passed the cap and lost the one command that would have written the directory, and two later

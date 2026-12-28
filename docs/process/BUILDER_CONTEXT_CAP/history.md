@@ -218,3 +218,17 @@
   126 k to 289 k each, about what 8 to 18 calls cost at 310,000 tokens of context, so little or nothing is saved.
 - **Reopens**: builders that go on from a handoff still spend over 8% of their price so (a GUESS).
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/results.md`.
+
+## 2026-12-28: the bar at 16,000 bytes, set by what a refusal costs (S2538, S2542)
+
+- **Weighed**: a further attempt after 499 T16, T20, 501 T80, T84, S1048 and S2211, not enough because of other reasons: the first five never
+  priced a refusal against the text it keeps out, and S2211 raised the early bar alone, while the late one went on to refuse 1.21 calls a
+  builder in place of 0.49. The late bar at 8,000, 12,000, 16,000 or 24,000 bytes, the early one at 24,000 or none.
+- **Taken**: 16,000 late and 24,000 early, in `call_reads_barred`. Over 297 builders a late refusal under 10,000 bytes cost more than it kept
+  out, one to 16,000 about as much, and one past that a third. On the same refusals turns with one fall from 1.70 to 0.88, for 1,027 tokens
+  more a builder, and none more passes the cap.
+- **Rejected**: 24,000 late, whose last step lets in more price than it saves; and no early bar, whose refusals keep out three to five times
+  their cost. Past the cap went 15.4% of builders after S2211, and the bar is not the cause: under one bar the share ran from 9% to 21% in 18
+  hours, with the tasks. So S2211's looks end here, and that share is printed by `make builder-turns` and judged by no line.
+- **Reopens**: turns with a read refused still over 1.2 a builder, or over 130,000 bytes read late (107,000 on 2026-12-28).
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/results.md`.

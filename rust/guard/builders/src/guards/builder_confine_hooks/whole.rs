@@ -4,8 +4,8 @@
 // the call is refused before it runs. The refusal names each file's bytes read and its own size, and the ranged read that replaces it:
 // `grep -n` for the place, then `sed -n '<a>,<b>p'`.
 //
-// THE BAR IS THREE TIMES THE KNOB'S WHILE THE BUILDER'S CONTEXT IS UNDER A THIRD OF ITS CAP ([`bar_at`]): a small task never comes near
-// the cap, and a refusal costs it a turn while 89% of what was refused is read all the same.
+// THE BAR IS HALF AS HIGH AGAIN AS THE KNOB'S WHILE THE BUILDER'S CONTEXT IS UNDER A THIRD OF ITS CAP ([`bar_at`]): a small task never
+// comes near the cap.
 //
 // Large reads are much of what fills a builder's context up to its cap. They are counted together because a bar on one whole file let two
 // kinds through: several files read in one call, and a `sed` range as long as its file.
@@ -450,18 +450,19 @@ pub(crate) struct Counted {
     lines: u64,
 }
 
-// How many times the knob's bar an early builder's call may read, and the part of the cap, one in so many, that is early. At three
-// times 8,000 bytes a read still prints whole: the harness cuts a command's output at 30,000 characters.
+// The part of the cap, one in so many, under which a builder is early.
 //
 // PROCESS: GUESS
 const EARLY: u64 = 3;
 
 // PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred
-// The bar for the builder whose transcript is `own`: [`EARLY`] times the knob's `bar` while its context is under that part of its cap. A
-// context that does not read, as before its first turn is written, is held to the knob's.
+// The bar for the builder whose transcript is `own`: the knob's `bar` and half of it again while its context is under [`EARLY`]'s part of
+// its cap. From the knob's 16,000 bytes that is 24,000, which still prints whole: the harness cuts a command's output at 30,000 characters,
+// and refusing past it was measured to save more than it costs (S2538). A context that does not read, as before its first turn is written,
+// is held to the knob's.
 pub(crate) fn bar_at(bar: u64, own: &Path, cap: u64) -> u64 {
     match l7r_lane_facts::context::context(own) {
-        Some(tokens) if tokens < cap / EARLY => bar.saturating_mul(EARLY),
+        Some(tokens) if tokens < cap / EARLY => bar.saturating_add(bar / 2),
         _ => bar,
     }
 }

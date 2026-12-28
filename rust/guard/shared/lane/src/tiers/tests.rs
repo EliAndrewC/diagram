@@ -76,7 +76,7 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             // session-restart
             "off",
             // builder-read-bar
-            "8000",
+            "16000",
             // builder-account
             "inherit",
             // embed-places
@@ -449,15 +449,15 @@ fn the_session_is_restarted_only_where_the_record_says_on() {
     }
 }
 
-// The read bar is the record's number, 8,000 bytes unset or unread, and 0 is no bar.
+// The read bar is the record's number, 16,000 bytes unset or unread, and 0 is no bar.
 // Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 #[test]
 fn the_read_bar_is_the_record_s_bytes_and_0_is_none() {
     for (record, bar) in [
-        (json!({}), Some(8000)),
+        (json!({}), Some(16000)),
         (json!({"builder-read-bar": {"state": "12000"}}), Some(12000)),
         (json!({"builder-read-bar": {"state": "0"}}), None),
-        (json!({"builder-read-bar": {"state": "big"}}), Some(8000)),
+        (json!({"builder-read-bar": {"state": "big"}}), Some(16000)),
     ] {
         let (_repo, common) = recorded("tiers-read-bar", &record);
         assert_eq!(super::read_bar(&common), bar, "{record}");

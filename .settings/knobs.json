@@ -146,10 +146,10 @@
   },
   "builder-read-bar": {
     "takes": "whole",
-    "default": "8000",
-    "sets": "the bytes of files one call of a pool builder may read, all its reads together (what its cat, nl, sed, head and tail print, or a Read, whole or by its offset and limit): over them the call is refused before it runs, naming each file's bytes and the ranged read that replaces it; a file its brief orders read whole (its Read first and REPORT lines) counts nothing; 0 refuses none",
-    "why": "8,000 bytes rests on an estimate for single whole reads: it would keep two in three of the sessions that reach the context cap under it, with half the cut read back, and a higher bar fewer. Held to a call's reads together it saves less (`docs/process/audits/builder-read-bar.md`).",
-    "place": "never moved: it was set from an estimate of what whole reads cost, and moves only on a measurement"
+    "default": "16000",
+    "sets": "the bytes of files one call of a pool builder may read, all its reads together (what its cat, nl, sed, head and tail print, or a Read, whole or by its offset and limit): over them the call is refused before it runs, naming each file's bytes and the ranged read that replaces it; a file its brief orders read whole (its Read first and REPORT lines) counts nothing; half as much again while its context is under a third of builder-context-cap; 0 refuses none",
+    "why": "Measured over 297 builders (S2538): refusing a call of 8,000 to 12,000 bytes cost more than the text it kept out, of 12,000 to 16,000 about as much, and past 16,000 a third to a half of it. The bar at 16,000 would have sent none of them past the context cap (`docs/process/audits/builder-read-bar.md`).",
+    "place": "never moved: it moves only on a measurement of what refusals cost against what they keep out"
   },
   "builder-account": {
     "takes": [

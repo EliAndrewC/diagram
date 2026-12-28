@@ -1,11 +1,21 @@
-// A builder's call whose reads of files pass the bar together (the knob `builder-read-bar`, 8,000 bytes) - a Read, what each `cat`, `nl`,
+// A builder's call whose reads of files pass the bar together (the knob `builder-read-bar`, set to 8,000 bytes here) - a Read, what each `cat`, `nl`,
 // `sed`, `head` and `tail` shows - is refused naming each file's bytes and the ranged read; a call under it, an image, a file the brief
 // orders read, a read piped on or written away, the escapes, the main session and a bar of 0 pass.
 
 use serde_json::json;
 
 use super::super::whole::{globbed, read as read_of, FILES};
-use super::{put, refusal, world, World};
+use super::{put, refusal, World};
+
+// A builder's world whose bar is 8,000 bytes, which the files of these cases are sized for.
+fn world(tag: &str, tasks: &[&str], brief: &str) -> World {
+    let w = super::world(tag, tasks, brief);
+    l7r_os::testkit::knobs::write(
+        &w.clone,
+        &json!({"builder-read-bar": {"state": "8000"}}).to_string(),
+    );
+    w
+}
 
 // A file of `lines` lines of 100 bytes each in the builder's tree, at `name`.
 fn file(w: &World, name: &str, lines: usize) -> std::path::PathBuf {
@@ -181,12 +191,12 @@ fn the_escapes_and_a_bar_of_0_pass_the_read() {
 }
 
 // Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
-// Catches an early builder refused a read three times the knob's bar holds, and a later one let through it.
+// Catches an early builder refused a read of the knob's bar and half again, and a later one let through it.
 #[test]
-fn a_builder_under_a_third_of_its_cap_reads_three_times_the_bar() {
+fn a_builder_under_a_third_of_its_cap_reads_half_as_much_again() {
     let w = world("whole-early", &["T06"], "");
-    let within = format!("cat {}", file(&w, "src/within.rs", 240).display());
-    let past = format!("cat {}", file(&w, "src/past.rs", 241).display());
+    let within = format!("cat {}", file(&w, "src/within.rs", 120).display());
+    let past = format!("cat {}", file(&w, "src/past.rs", 121).display());
     let at = |tokens: u64| {
         let own = w.base.join("s/subagents/agent-a1.jsonl");
         let row = json!({"type": "assistant", "message": {"usage": {"input_tokens": tokens}}});
@@ -196,8 +206,8 @@ fn a_builder_under_a_third_of_its_cap_reads_three_times_the_bar() {
     at(99_999);
     assert!(w.bash(&within).is_empty());
     let said = w.bash(&past);
-    let text = refusal(&said).expect("past three times the bar");
-    assert!(text.contains("reads at most 24000 bytes"), "{text}");
+    let text = refusal(&said).expect("past the bar and half again");
+    assert!(text.contains("reads at most 12000 bytes"), "{text}");
     at(100_000);
     let said = w.bash(&within);
     let text = refusal(&said).expect("a third of the cap reached");

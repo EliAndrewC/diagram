@@ -125,7 +125,7 @@ pub const START_STALL_PCT_UNREAD: u32 = 10;
 // `common`, None for no bar (0); a record that does not read is the default.
 #[must_use]
 pub fn read_bar(common: &Path) -> Option<u64> {
-    let state = value(&clone_of(common), BUILDER_READ_BAR).unwrap_or_else(|_| "8000".to_owned());
+    let state = value(&clone_of(common), BUILDER_READ_BAR).unwrap_or_else(|_| "16000".to_owned());
     state.parse::<u64>().ok().filter(|n| *n > 0)
 }
 

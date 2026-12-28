@@ -267,6 +267,14 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S2542"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "S2546"
     },
     {
@@ -487,11 +495,11 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "S2211"
+      "name": "S2536"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
-      "name": "S2536"
+      "name": "S2538"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
@@ -2992,6 +3000,58 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md",
       "name": "S2220"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/bands.py",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/bar.py",
+      "name": "S1048"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/bar.py",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/bar.py",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/cap.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/cap.py",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/results.md",
+      "name": "S1048"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/results.md",
+      "name": "S2211"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/results.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/results.md",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/results.md",
+      "name": "S2542"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/results.md",
+      "name": "S2550"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2538-read-bar/results.md",
+      "name": "S2554"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/results.md",
