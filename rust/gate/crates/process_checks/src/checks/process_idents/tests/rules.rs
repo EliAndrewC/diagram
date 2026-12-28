@@ -142,6 +142,34 @@ fn a_recorded_verdict_naming_a_rule_since_renamed_is_not_refused_and_the_citatio
     assert!(!out.stderr.contains("claims-index.json"), "{}", out.stderr);
 }
 
+// Would catch: a look's record refused for the words an agent wrote in it, a retired rule's name or its own decision's in full, so that no
+// look and no reading is filed (S2713); the same words let through in another file of that name or of that folder; or the record rewritten.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+#[test]
+fn the_words_quoted_in_a_look_s_record_are_not_asked_and_other_files_are() {
+    let root = repo("pi-rules-looks");
+    card(&root, CARD);
+    let record = format!("{DIR}/NEW_RULE/measurements/looks.jsonl");
+    let said = "{\"how\":\"rests on NEW_RULE.gone_rule, not NEW_RULE.carries\"}\n";
+    let other = format!("{DIR}/NEW_RULE/measurements/other.jsonl");
+    for at in [&record, &other, "docs/looks.jsonl"] {
+        put(&root, at, said);
+    }
+    refs(&root);
+    let out = run(&root, &[]);
+    for at in [&other, "docs/looks.jsonl"] {
+        refused(
+            &out,
+            &format!("{at}:1 names NEW_RULE.gone_rule, no rule of"),
+        );
+    }
+    assert!(!out.stderr.contains(&record), "{}", out.stderr);
+    let changed = [record.clone(), other.clone()];
+    let wrote = super::super::own_rules::settle(&root, &changed).unwrap();
+    assert_eq!(wrote, [other]);
+    assert_eq!(std::fs::read_to_string(root.join(&record)).unwrap(), said);
+}
+
 #[test]
 fn the_full_form_inside_its_own_files_is_refused_refs_json_aside() {
     let root = repo("pi-rules-own");

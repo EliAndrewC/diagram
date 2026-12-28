@@ -41,6 +41,8 @@
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",

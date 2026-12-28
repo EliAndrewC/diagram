@@ -68,7 +68,7 @@ impl Standing {
     }
 }
 
-pub(super) const RECORDS: &str = "measurements/looks.jsonl";
+pub(super) use super::super::rules::RECORDS;
 
 fn same(a: &Value, b: &Value) -> bool {
     words(a, "task") == words(b, "task") && words(a, "rule") == words(b, "rule")

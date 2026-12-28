@@ -11,7 +11,8 @@
 //
 // Not asked: the process claims' index, whose rows are recorded verdicts. Each quotes the citation it judged, by the rule's name of that day, and
 // only the next claims round writes it again, so a rule renamed would be refused where no builder may mend it. The citation itself is asked
-// where it stands.
+// where it stands. Nor the records of the looks (`looks/take.rs`), for the same reason: each quotes a figure's words and what an agent said of
+// it on its day, a rule since retired among them, and a refusal there held back every later look and reading (S2713).
 //
 // A bare name is not checked: it cannot be told from any other word in backticks. A reference that ends in a file's extension
 // (`<IDENT>.json`) is a file's name and is not read, so no rule may take such a name (`EXTENSIONS`). An old-layout ident names no rules
@@ -19,8 +20,8 @@
 
 use std::path::Path;
 
-use super::place;
 use super::refs::{Scan, FILE};
+use super::{place, DIR};
 
 // Whether `name` has the form of a rule's name.
 fn form(name: &str) -> bool {
@@ -122,6 +123,16 @@ pub(super) fn listed(known: &[&str]) -> String {
 // The recorded verdicts of the process claims, whose names of rules are not asked.
 pub(super) const VERDICTS: &str = "docs/process/claims-index.json";
 
+// The records of the looks at a decision's changes, in its directory.
+pub(super) const RECORDS: &str = "measurements/looks.jsonl";
+
+// Whether `file` is a record that quotes what was said on its day, so that no rule it names is asked: the verdicts, or a decision's looks.
+pub(super) fn quotes(file: &str) -> bool {
+    let of_looks = |f: &str| f.split_once('/').is_some_and(|(_, f)| f == RECORDS);
+    let own = file.strip_prefix(DIR).and_then(|f| f.strip_prefix('/'));
+    file == VERDICTS || own.is_some_and(of_looks)
+}
+
 // A new-layout ident's rules: its card's names, and each reference to it in the tree (`scan`'s) against them and against its own
 // directory.
 pub(super) fn check(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec<String>) {
@@ -130,7 +141,7 @@ pub(super) fn check(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
     let mut known: Vec<&str> = rules.iter().map(|(r, _)| r.as_str()).collect();
     known.sort_unstable();
     for r in scan.rules(name) {
-        if r.file == VERDICTS || r.file == format!("{own}{FILE}") {
+        if quotes(&r.file) || r.file == format!("{own}{FILE}") {
             continue;
         }
         let bare = r.rule.split_once('.').map_or("", |(_, b)| b);

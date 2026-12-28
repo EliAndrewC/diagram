@@ -141,6 +141,7 @@
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
@@ -193,6 +194,7 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/looks.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/rules.rs",
     "rust/guard/shared/lane_facts/src/machine_load.rs",
     "rust/guard/shared/lane_facts/src/machine_load/tests.rs",
     "tests/hooks/test-makefile-layout.sh"
@@ -360,11 +362,19 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2713"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "503 T71"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "503 T75"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "530 T21"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
@@ -625,6 +635,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2620"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2713"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -1163,6 +1177,10 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/looks.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/rules.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/machine_load.rs",

@@ -1,3 +1,14 @@
+## What an agent said in a look's record is quoted, not cited (2026-12-28, S2713, `process_change_looked_at`)
+
+- **Weighed**: a first attempt. An agent's reason for F530.T21's figure named a rule of `EXPEDITE_BYPASSES_FULL_GATE` since taken out, and
+  `check process-idents` refused the commit that filed it: three runs from 22:15Z failed on the same answer, with the eight changes' readings
+  and all later ones behind it. The words written another way as they are filed; the agent told to name no rule; or the record not asked.
+- **Taken**: the last. No rule named in a decision's `measurements/looks.jsonl` is asked, as none is in the recorded verdicts of the claims, and
+  `make builder-checks` does not write one bare there. The rule itself is asked where a trigger in `ident.json` names it.
+- **Rejected**: the words changed, since the record then says what the agent did not; the agent told, since one that forgets stops every look,
+  and a rule named rightly may be retired the day after. Every file under `measurements/` let off: the other records are written by hand.
+- **Reopens**: a filing of `make process-looks` refused for words that an agent or a figure wrote.
+
 ## A mean's miss is weighed by its scatter (2026-12-28, S2620, `process_change_looked_at`)
 
 - **Weighed**: a first attempt. S2620 was filed as a further attempt at `BUILDER_CONTEXT_CAP.call_reads_barred`, whose S2538 needed none:

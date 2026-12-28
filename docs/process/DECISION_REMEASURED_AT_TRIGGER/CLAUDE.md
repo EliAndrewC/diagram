@@ -31,10 +31,10 @@ Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`
     stand. A command that prints a mean over cases prints it so.
   - A figure left to a person is read by an agent (`measure-reader`), at the second and the third look, and at the first where one is
     marked `ongoing`: 8 changes at a time (GUESS), one agent after the other. It is told which card says what the figure's words mean. What
-    it finds is written into the look's record, and a miss is a miss as above. One that had nothing to count since the change stands as
-    `nothing`, neither good nor a miss, and is asked again at the next look; at the third it counts as one nobody could read. Those that
-    nobody could read are one task together. The hand-in refuses a new one with no `no_command`, the reason why
-    no command could print it: instead, name the command.
+    it finds is written into the look's record, where no rule it names is asked, and a miss is a miss as above. One that had nothing to
+    count since the change stands as `nothing`, neither good nor a miss, and is asked again at the next look; at the third it counts as
+    one nobody could read. Those that nobody could read are one task together. The hand-in refuses a new one with no `no_command`, the
+    reason why no command could print it: instead, name the command.
   - Each figure counts what is so when the look is taken. One that counts what a saved reading or results file says, or runs a script whose
     dates are fixed, gives the same number for ever: instead, name what is to be read again, or say that the dates are moved.
   - A time in a figure's words, such as the last 7 days, never reaches back past the landing: the count runs from the landing or from that

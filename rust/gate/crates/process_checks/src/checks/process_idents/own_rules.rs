@@ -3,7 +3,8 @@
 // `rules.rs` refuses the full form there, and the mend is always the same edit, so `--delta` (`make builder-checks`) makes it before it
 // judges, as it writes `refs.json`, and says which files it wrote. It writes only a file the change holds, and only a rule the card
 // names: a misspelled one needs a person, and is refused. A line holding `PROCESS:` is left as it stands, since a citation is in full
-// wherever it is, and so is a saved measurement's file, which stays as its run wrote it.
+// wherever it is, and so is a saved measurement's file, which stays as its run wrote it, and the
+// record of the looks, which quotes an agent.
 
 use std::path::Path;
 
@@ -29,7 +30,7 @@ fn bared(name: &str, known: &[(String, usize)], line: &str) -> String {
 // The decision whose own file `rel` is, where a rule of it is to stand bare there.
 fn owner(rel: &str) -> Option<&str> {
     let (name, file) = rel.strip_prefix(DIR)?.strip_prefix('/')?.split_once('/')?;
-    let asked = file != FILE && l7r_text::measurements::unit(rel).is_none();
+    let asked = file != FILE && !rules::quotes(rel) && l7r_text::measurements::unit(rel).is_none();
     (asked && crate::checks::process_coverage::ledger::ident_form(name)).then_some(name)
 }
 
