@@ -1,3 +1,12 @@
+## The designation's listing ranked the queue for one task (2026-12-28, S2718, `designated_for_a_goal`)
+
+- **Weighed**: a further attempt at the listing's time after S2698 and S2711, not enough because each mended another part of it. The ranking
+  in every listing, the one kept for the runner, or one on request.
+- **Rejected**: the kept one: under the listing's memo it could be kept with a print newer than what it read.
+- **Taken**: whether a task can start is said where `GOAL=` is given, else its name alone: a median 8.7 s to 4.2 s, five runs each of one
+  unoptimized build at load 7 to 8. The rest is S2720.
+- **Reopens**: a session that asks `GOAL=` again after most listings, to learn what can start.
+
 ## The designation's listing read plans it never used (2026-12-28, S2698, `designated_only`)
 
 - **Weighed**: a first attempt at the listing's time (3.7 to 5.0 s on a release build); S2672 mended its lock and filed this.

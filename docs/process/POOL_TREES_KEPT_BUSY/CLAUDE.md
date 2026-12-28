@@ -32,7 +32,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   stopped builder is not started again, and its tree keeps no member waiting. `LAST=` waits for the rest; the week's usage reset or `CLEAR=1` ends it.
   A task under way as its work is taken off finishes, started again where it stops short, until `DROP=` names it once more.
 - `designated_for_a_goal`: `make designate GOAL=` prints every open task whose type, title or token line serves the goal, with whether it can
-  start. Each is taken (`ADD=`) or left with a reason (`LEAVE=`), and what is neither stays in the listing. One filed later is named to the
+  start. Each is taken (`ADD=`) or left with a reason (`LEAVE=`), and what is neither stays in the listing, by name. One filed later is named to the
   session once.
 - `designated_short_said`: where fewer designated tasks can start than there are builders, the session is woken once a set of names, with the
   tasks that serve the goal and are not taken. A task done, or come in by itself, makes no new set.

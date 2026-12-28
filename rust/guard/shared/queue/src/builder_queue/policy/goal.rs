@@ -37,12 +37,21 @@ impl Serving {
     // As a reader is told it: its name, whether it can start, and the head of its title.
     #[must_use]
     pub fn said(&self) -> String {
-        let head: String = self.title.chars().take(100).collect();
         let starts = self
             .waits
             .as_ref()
             .map_or_else(|| "can start".to_owned(), |w| format!("cannot start: {w}"));
-        format!("{} ({starts}) - {head}", self.name)
+        format!("{} ({starts}) - {}", self.name, self.head())
+    }
+
+    // As a reader is told it where no ranking was asked: its name and the head of its title.
+    #[must_use]
+    pub fn named(&self) -> String {
+        format!("{} - {}", self.name, self.head())
+    }
+
+    fn head(&self) -> String {
+        self.title.chars().take(100).collect()
     }
 }
 

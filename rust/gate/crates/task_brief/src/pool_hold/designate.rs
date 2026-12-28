@@ -102,7 +102,7 @@ pub fn run(cwd: &Path, w: &Words, env: &dyn Fn(&str) -> Option<String>, utc: &st
         && named.goal.is_empty()
         && named.leave.is_empty()
     {
-        return reply(out + &listed(&p), String::new(), 0);
+        return reply(out + &listed(&p, false), String::new(), 0);
     }
     let was = designated::read(&p.common);
     let sets = !named.work.is_empty() || !named.last.is_empty();
@@ -146,13 +146,14 @@ pub fn run(cwd: &Path, w: &Words, env: &dyn Fn(&str) -> Option<String>, utc: &st
         let names = kept.join(" ");
         let _ = writeln!(out, "designate: {} under way, so in until done, started again where its builder stops short - make designate DROP=\"{names}\" once more takes it off too", kept.join(", "));
     }
+    let asked = !named.goal.is_empty();
     let all = [named.work, named.add, named.last].concat();
     logged(&p.common, utc, "set", &all);
     lifted(&p, w, &all, &mut out);
     if let Some(z) = pool_hold::paused(&p.common) {
         let _ = writeln!(out, "designate: the pool stays paused since {} ({}) - make pool-resume ends the pause and keeps the designation", z.utc, z.reason);
     }
-    reply(out + &listed(&p), String::new(), 0)
+    reply(out + &listed(&p, asked), String::new(), 0)
 }
 
 // The words of `w` as names, each one designated anew an open task or a feature there is.
@@ -364,8 +365,8 @@ fn logged(common: &Path, utc: &str, what: &str, names: &[String]) {
 }
 
 // What is designated and what is in on its account (FR-011): each open member with why, each held one with its hold's reason, what the
-// last ones wait for, and the open `[blocking]` tasks outside, which stood before.
-fn listed(p: &Pool) -> String {
+// last ones wait for, and the open `[blocking]` tasks outside, which stood before. `asked` as [`served`] takes it.
+fn listed(p: &Pool, asked: bool) -> String {
     let mut out = String::new();
     // one set and one reading of each file for all it says
     let _memo = memo::Scope::begin();
@@ -390,7 +391,7 @@ fn listed(p: &Pool) -> String {
     }
     members(p, &set, &mut out);
     if let Some(g) = &d.goal {
-        served(p, &set, g, &mut out);
+        served(p, &set, g, asked, &mut out);
     }
     out
 }
@@ -404,8 +405,9 @@ fn found_by(goal: &str) -> String {
 }
 
 // The open tasks that serve the goal `g`: how many are in `set`, each neither taken nor left yet, and each left out with why. They are named to
-// the session by this, so the runner names none of them again.
-fn served(p: &Pool, set: &Set, g: &designated::Goal, out: &mut String) {
+// the session by this, so the runner names none of them again. Whether each neither taken nor left can start is said only where `GOAL=` `asked`
+// it: that takes a ranking, half the time of a listing that is asked for far more often.
+fn served(p: &Pool, set: &Set, g: &designated::Goal, asked: bool, out: &mut String) {
     let all = goal::found(&p.clone, &g.words);
     let names: Vec<String> = all.iter().map(|s| s.name.clone()).collect();
     let taken = names.iter().filter(|n| set.takes(n, &[])).count();
@@ -418,13 +420,18 @@ fn served(p: &Pool, set: &Set, g: &designated::Goal, out: &mut String) {
     out.push_str(&found_by(&g.words));
     let mut open = goal::open_to(all, set, g);
     if !open.is_empty() {
-        // a ranking takes seconds, and only of these is it said whether they can start. Not the kept one: made under this listing's memo it
-        // could be kept with a print newer than what it read
-        open = goal::startable(open, &policy::ranked(&p.clone, ""));
-        let _ = writeln!(out, "designate: {} neither taken nor left - ADD=\"<task> ...\" takes, LEAVE=\"<task> ...: <why>\" leaves:", open.len());
+        let more = if asked {
+            // not the kept ranking: made under this listing's memo it could be kept with a print newer than what it read
+            open = goal::startable(open, &policy::ranked(&p.clone, ""));
+            String::new()
+        } else {
+            format!(", GOAL=\"{}\" says which can start", g.words)
+        };
+        let _ = writeln!(out, "designate: {} neither taken nor left - ADD=\"<task> ...\" takes, LEAVE=\"<task> ...: <why>\" leaves{more}:", open.len());
     }
     for s in open {
-        let _ = writeln!(out, "designate:   {}", s.said());
+        let line = if asked { s.said() } else { s.named() };
+        let _ = writeln!(out, "designate:   {line}");
     }
     for (n, why) in g.left.iter().filter(|(n, _)| names.contains(n)) {
         let _ = writeln!(out, "designate: left out, {n}: {why}");

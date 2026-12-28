@@ -242,7 +242,7 @@ fn a_word_that_names_nothing_is_refused_and_a_failed_write_is_said() {
 }
 
 // Would catch: a goal that sets work by itself, a task that serves it not shown, one left out with no reason, or shown as open once it was
-// taken or left.
+// taken or left; a listing that ranks unasked, or says a task can start that no ranking was asked about.
 // Asserts POOL_TREES_KEPT_BUSY.designated_for_a_goal.
 #[test]
 fn a_goal_prints_what_serves_it_to_take_or_leave() {
@@ -272,6 +272,11 @@ fn a_goal_prints_what_serves_it_to_take_or_leave() {
     assert!(set.contains("2 neither taken nor left"), "{set}");
     assert!(set.contains("found by token, saving in"));
     assert!(!set.contains("  9002 T1 (can"), "{set}");
+    assert!(set.contains("  9002 T2 (c") && !set.contains("says which can start"));
+    let plain = ask(&root, &Words::default());
+    assert!(plain.contains("leaves, GOAL=\"token savings\" says which can start:"));
+    assert!(plain.contains("  9002 T2 - "), "{plain}");
+    assert!(!plain.contains("can start)") && !plain.contains("cannot start"));
     let g = || designated::read(&common).unwrap().goal;
     assert_eq!(g().unwrap().said.len(), 3);
     for (bad, why) in [
