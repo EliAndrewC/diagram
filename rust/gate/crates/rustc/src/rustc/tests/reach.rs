@@ -510,3 +510,72 @@ fn a_change_after_a_line_that_opens_with_plus_signs_is_its_own_file_s() {
         )]
     );
 }
+
+// The tests reached in each of the crates `dirs`, in turn, for a change against HEAD.
+fn hit(root: &Path, dirs: &[&str]) -> Vec<Vec<String>> {
+    let (_, each) = own_reached(root, &manifests(root, dirs), "HEAD").unwrap();
+    each.into_iter()
+        .map(|(_, tests)| tests.into_iter().filter(|t| t.1).map(|t| t.0).collect())
+        .collect()
+}
+
+// A crate added to [`shape`]'s, or one of its own written over, building on the crates `deps` name beside it.
+fn add(root: &Path, name: &str, deps: &[&str], lib: &str) {
+    let dir = root.join(format!("rust/gate/crates/{name}"));
+    std::fs::create_dir_all(dir.join("src")).unwrap();
+    let deps: String = deps
+        .iter()
+        .map(|d| format!("{d} = {{ path = \"../{d}\" }}\n"))
+        .collect();
+    let manifest = format!("[package]\nname = \"{name}\"\n[dependencies]\n{deps}");
+    std::fs::write(dir.join("Cargo.toml"), manifest).unwrap();
+    std::fs::write(dir.join("src/lib.rs"), lib).unwrap();
+}
+
+// Two crates pass on a function of one name, the later one's a free function: a call of the earlier's method still meets it. Would
+// catch the later's word that no method call names it standing for both.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_method_is_met_beside_another_crate_s_free_function_of_its_name() {
+    let root = shape();
+    let free = "pub fn tick() -> bool {\n    plan::tick_gate(2)\n}\n";
+    add(&root, "loose", &["plan"], free);
+    let user = "#[test]\nfn ticks() {\n    assert!(land::Land.tick());\n}\n";
+    add(&root, "user", &["land", "loose"], user);
+    commit(&root);
+    edit(&root, "    x > 1\n", "    x > 2\n");
+    let dirs = ["plan", "land", "loose", "user"].map(|d| format!("gate/crates/{d}"));
+    let got = hit(&root, &dirs.each_ref().map(String::as_str));
+    assert_eq!(got[3], ["ticks"]);
+}
+
+// Two crates whose tests name each other, as a dev-dependency lets them: the one closed first is closed again once the other passes
+// more on. Would catch each crate closed once alone, in whatever order.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_crate_is_closed_again_where_one_it_names_passes_on_more_after_it() {
+    let root = shape();
+    let one =
+        "pub fn a() -> u8 {\n    1\n}\n\n#[test]\nfn of_b() {\n    assert_eq!(two::b(), 2);\n}\n";
+    let two =
+        "pub fn b() -> u8 {\n    2\n}\n\n#[test]\nfn of_a() {\n    assert_eq!(one::a(), 1);\n}\n";
+    add(&root, "one", &["two"], one);
+    add(&root, "two", &["one"], two);
+    commit(&root);
+    add(
+        &root,
+        "two",
+        &["one"],
+        &two.replace("    2\n", "    1 + 1\n"),
+    );
+    let dirs = ["gate/crates/one", "gate/crates/two"];
+    assert_eq!(hit(&root, &dirs), [vec!["of_b".to_owned()], vec![]]);
+    add(&root, "two", &["one"], two);
+    add(
+        &root,
+        "one",
+        &["two"],
+        &one.replace("    1\n", "    2 - 1\n"),
+    );
+    assert_eq!(hit(&root, &dirs), [vec![], vec!["of_a".to_owned()]]);
+}

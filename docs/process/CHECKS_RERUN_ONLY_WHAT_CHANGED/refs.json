@@ -178,6 +178,10 @@
   "names": [
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/reach.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "specs/open/standalone-tasks/measurements/2026-12-26/standalone-s1934-tier-builds/results.md"
     },
     {
@@ -187,6 +191,10 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
       "name": "S1943"
+    },
+    {
+      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
+      "name": "S2225"
     },
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",

@@ -56,8 +56,9 @@ if [ -n "$scratch" ]; then
   fi
 fi
 began=${EPOCHREALTIME/,/.}
-said=$(L7R_MEETS_STEPS="$steps" L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1 timeout "$LIMIT" "$ask" meets-staging "${1:-}" 2>&1)
+said=$(L7R_STEP_SPANS='' L7R_MEETS_STEPS="$steps" L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1 timeout "$LIMIT" "$ask" meets-staging "${1:-}" 2>&1)
 rc=$?
+[ -z "${L7R_STEP_SPANS:-}" ] || printf 'meets-staging:%s:%s:%s\n' "$began" "${EPOCHREALTIME/,/.}" "$rc" >> "$L7R_STEP_SPANS"
 case $rc in
   0 | 3) [ -z "$said" ] || printf '%s\n' "$said" >&2; exit "$rc" ;;
   124)

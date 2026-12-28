@@ -2,6 +2,7 @@
 # TOOL_RECORD: a launcher only; each ported subcommand records its own run, as the Python it replaces does
 # l7r-gate.sh <subcommand> ... - run the gate's Rust tools from this tree (feature 449 T061): built here when the sources are newer, and unlike the guards' wrapper it fails closed. A gate that
 # cannot build its tool must not pass, and a make recipe waits on the build, where a hook could not.
+BEGAN=${EPOCHREALTIME/,/.}
 set -uo pipefail
 # THE LAYOUT COMMAND RUNS THROUGH THIS WRAPPER (feature 463 T070): `l7r-gate.sh layout <name>` is how every script asks where the
 # repository's trees are (plan D2), so nothing here before the exec - nor a library it sources (`tool-source.sh`, `lld-path.sh`,
@@ -139,6 +140,24 @@ gate_program() {
   esac
 }
 SHARED=${BIN##*/} GATE_AREA= TAG=
+# started: this launcher's own time, to its exec, added to the file the caller names (`L7R_STEP_SPANS`), which it hands to the event log's
+# writer in one call; the program is told of no file
+started() {
+  [ -z "${L7R_STEP_SPANS:-}" ] || printf 'tool-start:%s:%s:0:%s\n' "$BEGAN" "${EPOCHREALTIME/,/.}" "$SHARED" >> "$L7R_STEP_SPANS"
+  unset L7R_STEP_SPANS
+}
+# THE BUILD THERE IS, HANDED ON (S2225): `L7R_GATE_AS_BUILT=<path>` names what an earlier print-fresh call answered for this tree, and this
+# call runs it unasked. Which build answers is told by a walk of the tree's sources, most of a start's time, and one make builder-checks
+# asked it nine times for one answer. A path to another program, or to none, asks as a plain 1 does, and so does whatever the program
+# starts, since that may be another tree's launcher.
+case ${L7R_GATE_AS_BUILT:-} in */*)
+  handed=$L7R_GATE_AS_BUILT; L7R_GATE_AS_BUILT=1
+  if [ "${handed##*/}" = "$SHARED" ] && [ -x "$handed" ] && [ -z "${L7R_GATE_PRINT_FRESH:-}" ]; then
+    L7R_GATE_BUILD=; [ -r "$handed.build.json" ] && L7R_GATE_BUILD=$(< "$handed.build.json")
+    export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_STARTED="$handed"
+    started; exec "$handed" "$@"
+  fi ;;
+esac
 # gate_area <verb>: BIN, PKG, TAG and SOURCES made the program of <verb>'s area, where it has one
 gate_area() {
   gate_program "$1"
@@ -171,7 +190,7 @@ run_shared() {
   [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN" ${TOOLS_OWED:+owed}; exit 0; }
   L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(< "$TOOLS_BIN.build.json")
   export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_STARTED="$TOOLS_BIN"
-  exec "$TOOLS_BIN" "$@"
+  started; exec "$TOOLS_BIN" "$@"
 }
 # A SCRATCH TREE OF THE TOOLS NEVER COMPILES (494 T70): a tree named `l7r-*` under a git directory (a filing's
 # `.git/l7r-file-staged-<pid>`, a landing's `<its git directory>/l7r-rows-filed`) is made and removed inside one command, so it has no
@@ -395,7 +414,7 @@ run_it() {
   if [ -n "${L7R_GATE_PRINT_FRESH:-}" ]; then [ "$RUN" = "$BIN" ] && stale && exit 1; printf '%s\n' "$RUN"; exit 0; fi
   export L7R_GATE_TREE="$TREE"  # the gate's own tree (closing list, review state), which a fixture repository it runs in lacks
   export L7R_GATE_STARTED="$RUN"
-  exec "$RUN" "$@"
+  started; exec "$RUN" "$@"
 }
 case ${L7R_GATE_FRESH:-} in
   "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}"/good.*/"${BIN##*/}")
@@ -421,7 +440,7 @@ if { [ -n "${L7R_GATE_AS_BUILT:-}" ] || { [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -
     [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
     L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)
     export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_STARTED="$TOOLS_BIN"
-    exec "$TOOLS_BIN" "$@"
+    started; exec "$TOOLS_BIN" "$@"
   fi
   L7R_GATE_STALE_OK=1  # PROCESS: NONE - the arm below that runs a stale build, taken
 fi

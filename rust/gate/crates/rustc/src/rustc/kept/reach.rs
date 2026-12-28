@@ -28,8 +28,9 @@
 // A changed test is reached itself, and a changed helper or item of a test module (a module path holding `tests`) reaches the tests that
 // use it; neither passes to another crate, as none calls them.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -284,7 +285,7 @@ struct Said {
     words: BTreeSet<String>,
     calls: BTreeSet<String>,
     through: BTreeMap<String, BTreeSet<String>>,
-    called: Vec<Call>,
+    called: BTreeSet<Call>,
 }
 
 // One call as written: its path's segments before the name (none for a bare call), or a method's.
@@ -295,111 +296,105 @@ enum Call {
     Path(Vec<String>, String),
 }
 
-// The segments of the path ending at `end` of `chars` (just past the name's `::`): each word before a `::`, outermost first; a
-// segment that is no word (`T<u8>::x`) is `<`.
-fn segments(chars: &[char], end: usize) -> Vec<String> {
+// Is `c` a character of a word?
+fn ident(c: char) -> bool {
+    c.is_alphanumeric() || c == '_'
+}
+
+// The segments of the path that `text` ends in, its last `::` included: each word before a `::`, outermost first; a segment that is no
+// word (`T<u8>::x`) is `<`.
+fn segments(mut text: &str) -> Vec<String> {
     let mut segs = Vec::new();
-    let mut at = end;
-    while at >= 2 && chars[at - 2..at] == [':', ':'] {
-        let Some(word) = word_before(chars, at - 2) else {
+    while let Some(rest) = text.strip_suffix("::") {
+        let Some(word) = word_before(rest) else {
             segs.push("<".to_owned());
             break;
         };
-        at -= 2 + word.chars().count();
-        segs.push(word);
+        text = &rest[..rest.len() - word.len()];
+        segs.push(word.to_owned());
     }
     segs.reverse();
     segs
 }
 
-// The word ending just before `end` of `chars`, where one does.
-fn word_before(chars: &[char], end: usize) -> Option<String> {
-    let ident = |c: &char| c.is_alphanumeric() || *c == '_';
-    let start = chars[..end]
-        .iter()
-        .rposition(|c| !ident(c))
-        .map_or(0, |p| p + 1);
-    (start < end).then(|| chars[start..end].iter().collect())
+// The word `text` ends in, where it ends in one.
+fn word_before(text: &str) -> Option<&str> {
+    let word = &text[text.trim_end_matches(ident).len()..];
+    (!word.is_empty()).then_some(word)
+}
+
+// `word` put in `set`, copied only where it is new there: a body says most of its words many times.
+fn put(set: &mut BTreeSet<String>, word: &str) {
+    if !set.contains(word) {
+        set.insert(word.to_owned());
+    }
 }
 
 impl Said {
     fn of(lines: &[String]) -> Self {
         let mut said = Said::default();
         for line in lines {
-            let chars: Vec<char> = line.chars().collect();
-            let mut i = 0;
-            while i < chars.len() {
-                if !(chars[i].is_alphanumeric() || chars[i] == '_') {
-                    i += 1;
-                    continue;
-                }
-                let start = i;
-                while i < chars.len() && (chars[i].is_alphanumeric() || chars[i] == '_') {
-                    i += 1;
-                }
-                let word: String = chars[start..i].iter().collect();
-                let after: String = chars[i..].iter().collect::<String>();
-                let after = after.trim_start();
-                let before = &chars[..start];
-                if after.starts_with('(') || after.starts_with("::<") {
-                    said.calls.insert(word.clone());
-                    said.called.push(if before.ends_with(&['.']) {
-                        Call::Method(word.clone())
-                    } else if before.ends_with(&[':', ':']) {
-                        Call::Path(segments(&chars, start), word.clone())
-                    } else {
-                        Call::Bare(word.clone())
-                    });
-                }
-                let by = if before.ends_with(&['.']) {
-                    Some(".".to_owned())
-                } else if before.ends_with(&[':', ':']) {
-                    word_before(chars.as_slice(), start - 2)
-                } else {
-                    None
-                };
-                if let Some(by) = by {
-                    said.through.entry(word.clone()).or_default().insert(by);
-                }
-                said.words.insert(word);
+            let mut at = 0;
+            while let Some(start) = line[at..].find(ident).map(|n| at + n) {
+                let end = line[start..]
+                    .find(|c| !ident(c))
+                    .map_or(line.len(), |n| start + n);
+                said.word(&line[..start], &line[start..end], line[end..].trim_start());
+                at = end;
             }
         }
         said
     }
 
-    // Does this body reach one of `names` of a kind - a function called, an item named - where `outside`, for another crate's names,
-    // limits it to those met through a path naming that crate (`quals`), a method, or an import from it: for an item any word of a
-    // `use` naming that crate (`imported`), for a function a call its own module's `use` resolves into that crate (`called`).
-    fn reaches(&self, names: &BTreeMap<String, Kind>, outside: Option<Outside>) -> bool {
-        names.iter().any(|(name, kind)| {
-            let met = if kind.func {
-                self.calls.contains(name)
+    // One word of a line, between the text `before` it and the text `after` it.
+    fn word(&mut self, before: &str, word: &str, after: &str) {
+        put(&mut self.words, word);
+        let method = before.ends_with('.');
+        let path = before.strip_suffix("::");
+        if after.starts_with('(') || after.starts_with("::<") {
+            put(&mut self.calls, word);
+            let name = word.to_owned();
+            self.called.insert(if method {
+                Call::Method(name)
+            } else if path.is_some() {
+                Call::Path(segments(before), name)
             } else {
-                self.words.contains(name)
-            };
-            let Some(Outside {
-                quals,
-                imported,
-                called,
-                named_by,
-            }) = outside
-            else {
-                return met;
-            };
-            // a passed function by the words naming where it is, an item by any word its crate is named by
-            let words = named_by.get(name).unwrap_or(quals);
-            let by_path = met
-                && self
-                    .through
-                    .get(name)
-                    .is_some_and(|by| by.contains(".") && !kind.selfless || !by.is_disjoint(words));
-            by_path
-                || if kind.func {
-                    called.get(name).is_some_and(|w| !w.is_disjoint(words))
-                } else {
-                    met && imported.contains(name)
-                }
-        })
+                Call::Bare(name)
+            });
+        }
+        if let Some(by) = method.then_some(".").or_else(|| word_before(path?)) {
+            put(self.through.entry(word.to_owned()).or_default(), by);
+        }
+    }
+
+    // Does this body meet the name `name` that a crate it builds on passes to it - a function called, an item named: through a path
+    // naming that crate (`quals`), a method, or an import from it - for an item any word of a `use` naming that crate (`imported`), for
+    // a function a call its own module's `use` resolves into that crate (`called`).
+    fn meets(&self, (name, kind): (&String, &Kind), outside: Outside) -> bool {
+        let Outside {
+            quals,
+            imported,
+            called,
+            named_by,
+        } = outside;
+        let met = if kind.func {
+            self.calls.contains(name)
+        } else {
+            self.words.contains(name)
+        };
+        // a passed function by the words naming where it is, an item by any word its crate is named by
+        let words = named_by.get(name).unwrap_or(quals);
+        let by_path = met
+            && self
+                .through
+                .get(name)
+                .is_some_and(|by| by.contains(".") && !kind.selfless || !by.is_disjoint(words));
+        by_path
+            || if kind.func {
+                called.get(name).is_some_and(|w| !w.is_disjoint(words))
+            } else {
+                met && imported.contains(name)
+            }
     }
 }
 
@@ -643,9 +638,11 @@ impl Unit {
 
     // The functions and items reached in this crate: from its own changed functions `seed` and items `items`, closed over its own
     // functions and items by the calls each resolves to (`scope.rs`) and by the reached items each names, and from the names `passed` to
-    // it by the crates it builds on, met only through a path naming one of them (`quals`), a method or an import from one of them.
+    // it by the crates it builds on, met only through a path naming one of them (`quals`), a method or an import from one of them. Each
+    // round asks only the functions that `index` finds for what the round before added.
     fn close(
         &self,
+        index: &Index,
         (seed, items): (&BTreeSet<Id>, &BTreeMap<String, Kind>),
         (passed, named_by, quals): Passed<'_>,
     ) -> BTreeSet<Id> {
@@ -656,37 +653,114 @@ impl Unit {
             .flatten()
             .cloned()
             .collect();
+        let meets = |i: usize, passed: (&String, &Kind)| {
+            let called = &self.fns[i].outside;
+            let outside = Outside {
+                quals,
+                imported: &imported,
+                called,
+                named_by,
+            };
+            self.fns[i].said.meets(passed, outside)
+        };
+        let mut met: BTreeSet<usize> = passed
+            .iter()
+            .flat_map(|p| {
+                let may = of(&index.saying, p.0).chain(of(&index.importing, p.0));
+                may.filter(move |i| meets(*i, p))
+            })
+            .collect();
         let mut own = seed.clone();
-        // the names each round asks of a function are those the round before added: an older one it does not name already
-        let (mut items, mut passed, none) = (items.clone(), passed, BTreeMap::new());
+        let mut new: Vec<&Id> = seed.iter().collect();
+        let mut named: Vec<&String> = items.keys().collect();
         loop {
-            let grew: Vec<&Fn> = self
-                .fns
-                .iter()
-                .filter(|f| {
-                    !own.contains(&f.id)
-                        && (!f.callees.is_disjoint(&own)
-                            || f.said.reaches(&items, None)
-                            || f.said.reaches(
-                                passed,
-                                Some(Outside {
-                                    quals,
-                                    imported: &imported,
-                                    called: &f.outside,
-                                    named_by,
-                                }),
-                            ))
-                })
-                .collect();
+            met.extend(new.iter().flat_map(|id| of(&index.callers, *id)));
+            met.extend(named.iter().flat_map(|n| of(&index.saying, *n)));
+            let met = std::mem::take(&mut met).into_iter().map(|i| &self.fns[i]);
+            let grew: Vec<&Fn> = met.filter(|f| !own.contains(&f.id)).collect();
             if grew.is_empty() {
                 return own;
             }
-            let named = grew.iter().filter(|f| f.item);
-            items = named.map(|f| (f.id.1.clone(), Kind::default())).collect();
-            passed = &none;
-            own.extend(grew.into_iter().map(|f| f.id.clone()));
+            named = grew.iter().filter(|f| f.item).map(|f| &f.id.1).collect();
+            new = grew.iter().map(|f| &f.id).collect();
+            own.extend(new.iter().map(|id| (*id).clone()));
         }
     }
+
+    // What the crate passes to those built on it: its reached `pub` functions and items (`got` the reached) and the `changed` names
+    // another crate can name, and the words each function is named by. A name passes as selfless only where every reached function bearing
+    // it takes no `self`, named by the words of where each such function is.
+    fn passes_on(
+        &self,
+        got: &BTreeSet<Id>,
+        changed: &BTreeMap<String, Kind>,
+    ) -> (BTreeMap<String, Kind>, BTreeMap<String, BTreeSet<String>>) {
+        let mut on: BTreeMap<String, Kind> = BTreeMap::new();
+        let mut by: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        let passes = |f: &&Fn| f.public && got.contains(&f.id) && !in_tests(&f.id.0);
+        for f in self.fns.iter().filter(passes).filter(|f| !f.item) {
+            let words = by.entry(f.id.1.clone()).or_default();
+            let path = f.id.0.split("::").filter(|s| !s.is_empty());
+            words.extend(path.map(str::to_owned));
+            words.extend(self.names.iter().cloned());
+            let was = on.entry(f.id.1.clone()).or_insert(Kind {
+                public: true,
+                func: true,
+                selfless: true,
+            });
+            was.selfless &= !f.receiver;
+        }
+        let items_on = self.fns.iter().filter(passes).filter(|f| f.item);
+        on.extend(items_on.map(|f| (f.id.1.clone(), Kind::default())));
+        let changed = changed.iter().filter(|(_, kind)| kind.public);
+        on.extend(changed.map(|(name, kind)| (name.clone(), *kind)));
+        (on, by)
+    }
+}
+
+// Where in a crate's functions and items (`Unit::fns`) to look for what reaches a thing: those calling a function of the crate, those
+// holding a word, and those whose calls a `use` gives another crate's name.
+#[derive(Default)]
+struct Index<'a> {
+    callers: HashMap<&'a Id, Vec<usize>>,
+    saying: HashMap<&'a String, Vec<usize>>,
+    importing: HashMap<&'a String, Vec<usize>>,
+}
+
+// The places an index holds under `key`.
+fn of<'i, K: std::hash::Hash + Eq>(
+    index: &'i HashMap<&K, Vec<usize>>,
+    key: &K,
+) -> impl Iterator<Item = usize> + 'i {
+    index.get(key).into_iter().flatten().copied()
+}
+
+impl<'a> Index<'a> {
+    fn new(unit: &'a Unit) -> Self {
+        let mut index = Index::default();
+        for (i, f) in unit.fns.iter().enumerate() {
+            for id in &f.callees {
+                index.callers.entry(id).or_default().push(i);
+            }
+            for word in &f.said.words {
+                index.saying.entry(word).or_default().push(i);
+            }
+            for name in f.outside.keys() {
+                index.importing.entry(name).or_default().push(i);
+            }
+        }
+        index
+    }
+}
+
+// The names several crates pass on, together: one that any of them passes as a method's may be met by a method call.
+fn joint<'a>(passed: impl Iterator<Item = &'a BTreeMap<String, Kind>>) -> BTreeMap<String, Kind> {
+    let mut all: BTreeMap<String, Kind> = BTreeMap::new();
+    for (name, kind) in passed.flatten() {
+        let selfless = all.get(name).is_none_or(|was| was.selfless) && kind.selfless;
+        all.insert(name.clone(), Kind { selfless, ..*kind });
+    }
+    all
 }
 
 // The words naming where each function the crates `ups` pass on is, every crate's joined.
@@ -702,6 +776,33 @@ fn named_by_of(
             .extend(words.iter().cloned());
     }
     named_by
+}
+
+// How many crates are read at once, and no more than the machine has processors for.
+// PROCESS: GUESS - a third of the machine's processors, as other builders' checks run beside this one
+const AT_ONCE: usize = 8;
+
+// `each` of the numbers below `count`, several at once, in order.
+fn side_by_side<T: Send>(count: usize, each: impl std::ops::Fn(usize) -> T + Sync) -> Vec<T> {
+    let threads = std::thread::available_parallelism().map_or(1, usize::from);
+    let next = AtomicUsize::new(0);
+    let took = || {
+        std::iter::repeat_with(|| next.fetch_add(1, Ordering::Relaxed))
+            .take_while(|k| *k < count)
+            .map(|k| (k, each(k)))
+            .collect::<Vec<_>>()
+    };
+    let mut done: Vec<(usize, T)> = std::thread::scope(|s| {
+        let running: Vec<_> = (0..threads.min(AT_ONCE).min(count))
+            .map(|_| s.spawn(took))
+            .collect();
+        let ended = running.into_iter().map(|t| t.join());
+        ended
+            .flat_map(|t| t.expect("a crate's reading ends"))
+            .collect()
+    });
+    done.sort_by_key(|(k, _)| *k);
+    done.into_iter().map(|(_, t)| t).collect()
 }
 
 // The changed names, and each crate's every test with whether it is reached.
@@ -726,70 +827,42 @@ pub(in super::super) fn own(root: &Path, named: &[PathBuf], base: &str) -> Resul
         .map(|(n, k)| (n.clone(), *k))
         .collect();
     let quals: Vec<BTreeSet<String>> = named.iter().map(|m| quals_of(m)).collect();
-    let units: Vec<Unit> = named
-        .iter()
-        .enumerate()
-        .map(|(k, m)| {
-            let ups: Vec<usize> = super::depended(root, m, named)
-                .into_iter()
-                .filter_map(|d| named.iter().position(|a| a == d))
-                .collect();
-            let upstream = ups.iter().flat_map(|u| quals[*u].iter().cloned()).collect();
-            Unit::of(m, ups, quals[k].clone(), &upstream)
-        })
-        .collect();
+    let units = side_by_side(named.len(), |k| {
+        let m = &named[k];
+        let ups: Vec<usize> = super::depended(root, m, named)
+            .into_iter()
+            .filter_map(|d| named.iter().position(|a| a == d))
+            .collect();
+        let upstream = ups.iter().flat_map(|u| quals[*u].iter().cloned()).collect();
+        Unit::of(m, ups, quals[k].clone(), &upstream)
+    });
+    let indexes: Vec<Index> = units.iter().map(Index::new).collect();
     let mut passed: Vec<BTreeMap<String, Kind>> = vec![BTreeMap::new(); units.len()];
     let mut passed_by: Vec<BTreeMap<String, BTreeSet<String>>> = vec![BTreeMap::new(); units.len()];
     let mut reach: Vec<BTreeSet<Id>> = vec![BTreeSet::new(); units.len()];
-    // every crate closed again until none passes on more; a run has few crates and a chain of them is no longer than their number, so
-    // this ends soon
-    loop {
-        let mut moved = false;
-        for (k, unit) in units.iter().enumerate() {
-            let upstream: BTreeMap<String, Kind> =
-                unit.ups.iter().flat_map(|u| passed[*u].clone()).collect();
-            let named_by = named_by_of(&unit.ups, &passed_by);
-            let quals: BTreeSet<String> = unit
-                .ups
-                .iter()
-                .flat_map(|u| units[*u].quals.iter().cloned())
-                .collect();
-            let got = unit.close((&changed_fns[k], &items), (&upstream, &named_by, &quals));
-            // a name passes as selfless only where every reached function bearing it takes no `self`, named by the words of where each
-            // such function is
-            let mut on: BTreeMap<String, Kind> = BTreeMap::new();
-            let mut by: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-            let passes = |f: &&Fn| f.public && got.contains(&f.id) && !in_tests(&f.id.0);
-            for f in unit.fns.iter().filter(passes).filter(|f| !f.item) {
-                let words = by.entry(f.id.1.clone()).or_default();
-                words.extend(
-                    f.id.0
-                        .split("::")
-                        .filter(|s| !s.is_empty())
-                        .map(str::to_owned),
-                );
-                words.extend(unit.names.iter().cloned());
-                let was = on.entry(f.id.1.clone()).or_insert(Kind {
-                    public: true,
-                    func: true,
-                    selfless: true,
-                });
-                was.selfless &= !f.receiver;
+    // each crate closed after those it builds on, all of which its `ups` hold, so it comes after any with fewer; and closed again only
+    // where one of them passes on more after it, as two crates can that name each other
+    let mut order: Vec<usize> = (0..units.len()).collect();
+    order.sort_by_key(|k| units[*k].ups.len());
+    let mut owed = vec![true; units.len()];
+    while let Some(k) = order.iter().copied().find(|k| owed[*k]) {
+        owed[k] = false;
+        let unit = &units[k];
+        let upstream = joint(unit.ups.iter().map(|u| &passed[*u]));
+        let named_by = named_by_of(&unit.ups, &passed_by);
+        let quals: BTreeSet<String> = unit
+            .ups
+            .iter()
+            .flat_map(|u| units[*u].quals.iter().cloned())
+            .collect();
+        let from = (&upstream, &named_by, &quals);
+        let got = unit.close(&indexes[k], (&changed_fns[k], &items), from);
+        let (on, by) = unit.passes_on(&got, &changed);
+        if got != reach[k] || on.keys().ne(passed[k].keys()) {
+            (reach[k], passed[k], passed_by[k]) = (got, on, by);
+            for (other, owed) in units.iter().zip(&mut owed) {
+                *owed |= other.ups.contains(&k);
             }
-            let items_on = unit.fns.iter().filter(passes).filter(|f| f.item);
-            on.extend(items_on.map(|f| (f.id.1.clone(), Kind::default())));
-            on.extend(
-                changed
-                    .iter()
-                    .filter(|(_, kind)| kind.public)
-                    .map(|(name, kind)| (name.clone(), *kind)),
-            );
-            if got != reach[k] || on.keys().ne(passed[k].keys()) {
-                (reach[k], passed[k], passed_by[k], moved) = (got, on, by, true);
-            }
-        }
-        if !moved {
-            break;
         }
     }
     let each = named

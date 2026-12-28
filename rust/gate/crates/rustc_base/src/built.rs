@@ -1,6 +1,7 @@
 // What a crate is built from, read of the manifests of a checkout, and whether a set of files holds any of what its tests rest on.
 
-use std::path::{Path, PathBuf};
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Component, Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -48,23 +49,50 @@ pub fn relative(to: &Path, base: &Path) -> String {
         .join("/")
 }
 
+// The crates' places in `all` by their directories.
+fn places(all: &[PathBuf]) -> BTreeMap<&Path, usize> {
+    all.iter()
+        .enumerate()
+        .filter_map(|(i, m)| Some((m.parent()?, i)))
+        .collect()
+}
+
+// The places in `all` of the crates that a manifest's `text`, in directory `dir`, names by path as [`relative`] writes one, in order.
+// Each path the text holds is looked up in `places`; trying every crate's path against the text of every manifest on the way took 70 ms
+// for each crate asked about, which a run over many crates paid several times over for each.
+fn named_in(text: &str, dir: &Path, places: &BTreeMap<&Path, usize>) -> BTreeSet<usize> {
+    text.split('"')
+        .filter(|said| !said.contains('\n'))
+        .filter_map(|said| {
+            let mut to = dir.to_path_buf();
+            for part in Path::new(said).components() {
+                if part == Component::ParentDir {
+                    to.pop();
+                } else {
+                    to.push(part);
+                }
+            }
+            let place = places.get(to.as_path())?;
+            (relative(&to, dir) == said).then_some(*place)
+        })
+        .collect()
+}
+
 // The crates of `all` that `manifest` builds from by path, and those they build from: a dependency's dependency's edit changes this
 // crate's build too.
 #[must_use]
 pub fn depended<'a>(root: &Path, manifest: &Path, all: &'a [PathBuf]) -> Vec<&'a PathBuf> {
+    let places = places(all);
     let mut found: Vec<&PathBuf> = Vec::new();
     let mut todo = vec![manifest.to_path_buf()];
     while let Some(at) = todo.pop() {
         let text = std::fs::read_to_string(&at).unwrap_or_default();
         let parent = at.parent().unwrap_or(root);
-        for m in all {
-            if m.as_path() != manifest
-                && !found.contains(&m)
-                && text.contains(&format!(
-                    "\"{}\"",
-                    relative(m.parent().unwrap_or(root), parent)
-                ))
-            {
+        for m in named_in(&text, parent, &places)
+            .into_iter()
+            .map(|i| &all[i])
+        {
+            if m.as_path() != manifest && !found.contains(&m) {
                 found.push(m);
                 todo.push(m.clone());
             }
@@ -89,14 +117,10 @@ pub fn built_from(root: &Path, manifest: &Path, all: &[PathBuf], dev: bool) -> V
         .map(|l| format!("{l}\n"))
         .collect();
     let dir = manifest.parent().unwrap_or(root);
-    all.iter()
+    named_in(&named, dir, &places(all))
+        .into_iter()
+        .map(|i| &all[i])
         .filter(|m| m.as_path() != manifest)
-        .filter(|m| {
-            named.contains(&format!(
-                "\"{}\"",
-                relative(m.parent().unwrap_or(root), dir)
-            ))
-        })
         .cloned()
         .collect()
 }

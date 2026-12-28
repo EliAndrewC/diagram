@@ -208,7 +208,9 @@ echo "case 9: make builder-checks compiles nothing past a quick check's red (497
 Q="$T/q"; mkdir -p "$Q/scripts/gates"; makefile_copy "$SRC" "$Q"; cp "$SRC/scripts/gates/"{builder-green,meets-staging}.sh "$Q/scripts/gates/"
 cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
-[ -z "\${L7R_GATE_PRINT_FRESH:-}" ] || { cat "$T/ran" 2>/dev/null; exit 0; }
+[ -z "\${L7R_GATE_PRINT_FRESH:-}" ] || { echo "\$1" >> "$T/there"; cat "$T/ran" 2>/dev/null; exit 0; }
+[ "\$1 \${2:-}" != "measure event-log" ] || { echo "\$*" >> "$T/told"; exit 0; }
+[ "\$1" != check ] || echo "\${L7R_GATE_AS_BUILT:-}" >> "$T/handed"
 [ "\$1" != meets-staging ] || { echo "\$*" >> "$T/met"; [ ! -e "\$L7R_MEETS_STEPS" ] || echo "\$EPOCHREALTIME a slow step" >> "\$L7R_MEETS_STEPS"; echo "the conflict"; exit "\$(cat "$T/meets" 2>/dev/null || echo 0)"; }
 [ "\$1" != escape ] || { grep -q ' '; exit; }
 case \$1 in rust | check) ;; *) exit 0 ;; esac
@@ -241,6 +243,15 @@ for red in "rust format" "check spec-lint" "check md-size" "check comment-form";
   steps code "1 $red"
   ok "$red red alone: the same" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK" ] && stops'
 done
+# S2225: which build answers is asked once a program and handed on, and the time between the checks told to the event log in one call.
+# Would catch a check that asks again, and a step of the recipe that nothing logs.
+echo "$T/some/l7r-gate" > "$T/ran"; rm -f "$T/there" "$T/handed" "$T/told"; steps code ''; rm "$T/ran"
+ok "the build that answers is asked once, and handed to every check" \
+   '[ "$RC" = 0 ] && [ "$(paste -sd, "$T/there")" = rust,check ] && [ "$(sort -u "$T/handed")" = "$T/some/l7r-gate" ]'
+ok "the steps between them are logged in one call" \
+   '[ "$(wc -l < "$T/told")" = 1 ] && grep -q -- "--make builder-checks meets-staging:.* green-tree:" "$T/told"'
+rm -f "$T/told"; steps code '1 check md-size'
+ok "...a red run's too, its exit kept" '[ "$RC" != 0 ] && [ "$(wc -l < "$T/told")" = 1 ]'
 # S156: the test run reads the tree beside those checks, and afresh where they wrote a list
 steps code ''
 ok "green: the test run started beside them is told to go on" '[ "$RC" = 0 ] && [ "$(cat "$T/word")" = go ]'

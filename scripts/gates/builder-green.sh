@@ -22,6 +22,7 @@
 # PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 set -euo pipefail
 CAP=20000  # PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
+began=${EPOCHREALTIME/,/.}
 KEEP=50  # PROCESS: GUESS - the greens a tree's record holds, the oldest dropped
 top=$(git rev-parse --show-toplevel)
 dir=$(git rev-parse --absolute-git-dir)
@@ -34,6 +35,8 @@ tree() (
   export GIT_INDEX_FILE=$index
   git -C "$top" add -A -- . ':(exclude).scratch' ':(exclude,glob)*.out'
   git -C "$top" write-tree
+  # its own time, for the caller's one call of the event log's writer
+  [ -z "${L7R_STEP_SPANS:-}" ] || printf 'green-tree:%s:%s:0\n' "$began" "${EPOCHREALTIME/,/.}" >> "$L7R_STEP_SPANS"
 )
 
 keep() {
@@ -61,13 +64,13 @@ same() {
 case ${1:-} in
   tree) tree ;;
   record)
-    began=$2
+    held=$2
     shift 2
     now=$(tree)
-    moved=$(git -C "$top" diff --name-only --no-renames "$began" "$now" -- . ':(exclude)rust/Cargo.lock')
+    moved=$(git -C "$top" diff --name-only --no-renames "$held" "$now" -- . ':(exclude)rust/Cargo.lock')
     if [ -n "$moved" ] && ! grep -qvE '^(specs|docs)/' <<< "$moved"; then
       [ "${1:-}" != --tests ] || shift
-      [ $# -eq 0 ] || keep "$began --tests $*"
+      [ $# -eq 0 ] || keep "$held --tests $*"
       printf 'builder-green: green, and only documents moved while the checks ran:\n%s\n' "$moved" >&2
       exit 3
     fi

@@ -126,3 +126,11 @@
 - **Rejected**: `readers` named for the two programs that declare the whole tree: each has one test, so naming it runs no less.
 - **Reopens**: a red at the landing's gate in a test that promotion had passed on a standing program, in more than 1 of the last 50 landed
   batches (a GUESS), or a day in which more than a tenth of such runs go red and are built after all (a GUESS; the `test-standing` lines).
+
+## A method met beside another crate's function of its name (2026-12-28, S2225)
+
+- **Weighed**: two crates passing on functions of one name: the later one's word that no method call names it standing for both, as it was,
+  against a method call meeting the name where either is a method.
+- **Taken**: the second, `builder_runs_reached_tests` served and unchanged. A test calling the earlier crate's method was not picked, seen red
+  in `rust/gate/crates/rustc/src/rustc/tests/reach.rs` on the old code.
+- **Reopens**: a promotion red on a test that reaches a builder's change and was not picked for it.

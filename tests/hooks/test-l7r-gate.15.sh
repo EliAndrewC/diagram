@@ -109,6 +109,14 @@ until_there "$TMP/began.v17"; tree
 is "as built, develop's build compiling: the newest kept build its HEAD holds, at once" "ended develop v11 l7r-gate x" \
   "$(at9 "$TMP/a17" L7R_GATE_AS_BUILT=1; ended9 $AT9) $(cat "$TMP/a17")"
 is "...nothing waited for" 0 "$(wc -c < "$TMP/a17.err")"
+# THE BUILD HANDED ON (S2225): the path an earlier call answered is run unasked, the sources not walked. Would catch it asked again, a
+# path to another program or to none believed, and the path handed on to whatever the program starts.
+mkdir "$TMP/handed"; printf '#!/usr/bin/env bash\necho "handed $* ${L7R_GATE_AS_BUILT:-} ${L7R_STEP_SPANS:-none}"\n' > "$TMP/handed/l7r-gate"; chmod +x "$TMP/handed/l7r-gate"
+handed17() { local p=$1; shift; L7R_GATE_AS_BUILT="$p" L7R_STEP_SPANS="$TMP/spans" L7R_GATE_TARGET="$TMP/b1-target" slots9 "$L/scripts/gates/l7r-gate.sh" "$@"; }
+is "as built, a build handed on: that one, the program told only that it is as built" "handed x 1 none" "$(handed17 "$TMP/handed/l7r-gate" x)"
+is "...its start logged to the caller's file" 1 "$(grep -cE '^tool-start:[0-9.]+:[0-9.]+:0:l7r-gate$' "$TMP/spans")"
+is "...another program asked for: its own is looked for" "develop v11 l7r-rust y" "$(handed17 "$TMP/handed/l7r-gate" rust y)"
+is "...a path to none: the same, and each start logged" "develop v11 l7r-gate x 3" "$(handed17 "$TMP/gone/l7r-gate" x) $(wc -l < "$TMP/spans")"
 mkdir "$TMP/hid"; mv "$TOOLS"/good* "$TMP/hid/"  # beside a kept build no call waits
 at9 "$TMP/b17" L7R_TOOL_PHASE_GATE="$TMP/phase-gate"; said "waiting for the shared build of develop's tools" "$TMP/b17.err" > /dev/null
 : > "$TMP/go.v17"

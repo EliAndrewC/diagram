@@ -590,3 +590,15 @@ fn a_git_that_cannot_start_is_said() {
     let why = super::git_lines(Path::new("/no/such/tree"), &["status"]).unwrap_err();
     assert!(why.starts_with("git status: "), "{why}");
 }
+
+// A problem's own fix command names no file of the work. Would catch every stale row of the baseline laid to an edit of the launcher,
+// and an edit of the launcher let off a problem that is its own.
+#[test]
+fn the_command_that_mends_a_problem_is_no_file_it_names() {
+    let launcher = ["scripts/gates/l7r-gate.sh".to_owned()];
+    let row = "b.jsonl lists rust/a.rs A (4), no longer found - drop it: scripts/gates/l7r-gate.sh check process-idents --prune";
+    assert!(!super::named(row, &launcher));
+    assert!(super::named(row, &["rust/a.rs".to_owned()]));
+    let own = "scripts/gates/l7r-gate.sh:3: the setting A (4) cites no process decision";
+    assert!(super::named(own, &launcher));
+}

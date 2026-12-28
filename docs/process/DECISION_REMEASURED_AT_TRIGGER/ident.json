@@ -36,6 +36,7 @@
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::the_two_declarations_are_each_required_and_checked_apart", "why": "an ident's files, label, declarations and citations, which are other checks of the same tool"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::a_self_assessment_checklist_declared_wants_its_file", "why": "an ident's files, label, declarations and citations, which are other checks of the same tool"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::a_citation_of_no_ident_is_refused_and_a_quoted_one_is_none", "why": "an ident's files, label, declarations and citations, which are other checks of the same tool"},
+    {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::the_command_that_mends_a_problem_is_no_file_it_names", "why": "which problems are laid to a builder's own files, which is another part of the same tool"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::a_bad_argument_is_a_usage_error", "why": "the command's own errors, plumbing"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs::a_git_that_cannot_start_is_said", "why": "the command's own errors, plumbing"}
   ]

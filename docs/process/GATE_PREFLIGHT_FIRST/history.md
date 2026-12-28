@@ -203,3 +203,17 @@
   and of the baseline's, its features' task lines. Validation still judges the whole tree.
 - **Rejected**: a kept answer: it would hide the reading that could not matter, and S1111 weighs it for the whole-tree form.
 - **Reopens**: a problem of a builder's own files first named at promotion.
+
+## The pick of the tests, and which build answers (2026-12-28, S2225)
+
+- **Weighed**: a further attempt after S156, S2202 and S1975, not enough because other: the first set the pick beside the cheap checks and
+  left its work as it was, the second cut one check, the third a part of the launcher's start but not its walk of the sources. Asking only
+  what each round added, against a kept reading of each crate; the build that answers asked once a run, against a quicker walk.
+- **Taken**: the first of each, `builder_checks_cheap_first` served and unchanged. One change over 46 crates was picked for in 4.5 s where the
+  same build of the program took 47 to 53, the tests picked alike on four changes; a start of the launcher takes 1 ms where it took 150 to
+  190 (observed 2026-12-28, method: timers in the pick, and the launcher's own spans). The steps between the checks are logged now
+  (`tool-start`, `green-tree`, `meets-staging`).
+- **Measurements**: 46.8 of the 67 minutes S2225 was filed on were one pick during which no tree of the machine logged anything:
+  the machine stood still.
+- **Rejected**: a kept reading: it wants a key and a place for what is now read in under two seconds.
+- **Reopens**: picks of 13 crates or more at 5 s or above in the mean of a week.

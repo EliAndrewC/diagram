@@ -388,8 +388,10 @@ fn run_target(root: &Path, target: &str) -> Option<String> {
 // the ident: the hand-in writes it wherever the work names the ident, so another task's red of that ident would otherwise be laid
 // to this work. A directory there of no ident's form (`process-idents/`, `measurement/`) holds pages, and its name is a common word of
 // the problems' own fix commands (`check process-idents --prune`): it is named by its path alone, as a misnamed ident's problem does.
+// The command a problem gives as its fix names no file of the work: an edit of the launcher was laid every stale row of the baseline.
 #[must_use]
 pub fn named(problem: &str, delta: &[String]) -> bool {
+    let problem = &problem.replace("scripts/gates/l7r-gate.sh check ", "check ");
     // a match whole: no part of a longer name on either side - a sentence's closing period is no part of a path (`rust/a.rs.`),
     // a further extension is (`rust/a.rs.bak`)
     let whole = |word: &str, part: fn(char) -> bool| {
