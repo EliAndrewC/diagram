@@ -232,6 +232,8 @@
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
@@ -918,6 +920,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.standing_red_told_with_fix"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/history.md",

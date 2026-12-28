@@ -84,7 +84,31 @@
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "S2395"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "S2414"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
       "name": "S2458"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "S2460"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "S2497"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "S2503"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "S2517"
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
@@ -152,7 +176,15 @@
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
-      "name": "S2197"
+      "name": "S2460"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
+      "name": "S2465"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
+      "name": "S2517"
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/measurements/looks.jsonl",

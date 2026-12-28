@@ -107,3 +107,21 @@
 - **Weighed**: that promotion's own route has pushed nothing since 2026-12-26: 9 tries of 9 refused over one commit that does not apply to `main`.
   The road taken out went to the same `main` with the same kind of patch, and is no stand-in for it. S2458 is to mend it.
 - **Reopens**: a `[blocking]` fix of tests or scripts that `main` needed before its promotion, and `make develop-fix` could not serve.
+
+## What the command cannot end is not counted against it (2026-12-28, S2517)
+
+- **Weighed**: a further attempt after S2197, not enough because other: its figure `works` counted every stop whose mend stood on `staging`, also those where
+  `develop` held no fault. It read 199 minutes, from check-4454 (08:46Z) to 12:05Z. Four batches in a row were red there, each for a fault that a
+  waiting change had brought: `develop` passed every check it was asked (the `probe` and `asked-develop` lines of `lane.jsonl`). The mends
+  c32f547a34, 58d20fc5f7, d7896cc644 and 4a899feaed also conflict with that hour's `develop`, 421c003918, if only in their records (`git merge-tree`).
+  Of the 20 snapshots red from 2026-12-27T23:32Z to 2026-12-28T16:02Z, `develop` was red too in two, check-4440 and check-4441, and moved 53
+  minutes after the second began. Two more, check-4460 and check-4462, were judged by an old list in `develop`'s build (S2460): the first moved `develop`
+  after 54 minutes; the second had 115 failed tests beside it, and its stop, begun at 13:39Z, was open at 16:02Z.
+- **Taken**: `mends_what_stops_it` says which faults it is for. S2517's trigger takes the place of S2197's, its `works` counting the stops the command can end.
+- **Taken**: the 199 minutes themselves are left to others. They went to the searches: S2395 (landed on `staging`) shortens the runs of check-4457, S2503 ends a run
+  once its red is mended, S2414 would let `develop` take a green part of a batch, and S2497 has a standstill told until it ends. All were filed before this
+  task. A stop over 60 minutes of any cause is still a miss of S2460's `works` in `RED_CHARGED_TO_ITS_CAUSE`.
+- **Weighed**: that the command had not been used once. For the case it does serve and nobody saw, `develop`'s own build at fault, S2460 has the
+  runner name it, filled in (`RED_CHARGED_TO_ITS_CAUSE.standing_red_told_with_fix`).
+- **Rejected**: the runner putting each mend onto `develop` by itself: in these four it had nothing to put there.
+- **Reopens**: a stop over 60 minutes whose fault `develop` held, its fix on `staging`, and the command not run.

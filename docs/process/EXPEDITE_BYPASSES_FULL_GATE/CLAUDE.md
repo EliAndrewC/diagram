@@ -6,6 +6,8 @@ Rules:
   fails by chance, or a plain bug. The session then puts it onto `develop` by `make develop-fix`, asking nobody. The lane's log must show
   the stop: a red run of each batch named, or `develop` not moved for 30 minutes (a GUESS) with a change waiting. Any other change takes
   its turn, a session's own call that it is urgent included.
+  It is for a fault that `develop` itself holds, in its code or in its build of the tools, which judges each batch. A red that a change
+  still waiting brought has nothing on `develop` to mend: its mend goes in with the next batch.
 - `develop_tests_first`: the fix goes in alone, after its own tests, run afresh, and every check promotion runs. Its own
   tests are those of the crates (`CRATE=`) or, for a fix in no crate, of the hook suites (`SUITE=`) that cover it. A
   red moves nothing: mend the fix, hand it in and run the command again.
