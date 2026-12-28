@@ -107,6 +107,7 @@
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/audits/builder-effort.md",
     "docs/process/audits/usage-log-sweep.md",
     "docs/process/measurement/part-2.md",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs",
@@ -411,6 +412,26 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/ttl.py",
       "name": "S2536"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/read.py",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/read.py",
+      "name": "S2548"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/results.md",
+      "name": "docs/process/audits/builder-effort.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/results.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/results.md",
+      "name": "S2548"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",

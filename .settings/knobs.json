@@ -161,6 +161,18 @@
     "sets": "the account the lane's runner starts a builder on: the logged-in account (inherit), or that person's API key and workspace from ~/.config/l7r/builder-keys.env, passed over for the other key once its month-to-date spend reaches its budget less the margin, and no builder started once every key's has (julie, eli)",
     "place": "never moved: it names whose account pays for the builders, which is the GM's to say"
   },
+  "builder-effort": {
+    "takes": [
+      "session",
+      "low",
+      "medium",
+      "by-turns"
+    ],
+    "default": "by-turns",
+    "sets": "the effort the lane's runner starts a run-list builder at: what the user's settings file says (session), low or medium for all, or a trial of the two (by-turns): a task whose first id is odd at low, one whose id is even at medium, its later builders at the same; a builder that mends a red is always at the user's",
+    "why": "On trial from S2548: whether a finished task costs less at low effort, its second builders and its reds at promotion counted (`docs/process/audits/builder-effort.md`). To end the trial at once: `session`.",
+    "place": "never moved: the trial runs inside the value by-turns, the two arms side by side, so no before and after judges it; S2560 reads the trial and sets the value that stands"
+  },
   "embed-places": {
     "takes": "count",
     "default": "1",

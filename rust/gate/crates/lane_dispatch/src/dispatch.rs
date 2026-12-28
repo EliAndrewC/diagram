@@ -31,6 +31,7 @@ pub mod alone;
 pub mod builder;
 pub mod capped;
 pub mod disk;
+pub mod effort;
 pub mod finished;
 pub mod git_cleanup;
 pub mod reap;

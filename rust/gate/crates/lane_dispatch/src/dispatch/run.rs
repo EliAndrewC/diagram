@@ -70,7 +70,7 @@ use serde_json::{json, Value};
 
 use super::builder::{brief_as, command, FIELD};
 use super::reap::not_before;
-use super::{cache_flags, outputs};
+use super::{cache_flags, effort, outputs};
 use crate::{log, moves};
 
 // The move a run-list dispatch logs; `make builder-brief` refuses a hand brief of its task while its builder lives.
@@ -415,6 +415,12 @@ fn started(
     let mark = marker(name);
     let mut argv = command(program);
     argv.extend(cache_flags(env("HOME").as_deref(), &tree, false));
+    let effort = effort::of(common, name);
+    argv.extend(
+        effort
+            .iter()
+            .flat_map(|e| ["--effort".to_owned(), (*e).to_owned()]),
+    );
     let fed = format!("{}{then}", prompt(&block, name));
     // launched under the pool's turn, refused where a live builder the runner launched works the tree
     let go = || super::alone::start(common, &tree, &mark, &argv, (&fed, &account));
@@ -432,6 +438,9 @@ fn started(
     };
     let report = report_of(common, &block).map(|p| p.to_string_lossy().into_owned());
     let mut mv = json!({"move": DISPATCHED, "task": name, "pid": sent.pid, "agent_log": sent.log.to_string_lossy(), FIELD: tree.to_string_lossy(), "marker": mark, "report": report, "cmd": cmd});
+    if let Some(e) = effort {
+        mv[effort::FIELD] = json!(e);
+    }
     if let Some(one) = env(super::account::ONE) {
         mv[super::account::FIELD] = json!(one);
     }
