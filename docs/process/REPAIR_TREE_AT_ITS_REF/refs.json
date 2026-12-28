@@ -196,6 +196,10 @@
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/looks.jsonl",
+      "name": "S1059"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/looks.jsonl",
       "name": "S1207"
     },
     {
@@ -208,7 +212,19 @@
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/looks.jsonl",
+      "name": "S1997"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/looks.jsonl",
+      "name": "S2134"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/looks.jsonl",
       "name": "S2303"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/looks.jsonl",
+      "name": "S2638"
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/results/2026-12-25T07-21-08Z/counts.tsv",
