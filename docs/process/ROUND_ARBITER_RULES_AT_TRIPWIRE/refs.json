@@ -1244,11 +1244,19 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
+      "name": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/2026-12-28/s139-notices/count.py"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
       "name": "specs/open"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
       "name": "S132"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
+      "name": "S139"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",

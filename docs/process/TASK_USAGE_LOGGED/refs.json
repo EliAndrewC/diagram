@@ -113,6 +113,7 @@
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/audits/builder-effort.md",
     "docs/process/audits/usage-log-sweep.md",

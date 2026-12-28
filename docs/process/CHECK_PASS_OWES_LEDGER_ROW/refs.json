@@ -176,6 +176,7 @@
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/03.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TASK_USAGE_LOGGED/history.md",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
@@ -604,6 +605,10 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/looks.jsonl",
       "name": ".tooling/logs/review-ledger"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/looks.jsonl",
+      "name": "S139"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/looks.jsonl",
