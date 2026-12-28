@@ -101,6 +101,7 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
 - **The link in place of a moved folder is checked in** (FR-027), where he asked for links "not checked into source control": the session's
   change to his words, for his aim, and the coordinating session tells him so.
 - The whole-folder moves are taken out of phase 2's low priority (FR-001), on his asking on 2026-12-25 whether they could go now.
+- His word of 2026-12-25, 9:27 PM, is read as ending phase 2's low priority from then on (FR-001).
 - The names left to the plan: the `mode_a` crate's new one, the home of the live logs, and the folder the scripts' Markdown goes to.
 
 ## Review history
@@ -126,3 +127,5 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
   settled by T72; closed tasks listed as startable; S1767 missing from FR-013), applied, with the aside.
 - 2026-12-25, round 2: FAITHFUL.
 - 2026-12-25, the Makefile's split moved out to S1813, round 1: FAITHFUL.
+- 2026-12-27, the order-of-work amendment (SC-009, FR-001), round 1: CHANGES REQUIRED, 2 items (user story 5 kept old order; the plan's
+  low priority without end), applied, with the aside.
