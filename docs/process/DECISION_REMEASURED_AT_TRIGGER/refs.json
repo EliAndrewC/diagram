@@ -148,6 +148,7 @@
     "docs/process/NO_POLLING/refs.json",
     "docs/process/NO_POLLING/self-assessment.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
@@ -843,6 +844,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
     },
     {
       "file": "docs/process/process-idents/part-1.md",
