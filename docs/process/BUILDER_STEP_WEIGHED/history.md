@@ -121,3 +121,13 @@
 - **Rejected**: those five by the runs' own lines. The lines began on 2026-12-28 at 07:08Z, and no call since has ended at a load under 22.
 - **Weighed**: `minutes_day` and `runs_day` are whole calls of 2026-12-26 still. No whole day has the lines yet, and none of these commands is past `PAST` times its row by it. S2509 does it.
 - **Reopens**: a reader of the event logs that gives a call to one command by a way of its own, or a command that `last-run.sh` holds and that writes no lines.
+
+## 2026-12-28: three refused steps that no open task acted on (S2507)
+
+- **Weighed**: a further attempt after S2445, not enough because other: its command places only a task the row names, and these rows named a closed one or none.
+  After S2256 too, not enough because nothing enforced the rule: S2274 and S2278 changed the steps and closed with the rows unread. **The cause**: a task
+  that acts on a refused step may close with the refusal standing.
+- **Taken**: by `refused_taken_out_next`, unchanged: `rust format` names S2501 and `rust comments` S2502, both refused again on S2274's answers.
+- **Taken**: `make wait-reply` read again on what S2278 left, a single wait just before the hand-in. Its row states a busy day, 2026-12-26, from before S2278.
+- **Rejected**: a check at the tick that a refused step's task leaves no refusal standing. `steps-refused-a-day-on` tells of such a step a day later.
+- **Reopens**: a task closed with a refused row naming it, told of by that figure.

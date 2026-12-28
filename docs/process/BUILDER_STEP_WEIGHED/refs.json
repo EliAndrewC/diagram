@@ -15,6 +15,10 @@
     },
     {
       "file": "docs/process/builder-step-checklist.md",
+      "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.refused_taken_out_next -->"
+    },
+    {
+      "file": "docs/process/builder-step-checklist.md",
       "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->"
     },
     {
@@ -380,6 +384,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2279"
     },
     {
@@ -456,6 +464,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2445"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2454"
     },
     {
@@ -465,6 +477,18 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2474"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2501"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2502"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2507"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -789,6 +813,18 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2454"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2501"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2502"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2507"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -1323,6 +1359,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/refs.json",
       "rule": "BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "docs/process/builder-step-checklist.md",
+      "rule": "BUILDER_STEP_WEIGHED.refused_taken_out_next"
     },
     {
       "file": "docs/process/builder-step-checklist.md",

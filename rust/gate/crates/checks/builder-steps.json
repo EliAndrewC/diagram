@@ -81,7 +81,7 @@
       "step": "builder-checks: rust comments",
       "does": "tells a change of comments alone from one of code, only where CRATE= is given",
       "catches": "a compile for a change that needs none",
-      "seen": "not counted: the step stood before this list",
+      "seen": "it can have spared a compile in at most 6 of 1,178 runs on 2026-12-26, 0 of 306 on 2026-12-27 and 4 of 699 on 2026-12-28 to about 15:25Z (its second reader's count, S2507)",
       "minutes_day": 4.0,
       "gb_min_day": 0,
       "gb_min_measured": 1.1,
@@ -89,7 +89,7 @@
       "waited": "not measured",
       "measured": "2026-12-28 to 14:50Z, by the clock: 5.9 minutes over the 671 runs given CRATE=; the 517 runs given none, 4.4 minutes more, ask it no longer (S2274). minutes_day is 2026-12-27's 4.0, since a refused row that states more stops every promotion",
       "later": "Promotion compiles anyway: what is spared is the builder's own compile, on the GM's words of 2026-12-15, so only the builder's run can ask it. The test run cannot ask it for itself: starting that run may compile the tree's own l7r-rust, which a change of comments is not to do.",
-      "approved": "refused by its first reader (S2256) and narrowed by S2274 to the runs that would compile; the new answers wait for a reader",
+      "approved": "refused by its first reader (S2256), and again on S2274's answers by a second (a7c23f8a4fce64514, 2026-12-28); S2502 takes the step out",
       "logged": [
         "builder-checks:comments"
       ],
@@ -100,8 +100,9 @@
         "verdict": "refuse",
         "by": "a7c23f8a4fce64514",
         "on": "2026-12-28",
-        "key": "cc04d033a19bd55c"
-      }
+        "key": "d2048d255d47b32b"
+      },
+      "task": "S2502"
     },
     {
       "step": "builder-checks: rust format",
@@ -114,7 +115,7 @@
       "waited": "not measured",
       "measured": "2026-12-28 to 14:50Z, by the clock from a run's first format line to its last: 5.0 minutes over 671 runs, some 8 a day; the 19.1 before added up crates formatted side by side (S2274). gb_min_day is 2026-12-22's",
       "later": "The commit hook and validation could format. But the 39 runs would each have waited for a slot, 17 s in the mean, and compiled, 9 s at the median when red: about 17 minutes against 5. The hook skips the texts this found formatted, so it would pay for them.",
-      "approved": "refused by its first reader (S2256) on minutes since cut and summed twice; kept by S2274 on these, which wait for a reader",
+      "approved": "refused by its first reader (S2256), and again on S2274's answers by a second (a7c23f8a4fce64514, 2026-12-28); S2501 finds and cuts the 2.0 s a run it spends before it formats, or takes the step out",
       "logged": [
         "builder-checks:format"
       ],
@@ -125,8 +126,9 @@
         "verdict": "refuse",
         "by": "a7c23f8a4fce64514",
         "on": "2026-12-28",
-        "key": "351ace11eeb88dd0"
-      }
+        "key": "80acbb73b6a504dc"
+      },
+      "task": "S2501"
     },
     {
       "step": "builder-checks: check md-size",
@@ -1609,16 +1611,16 @@
     },
     {
       "step": "make wait-reply",
-      "does": "waits for a review's reply",
-      "catches": "a wait longer than the reply took",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 58.6,
-      "gb_min_day": 7.5,
-      "runs_day": 44,
+      "does": "waits for the plan review's reply, once, with nothing left but the hand-in; under `timeout 5` it is a look between two steps",
+      "catches": "a builder that sleeps past the reply, or hands in or ends its turn before the verdict its hand-in asks for",
+      "seen": "48 of 151 plan reviews to 2026-12-12 were slept past by a fixed sleep, 4,636 s idle, a median of 116 s each (477 T407, docs/process/NO_POLLING/history.md). Of the 208 waits of 2026-12-26 and 27 whose verdict could be read, 81 ended BLOCKED (docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2278-review-waits/results.md)",
+      "minutes_day": 598.5,
+      "gb_min_day": 65.0,
+      "runs_day": 498,
       "waited": "blocking",
-      "measured": "2026-12-22, the 44 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22). 44 runs. Left at that day, since this step was refused and a refused row that states more stops every promotion: 598.5 min and 65.0 GB-min over 498 runs on 2026-12-26 (S2084)",
-      "later": "The verdict is needed only at the hand-in, so one read just before make builder-done would do, with a wait only if it is still owed. Lost: a BLOCKED is learned later, after more has been built on the plan.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2278 acts on (S2256)",
+      "measured": "2026-12-26, 498 runs of every builder together, from the event log (S2084). It is a high day from before S2278: 83 of the 127 waits that ended CLEAR on 2026-12-26 and 27 had no work left beside them, the review having been sent last, and the other 44 had work that could have gone on. S2278 has the brief name the review before the work and the wait made once, last; no builder but one had such a brief by 2026-12-28 16:20Z, so what it saves is not measured. Its looks take plan-review-min of make pace-report again, 2.2 minutes a task before and at most 1.5 wanted. The minutes are the reviewer's own time",
+      "later": "The hand-in asks for a CLEAR, and after it the builder and its tree are gone: a BLOCKED learned at promotion would need a fresh builder. The first reader's place for it, one read just before the hand-in with a wait only if the verdict is still owed, is what S2278 made of it. Without the command the wait remains, with nothing to end it as the reply lands: a bare sleep is refused (rust/guard/builders/src/guards/builder_confine_hooks/sleep.rs).",
+      "approved": "it stood before this list and its first reader refused it (S2256), since builders were told to repeat it until the reply came; S2278 made it a single wait at the end. The wait itself follows from the GM, 2026-12-23 (RN-243), that the plan is reviewed while the builder builds",
       "logged": [
         "make wait-reply"
       ],
@@ -1626,12 +1628,11 @@
       "should": 0.2,
       "should_sum": "make and a start 0.12, one file's size asked 80 times in 160 s 0.03, the reply read and saved 0.05; the wait uses no processor (GUESS from measured parts, S2311, 2026-12-28; takes: its start, by hand)",
       "takes": 0.95,
-      "task": "S2278",
       "judged": {
-        "verdict": "refuse",
-        "by": "a57186d92c607c715",
+        "verdict": "adopt",
+        "by": "a13fedaa891f86fe4",
         "on": "2026-12-28",
-        "key": "8c477ea87374c223"
+        "key": "169a650ff9028936"
       }
     },
     {

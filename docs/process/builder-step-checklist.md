@@ -46,6 +46,7 @@ The author does not. The lane's runner starts the `builder-step-check` agent on 
 `make builder-step-judged STEP="<step>" VERDICT=adopt|refuse BY=<the agent's id>`; the coordinating session does so where promotion says
 nobody was asked. Changing an answer afterward asks for a new verdict.
 
+<!-- PROCESS: BUILDER_STEP_WEIGHED.refused_taken_out_next -->
 A step that stood before the list is judged the same way, with its measured minutes and reds beside the row. Refused, it runs on until a
 task of its own takes it out or moves it. The row's `task` names that task, and the verdict's command puts it next (`refused_taken_out_next`).
 

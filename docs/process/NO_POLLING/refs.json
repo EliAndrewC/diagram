@@ -241,6 +241,7 @@
     "docs/process/efficiency-tooling/part-4.md",
     "docs/process/iteration-loop.md",
     "docs/process/procedures/process-decision-conversion.md",
+    "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
     "rust/gate/crates/checks/src/checks/audit_register/tests/landing.rs",
     "rust/gate/crates/checks/src/checks/audit_register/tests/measurement.rs",
