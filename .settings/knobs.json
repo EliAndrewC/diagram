@@ -1,9 +1,9 @@
 {
   "check-tier-checks": {
     "takes": "targets",
-    "default": "rust-changed lint-changed hooks-changed",
+    "default": "rust-changed hooks-changed",
     "sets": "the make targets the correctness tier runs over staging before develop moves, in order",
-    "why": "lint-changed is clippy over the delta's own crates; its red is reported and ejects no change (`REPORTED` in `rust/gate/crates/lane_tier/src/snapshot.rs`)",
+    "why": "the changed crates' tests and the changed hooks' own suites, the GM's rulings (`docs/process/CHECK_RUN_AT_LATEST_STAGE`, `correctness_at_promotion`); no lint, whose place is validation; a `lint-changed` set here is reported and ejects no change (`REPORTED` in `rust/gate/crates/lane_tier/src/snapshot.rs`)",
     "place": "general"
   },
   "check-tier-wait-s": {

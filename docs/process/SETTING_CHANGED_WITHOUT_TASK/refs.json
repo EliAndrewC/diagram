@@ -136,6 +136,8 @@
     ".settings/sheets/builders-light.md",
     ".settings/sheets/general.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -588,6 +590,10 @@
     {
       "file": ".settings/sheets/general.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",

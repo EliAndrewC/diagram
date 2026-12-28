@@ -95,3 +95,15 @@
   a compile, 9 s at the median when red: about 17 minutes. Its row asks for a reader again.
 - **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s2274-four-steps/results.md`.
 - **Reopens**: the format above 15 minutes a day by the clock, or its red runs under 10 a day (both GUESSES).
+
+## The changed hooks' suites go back to promotion (2026-12-28, S1686)
+
+- **Weighed**: the setting left at `rust-changed` alone, where a hold of 2026-12-21 over two suites red in promotion's own tree had put it
+  until 501 T01 landed; or the suites put back. And the default, which still named the lint taken out on 2026-12-05.
+- **Rejected**: leaving it: 501 T01 landed (3c2b9842e6) and nothing put the suites back. No ruling asks for the hold, and with validation
+  forming no batch either, suites stood red on `develop` unseen: three mended by S1933, five by S1977, found only by running them all.
+- **Taken**: the default of `check-tier-checks` is `rust-changed hooks-changed`, as `correctness_at_promotion` and `lint_at_validation` say,
+  so a setting put back or a lost record gives them. The standing value is changed by `make tiers SET=`, never by a task's commit
+  (`SETTING_CHANGED_WITHOUT_TASK.set_without_a_task`).
+- **Reopens**: suites red at promotion for its own surroundings and not for a change, again: mend those suites, and end any hold with
+  the command that lifts it named in the task it waits for.

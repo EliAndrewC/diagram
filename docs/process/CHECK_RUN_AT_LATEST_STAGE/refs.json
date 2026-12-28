@@ -100,9 +100,14 @@
     {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier, CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     }
   ],
   "named_by": [
+    ".settings/knobs.json",
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2208-promotion-reds/results.md",
@@ -118,6 +123,7 @@
     "docs/process/GATE_PREFLIGHT_FIRST/history/03.md",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
@@ -132,6 +138,7 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/history/03.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/history/01.md",
@@ -161,6 +168,7 @@
     "rust/gate/crates/lane_tier/src/snapshot.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/base_lint.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/reported.rs",
+    "rust/gate/crates/lane_tier/src/tiers/tests.rs",
     "rust/gate/crates/rustc/src/rustc/changed.rs",
     "rust/gate/crates/rustc/src/rustc/changed/callers.rs",
     "rust/gate/crates/rustc/src/rustc/comments.rs",
@@ -170,6 +178,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/red_beside.rs",
     "scripts/gates/builder-green.sh",
     "scripts/make/builder-checks.mk",
+    "scripts/make/hooks.mk",
     "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
@@ -203,6 +212,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S1686"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S1747"
     },
     {
@@ -216,6 +229,14 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S1831"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S1933"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S1977"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -260,6 +281,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "496 T35"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "501 T01"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -403,7 +428,19 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S1686"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S1808"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S1933"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S1977"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
@@ -952,6 +989,10 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
     },
     {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c2.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
     },
@@ -1056,6 +1097,14 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/tiers/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/tiers/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/changed.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
     },
@@ -1130,6 +1179,10 @@
     {
       "file": "scripts/make/builder-checks.mk",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     },
     {
       "file": "tests/hooks/test-makefile-layout.sh",

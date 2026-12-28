@@ -49,7 +49,7 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
     assert_eq!(
         read,
         [
-            "rust-changed lint-changed hooks-changed",
+            "rust-changed hooks-changed",
             "0",
             "0",
             "develop-to-main",
@@ -124,7 +124,7 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
     assert_eq!(seconds(&common, LAND_TIER_WAIT_S), Ok(0));
     assert_eq!(
         targets(&common, CHECK_TIER_CHECKS).unwrap(),
-        ["rust-changed", "lint-changed", "hooks-changed"]
+        ["rust-changed", "hooks-changed"]
     );
     // a record that holds other switches and none of the knobs: the same
     write(
@@ -278,7 +278,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     assert_eq!(
         lines[1],
-        "  check-tier-checks  rust-changed lint-changed hooks-changed (default)"
+        "  check-tier-checks  rust-changed hooks-changed (default)"
     );
 }
 

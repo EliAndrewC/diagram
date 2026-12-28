@@ -152,12 +152,14 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
     );
 }
 
-// The correctness tier lints its delta's own crates, so that a lint red, which it reports and never ejects, is named before the
-// develop-to-main batch meets it at the landing. Every target of `check-tier-checks`' default is a rule of the real Makefile, a
-// lint among them, and `make check-tier lint-changed` runs `l7r-gate rust lint --own develop` - the changed crates' own lint, the
-// crates built on them not linted - and nothing else.
+// Catches a default that would leave promotion without the changed hooks' suites, or bring the lint back to it, wherever the setting is
+// put back to its default or its record lost: the default is the changed crates' tests and the changed hooks' suites, no lint, and each is
+// a rule of the real Makefile. A `lint-changed` set there still runs `l7r-gate rust lint --own develop` - the changed crates' own lint,
+// the crates built on them not linted - and nothing else.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.lint_at_validation.
 #[test]
-fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
+fn the_correctness_tier_s_default_is_the_changed_crates_tests_and_the_changed_hooks_suites() {
     use l7r_lane::tiers::CHECK_TIER_CHECKS;
     use l7r_lane_facts::knobs::knob;
     let dir = made("lane-check-tier-lint");
@@ -185,7 +187,7 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     };
     let default = knob(root, CHECK_TIER_CHECKS).unwrap().default;
     let targets: Vec<&str> = default.split(' ').collect();
-    assert!(targets.contains(&"lint-changed"), "{default}");
+    assert_eq!(targets, ["rust-changed", "hooks-changed"]);
     // one start for them all: a target with no rule is named by `make` itself
     let dry = make(&[&["-n", "check-tier"][..], &targets].concat());
     let (code, err) = (dry.status.code(), String::from_utf8_lossy(&dry.stderr));

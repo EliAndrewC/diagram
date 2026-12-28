@@ -9,9 +9,8 @@ runs it once for a batch. The price, accepted, is that some faults live on `deve
   standards and stops nobody from using the code; a failing test may. A crate is tested for its own changed inputs, and a hook's suite for
   its own source. A test that reads the whole tree declares it, and so is picked. Whether a builder step was weighed is no question of
   correctness; why it is asked there is that rule's own, in its decision's `why.md`.
-  - The code falls short: `check-tier-checks` has named `rust-changed` alone since 2026-12-21, so no hook's suite runs at promotion. It was
-    held out over reds laid to promotion's environment until a repair of them landed. It has landed, and the
-    suites have not been put back since (history.md).
+  - The setting that names promotion's checks is `check-tier-checks`, its default these two. From 2026-12-21 it named the crates' tests
+    alone, and suites fell behind their hooks on `develop` unseen until they were run by hand (history.md).
 - **`callers_at_promotion`: the record then showed it.** On 2026-12-26 three changes broke four crates they had not touched, and promotion
   stood still at each while its cause was looked for. The GM had put these crates off to validation "unless" such a precedent came. What it
   lets through: a crate that meets the change through a third crate's unchanged function, or a method whose body alone moved.
@@ -21,8 +20,7 @@ runs it once for a batch. The price, accepted, is that some faults live on `deve
   the change on `develop`.
 - **`lint_at_validation`: a lint red holds up nobody there.** A round more on the way to `main` stops no other task, where a lint in the
   builder is paid for by each one. A repair of a lint red lints because that is what it was sent to mend.
-  - The knob's built-in default still names `lint-changed`; the setting that stands leaves it out. Were it named again, its red would be
-    reported and put no change out.
+  - The setting's default names no lint either. Were `lint-changed` set there, its red would be reported and put no change out.
 - **`comments_compile_nothing`: the compile can wait for validation.** A comment changes no program. What it can break is a lint that reads
   comments or a test written inside one, and validation runs both. Documentation comments are let through like any other, since they are most
   of the citations and the ones that made a builder compile. A setting is code because the tools are configured by it. Unsure is code,
