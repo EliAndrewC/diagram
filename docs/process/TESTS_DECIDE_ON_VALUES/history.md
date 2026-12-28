@@ -127,3 +127,14 @@
 - **Taken**: `make test-times CRATE="<dir> ..." GIT=1` prints the list's rows by the count promotion makes, whole crates.
 - **Rejected**: the number raised, or a row added for each new module: the list would grow, and the next two changes meet the same red.
 - **Reopens**: a crate's task open for a week while the crate's count climbs, which would say that filing alone does not hold the rule.
+
+## The list of modules past the cap made by a count of whole crates (2026-12-28, S2463)
+
+- **Weighed**: a further attempt after S2301 and S2415, not enough because the first list was made otherwise than by the count, and
+  left ten modules out, while a row stayed when its module was mended (S2412). The cause: the list was not made by the count that judges by
+  it. That count run once over every crate, or the list left to promotion's filings, which tell of a module past its row and never of a row too high.
+- **Taken**: `real_git_tests_kept_few`, unchanged. `make test-times GIT=1` (S2428) over the 98 crates: no module is missing, and two rows went, of
+  modules with 5: `hand_in::staging::tests::e2e` of `land_hand_in` and `run::snapshot::tests` of `lane_snapshot`, each held to 5 from now on.
+- **Rejected**: the row of `lane_flow` cut to its fullest module's 21: it stands for every module of a crate whose tests are whole batches.
+- **Rejected**: a row too high told by each whole run: two in the 16 rows of a day's many mends do not pay for one more line in promotion.
+- **Reopens**: two or more rows found above their count at a look.

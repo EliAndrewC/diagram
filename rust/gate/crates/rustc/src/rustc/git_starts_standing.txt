@@ -6,11 +6,9 @@
 rust/gate/crates/lane_flow * 99
 rust/gate/crates/checks checks::file_scale::tests 6
 rust/gate/crates/land_carry carry::tests::e2e 7
-rust/gate/crates/land_hand_in hand_in::staging::tests::e2e 6
 rust/gate/crates/lane_dispatch dispatch::run::several::tests 6
 rust/gate/crates/lane_dispatch review::tests 9
 rust/gate/crates/lane_snapshot run::snapshot::alone::tests 7
-rust/gate/crates/lane_snapshot run::snapshot::tests 7
 rust/gate/crates/plan plan::record::tests 6
 rust/gate/crates/plan plan::record::tests::accept 8
 rust/gate/crates/rustc rustc::tests::shared 14
