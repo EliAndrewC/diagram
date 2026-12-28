@@ -479,6 +479,14 @@ fn the_runner_does_not_idle_out_while_a_repair_builder_it_started_runs() {
         .env(ENV, "check-7-r1")
         .spawn()
         .unwrap();
+    // `spawn` can return before the kernel shows the new program's environment, by which the runner knows its builder (S1873)
+    let (ten, step) = (
+        std::time::Duration::from_secs(10),
+        std::time::Duration::from_millis(5),
+    );
+    assert!(l7r_base::poll::until(ten, step, || {
+        l7r_lane_facts::agent::lives(Path::new("/proc"), u64::from(builder.id()), "check-7-r1")
+    }));
     let owed = json!({"tier": TIER, "id": "check-7", "repair": "r1", "line": "lane: red", MOVED: true, PID: builder.id(), LOG: "out.log", crate::dispatch::builder::FIELD: "/pool/t5"});
     crate::log::append(&w.common, "2026-12-03T10:00:00Z", "owed", &owed).unwrap();
     let env = |k: &str| Some(if k == "LANE_IDLE_S" { "10" } else { "5" }.to_owned());

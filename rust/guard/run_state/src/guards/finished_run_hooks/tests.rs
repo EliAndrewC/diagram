@@ -787,7 +787,8 @@ mod ended;
 mod quiet;
 mod runner;
 
-// The idle check's table is the machine's own: a process this test starts is found in it by its command line.
+// The idle check's table is the machine's own: a process this test starts is found in it by its command line. `spawn` can return while the
+// kernel still puts the new program in place, its command line read as empty till then, so the look is asked again, up to 10 s.
 #[test]
 fn the_idle_check_s_table_is_the_real_one() {
     use l7r_set_down::guards::set_down_hooks::Procs as _;
@@ -796,7 +797,15 @@ fn the_idle_check_s_table_is_the_real_one() {
         .arg(&length)
         .spawn()
         .unwrap();
-    let found = super::idle_procs().running(&length);
+    let (ten, step) = (
+        std::time::Duration::from_secs(10),
+        std::time::Duration::from_millis(5),
+    );
+    let mut found = Vec::new();
+    let _ = l7r_base::poll::until(ten, step, || {
+        found = super::idle_procs().running(&length);
+        found.contains(&child.id())
+    });
     child.kill().unwrap();
     child.wait().unwrap();
     assert!(found.contains(&child.id()), "{found:?}");
