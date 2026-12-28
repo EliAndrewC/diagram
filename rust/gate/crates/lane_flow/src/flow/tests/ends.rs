@@ -11,7 +11,7 @@ use serde_json::json;
 
 use super::World;
 use crate::dispatch::builder::SHELL;
-use crate::dispatch::run::{with_beside_as, DISPATCHED, ENDED};
+use crate::dispatch::run::{empty, with_beside_as, DISPATCHED, ENDED, REFUSED};
 use crate::dispatch::PROGRAM;
 use crate::supervised::Which;
 use crate::{log, moves};
@@ -21,6 +21,11 @@ use crate::{log, moves};
 fn within(s: u64, done: impl Fn() -> bool) -> bool {
     l7r_base::poll::until(Duration::from_secs(s), Duration::from_millis(20), done)
 }
+
+// The limit in seconds of a wait that a line of the runner's own ends, whether the thing waited for came or not: reached only where the
+// runner hangs or panics, so no load of the machine should reach it.
+// PROCESS: GUESS
+const SILENT_S: u64 = 600;
 
 #[test]
 fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
@@ -69,15 +74,19 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
     let report = reports.join("900-T01.md");
     let said = "STATE: 900 T01; handed in: x\nFOR THE SESSION: NOTE: T09 is half built\n";
     std::fs::write(&report, said).unwrap();
+    let moved = |m: &str| log::read(&w.common).iter().any(|l| l["move"] == m);
+    // the runner's own word that no brief of T02 is under way: it was refused, or a sweep ended with a place still empty
+    let unbriefed = || moved(REFUSED) || moved(empty::PLACES);
     let (briefing, read) = with_beside_as(&w.common, Which::Check, &env, 0.05, || {
         // the runner's loop at a step of its own all the while
-        let briefing = within(15, || began.exists());
+        let _ = within(SILENT_S, || began.exists() || unbriefed());
+        let briefing = began.exists();
         // T01's builder ends now (a pid no process holds)
         let mv = json!({"move": DISPATCHED, "task": "900 T01", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/1.log", "marker": "run-900-T01", "report": report});
         log::append(&w.common, &now, moves::MOVE, &mv).unwrap();
-        let read = within(60, || {
-            log::read(&w.common).iter().any(|l| l["move"] == ENDED)
-        });
+        // read while T02's brief waits: an end read only once that brief gave up is the fault
+        let _ = within(SILENT_S, || moved(ENDED) || unbriefed());
+        let read = moved(ENDED) && !unbriefed();
         std::fs::write(&go, "").unwrap();
         (briefing, read)
     });
@@ -202,7 +211,8 @@ fn promotion_goes_on_while_its_repair_s_builder_is_briefed() {
     let (left, during, after) = with_beside_as(&w.common, Which::Check, &env, 0.05, || {
         // back in the step before the brief is let go, the line written, the runner's
         let left = tier::owe(&w.common, &env, &fields).unwrap().is_none() && !go.exists();
-        let briefing = within(60, || began.exists());
+        let _ = within(SILENT_S, || began.exists() || owed().contains(&false));
+        let briefing = began.exists();
         let during = (briefing, owed());
         std::fs::write(&go, "").unwrap();
         // the brief refused: the line is the session's

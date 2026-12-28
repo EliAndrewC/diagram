@@ -91,11 +91,11 @@ fn a_tree_a_repair_s_brief_is_making_ready_is_no_builder_of_the_count() {
     let fields = json!({"id": "check-7", "repair": repair, "line": "check-7 red"});
     let (during, built) = std::thread::scope(|s| {
         let owed = s.spawn(|| tier::owe(&w.common, &env, &fields));
-        // a limit a loaded machine does not reach: a pass ends at once
-        let up = l7r_base::poll::until(Duration::from_secs(60), Duration::from_millis(20), || {
-            began.exists()
+        // ended by the brief begun, or by the start over without one; the limit is for a start that hangs, and only a failure waits it out
+        let _ = l7r_base::poll::until(Duration::from_secs(600), Duration::from_millis(20), || {
+            began.exists() || owed.is_finished()
         });
-        let during = (up, head(&w), outside(&w));
+        let during = (began.exists(), head(&w), outside(&w));
         std::fs::write(&go, "").unwrap();
         (during, owed.join().unwrap())
     });
