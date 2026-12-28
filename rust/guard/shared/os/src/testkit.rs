@@ -13,7 +13,7 @@ use crate::tool::{ask, Said};
 pub mod git;
 pub mod knobs;
 pub mod tasks;
-pub use l7r_held_git::worktree;
+pub use l7r_git_seam::worktree;
 
 // What a stand-in launcher answers the words it is run with.
 type Says = dyn Fn(&[&str]) -> Said;

@@ -20,6 +20,9 @@ who uses which part, not on how long the crate is.
   cut would save nothing. The rule stops at the pieces of a cut: a crate may re-export an item of a crate it builds on for its own
   work, and many do. A program at the top, which nothing builds on, may re-export too: the guard's own crate does so with its seven
   families. No check reads any of this.
+- `answers_named_by_tests`: `l7r_os` stands under almost every crate and named the git in memory in its test build, so each edit of an
+  answer compiled nearly all of them again, though no library reads an answer. Nothing else would fail were it named so again.
+  - Four edits of it landed in one morning of 2026-12-28. The questions change far less often, which is why they stand apart.
 - `program_per_area`: with one program, an edit of any gate crate rebuilt the whole of it before any verb could run. By a replay of
   one day (2026-12-20), programs apart save 2,060 to 3,726 s of the 10,380 s its builds took.
   - The areas share crates low in the graph, so an edit there still rebuilds several programs: each area's crates came to 25% to 89%

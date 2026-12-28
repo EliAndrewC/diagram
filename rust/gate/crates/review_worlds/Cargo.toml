@@ -18,5 +18,8 @@ l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 serde_json = { workspace = true }
 
+[dev-dependencies]
+l7r_held_git = { path = "../../../guard/shared/held_git" }
+
 [lints]
 workspace = true

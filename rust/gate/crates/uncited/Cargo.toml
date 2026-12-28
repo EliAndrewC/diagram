@@ -27,6 +27,7 @@ serde_json = { workspace = true }
 l7r_gate_archive = { path = "../archive", features = ["testkit"] }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 l7r_gate_research = { path = "../research", features = ["testkit"] }
+l7r_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

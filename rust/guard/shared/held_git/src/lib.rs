@@ -2,9 +2,9 @@
 // code under test reads them. A fixture that runs the real `git init`, `add` and `commit` starts a process for each; here the fixture
 // calls [`run`] with the same words, and every `git` the code then asks is answered from the values.
 //
-// Two places give its answers. In the guards' test builds `l7r_os` does, at its `tool` and its `spawn` (`testkit::git`), since every one
-// of the guards' git questions passes one of the two. A gate crate's tests build `l7r_os` without its test parts, so there the fixture
-// gives [`output`] to `l7r_os::spawn::answering`. This is a crate of its own, naming none of ours, so that both can reach it.
+// A library asks it through `l7r_git_seam` alone, which [`HELD`] is given to: `l7r_os` at its `tool` and its `spawn` (`testkit::git`), and
+// a fixture that gives `l7r_git_seam::output` to `l7r_os::spawn::answering`. A test program names this crate, `use l7r_held_git as _;` where
+// it calls nothing of it, and no library does, so an edit here compiles test programs alone (S2363).
 //
 // A test thread with no such repository asks the real git. A subcommand not known here goes to the real git where it is started through
 // `spawn` ([`output`]). A command or option not known here panics, so a new question is never answered wrongly. `tests/e2e.rs` and
@@ -43,8 +43,30 @@ mod trees;
 mod walk;
 mod write;
 
-pub use names::set_by;
+pub use l7r_git_seam::{worktree, Said};
+use names::set_by;
 use state::Repo;
+
+// This crate's answers, given to `l7r_git_seam` before the test program's `main`: the linker lists [`GIVE`] among what a program runs as it
+// starts, wherever this crate is linked in.
+static HELD: l7r_git_seam::Git = l7r_git_seam::Git {
+    answer: |cmd, dir, args| set_by(cmd, || answer(dir, args)),
+    output,
+    given,
+    run,
+    dated: |when, make| dated(when, make),
+    sharing: || Box::new(sharing()),
+    mirrored,
+    stage,
+};
+
+#[used]
+#[link_section = ".init_array"]
+static GIVE: extern "C" fn() = give;
+
+extern "C" fn give() {
+    l7r_git_seam::hold(&HELD);
+}
 
 type Repos = Arc<Mutex<Vec<Repo>>>;
 
@@ -106,44 +128,12 @@ pub fn mirrored(repo: &Path) {
     repo.mirror(&BTreeMap::new(), "");
 }
 
-// What git answered.
-#[derive(Debug, Default, PartialEq, Eq)]
-pub struct Said {
-    pub code: i32,
-    pub out: String,
-    pub err: String,
-}
-
-impl Said {
-    // Its exit was 0.
-    #[must_use]
-    pub fn ok(&self) -> bool {
-        self.code == 0
-    }
-}
-
 // A refusal: the exit `code` and git's words for it.
 fn refused(code: i32, why: impl Into<String>) -> Said {
     Said {
         err: why.into(),
         ..fails(code)
     }
-}
-
-// The linked tree `tree` of the repository whose common directory is `common`, made from files alone: its `.git` file, and its own
-// directory under `worktrees/<id>` pointing back.
-//
-// # Panics
-//
-// Where a write fails: a test's setup.
-pub fn worktree(common: &Path, tree: &Path, id: &str) {
-    let gd = common.join("worktrees").join(id);
-    std::fs::create_dir_all(&gd).unwrap();
-    std::fs::create_dir_all(tree).unwrap();
-    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
-    let back = format!("{}\n", tree.join(".git").display());
-    std::fs::write(gd.join("gitdir"), back).unwrap();
-    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
 }
 
 // An answer of `out`, as git prints it but for a list's last newline.

@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area -->"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/held_git.rs",
+      "citation": "// PROCESS: CRATE_SPLIT_BY_ITS_USERS.answers_named_by_tests"
+    },
+    {
       "file": "rust/gate/crates/comments/Cargo.toml",
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
@@ -52,6 +56,14 @@
     {
       "file": "rust/guard/shared/check_rounds/Cargo.toml",
       "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/git_seam/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/held_git/Cargo.toml",
+      "citation": "# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
     {
       "file": "rust/guard/shared/lane/Cargo.toml",
@@ -108,6 +120,8 @@
     "docs/process/audits/shared-crate-cuts.md",
     "docs/process/question-lists/moves.md",
     "rust/gate/CLAUDE.md",
+    "rust/gate/crates/checks/src/checks/guard_deps/held_git.rs",
+    "rust/gate/crates/checks/src/checks/guard_deps/held_git/tests.rs",
     "rust/gate/crates/comments/Cargo.toml",
     "rust/gate/crates/lane_flow/Cargo.toml",
     "rust/gate/crates/memory/Cargo.toml",
@@ -124,6 +138,8 @@
     "rust/guard/shared/base/Cargo.toml",
     "rust/guard/shared/check_rounds/Cargo.toml",
     "rust/guard/shared/event_log/Cargo.toml",
+    "rust/guard/shared/git_seam/Cargo.toml",
+    "rust/guard/shared/held_git/Cargo.toml",
     "rust/guard/shared/hooks/Cargo.toml",
     "rust/guard/shared/lane/Cargo.toml",
     "rust/guard/shared/lane_facts/Cargo.toml",
@@ -197,6 +213,18 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "S2363"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "451 T58"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
+      "name": "451 T66"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
       "name": "494 T16"
     },
     {
@@ -261,6 +289,10 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/guard_deps/held_git.rs"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
       "name": "rust/gate/crates/lane"
     },
     {
@@ -282,6 +314,10 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
       "name": "S2264"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/ident.json",
+      "name": "S2363"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-17/477-t740-measure-split-rss/results.md",
@@ -5972,6 +6008,58 @@
       "name": "503 T108"
     },
     {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/libraries.py",
+      "name": "S2363"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/replay.py",
+      "name": "S2363"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/replay.txt",
+      "name": "S1273"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/replay.txt",
+      "name": "S1903"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/replay.txt",
+      "name": "S1931"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/replay.txt",
+      "name": "S1957"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/replay.txt",
+      "name": "S2301"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/replay.txt",
+      "name": "S2314"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/replay.txt",
+      "name": "S2345"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/replay.txt",
+      "name": "S2346"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/replay.txt",
+      "name": "S2348"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/results.md",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2363-held-git/results.md",
+      "name": "S2363"
+    },
+    {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/looks.jsonl",
       "name": "rust/gate/crates/lane"
     },
@@ -6014,6 +6102,14 @@
       "rule": "CRATE_SPLIT_BY_ITS_USERS.program_per_area"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/held_git.rs",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.answers_named_by_tests"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/guard_deps/held_git/tests.rs",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.answers_named_by_tests"
+    },
+    {
       "file": "rust/gate/crates/comments/Cargo.toml",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
@@ -6052,6 +6148,18 @@
     {
       "file": "rust/guard/shared/check_rounds/Cargo.toml",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/git_seam/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.pieces_named"
+    },
+    {
+      "file": "rust/guard/shared/git_seam/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
+    {
+      "file": "rust/guard/shared/held_git/Cargo.toml",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
     },
     {
       "file": "rust/guard/shared/lane/Cargo.toml",

@@ -45,5 +45,9 @@ pub fn dispatch(args: &[String]) -> Option<Reply> {
     })
 }
 
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;
+
 #[cfg(test)]
 mod tests;

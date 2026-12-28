@@ -131,5 +131,9 @@ impl HandHold for Hold<'_> {
 const NOT_A_LANDING: &str =
     "l7r-gate-land: a hand landing's hold is placed by l7r-gate, which runs the landing (499 T38); this verb neither places nor lifts it\n";
 
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;
+
 #[cfg(test)]
 mod tests;

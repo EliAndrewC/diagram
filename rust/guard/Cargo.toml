@@ -69,6 +69,7 @@ fancy-regex = "0.14"
 l7r_os = { path = "shared/os", features = ["testkit"] }
 l7r_records = { path = "shared/records" }
 l7r_lane = { path = "shared/lane" }
+l7r_held_git = { path = "shared/held_git" }
 
 [[bin]]
 name = "l7r-guard"

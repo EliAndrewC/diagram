@@ -1,6 +1,10 @@
 // The flow test of the landing lane ([`flow`]), and nothing else: it stands on the lane's command line and on every crate whose
 // real steps it runs, so a crate below it compiles its own tests without these, and a case edited here compiles these alone.
 
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;
+
 #[cfg(test)]
 mod flow;
 

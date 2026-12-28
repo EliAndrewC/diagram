@@ -114,7 +114,7 @@ fn answers(asides: &Arc<Mutex<Asides>>) -> Rc<Answers> {
             let cwd = cmd.get_current_dir().unwrap_or(Path::new("."));
             let said = asked(&mut held(&asides), cwd, &words);
             // git's own answer, by the index and the date its environment names
-            said.unwrap_or_else(|| answered(l7r_held_git::output(cmd, input), &words))
+            said.unwrap_or_else(|| answered(l7r_git_seam::output(cmd, input), &words))
         })
     })
 }
@@ -170,7 +170,7 @@ fn asked(asides: &mut Asides, cwd: &Path, words: &[&str]) -> Option<Output> {
 
 // The git in memory's own answer to `git <words>` in `cwd`.
 fn given(cwd: &Path, words: &[&str]) -> Output {
-    answered(l7r_held_git::given(cwd, words, ""), words)
+    answered(l7r_git_seam::given(cwd, words, ""), words)
 }
 
 // `said`, or the panic of a question the git in memory has no answer for.
@@ -263,13 +263,13 @@ impl Told {
     // The refs and HEADs of the repository a test made at `root` are written on disk too, for code that reads those files itself: call it
     // before the first commit or tree is made there.
     pub fn mirrored(&self, root: &Path) {
-        l7r_held_git::mirrored(root);
+        l7r_git_seam::mirrored(root);
     }
 
     // The same repository given to the threads the test, or the code it runs, starts: for each of them to call.
     pub fn sharing(&self) -> impl Fn() + Send + Sync {
         let asides = Arc::clone(&self.asides);
-        let repository = l7r_held_git::sharing();
+        let repository = l7r_git_seam::sharing();
         move || {
             repository();
             answering(Some(answers(&asides)));
@@ -280,8 +280,8 @@ impl Told {
 // A repository described at `root`, a directory under `dir`, as `git init -b main` leaves it: no commit, `HEAD` on `main`.
 #[must_use]
 pub fn empty(dir: TempDir, root: &Path) -> Told {
-    l7r_held_git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
-    l7r_held_git::mirrored(root);
+    l7r_git_seam::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    l7r_git_seam::mirrored(root);
     let asides = Arc::default();
     let was = answering(Some(answers(&asides)));
     Told { dir, asides, was }

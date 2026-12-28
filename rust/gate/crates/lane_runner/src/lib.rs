@@ -10,3 +10,7 @@ use l7r_gate_lane_base::{
 use l7r_gate_lane_batch::{built, left, lock_wait, run};
 use l7r_gate_lane_dispatch::{dispatch, moves};
 use l7r_gate_lane_tier::snapshot;
+
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;

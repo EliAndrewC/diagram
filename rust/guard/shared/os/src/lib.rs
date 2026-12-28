@@ -28,3 +28,7 @@ pub mod tooling_home;
 pub mod transcript;
 pub mod url_host;
 pub mod work_base;
+
+// the git in memory, linked into the test program, where it gives `l7r_git_seam` its answers (S2363)
+#[cfg(test)]
+use l7r_held_git as _;

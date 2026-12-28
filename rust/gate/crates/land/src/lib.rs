@@ -25,5 +25,9 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
     verbs::dispatch(args, cwd, hold).unwrap_or_else(|| l7r_gate_land_run::cli_held(args, cwd, hold))
 }
 
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;
+
 #[cfg(test)]
 mod tests;

@@ -414,5 +414,9 @@ pub fn events(root: &Path, feature: &str, rows: &[(i64, &str, bool)]) {
     put(root, &format!(".git/l7r-events/{feature}.jsonl"), &lines);
 }
 
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;
+
 #[cfg(test)]
 mod tests;

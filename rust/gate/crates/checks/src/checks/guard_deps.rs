@@ -90,17 +90,30 @@ fn own(rel: &str) -> bool {
 }
 
 // PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
-// The 1-based lines of `text` that make its crate depend on the guard: the first that names each such dependency, or its `package`.
+// The 1-based lines of `text` that make its crate depend on the guard.
 fn guard_lines(text: &str) -> Vec<usize> {
+    dependency_lines(text, |_| true, is_guard)
+}
+
+// The 1-based lines of `text` that name a dependency `is` holds of, in a table whose name `counted` does: the first of each such
+// dependency, or its `package`.
+fn dependency_lines(
+    text: &str,
+    counted: impl Fn(&str) -> bool,
+    is: impl Fn(&str) -> bool,
+) -> Vec<usize> {
     let mut seen: Vec<Vec<String>> = Vec::new();
     let mut out = Vec::new();
     for key in keys::keys(text) {
         let Some(at) = key.path.iter().position(|p| p.ends_with("dependencies")) else {
             continue;
         };
+        if !counted(&key.path[at]) {
+            continue;
+        }
         let (dependency, own) = key.path.split_at(key.path.len().min(at + 2));
-        let named = dependency.len() == at + 2 && is_guard(&dependency[at + 1]);
-        let renamed = own == ["package"] && is_guard(&key.value);
+        let named = dependency.len() == at + 2 && is(&dependency[at + 1]);
+        let renamed = own == ["package"] && is(&key.value);
         if (named || renamed) && !seen.iter().any(|s| s == dependency) {
             seen.push(dependency.to_vec());
             out.push(key.line);
@@ -145,12 +158,15 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
         Err(said) => return said,
     };
     let (read, bad) = problems(root);
-    if bad.is_empty() {
+    let mut err = held_git::told(root);
+    if bad.is_empty() && err.is_empty() {
         return Outcome::out(format!(
-            "guard-deps: no crate under rust/ depends on {GUARD} but the guard itself ({read} manifests read)\n"
+            "guard-deps: no crate under rust/ depends on {GUARD} but the guard itself, and no library on l7r_held_git ({read} manifests read)\n"
         ));
     }
-    let mut err = String::new();
+    if bad.is_empty() {
+        return Outcome::refuse(err);
+    }
     for (path, line, shared) in &bad {
         let _ = writeln!(err, "guard-deps: {path}:{line}: names {GUARD} as a dependency - take the shared crate that holds the piece, as `l7r_base = {{ path = \"{shared}/base\" }}`, instead");
     }
@@ -159,6 +175,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
 }
 
 pub(super) mod feature_sets;
+mod held_git;
 mod keys;
 pub(super) mod outside_sets;
 #[cfg(test)]

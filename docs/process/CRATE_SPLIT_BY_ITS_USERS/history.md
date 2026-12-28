@@ -132,3 +132,23 @@
   setting that is gone. It had been built and was green, and was taken out.
 - **Measurements**: `measurements/2026-12-28/standalone-s2264-run-state/results.md`.
 - **Reopens**: `replay.py` beside that record, run over a later week, showing the cut spares more than 0.45% of the builders' compile minutes.
+
+## The tests' git in memory under no library (2026-12-28, S2363)
+
+- **Weighed**: a further attempt after 451 T58 and T66, which cut the guard's dependents and hold that cut by a check, not enough because they
+  cover the guard's crates alone; 501 T90, which moved three names out of `l7r_gate_rustc` and looked at large crates only; 519 T23, which ranked
+  its cuts the day before this crate came in; and S164, which cut `l7r_base` in three so that an edit low down compiles less, not enough because it cut what the
+  programs use and left what the tests use under every library: `l7r_os` named `l7r_held_git` in each test build, and four landings changed
+  that crate in one morning.
+- **Taken**: `l7r_git_seam`, by `users_not_lines`: the questions alone, which `l7r_os` and the libraries of fixtures name. `l7r_held_git` is
+  named by test programs only (`use l7r_held_git as _;`), and gives itself to the seam as the program starts. By `saving_outweighs_cut` it spares
+  132 of 8,066 builders' compile minutes, 1.64%. It gives up one thing: a crate whose tests are the first to ask the git in memory names it in two
+  lines, and a test there stops with those lines until it does.
+- **Rejected**: each fixture library handed the git as an argument: some 170 files of tests would pass it on. A symbol left to the linker: every
+  test program without the crate would then fail to link, those that ask no git too.
+- **Taken**: `answers_named_by_tests`, a check beside the guard's own, as 451 T66 chose: one new line in a manifest would bring the cost back and
+  nothing else would fail. Of the manifests before the cut it catches 5 of the 5 libraries and stops 0 of the 4 crates that named it for their tests.
+- **Rejected**: the look alone, which would count such a line's cost only while its three looks last.
+- **Measurements**: `measurements/2026-12-28/standalone-s2363-held-git/results.md`.
+- **Reopens**: a library that has to name `l7r_held_git`, or an edit of `l7r_git_seam` more than once in a week (a GUESS), which compiles
+  what this spares.

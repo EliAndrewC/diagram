@@ -34,6 +34,7 @@ memchr = "2"
 [dev-dependencies]
 l7r_os = { path = "../os", features = ["testkit"] }
 l7r_tree_walk = { path = "../tree_walk" }
+l7r_held_git = { path = "../held_git" }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

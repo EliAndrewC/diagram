@@ -14,3 +14,7 @@ use l7r_gate_lane_tier::snapshot;
 // read by the tests alone
 #[cfg(test)]
 use l7r_gate_lane_dispatch::moves;
+
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;

@@ -26,6 +26,8 @@ serde_json = { workspace = true }
 l7r_gate_core = { path = ".", features = ["testkit"] }
 
 # the make files, which name the operations' targets and run the gate's commands (`src/make_files.rs`)
+l7r_held_git = { path = "../../../guard/shared/held_git" }
+
 [package.metadata.l7r]
 reads = ["scripts/make/"]
 

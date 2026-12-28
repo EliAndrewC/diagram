@@ -6,7 +6,7 @@ edition = "2021"
 publish = false
 
 [features]
-testkit = ["dep:l7r_held_git"]
+testkit = ["dep:l7r_git_seam"]
 
 [dependencies]
 fancy-regex = { workspace = true }
@@ -31,7 +31,7 @@ l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_event_log = { path = "../../../guard/shared/event_log" }
 # the repository in memory the testkit's fixture makes: built for tests alone (491 T60)
-l7r_held_git = { path = "../../../guard/shared/held_git", optional = true }
+l7r_git_seam = { path = "../../../guard/shared/git_seam", optional = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
@@ -46,6 +46,7 @@ l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
 l7r_gate_land_run = { path = ".", features = ["testkit"] }
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_task_brief = { path = "../task_brief" }
+l7r_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true

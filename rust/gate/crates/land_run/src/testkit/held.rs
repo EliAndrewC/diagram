@@ -32,10 +32,10 @@ pub fn held(tag: &str) -> Fx {
     // a lock is free, since a test's landings run one after another
     let answers = |cmd: &Command, input: &str| match cmd.get_program().to_str() {
         Some("flock") => Some(said(0, "")),
-        _ => stub(cmd).or_else(|| l7r_held_git::output(cmd, input)),
+        _ => stub(cmd).or_else(|| l7r_git_seam::output(cmd, input)),
     };
     l7r_os::spawn::answering(Some(Rc::new(answers)));
-    l7r_held_git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
+    l7r_git_seam::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
     reviewed(&root);
     over_origin(&dir);
     landing(dir)

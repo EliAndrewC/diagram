@@ -48,6 +48,7 @@ memchr = "2"
 l7r_os = { path = "../os", features = ["testkit"] }
 l7r_check_rounds = { path = "../check_rounds" }
 l7r_lane = { path = "../lane" }
+l7r_held_git = { path = "../held_git" }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

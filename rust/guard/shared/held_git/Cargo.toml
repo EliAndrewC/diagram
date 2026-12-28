@@ -1,6 +1,7 @@
 # Git in memory for the tests of the guards and of the gate (491 T37): a repository whose commits, refs and index are values, held to the
-# real git's answers by its own tests. A crate of its own, so that `l7r_os` compiles it
-# in a test build alone (`testkit`). It names no crate of ours, so the base can build on it.
+# real git's answers by its own tests. Named by test programs alone: a
+# library asks it through `l7r_git_seam`, so an edit here compiles no library again (S2363).
+# PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines
 [package]
 name = "l7r_held_git"
 version = "0.1.0"
@@ -13,6 +14,8 @@ name = "l7r_held_git"
 [dependencies]
 # the patterns of `grep -E` and of a log's `--grep`, the engine the tools read theirs by
 fancy-regex = { workspace = true }
+# where it gives its answers
+l7r_git_seam = { path = "../git_seam" }
 
 # the tests alone: the scratch directory, and the real git its answers are held to
 [dev-dependencies]

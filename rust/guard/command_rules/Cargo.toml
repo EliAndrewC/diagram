@@ -54,6 +54,7 @@ fancy-regex = "0.14"
 [dev-dependencies]
 l7r_os = { path = "../shared/os", features = ["testkit"] }
 l7r_lane = { path = "../shared/lane" }
+l7r_held_git = { path = "../shared/held_git" }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

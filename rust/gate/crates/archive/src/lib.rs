@@ -35,6 +35,10 @@ pub mod ops;
 pub mod store;
 pub mod viewer;
 
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;
+
 #[cfg(test)]
 pub(crate) mod testkit;
 // the tests' world, for the other crates whose tests drive the archive

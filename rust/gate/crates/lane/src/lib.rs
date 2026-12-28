@@ -24,3 +24,7 @@ use l7r_gate_lane_dispatch::{dispatch, moot, moves, review};
 use l7r_gate_lane_runner::runner;
 use l7r_gate_lane_tier::{develop_fix, snapshot, tier_carry, tiers};
 use l7r_gate_lane_watch::{turns, wake, watchdog};
+
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;

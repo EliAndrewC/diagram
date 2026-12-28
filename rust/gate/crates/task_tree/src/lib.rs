@@ -17,3 +17,7 @@ use l7r_gate_task_base::testkit as tests;
 use l7r_gate_task_base::{
     common_text, git, git_command, git_out, now_secs, reply, unstarted, utc_text, write_file,
 };
+
+// the git in memory its tests ask through `l7r_git_seam` (S2363)
+#[cfg(test)]
+use l7r_held_git as _;

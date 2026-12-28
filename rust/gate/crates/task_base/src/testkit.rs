@@ -67,7 +67,7 @@ pub fn held_repo(tag: &str) -> TempDir {
 // An empty repository on `main`, held in memory, its refs and `HEAD` written in its git directory as git leaves them.
 pub fn held_at(root: &Path) {
     l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
-    l7r_held_git::mirrored(root);
+    l7r_git_seam::mirrored(root);
     git(root, &["config", "user.email", "t@t"]);
     git(root, &["config", "user.name", "t"]);
 }

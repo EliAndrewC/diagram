@@ -20,6 +20,7 @@ l7r_gate_registry = { path = "../../crates/registry", features = ["testkit"] }
 l7r_gate_research = { path = "../../crates/research", features = ["testkit"] }
 l7r_gate_task_base = { path = "../../crates/task_base", features = ["testkit"] }
 l7r_gate_task_tree = { path = "../../crates/task_tree", features = ["testkit"] }
+l7r_held_git = { path = "../../../guard/shared/held_git" }
 
 [[bin]]
 name = "l7r-gate-task"

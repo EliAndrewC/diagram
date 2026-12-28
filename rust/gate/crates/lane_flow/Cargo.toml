@@ -63,6 +63,7 @@ l7r_queue = { path = "../../../guard/shared/queue" }
 l7r_records = { path = "../../../guard/shared/records" }
 l7r_text = { path = "../../../guard/shared/text" }
 serde_json = { workspace = true }
+l7r_held_git = { path = "../../../guard/shared/held_git" }
 
 [lints]
 workspace = true
