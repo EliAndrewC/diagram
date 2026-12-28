@@ -47,6 +47,7 @@ pub mod criteria;
 mod exits;
 mod expand;
 mod finished;
+mod foretold;
 mod format;
 pub(in crate::checks) mod history;
 mod history_gaps;
@@ -424,7 +425,8 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 // whichever test file it leaves unstated or unlisted.
 //
 // Two things are asked of the delta alone (`exits.rs`): an exit or setting it changes citing a new-layout ident bare is refused,
-// and a clean run says which decisions the hand-in will ask a rule of.
+// and a clean run says which decisions the hand-in will ask a rule of, and what it would refuse of the tasks the tree holds
+// (`foretold.rs`).
 //
 // An ident's `refs.json` that the delta left missing or stale is written here and never refused: the hand-in writes the same bytes, so a
 // refusal would only send the builder to a command. What is written is what [`refresh_since`] writes - the lists the delta touches, and
@@ -482,8 +484,9 @@ fn delta(root: &Path) -> Outcome {
     );
     if mine.is_empty() {
         return Outcome::out(format!(
-            "{wrote}check-process-idents: no problem {counts}\n{}",
-            exits::notice(root, &exits)
+            "{wrote}check-process-idents: no problem {counts}\n{}{}",
+            exits::notice(root, &exits),
+            foretold::notice(root)
         ));
     }
     let mut refused: Vec<String> = mine

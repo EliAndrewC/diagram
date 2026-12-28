@@ -557,6 +557,7 @@ mod e2e;
 mod exits;
 mod expand;
 mod finished;
+mod foretold;
 mod format;
 mod history_gaps;
 mod history_parts;

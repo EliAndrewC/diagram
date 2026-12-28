@@ -8,11 +8,11 @@ use super::super::DIR;
 use super::{cite, layouts::new_ident};
 use crate::checks::tests::{based, commit, git, held, put};
 
-const CODE: &str = "rust/gate/x.rs";
-const HOME: &str = "specs/open/features/901-x";
+pub(super) const CODE: &str = "rust/gate/x.rs";
+pub(super) const HOME: &str = "specs/open/features/901-x";
 
 // A tree with the decision NEW_RULE, whose card names `bites`, and the task T01 of 901 whose field is `rule`; its work is still to be written.
-fn world(tag: &str, rule: &str) -> TempDir {
+pub(super) fn world(tag: &str, rule: &str) -> TempDir {
     let root = held(tag);
     new_ident(&root, "NEW_RULE");
     put(
@@ -23,7 +23,7 @@ fn world(tag: &str, rule: &str) -> TempDir {
     std::fs::create_dir_all(root.join(HOME)).unwrap();
     task_files(
         &root.join(HOME),
-        &format!("# Tasks\n\n- [ ] T01 [rule: {rule}] a\n- [ ] T02 b\n"),
+        &format!("# Tasks\n\n- [ ] T01 [rule: {rule}] a\n- [ ] T02 [questions: Aim] b\n"),
     );
     commit(&root);
     based(&root);

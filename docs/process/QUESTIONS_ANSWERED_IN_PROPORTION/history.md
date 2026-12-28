@@ -188,3 +188,14 @@
 - **Rejected**: the tasks inside ticked first: each is refused while its host is neither ticked nor in the landing, and a host ticked by an
   earlier hand-in would still be missed.
 - **Reopens**: a task found built inside a small change whose own constraint nobody asked about, and which went wrong for it.
+
+## What the hand-in would refuse is said by the builder's checks (2026-12-28, S2219)
+
+- **Weighed**: a first attempt; S1090 brought the check of the answers after the work and asked it at the tick alone. Told by
+  `make builder-checks`, refused there, or left to the hand-in. From 2026-12-26 17:07Z to 12-28 02:22Z the hand-ins were refused 19 times for
+  these answers and 15 for a process change's record, 1.9 minutes at the median to the next try.
+- **Taken**: told. A green `check process-idents --delta` ends with a line for each thing the hand-in of the tree's tasks would refuse, the
+  approach's items among them. What `answers_checked` refuses is unchanged.
+- **Rejected**: a refusal in `make builder-checks`: most of its runs come while the work goes on, when an answer due after it cannot stand.
+- **Rejected**: a hand-in with no green asked for less: 11 were refused for want of one, and that is the check itself.
+- **Reopens**: the lines printed and the hand-in still refused for the same thing.

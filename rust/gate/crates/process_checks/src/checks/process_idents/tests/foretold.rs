@@ -1,0 +1,72 @@
+use l7r_gate_core::ci::fixtures::plan_files;
+
+use super::finished::{world, CODE, HOME};
+use crate::checks::tests::{based, commit, put};
+
+// Would catch a builder's checks passing with nothing said of what its hand-in then refuses - an answer that names nothing to look up, an
+// item of the approach checklist, a process change's record - or a red made of it, or a section nobody has begun, or a tree that holds no
+// task, told of it.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
+#[test]
+fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
+    let root = world("foretold", "serves NEW_RULE.bites");
+    let list = "docs/process/question-lists/aim.md";
+    put(
+        &root,
+        list,
+        include_str!("../../../../../../../../docs/process/question-lists/aim.md"),
+    );
+    put(
+        &root,
+        "docs/process/approach-checklist.md",
+        "## A. The approach\n\n1. **The goal.** x\n",
+    );
+    let tier = "{\"review-tier\": {\"state\": \"builder\"}}";
+    l7r_os::testkit::knobs::write(&root, tier);
+    commit(&root);
+    based(&root);
+    // ten code lines or more: a smaller change owes no answer
+    put(&root, CODE, &"fn f() {}\n".repeat(12));
+    let told = |answer: &str| {
+        let section = format!("### T01 (a slow check)\n\n- **Approach**: it asks once.\n\n### T01 Questions: Aim, any work ({list})\n\n1. **If this began with a complaint of too much or too little, is the complaint right?**\n   - **Answer**: {answer}\n");
+        plan_files(&root.join(HOME), format!("# Plan\n\n{section}"));
+        super::run(&root, &["--delta"])
+    };
+    let none = told("yes");
+    assert!(!none.stdout.contains("will refuse"), "{}", none.stdout);
+    let tree = l7r_text::builder_pool::Tree {
+        tree: root.to_path_buf(),
+        feature: "901".to_owned(),
+        tasks: vec!["T01".to_owned(), "9:T01".to_owned()],
+        since: String::new(),
+    };
+    let common = l7r_text::layout::common_dir(&root).unwrap();
+    l7r_text::builder_pool::write(&common, &[tree]).unwrap();
+    let out = told("yes");
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    for wants in [
+        "the hand-in will refuse it unless this is a build half: T01 is a change to our process by its field `rule`, and its work lacks: ",
+        "T01's questions are not all answered - Aim: 1 names nothing that can be looked up",
+        "T01 has no `### T01 Approach` block",
+    ] {
+        assert!(out.stdout.contains(wants), "{wants}: {}", out.stdout);
+    }
+    assert!(!told("it is: `x.log`").stdout.contains("questions are not"));
+    // a task built inside a small change is asked its aims there
+    let small =
+        "### T01 (a slow check)\n\n**Small change.** it asks once\n\nBuilt here: T02 - its list\n";
+    plan_files(&root.join(HOME), format!("# Plan\n\n{small}"));
+    let out = super::run(&root, &["--delta"]).stdout;
+    assert!(
+        out.contains("T02's section says small change, so no plan review"),
+        "{out}"
+    );
+    // a section nobody has begun
+    let stub = l7r_gate_plan::plan::template::section_for("- [ ] T01 a slow check");
+    plan_files(&root.join(HOME), format!("# Plan\n\n{stub}"));
+    let out = super::run(&root, &["--delta"]).stdout;
+    assert!(
+        !out.contains("answered") && !out.contains("Approach"),
+        "{out}"
+    );
+}
