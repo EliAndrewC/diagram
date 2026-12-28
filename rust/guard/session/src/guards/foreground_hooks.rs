@@ -10,7 +10,7 @@
 //
 // Before either, a filing, a hand-in or a landing is run as a quiet job, sent in the background or not (`filing.rs`): its good end asks
 // nothing of the session and would wake it. `WAKE_OK="<why>"` in the command keeps it as it was sent, for one whose result is needed next;
-// one more job in a turn that a job's end opened is refused (`kept.rs`).
+// one more job in a turn that a job's end opened is refused, and a call moved at the cap is counted as a job after it (`kept.rs`).
 //
 // The counts behind it: `docs/process/audits/coordinator-foreground-cap.md`.
 //
@@ -37,7 +37,7 @@ mod kept;
 // The guard.
 pub const GUARD: Guard = Guard {
     name: "foreground-hooks",
-    events: &["PreToolUse"],
+    events: &["PreToolUse", "PostToolUse"],
     matcher: "Bash",
     decide,
 };
@@ -61,9 +61,18 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
     let Some(input) = event.input.get("tool_input") else {
         return Vec::new();
     };
+    // most calls end in the turn, and their end asks nothing here
+    if event.name == "PostToolUse" && !kept::held(&event.input) {
+        return Vec::new();
+    }
     let Some(clone) = clone.filter(|c| coordinating(&event.input, c)) else {
         return Vec::new();
     };
+    let (common, now) = (common_of(clone), l7r_os::iso::now() as i64);
+    if event.name == "PostToolUse" {
+        kept::moved(&common, &event.input, now);
+        return Vec::new();
+    }
     let cmd = field(input, "command");
     let fire = |kind: &str, detail: &str, rule: &str| {
         log::fire("foreground", kind, detail, rule, &event.input, session);
@@ -81,11 +90,14 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
             return answers;
         }
     }
-    if why.is_none() && !(l7r_base::wait::background(input) && kept::job(cmd)) {
-        return timed(event, input, clone, &fire);
-    }
     let path = field(&event.input, "transcript_path");
-    match kept::sent(&common_of(clone), path, l7r_os::iso::now() as i64) {
+    if why.is_none() && !(l7r_base::wait::background(input) && kept::job(cmd)) {
+        return match kept::again(&common, path, cmd, now) {
+            Some(text) => refused("second-wake", text),
+            None => timed(event, input, clone, &fire),
+        };
+    }
+    match kept::sent(&common, path, cmd, now) {
         Err(text) => refused("second-wake", text),
         Ok(job) => {
             if let Some(why) = why {

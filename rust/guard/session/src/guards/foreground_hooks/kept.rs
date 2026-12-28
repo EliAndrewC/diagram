@@ -4,8 +4,10 @@
 // command that gives the whole matter to a helper of its desk.
 //
 // A JOB is a command sent in the background, or one with [`TOKEN`], which keeps the wake of a filing. A filing without it runs as a quiet
-// job, and a make of [`WAITS`] is a wait on a condition: neither is one. A foreground call that outlasts the cap wakes the session too,
-// but nobody can tell beforehand. A turn the GM opened, or wrote in, refuses none, nor does one that the watchdog, the desk or a timer opened.
+// job, and a make of [`WAITS`] is a wait on a condition: neither is one. A foreground call that outlasts the cap wakes the session too:
+// nobody can tell beforehand, so it is a job from when Claude Code has moved it to the background ([`moved`]). Most such calls end while the
+// turn still runs and wake nobody, but no one can tell that either: over the days above, counting all 136 refused 2 more jobs. A job refused
+// and sent again in the foreground, as the same command, is refused there too ([`again`]); one reworded is let by, and counted if moved. A turn the GM opened, or wrote in, refuses none, nor does one that the watchdog, the desk or a timer opened.
 //
 // A job another guard refuses is not counted, since it is written once the call has passed. No escape: the refusal says when the next
 // is free. Where the runner starts no helpers (`run-dispatch` at `session`) none is refused.
@@ -81,21 +83,71 @@ fn after_own(path: &str) -> bool {
     own
 }
 
-// What a job sent at `now` comes to, in the clone whose git common directory is `common` and the session whose transcript is at `path`:
-// the write of its time, or the words of its refusal.
-// PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_kept`
-pub(super) fn sent(common: &Path, path: &str, now: i64) -> Result<Answer, String> {
-    let file = file(common);
-    let last = std::fs::read_to_string(&file).unwrap_or_default();
+// The file of the last job refused: its command, as [`bare`] gives it.
+fn refused_file(common: &Path) -> PathBuf {
+    l7r_text::names::lane_dir(common).join("wake-refused")
+}
+
+// `cmd` with its token and the token's reason left out, and its spaces made one: what stays the same when a refused job is sent again.
+fn bare(cmd: &str) -> String {
+    let without = cmd.split_once(&format!("{TOKEN}=")).map(|(before, rest)| {
+        let quote = rest.chars().next().filter(|c| "\"'".contains(*c));
+        let after = match quote {
+            Some(q) => rest[1..].split_once(q).map(|(_, after)| after),
+            None => rest.split_once(char::is_whitespace).map(|(_, after)| after),
+        };
+        format!("{before}{}", after.unwrap_or_default())
+    });
+    let words = without.unwrap_or_else(|| cmd.to_owned());
+    words.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+// The time of the last job, where it bars another at `now` in the turn that the transcript at `path` ends in.
+fn barred(common: &Path, path: &str, now: i64) -> Option<i64> {
+    let last = std::fs::read_to_string(file(common)).unwrap_or_default();
     let last = last.trim().parse::<i64>().ok();
     // a time ahead of the clock is none of the last half hour
-    let last = last.filter(|t| (0..WINDOW).contains(&(now - t)));
-    if let Some(last) = last {
-        if l7r_lane::tiers::run_dispatches(common) && after_own(path) {
-            return Err(refusal(last));
-        }
+    let last = last.filter(|t| (0..WINDOW).contains(&(now - t)))?;
+    (l7r_lane::tiers::run_dispatches(common) && after_own(path)).then_some(last)
+}
+
+// The refusal of the foreground call `cmd` where it is the job last refused, sent again; none for any other.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_kept`
+pub(super) fn again(common: &Path, path: &str, cmd: &str, now: i64) -> Option<String> {
+    let before = std::fs::read_to_string(refused_file(common)).ok()?;
+    if before != bare(cmd) {
+        return None;
     }
-    let with = json!({"file": file, "at": now});
+    barred(common, path, now).map(refusal)
+}
+
+// Counts the call of the `PostToolUse` input `input` as a job where Claude Code holds it in the background: moved there at the cap, or sent
+// there, which its sending has counted already.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_kept`
+pub(super) fn moved(common: &Path, input: &Value, now: i64) {
+    let cmd = input.pointer("/tool_input/command").and_then(Value::as_str);
+    if cmd.is_some_and(job) {
+        note(&json!({"file": file(common), "at": now}));
+    }
+}
+
+// Whether Claude Code answered the call of `input` with a task in the background.
+pub(super) fn held(input: &Value) -> bool {
+    let task = input.pointer("/tool_response/backgroundTaskId");
+    task.and_then(Value::as_str)
+        .is_some_and(|id| !id.is_empty())
+}
+
+// What the job `cmd` sent at `now` comes to, in the clone whose git common directory is `common` and the session whose transcript is at `path`:
+// the write of its time, or the words of its refusal.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_kept`
+pub(super) fn sent(common: &Path, path: &str, cmd: &str, now: i64) -> Result<Answer, String> {
+    if let Some(last) = barred(common, path, now) {
+        // one that cannot be written is let by if sent again
+        let _ = std::fs::write(refused_file(common), bare(cmd));
+        return Err(refusal(last));
+    }
+    let with = json!({"file": file(common), "at": now});
     Ok(Answer::OnPass(OnPass { apply: note, with }))
 }
 

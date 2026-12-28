@@ -647,6 +647,14 @@
     },
     {
       "file": "rust/guard/session/src/guards/foreground_hooks/kept.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_kept`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/foreground_hooks/kept.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.one_wake_kept`"
+    },
+    {
+      "file": "rust/guard/session/src/guards/foreground_hooks/kept.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`"
     },
     {
@@ -1253,6 +1261,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2497"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2508"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -2033,6 +2045,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S2497"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S2508"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",

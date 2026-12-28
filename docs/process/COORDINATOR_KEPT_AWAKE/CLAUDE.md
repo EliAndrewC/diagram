@@ -17,8 +17,9 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   a failed filing its script passed over wakes. A hook runs the session's filings, hand-ins and landings so, sent in the background or not,
   but one beside another make, a `sleep` or what it cannot read. `WAKE_OK="<why>"` in the command keeps one whose result is needed next.
 - `one_wake_kept`: in a turn that the end of the session's own job or agent opened, one more job within 30 minutes (GUESS) of the last is refused, with
-  the `make desk ASK=` that gives the whole matter to a helper. A job is a command sent to the background, or one with `WAKE_OK=`; a quiet filing and a
-  wait on a condition are none, nor is a job another guard refused. A turn the GM opened or wrote in refuses none. No escape: the refusal says when the next is
+  the `make desk ASK=` that gives the whole matter to a helper. A job is a command sent to the background, one with `WAKE_OK=`, or a foreground
+  call once Claude Code has moved it there; a quiet filing and a wait on a condition are none, nor is a job another guard refused. A refused
+  job sent again in the foreground is refused too. A turn the GM opened or wrote in refuses none. No escape: the refusal says when the next is
   free; it refuses none with `run-dispatch` at `session`, where no helper starts.
 - `reminder_taken_on`: an owed item come due wakes nobody, and no Stop or prompt names it, while work that names it runs: the brief of an
   agent of the session's, or an ask its desk has or holds, with its number (`#<id>`, `ID=<id>`), or a quiet job's script with that, or with `owed-done` and the task its words

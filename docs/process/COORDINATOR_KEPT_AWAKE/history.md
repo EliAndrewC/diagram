@@ -125,3 +125,16 @@
   and "withdraw S2140" was not, so the name alone does not tell; the words would have to be read, which is the helper's work.
 - **Taken**: `woken_only_to_act` as it stands: the pool's log says whether the task is closed, unless STATE names what is not met.
 - **Reopens**: an ask or work not met that stood in a report whose end woke nobody, or half of 20 such helpers with a task they name closed at their start.
+
+## A foreground call moved to the background is a job too (2026-12-28, S2508)
+
+- **Measurements**: from 2026-12-25T20:48Z to 2026-12-28T20:40Z the session had 136 foreground calls moved to the background at the cap: 103 ended
+  while the turn still ran, 33 opened a turn, 20 of those with no `WAKE_OK=` and 3 of the 20 sent in a turn of the session's own (its transcript).
+- **Measurements**: replayed over those days, `one_wake_kept` refuses 78 of 220 jobs, 80 with every moved call counted, and 79 with only those whose
+  end opened a turn: of the two more, one job came after a call that had woken the session, one after a call that had not. Both refusals made since S2442 landed were followed by a quiet job, none by the same command in the foreground.
+- **Weighed**: a further attempt after S2442, not enough because the rule was too loose: a job was what is sent as one, not what becomes one.
+- **Weighed**: the call ended at the cap where its result is not needed. **Rejected**: nobody can tell which that is, and a git write cut off half
+  way leaves its lock.
+- **Weighed**: only the calls whose end opens a turn counted. **Rejected**: that is known at the end alone, and it spares one refusal in three days for a record of each call's end.
+- **Taken**: `one_wake_kept` as it now reads. A refused job sent again in the foreground is known by its command, its token left out.
+- **Reopens**: a refused job reworded and sent in the foreground, its end opening a turn, more than once in a week (GUESS).

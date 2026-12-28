@@ -4,9 +4,11 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
+use super::super::judge;
 use super::super::tests::{ask, asked, call, rewritten, world};
-use super::{after_own, file, job, reason, sent, WINDOW};
-use l7r_hooks::protocol::Answer;
+use super::{after_own, bare, file, job, reason, sent, WINDOW};
+use l7r_hooks::protocol::{Answer, Event};
+use l7r_os::session::Session;
 
 const KEPT: &str = "WAKE_OK=\"promotion waits on it\" bash /x/mend.sh";
 
@@ -77,6 +79,69 @@ fn a_further_job_in_a_turn_that_a_job_opened_goes_to_the_desk() {
     assert!(ask(&clone, &turn(job_end(), KEPT)).is_empty());
 }
 
+// A foreground call that outlasted the cap is a job once moved. Would catch a move left uncounted, and a call counted that ended in its turn,
+// that waits on a condition, or that a subagent sent.
+// Asserts COORDINATOR_KEPT_AWAKE.one_wake_kept.
+#[test]
+fn a_foreground_call_moved_to_the_background_is_a_job() {
+    let (dir, clone) = world("kept-moved");
+    helpers(&clone, true);
+    let ended = |cmd: &str, response: Value, agent: &str| {
+        let mut input = call(&json!({"command": cmd, "timeout": 5_000}));
+        input["tool_response"] = response;
+        input["agent_id"] = json!(agent);
+        let name = "PostToolUse".to_owned();
+        let e = Event { name, input };
+        assert!(judge(&e, &Session::from_input(&e.input), Some(&clone)).is_empty());
+        file(&clone.join(".git")).exists()
+    };
+    let task = || json!({"backgroundTaskId": "b7"});
+    assert!(!ended("bash /x/a.sh", json!({"stdout": "done"}), ""));
+    assert!(!ended("bash /x/a.sh", json!({"backgroundTaskId": ""}), ""));
+    assert!(!ended("make wait-for COND=x", task(), ""));
+    assert!(!ended("bash /x/a.sh", task(), "a1"));
+    assert!(ended("bash /x/a.sh", task(), ""));
+    let mut next = call(&json!({"command": "bash /x/b.sh", "run_in_background": true}));
+    next["transcript_path"] = json!(transcript(dir.path(), &[job_end()]));
+    assert!(matches!(&ask(&clone, &next)[..], [Answer::Refuse(_)]));
+}
+
+// Would catch a refused job let by once it is sent in the foreground, and another command, or a turn of the GM's, refused with it.
+// Asserts COORDINATOR_KEPT_AWAKE.one_wake_kept.
+#[test]
+fn a_refused_job_sent_again_in_the_foreground_is_refused() {
+    let (dir, clone) = world("kept-again");
+    helpers(&clone, true);
+    let send = |by: Value, cmd: &str| {
+        let mut c = call(&json!({"command": cmd}));
+        c["transcript_path"] = json!(transcript(dir.path(), &[by]));
+        ask(&clone, &c)
+    };
+    let refused = |got: &[Answer]| matches!(got, [Answer::Refuse(_)]);
+    let plain = "bash  /x/mend.sh";
+    assert!(!refused(&send(job_end(), KEPT)));
+    // nothing refused yet
+    assert!(!refused(&send(job_end(), plain)));
+    assert!(refused(&send(job_end(), KEPT)));
+    assert!(refused(&send(job_end(), plain)));
+    assert!(!refused(&send(job_end(), "bash /x/other.sh")));
+    assert!(!refused(&send(opens("human", "go on"), plain)));
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.one_wake_kept.
+#[test]
+fn a_command_is_the_same_without_its_token() {
+    for cmd in [
+        "cd /x; bash a.sh",
+        "cd /x;  WAKE_OK=\"its id is needed\" bash a.sh",
+        "WAKE_OK='its id is needed' cd /x; bash a.sh",
+        "WAKE_OK=needed-next cd /x;\nbash a.sh",
+    ] {
+        assert_eq!(bare(cmd), "cd /x; bash a.sh", "{cmd}");
+    }
+    assert_eq!(bare("ls WAKE_OK=\"open"), "ls");
+}
+
 // Asserts COORDINATOR_KEPT_AWAKE.one_wake_kept.
 #[test]
 fn the_next_is_free_after_half_an_hour() {
@@ -85,19 +150,19 @@ fn the_next_is_free_after_half_an_hour() {
     let common = clone.join(".git");
     let path = transcript(dir.path(), &[job_end()]);
     // no job before
-    assert!(sent(&common, &path, 1).is_ok());
+    assert!(sent(&common, &path, KEPT, 1).is_ok());
     // 13:44Z
     let at = 49_440;
     std::fs::create_dir_all(file(&common).parent().unwrap()).unwrap();
     std::fs::write(file(&common), at.to_string()).unwrap();
-    let text = sent(&common, &path, at + WINDOW - 1).unwrap_err();
+    let text = sent(&common, &path, KEPT, at + WINDOW - 1).unwrap_err();
     let times = "(last job sent 13:44Z; next job allowed 14:14Z)";
     assert!(text.contains(times), "{text}");
     // free, a clock set back, and a record that does not read
-    assert!(sent(&common, &path, at + WINDOW).is_ok());
-    assert!(sent(&common, &path, at - 1).is_ok());
+    assert!(sent(&common, &path, KEPT, at + WINDOW).is_ok());
+    assert!(sent(&common, &path, KEPT, at - 1).is_ok());
     std::fs::write(file(&common), "x").unwrap();
-    assert!(sent(&common, &path, at).is_ok());
+    assert!(sent(&common, &path, KEPT, at).is_ok());
 }
 
 // Who opened the turn. Would catch the watchdog's wake, a timer's or another session's message taken for a job's end, and a turn the GM
