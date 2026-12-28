@@ -3362,6 +3362,10 @@
       "name": "S1339"
     },
     {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/looks.jsonl",
+      "name": "S2287"
+    },
+    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/results/2026-12-16T11-51-37Z/commands.txt",
       "name": "477 T423"
     },
