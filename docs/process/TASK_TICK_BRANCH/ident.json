@@ -3,6 +3,25 @@
   "summary": "A task is done when its box stands ticked on `develop`, ticked inside the hand-in that carries its work",
   "values": [],
   "triggers": [
+    {
+      "kind": "looks",
+      "task": "S945",
+      "rule": "tick_filed_to_staging",
+      "figures": {
+        "works": {
+          "by_hand": "the look's reader: brief lines of builder-pool.log since S945 reached develop, naming no repair, whose task only ticks others, or whose builder's report stopped on a refused make tick, less those briefed on SIZING_OK; 1 of 4,985 from 2026-11-27 to 2026-12-28 (486 T13), above 0 is a miss",
+          "no_command": "which lines are ticks in truth, and what a refusal answered, is read off the words, which no command judges"
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: make builder-brief refusals in the transcripts holding the words only ticks other tasks, for a task whose work is no tick; none before the change, above 1 is a miss",
+          "no_command": "which lines are ticks in truth, and what a refusal answered, is read off the words, which no command judges"
+        },
+        "used": {
+          "by_hand": "the look's reader: make builder-brief refusals in the transcripts holding the words only ticks other tasks, counted; 0 before the change, below 1 is a miss",
+          "no_command": "a refusal's words stand in the transcripts alone, which no command counts by their text"
+        }
+      }
+    },
     {"kind": "looks", "task": "S2276", "rule": "hand_in_accounts_for_tasks", "past_cases": "caught 53 of 53, stopped 2 of 55", "figures": {"works": {"by_hand": "the look's reader: hand-ins since S2276 reached develop refused for want of a Completes: or Decisions: line, from the builders' transcripts of the days since; 68 from 2026-12-18 to 2026-12-28, above 0 is a miss", "no_command": "a refusal's words stand in the transcripts alone, which no command counts by their text"}, "unbroken": {"by_hand": "the look's reader: tasks ticked by their hand-in since S2276 reached develop whose message says a rest was filed as a task still open that carries the task's own work, from git log of develop, each read; 2 such hand-ins were stopped from 2026-12-18 to 2026-12-28, above 4 in two weeks is a miss", "no_command": "whether a filed task is the rest of the work or another find is said in words alone", "ongoing": true}, "used": {"by_hand": "the look's reader: hand-ins since S2276 reached develop whose message says filed as and has no Completes: line, from git log of develop; 26 of 142 from 2026-12-18 to 2026-12-28, 1 in 5 or fewer in a week is a miss", "no_command": "no command reads the messages of hand-ins for these words"}}},
     {
       "kind": "event",

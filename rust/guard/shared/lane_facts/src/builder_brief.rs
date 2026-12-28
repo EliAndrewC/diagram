@@ -85,9 +85,9 @@ pub fn oversize(kind: &str, jobs: usize, measures: &str, most: usize) -> Option<
 }
 
 // The words of each `make builder-brief` refusal that stands until the task's line is edited: its size, a new mechanism
-// briefed as one, its procedure's tag, kind or scope. Every other refusal (the builder count, a live holder, a wait, a departure) can clear
+// briefed as one, its procedure's tag, kind or scope, a task that only ticks others. Every other refusal (the builder count, a live holder, a wait, a departure) can clear
 // by itself. The brief's own tests (`rust/gate/crates/task_brief/src/builder_brief/tests.rs`) hold these words to its messages.
-pub const STANDING: [&str; 8] = [
+pub const STANDING: [&str; 9] = [
     "JOBS is a count from",
     "a brief holds at most",
     "sized by the THINGS MEASURED",
@@ -96,6 +96,7 @@ pub const STANDING: [&str; 8] = [
     "which replaces the plan review: brief it",
     "mixes procedures",
     "re-file it ",
+    "only ticks other tasks",
 ];
 
 // Whether the brief's refusal `said` is one no time clears ([`STANDING`]).

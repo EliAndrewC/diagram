@@ -86,6 +86,10 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
     },
@@ -134,6 +138,7 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-30.md",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/CLAUDE.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -230,6 +235,8 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/promoted.rs",
     "rust/gate/crates/measure_where/src/measure/shared/ticked.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/tick_only.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
     "rust/gate/crates/task_brief/src/builder_queue.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/owed_tick.rs",
     "rust/gate/crates/task_tick/src/tick.rs",
@@ -267,6 +274,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "S152"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S945"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
@@ -322,6 +333,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "461 T241"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "464 T69"
     },
     {
@@ -339,6 +354,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "477 T261"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "477 T539"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
@@ -926,6 +945,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "S945"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "S1053"
     },
     {
@@ -971,6 +994,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "477 T539"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "486 T13"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -1509,6 +1536,14 @@
     {
       "file": "rust/gate/crates/measure_where/src/measure/shared/ticked.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/tick_only.rs",
+      "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
+      "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_queue.rs",

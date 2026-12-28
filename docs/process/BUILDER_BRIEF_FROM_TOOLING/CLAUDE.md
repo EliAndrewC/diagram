@@ -27,5 +27,5 @@ The guard, on an Agent call, a workflow's `agent()` call whose prompt is a strin
 - `reuse_by_knob`: a brief sent to a builder that has reported is refused unless the knob `builder-reuse` is `warm`.
 
 Escapes, each reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks: `BUILDER_BRIEF_OK: <reason>`, a prompt line, opens every guard
-rule; `SIZING_OK="<reason>"` on the command opens `mechanism_split` alone, `BUILT_OK="<why>"` `built_already_refused`, `HOLDER_OK="<why>"` the refusal of a tree the session's own
+rule; `SIZING_OK="<reason>"` on the command opens `mechanism_split`, and the refusal of a task that only ticks others (`TASK_TICK_BRANCH`), `BUILT_OK="<why>"` `built_already_refused`, `HOLDER_OK="<why>"` the refusal of a tree the session's own
 builder holds. `sized_first` has none.

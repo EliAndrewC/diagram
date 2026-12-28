@@ -691,8 +691,9 @@ pub const TICK_NOTE: &str =
 // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
 // THE SESSION'S COMMAND FOR A TICK-ONLY PIECE ([`l7r_lane_facts::builder_brief::tick_only`]): `make tick` of each of its `tasks` in feature
 // `key`, never a `make builder-brief` - a pool tree may not tick, and the lane's runner takes only a brief (`run::runners`, the lane
-// crate's `dispatch::run::listed`), so the session's offer names it.
-fn tick_command(key: &str, tasks: &[String]) -> String {
+// crate's `dispatch::run::listed`), so the session's offer names it, as does the brief's own refusal of one.
+#[must_use]
+pub fn tick_command(key: &str, tasks: &[String]) -> String {
     tasks
         .iter()
         .map(|t| format!("make tick F={key} T={t} NOTE=\"{TICK_NOTE}\""))

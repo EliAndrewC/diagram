@@ -12,8 +12,10 @@
 // - `JOBS` past the setting `brief-jobs`, three by default;
 // - `KIND=measurement` with no `MEASURES`, or with more than `MEASURES_MAX` things measured (a GUESS knob);
 // - `KIND=fix` for a task whose line names a new mechanism (`l7r_lane_facts::builder_brief::mechanism`, shared with the queue): that is
-//   two builders, `build-half` then `closing-half`. `SIZING_OK="<reason>"` passes this one refusal alone, for a line that names a
-//   guard or a command it only repairs.
+//   two builders, `build-half` then `closing-half`. `SIZING_OK="<reason>"` passes this refusal, for a line that names a
+//   guard or a command it only repairs, and the next one;
+// - a task that only ticks others (`l7r_lane_facts::builder_brief::tick_only`, shared with the queue): `make tick` is refused in a pool
+//   tree, so it is the session's, its command printed. `SIZING_OK` passes it for a line misread so.
 // - A DEPARTURE FROM THE SCHEDULING POLICY: the work asked for ranks below the policy's pick by its class or its feature's form
 //   (`l7r_queue::builder_queue::policy::departs`, the test the pool-idle Stop guard's handout shares). The refusal names the pick,
 //   why it is the pick and its command. A brief of a repair or fix-up the lane owes (`REPAIR=`) is never refused so, since those
@@ -682,8 +684,17 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     // `repair_of` found open
     if repair.is_none() {
         let waits = || unlanded(&all, &lines).or_else(|| untimely(&lines));
-        if let Some(why) = ticked(&key, &lines).or_else(waits) {
+        let ticks = tick_task(&a, &key, &lines);
+        let misread = l7r_base::escape::enough(sizing_ok);
+        let tick = || ticks.clone().filter(|_| !misread);
+        if let Some(why) = ticked(&key, &lines).or_else(tick).or_else(waits) {
             return refused(why);
+        }
+        if ticks.is_some() {
+            let _ = writeln!(
+                notes,
+                "builder-brief: {joined} reads as a tick of other tasks; briefed on SIZING_OK: {sizing_ok}"
+            );
         }
         // so is one whose line names standing evidence of being built, the withdrawal named, `BUILT_OK` its escape
         match built::refusal(&clone, &common, &key, &lines, env.staged, &env.built) {
@@ -946,4 +957,6 @@ use procedure::Procedure;
 use repair_lines::{repair_line, FIXUP_STOP};
 use repair_of::{one_builder, repair_of, unbriefed, RUNNER};
 use taking::take;
-use waits::{lines_to_start, ticked, unlanded, unlined, unpromoted, unpromoted_wait, untimely};
+use waits::{
+    lines_to_start, tick_task, ticked, unlanded, unlined, unpromoted, unpromoted_wait, untimely,
+};

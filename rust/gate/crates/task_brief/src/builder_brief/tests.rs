@@ -832,6 +832,7 @@ mod sources;
 // a brief again in a held tree
 mod again;
 mod taskless;
+mod tick_only;
 // a `main` repair's plan steps name the feature its reds trace to
 mod traced;
 

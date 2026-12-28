@@ -170,3 +170,12 @@
 - **Rejected**: nothing asked at all. A mistyped rest reads as one closed since, and its task would be owed a tick.
 - **Taken**: no line demanded, and the hand-in's tick refuses a `Leaves open:` line whose rest is no open task, in `hand_in_accounts_for_tasks`.
 - **Reopens**: more than 4 tasks in two weeks ticked by their hand-in with their own rest filed and open.
+
+## 2026-12-28: a brief asked by hand for a tick is refused (S945)
+
+- **Weighed**: a further attempt after 477 T539, not enough because nothing enforced the rule at the brief, the ranking's offer alone moved: `make builder-brief` still gave a pool
+  tree to a task that only ticks others, where `make tick` is refused. Of 4,985 tasks briefed from 2026-11-27 to 2026-12-28, two read as ticks: 486 T13
+  truly, before 477 T539, and 461 T241 misread.
+- **Rejected**: no escape. The reading is by words (`owed ticks` anywhere in the line), so a task that mends how ticks are counted reads as one.
+- **Taken**: the brief refuses it before a tree is taken and prints the `make tick`; `SIZING_OK` passes a misread line.
+- **Reopens**: two `SIZING_OK` briefs of misread lines in a month: the reading is then too wide.

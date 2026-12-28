@@ -1,13 +1,14 @@
-// The brief's refusals for a task's line: a ticked task ([`ticked`]), one whose own wait has not landed ([`unlanded`]), one with no
+// The brief's refusals for a task's line: a ticked task ([`ticked`]), one that only ticks others ([`tick_task`]), one whose own wait has not landed ([`unlanded`]), one with no
 // line ([`unlined`]) and one whose tree would start at a `develop` that lacks its line ([`unpromoted_wait`]); and where the builder
 // reads a line its tree lacks ([`unpromoted`]). The last two are asked of the lines [`lines_to_start`] leaves.
 
 use std::path::{Path, PathBuf};
 
-use l7r_lane_facts::builder_brief::TICKED;
+use l7r_lane_facts::builder_brief::{tick_only, TICKED};
+use l7r_queue::builder_queue::policy::tick_command;
 use l7r_records::features::tasks;
 
-use super::{feature_dir, task_line, DEVELOP, STAGING};
+use super::{command, feature_dir, task_line, Ask, DEVELOP, STAGING};
 
 // The refusal of a ticked task: the tasks of `lines` (feature `key`) whose box is ticked, open or archived, named with the lane
 // repair's route and the filing of new work; none where every box is open.
@@ -21,6 +22,28 @@ pub(super) fn ticked(key: &str, lines: &[(&String, String)]) -> Option<String> {
         .map(|(t, _)| t.as_str())
         .collect();
     (!done.is_empty()).then(|| format!("builder-brief: refused - {} {TICKED}, and a builder's tree for it would build beside that landing (470 T26). A lane repair is briefed for its entry: make builder-next prints its command whole, with REPAIR=<r<n>>. New work on a landed task is filed first: make task-add F={key} TITLE=\"...\", then brief that task\n", done.join(", ")))
+}
+
+// PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
+// The refusal of a brief naming a task that only ticks others (`tick_only`, the ranking's own reading): a pool tree may not run `make
+// tick`, so the session does, by the command the ranking offers. The rest of a bundle is briefed without it. None where no line is one.
+pub(super) fn tick_task(a: &Ask, key: &str, lines: &[(&String, String)]) -> Option<String> {
+    let (ticks, rest): (Vec<_>, Vec<_>) = lines.iter().partition(|(_, l)| tick_only(l));
+    let ids = |of: &[&(&String, String)]| of.iter().map(|(t, _)| (*t).clone()).collect::<Vec<_>>();
+    let (ticks, rest) = (ids(&ticks), ids(&rest).join(","));
+    if ticks.is_empty() {
+        return None;
+    }
+    let others = if rest.is_empty() {
+        String::new()
+    } else {
+        let a = Ask { task: &rest, ..*a };
+        format!(
+            "The rest is briefed without it:\n  {}\n",
+            command(&a, key, a.kind)
+        )
+    };
+    Some(format!("builder-brief: refused - {} only ticks other tasks, and make tick is refused in a builder's tree. Run it yourself:\n  {}\n{others}If the line is misread and names other work: SIZING_OK=\"<reason, two words or more>\"\n", ticks.join(", "), tick_command(key, &ticks)))
 }
 
 // PROCESS: BUILDER_SCHEDULING_POLICY.wait_never_passed
