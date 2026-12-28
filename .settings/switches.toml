@@ -64,10 +64,10 @@ who = "Eli Courtwright"
 utc = "2026-12-25T17:58:03Z"
 
 [builders]
-state = "6"
-why = "the GM, 2026-12-28 1:16 PM ET: 'There is no point in making our token savings tasks take longer to land on develop'"
+state = "12"
+why = "S2505, the GM, 2026-12-28 2:35 PM ET: 'we might as well increase the builder count if that lets us kind of close out those measurements'; back to 6 by itself by 4:45 PM ET"
 who = "Eli Courtwright"
-utc = "2026-12-28T18:17:46Z"
+utc = "2026-12-28T19:36:50Z"
 
 [builders-light]
 state = "15"
