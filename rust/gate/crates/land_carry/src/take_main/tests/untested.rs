@@ -42,7 +42,7 @@ fn taken(tag: &str, base: &str, ours: &str, theirs: &str) -> (World, String) {
     let main = w.on_main(&[(JSON, theirs), (REFS, "{\n  \"names\": [2]\n}\n")]);
     let took = take_main(&w.tree, NOW).unwrap();
     let resolved = vec![
-        format!("{JSON} (the list of untested tests by entry)"),
+        format!("{JSON} (its lists by entry)"),
         format!("{REFS} (regenerated)"),
     ];
     let to = w.staging();

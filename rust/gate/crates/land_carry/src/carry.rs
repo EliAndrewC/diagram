@@ -190,20 +190,21 @@ const PAGE: &str = "docs/generated/make-targets.html";
 // The ident whose generated `docs/process/<IDENT>/refs.json` `path` is, where it is one. After a conflict it is regenerated from the
 // merged tree and never merged: `main` and `staging` each commit their own, so taking main conflicts in it.
 pub(super) fn refs_ident(path: &str) -> Option<&str> {
-    use l7r_gate_process_checks::checks::process_idents::DIR;
-    path.strip_prefix(DIR)?
-        .strip_prefix('/')?
-        .strip_suffix("/refs.json")
-        .filter(|name| !name.contains('/'))
+    ident_file(path, "refs.json")
 }
-// The ident whose `docs/process/<IDENT>/ident.json` `path` is, where it is one: its list of untested tests is merged by whole entry,
-// the rest as text, and its `refs.json`, which lists the paths it names, regenerated after.
+// The ident whose `docs/process/<IDENT>/ident.json` `path` is, where it is one: its lists of untested tests and of triggers are merged
+// by whole entry, the rest as text, and its `refs.json`, which lists the paths it names, regenerated after.
 fn ident_json(path: &str) -> Option<&str> {
+    ident_file(path, "ident.json")
+}
+// The ident whose file `name` `path` is, `docs/process/<IDENT>/<name>`, where it is one.
+fn ident_file<'a>(path: &'a str, name: &str) -> Option<&'a str> {
     use l7r_gate_process_checks::checks::process_idents::DIR;
     path.strip_prefix(DIR)?
         .strip_prefix('/')?
-        .strip_suffix("/ident.json")
-        .filter(|name| !name.contains('/'))
+        .strip_suffix(name)?
+        .strip_suffix('/')
+        .filter(|ident| !ident.contains('/'))
 }
 // The refs a hand-in keeps the full sha `sha` under in `root`, done refs and task branches, one entry for each name a ref stands for
 // ([`l7r_lane::task_refs::read`]).
@@ -380,7 +381,14 @@ fn ruled(
         };
         let sides = [&*sides[0], &*sides[1], &*sides[2]];
         let text = l7r_gate_process_checks::checks::process_idents::merge_ident_json(sides, &rest)?;
-        return Ok((text, "the list of untested tests by entry"));
+        return Ok((text, "its lists by entry"));
+    }
+    // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
+    // an ident's history: two tasks' entries added at its end are both kept
+    if ident_file(path, "history.md").is_some() {
+        if let Ok(text) = keep_both(&merge_file(root, &files)?, Kind::Request) {
+            return Ok((text, "both sides' entries"));
+        }
     }
     if let Some(kind) = prose {
         return added::merged(&merge_file(root, &files)?, kind);

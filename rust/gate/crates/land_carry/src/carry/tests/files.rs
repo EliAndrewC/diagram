@@ -441,3 +441,30 @@ fn a_refs_json_whose_ident_no_longer_stands_new_stops_naming_it() {
         "refs.json (no new-layout ident stands to regenerate it from)",
     );
 }
+
+#[test]
+fn an_ident_s_history_keeps_the_entry_each_side_added_at_its_end() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
+    // two tasks that changed one decision each wrote their entry at the end of its history. This test catches a hand-in that stops there
+    let history = "docs/process/HELD_RULE/history.md";
+    let base = "## The first (S1)\n\n- **Taken**: it.\n";
+    let [ours, theirs] = ["S2", "S3"].map(|t| format!("\n## Another ({t})\n\n- **Taken**: {t}.\n"));
+    let sides = [base, &format!("{base}{ours}"), &format!("{base}{theirs}")];
+    let (_dir, root, (code, out, err)) = met("carry-history", &[(history, sides)]);
+    assert_eq!(code, 0, "{err}");
+    has(&out, &format!("{history} (both sides' entries)"));
+    assert_eq!(read(&root, history), format!("{base}{ours}{theirs}"));
+    // the same words in another file, an entry both wrote under one heading, and lines that open no entry are left to a hand
+    let other = "docs/process/HELD_RULE/why.md";
+    let same = theirs.replace("(S3)", "(S2)");
+    let loose = format!("{base}- **Reopens**: never.\n");
+    for (tag, path, last) in [
+        ("carry-history-other", other, sides[2]),
+        ("carry-history-same", history, &format!("{base}{same}")),
+        ("carry-history-loose", history, &loose),
+    ] {
+        let (_dir, _root, (code, _, err)) = met(tag, &[(path, [sides[0], sides[1], last])]);
+        assert_eq!(code, 2, "{tag}");
+        has(&err, path);
+    }
+}

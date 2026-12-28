@@ -123,3 +123,16 @@
 - **Rejected**: the carry's own rules, the pick of a commit onto main and the pulls' `tasks` driver taken out too. A batch to main that
   holds a change out copies each commit singly (74 `held-out` lines, the last on 2026-12-21), and `staging` then takes the copies.
 - **Reopens**: `origin/main` holds S1536 (04d9fc7b1f): the rest goes, but what a closed feature's list needs. Or such a merge stops on a closed feature's `tasks.md`.
+
+## Two tasks' entries on one decision are both kept (2026-12-27, S2210)
+
+- **Weighed**: a further attempt after 451 T300 and 495 T29, not enough because the first's added blocks open no `## ` section and the second's
+  merge by entry took one list of the two in an `ident.json`. S1587's stop on passages both changed is kept. What refused 178 of 479 hand-ins from 2026-12-26 17:07Z to 12-27 03:00Z, read from the builders' transcripts. A conflict was the
+  commonest, 76 of them; next a process rule not judged yet, 40, and questions not answered, 14. Most conflicts outside Rust sources were one
+  thing: two tasks each wrote an entry at the end of a decision's `history.md` and a look into the `triggers` of its `ident.json`.
+- **Taken**: `conflict_ruled_or_stopped` keeps both entries, and merges the triggers by whole entry as it did the untested tests. Replayed on the
+  81 such conflicts from 2026-12-26 17:07Z to 12-28 01:47Z it settles 78, no entry lost, and 39 of the 99 stopped hand-ins would not have stopped,
+  29 of the 76 above.
+- **Rejected**: the same for any Markdown file: where a section belongs in a guide is a choice, while a history's entries stand each alone. A look both
+  sides changed differently still stops, and so does a passage of a Rust source (S1587).
+- **Reopens**: a merged history or trigger list lacks an entry one side wrote.

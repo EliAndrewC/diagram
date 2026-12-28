@@ -286,6 +286,39 @@ fn a_list_the_merge_cannot_settle_stops_saying_why() {
     assert_eq!(stop, Err("a stop".to_owned()));
 }
 
+// An `ident.json` whose triggers are written as `list`.
+fn looks(list: &str) -> String {
+    format!("{{\n  \"summary\": \"s\",\n  \"triggers\": [{list}]\n}}\n")
+}
+
+fn look(task: &str, works: &str) -> String {
+    format!(r#"{{"kind": "looks", "task": "{task}", "rule": "bites", "figures": "{works}"}}"#)
+}
+
+#[test]
+fn a_look_each_side_added_is_kept_and_one_both_changed_stops() {
+    let [a, b, c] = ["S1", "S2", "S3"].map(|t| look(t, "w"));
+    let event = r#"{"kind": "event", "case": "it breaks"}"#;
+    let lines = |of: &[&str]| looks(&format!("\n    {}\n  ", of.join(",\n    ")));
+    // each side put its own look first, on the line of the first one that stood: as text, both sides changed that line
+    let base = looks(&format!("{a}, {event}"));
+    let ours = looks(&format!("{b}, {a}, {event}"));
+    let theirs = looks(&format!("{c}, {a}, {event}"));
+    assert_eq!(met(&base, &ours, &theirs), Ok(lines(&[&b, &a, event, &c])));
+    // a look one side took out, answered, stays out
+    assert_eq!(met(&base, &looks(event), &theirs), Ok(lines(&[event, &c])));
+    // one look both sides changed, differently, and one list holding two looks nothing tells apart, are left to a hand
+    let [x, y] = ["x", "y"].map(|w| look("S1", w));
+    assert_eq!(
+        met(&base, &looks(&x), &looks(&y)),
+        Err("both sides changed the triggers entry looks S1 bites, differently".to_owned())
+    );
+    assert_eq!(
+        met(&base, &looks(&format!("{x}, {y}")), &base),
+        Err("its triggers list holds looks S1 bites twice, differently".to_owned())
+    );
+}
+
 // A guard's suite is a test file outside every crate's `src/`: its cases fold into it, and no directory of suites is named.
 #[test]
 fn the_fold_names_a_guard_s_suite_and_never_the_suites_directory() {

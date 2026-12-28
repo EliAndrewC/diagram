@@ -10,9 +10,10 @@
 // place that states nothing passes under its reason. A lone entry is never widened, and a second run changes nothing.
 //
 // THE MERGE ([`merged`]): by whole entry, keyed by the `tests` it names, as a set - one either side added kept, one either side took
-// out gone, one both changed differently stopped - and an added entry one of the other side's covers for the same why left out. The
-// out gone, one both changed differently stopped - and an added entry left out where another kept one covers it for the same why. The
-// out is a conflict, which only a hand could settle.
+// out gone, one both changed differently stopped - and an added entry left out where another kept one covers it for the same why.
+//
+// The merge takes the file's `triggers` the same way, each keyed by its kind, task and rule, since every process change adds its own
+// look to that list, and two that landed side by side stopped the later one's hand-in. A merged list is laid an entry a line.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -43,6 +44,9 @@ fn wider(wide: &str, narrow: &str) -> bool {
     wide != narrow && covers(wide, file, name)
 }
 
+// The key of an ident's list of triggers.
+const TRIGGERS: &str = "triggers";
+
 // One entry: its text as the file holds it, and its value.
 #[derive(Clone)]
 struct Entry {
@@ -55,17 +59,21 @@ impl Entry {
         self.value[key].as_str().unwrap_or_default()
     }
 
-    // What tells it from the others: the tests it names, or the whole of one that names none.
+    // What tells it from the others: the tests it names, or a trigger's kind, task and rule, or the whole of one that has neither.
     fn key(&self) -> String {
-        self.value["tests"]
-            .as_str()
-            .map_or_else(|| self.value.to_string(), str::to_owned)
+        let named = |key: &str| self.value[key].as_str();
+        match (named("tests"), named("task"), named("rule")) {
+            (Some(tests), _, _) => tests.to_owned(),
+            (None, Some(task), Some(rule)) => format!("{} {task} {rule}", self.field("kind")),
+            _ => self.value.to_string(),
+        }
     }
 }
 
-// An `ident.json`'s text cut in two: the file with its list empty (`[]`), and the list's entries; no entries where it has no list.
-fn cut(text: &str) -> Result<(String, Vec<Entry>), String> {
-    let Some(at) = opening(text) else {
+// An `ident.json`'s text cut in two: the file with its list `name` empty (`[]`), and the list's entries; no entries where it has no
+// such list.
+fn cut(text: &str, name: &str) -> Result<(String, Vec<Entry>), String> {
+    let Some(at) = opening(text, name) else {
         return Ok((text.to_owned(), Vec::new()));
     };
     let mut entries = Vec::new();
@@ -74,8 +82,8 @@ fn cut(text: &str) -> Result<(String, Vec<Entry>), String> {
         let mut values = serde_json::Deserializer::from_str(rest).into_iter::<Value>();
         let value = match values.next() {
             Some(Ok(value)) => value,
-            Some(Err(e)) => return Err(format!("its {DESIGN} list does not parse: {e}")),
-            None => return Err(format!("its {DESIGN} list has no end")),
+            Some(Err(e)) => return Err(format!("its {name} list does not parse: {e}")),
+            None => return Err(format!("its {name} list has no end")),
         };
         let end = values.byte_offset();
         entries.push(Entry {
@@ -89,8 +97,8 @@ fn cut(text: &str) -> Result<(String, Vec<Entry>), String> {
 }
 
 // Where the list's first entry may stand: past the `[` of the line opening with its key, none where the file has no list.
-fn opening(text: &str) -> Option<usize> {
-    let key = format!("\"{DESIGN}\"");
+fn opening(text: &str, name: &str) -> Option<usize> {
+    let key = format!("\"{name}\"");
     let mut at = 0;
     for line in text.split_inclusive('\n') {
         if line.trim_start().starts_with(&key) {
@@ -103,21 +111,33 @@ fn opening(text: &str) -> Option<usize> {
 
 // [`cut`]'s two parts put together again, one entry after another; a file holding no list, one side having taken it out whole, given
 // it back as its last key.
-fn joined(rest: &str, entries: &[Entry]) -> String {
+fn joined(rest: &str, entries: &[Entry], name: &str) -> String {
     if entries.is_empty() {
         return rest.to_owned();
     }
     let list: Vec<&str> = entries.iter().map(|e| e.raw.as_str()).collect();
     let list = format!("\n    {}\n  ", list.join(",\n    "));
-    if let Some(at) = opening(rest) {
+    if let Some(at) = opening(rest, name) {
         return format!("{}{list}{}", &rest[..at], &rest[at..]);
     }
     let (body, end) = rest.split_at(rest.rfind('}').unwrap_or(rest.len()));
-    format!("{},\n  \"{DESIGN}\": [{list}]\n{end}", body.trim_end())
+    format!("{},\n  \"{name}\": [{list}]\n{end}", body.trim_end())
 }
 
 // The three sides' entries merged as a set (the module's doc): ours in their order, then the ones theirs added.
-fn by_entry(base: &[Entry], ours: &[Entry], theirs: &[Entry]) -> Result<Vec<Entry>, String> {
+fn by_entry([base, ours, theirs]: [&[Entry]; 3], name: &str) -> Result<Vec<Entry>, String> {
+    // two entries of one key in one side cannot be told apart, and the later would be dropped
+    for side in [base, ours, theirs] {
+        for (n, e) in side.iter().enumerate() {
+            let twin = |x: &Entry| x.key() == e.key() && x.value != e.value;
+            if side[..n].iter().any(twin) {
+                return Err(format!(
+                    "its {name} list holds {} twice, differently",
+                    e.key()
+                ));
+            }
+        }
+    }
     let find = |side: &[Entry], key: &str| side.iter().find(|e| e.key() == key).cloned();
     let mut seen = BTreeSet::new();
     let mut kept = Vec::new();
@@ -136,7 +156,7 @@ fn by_entry(base: &[Entry], ours: &[Entry], theirs: &[Entry]) -> Result<Vec<Entr
             t
         } else {
             return Err(format!(
-                "both sides changed the {DESIGN} entry {key}, differently"
+                "both sides changed the {name} entry {key}, differently"
             ));
         };
         kept.extend(taken);
@@ -151,8 +171,8 @@ fn by_entry(base: &[Entry], ours: &[Entry], theirs: &[Entry]) -> Result<Vec<Entr
     Ok(kept)
 }
 
-// The `ident.json` two sides changed, from its three `sides` - base, ours, theirs: the list by whole entry, the rest by `text`, a
-// merge of three texts.
+// The `ident.json` two sides changed, from its three `sides` - base, ours, theirs: its two lists by whole entry, the rest by `text`,
+// a merge of three texts.
 //
 // # Errors
 // Why it is left to a hand: an entry both sides changed differently, a list that does not parse, `text`'s own stop, or a merge that
@@ -161,12 +181,20 @@ pub fn merged(
     sides: [&str; 3],
     text: &dyn Fn(&[String; 3]) -> Result<String, String>,
 ) -> Result<String, String> {
-    let [base, ours, theirs] = sides;
-    let (base, b) = cut(base)?;
-    let (ours, o) = cut(ours)?;
-    let (theirs, t) = cut(theirs)?;
-    let entries = by_entry(&b, &o, &t)?;
-    let whole = joined(&text(&[base, ours, theirs])?, &entries);
+    let mut rest = sides.map(str::to_owned);
+    let mut lists = Vec::new();
+    for name in [DESIGN, TRIGGERS] {
+        let mut of = Vec::new();
+        for side in &mut rest {
+            let (left, entries) = cut(side, name)?;
+            *side = left;
+            of.push(entries);
+        }
+        lists.push((name, by_entry([&of[0], &of[1], &of[2]], name)?));
+    }
+    let whole = lists
+        .iter()
+        .fold(text(&rest)?, |all, (name, list)| joined(&all, list, name));
     serde_json::from_str::<Value>(&whole)
         .map_err(|e| format!("the two sides' merge is no JSON: {e}"))?;
     Ok(whole)
@@ -265,7 +293,7 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
     let head = format!("check-process-idents: --fold-untested {name}:");
     let read = std::fs::read_to_string(root.join(&at))
         .map_err(|e| e.to_string())
-        .and_then(|text| Ok((cut(&text)?, text)));
+        .and_then(|text| Ok((cut(&text, DESIGN)?, text)));
     let ((rest, entries), text) = match read {
         Ok(read) => read,
         Err(why) => return Outcome::usage(&format!("{head} {at} cannot be read: {why}\n")),
@@ -282,7 +310,7 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
     if list.len() == entries.len() {
         return Outcome::out(format!("{head} nothing to fold - {counts}\n"));
     }
-    let new = joined(&rest, &list);
+    let new = joined(&rest, &list, DESIGN);
     match std::fs::write(root.join(&at), &new) {
         Ok(()) => {
             let refs = refs::run(root, name);
