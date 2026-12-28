@@ -110,12 +110,12 @@ fn aims(root: &Path, common: &Path, filed: &BTreeSet<String>) -> Vec<Aim> {
             // a feature's record names its task by the short id
             let short = task.id.rsplit('.').next().unwrap_or_default();
             let passed = ruling(&review["tasks"][short]);
-            let passed = passed.or_else(|| kept.and_then(|r| ruling(&r["verdict"])));
+            let passed = passed.or_else(|| kept.and_then(hand_fix::sum_ruled).and_then(ruling));
             let small = kept.is_none() && judged_landed(&task.text);
             out.push(Aim {
                 let_off: passed.is_none() && small && !task.other(FIELD).is_some_and(alters),
                 sum: should::sum_of(&task.text).to_owned(),
-                waits: passed.is_none() && kept.is_some_and(|r| r["verdict"].is_null()),
+                waits: passed.is_none() && kept.is_some_and(hand_fix::sum_waits),
                 passed,
                 task: task.id,
             });

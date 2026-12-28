@@ -181,8 +181,8 @@ one or two of the answers name, the one thing of the repository you read. An ans
 
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart -->
 **The process rule a task names, and what was tried before at it, are not yours**: `rule-check` judges them, on a bundle of its own. Rule on
-neither, and open no history for them. The one case that is yours is a landed change whose own MANIFEST says that the process rule comes first: keep
-to the order it gives.
+neither, and open no history for them. The sum of a speed-up that has landed is yours, on a bundle that asks for that alone:
+its verdict holds no ruling on the rule.
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first -->
 **Every task's aim is ruled on first**, as the MANIFEST says, by three names: `Aim 1`, is the complaint it began with right; `Aim 2`, is

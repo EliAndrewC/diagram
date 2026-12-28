@@ -10,7 +10,7 @@ plan-verdict:   ## [project] {internal} record a plan review - the spec-fidelity
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan $(if $(ARBITER),arbiter-accept "$(F)" "$(ARBITER)",$(if $(HANDFIX),hand-fix record "$(HANDFIX)",$(if $(BLOCKS),record-blocks "$(F)",$(if $(TASK),$(if $(RULE),$(if $(filter 2,$(RULE)),record-second,record-rule),record-task) "$(F)" "$(TASK)",record "$(F)"))) "$(abspath $(FILE))" --as "$(or $(AS),main)")
 
 # PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept
-hand-fix:       ## [project] keep the answers of a fix made by hand to docs/process/hand-edit-checklist.md, each checked, in the git common directory: COMMIT=<commit> ANSWERS=<file>; its process rule judged once it has landed: COMMIT=<commit> DO=bundle prints the dispatch (529 T03)
+hand-fix:       ## [project] keep the answers of a fix made by hand to docs/process/hand-edit-checklist.md, each checked, in the git common directory: COMMIT=<commit> ANSWERS=<file>; its process rule judged once it has landed: COMMIT=<commit> DO=bundle prints the dispatch, DO=bundle-sum the one on its speed-up's sum (529 T03)
 	@if [ -z "$(COMMIT)" ] || [ -z "$(ANSWERS)$(DO)" ]; then printf 'make hand-fix: COMMIT=<commit> and ANSWERS=<file>, or COMMIT=<commit> DO=bundle\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan hand-fix $(if $(DO),"$(DO)" "$(COMMIT)",keep "$(COMMIT)" "$(abspath $(ANSWERS))")
 

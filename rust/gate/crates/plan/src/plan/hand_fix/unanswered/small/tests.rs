@@ -4,6 +4,7 @@ use std::path::Path;
 
 use super::super::super::super::rule_first::tests::{put as write, world};
 use super::super::super::super::tests::git;
+use super::super::super::{rule_waits, sum_waits};
 use super::*;
 
 const SMALL: &str = "\n**Small change.** a word goes.\n\n### S7 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. **q**\n   - **Answer**: changes A.one\n";
@@ -129,8 +130,8 @@ fn a_feature_s_checklist_is_kept_when_done_and_not_when_its_feature_closes() {
 }
 
 // Would catch: a small speed-up that changes a process rule landing with its sum judged by nobody, one with no sum passed over, one that
-// changes none kept, and a verdict that says nothing of the sum taken.
-// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
+// changes none kept, the sum judged by the agent that judges its rule, or a verdict on one taken for one on both.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look, PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look.
 #[test]
 fn a_small_speed_up_is_kept_for_the_judge_of_its_sum() {
     let (root, _dir) = world();
@@ -163,26 +164,56 @@ fn a_small_speed_up_is_kept_for_the_judge_of_its_sum() {
     );
     assert_eq!(row()["rule"], "changes A.one; changes A.one");
     let run = |words: &[&str]| super::super::super::super::tests::run(&root, words);
-    let prompt = run(&["hand-fix", "bundle", "HEAD"]).stdout;
-    let manifest = prompt.split("read ").nth(1).unwrap();
-    let manifest = std::fs::read_to_string(manifest.split(" and the").next().unwrap()).unwrap();
-    assert!(
-        manifest.contains("Judge its process rule and the sum of its speed-up and nothing else")
-    );
-    assert!(manifest.contains("sum.md"));
+    // the rule and the sum are judged apart, each shown what it judges alone
+    let manifest = |part: &str| {
+        let prompt = run(&["hand-fix", part, "HEAD"]).stdout;
+        let at = prompt.split("read ").nth(1).unwrap();
+        let at = std::path::PathBuf::from(at.split(" and the").next().unwrap());
+        let sum = at.with_file_name("sum.md").exists();
+        let answers = at.with_file_name("open-last.md").exists();
+        (std::fs::read_to_string(at).unwrap(), sum, answers)
+    };
+    let (rule, sum, answers) = manifest("bundle");
+    assert!(rule.contains("Judge its process rule and nothing else") && !sum && answers);
+    assert!(rule.contains("AS=rule-check"));
+    let (of_sum, sum, answers) = manifest("bundle-sum");
+    assert!(of_sum.contains("Judge the sum of its speed-up and nothing else") && sum && !answers);
+    assert!(of_sum.contains("AS=spec-fidelity"));
     let task = git_line(&root, &["rev-parse", "HEAD"])[..12].to_owned();
-    let record = |id: &str| {
+    let record = |ids: &[&str], who: &str| {
         let found = json!([{"task": task, "rule": "A.one", "searched": ["read"], "attempts": []}]);
-        let v = json!({"decisions": [{"id": id, "summary": "s", "class": "within"}], "process_rule": found});
+        let all: Vec<_> = ids
+            .iter()
+            .map(|id| json!({"id": id, "summary": "s", "class": "within"}))
+            .collect();
+        let v = json!({"decisions": all, "process_rule": found});
         std::fs::write(root.join("v.json"), v.to_string()).unwrap();
         let file = root.join("v.json").display().to_string();
-        run(&["hand-fix", "record", "HEAD", &file, "--as", "spec-fidelity"])
+        run(&["hand-fix", "record", "HEAD", &file, "--as", who])
     };
-    assert!(record("Aim 1").stderr.contains("no decision `Should take`"));
-    let done = record("Should take S7");
+    let (own, on_sum) = ("Process rule", "Should take S7");
+    for (ids, who) in [
+        (&[own][..], "spec-fidelity"),
+        (&[on_sum], "rule-check"),
+        (&[own, on_sum], "spec-fidelity"),
+    ] {
+        assert!(record(ids, who)
+            .stderr
+            .contains("each in a verdict of its own"));
+    }
+    let waits = || (rule_waits(&row()), sum_waits(&row()));
+    assert_eq!(waits(), (true, true));
+    let done = record(&[own], "rule-check");
     assert!(
         done.stdout.starts_with("plan-verdict: CLEAR"),
         "{}",
         done.stderr
     );
+    assert_eq!(waits(), (false, true));
+    assert_eq!(record(&[on_sum], "spec-fidelity").code, 0);
+    assert_eq!(waits(), (false, false));
+    assert_eq!(row()["verdict"]["decisions"][0]["id"], own);
+    // one judged before the two were parted, its sum among the rule's decisions, is judged
+    let old = json!({"sum": "S1: 1 s", "verdict": {"decisions": [{"id": own}, {"id": on_sum}]}});
+    assert!(!sum_waits(&old));
 }

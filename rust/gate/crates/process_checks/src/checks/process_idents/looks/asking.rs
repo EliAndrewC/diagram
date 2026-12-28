@@ -1,7 +1,8 @@
-// WHAT IS ASKED OF AN AGENT ONCE CHANGES HAVE LANDED, beside the looks at their figures (`take.rs`). Three askings, each its own file on the way
+// WHAT IS ASKED OF AN AGENT ONCE CHANGES HAVE LANDED, beside the looks at their figures (`take.rs`). Four askings, each its own file on the way
 // to the agent and back (`kept.rs`), and each step of them a pass of `make process-looks`:
 //
 // - THE HAND FIXES (`hand.rs`): the process rule of each fix made by hand, and of each small change (`landed.rs`), is judged at its first look.
+// - THE SUMS (`hand.rs`): so is what the work of each such speed-up should take, by the plan's reviewer.
 // - THE DAY'S QUESTION ([`day`]). Once a UTC day at most, one agent is given the changes looked at since the last time, with their rules and
 //   figures (`page.rs`), and names at most one thing a change that nobody thought to measure, with the command that would show it. This runs
 //   the command (`reads.rs`) and files only what it shows to be a fault. Each answer is a row of [`ANSWERS`].
@@ -60,7 +61,13 @@ fn day_of(t: f64) -> String {
 // What could not be asked, filed or written, the other askings done all the same; it is tried again at the next pass.
 pub fn step(w: &World) -> Result<String, String> {
     let (mut said, mut wrong) = (String::new(), Vec::new());
-    for done in [hand::pass(w), strays::list(w), day(w), by_hand::pass(w)] {
+    for done in [
+        hand::pass(w),
+        hand::sums(w),
+        strays::list(w),
+        day(w),
+        by_hand::pass(w),
+    ] {
         match done {
             Ok(s) => said += &s,
             Err(e) => wrong.push(e),
@@ -308,7 +315,10 @@ pub fn counted(root: &Path) -> String {
         file: &|_| Ok(()),
     };
     let late = |s: &Option<(f64, String)>| s.as_ref().is_some_and(|(t, _)| now - t > hand::DAY_S);
-    let missed = hand::unjudged(&w).iter().filter(|(_, s)| late(s)).count();
+    let missed = hand::unjudged(&w, hand::any_waits)
+        .iter()
+        .filter(|(_, s)| late(s))
+        .count();
     format!(
         "ASKED {} NAMED {named} FAULTS {faults} FAILED {failed} UNJUDGED {missed} {}",
         judged + all.len(),

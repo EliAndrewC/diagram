@@ -1,5 +1,6 @@
 // THE HAND FIXES JUDGED. A fix made by hand had no reviewer, so the process rule it answered for is judged at its first look, about an hour
-// after it came to `develop`: every fix due and unjudged goes to one agent, each on the bundle `make hand-fix DO=bundle` makes of it. What
+// after it came to `develop`: every fix due and unjudged goes to one `rule-check`, each on the bundle `make hand-fix DO=bundle` makes of it.
+// The sums of the speed-ups among them go to one `spec-fidelity`, on `DO=bundle-sum` ([`sums`]), and neither waits for the other. What
 // would have blocked a plan is filed as a task, and nothing is undone.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look
 
@@ -9,7 +10,7 @@ use l7r_gate_plan::plan::rule::split;
 use l7r_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
-use super::super::kept::{self, moved, ASKED, ENDED, HAND, IDLE};
+use super::super::kept::{self, moved, ASKED, ENDED, HAND, IDLE, SUMS};
 use super::super::take::{Standing, World};
 use super::super::words;
 use super::landed::note;
@@ -27,10 +28,15 @@ fn landed(w: &World, promoted: &[(f64, String)], row: &Value) -> Option<(f64, St
     w.start(promoted, "", &json!({"landed": words(row, "commit")}))
 }
 
-// The kept fixes with no verdict, each with the start of its looks where it is on `develop`.
-pub fn unjudged(w: &World) -> Vec<(Value, Option<(f64, String)>)> {
+// Whether anything of the kept `row` is still to be judged.
+pub fn any_waits(row: &Value) -> bool {
+    hand_fix::rule_waits(row) || hand_fix::sum_waits(row)
+}
+
+// The kept fixes of which `waits` holds, each with the start of its looks where it is on `develop`.
+pub fn unjudged(w: &World, waits: fn(&Value) -> bool) -> Vec<(Value, Option<(f64, String)>)> {
     let mut all = hand_fix::all(w.common);
-    all.retain(|r| r["verdict"].is_null());
+    all.retain(waits);
     if all.is_empty() {
         return Vec::new();
     }
@@ -54,7 +60,28 @@ fn first_due(w: &World, start: Option<(f64, String)>) -> bool {
     w.due(&one).is_some()
 }
 
-// The hand fixes: what the last agent ruled is filed, and one is asked about all that are due.
+// What one agent judges of the landed fixes: the asking's file, which fixes wait for it, what makes a fix's bundle, and its name in words.
+struct Part {
+    name: &'static str,
+    waits: fn(&Value) -> bool,
+    make: &'static str,
+    what: &'static str,
+}
+
+const RULES: Part = Part {
+    name: HAND,
+    waits: hand_fix::rule_waits,
+    make: "bundle",
+    what: "the process rule of fixes made by hand",
+};
+const SUMMED: Part = Part {
+    name: SUMS,
+    waits: hand_fix::sum_waits,
+    make: "bundle-sum",
+    what: "the sum of landed speed-ups",
+};
+
+// The hand fixes: what the last agents ruled is filed, and one is asked about the rule of all that are due.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look
 pub fn pass(w: &World) -> Result<String, String> {
     let mut v = kept::read(w.common, HAND);
@@ -63,8 +90,24 @@ pub fn pass(w: &World) -> Result<String, String> {
     }
     file_blocked(w, &mut v)?;
     note(w)?;
+    ask(w, v, &RULES)
+}
+
+// The landed speed-ups: one agent is asked about the sums of all that are due. [`pass`] files what it refuses.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look
+pub fn sums(w: &World) -> Result<String, String> {
+    let v = kept::read(w.common, SUMS);
+    if open(&v) {
+        return Ok(String::new());
+    }
+    ask(w, v, &SUMMED)
+}
+
+// The end of the last agent of `part`, whose asking is `v`, taken, and one asked about all that are due.
+fn ask(w: &World, mut v: Value, part: &Part) -> Result<String, String> {
+    let (name, what) = (part.name, part.what);
     let today = day_of(w.now);
-    let waits = unjudged(w);
+    let waits = unjudged(w, part.waits);
     if words(&v, "state") == ENDED {
         let asked: Vec<&str> = v["about"]
             .as_array()
@@ -84,9 +127,9 @@ pub fn pass(w: &World) -> Result<String, String> {
         };
         if failed == TRIES {
             keep(w, &failing(
-                &format!("hand fixes unjudged {today}"),
-                "the judging of hand fixes gives no verdict",
-                &format!("{TRIES} agents asked on {today} to judge the process rule of fixes made by hand left these unjudged: {}; the last ended at {}, {}", left.join(", "), words(&v, "log"), why(&v)),
+                &format!("{what} unjudged {today}"),
+                &format!("the judging of {what} gives no verdict"),
+                &format!("{TRIES} agents asked on {today} to judge {what} left these unjudged: {}; the last ended at {}, {}", left.join(", "), words(&v, "log"), why(&v)),
             ))?;
         }
         let ever = count(&v, "failures") + u64::from(failed > 0);
@@ -96,7 +139,7 @@ pub fn pass(w: &World) -> Result<String, String> {
             w.now,
             &[("failed", json!(failed)), ("failures", json!(ever))],
         );
-        kept::write(w.common, HAND, &v)?;
+        kept::write(w.common, name, &v)?;
     }
     let failed = if words(&v, "day") == today {
         count(&v, "failed")
@@ -112,7 +155,7 @@ pub fn pass(w: &World) -> Result<String, String> {
     let (mut about, mut prompt, mut unmade) = (Vec::new(), String::new(), Vec::new());
     for (row, _) in due {
         let commit = words(&row, "commit").to_owned();
-        match (w.run)(&format!("hand-fix COMMIT={commit} DO=bundle")) {
+        match (w.run)(&format!("hand-fix COMMIT={commit} DO={}", part.make)) {
             Some(dispatch) => {
                 prompt += &format!("\n\n{}", dispatch.trim());
                 about.push(commit);
@@ -130,16 +173,17 @@ pub fn pass(w: &World) -> Result<String, String> {
             ("failed", json!(failed)),
             ("why", Value::Null),
         ];
-        kept::write(w.common, HAND, &moved(&v, ASKED, w.now, &more))?;
+        kept::write(w.common, name, &moved(&v, ASKED, w.now, &more))?;
     }
     if !unmade.is_empty() {
         return Err(format!(
-            "make hand-fix DO=bundle made no bundle of {}",
+            "make hand-fix DO={} made no bundle of {}",
+            part.make,
             unmade.join(", ")
         ));
     }
     Ok(if n > 0 {
-        format!("process-looks: {n} hand fix(es) to be judged\n")
+        format!("process-looks: {n} hand fix(es) to be judged, {what}\n")
     } else {
         String::new()
     })
@@ -175,10 +219,16 @@ fn goes_on(row: &Value, id: &Value, why: &str) -> Filing {
 fn file_blocked(w: &World, v: &mut Value) -> Result<(), String> {
     let mut had: Vec<Value> = v["filed"].as_array().cloned().unwrap_or_default();
     let before = had.len();
-    for row in hand_fix::all(w.common) {
-        let verdict = &row["verdict"];
+    let rows = hand_fix::all(w.common);
+    let both = [("verdict", ""), (hand_fix::SUM_VERDICT, " sum")];
+    for (row, (key, part)) in rows.iter().flat_map(|r| both.map(|b| (r, b))) {
+        let verdict = &row[key];
         // answers kept anew are a new asking of the same commit
-        let id = json!(format!("{} {}", words(&row, "commit"), words(&row, "kept")));
+        let id = json!(format!(
+            "{} {}{part}",
+            words(row, "commit"),
+            words(row, "kept")
+        ));
         if verdict["verdict"] != "BLOCKED" || had.contains(&id) {
             continue;
         }
@@ -187,7 +237,7 @@ fn file_blocked(w: &World, v: &mut Value) -> Result<(), String> {
         let (sums, rest): (Vec<&Value>, Vec<&Value>) =
             blocked.partition(|d| hand_fix::rules_on_sum(d));
         if !sums.is_empty() {
-            keep(w, &goes_on(&row, &id, &against(&sums)))?;
+            keep(w, &goes_on(row, &id, &against(&sums)))?;
         }
         // a name left out asks nothing of work that has landed (S2117)
         let mut of_rule = verdict.clone();
@@ -200,8 +250,8 @@ fn file_blocked(w: &World, v: &mut Value) -> Result<(), String> {
         }
         let against = against(&rest);
         let found = words(&verdict["process_rule"][0], "rule");
-        let commit: String = words(&row, "commit").chars().take(12).collect();
-        let note = format!("{commit} ({}), unreviewed, answered `{}` for its rule; the reviewer found `{found}`: {}", words(&row, "subject"), words(&row, "rule"), against).replace('\n', " ");
+        let commit: String = words(row, "commit").chars().take(12).collect();
+        let note = format!("{commit} ({}), unreviewed, answered `{}` for its rule; the reviewer found `{found}`: {}", words(row, "subject"), words(row, "rule"), against).replace('\n', " ");
         // the small changes share one open task, so that one builder mends what several left
         let mark = if row["small"] == true {
             "small changes whose process rule did not hold".to_owned()

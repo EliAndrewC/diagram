@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 
 use super::super::take::World;
 use super::super::words;
-use super::hand::{unjudged, DAY_S};
+use super::hand::{any_waits, unjudged, DAY_S};
 use super::{day_of, keep, kept};
 
 // The last day the commits were read, and `develop`'s tip then, in the lane's directory.
@@ -76,7 +76,7 @@ pub fn list(w: &World) -> Result<String, String> {
         let aged = l7r_os::iso::parse(words(r, "kept")).map(|t| t + DAY_S);
         aged.is_some_and(|t| t < w.now && t >= last)
     };
-    let lost: Vec<String> = unjudged(w)
+    let lost: Vec<String> = unjudged(w, any_waits)
         .iter()
         .filter(|(r, start)| start.is_none() && long_ago(r))
         .map(|(r, _)| format!("{:.10} {}", words(r, "commit"), words(r, "subject")))

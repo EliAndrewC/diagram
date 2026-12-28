@@ -134,10 +134,14 @@ fn the_answers_are_kept_by_the_commit_and_judged_there() {
             "HEAD",
             &file("v.json", &v.to_string()),
             "--as",
-            "spec-fidelity",
+            "rule-check",
         ])
     };
     assert_eq!(record(json!({"decisions": ruling})).code, 1);
+    assert!(beside("MANIFEST.md").contains("AS=rule-check"));
+    assert!(door(&["hand-fix", "bundle-sum", "HEAD"])
+        .stderr
+        .contains("holds no speed-up's sum"));
     let done = record(json!({"decisions": ruling, "process_rule": found}));
     assert!(
         done.stdout.starts_with("plan-verdict: CLEAR recorded"),

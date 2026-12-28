@@ -1,3 +1,16 @@
+## A landed change's rule goes to the rule's judge, its sum to the plan's (2026-12-28, S2601, `hand_fix_judged_at_first_look`)
+
+- **Weighed**: a further attempt after S2592, not enough because other: it moved the rule's check before the hand-in to Sonnet and left the look
+  after landing on Opus, since one run there judged a speed-up's sum too. S2587, S2586, S2550, S2544 and S2117 cut how many are judged, how often or
+  what is read, and S2565 measured. 529 T07, which made this look, S2228, S2212 and S2303 are other troubles. **The cause**: one asking held two judgments, so the dearer set the model for both.
+- **Taken**: two askings, two bundles and two verdicts. The rule goes to `rule-check`, the sum to `spec-fidelity`, and either is asked again by
+  itself where it is left unjudged.
+- **Taken**: a verdict on one part by the other's judge, or on both at once, is refused, so that neither passes for the other.
+- **Rejected**: a change with a sum sent whole to Opus: less code, but its rule would be judged by the plan's reviewer, whose page says the
+  rule is not its own.
+- **Rejected**: a second read on Opus of one in five here: S2592's 100 pairs compare the same agent on the same kind of bundle.
+- **Reopens**: S2592's figure putting the check back on Opus, or a landed change with either part unjudged for over a day.
+
 ## The rule is judged by an agent of its own, on Sonnet (2026-12-28, S2592, `rule_judged_apart`, `judged_without_a_plan_review`)
 
 - **Weighed**: a further attempt after S2544, not enough because other: it took the opening of histories away and left the reader on the dearest

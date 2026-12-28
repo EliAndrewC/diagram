@@ -20,7 +20,7 @@ fn at_work(proc: &Path, works: bool) {
     }
 }
 
-// Would catch the figures left to a person given to the agent that judges, or its end missed for the other's name.
+// Would catch the figures left to a person given to an agent that judges, a landed change's process rule judged on the dearest model, or its end missed for the other's name.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at, PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look.
 #[test]
 fn the_figures_are_read_by_the_agent_that_measures() {
@@ -39,7 +39,7 @@ fn the_figures_are_read_by_the_agent_that_measures() {
         kept::write(common, name, &asked).unwrap();
     }
     step(common, &proc, 1.0, &start);
-    assert_eq!(*started.borrow(), [AGENT, AGENT, READER]);
+    assert_eq!(*started.borrow(), [RULE_CHECK, AGENT, AGENT, READER]);
     let at = proc.join(PID.to_string());
     std::fs::create_dir_all(&at).unwrap();
     std::fs::write(at.join("stat"), format!("{PID} (claude) S 1")).unwrap();

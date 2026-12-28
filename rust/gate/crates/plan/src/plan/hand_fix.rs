@@ -2,6 +2,8 @@
 // were read by nobody once it was filed. `make hand-fix COMMIT=<commit> ANSWERS=<file>` checks that each question is answered and keeps
 // the answers in the git common directory, by the commit. There the process rule can be judged as any other change's is, once the fix has
 // landed: `make hand-fix COMMIT= DO=bundle` prints the dispatch and `make plan-verdict HANDFIX=<commit>` records the verdict beside them.
+// A speed-up's sum is judged apart from its rule, by the plan's reviewer: `DO=bundle-sum` prints that dispatch, and its verdict has a place of
+// its own in the kept row ([`SUM_VERDICT`]).
 //
 // THE FORM: each answer opens its line with its number, `1.` to `9.` and, for the six questions on a process change, `10.1` to `10.6`; a
 // line that opens with no number goes on with the answer before it. `10.1` is written as a task's `rule` field is (`rule.rs`), and
@@ -13,6 +15,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::plan::{git_line, pretty};
 use l7r_lane::owed_due::mend;
+use l7r_records::features::review_record::RULE_CHECK;
 use serde_json::{json, Value};
 
 pub use super::checklist::lands_code;
@@ -179,6 +182,8 @@ pub fn all(common: &Path) -> Vec<Value> {
 
 // The key of a kept row under which a speed-up's sum stands, by its task's id.
 pub const SUM: &str = "sum";
+// The key of the verdict on that sum alone. One judged before the two were parted has its ruling among the decisions of `verdict`.
+pub const SUM_VERDICT: &str = "sum_verdict";
 
 fn said_of<'v>(row: &'v Value, key: &str) -> &'v str {
     row[key].as_str().unwrap_or_default()
@@ -190,6 +195,30 @@ pub fn rules_on_sum(d: &Value) -> bool {
     said_of(d, "id").starts_with(should::DECISION)
 }
 
+// The verdict of the kept `row` that rules on its sum, if any does.
+#[must_use]
+pub fn sum_ruled(row: &Value) -> Option<&Value> {
+    let on_sum = |v: &&Value| {
+        let all = v["decisions"].as_array();
+        all.is_some_and(|d| d.iter().any(rules_on_sum))
+    };
+    [&row[SUM_VERDICT], &row["verdict"]]
+        .into_iter()
+        .find(on_sum)
+}
+
+// Whether the process rule of the kept `row` is still to be judged.
+#[must_use]
+pub fn rule_waits(row: &Value) -> bool {
+    row["verdict"].is_null()
+}
+
+// Whether the kept `row` holds a speed-up's sum that nobody has judged.
+#[must_use]
+pub fn sum_waits(row: &Value) -> bool {
+    !said_of(row, SUM).is_empty() && sum_ruled(row).is_none()
+}
+
 // The fix as the bundle's writers read a task: its short id, and a line that carries its rule.
 fn as_task(row: &Value) -> (String, String) {
     let of = |key: &str| row[key].as_str().unwrap_or_default();
@@ -197,12 +226,19 @@ fn as_task(row: &Value) -> (String, String) {
     (id, format!("{} [rule: {}]", of("subject"), of("rule")))
 }
 
-// Write the bundle of the fix `commit` and return its dispatch.
-fn bundle(root: &Path, out_root: &Path, commit: &str) -> Result<String, Stop> {
+// Write the bundle of the fix `commit` and return its dispatch: its process rule for `rule-check`, or with `on_sum` its speed-up's sum alone
+// for the plan's reviewer, which is shown no answer on the rule.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look
+fn bundle(root: &Path, out_root: &Path, commit: &str, on_sum: bool) -> Result<String, Stop> {
     let id = whole(root, commit)?;
     let row = kept(root, &id)?;
+    let summed = said_of(&row, SUM);
+    if on_sum && summed.is_empty() {
+        return refused(format!("{id} holds no speed-up's sum"));
+    }
     let task = as_task(&row);
-    let out = out_root.join(format!("hand-fix-{}", task.0));
+    let apart = if on_sum { "-sum" } else { "" };
+    let out = out_root.join(format!("hand-fix-{}{apart}", task.0));
     let _ = std::fs::remove_dir_all(&out);
     let _ = std::fs::create_dir_all(&out);
     let said = git_line(root, &["show", "-s", "--format=%B", &id]);
@@ -216,51 +252,61 @@ fn bundle(root: &Path, out_root: &Path, commit: &str) -> Result<String, Stop> {
     );
     let _ = std::fs::write(out.join("change.diff"), diff + "\n");
     let tree = std::path::absolute(root).unwrap_or_else(|_| root.to_path_buf());
-    let subject = Subject {
-        tree: &tree,
-        tasks: &[task],
-        answers: row["answers"].as_str().unwrap_or_default().to_owned() + "\n",
-        marks: BTreeSet::new(),
-        earlier: String::new(),
-        later: false,
-        own: Own::of_commit(root, &id),
-    };
-    let summed = said_of(&row, SUM);
-    let mut order = write(&out, &subject);
-    if !summed.is_empty() {
+    let (what, order, form, who, open) = if on_sum {
         let _ = std::fs::write(out.join("sum.md"), format!("{summed}\n"));
-        order += &format!(
+        let order = format!(
             "{}It stands in `sum.md`, by task; `none given` is refused.\n\n",
             should::JUDGED
         );
-    }
-    let what = if summed.is_empty() {
-        "its process rule"
+        let form = "{\"decisions\": [...]}".to_owned();
+        ("the sum of its speed-up", order, form, REVIEWER, "")
     } else {
-        "its process rule and the sum of its speed-up"
+        let subject = Subject {
+            tree: &tree,
+            tasks: &[task],
+            answers: row["answers"].as_str().unwrap_or_default().to_owned() + "\n",
+            marks: BTreeSet::new(),
+            earlier: String::new(),
+            later: false,
+            own: Own::of_commit(root, &id),
+        };
+        let form = format!("{{\"decisions\": [...], \"{FOUND}\": [...]}}");
+        let open = " but the process rules' histories, as its MANIFEST says";
+        let order = write(&out, &subject);
+        ("its process rule", order, form, RULE_CHECK, open)
     };
-    let form = format!("{{\"decisions\": [...], \"{FOUND}\": [...]}}");
     let manifest = out.join("MANIFEST.md");
-    let _ = std::fs::write(&manifest, format!("# What is judged of a landed change - {id}\n\nA fix made by hand, or a small change, has landed with no plan review. Judge {what} and nothing else. `change.md` is its message and the files it\nchanged, `change.diff` the change itself. Read these and nothing in the repository but what step 2 opens.\n\n{order}Record it: the JSON is `{form}`, written under /tmp, then `make -C {} plan-verdict HANDFIX={id} FILE=<it> AS={REVIEWER}`.\n", tree.display()));
-    Ok(format!("MODE 4: PLAN REVIEW of a fix made by hand or a small change, commit {id} ({what} alone, 529 FR-010), on its bundle: read {} and the files beside it, and nothing in the repository but the process rules' histories, as its MANIFEST says.\n", manifest.display()))
+    let but = if on_sum { "" } else { " but what step 2 opens" };
+    let _ = std::fs::write(&manifest, format!("# What is judged of a landed change - {id}\n\nA fix made by hand, or a small change, has landed with no plan review. Judge {what} and nothing else. `change.md` is its message and the files it\nchanged, `change.diff` the change itself. Read these and nothing in the repository{but}.\n\n{order}Record it: the JSON is `{form}`, written under /tmp, then `make -C {} plan-verdict HANDFIX={id} FILE=<it> AS={who}`.\n", tree.display()));
+    Ok(format!("MODE 4: PLAN REVIEW of a fix made by hand or a small change, commit {id} ({what} alone, 529 FR-010), on its bundle: read {} and the files beside it, and nothing in the repository{open}.\n", manifest.display()))
 }
 
-// The verdict `review` on the fix `commit`, kept beside its answers.
+// The verdict `review` on the fix `commit`, kept beside its answers: on its sum where every decision rules on that, else on its process rule.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look
 fn record(root: &Path, commit: &str, review: &Value, declared: &str) -> Result<String, Stop> {
     let (decisions, verdict) = ruled(review, declared)?;
     let id = whole(root, commit)?;
-    let mut row = kept(root, &id)?;
-    let on_sum = decisions
-        .as_array()
-        .is_some_and(|d| d.iter().any(rules_on_sum));
-    if !said_of(&row, SUM).is_empty() && !on_sum {
-        return refused(format!(
-            "no decision `{}` rules on the sum in sum.md",
-            should::DECISION
-        ));
+    let row = kept(root, &id)?;
+    let all = decisions.as_array().into_iter().flatten();
+    let (sums, rest): (Vec<&Value>, Vec<&Value>) = all.partition(|d| rules_on_sum(d));
+    let who = if sums.is_empty() {
+        RULE_CHECK
+    } else {
+        REVIEWER
+    };
+    if declared != who || !(sums.is_empty() || rest.is_empty()) {
+        return refused(format!("a landed change's process rule is judged by `{RULE_CHECK}` and its speed-up's sum, a decision `{}`, by `{REVIEWER}`, each in a verdict of its own", should::DECISION));
     }
-    let found = json!(findings(root, &format!("{id}^"), review, &[as_task(&row)])?);
-    row["verdict"] = json!({"reviewed": super::today(), "verdict": verdict, FOUND: found, "decisions": decisions});
+    let mut kept_as = json!({"reviewed": super::today(), "declared": declared, "verdict": verdict, "decisions": decisions});
+    let key = if sums.is_empty() {
+        kept_as[FOUND] = json!(findings(root, &format!("{id}^"), review, &[as_task(&row)])?);
+        "verdict"
+    } else {
+        SUM_VERDICT
+    };
+    // read again: the judge of the other part may have recorded its own meanwhile
+    let mut row = kept(root, &id)?;
+    row[key] = kept_as;
     put(&kept_at(root, &id), &row)?;
     Ok(format!(
         "plan-verdict: {verdict} recorded for the hand fix {}\n",
@@ -268,14 +314,15 @@ fn record(root: &Path, commit: &str, review: &Value, declared: &str) -> Result<S
     ))
 }
 
-// `plan hand-fix keep <commit> <answers>`, `plan hand-fix bundle <commit>` or `plan hand-fix record <commit> <json> --as <who>`.
+// `plan hand-fix keep <commit> <answers>`, `plan hand-fix bundle|bundle-sum <commit>` or `plan hand-fix record <commit> <json> --as <who>`.
 pub(super) fn cli(words: &[String], root: &Path, out_root: &Path) -> Option<crate::Reply> {
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     let done = match words[..] {
         ["hand-fix", "keep", commit, file] => std::fs::read_to_string(file)
             .map_err(|e| Stop::Refused(format!("{file}: {e}")))
             .and_then(|text| keep(root, commit, &text)),
-        ["hand-fix", "bundle", commit] => bundle(root, out_root, commit),
+        ["hand-fix", "bundle", commit] => bundle(root, out_root, commit, false),
+        ["hand-fix", "bundle-sum", commit] => bundle(root, out_root, commit, true),
         ["hand-fix", "record", commit, file, "--as", who] => {
             super::parse_file(file).and_then(|v| record(root, commit, &v, who))
         }

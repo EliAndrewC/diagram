@@ -78,7 +78,7 @@ fn landed(world: &str, way: &str) {
     assert_eq!(kept.len(), 1);
     assert_eq!(kept[0]["sum"], format!("S2: {sum}"));
     let mut row = kept[0].clone();
-    row["verdict"] = serde_json::json!({"verdict": "BLOCKED", "decisions": [{"id": "Should take", "summary": "the sum", "ruling": "NOT LEGITIMATE", "why": "it is what the work takes today"}]});
+    row["sum_verdict"] = serde_json::json!({"verdict": "BLOCKED", "decisions": [{"id": "Should take", "summary": "the sum", "ruling": "NOT LEGITIMATE", "why": "it is what the work takes today"}]});
     let commit = row["commit"].as_str().unwrap();
     put(
         &w.common,

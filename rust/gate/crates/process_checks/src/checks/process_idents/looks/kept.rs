@@ -7,11 +7,12 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-// The hand fixes whose rule is to be judged, the day's question of what nobody measured, and the figures left to a person to read.
+// The hand fixes whose rule is to be judged, the landed speed-ups whose sum is, the day's question of what nobody measured, and the figures left to a person to read.
 pub const HAND: &str = "looks-hand.json";
+pub const SUMS: &str = "looks-sums.json";
 pub const DAY: &str = "looks-day.json";
 pub const READ: &str = "looks-read.json";
-pub const ALL: [&str; 3] = [HAND, DAY, READ];
+pub const ALL: [&str; 4] = [HAND, SUMS, DAY, READ];
 
 // Laid down by `make process-looks`, for the watchdog to start an agent on; then its agent at work; then its end, to be read.
 pub const ASKED: &str = "asked";

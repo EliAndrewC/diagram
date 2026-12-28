@@ -1,6 +1,6 @@
 ---
 name: rule-check
-description: Judges whether a change to our process names the rule that fits and every earlier attempt at the same trouble, on the bundle `make decide` builds - dispatched as its AGENT line says, never by hand.
+description: Judges whether a change to our process names the rule that fits and every earlier attempt at the same trouble, on the bundle `make decide` or `make hand-fix` builds - dispatched as its AGENT line says or started by the watchdog, never by hand.
 model: sonnet
 effort: high
 tools: Read, Grep, Bash
@@ -12,6 +12,9 @@ omitClaudeMd: true
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart -->
 `make decide` prints its dispatch under the line `AGENT: rule-check`, for every task whose process rule is judged before its hand-in. Where that
 line has `MODEL: opus`, dispatch it once more with `model: "opus"`: one change in five is read twice, so that the two can be compared.
+
+<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look -->
+The watchdog starts it by itself on changes that have landed with their rule unjudged, several in one prompt, each with a bundle of its own.
 
 # Process rule check
 
@@ -37,5 +40,7 @@ Write the JSON the MANIFEST asks for under `/tmp`: each decision has `id`, `summ
 `rule-check.md`. Record it yourself by the command the MANIFEST gives, `AS=rule-check` with it. A refused record says what it lacks: add that and
 run it again.
 
-Your last message opens with `CLEAR` or `BLOCKED`, as the record answered, then a line for each point that blocks. Finish it in your own turn:
+Where your prompt names several bundles, judge and record each before you open the next.
+
+Your last message opens with `CLEAR` or `BLOCKED`, as the record answered (of several, `BLOCKED` where any is), then a line for each point that blocks. Finish it in your own turn:
 leave no command running behind you.

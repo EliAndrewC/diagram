@@ -6,15 +6,16 @@
 use std::path::Path;
 
 use l7r_gate_process_checks::checks::process_idents::looks::kept::{
-    self, moved, ALL, ASKED, ENDED, READ, RUNNING,
+    self, moved, ALL, ASKED, ENDED, HAND, READ, RUNNING,
 };
 use l7r_lane_facts::agent::lives;
 use l7r_os::signal::{send, Target, SIGTERM};
+use l7r_records::features::review_record::RULE_CHECK;
 use serde_json::{json, Value};
 
 use crate::dispatch::Sent;
 
-// The agent that judges a plan's fidelity: what a hand fix is judged by is its own criterion, and the day's question needs no more.
+// The agent that judges a plan's fidelity: a landed speed-up's sum is its to judge, and the day's question needs no more.
 pub const AGENT: &str = "spec-fidelity";
 // The agent that reads the figures no command prints: it measures and edits nothing.
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
@@ -26,12 +27,13 @@ pub const BOUND_S: f64 = 1_800.0;
 // PROCESS: GUESS
 pub const WAIT_S: f64 = 7_200.0;
 
-// The agent that the asking `name` is for.
+// The agent that the asking `name` is for: a landed change's process rule is judged by the agent that judges any other's, on its own tier.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look
 fn agent(name: &str) -> &'static str {
-    if name == READ {
-        READER
-    } else {
-        AGENT
+    match name {
+        READ => READER,
+        HAND => RULE_CHECK,
+        _ => AGENT,
     }
 }
 

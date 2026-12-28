@@ -190,3 +190,42 @@ fn a_refused_sum_is_filed_as_the_task_that_goes_on() {
         .note
         .contains("a bare time: no size. Its sum: S9: about 1 s"));
 }
+
+// Would catch: a landed speed-up's sum handed to the agent that judges process rules, one part's verdict ending the other's wait, and a sum
+// refused in a verdict of its own that no task comes of, or two.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look.
+#[test]
+fn a_sum_is_asked_of_an_agent_of_its_own() {
+    let c = Clone::held("asking-sum-apart");
+    let id = c.head();
+    let at = c.common().join(format!("l7r-hand-fixes/{id}.json"));
+    let keep = |verdict: &Value, sum_verdict: &Value| {
+        c.fix(&id, verdict);
+        let mut row: Value = serde_json::from_str(&std::fs::read_to_string(&at).unwrap()).unwrap();
+        row["sum"] = json!("S9: about 1 s");
+        row["sum_verdict"] = sum_verdict.clone();
+        std::fs::write(&at, row.to_string()).unwrap();
+    };
+    keep(&Value::Null, &Value::Null);
+    let said = c.step(3.0).unwrap();
+    assert!(said.contains("the process rule of") && said.contains("the sum of landed speed-ups"));
+    let prompt = |name: &str| words(&read(&c.common(), name), "prompt").to_owned();
+    assert!(prompt(HAND).contains(&format!("{id} DO=bundle\n")));
+    assert!(prompt(SUMS).contains(&format!("{id} DO=bundle-sum\n")));
+    // both at work: nothing more is asked
+    assert_eq!(c.step(3.1).unwrap(), "");
+    keep(&json!({"verdict": "CLEAR"}), &Value::Null);
+    c.end(HAND, 3.2, "");
+    c.end(SUMS, 3.2, "");
+    let said = c.step(3.3).unwrap();
+    assert!(said.contains("the sum of landed speed-ups") && !said.contains("the process rule of"));
+    let refused = json!({"verdict": "BLOCKED", "decisions": [
+        {"id": "Should take", "summary": "a bare time", "ruling": "NOT LEGITIMATE", "why": "no size"}]});
+    keep(&json!({"verdict": "CLEAR"}), &refused);
+    c.end(SUMS, 3.4, "");
+    assert_eq!(c.step(3.5).unwrap(), "");
+    assert_eq!(c.step(3.6).unwrap(), "");
+    let filed = c.filed();
+    assert_eq!(filed.len(), 1);
+    assert!(filed[0].title.starts_with("S9's speed-up goes on"));
+}

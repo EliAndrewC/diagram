@@ -16,8 +16,8 @@ A speed change aims at time, and the count of work is what refuses
 - `sum_judged_by_another`: every speed-up, a small change too, shows the sum of what its work should take, and somebody other than its author
   judges it. One that owes no question list writes it in one line, `**Should take.** <each thing, its size or count, its rate, and the sum>; <n>
   times above`; without that line, or with fewer than three figures in it, `make decide` and the hand-in refuse it (`not settled: <what is
-  missing>` passes). The judge is the plan's reviewer, or for a small change of a process rule whoever judges that
-  once it has landed; a small one that changes no rule has no judge (`PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look`). Three things refuse a sum: a
+  missing>` passes). The judge is the plan's reviewer, or for a small change of a process rule the same agent
+  once it has landed, apart from the one that judges the rule; a small one that changes no rule has no judge (`PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look`). Three things refuse a sum: a
   time with no size or count beside each thing; another's figure without its sum; what the work takes today. One refused after it landed is
   filed as the task that goes on. `make speed-aims COUNT=1` counts it.
 

@@ -38,7 +38,8 @@ fn a_hand_fix_goes_from_its_landing_to_a_task() {
     };
     assert!(asking::step(&looks).unwrap().contains("1 hand fix(es)"));
     let proc = w.common.join("no-proc");
-    let start = |_: &str, prompt: &str| {
+    let start = |agent: &str, prompt: &str| {
+        assert_eq!(agent, "rule-check");
         assert!(prompt.contains(&tip));
         // the reviewer records its verdict as it works
         keep(
