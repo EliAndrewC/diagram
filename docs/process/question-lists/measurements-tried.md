@@ -1,7 +1,7 @@
 # The measurement list tried on five past cases
 
 Load this file when: you change a question of [measurements.md](measurements.md), or ask what the list has been seen to catch. Whoever
-answers the list need not read it. It was moved here from that page on 2026-12-27 (S2116), its words unchanged.
+answers the list need not read it. A later trial, of the runs of a task's own tool, is at the end. It was moved here from that page on 2026-12-27 (S2116), its words unchanged.
 
 This was done on paper, from the records. All five are figures that were wrong or said the wrong thing. The first two were named in the
 task, and question 3 was partly written from the second, which proves little. The other three were chosen because no question was
@@ -31,3 +31,32 @@ What the trial shows:
 **Does the cheap look still catch them?** Each case was gone through again on paper on 2026-12-21, with the two lines each question now
 has. The answer is the same four. The cheap look catches the lint row, if it is asked of the message, and the missing compiles. It also
 shows the wait at the very most it could be, which sends question 5 deeper. The harsh reviewers need the deeper reading of ten.
+
+# The runs of a task's own tool, tried on seven measurements (2026-12-28, S2522)
+
+Question 2 asked for runs times minutes only of what builds code. Its new words, and question 3's, were gone through on paper against
+five measurements that had waited over 10 minutes on runs of their own, and two that had not. The minutes are
+`docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md`.
+
+| Case | Minutes waited on its runs | Would the new words have stopped it? |
+|---|---|---|
+| **S2455**, a count of tasks passed over | 39 of 94 | **Yes**: six windows at 27 to 94 s, all again at each change of what a task is worth. Question 3 too: two plan reviews blocked an hour in, partly on that rule. |
+| **S2456**, orders of the queue replayed | 18 of 46 | **Yes**: its answer to question 2 named no run; 35 s for one script and under four minutes for another, each run several times as the orders changed. |
+| **S1978**, the line for no plan review | 16 of 28 | **Yes**: curves of 2,000 draws at some minutes each, run again as the cases changed. Fewer draws until they stood would have done. |
+| **S1602**, what research held up | 18 of 27 | **Yes**: `make task-time` at 7.0 and 8.5 minutes a day read. One short window shows what the whole days did: no line carries the clue, so the figure is 0. |
+| **S1877**, what is drawn on the screen | 17 of 52 | **No**: it wrote "each window is then read in seconds", and its first form took 15 s of processor time over 15 windows, under the bar for one round. |
+| **S2613**, the arbiter's rulings | 4 of 8 | Not stopped, rightly: under a minute a run, a handful of runs. |
+| **S2551**, steps by load | 3 of 10 | Not stopped, rightly: some 40 s a run, under ten runs. |
+
+Caught 4 of 5, stopped 0 of 2. The miss is a guess that was never timed again, so question 2 now asks for the first run to be timed.
+
+# What was left out, and where it went
+
+The two collections hold 23 questions under Measurement and 4 under other types that name it as well. Of these 27, 25 are in [the list](measurements.md),
+joined where they ask nearly the same thing. Two are not:
+
+- **Are time, turns and tokens recorded as the work runs?** This asks for a tool to be built, not for care with a figure.
+- **Is the limit on the thing that really runs out?** This is about setting a limit, and stands under Task handling.
+
+Question 10 also carries one asked of every type, "is it what was asked for?", because the filing checklist already asks it here. The
+others of that kind are not repeated.

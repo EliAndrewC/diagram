@@ -5,8 +5,8 @@ task-add` writes its questions into each new task of the type Measurement (S1089
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
 ([types.md](types.md)). There are eleven questions. The first two are asked before the work starts, because the answer may be not to do
-it. The eleventh was added on 2026-12-25 (S1546), after the sign-off. How the list did on past cases:
-[measurements-tried.md](measurements-tried.md).
+it. The eleventh was added on 2026-12-25 (S1546), after the sign-off. How the list did on past cases,
+and which questions were left out: [measurements-tried.md](measurements-tried.md).
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer, and neither is a
@@ -67,14 +67,18 @@ counted, and is the number measured or a guess?
 
 - **SETTLED BY**: `make settled ASK="<words>"` first: is it settled, what has moved since, and would another answer change what we do? SETTLED, or
   no change: it is not measured again. Then the tools and records looked at, by name, and what each could not say. Where the result is to choose a design, a
-  size or a limit, also how the tool, the language or others settle it, with the source and its date. For anything that builds code, a
-  guess at how long it will run and how many times.
+  size or a limit, also how the tool, the language or others settle it, with the source and its date. For whatever is run over past data or builds code, a
+  tool or script of the task's own too: how many runs the task will need (the windows, times each change of what counts) times the minutes
+  of one, the first timed on one short window.
   <!-- PROCESS: DECISION_RECORDED_WHERE_MADE.outside_practice_dated -->
-- **DEEPER WHEN**: it would build code more than once, or run for more than half an hour (GUESS). Then do one run first, time it,
-  and multiply before starting the rest.
+  <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.own_tool_runs_multiplied -->
+- **DEEPER WHEN**: the runs come to over 10 minutes in all (GUESS), or code would be built more than once. Then, before the rest, the tool is
+  made quick (it reads less, or one pass serves every window), or it is tried on one short window alone until the rule of what counts
+  stands (question 3), and the full windows are run once after that.
 - **What happened**: one measurement was still building the whole project, over and over, more than an hour and a half after it began.
   It probably slowed the other builders too. Done the other way, 9,507 tests were timed from what the test tool already prints.
-- **It would have caught**: the repeated builds. The builder was told in the end to finish with one run of each kind.
+  And S2455 waited 39 of its 94 minutes on its own tool, over all its windows again at each change of what counts.
+- **It would have caught**: the repeated builds, which ended at one run of each kind; and most of the 39 minutes.
 - **From**: RN-084, RN-143, RN-203, RN-207. Answers RN-056. Answers RN-084. Answers RN-203. Answers RN-207.
 
 ## 3. What exactly is being counted, and does the name say so?
@@ -85,7 +89,8 @@ counted, and is the number measured or a guess?
   guess. Each figure of time also says whether the work waits on it, it runs beside the work, or that was not measured; rows go by what
   the work waits on, and the kinds are never added ([part 1](../measurement/part-1.md), section 3; the GM, 2026-12-23, RN-243).
 - **DEEPER WHEN**: the result is a surprise, it makes someone or something look bad, or one of the three does not fit the
-  sentence. Then read about ten.
+  sentence. Then read about ten. Or the runs pass question 2's 10 minutes: then the sentence, with its three cases, stands in the plan section
+  before the first long run, and that run waits for the plan review's word on it, where a review is owed.
 - **What happened**: a report's "compiles" left out the code checker's runs and the builds made in advance. The GM noticed, because it
   showed fewer compiles than test runs. And the GM was told that three repairs had cost "perhaps 45 to 90 minutes", a guess beside
   measured figures (question 7).
@@ -218,17 +223,6 @@ The GM signed this off on 2026-12-22. So:
   review is owed.
 - **For other work that changes no code**, such as a written rule, the checklist stays. Most of this list would make no sense there.
 - **A measurement that changes code**, as a new reporting tool does, keeps its plan review and answers this list as well.
-
-# What was left out, and where it went
-
-The two collections hold 23 questions under Measurement and 4 under other types that name it as well. Of these 27, 25 are in the list,
-joined where they ask nearly the same thing. Two are not:
-
-- **Are time, turns and tokens recorded as the work runs?** This asks for a tool to be built, not for care with a figure.
-- **Is the limit on the thing that really runs out?** This is about setting a limit, and stands under Task handling.
-
-Question 10 also carries one asked of every type, "is it what was asked for?", because the filing checklist already asks it here. The
-others of that kind are not repeated.
 
 # What the GM settled
 

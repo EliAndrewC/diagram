@@ -1,35 +1,3 @@
-## The count for its own sake, or the time (2026-10-26, 2026-10-27, 427 T03, 435)
-
-- **Weighed**: the calls as both the goal and the gate; the time as both; or each given its own job. With them, whether a time is read
-  from one run or from a pair, and whether the questions a speed change answers are asked or refused over. The GM's words are in
-  `specs/427-call-volume-refactors/request.md` and `specs/435-speed-aims-at-time/request.md`.
-- **Taken**: each its own job, `time_is_the_goal` and `count_refuses`. The line at twice a budget came later, 2026-11-03, with 444's
-  amendment 7 (FR-022).
-- **Taken**: `timing_two_sided`: the pair, as the measurement that opened 435 was made, the old engine and the new by turns.
-- **Taken**: `checklist_answered`, asked: the GM wanted a checklist-based process, its items never "as if they are themselves the goal".
-- **Rejected**: the calls as the goal: functions merged into one lower the count and leave the time as it was.
-- **Rejected**: a time that refuses: the machine's load would decide.
-- **Reopens**: a machine quiet enough for a time to be held to.
-- **Measurements**: the first count
-  - `2026-12-23T18-22-17Z`: 12 lines of the budget hold an accepted figure
-
-## The Speed-up list takes the checklist's place (2026-12-25, S1528)
-
-- **Weighed**: which questions `checklist_answered` names, now that S1100 has written a list for every speed-up and S1089 a tool that
-  attaches one: the seven, the list, or both.
-- **Taken**: the list, for `PERF=1` whatever the task's type and for `TYPE="Speed-up"`. Its page says where each of the seven went.
-- **Taken**: `PERF=1` tags the task `[perf]`: the heading over the seven had been its only mark to the scheduler.
-- **Rejected**: both: the list asks all that the seven asked, so one of the two would be answered twice.
-- **Rejected**: the seven kept for engine work alone: the list has its own two questions for the maps.
-- **Reopens**: the trial of the lists (S1092) finding that speed tasks answer the list worse than they answered the seven.
-
-## A speed task's answers are checked (2026-12-25, S1090)
-
-- **Weighed**: whether the check of the lists' answers holds a speed task as it holds any other.
-- **Taken**: `checklist_answered` says that a question of the list left unanswered is refused, with the rest of the lists.
-- **Rejected**: speed tasks excused: they would be the one type whose list could be left empty.
-- **Reopens**: the trial of the lists (S1092) finding the check too much for a speed task.
-
 ## What the work should take, or a gain over the old figure (2026-12-25, S1546)
 
 - **Weighed**: whether planned speed work is judged by its gain or by what the work should take; which decision holds that rule; and
@@ -194,3 +162,19 @@
 - **Taken**: `sum_judged_by_another` leaves out a small change of no process rule, whose look after landing the GM ended; 5 of its 20 sums judged were
   refused. What was weighed is in `docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md`.
 - **Reopens**: a small speed-up whose unjudged sum was later found to be no sum.
+
+## The runs of a measurement's own tool, multiplied beforehand (2026-12-28, S2522)
+
+- **Weighed**: a first attempt at this trouble: S2365, S2453 and S2449 left measurements out of the 10 minutes, and S1546 asked what one run should take, not
+  how many there will be. S2455 waited 39 of its 94 minutes on its own tool; of 84 measurements since 2026-12-25, 13 waited over 10.
+  A question that multiplies, a refusal at 10 minutes, or question 11's ten times brought down.
+- **Taken**: `own_tool_runs_multiplied`, asked in question 2 of `measurements.md` before the work, in place of its half hour; question 3 has the rule of
+  what counts stand in the section before the first long run.
+- **Taken**: tried on paper on seven past measurements before it was built: caught 4 of 5, stopped 0 of 2 (`docs/process/question-lists/measurements-tried.md`).
+- **Taken**: the first run is timed: S1877 guessed "seconds" and was the one missed.
+- **Rejected**: a refusal in the tooling: S2365's replay refused two sound measurements for runs that take minutes themselves.
+- **Rejected**: question 3 marked `both` in the table: every measurement would then owe a second answer for the few with long runs.
+- **Rejected**: question 11 at less than ten times: S2456's tool was some tens of times above and ran 35 s; the number of runs made the wait.
+- **Rejected**: an optimized build as the way to make a tool quick: the build is itself a wait, and `trial_not_waited_out` turns it down for trials.
+- **Measurements**: `measurements/2026-12-28/s2522-own-tool-minutes/results.md`.
+- **Reopens**: measurements past 10 minutes on their own tool in more than 1 of 10, or one whose rule, tried on a short window, was found wrong on the full ones.

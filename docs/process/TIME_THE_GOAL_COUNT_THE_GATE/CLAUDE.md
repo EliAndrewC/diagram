@@ -42,6 +42,10 @@ A speed change aims at time, and the count of work is what refuses
   the plan section and the tests, its output read once it is there. The guard knows a replay by a script's name that holds `replay`, and counts a wait on one by its pid;
   callgrind it holds as a replay, in any task but a measurement. A speed-up's `make rust-test` counts while a Cargo.toml stands with an `opt-level` its builder gave it;
   `make builder-checks` never does.
+- `own_tool_runs_multiplied`: whoever measures multiplies, before a tool or script of the task's own is run over past data, the runs the task will
+  need by the minutes of one, timed on a short window (`measurements.md`, question 2). Past 10 minutes in all (a GUESS) the tool is made quick
+  first, or tried on one short window until the rule of what counts stands; that rule is in the section before the first long run, which waits for the
+  plan review's word on it where a review is owed (question 3).
 - `should_take_worked_out`: whoever makes something faster, reports a cost, or makes a tool that reads logs or transcripts works out first
   what the work should take in time, memory and processor time, from what it must read, keep and print, never from the old figure. Done, they say how
   many times above that it stands and what accounts for the rest. Ten times or more above, or a rest nobody can account for, is not finished.

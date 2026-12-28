@@ -35,6 +35,10 @@
     },
     {
       "file": "docs/process/question-lists/measurements.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.own_tool_runs_multiplied -->"
+    },
+    {
+      "file": "docs/process/question-lists/measurements.md",
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
     },
     {
@@ -140,6 +144,7 @@
     "docs/process/question-lists/checks.md",
     "docs/process/question-lists/hooks.md",
     "docs/process/question-lists/lane.md",
+    "docs/process/question-lists/measurements-tried.md",
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/speed-ups.md",
     "docs/process/question-lists/task-handling.md",
@@ -182,6 +187,10 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "docs/process/question-lists/measurements-tried.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "docs/process/question-lists/speed-ups-tried.md"
     },
     {
@@ -194,31 +203,11 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S1089"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S1090"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S1092"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S1100"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S1111"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S1527"
-    },
-    {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "S1528"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -247,6 +236,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S1837"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S1877"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -358,7 +351,19 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2455"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2456"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "S2459"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2522"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -374,11 +379,35 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "530 T14"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
+      "name": "S1089"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
+      "name": "S1090"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
+      "name": "S1092"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
+      "name": "S1100"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
+      "name": "S1528"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history/01.md",
       "name": "427 T03"
     },
     {
-      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "530 T14"
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "docs/process/question-lists/measurements.md"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
@@ -435,6 +464,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "S2453"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "S2522"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
@@ -1701,6 +1734,406 @@
       "name": "S2459"
     },
     {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S128"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S136"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S898"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S920"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S991"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1040"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1048"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1092"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1154"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1161"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1199"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1378"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1452"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1570"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1573"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1589"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1602"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1640"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1642"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1647"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1719"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1721"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1746"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1778"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1804"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1811"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1822"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1829"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1860"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1861"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1866"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1877"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1917"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1927"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1929"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1954"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1956"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1957"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S1978"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2031"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2058"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2078"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2140"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2146"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2151"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2164"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2165"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2167"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2238"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2260"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2285"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2292"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2293"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2296"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2300"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2306"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2311"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2326"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2330"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2341"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2376"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2409"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2440"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2455"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2456"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2465"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2505"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2551"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2558"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2560"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2564"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2565"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2568"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2582"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2583"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2584"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2602"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2603"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2606"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2613"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2644"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2646"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/day.txt",
+      "name": "S2653"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/own-tool-minutes.py",
+      "name": "S2522"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "docs/process/question-lists/measurements-tried.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S128"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S1048"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S1602"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S1877"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S1956"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S1978"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S2292"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S2296"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S2326"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S2455"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S2456"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S2522"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S2582"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2522-own-tool-minutes/results.md",
+      "name": "S2584"
+    },
+    {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/looks.jsonl",
       "name": "docs/process"
     },
@@ -1845,6 +2278,10 @@
     {
       "file": "docs/process/question-lists/lane.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/question-lists/measurements.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.own_tool_runs_multiplied"
     },
     {
       "file": "docs/process/question-lists/measurements.md",

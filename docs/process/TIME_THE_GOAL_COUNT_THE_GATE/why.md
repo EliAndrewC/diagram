@@ -41,6 +41,9 @@ count (40 households, the old engine and the new by turns, 2026-10-27; `F435/req
   - A replay is held to them in every task, since it costs the same wait: one builder waited 28 minutes on two replays of all 535 cases, of which 357 were
     judged in the first 6. A sample taken after its cases have been seen could be picked to please, so it is named before. A measurement is left out:
     reading all the cases is its job.
+- **`own_tool_runs_multiplied`: each run seems short, and nobody adds them up.** A measurement is let off the 10 minutes of `trial_not_waited_out`, since
+  reading all the cases is its job; but reading them all again at each change of what counts is not. One short window shows whether the rule holds, and a rule
+  found wrong after the long runs costs every one of them again. The same 10 minutes, a GUESS here too.
 - **`shortfall_told_apart`: a gain that pays can still hide a part never built.** The GM, 2026-12-26: a shortfall is sometimes only a
   wrong estimate, "and that is fine, and we should accept that", and at other times means "that there is a bug or that we, on reflection,
   did not actually do the thing". The estimate comes last because it is the one answer that ends the search. A bar such as a

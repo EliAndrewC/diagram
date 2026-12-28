@@ -1,0 +1,84 @@
+S128	162.0 min in 107 calls	of 273 min	Measurement
+S2292	66.6 min in 43 calls	of 110 min	Measurement
+S2455	39.0 min in 26 calls	of 94 min	Measurement
+S2582	34.3 min in 27 calls	of 48 min	Measurement
+S2456	18.3 min in 24 calls	of 46 min	Measurement
+S1602	17.8 min in 12 calls	of 27 min	Measurement
+S1877	17.0 min in 14 calls	of 52 min	Measurement
+S1978	16.4 min in 14 calls	of 28 min	Measurement
+S2326	14.6 min in 3 calls	of 48 min	Measurement
+S1956	14.4 min in 14 calls	of 32 min	Measurement
+S1048	12.8 min in 12 calls	of 20 min	Rule text, Measurement
+S2296	11.9 min in 7 calls	of 93 min	Measurement
+S2584	11.4 min in 5 calls	of 43 min	Measurement
+S2285	9.7 min in 6 calls	of 55 min	Measurement
+S1092	9.6 min in 9 calls	of 23 min	Hook, Rule text, Measurement
+S1573	8.1 min in 15 calls	of 46 min	Measurement
+S2167	7.8 min in 14 calls	of 18 min	Measurement
+S1927	7.3 min in 11 calls	of 101 min	Lane, Measurement
+S2603	6.3 min in 5 calls	of 22 min	Measurement
+S1954	6.3 min in 5 calls	of 17 min	Measurement
+S1861	6.2 min in 5 calls	of 46 min	Measurement, Task handling
+S2300	5.0 min in 5 calls	of 37 min	Measurement
+S1640	4.7 min in 4 calls	of 17 min	Measurement
+S920	4.1 min in 6 calls	of 14 min	Lane, Measurement
+S2613	3.9 min in 11 calls	of 8 min	Measurement
+S1040	3.9 min in 4 calls	of 9 min	Check, Measurement
+S1778	3.5 min in 9 calls	of 11 min	Measurement
+S1811	3.5 min in 4 calls	of 10 min	Measurement
+S2551	3.3 min in 9 calls	of 10 min	Measurement
+S2536	3.1 min in 7 calls	of 14 min	Measurement
+S2568	3.1 min in 4 calls	of 11 min	Measurement
+S2560	2.7 min in 2 calls	of 11 min	Measurement
+S898	2.6 min in 3 calls	of 9 min	Lane, Rule text, Measurement
+S2151	2.4 min in 8 calls	of 15 min	Measurement
+S2465	1.9 min in 4 calls	of 31 min	Measurement
+S2031	1.9 min in 1 calls	of 12 min	Measurement
+S1154	1.7 min in 3 calls	of 38 min	Measurement
+S2306	1.6 min in 4 calls	of 21 min	Measurement
+S2293	1.3 min in 1 calls	of 13 min	Measurement
+S2376	1.3 min in 3 calls	of 15 min	Measurement
+S2341	1.3 min in 1 calls	of 11 min	Measurement
+S2646	1.1 min in 1 calls	of 10 min	Measurement
+S1957	0.8 min in 2 calls	of 41 min	Lane, Measurement
+S2078	0.8 min in 2 calls	of 29 min	Measurement
+S1860	0.8 min in 1 calls	of 20 min	Measurement
+S2311	0.8 min in 1 calls	of 40 min	Measurement
+S1721	0.7 min in 3 calls	of 5 min	Measurement
+S2606	0.6 min in 2 calls	of 3 min	Measurement
+S2440	0.5 min in 1 calls	of 9 min	Measurement
+S2558	0.5 min in 2 calls	of 6 min	Measurement
+S1917	0.4 min in 1 calls	of 6 min	Measurement
+S1161	0.4 min in 1 calls	of 14 min	Measurement
+S2644	0.2 min in 1 calls	of 3 min	Measurement
+S2565	0.2 min in 1 calls	of 5 min	Measurement, Token-efficiency
+S1829	0.0 min in 0 calls	of 2 min	Measurement
+S2058	0.0 min in 0 calls	of 1 min	Measurement
+S1929	0.0 min in 0 calls	of 10 min	Measurement
+S1822	0.0 min in 0 calls	of 1 min	Measurement
+S1804	0.0 min in 0 calls	of 1 min	Measurement
+S2260	0.0 min in 0 calls	of 1 min	Measurement
+S1746	0.0 min in 0 calls	of 15 min	Measurement
+S2409	0.0 min in 0 calls	of 1 min	Measurement
+S1866	0.0 min in 0 calls	of 1 min	Measurement
+S1589	0.0 min in 0 calls	of 3 min	Measurement
+S2238	0.0 min in 0 calls	of 1 min	Measurement
+S2564	0.0 min in 0 calls	of 1 min	Measurement
+S2505	0.0 min in 0 calls	of 1 min	Measurement
+S2583	0.0 min in 0 calls	of 8 min	Measurement
+S1570	0.0 min in 0 calls	of 1 min	Measurement
+S2146	0.0 min in 0 calls	of 8 min	Measurement
+S2653	0.0 min in 0 calls	of 3 min	Measurement
+S136	0.0 min in 0 calls	of 4 min	Measurement
+S991	0.0 min in 0 calls	of 1 min	Lane, Check, Measurement
+S1642	0.0 min in 0 calls	of 1 min	Measurement
+S2165	0.0 min in 0 calls	of 31 min	Measurement, Check
+S1719	0.0 min in 0 calls	of 7 min	Measurement
+S1452	0.0 min in 0 calls	of 14 min	Review, Measurement
+S2602	0.0 min in 0 calls	of 14 min	Measurement
+S2330	0.0 min in 0 calls	of 1 min	Measurement
+S2164	0.0 min in 0 calls	of 12 min	Measurement
+S2140	0.0 min in 0 calls	of 2 min	Measurement
+S1378	0.0 min in 0 calls	of 36 min	Measurement
+S1199	0.0 min in 0 calls	of 5 min	Measurement
+S1647	0.0 min in 0 calls	of 10 min	Measurement
