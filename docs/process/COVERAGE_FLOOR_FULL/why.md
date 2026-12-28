@@ -101,8 +101,8 @@ decided to let off.
 - That route runs the tests of the crates the change edits, and the changed guards' suites, before main moves. It was accepted
   that a later run catches a failure, because what it carries is blocking all other work.
 - It covers a hand-in tagged `[blocking]` alone: an ordinary change beside it is left for the batch, since carried along it would
-  reach main with no gate and no review. Where it cannot be taken without that other change, main does not move and the batch
-  lands both. Nothing fires on an uncovered line until the next batch's gate, which names it as the base's own and owes one
+  reach main with no gate and no review. Where it cannot be taken without that other change, it is passed over, the batch lands
+  both, and the other blocking changes go to main all the same. Nothing fires on an uncovered line until the next batch's gate, which names it as the base's own and owes one
   repair. No escape is needed.
 
 ## `unrun_message_named`

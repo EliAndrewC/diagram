@@ -2,7 +2,7 @@
 // fixture bare origin, never the real one) to `develop`'s tip at once - a green snapshot's move and a bisection's green prefix
 // alike - the mirror refreshed and one `direct` line written; a non-blocking move pushes nothing. A non-blocking change main lacks,
 // or main moved ahead (no ancestor), makes it a pick of the blocking change alone, and one that does not apply is left to the
-// batch. Main already holding the tip or the change is nothing to do; main gone and a refused push each leave it to the batch, the
+// batch, the others still picked (`direct/passed_over.rs`). Main already holding the tip or the change is nothing to do; main gone and a refused push each leave it to the batch, the
 // line saying why.
 
 use std::cell::Cell;
@@ -301,9 +301,9 @@ fn a_blocking_change_built_on_a_change_it_leaves_is_left_to_the_batch() {
     let why = l["why"].as_str().unwrap();
     assert!(
         why.contains(&format!(
-            "the blocking change {} (78 T01) does not apply to origin/main",
+            "change(s) develop holds ahead of it; tried now: {} (78 T01) - left to the batch",
             &s[..10]
-        )) && why.ends_with("left to the batch"),
+        )) && why.starts_with("none of 1 blocking change(s) applies to origin/main"),
         "{why}"
     );
 }
@@ -460,3 +460,6 @@ mod carried;
 
 // The audit register's delta check, asked of what main would take before the push.
 mod audited;
+
+// A blocking change that cannot be picked, or that the audit register refuses, passed over for the ones after it.
+mod passed_over;

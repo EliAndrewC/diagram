@@ -46,6 +46,10 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.direct_route_unasked"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
+      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.direct_route_unasked"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests"
     },
@@ -186,8 +190,10 @@
     "rust/gate/crates/checks/src/checks/coverage_marks.rs",
     "rust/gate/crates/checks/src/checks/coverage_marks/tests.rs",
     "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/direct/passed_over.rs",
     "rust/gate/crates/rustc/src/rustc.rs",
     "rust/gate/crates/rustc/src/rustc/assertline.rs",
     "rust/gate/crates/rustc/src/rustc/cover.rs",
@@ -236,14 +242,6 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "rust/phases"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "scripts/gates/static-run.sh"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "S1059"
     },
     {
@@ -264,31 +262,11 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S2458"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "449 T72"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "449 T92"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "449 T93"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "449 T116"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "451 T114"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "451 T308"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "451 T381"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -296,59 +274,7 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "462 T572"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "462 T575"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "468 T04"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "468 T17"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "468 T19"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "468 T199"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "477 T22"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "477 T32"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "477 T71"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "477 T75"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "477 T94"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "477 T651"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "477 T678"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "489 T69"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -384,15 +310,115 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "503 T43"
+      "name": "501 T16"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "530 T20"
+      "name": "503 T43"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
       "name": "449 T72"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "rust/phases"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "scripts/gates/static-run.sh"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "449 T92"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "449 T93"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "449 T116"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "451 T114"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "451 T308"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "451 T381"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "461 T232"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "462 T572"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "462 T575"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "468 T04"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "468 T17"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "468 T19"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "468 T199"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "477 T22"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "477 T32"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "477 T71"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "477 T75"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "477 T94"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "477 T651"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "477 T678"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "489 T69"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "500 T61"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/02.md",
+      "name": "530 T20"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -787,6 +813,10 @@
       "name": "S2354"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "S2458"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
       "name": "rust/guard"
     },
@@ -985,11 +1015,19 @@
       "rule": "COVERAGE_FLOOR_FULL.documents_tell_floor"
     },
     {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
+      "rule": "COVERAGE_FLOOR_FULL.direct_route_unasked"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
       "rule": "COVERAGE_FLOOR_FULL.direct_route_unasked"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
+      "rule": "COVERAGE_FLOOR_FULL.direct_route_unasked"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/passed_over.rs",
       "rule": "COVERAGE_FLOOR_FULL.direct_route_unasked"
     },
     {

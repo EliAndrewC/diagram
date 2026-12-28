@@ -653,6 +653,54 @@ fn a_blocking_hand_in_with_no_audit_entry_is_promoted_and_kept_off_main() {
     assert!(why.contains("the flow test pushes nothing"), "{why}");
 }
 
+// A `[blocking]` HAND-IN BUILT ON AN ORDINARY ONE, ANOTHER `[blocking]` ONE AFTER IT: the first cannot go to main alone and is named
+// `stuck`; the second is offered to main all the same (this world's push refuses every one).
+// Asserts COVERAGE_FLOOR_FULL.direct_route_unasked.
+#[test]
+fn a_blocking_hand_in_that_cannot_go_to_main_alone_does_not_keep_back_the_next() {
+    let w = World::new("flow-direct-passed-over");
+    let lane = w.lane();
+    let handed = |task: &str, tag: &str, file: &str, text: &str| {
+        git(&lane, &["checkout", "-q", "--detach", STAGING]);
+        let done = format!("{task} {tag}the lane is broken");
+        l7r_gate_core::ci::fixtures::tasks_done(&lane, "specs/open/features/901-b", &[&done]);
+        l7r_gate_core::ci::fixtures::put(&lane, file, text);
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", &format!("901 {task}: the work")]);
+        git(&lane, &["update-ref", STAGING, "HEAD"]);
+        let commit = git(&lane, &["rev-parse", "HEAD"]);
+        let done = serde_json::json!({"utc": "2026-12-28T00:00:00Z", "event": "done", "tree": "t",
+            "detail": format!("901 {task}"), "commit": commit, "handed_in": true});
+        let log = w.common.join(l7r_text::names::POOL_LOG);
+        let text = std::fs::read_to_string(&log).unwrap_or_default();
+        std::fs::write(&log, format!("{text}{done}\n")).unwrap();
+        commit
+    };
+    let promoted = || {
+        assert!(w.promote_by(&|_, _| 0));
+        assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+        let lines = crate::log::read(&w.common).to_vec();
+        lines
+            .iter()
+            .rfind(|l| l["event"] == "direct")
+            .unwrap()
+            .clone()
+    };
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    l7r_gate_core::ci::fixtures::tasks(&lane, "specs/open/features/901-b", &["T09 a later one"]);
+    handed("T01", "", "both.txt", "a\n");
+    let built_on = handed("T02", "[blocking] ", "both.txt", "a\nb\n");
+    let l = promoted();
+    assert_eq!(l["stuck"], serde_json::json!([built_on]), "{l}");
+    assert!(l["picked"].is_null(), "{l}");
+    handed("T03", "[blocking] ", "alone.txt", "c\n");
+    let l = promoted();
+    assert_eq!(l["stuck"], serde_json::json!([built_on]), "{l}");
+    assert!(l["picked"].is_string(), "{l}");
+    let why = l["why"].as_str().unwrap();
+    assert!(why.contains("the flow test pushes nothing"), "{why}");
+}
+
 // A HAND-IN THAT CLOSES ANOTHER FEATURE BY ITS STATUS LINE is handed in unasked, and held at the promotion, which names it: `develop` stays
 // until that feature's report is on `staging`.
 // Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.

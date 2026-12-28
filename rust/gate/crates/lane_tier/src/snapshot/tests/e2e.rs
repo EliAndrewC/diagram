@@ -84,7 +84,7 @@ fn the_blocking_pick_lays_no_box_main_already_holds_again() {
         build_half: false,
     };
     let (f, c) = (of(&filing), of(&change));
-    let tip = super::super::direct::pick(&dir, &main, &[&f, &c]).unwrap();
+    let tip = super::super::direct::pick(&dir, &main, &[&f, &c], &[]).head;
     let text = git(&dir, &["show", &format!("{tip}:{rel}")]);
     assert_eq!(text.matches("T27").count(), 1, "{text}");
     let subject = |s: &str| git(&dir, &["log", "-1", "--format=%s%x00%at", s]);

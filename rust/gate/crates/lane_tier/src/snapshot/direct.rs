@@ -15,8 +15,8 @@
 //    `pushed`, `why` where it did not push, and `mirror` (whether the refresh ended clean) where it did.
 //
 //    Before the push the audit register's delta check is asked of what main would take ([`audited`]), since no landing asks it on
-//    this road. A refusal pushes nothing: `why` says the check's first finding, and the batch, whose push table asks again, lands
-//    the work or sends it back.
+//    this road. A change it refuses is not pushed: the line says the check's first finding, and the batch, whose push table asks
+//    again, lands the work or sends it back.
 //
 // The route ticks nothing: a hand-in's commit holds its task's tick, so main takes the tick with the work, whether it takes
 // `develop`'s tip or a pick of the hand-in.
@@ -31,8 +31,10 @@
 // other change would reach main with no gate and no batch review. Each is picked onto `origin/main` in chain order with
 // `pick_copy`, which keeps the author's time and subject, so that `held::held_by` reads main as holding it and the next batch
 // drops it. The `direct` line names that pick `picked` and the changes it left `left`; those stay on `develop` for the next
-// develop-to-main batch, its gate and its tier review. A pick that stops, because the blocking change was built on a change it
-// left, pushes nothing: `why` says so and the batch lands it.
+// develop-to-main batch, its gate and its tier review. A change that does not apply, because it was built on one left behind, is
+// passed over: the others are picked, the line names it in `stuck`, and it is not tried again while main stands where the route saw
+// or put it. One the audit register refuses is passed over too, its reason in `refused`. Nothing is pushed only where none is left,
+// and `why` says so. The batch lands each one passed over.
 //
 // PROCESS: COVERAGE_FLOOR_FULL.direct_route_unasked
 // What has run before main moves is the correctness tier's checks alone, and on `develop`'s tip, not on what main takes: the
@@ -284,26 +286,100 @@ fn named(hs: &[&log::HandIn]) -> Vec<String> {
         .collect()
 }
 
+// What [`pick`] made: `head` the commit main would take, `took` the changes in it, and `stuck` the commit of each that does not apply.
+#[derive(Debug)]
+pub(super) struct Picked<'h> {
+    pub(super) head: String,
+    pub(super) took: Vec<&'h log::HandIn>,
+    pub(super) stuck: Vec<String>,
+}
+
 // The blocking changes alone (the module's doc, what main takes): `tree` detached at `main` and each of `picks` picked onto it in
-// turn. It gives the new HEAD, or why a pick stopped (aborted, the tree reset).
-pub(super) fn pick(tree: &Path, main: &str, picks: &[&log::HandIn]) -> Result<String, String> {
+// turn, but those `known` not to apply. One that does not apply is taken back out and joins `stuck`, and the next is picked on what
+// the others made: were the first to fail the end, it would keep back every later one until a batch lands (S2458). Where none
+// applied, `took` is empty and `head` is `main`.
+pub(super) fn pick<'h>(
+    tree: &Path,
+    main: &str,
+    picks: &[&'h log::HandIn],
+    known: &[String],
+) -> Picked<'h> {
     let _ = git(tree, &["reset", "-q", "--hard"]);
     let _ = git(tree, &["checkout", "-q", "--detach", main]);
+    let (mut took, mut stuck) = (Vec::new(), Vec::new());
     for h in picks {
-        // `pick_copy` and no plain cherry-pick: git's merge would append a second time a task line that main already holds
-        if !matches!(pick_copy(tree, &h.commit), Ok(Some(_))) {
+        // below, `pick_copy` and no plain cherry-pick: git's merge would append a second time a task line that main already holds
+        if known.contains(&h.commit) {
+            stuck.push(h.commit.clone());
+        } else if matches!(pick_copy(tree, &h.commit), Ok(Some(_))) {
+            took.push(*h);
+        } else {
             let _ = git(tree, &["cherry-pick", "--abort"]);
             let _ = git(tree, &["reset", "-q", "--hard"]);
-            return Err(format!(
-                "the blocking change {} ({} {}) does not apply to {MAIN} ({}) without the change(s) develop holds ahead of it",
-                short(&h.commit),
-                h.feature,
-                h.tasks.join(","),
-                short(main)
-            ));
+            stuck.push(h.commit.clone());
         }
     }
-    Ok(git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned())
+    let head = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
+    Picked { head, took, stuck }
+}
+
+// The changes the last `direct` line of `lines` found not to apply, where `main` is the one it read or the one it pushed. They are
+// not tried again: what such a change is built on stands before it in the chain, so it was tried or left before it, and no later
+// pick brings it. Each try costs seconds, 356 s for 74 of them (measured 2026-12-28), and promotion waits for the route.
+pub(super) fn known(lines: &[Value], main: &str) -> Vec<String> {
+    let last = lines.iter().rfind(|l| l["event"] == EVENT);
+    last.filter(|l| l["main"] == main || (l["pushed"] == true && l["picked"] == main))
+        .and_then(|l| l["stuck"].as_array())
+        .map_or_else(Vec::new, |all| {
+            all.iter()
+                .filter_map(|c| c.as_str().map(str::to_owned))
+                .collect()
+        })
+}
+
+// Why nothing was picked: how many changes do not apply, and by name those tried now, not `known` before.
+fn none_applies(main: &str, picks: &[&log::HandIn], known: &[String]) -> String {
+    let tried: Vec<String> = picks
+        .iter()
+        .filter(|h| !known.contains(&h.commit))
+        .map(|h| format!("{} ({} {})", short(&h.commit), h.feature, h.tasks.join(",")))
+        .collect();
+    format!(
+        "none of {} blocking change(s) applies to {MAIN} ({}) without the change(s) develop holds ahead of it; tried now: {}",
+        picks.len(),
+        short(main),
+        tried.join(", ")
+    )
+}
+
+// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
+// What of `made` the audit register passes: its commit, and why each change left out of it was refused. The whole is asked first.
+// Where it is refused and holds several changes, each is picked and asked in turn, and a refused one is left out, so that it
+// does not keep back the rest. `Err` where no change passes.
+fn vouched(tree: &Path, main: &str, made: &Picked) -> Result<(String, Vec<String>), String> {
+    let Err(whole) = audited(tree, main, &made.head) else {
+        return Ok((made.head.clone(), Vec::new()));
+    };
+    if made.took.len() == 1 {
+        return Err(whole);
+    }
+    let (mut at, mut refused) = (main.to_owned(), Vec::new());
+    for h in &made.took {
+        let one = pick(tree, &at, &[h], &[]);
+        let asked = if one.took.is_empty() {
+            Err("built on a refused change".to_owned())
+        } else {
+            audited(tree, main, &one.head)
+        };
+        match asked {
+            Ok(()) => at = one.head,
+            Err(e) => refused.push(format!("{} {}: {e}", h.feature, h.tasks.join(","))),
+        }
+    }
+    if at == main {
+        return Err(refused.join("; "));
+    }
+    Ok((at, refused))
 }
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
@@ -322,6 +398,33 @@ pub(super) fn audited(tree: &Path, main: &str, commit: &str) -> Result<(), Strin
     // a finding opens the refusal only where there are several, and always closes it (`adder_named_last`); between them is the advice
     let first = found.iter().find(|l| l.contains("REFUSED"));
     first.or(found.last()).map_or(Ok(()), |l| Err(l.clone()))
+}
+
+// PROCESS: COVERAGE_FLOOR_FULL.direct_route_unasked
+// The commit main takes where it cannot take `develop`'s tip: the changes of `picks` that apply and that the audit register passes.
+// `fields` gets `picked` that commit, `stuck` those that do not apply and `refused` why the register left one out.
+fn picked(
+    common: &Path,
+    tree: &Path,
+    main: &str,
+    picks: &[&log::HandIn],
+    fields: &mut Value,
+) -> Result<String, String> {
+    let known = known(&log::read(common), main);
+    let made = pick(tree, main, picks, &known);
+    if !made.stuck.is_empty() {
+        fields["stuck"] = json!(made.stuck);
+    }
+    if made.took.is_empty() {
+        return Err(none_applies(main, picks, &known));
+    }
+    fields["picked"] = Value::from(made.head.as_str());
+    let (head, refused) = vouched(tree, main, &made)?;
+    if !refused.is_empty() {
+        fields["picked"] = Value::from(head.as_str());
+        fields["refused"] = json!(refused);
+    }
+    Ok(head)
 }
 
 // The direct route over `develop`'s move `from` -> `to` of snapshot `id` (the module's doc): true where main was pushed (to `to`, or a pick of its blocking changes).
@@ -353,26 +456,18 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
     let tasks: Vec<&str> = found.iter().map(|(t, _)| t.as_str()).collect();
     let mut fields = json!({"id": id, "develop": to, "main": main, "tasks": tasks});
     let push = |commit: &str| {
-        audited(tree, &main, commit).map_err(|e| format!("{e} - left to the batch"))?;
-        (t.push)(tree, commit)
-            .map_err(|e| format!("the push was refused or failed: {e} - left to the batch"))
+        (t.push)(tree, commit).map_err(|e| format!("the push was refused or failed: {e}"))
     };
     // what main took: `develop`'s tip, or a pick of its blocking changes
     let pushed = if main.is_empty() {
-        Err(format!(
-            "{MAIN} names no commit - nothing to fast-forward; left to the batch"
-        ))
+        Err(format!("{MAIN} names no commit - nothing to fast-forward"))
     } else if left.is_empty() && ancestor(&main, to) {
-        push(to)
+        audited(tree, &main, to).and_then(|()| push(to))
     } else {
         fields["left"] = json!(named(&left));
-        pick(tree, &main, &picks)
-            .map_err(|e| format!("{e} - left to the batch"))
-            .and_then(|head| {
-                fields["picked"] = Value::from(head.as_str());
-                push(&head)
-            })
-    };
+        picked(t.common, tree, &main, &picks, &mut fields).and_then(|head| push(&head))
+    }
+    .map_err(|e| format!("{e} - left to the batch"));
     fields["pushed"] = Value::from(pushed.is_ok());
     match &pushed {
         // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing

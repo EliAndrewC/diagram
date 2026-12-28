@@ -126,6 +126,10 @@
       "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
+      "citation": "// PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
     },
@@ -174,6 +178,7 @@
     "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/audited.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/direct/passed_over.rs",
     "scripts/gates/static-run.sh",
     "scripts/make/builder-checks.mk",
     "scripts/make/upkeep.mk"
@@ -603,6 +608,10 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/audited.rs",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/direct/passed_over.rs",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
     },
     {
