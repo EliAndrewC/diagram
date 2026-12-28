@@ -146,7 +146,7 @@ fn past_in(row: &Value, limits: &[Limit]) -> BTreeMap<String, usize> {
 fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
     let mut out = serde_json::Map::new();
     let limited = limits.iter().map(|l| l.name.as_str());
-    let told = [figures::NEW_TEXT]
+    let told = [figures::NEW_TEXT, figures::COMPILED]
         .into_iter()
         .chain(minutes::TOLD)
         .chain(small::PARTS);
@@ -403,7 +403,7 @@ fn report(place: &Place) -> Result<String, String> {
     Ok(out)
 }
 
-// `l7r-gate measure pace look [<since> <until>]|report|answered <look> <log>`, in `place`.
+// `l7r-gate measure pace look [<since> <until>]|report|starts|crate-users <crate>...|answered <look> <log>`, in `place`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place) -> Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -412,9 +412,10 @@ pub fn cli(args: &[String], place: &Place) -> Reply {
         ["look", from, to] => past(place, from, to),
         ["report"] => report(place),
         ["starts"] => Ok(starts::report(&place.common, l7r_os::iso::now())),
+        ["crate-users", ref asked @ ..] => crates::report(&place.tree, asked),
         ["answered", look, log] => answers::take(&place.common, look, Path::new(log)),
         _ => {
-            let usage = "usage: l7r-gate measure pace look [<since> <until>]|report|starts|answered <look's utc> <its reader's log> (make pace, pace-report, test-starts, pace-answered)\n";
+            let usage = "usage: l7r-gate measure pace look [<since> <until>]|report|starts|crate-users <crate>...|answered <look's utc> <its reader's log> (make pace, pace-report, test-starts, crate-users, pace-answered)\n";
             return reply(String::new(), usage.to_owned(), 2);
         }
     };

@@ -112,12 +112,15 @@ Work is removed when fewer things are tried, a result is kept, or a cheap test c
 another step, at another time, or under another name.
 
 - **SETTLED BY**: one sentence naming the work that is no longer done. Then what else uses the thing you changed, by one search, and
-  whether each of those now does more.
+  whether each of those now does more. For Rust code, what else uses it is the crates built on each crate changed, and on each that takes a new
+  dependency or is one: `make crate-users CRATE="<directory> ..."` counts them, and all compile again at its every edit.
 - **DEEPER WHEN**: you cannot name any work that is gone, or something else does more. Then time that other step before and after too,
-  and count both in the saving. Work put off until later is counted with the mending it brings.
+  and count both in the saving. Work put off until later is counted with the mending it brings. Or 50 crates or more are built on it (S2393). Then a
+  new dependency goes to the tests or programs that use it, never to a library under the others; and an edit is made where fewer build on
+  it, or what one landing makes others compile (1 to 86 minutes) is set against question 5's saving.
 - **What happened**: a stage of the map engine made 38 to 44% fewer calls, and took 0 to 6% less time. Much of the work had only been
-  written out in place.
-- **It would have caught**: that change, had anyone tried to name the work that was gone.
+  written out in place. And two speed-ups to save 3 minutes a day (S2314, S2346) edited a crate that 95 of 97 are built on, about 28 minutes a landing.
+- **It would have caught**: the first, had anyone tried to name the work that was gone; and those two.
 - **From**: RN-009, RN-015, RN-090; the performance checklist's second question.
 
 ## 7. What does the faster way give up?

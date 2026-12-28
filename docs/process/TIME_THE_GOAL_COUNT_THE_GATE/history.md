@@ -126,3 +126,18 @@
 - **Rejected**: the load and the rule said at a trial's start and nothing refused: S1111's builder had read the one and printed the other.
 - **Measurements**: `measurements/2026-12-28/s2365-trial-minutes/results.md`: 2 of the 76 speed-ups would have been refused, S1111 with 50 of its 62 minutes still to come and S2348 with 3 of 15.
 - **Reopens**: `TRIAL_OK` taken in more than half of the refusals, or a builder found past 10 minutes on trials that the guard did not see.
+
+## How many crates a speed-up's edit makes others compile (2026-12-28, S2393)
+
+- **Weighed**: a first attempt at this trouble: four speed-ups of the tests (S2301, S2314, S2320, S2324) edited `l7r_held_git`, on which 95 of 97 crates are
+  built, and question 6 of `speed-ups.md`, "what else uses the thing you changed", was not read as the compiling of other builders. A line on the
+  number of crates that stops an edit, one that stops a new dependency, or the number asked for and weighed.
+- **Taken**: question 6 asks for the number, as `make crate-users` prints it. Past 50 a new dependency goes elsewhere, and an edit is weighed against
+  what the change saves. It serves `checklist_answered`, whose words stand.
+- **Taken**: 50, from the week's landings: 1.2 to 86 minutes of others' compiling a landing from there up, 0.2 to 5.4 below.
+- **Taken**: `make pace` tells `compiled-crates`, the crates a task compiled, held to no limit: no look printed the number the task is judged by.
+- **Rejected**: an edit stopped past the line, as the task asked of the dependency alone: it would have stopped 52 of the week's 150 speed-ups, 2 of them soundly.
+- **Rejected**: a refusal in the tooling: whether an edit could be made lower down is a judgment.
+- **Rejected**: taking `l7r_held_git` out from under `l7r_os` here: S2363 has it.
+- **Measurements**: `measurements/2026-12-28/s2393-crates-built-on/results.md`.
+- **Reopens**: a speed-up that states a saving of under a seventh of its landing's minutes and edits a crate that 50 or more are built on.

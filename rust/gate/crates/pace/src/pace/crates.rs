@@ -106,6 +106,17 @@ impl Crates {
         self.below(name, tests).iter().any(|c| own.contains(*c))
     }
 
+    // How many crates are built on `name`, by their libraries or their tests: a change of `name` has each compiled again. A dependency that only
+    // a feature turns on counts, since test builds turn it on.
+    // PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered
+    #[must_use]
+    pub fn users(&self, name: &str) -> usize {
+        let others = self.dirs.iter().filter(|(_, n)| n != name);
+        others
+            .filter(|(_, n)| self.below(n, true).contains(name))
+            .count()
+    }
+
     // The crates that `name`, or its tests where `tests`, stands on, at any depth.
     #[must_use]
     pub fn below(&self, name: &str, tests: bool) -> BTreeSet<&str> {
@@ -125,4 +136,26 @@ impl Crates {
         }
         seen
     }
+}
+
+// `make crate-users`: a line for each of `asked`, a crate's name or its directory, with how many crates are built on it at `tree`'s HEAD.
+//
+// # Errors
+// None was asked for, one is no crate of ours, or git's own words.
+pub fn report(tree: &Path, asked: &[&str]) -> Result<String, String> {
+    if asked.is_empty() {
+        return Err("name one crate or more: CRATE=\"<directory or name> ...\"".to_owned());
+    }
+    let all = Crates::at(tree, "HEAD")?;
+    let mut out = String::new();
+    for a in asked {
+        let within = all.changed(&[format!("{}/", a.trim_end_matches('/'))]);
+        let name = within.first().map_or(*a, String::as_str);
+        if !all.ours(name) {
+            return Err(format!("{a} is no crate of rust/ at HEAD"));
+        }
+        let (n, of) = (all.users(name), all.dirs.len());
+        out += &format!("{name}: {n} of {of} crates are built on it\n");
+    }
+    Ok(out)
 }

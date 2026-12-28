@@ -49,6 +49,8 @@ pub const MOVED: &str = "moved-s";
 pub const KNOWN: &str = "compiled-before-s";
 // What `moved-s` leaves out as due: no limit holds it, and each look tells it, so that compiling made due by others' work cannot grow unseen.
 pub const NEW_TEXT: &str = "others-new-text-s";
+// Every crate compiled, needed or not, but those the shared cache served: it grows where an edit reaches a crate that many are built on.
+pub const COMPILED: &str = "compiled-crates";
 pub const OPTIMIZED: &str = "optimized-s";
 pub const TWICE: &str = "same-text-again";
 pub const IDLE: &str = "builds-without-an-edit";
@@ -150,7 +152,7 @@ impl Work<'_> {
         let mut last: BTreeMap<&str, Option<&str>> = BTreeMap::new();
         // the runs that compiled something, the first one first, and whether a crate of the task's had a new text in it
         let mut runs: Vec<(Run, bool)> = Vec::new();
-        for k in [MOVED, NEW_TEXT, KNOWN, OPTIMIZED, TWICE] {
+        for k in [MOVED, NEW_TEXT, COMPILED, KNOWN, OPTIMIZED, TWICE] {
             of.insert(k, 0.0);
         }
         // an edit seen in a line that compiled nothing is the next one's
@@ -162,6 +164,7 @@ impl Work<'_> {
                 edited |= self.own.contains(&u.name) && old != Some(u.content());
             }
             for (u, secs) in l.compiled() {
+                *of.entry(COMPILED).or_default() += 1.0;
                 let name = u.name.as_str();
                 if let Some(usually) = self.usual.secs(u, |l| self.has(l)) {
                     took += secs;

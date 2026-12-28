@@ -12,8 +12,8 @@ use serde_json::{json, Value};
 
 use super::answers::is_id;
 use super::figures::{
-    AFTER_RED, EACH, IDLE, KNOWN, MOVED, NEW_TEXT, OPTIMIZED, PAPER, REDS, TOOLS, TURNS, TWICE,
-    WAIT,
+    AFTER_RED, COMPILED, EACH, IDLE, KNOWN, MOVED, NEW_TEXT, OPTIMIZED, PAPER, REDS, TOOLS, TURNS,
+    TWICE, WAIT,
 };
 use super::minutes::{AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, REFUSED, REVIEW};
 use super::promotion::{COMPILE, WAIT as TO_DEVELOP};
@@ -291,6 +291,9 @@ fn the_night_s_two_causes_are_named_and_the_change_s_own_crates_are_not() {
     // the guard crate's text was new to all, so its 90 s were due
     assert_eq!(f[NEW_TEXT], 90.0);
     assert!(line(&look).contains("others-new-text-s 90.0"));
+    // the five that were compiled to their end, the outside crate among them
+    assert_eq!(f[COMPILED], 5.0);
+    assert!(line(&look).contains("compiled-crates 5.0"));
     assert_eq!((&f[MOVED], &f[KNOWN]), (&json!(70.0), &json!(70.0)));
     assert_eq!((&f[OPTIMIZED], &f[EACH]), (&json!(90.0), &json!(3.0)));
     assert_eq!((&f[TURNS], &f[PAPER]), (&json!(20.0), &json!(4.0)));
@@ -957,6 +960,25 @@ fn the_report_says_the_last_looks_and_an_unknown_word_the_usage() {
     std::fs::remove_dir_all(w.place.common.join("l7r-lane")).unwrap();
     assert!(keep(&w.place.common, &look(1)).is_err());
     assert!(git(&w.t.path().join("none"), &["log"]).is_err());
+}
+
+// Catches a crate that stands on the one asked for only through another, or only by its tests, left out of its count, and a word that names no
+// crate answered with a count of none.
+// Asserts TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered.
+#[test]
+fn the_crates_built_on_one_are_counted_through_others_and_by_their_tests_too() {
+    let w = World::new("pace-users");
+    let tests = "[package]\nname = \"l7r_tests\"\n\n[dev-dependencies]\nl7r_top = \"1\"\n";
+    w.file("rust/gate/tests/Cargo.toml", tests);
+    w.commit("a crate whose tests alone stand on another");
+    let (said, code) = w.cli(&["crate-users", "rust/shared/text/", "l7r_top", "l7r_guard"]);
+    let text = "l7r_text: 4 of 5 crates are built on it\n";
+    let rest = "l7r_top: 1 of 5 crates are built on it\nl7r_guard: 0 of 5 crates are built on it\n";
+    assert_eq!((said, code), (format!("{text}{rest}"), 0));
+    let (said, code) = w.cli(&["crate-users", "serde"]);
+    assert_eq!(code, 1);
+    assert!(said.contains("serde is no crate of rust/"), "{said}");
+    assert!(w.cli(&["crate-users"]).0.contains("name one crate or more"));
 }
 
 // Catches a longer promotion that carried more changes called worse than a short one that carried few, a filing or a change taken out again
