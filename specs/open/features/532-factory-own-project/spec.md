@@ -91,6 +91,9 @@ decisions naming maps, research or the setting (`request.md`). The program's cou
   (*karō*), a chief retainer; 火炉 (*karo*), a furnace; 過労 (*karō*), overwork. It says which vowel is long: the *o* of the first and third,
   not of the second. The GM, 2026-12-28: "we should add this subtlety and the third meaning to our notes and whatnot which explain the
   project name".
+- **SC-008** (stage 2; FR-010, FR-014): the check's tests show each case FR-014 names, and a change to a file that holds a standing tie
+  passes.
+- **SC-009** (FR-015): no builder is paused for this feature before stage 5's move.
 
 ## Choices
 
@@ -113,3 +116,4 @@ Neither the GM's words nor the approved proposal says these; each is the simpler
 - 2026-12-28, after round 2: comments named in Choices beside tests, by the coordinating session's ruling.
 - 2026-12-28, round 3: FAITHFUL on 6fab9802d5, SC-007 and the comments line covered.
 - 2026-12-28, after round 3: each criterion given the ids of the requirements it tests, or `(spec-wide)`; no wording changed.
+- 2026-12-28, after round 3: SC-008 and SC-009 added for FR-010, FR-014 and FR-015, which no criterion tested; no requirement added.
