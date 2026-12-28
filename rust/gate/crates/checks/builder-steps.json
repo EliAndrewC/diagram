@@ -1432,7 +1432,13 @@
         "claims-owed",
         "task-add"
       ],
-      "bytes": 6788
+      "bytes": 6788,
+      "judged": {
+        "verdict": "refuse",
+        "by": "builder-step-check-2026-12-28T162403Z",
+        "on": "2026-12-28",
+        "key": "27fec4d493a09ef7"
+      }
     },
     {
       "step": "read: .claude/agents/builder.md",
