@@ -2,6 +2,11 @@ What agents' launches share stands first, in the agent file or system prompt; a 
 
 - `unchanging_first`: every launch, an `Agent` call's, a workflow's or any headless `claude -p` one, puts what is the same each time in the
   system prompt, and what is particular to it (its tree, its task, the date) last.
+- `cache_kept_as_needed`: an agent that the lane's runner starts keeps its prompt cache 5 minutes, and a builder or a tier-cycle, which wait
+  long between calls, an hour. The runner sets it at the launch; a page session and the coordinator keep theirs an hour too. No escape.
+- `builder_listed_its_agents`: a builder that the runner starts is listed only the agents builders start (`STARTS`, in
+  `rust/gate/crates/lane_dispatch/src/dispatch/builder.rs`), and Claude Code refuses it any other. No escape: a kind of agent that a
+  builder's work comes to need is added there.
 - `shared_text_in_agent_file`: what every dispatch of a type needs stands in its agent file, `.claude/agents/<name>.md`; a job
   that recurs with no file gets a new defined agent. The launch prompt carries only what is particular to its unit.
 - `copy_written_at_promotion`: where an agent file repeats a page that has its source elsewhere (the modal guidelines), the promotion from

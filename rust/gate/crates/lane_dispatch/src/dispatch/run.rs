@@ -70,7 +70,7 @@ use serde_json::{json, Value};
 
 use super::builder::{brief_as, command, FIELD};
 use super::reap::not_before;
-use super::{cache_flags, effort, outputs};
+use super::{effort, outputs};
 use crate::{log, moves};
 
 // The move a run-list dispatch logs; `make builder-brief` refuses a hand brief of its task while its builder lives.
@@ -414,7 +414,7 @@ fn started(
         .map_err(|why| launch::Unlaunched::brief(format!("refused: {why}")))?;
     let mark = marker(name);
     let mut argv = command(program);
-    argv.extend(cache_flags(env("HOME").as_deref(), &tree, false));
+    argv.extend(super::builder::flags(env("HOME").as_deref(), &tree));
     let effort = effort::of(common, name);
     argv.extend(
         effort

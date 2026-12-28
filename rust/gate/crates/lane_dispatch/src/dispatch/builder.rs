@@ -77,7 +77,7 @@ impl Built {
 
 // The command the runner starts a builder by: `program` (`claude`) headless on the builder's defined agent
 // (`l7r_lane_facts::builder_brief::AGENT`, whose file carries `omitClaudeMd: true`, so the builder loads no root CLAUDE.md), its
-// permissions those every lane session runs under. [`send_as`] adds [`super::cache_flags`], which keep the user CLAUDE.md out.
+// permissions those every lane session runs under. [`send_as`] adds [`flags`], which keep the user CLAUDE.md out.
 // The prompt is no argument but the program's input (`super::alone::start`).
 // PROCESS: AGENT_OMITS_ROOT_CLAUDE_MD.user_file_left_out
 #[must_use]
@@ -92,6 +92,39 @@ pub fn command(program: &str) -> Vec<String> {
     ]
     .map(str::to_owned)
     .to_vec()
+}
+
+// The agents a builder may start: every one that a builder started on 2026-12-26 to 28, 876 starts by 824 builders.
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.builder_listed_its_agents
+pub const STARTS: [&str; 9] = [
+    "builder-step-check",
+    "general-purpose",
+    "measure-reader",
+    "message-check",
+    "round-arbiter",
+    "source-applicability",
+    "source-reader",
+    "spec-fidelity",
+    "spec-fidelity-verify",
+];
+// Claude Code's own agents that no builder starts; its `general-purpose` is of [`STARTS`].
+const BUILT_IN: [&str; 5] = ["claude", "Explore", "Plan", "statusline-setup", "web-fetch"];
+
+// The flags of a builder's launch in `tree`: [`super::cache_flags`] without the user's CLAUDE.md, and every agent but [`STARTS`]
+// denied, those that `tree` defines and Claude Code's own.
+#[must_use]
+pub fn flags(home: Option<&str>, tree: &Path) -> Vec<String> {
+    let defined = std::fs::read_dir(tree.join(".claude/agents"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|f| Some(f.file_name().to_str()?.strip_suffix(".md")?.to_owned()));
+    let mut unlisted: Vec<String> = defined
+        .chain(BUILT_IN.map(str::to_owned))
+        .filter(|a| !STARTS.contains(&a.as_str()))
+        .collect();
+    unlisted.sort();
+    super::launch_flags(home, tree, false, &unlisted)
 }
 
 // THE BUILDER'S PROMPT: the `block` `make builder-brief` printed, then the task - batch `batch`'s fix-up, repair `repair` - and
@@ -286,7 +319,7 @@ pub fn send_as(
     let account = super::account::at_dispatch(common, env).map_err(|_| None)?;
     let (block, tree) = brief(common, env, brief_cmd, marker).ok_or(None)?;
     let mut cmd = command(&program);
-    cmd.extend(super::cache_flags(env("HOME").as_deref(), &tree, false));
+    cmd.extend(flags(env("HOME").as_deref(), &tree));
     // launched under the pool's turn, refused where a live builder the runner launched works the tree
     match super::alone::start(common, &tree, marker, &cmd, (&prompt(&block), &account)) {
         Ok(sent) => Ok(Built { sent, tree }),

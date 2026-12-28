@@ -40,8 +40,9 @@ const LIMIT: Duration = Duration::from_secs(60);
 // The kind of in-flight task a restart does not end: a background shell.
 const SHELL: &str = "local_bash";
 // The session's own variables, which the runner inherits from the session that started it: taken off the command, so `claude`
-// never reads the runner as that session.
-const OWN: [&str; 5] = [
+// never reads the runner as that session, nor keeps the coordinator's cache as briefly as a short-lived agent's.
+const OWN: [&str; 6] = [
+    super::SHORT_CACHE,
     "CLAUDE_JOB_DIR",
     "CLAUDE_PID",
     "CLAUDE_CODE_SESSION_ID",

@@ -123,3 +123,14 @@
   the bar first at validation, where the red is no hand-in's. The runner asks md-size of its commit and leaves the tip where it is refused.
 - **Rejected**: carrying a prefix cut short of the runner's commit over to it: its red is asked at `staging`'s tip already, and passes there.
 - **Reopens**: a snapshot red on a stale copy whose rule `staging` had not changed.
+
+## How long a headless launch keeps its cache, and the agents a builder is listed (2026-12-28, S2556)
+
+- **Weighed**: a first attempt at both: an hour's cache for every headless agent and every agent listed to a builder, as they were, against
+  each cut to what the agent uses.
+- **Taken**: `cache_kept_as_needed` and `builder_listed_its_agents`.
+- **Rejected**: 5 minutes for builders too: it saved 0.7 M on one day, and would have lost 645 M over the 22 days before.
+- **Rejected**: an allow list in the builder's agent file (`tools`): it would have to name every other tool as well.
+- **Rejected**: a shorter list for the session's desk, 90 runs a day: what it starts is not settled, as it does whatever is asked of it.
+- **Reopens**: a kind of agent whose gaps cost it more than the cheaper writes save, or a builder refused an agent its work needed.
+- **Measurements**: `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2556-headless-launch/results.md`.

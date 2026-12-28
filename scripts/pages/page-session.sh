@@ -39,6 +39,8 @@ GATE="$ROOT/scripts/gates/l7r-gate.sh"
 BRIEFS=${1:-}; NAME=${2:-}; MODEL=${3:-}; EFFORT=${4:-}; AGENTS=${5:-}; TREE=${6:-}; TASKS=${7:-}
 [ -n "$BRIEFS" ] || { echo "page-session: BRIEF=<file> (or several, space-separated, run one after another) is required" >&2; exit 2; }
 for b in $BRIEFS; do f=${b#then:}; case $f in resume:*) f=${f#resume:*:};; esac; [ -f "$f" ] || { echo "page-session: no brief or step at $f" >&2; exit 2; }; done
+# a page session waits long between calls, so its cache is kept an hour, whichever agent's shell starts it
+unset FORCE_PROMPT_CACHING_5M
 command -v claude >/dev/null || { echo "page-session: no claude on PATH" >&2; exit 2; }
 [ -z "$AGENTS" ] || [ -f "$AGENTS" ] || { echo "page-session: no agents file at $AGENTS" >&2; exit 2; }
 LOCK=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/l7r-pages.lock

@@ -46,6 +46,11 @@ pub const PROGRAM: &str = "L7R_LANE_CLAUDE";
 pub const TEST: &str = "L7R_TEST";
 // The directory of the agents' output files, in the lane's directory.
 pub const DIR: &str = "agents";
+// The variable that has Claude Code write its prompt cache for 5 minutes, at 1.25 of a token's price, and not for an hour, at 2.
+pub const SHORT_CACHE: &str = "FORCE_PROMPT_CACHING_5M";
+// The agents whose cache is kept an hour ([`keep_cache`]): the two that wait minutes on a check or an agent of their own. A builder's
+// gaps cost it as much as the cheaper writes would save, or more; a tier-cycle's were not measured.
+const HOUR_KEPT: [&str; 2] = [l7r_lane_facts::builder_brief::AGENT, crate::review::CYCLE];
 // The move a dispatch logs.
 pub const DISPATCH: &str = "dispatch";
 // The move a wake logs: the runner's agent ended with no reply recorded.
@@ -129,29 +134,52 @@ pub fn send(
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.unchanging_first
 #[must_use]
 pub fn cache_flags(home: Option<&str>, tree: &Path, append: bool) -> Vec<String> {
+    launch_flags(home, tree, append, &[])
+}
+
+// [`cache_flags`], with each agent type of `unlisted` denied: Claude Code then leaves it out of the list of agents it opens on.
+fn launch_flags(home: Option<&str>, tree: &Path, append: bool, unlisted: &[String]) -> Vec<String> {
     let mut flags = ["--disable-slash-commands", "--strict-mcp-config"]
         .map(str::to_owned)
         .to_vec();
-    let Some(user) = home
+    let user = home
         .map(|h| Path::new(h).join(".claude/CLAUDE.md"))
-        .filter(|f| f.is_file())
-    else {
-        return flags;
-    };
-    let mut excludes = vec![user.clone(), tree.join("CLAUDE.md")];
-    let main = l7r_text::layout::Layout::of(tree).map(|l| l.main_checkout().join("CLAUDE.md"));
-    excludes.extend(main.filter(|m| !excludes.contains(m)));
-    let excludes: Vec<String> = excludes
-        .iter()
-        .map(|p| p.to_string_lossy().into_owned())
-        .collect();
-    flags.push("--settings".to_owned());
-    flags.push(json!({ "claudeMdExcludes": excludes }).to_string());
-    if append {
+        .filter(|f| f.is_file());
+    let mut settings = Map::new();
+    if let Some(user) = &user {
+        let mut excludes = vec![user.clone(), tree.join("CLAUDE.md")];
+        let main = l7r_text::layout::Layout::of(tree).map(|l| l.main_checkout().join("CLAUDE.md"));
+        excludes.extend(main.filter(|m| !excludes.contains(m)));
+        let excludes: Vec<_> = excludes.iter().map(|p| p.to_string_lossy()).collect();
+        settings.insert("claudeMdExcludes".to_owned(), json!(excludes));
+    }
+    if !unlisted.is_empty() {
+        let deny: Vec<String> = unlisted.iter().map(|a| format!("Agent({a})")).collect();
+        settings.insert("permissions".to_owned(), json!({ "deny": deny }));
+    }
+    if !settings.is_empty() {
+        flags.push("--settings".to_owned());
+        flags.push(Value::Object(settings).to_string());
+    }
+    if let Some(user) = user.filter(|_| append) {
         flags.push("--append-system-prompt-file".to_owned());
         flags.push(user.to_string_lossy().into_owned());
     }
     flags
+}
+
+// Sets on `command`, an agent's launch with `args`, how long its prompt cache is kept: 5 minutes, or an hour for one of
+// [`HOUR_KEPT`], which must not inherit the shorter time from a runner that a short-kept agent started.
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed
+fn keep_cache(command: &mut Command, args: &[String]) {
+    let hour = args
+        .windows(2)
+        .any(|w| w[0] == "--agent" && HOUR_KEPT.contains(&w[1].as_str()));
+    if hour {
+        command.env_remove(SHORT_CACHE);
+    } else {
+        command.env(SHORT_CACHE, "1");
+    }
 }
 
 // [`send`] for an `owed` line (`moved` in `lane_tier/src/snapshot/review.rs`): where an agent started, its fields are added to
@@ -273,6 +301,7 @@ fn start_with(
     let mut command = Command::new(program);
     crate::ask::no_caller_words(&mut command);
     account.apply(&mut command);
+    keep_cache(&mut command, args);
     command.envs(path.map(|p| ("PATH", p)));
     command
         .args(args)

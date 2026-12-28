@@ -207,6 +207,30 @@ fn the_cache_s_flags_trim_always_and_move_the_user_claude_md_only_where_it_is() 
     );
 }
 
+// Catches a short agent whose cache is written for an hour, and a builder whose cache is lost in its waits, its launcher's own
+// variable inherited.
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed.
+#[test]
+fn only_an_agent_that_waits_long_keeps_its_cache_an_hour() {
+    let kept = |agent: &str| {
+        let mut c = std::process::Command::new("sh");
+        c.args(["-c", "echo ${FORCE_PROMPT_CACHING_5M-an hour}"])
+            .env(super::SHORT_CACHE, "inherited");
+        super::keep_cache(&mut c, &["--agent".to_owned(), agent.to_owned()]);
+        String::from_utf8(c.output().unwrap().stdout).unwrap()
+    };
+    assert_eq!(["builder", "tier-cycle"].map(kept), ["an hour\n"; 2]);
+    let short = ["session-desk", "pace-look", "spec-fidelity", "x"].map(kept);
+    assert_eq!(short, ["1\n"; 4]);
+    // and the launch itself sets it
+    let (t, common) = stand::repo("s2556-start");
+    let stub = t.path().join("stub");
+    stand::script(&stub, "#!/bin/sh\necho \"kept $FORCE_PROMPT_CACHING_5M\"\n");
+    let argv = [&stub.to_string_lossy(), "--agent", "pace-look"].map(str::to_owned);
+    let sent = start(&common, "pace-look", &argv).unwrap();
+    assert_eq!(argv_of(&sent.log), ["kept 1"]);
+}
+
 #[test]
 fn a_test_s_runner_dispatch_names_its_program_or_starts_none() {
     // without this a test at `runner` whose environment names no program would start the real `claude`

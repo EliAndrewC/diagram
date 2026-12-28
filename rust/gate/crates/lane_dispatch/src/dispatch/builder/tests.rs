@@ -523,7 +523,7 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
     let trimmed = has("--disable-slash-commands") && has("--strict-mcp-config");
     assert!(trimmed, "{argv:?}");
     // no user CLAUDE.md under this HOME: nothing to move, so no append and no exclude
-    let moved = has("--append-system-prompt-file") || has("--settings");
+    let moved = has("--append-system-prompt-file") || argv.concat().contains("claudeMdExcludes");
     assert!(!moved, "{argv:?}");
     // a user CLAUDE.md under HOME is excluded and not appended, so it never reaches the builder
     let user = home.join(".claude/CLAUDE.md");
@@ -545,6 +545,38 @@ fn the_builder_launch_carries_the_prompt_cache_s_flags() {
         settings["claudeMdExcludes"][0],
         user.to_string_lossy().as_ref()
     );
+    assert_eq!(settings["permissions"]["deny"][0], "Agent(Explore)");
+}
+
+// Catches a builder that opens on agents it never starts, and one refused an agent its work needs.
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.builder_listed_its_agents.
+#[test]
+fn a_builder_is_denied_every_agent_but_those_builders_start() {
+    let t = stand::dir("s2556-agents");
+    let agents = t.path().join(".claude/agents");
+    std::fs::create_dir_all(&agents).unwrap();
+    for f in ["pace-look.md", "spec-fidelity.md", "notes.txt"] {
+        std::fs::write(agents.join(f), "x\n").unwrap();
+    }
+    let flags = super::flags(None, t.path());
+    let settings: serde_json::Value = serde_json::from_str(flags.last().unwrap()).unwrap();
+    let own = [
+        "Explore",
+        "Plan",
+        "claude",
+        "pace-look",
+        "statusline-setup",
+        "web-fetch",
+    ];
+    let want = own.map(|a| format!("Agent({a})"));
+    assert_eq!(settings, serde_json::json!({"permissions": {"deny": want}}));
+    // each agent let through is one this repository defines, or Claude Code's own
+    let ours = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.claude/agents");
+    let gone: Vec<_> = super::STARTS
+        .iter()
+        .filter(|a| !ours.join(format!("{a}.md")).is_file())
+        .collect();
+    assert_eq!(gone, [&"general-purpose"]);
 }
 
 #[test]
