@@ -190,3 +190,12 @@
   once those have doubled or halved (`SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near`). RN-224's ruling stands and is held there.
 - **Rejected**: both kept: each such landing would ask for a trial, whether or not compiles moved.
 - **Reopens**: a landing that made compiles much cheaper, by any count, with the answer still called SETTLED.
+
+## 2026-12-28: a task's time parted into the busy machine's share and the steps' own (S2551)
+
+- **Weighed**: the GM's question of 2026-12-28, 11:45 AM ET: what each step takes on a quiet machine, on a busy one, and as it should be.
+- **Taken**: no rule changes. Of 46.6 minutes that held a compiled task up with twelve builders, at most 27 to 29 go with the load; 1.8 more go with
+  steps as their rows say they should be. The processor's power limit is part of the load: the same compiles at twelve took 1.69 times as long at 17.5 W as at 25 W.
+- **Rejected**: a count of builders chosen from it: the six and the twelve ran at different power limits. S2505 compares them.
+- **Reopens**: a quiet stretch with the clock and the power limit recorded, or a step mended since its quiet day.
+- **Measurements**: `measurements/2026-12-28/s2551-steps-by-load/results.md`.

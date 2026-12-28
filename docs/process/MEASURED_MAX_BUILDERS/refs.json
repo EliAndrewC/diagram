@@ -272,7 +272,15 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "S2505"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "S2518"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "S2551"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
@@ -1285,6 +1293,26 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-27/s2151-steps-by-reading/steps.py",
       "name": "S2151"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2551-steps-by-load/results.md",
+      "name": "S2366"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2551-steps-by-load/results.md",
+      "name": "S2505"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2551-steps-by-load/results.md",
+      "name": "S2551"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2551-steps-by-load/steps_by_load.py",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-28/s2551-steps-by-load/steps_by_load.txt",
+      "name": "S2505"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/looks.jsonl",
