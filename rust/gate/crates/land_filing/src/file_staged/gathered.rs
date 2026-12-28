@@ -85,12 +85,11 @@ pub(super) fn committed(
     if msg.trim().is_empty() {
         return Ok(Err("the clone holds changes to file and no MSG= names the commit: make file-staged MSG=\"<subject>\"".to_owned()));
     }
-    for paths in [&mine, &files] {
-        if !paths.is_empty() {
-            let mut args = vec!["add", "--"];
-            args.extend(paths.iter().map(String::as_str));
-            must(tree, &args)?;
-        }
+    // one `git add` for both lists: a deleted path is out of the index after the first, and a second that names it fails, that deletion
+    // left staged
+    let paths: Vec<&str> = mine.iter().chain(&files).map(String::as_str).collect();
+    if !paths.is_empty() {
+        must(tree, &[&["add", "--"], paths.as_slice()].concat())?;
     }
     must(tree, &["commit", "-q", "-m", msg])?;
     Ok(Ok((true, left, Vec::new(), split)))

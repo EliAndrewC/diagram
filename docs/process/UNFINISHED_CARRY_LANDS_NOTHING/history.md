@@ -136,3 +136,14 @@
 - **Rejected**: the same for any Markdown file: where a section belongs in a guide is a choice, while a history's entries stand each alone. A look both
   sides changed differently still stops, and so does a passage of a Rust source (S1587).
 - **Reopens**: a merged history or trigger list lacks an entry one side wrote.
+
+## A withdrawn task's staged move is filed (2026-12-27, S1879)
+
+- **Weighed**: a further attempt after 464 T95, 477 T328, not enough because the rule was too loose: each passed the files of one command, and
+  464 T95's `Reopens`, another command that stages for the filing, came true. `make task-withdraw` stages a task's
+  move from its open file to its closed one and commits nothing, and `make file-staged` refused that move as unfinished work. On 2026-12-26
+  the withdrawal of S1870a took two stopped tries and two commits (e05e404011, d73fab4a76). `make task-move`, which stages too, is S2270's.
+- **Taken**: `filing_spares_tick` passes the move where HEAD holds the open file, the index does not, and the closed file there says `withdrawn`.
+- **Rejected**: the withdrawal leaving its move unstaged: the closed file, untracked, would then be left out of the filing. Every staged path
+  of a task passed: a deletion with no closed file beside it would be filed as a withdrawal.
+- **Reopens**: a filing takes a staged task file nobody withdrew, or refuses a withdrawal's move.

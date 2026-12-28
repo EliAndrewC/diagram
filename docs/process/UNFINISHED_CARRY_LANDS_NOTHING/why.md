@@ -22,8 +22,9 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   command too, so past 6 paths it does not run as printed. Name every path by hand there.
 - `filing_spares_tick`: a tick stages the archive files it writes, so a filing after a tick would otherwise be refused for the
   project's own writes. An archive file is known by its path alone: a feature's `plan-done.md`, its `tasks-done.md` or anything under its
-  `archive/`, so one staged by hand passes too. The pass stops at the archive files and the roll-over because neither is a commit
-  somebody began: the archive files are the tick's own writes, and a roll-over changes no byte of its file as it reads. Any other
+  `archive/`, so one staged by hand passes too. The pass stops at the archive files, the roll-over and a withdrawn task's move because none is a commit
+  somebody began: the archive files are the tick's own writes, a roll-over changes no byte of its file as it reads, and the move is
+  what `make task-withdraw` did, known by the closed file's `withdrawn` field. Any other
   staged path is refused as at a landing. In the landing and the push nothing is spared; no source says why.
 - `carried_by_command`: a hand cherry-pick that stops on a task list conflict can be left unfinished. The rule covers a commit
   moved from a builder's worktree by hand; the hand-in applies its commit itself, by the same conflict rules. One carry takes one

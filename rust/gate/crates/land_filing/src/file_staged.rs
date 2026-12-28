@@ -7,14 +7,14 @@
 // 1. The filing is refused, nothing done: outside the clone's own tree (a pool tree hands in by `make builder-done`, but a paperwork
 //    dispatch's tree, `make paperwork-tree`, files as the clone does); on unfinished work; where `staging` does not exist; or while a
 //    check pass of the session's own, older than a day, has no ledger row ([`own_passes`]). The
-//    tick's staged archive writes (`specs/open/features/*/archive/**`, `plan-done.md`, `tasks-done.md`) and a staged roll-over that leaves the file
-//    reading the same (`rolled::only`) are not unfinished work; any other staged path is.
+//    tick's staged archive writes (`specs/open/features/*/archive/**`, `plan-done.md`, `tasks-done.md`), a staged roll-over that leaves the file
+//    reading the same (`rolled::only`) and a withdrawn task's staged move (`withdrawn::only`) are not unfinished work; any other staged path is.
 // 2. The clone's own changes are committed on its HEAD as `MSG`, refused with none given. They are:
 //    - changes to the files the coordinator keeps by hand (`l7r_paths::coordinator` lists them: a feature's `tasks.md`, `request.md` and
 //      a standalone task's file, the reviewer notes, the review ledger and a few more), and a new one of them under `docs/` (`new_kept`);
 //    - a feature's `report.md` and the `report/` parts it links, new or tracked (`report_path`);
 //    - a file of rulings whose only change is done rows appended (`done_rows`);
-//    - the tick's staged archive writes;
+//    - the tick's staged archive writes, and the move `make task-withdraw` stages;
 //    - the paths `FILES` names, new or tracked.
 //    Any other changed path, such as a dispatched agent's draft in the same clone, is left as it stands and named in one notice line.
 // 3. That HEAD, merged first with the clone's place beside its last held filing where one is kept ([`kept_ref`]), is brought under
@@ -225,8 +225,10 @@ fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
         return Ok(Some(format!("{} is a linked tree, not the clone - a builder's tree hands in by make builder-done; file from the clone, or from a paperwork dispatch's tree (make paperwork-tree FOR=<dispatch>)", tree.display())));
     }
     // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick
-    // a roll-over make task-add staged, the plan read whole unchanged, is no commit somebody began
-    let open = refusals_sparing(tree, &|p| the_tick_s(p) || rolled::only(tree, p))?;
+    // a roll-over make task-add staged, the plan read whole unchanged, is no commit somebody began, nor is make task-withdraw's move
+    let open = refusals_sparing(tree, &|p| {
+        the_tick_s(p) || rolled::only(tree, p) || withdrawn::only(tree, p)
+    })?;
     if !open.is_empty() {
         return Ok(Some(format!(
             "unfinished work in the clone: {}",
@@ -763,6 +765,7 @@ mod steps;
 mod stopped;
 pub mod tick;
 mod whole;
+mod withdrawn;
 
 #[cfg(test)]
 mod tests;

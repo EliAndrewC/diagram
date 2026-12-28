@@ -456,6 +456,7 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/withdrawn.rs",
     "rust/gate/crates/lane/src/flow/tests/busy_day.rs",
     "rust/gate/crates/lane_dispatch/src/review/at_once.rs",
     "rust/gate/crates/lane_dispatch/src/review/at_once/tests.rs",
@@ -1755,6 +1756,10 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/withdrawn.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {

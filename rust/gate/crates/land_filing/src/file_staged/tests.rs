@@ -721,6 +721,7 @@ mod tick;
 mod tick_lookups;
 mod uncommitted;
 mod verified;
+mod withdrawn;
 
 // The commits an agent made alone on the clone's HEAD, as the tier-cycle's carried task lines and its ledger row are, filed by
 // `COMMITTED=1` with nothing committed: the session's own uncommitted edit of a task stays in the tree, named; refused beside a MSG or
