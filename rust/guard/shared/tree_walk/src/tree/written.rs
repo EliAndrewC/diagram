@@ -39,7 +39,7 @@ pub fn git_args(head: &str) -> Option<(String, Vec<String>)> {
         .skip(1);
     let sub = loop {
         let w = it.next()?;
-        if w == "-C" || w == "-c" {
+        if l7r_text::spelled::GIT_VALUED.contains(&w.as_str()) {
             it.next();
         } else if !w.starts_with('-') {
             break w;
@@ -721,6 +721,10 @@ mod tests {
         ] {
             assert!(at(none).iter().all(|p| p.ends_with("out.txt")), "{none}");
         }
+        assert_eq!(
+            super::git_args("git --config-env a.b=HOME diff").map(|(s, _)| s),
+            Some("diff".to_owned())
+        );
         assert_eq!(super::git_args("echo git"), None);
         assert_eq!(super::git_args("git -C"), None);
         let (sub, args) = super::git_args("timeout 5 git -C /x merge 'a b' < in 2>&1 >f").unwrap();

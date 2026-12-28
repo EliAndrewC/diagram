@@ -402,6 +402,12 @@ fn a_setting_a_plain_flag_a_bare_number_and_an_include_are_read() {
         (&*c[0].repo, c[0].message.as_deref()),
         ("/a/b", Some("467: y"))
     );
+    let past = commits(
+        "git --no-pager --config-env a.b=HOME -C b commit -m x",
+        "/a",
+    );
+    assert_eq!(past.len(), 1);
+    assert_eq!(past[0].repo, "/a/b");
     assert_eq!(super::pathspecs(&["-q".into(), "a".into()]), ["a"]);
     assert!(super::short_flag(&["--all".into()], "--all", 'a'));
     assert!(super::of_feature("467", "467") && !super::of_feature("4670", "467"));

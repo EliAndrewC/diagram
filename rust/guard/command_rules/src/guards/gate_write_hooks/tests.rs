@@ -288,6 +288,7 @@ fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
     for cmd in [
         format!("git -C {top} commit -qm x"),
         format!("git -C {top} add -A"),
+        format!("git -C {top} --config-env a.b=HOME add -A"),
         format!("cd {top}/l7r && git commit -qm x"),
         format!("make -C {top} tick F=1 T=T1 NOTE=x"),
         format!("cd {top} && make record-checked X=1"),

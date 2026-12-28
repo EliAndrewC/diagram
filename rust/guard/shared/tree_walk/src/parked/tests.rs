@@ -116,6 +116,9 @@ fn a_shell_move_into_the_phases_is_a_hit_and_a_mention_is_not() {
         home,
     );
     assert_eq!(git_mv, [hit(&c, "homesteads", false)]);
+    // past git's own options with their values
+    let past = "git --git-dir .git --config-env a.b=HOME mv rust/parked/src/homesteads.rs rust/phases/src/";
+    assert_eq!(shell_hits(past, &top, home), git_mv);
     let star = shell_hits("mv rust/parked/src/* rust/phases/src/", &top, home);
     let ok1 = star;
     assert_eq!(ok1, [hit(&c, "homesteads", false), hit(&c, "track", false)]);

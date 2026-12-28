@@ -35,6 +35,7 @@ use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::ask_within;
 use l7r_text::shape::{executing_backticks, strip_heredocs};
+use l7r_text::spelled::GIT_VALUED;
 
 pub const GUARD: Guard = Guard {
     name: "shell-check-hooks",
@@ -262,16 +263,6 @@ fn commit_at(seg: &[Word]) -> Option<(usize, Vec<&str>)> {
     }
     (words.get(at) == Some(&"commit")).then_some((past + at, moves))
 }
-
-// git's own options that take the next word as their value.
-const GIT_VALUED: [&str; 6] = [
-    "-C",
-    "-c",
-    "--git-dir",
-    "--work-tree",
-    "--namespace",
-    "--config-env",
-];
 
 fn dash_m_words(seg: &[Word]) -> Vec<Word> {
     let (mut out, mut take_next) = (Vec::new(), false);

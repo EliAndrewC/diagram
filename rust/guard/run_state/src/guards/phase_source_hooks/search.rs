@@ -510,7 +510,7 @@ enum Kind {
 fn git_sub(w: &[&str], cwd: &str) -> (usize, String) {
     let (mut i, mut here) = (1, cwd.to_owned());
     while i < w.len() && w[i].starts_with('-') {
-        if matches!(w[i], "-C" | "-c") {
+        if l7r_text::spelled::GIT_VALUED.contains(&w[i]) {
             if w[i] == "-C" {
                 here = Path::new(&here)
                     .join(w.get(i + 1).unwrap_or(&"."))

@@ -38,9 +38,10 @@ const FILE_TOOLS: [&str; 3] = ["Edit", "Write", "NotebookEdit"];
 // `git commit` or `git add`: the subcommand, past git's own options. The word alone would also take `git notes add`,
 // `git worktree add`, `git remote add` and a Python `moved.add(`, which write no index and no HEAD.
 static GIT_WRITE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(
-        r"(?:\A|(?<=[;&|]))[^;&|]*?\bgit(?:\s+(?:-[Cc]\s+\S+|-\S+))*\s+(commit|add)\b",
-    )
+    l7r_text::regex::build(&format!(
+        r"(?:\A|(?<=[;&|]))[^;&|]*?\bgit(?:\s+(?:(?:{})\s+\S+|-\S+))*\s+(commit|add)\b",
+        l7r_text::spelled::GIT_VALUED.join("|")
+    ))
     .unwrap_or_else(|e| unreachable!("{e}"))
 });
 static OWN_DEF: LazyLock<Regex> = LazyLock::new(|| {
@@ -379,7 +380,7 @@ fn head_of(head: &str) -> (&str, &str) {
         if std::mem::take(&mut skip) {
             continue;
         }
-        if w == "-C" || w == "-c" {
+        if l7r_text::spelled::GIT_VALUED.contains(&w) {
             skip = true;
         } else if !w.starts_with('-') {
             sub = w;

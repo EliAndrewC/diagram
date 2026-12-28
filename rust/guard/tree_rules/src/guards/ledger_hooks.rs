@@ -19,7 +19,7 @@ use l7r_os::tool::{ask, ask_git_private};
 use l7r_records::ledger::cost::last_cells;
 use l7r_records::ledger::problems;
 use l7r_text::shape::shlex;
-use l7r_text::spelled::names;
+use l7r_text::spelled::{names, GIT_VALUED};
 
 mod apart;
 use apart::ask_gate_apart;
@@ -100,7 +100,7 @@ pub(crate) fn commit_root(cmd: &str) -> Option<String> {
             if words[j] == "-C" && j + 1 < words.len() {
                 place.clone_from(&words[j + 1]);
                 j += 2;
-            } else if words[j] == "-c" && j + 1 < words.len() {
+            } else if GIT_VALUED.contains(&words[j].as_str()) && j + 1 < words.len() {
                 j += 2;
             } else {
                 j += 1;

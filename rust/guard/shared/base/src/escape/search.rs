@@ -6,7 +6,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 
 use super::comment_at;
-use l7r_text::spelled::{command_at, name_of};
+use l7r_text::spelled::{command_at, name_of, GIT_VALUED};
 
 pub const SEARCHERS: &[&str] = &[
     "grep", "egrep", "fgrep", "ugrep", "rg", "ack", "ag", "ripgrep",
@@ -17,8 +17,6 @@ const PATTERN_READERS: [&str; 4] = ["sed", "awk", "gawk", "mawk"];
 const OPENERS: [&str; 9] = [
     "do", "then", "else", "elif", "if", "while", "until", "!", "{",
 ];
-// git's own options that take the next word as their value.
-const GIT_VALUED: [&str; 5] = ["-C", "-c", "--git-dir", "--work-tree", "--namespace"];
 // The options that make a git command a search of the history.
 const GIT_SEARCHES: [&str; 3] = ["-S", "-G", "--grep"];
 const EXECS: [&str; 4] = ["-exec", "-execdir", "-ok", "-okdir"];
@@ -181,6 +179,7 @@ pub fn program_at(words: &[&str]) -> usize {
     at
 }
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.used_not_mentioned
 // Whether git, given `rest`, searches: `git grep` past git's own options, or a history search (`git log -S`).
 fn git_searches(rest: &[&str]) -> bool {
     let mut at = 0;
@@ -222,6 +221,8 @@ mod tests {
             "2>/dev/null grep GATE_OK Makefile; < Makefile grep GATE_OK",
             // git's own searches
             "git -C /x --no-pager grep GATE_OK -- docs",
+            "git --config-env a.b=HOME grep GATE_OK",
+            "git --attr-source HEAD grep GATE_OK",
             "git -C /x log --oneline -S GATE_OK -- docs; git log --grep=GATE_OK x",
             // a pattern in a sed or awk program
             "sed -n /GATE_OK/p Makefile; make done",

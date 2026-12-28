@@ -80,9 +80,10 @@ const SHELLS: [&str; 4] = ["bash", "sh", "dash", "zsh"];
 // only whole and with no space inside, so a message's closing quote is never taken for an argument: `git commit -m "git clone the
 // tree"` would otherwise lose it to the probe.
 static MAKES: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r#"\bgit((?:[ \t]+(?:-(?:[Cc]|-git-dir|-work-tree|-namespace|-config-env)[ \t]+(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+|-(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+))*)[ \t]+(worktree[ \t]+add|clone)\b((?:[ \t]+(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+)*)"#,
-    )
+    re(&format!(
+        r#"\bgit((?:[ \t]+(?:(?:{})[ \t]+(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+|-(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+))*)[ \t]+(worktree[ \t]+add|clone)\b((?:[ \t]+(?:'[^'\s]*'|"[^"\s]*"|[^\s;|&'"])+)*)"#,
+        l7r_text::spelled::GIT_VALUED.join("|")
+    ))
 });
 // The files a made work tree's call is written as, for the walk to resolve, each followed by the call's number (`made_trees`):
 // the source's, whose place says whether it is this project's, and the new work tree's own.

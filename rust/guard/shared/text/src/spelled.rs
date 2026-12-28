@@ -15,6 +15,19 @@ pub const WRAPPERS: &[&str] = &[
     "xargs", "flock",
 ];
 
+// git's own options that take the next word as their value, `--super-prefix` among them for an older git: the one list, for a guard that
+// reads past them to the subcommand. A copy of it falls behind, and the option it lacks hides the subcommand from its guard (S2025).
+pub const GIT_VALUED: &[&str] = &[
+    "-C",
+    "-c",
+    "--git-dir",
+    "--work-tree",
+    "--namespace",
+    "--super-prefix",
+    "--config-env",
+    "--attr-source",
+];
+
 // The pattern text that stands before `program`'s name at a command position: a leading `\` or quote, the path's directories,
 // and a look ahead that the name ends the word (`/tmp/git/run` and `git.sh` are other programs). A pattern reading `git\b`
 // after `before("git")` reads every spelling [`names`] does.

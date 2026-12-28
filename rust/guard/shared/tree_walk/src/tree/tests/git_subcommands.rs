@@ -44,6 +44,7 @@ fn a_git_option_that_writes_a_file_is_a_write_where_it_names() {
     // a stash still writes where git runs, save its `list` and `show`
     assert_eq!(at("git stash"), here(""));
     assert_eq!(at("git stash pop"), here(""));
+    assert_eq!(at("git --config-env a.b=HOME stash"), here(""));
     for read in [
         "git stash list",
         "git stash show -p stash@{0}",

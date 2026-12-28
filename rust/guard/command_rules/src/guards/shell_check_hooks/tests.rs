@@ -420,6 +420,7 @@ fn a_commit_is_read_however_git_is_spelled() {
         "nohup git",
         "git -C /x",
         "git -c a.b=c --git-dir /x/.git",
+        "git --attr-source HEAD",
     ] {
         let cmd = format!("{s} commit -m \"one\" -m \"two\"");
         assert!(commit_dash_m_problem(&cmd).is_some(), "{cmd}");

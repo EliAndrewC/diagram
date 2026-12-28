@@ -23,7 +23,7 @@ use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_text::regex::Lazy;
 use l7r_text::shape::{blank, blank_heredocs, quoted_spans, DELIMITER};
-use l7r_text::spelled::{before, program_of, wrapper_words};
+use l7r_text::spelled::{before, program_of, wrapper_words, GIT_VALUED};
 use l7r_tree_walk::tree::{walk, walk_judged};
 
 // PROCESS: HOUSE_STYLE_CORRECTED.corrected_not_refused
@@ -150,8 +150,9 @@ pub fn has_mark(text: &str) -> bool {
 // PROCESS: HOUSE_STYLE_CORRECTED.names_left
 static GIT: LazyLock<String> = LazyLock::new(|| {
     format!(
-        r#"{}git\b["']?(?:\s+(?:-[Cc]|--git-dir|--work-tree|--namespace)\s+(?:"[^"\n]*"|'[^'\n]*'|\S+)|\s+-\S+)*"#,
-        before("git")
+        r#"{}git\b["']?(?:\s+(?:{})\s+(?:"[^"\n]*"|'[^'\n]*'|\S+)|\s+-\S+)*"#,
+        before("git"),
+        GIT_VALUED.join("|")
     )
 });
 // PROCESS: HOUSE_STYLE_CORRECTED.names_left

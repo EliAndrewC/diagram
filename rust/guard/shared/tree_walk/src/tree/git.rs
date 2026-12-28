@@ -102,7 +102,7 @@ fn subcommand_at<'a>(toks: &[&'a str]) -> (usize, Option<&'a str>) {
     let (mut i, mut c_path) = (1, None);
     while i < toks.len() {
         let t = toks[i];
-        if (t == "-C" || t == "-c") && i + 1 < toks.len() {
+        if l7r_text::spelled::GIT_VALUED.contains(&t) && i + 1 < toks.len() {
             if t == "-C" {
                 c_path = Some(toks[i + 1]);
             }

@@ -33,8 +33,6 @@ pub(super) struct Runs {
 // The shells whose `-c` string, or the heredoc on their stdin, is read as commands.
 const SHELLS: [&str; 5] = ["bash", "sh", "dash", "zsh", "ksh"];
 const GIT_DIR: &str = "GIT_DIR=";
-// git's own options that take the next word as their value, past `-C` and `--git-dir`, which name a place.
-const VALUED: [&str; 4] = ["-c", "--work-tree", "--namespace", "--config-env"];
 
 fn text(word: &str, env: &Env, home: &str) -> String {
     substituted(strip_quote_chars(word), env, home)
@@ -157,7 +155,7 @@ fn run(
             dir = Some(text(it.next()?, env, home));
         } else if let Some(d) = word.strip_prefix("--git-dir=") {
             dir = Some(d.to_owned());
-        } else if VALUED.contains(&word.as_str()) {
+        } else if l7r_text::spelled::GIT_VALUED.contains(&word.as_str()) {
             it.next();
         } else if !word.starts_with('-') {
             break word;

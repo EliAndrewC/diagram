@@ -148,3 +148,15 @@
 - **Taken**: the scan `escape-records` names a file that counts out a floor of its own, so that the next copy fails `make static`.
 - **Rejected**: the shared floor brought to the copies: it would refuse `read-only`, which most guards take.
 - **Reopens**: a reason of one hyphenated word that says nothing, found in the guard log, once.
+
+## One list of git's options that take a value (2026-12-28, S2025)
+
+- **Weighed**: a further attempt after 522 T58 and 523 T63, not enough because a plain bug: the reader read a search past
+  what stands before it, but by a list of git's options written by hand, which lacked `--config-env` and `--attr-source`, so a token in `git --config-env a.b=HOME grep <token>`
+  counted as used. Fifteen readers in the guards had a list or a pattern of their own; one was whole.
+- **Taken**: `used_not_mentioned` as it stands, and one list, `GIT_VALUED` in `rust/guard/shared/text/src/spelled.rs`, read by all
+  fifteen, so that an option is added once.
+- **Rejected**: `--config-env` added to the escape reader's list alone: the other fourteen would go on falling behind one by one.
+- **Rejected**: the shared list in the readers that let a command pass only where they know each option (the context cap's band, the
+  gate-write guard's heredoc reader, the Python argument reader): there an unknown option is refused, which is safe.
+- **Reopens**: a guard found with a list of git's options of its own that let a mention or a write through, once.

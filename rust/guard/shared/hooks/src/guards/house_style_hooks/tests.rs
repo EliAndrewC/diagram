@@ -661,6 +661,8 @@ fn a_search_and_a_sed_are_held_whatever_options_stand_before_them() {
         "git -C /diagram grep -n",
         "git -c 'a.b=c d' --no-pager grep",
         "git --git-dir /x/.git grep",
+        "git --config-env a.b=HOME grep",
+        "git --attr-source HEAD grep",
         "ls | xargs -n 1 grep",
         "ls | xargs --max-args 1 -I {} grep",
         "timeout 5 nice -n 5 rg",

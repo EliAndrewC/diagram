@@ -25,7 +25,7 @@ use l7r_os::session::Session;
 use l7r_os::tool::{ask, ask_git_private, Said};
 use l7r_text::room::Room;
 use l7r_text::shape::shlex;
-use l7r_text::spelled::{command_at, names};
+use l7r_text::spelled::{command_at, names, GIT_VALUED};
 use l7r_tree_walk::tree::written::{acts, Act};
 use l7r_tree_walk::tree::{normpath, printed, steps, Step};
 
@@ -463,18 +463,6 @@ fn resolved(told: &Told, cmd: &str, base: &str) -> BTreeSet<PathBuf> {
 // PROCESS: GUESS
 const NESTED: usize = 8;
 
-// The options of git itself that take the next word as their value, `--super-prefix` among them for an older git.
-const VALUED: [&str; 8] = [
-    "-C",
-    "-c",
-    "--git-dir",
-    "--work-tree",
-    "--namespace",
-    "--super-prefix",
-    "--config-env",
-    "--attr-source",
-];
-
 const SHELLS: [&str; 5] = ["bash", "sh", "dash", "zsh", "ksh"];
 
 // What is called with each simple command found: its words and the directory it runs in.
@@ -708,7 +696,7 @@ pub struct GitCall<'a> {
 pub fn git_call<'a>(words: &'a [String], here: &str) -> Option<GitCall<'a>> {
     let (mut rest, mut repo, mut places) = (words, here.to_owned(), Vec::new());
     while let Some(w) = rest.first().filter(|w| w.starts_with('-')) {
-        let takes = usize::from(VALUED.contains(&w.as_str()));
+        let takes = usize::from(GIT_VALUED.contains(&w.as_str()));
         if let Some(to) = rest.get(1).filter(|_| w == "-C") {
             repo = joined(&repo, to);
         }

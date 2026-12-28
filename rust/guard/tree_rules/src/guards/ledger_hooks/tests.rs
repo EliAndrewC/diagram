@@ -108,6 +108,10 @@ fn the_commit_is_found_among_a_commands_words() {
         commit_root("git -C /x -c a=b --no-pager commit").as_deref(),
         Some("/x")
     );
+    assert_eq!(
+        commit_root("git --config-env a.b=HOME -C /x commit").as_deref(),
+        Some("/x")
+    );
     assert_eq!(commit_root("git status && git -C"), None);
     assert_eq!(commit_root("git -c"), None);
     assert_eq!(commit_root("echo 'git commit"), None);

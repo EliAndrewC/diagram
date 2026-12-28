@@ -31,7 +31,7 @@ use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::ask_git_private;
 use l7r_text::shape::{shlex, strip_heredocs};
-use l7r_text::spelled::{command_at, names};
+use l7r_text::spelled::{command_at, names, GIT_VALUED};
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -88,11 +88,11 @@ pub(crate) fn calls(cmd: &str, base: &str, wanted: &str) -> Vec<Commit> {
         }
         let mut rest = &toks[g + 1..];
         let mut repo = here.clone();
-        while rest.len() >= 2 && (rest[0] == "-C" || rest[0] == "-c") {
+        while rest.len() >= 2 && rest[0].starts_with('-') {
             if rest[0] == "-C" {
                 repo = joined(&repo, &rest[1]);
             }
-            rest = &rest[2..];
+            rest = &rest[1 + usize::from(GIT_VALUED.contains(&rest[0].as_str()))..];
         }
         let Some((sub, tail)) = rest.split_first() else {
             continue;

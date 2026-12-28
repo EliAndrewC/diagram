@@ -4,7 +4,7 @@
 // (`l7r_tree_walk::tree::commands`: a quoted string or a heredoc's line is none), so a mention - `git log staging`, a commit message
 // naming `git branch -D develop` - is no invocation. The tools' own `git update-ref` runs inside `l7r-gate`, never through this hook.
 
-use l7r_text::spelled;
+use l7r_text::spelled::{self, GIT_VALUED};
 use l7r_tree_walk::tree;
 
 // What a refused command does to one of the two branches.
@@ -39,15 +39,6 @@ pub struct Hit {
 }
 
 pub(super) const BRANCHES: [&str; 2] = ["staging", "develop"];
-// git's own options that take the next word as their value.
-const GIT_VALUED: [&str; 6] = [
-    "-C",
-    "-c",
-    "--git-dir",
-    "--work-tree",
-    "--namespace",
-    "--config-env",
-];
 
 // The branch `word` names, if it names `staging` or `develop` (bare, `heads/` or `refs/heads/`, a push's `+` dropped).
 pub(super) fn branch(word: &str) -> Option<&'static str> {

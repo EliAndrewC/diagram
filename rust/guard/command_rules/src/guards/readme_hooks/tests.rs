@@ -525,7 +525,8 @@ fn a_work_tree_the_command_makes_holds_the_readmes_under_its_place() {
         "read NEVER_SET_T67; git worktree add $NEVER_SET_T67/{} && echo x > /tmp/q/README.md",
         "d".repeat(120)
     );
-    let cases: [(&str, &str, Option<&str>); 27] = [
+    let cases: [(&str, &str, Option<&str>); 28] = [
+        ("git --attr-source HEAD worktree add /tmp/t58/wt && echo x > /tmp/t58/wt/README.md", CLONE, Some("/tmp/t58/wt/README.md")),
         // a copy beside the worktree the command adds passes; a README in that worktree, by its path and after a cd
         ("git worktree add /tmp/t58/wt && cp rust/guard/src/guards/readme_hooks.rs /tmp/t58/readme.keep", CLONE, None),
         ("git worktree add /tmp/t58/wt && echo x > /tmp/t58/wt/README.md", CLONE, Some("/tmp/t58/wt/README.md")),

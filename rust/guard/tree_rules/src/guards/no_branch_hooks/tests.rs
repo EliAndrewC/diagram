@@ -484,6 +484,15 @@ fn a_mover_named_inside_a_quoted_argument_is_no_move() {
     }
 }
 
+// Would catch a move of staging unread because an option of git's own, its value the next word, stands before the subcommand.
+#[test]
+fn a_move_of_staging_is_read_past_git_s_valued_options() {
+    for option in l7r_text::spelled::GIT_VALUED {
+        let cmd = format!("git {option} x branch -f staging HEAD~1");
+        assert!(super::tiers::hit(&cmd).is_some(), "{cmd}");
+    }
+}
+
 // `git checkout -B`, `git switch -C` and a forced local `git push .` move a branch as `git branch -f` does, with no `<old>`
 // git swaps on, so under `NO_BRANCH_OK` each is judged as one; a delete by push drops the tip; a plain local push, which git refuses
 // unless it fast-forwards the ref as it moves, and a move of another branch pass.

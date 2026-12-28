@@ -46,6 +46,7 @@ fn a_git_command_lands_where_the_shell_and_its_options_put_it() {
 fn a_git_command_s_words_and_the_places_it_names_are_read() {
     let line = |cmd: &str| runs(cmd).into_iter().map(|g| g.2).collect::<Vec<_>>();
     assert_eq!(line("git tag -l > /tmp/f 2>&1"), ["tag -l"]);
+    assert_eq!(line("git --attr-source HEAD tag -l"), ["tag -l"]);
     assert_eq!(line("V=x; git tag \"$V\""), ["tag x"]);
     assert_eq!(
         line("git commit -m 'a > b; git push'"),

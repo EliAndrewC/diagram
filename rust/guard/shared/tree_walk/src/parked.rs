@@ -34,9 +34,10 @@ static PHASE: LazyLock<Regex> = LazyLock::new(|| {
 // moves a parked stage into the phases unseen.
 static GIT_MV: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r#"^\s*(?:\w+=\S*\s+|{})*{}git["']?\s+(?:-[Cc]\s+\S+\s+|--?\S+\s+)*mv\s"#,
+        r#"^\s*(?:\w+=\S*\s+|{})*{}git["']?\s+(?:(?:{})\s+\S+\s+|--?\S+\s+)*mv\s"#,
         l7r_text::spelled::wrapper_words(),
-        l7r_text::spelled::before("git")
+        l7r_text::spelled::before("git"),
+        l7r_text::spelled::GIT_VALUED.join("|")
     ))
 });
 static WORDS: LazyLock<Regex> =

@@ -237,6 +237,7 @@ fn a_search_over_a_parent_of_the_held_code_is_refused_unless_it_leaves_it_out() 
         "git grep -n x".to_owned(),
         "git grep x -- map-data".to_owned(),
         "git -C map-data grep x".to_owned(),
+        "git --config-env a.b=HOME -C map-data grep x".to_owned(),
         "git grep x -- map-data ':!map-data/new'".to_owned(),
         "find map-data -name '*.py' -exec grep -n x {} +".to_owned(),
         "find map-data -not -path '*/new/*' -exec grep -n x {} \\;".to_owned(),
