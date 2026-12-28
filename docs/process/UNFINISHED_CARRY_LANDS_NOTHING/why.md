@@ -12,7 +12,7 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   on the next try. It costs 0.06 s a landing or push (measured 2026-11-26, three runs). One copy of the check serves the three
   commands and the carry, which asks it before it picks. The three are the project's landing doors, as the plan section behind
   `history.md`'s first entry has it: every landing door asks. A `git push` typed by hand is not reached, since the check runs inside those commands; no source
-  says why it is left out. While `hand-in-base` is `staged`, another guard
+  says why it is left out. Another guard
   (`rust/guard/tree_rules/src/guards/no_branch_hooks/main_push.rs`) refuses a session's push to main, whatever state the tree is
   in.
 - `finishing_command`: there is no escape because nothing a landing does over a stopped pick is right, and the way through is the

@@ -7,7 +7,7 @@ A task is done when its box stands ticked on `develop`, ticked inside the hand-i
 - `hand_in_accounts_for_tasks`: a measurement's hand-in, or one whose message says work was "filed as" a task, is refused until its
   message names each of its tasks: on a `Completes:` line, or on a `Leaves open: T<n> -> T<m>` line, T<m> the open task that
   carries the rest. A task its procedure closes out is not asked.
-- `tick_filed_to_staging`: at `hand-in-base` `staged`, `make tick` commits the tick's own writes and files them onto `staging`. It is
+- `tick_filed_to_staging`: `make tick` commits the tick's own writes and files them onto `staging`. It is
   refused in a pool tree, on `main`, or where the filing would file nothing.
 - `promotion_ticks_nothing`: the promotion and the direct route onto `main` write no tick.
 - `landing_ticks_nothing`: `make land` ticks nothing; a box still open is said, owed to `make tick`.

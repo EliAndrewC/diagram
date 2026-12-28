@@ -9,9 +9,7 @@ A fix-up is written on a batch bound for main, so `staging` lacks it, and work h
   - The brief tells the builder, and nothing checks that it was done.
 - `merged_at_hand_in`: the fix-up's author knows one side of a conflict already, and the batch's second check gives the time to resolve
   it in. The merge waits for the hand-in because the fix is not a commit before it.
-  - Hand-ins go to `staging` while the setting `hand-in-base` is `staged`, where the GM put it. At its other values they are applied to
-    `origin/main` or to the coordinator's tree, and a fix-up is not merged into `staging` by its builder. No source gives a reason for
-    that line.
+  - Hand-ins always go to `staging`, by the GM's choice, so that is the branch the fix is merged into.
 - `batch_never_waits`: main is what the batch is for, and a conflict on `staging` is no fault of it. The price is that `staging` may hold
   a fix whose batch then fails again; `staging`'s own checks still run before `develop` moves.
 - `conflict_is_the_builders`: the context cap's exception is there because the backstop makes the merge anyway. A new fix belongs to the

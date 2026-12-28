@@ -40,9 +40,7 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   Only the tick's own writes (`tasks.md`, `plan.md`, their parts, the archive) go in the commit; any other tracked change in the
   tree is left uncommitted and named, since it is no part of the record the tick writes. A filing that stops leaves the tick
   committed but not on `staging`, said with its stop: answer the stop, then `make file-staged COMMITTED=1` files it. The rule
-  holds at `hand-in-base` `staged`, in the coordinator's tree, because only there do hand-ins go onto `staging`: at the other two
-  bases the hand-ins land in the coordinator's tree or on `main`, there is no `staging` route for the tick to take, and it runs alone as
-  those bases' hand-ins expect. The first pass's question and the resolve write no tracked file, so they too run alone. The
+  holds in the coordinator's tree, whose filings go onto `staging` as every hand-in does. The first pass's question and the resolve write no tracked file, so they run alone. The
   landing's form (`--landing`, for a task `L7R_LAND_TICKS` names) ticks past the refusal on `main` and runs alone, but no
   landing calls it: `make land` ticks nothing (`landing_ticks_nothing`). No case is left for it: it is dead code, its removal
   filed. A `make tick` is refused, nothing ticked, where a

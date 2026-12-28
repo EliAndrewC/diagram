@@ -28,9 +28,8 @@ under `refs/l7r/done/<feature>-<task>`. The clone `diagram-backlog` is parked by
   every piece of work; the edit hook runs it on a stale base.
 <!-- PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only -->
 <!-- PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing -->
-- Stop-work procedure, every time you stop: commit in the clone, then `scripts/sync-with-main.sh
-  done` from inside it - under the staged tiers (`make tiers`: `hand-in-base` `staged`), `make file-staged MSG=` in its
-  place, which files onto `staging` and never pushes to main (464 T61, T71). The route is chosen from the delta, never by you: no engine code -> DIRECT (a
+- Stop-work procedure, every time you stop: commit in the clone, then `make file-staged MSG=`,
+  which files onto `staging` and never pushes to main (464 T61, T71). The route is chosen from the delta, never by you: no engine code -> DIRECT (a
   locked fast-forward push); engine code (`map-data/buildings/types.json`, `rust/`'s `.rs`, `Cargo.toml` and `Cargo.lock`, `pool/`'s `.json`, `.svg` and `.notes.md`, `pool/legacy/`'s `.json` - a map's spec, a hand sheet and its notes; any edit
   counts, a comment's too, since 449 T247) -> GATED on a green local `make done`. *(No longer the route: a task's work goes in by its hand-in,
   `make builder-done T= F= MSG=`, which ticks its box, and the lane lands it; `make land` is refused outside the lane's tree, 461 T29,
@@ -41,11 +40,10 @@ under `refs/l7r/done/<feature>-<task>`. The clone `diagram-backlog` is parked by
   also lands alone: `make land-tooling FILES="<paths>"` lands the named `scripts/`,
   `tests/`, agent-instruction, Makefile or settings files as a new commit on main, so a guard fix made mid-feature reaches
   every session's hooks (feature 379; an arbiter's fix is not done until it has).
-- **The three branches** (461 plan D16 to D24, 464 T05): at `hand-in-base` `staged` a hand-in lands on the tools' own `staging`,
+- **The three branches** (461 plan D16 to D24, 464 T05): a hand-in lands on the tools' own `staging`,
   the correctness tier moves `develop`, and the lane lands `develop`'s snapshot on main; nobody commits to either by hand.
-  There the coordinator never pushes to main: it files with `make file-staged MSG=`, and a brief reads the task's line from `staging` at once, its tree still at `develop` (464 T144).
-  `make tiers` shows the setting (full text:
-  `docs/session-clones.md`, "The three branches and the switch").
+  The coordinator never pushes to main: it files with `make file-staged MSG=`, and a brief reads the task's line from `staging` at once, its tree still at `develop` (464 T144).
+  Full text: `docs/process/worktrees/part-4.md`, "The three branches and the switch".
 <!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->
 <!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->
 - Never rewrite history (no rebase, squash, amend or force push); never commit or push against

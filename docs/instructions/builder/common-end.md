@@ -17,8 +17,8 @@ hand-in, the report and what a builder files, moved whole out of it (500 T12). E
 - THE BUILDER HANDS IN ITSELF (461 T43): a `fix` or `closing-half` builder's last step, its checks clean (and at review-tier
   `builder` its plan review CLEAR), is `make builder-done T=<task(s)> F=<feature> MSG="<the commit's subject>" [GUARD="<guard-edit
   reason>"]`; when a `build-half` or a `measurement` hands in is in its kind's file, every other ask stands, and the landing
-  asks all three whatever the kind. It applies the tree onto the switch's
-  `hand-in-base` (`staging`'s tip), asks what the commit must answer (`MSG`, its tasks, their ticks and plan sections), commits, keeps
+  asks all three whatever the kind. It applies the tree onto
+  `staging`'s tip, asks what the commit must answer (`MSG`, its tasks, their ticks and plan sections), commits, keeps
   the commit on its task branch `task/<feature>-<tasks>` (463 T159), releases the tree and prints `handed in to the lane` and the next dispatch.
   - It tests and builds nothing (516 T01): it confirms a green `make builder-checks` of exactly what the tree holds, and refuses at once
     where none stands. Anything written since the last green, but the text of a standalone task's own file, wants `make builder-checks`

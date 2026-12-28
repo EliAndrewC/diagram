@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper -->"
     },
     {
+      "file": "docs/process/worktrees/part-4.md",
+      "citation": "<!-- PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop -->"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/main_refs.rs",
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.main_name_refused"
     },
@@ -121,6 +125,7 @@
     "docs/process/audits/hand-in-base.md",
     "docs/process/audits/start-base.md",
     "docs/process/hand-edit-checklist.md",
+    "docs/process/worktrees/part-4.md",
     "rust/gate/crates/checks/src/checks/main_refs.rs",
     "rust/gate/crates/checks/src/checks/main_refs/tests.rs",
     "rust/gate/crates/core/src/delta_base.rs",
@@ -237,6 +242,10 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "S2148"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
       "name": "S2158"
     },
     {
@@ -345,6 +354,10 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/guard/guide"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "rust/guard/shared/os/src/work_base.rs"
     },
     {
@@ -370,6 +383,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "S2147"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "S2148"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
@@ -500,6 +517,10 @@
     {
       "file": "docs/process/hand-edit-checklist.md",
       "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
+    },
+    {
+      "file": "docs/process/worktrees/part-4.md",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/main_refs.rs",

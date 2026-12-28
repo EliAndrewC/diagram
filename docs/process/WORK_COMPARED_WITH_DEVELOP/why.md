@@ -14,8 +14,8 @@ finished work as unfinished. `develop` holds what promotion's checks ran green, 
   three directories and not the Makefile is unexplained, no source giving a reason; so is why a row with no use left is refused.
 - `starts_at_develop`: `develop` holds only what promotion's checks ran green. Nothing is asked of main because all it holds that
   `develop` lacks is a validation's fix-up, which no builder needs: promotion takes it into `staging`, and files the repair of a
-  conflict. A hand-in base of
-  `origin` is refused because a tree started at `develop` rests on work main may lack, and a hand-in straight onto main would carry it past
+  conflict. No hand-in goes
+  straight onto main: a tree started at `develop` rests on work main may lack, and such a hand-in would carry it past
   the tiers. The start had a setting of its own, `start-base`, whose other value, `origin`, was the way back; it was never used after
   2026-11-29 and is gone.
 - `staging_start`: started at `develop`, the builder would lay the missing work in by hand, or write it again, and meet it as a conflict at

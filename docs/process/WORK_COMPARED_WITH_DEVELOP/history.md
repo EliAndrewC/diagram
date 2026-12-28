@@ -159,6 +159,15 @@
 - **Taken**: `starts_at_develop`, its words unchanged: the row goes from `switches.json` and `knobs.json`, and with it the test that kept it there.
 - **Reopens**: as the start itself does (2026-11-28, above).
 
+## The live pages stop naming the setting (2026-12-27, S2148)
+
+- **Weighed**: a further attempt after S1774, 503 T104, S1776, S2147 and S2158, not enough because each left the pages to this task, which waited until
+  the row was gone. Each page saying what the hand-in does, against a note on each that the setting is finished.
+- **Rejected**: the notes: a reader would still meet a choice nobody can make. The names in histories, audits, measurements and dated figures stay.
+- **Taken**: `starts_at_develop`, its words unchanged. Where a page told the way not chosen, it says when that way is still met: a push to main the GM
+  asked for, or a repository with no `develop`.
+- **Reopens**: as the start itself does (2026-11-28, above).
+
 ## Why a tree starts at `staging` is kept (2026-12-27, S2215)
 
 - **Weighed**: a further attempt after S2034 and S2048, not enough because each closed one case and the others were never counted: from S2048's landing to

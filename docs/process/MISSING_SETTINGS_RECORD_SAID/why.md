@@ -1,6 +1,6 @@
 One build reads another tree's records: a hook's gate reads the coordinator's switches, and the lane's runner reads them for every tree.
 Each looks at a path fixed when it was built, so once a layout moves a record, a build made before the move finds nothing there. Read
-as unset, a missing record makes a suspended hold refuse work, or the runner work from the wrong hand-in base, and nothing points at the
+as unset, a missing record makes a suspended hold refuse work, or the runner work at settings nobody chose, and nothing points at the
 missing file.
 
 - `never_read_as_unset`: every tree of this project tracks its records, so a missing one was moved or deleted, and what was set in it is

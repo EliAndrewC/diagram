@@ -13,6 +13,5 @@ A tree left on a history main no longer has is refused at its sync and its push,
 - `first_pass_says_it_alone`: a landing's first pass asks the same question before any other. So does the first pass the lane asks
   of a fix-up it makes itself, before putting it on the batch with no builder; it asks none where every crate fixed is under
   `rust/gate` or `rust/guard`, or where a red of format alone was fixed by whitespace alone. Where the question refuses, that is the
-  one refusal printed, and the pass has written nothing. A builder's hand-in asks it only where the setting `hand-in-base` is not
-  `staged`; it is `staged` now, by the GM's ruling, so a hand-in does not. A builder's fix-up of a red batch never asks it, at any
-  setting.
+  one refusal printed, and the pass has written nothing. A builder's hand-in, which by the GM's
+  ruling goes onto `staging`, does not ask it, nor does a builder's fix-up of a red batch.

@@ -2,7 +2,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 
 - `set_without_a_task`: how many of a thing run at once (builders, compiler places, research trees), and any other number or switch of
   the tooling that is moved to see how it goes, is a setting. To change one: `make tiers SET=<knob>=<value> REASON="<why>"` in the
-  coordinator's tree, which records the value, the reason, who and when, or takes the entry out where the value is the default, and commits it; at `hand-in-base` `staged` it also files
+  coordinator's tree, which records the value, the reason, who and when, or takes the entry out where the value is the default, and commits it; it also files
   that commit onto `staging`, as the claims, port and research switches do. `make tiers` names a setting that
   differs from `staging`'s, with the command that ends the difference. No task is filed for the change; one is filed
   to make a setting of a number still fixed in the code. `make tiers` lists the settings.

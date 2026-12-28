@@ -12,9 +12,9 @@ A change the claims gate would refuse, with no wait to cure it, is stopped befor
 - `stop_names_cure`: each such stop names the claims and the commands that cure them, and never reads as a wait run out.
 - `owing_change_held_out`: before its gate, the lane's batch for main holds out each change that bears on an owed claim no check
   in flight is judging, and lands the rest. The change waits on `develop` for a batch after its claims round is recorded.
-- `staged_hand_in_told`: with `hand-in-base` at `staged`, a hand-in asks no claims gate. One that owes a check is taken, its
+- `staged_hand_in_told`: a hand-in onto `staging` asks no claims gate. One that owes a check is taken, its
   builder told in a notice, and the session told at once by an `owed` line in the lane's log.
-- `hand_in_asks_too`: with `hand-in-base` at any other setting, a hand-in asks the landing's first pass. Of the claims it answers for
+- `hand_in_asks_too`: a hand-in that is not onto `staging`, of which there is none now, asks the landing's first pass. Of the claims it answers for
   (`RESEARCH_CLAIMS_CHECKED.hand_in_own_claims`), an owed one with a
   check in flight is left to the landing; any other claims refusal
   stops the hand-in.

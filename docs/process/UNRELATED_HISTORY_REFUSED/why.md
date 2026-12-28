@@ -8,7 +8,7 @@ sends the tree's commits out. A `git merge` or `git pull` run by hand is not ask
 commit in common.
 
 The push asks after its own fetch of main, and so does a sync run by hand, in any tree, which stops where the fetch fails. The
-edit hook is the one hook that runs a sync; a prompt runs none. In the coordinator's tree, while `hand-in-base` is `staged`, its
+edit hook is the one hook that runs a sync; a prompt runs none. In the coordinator's tree its
 sync fetches nothing, so it judges by the `origin/main` the tree has: that tree takes `develop` and not main, and a stalled fetch
 had held prompts past their hook's 60 s limit when a prompt still ran the sync. In a tree that takes main the edit
 hook's sync fetches first, for a bounded time, and where GitHub does not answer it too judges by the `origin/main` at hand; the

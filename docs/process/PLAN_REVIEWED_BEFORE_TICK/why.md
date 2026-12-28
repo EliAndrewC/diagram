@@ -91,8 +91,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   section and has it reviewed before it hands in; past it a builder's task owes no plan section and its commit's `Decisions:` list is
   read by the tier's batched review. The tick reads the tier on its task's last brief line, since a switch is never applied to work
   briefed before it: a line written before briefs recorded a tier reads by its time against the first brief at `builder`, and a task
-  no brief names, the session's own work, reads the tier in force. The push reads the tier in force: at `develop-to-main`, with
-  hand-in base `staged`, the push the lane makes for a snapshot batch owes one row while the batch's review is owed
+  no brief names, the session's own work, reads the tier in force. The push reads the tier in force: at `develop-to-main`,
+  the push the lane makes for a snapshot batch owes one row while the batch's review is owed
   (`tier-review-owed`, its row naming `make tier-review DO=bundle`) or has findings open (`tier-review-red`, the fix-up builder's,
   then `make tier-review DO=fixed`). A finding on a change the batch ejected is answered by the ejection. At `staged-to-develop` the
   review is the correctness tier's, asked of each snapshot before it moves `develop`: the push for a snapshot batch owes one row while

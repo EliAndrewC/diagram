@@ -48,8 +48,8 @@ tree needs of a sync is its own base, which neither the lock nor the render give
   coordinator's tree is left, which takes `develop` where it files and where it edits, so a prompt's sync held the GM's message for
   work nothing waited on. It covers the prompt alone; an edit still syncs first, by `stale_base_synced_first`.
 - `hook_fetch_bounded`: an edit waits on this fetch, and GitHub's answer is not this project's to bound otherwise. The coordinator's
-  tree under the staged tiers takes `develop`, a branch of the shared repository, so it has nothing to ask GitHub for. At any other
-  setting that tree takes main, so it asks. The edit hook syncs no other tree. The `origin/main` at hand is what the last push here
+  tree takes `develop`, a branch of the shared repository, so it has nothing to ask GitHub for. In a repository with no
+  `develop` that tree takes main, so it asks. The edit hook syncs no other tree. The `origin/main` at hand is what the last push here
   left, near enough to go on with. The 10 s is a GUESS, above every hook fetch that ended by itself but one (290 fetches, 0.26 s at
   the median). A fetch that fails at once is treated as one cut, with git's reason in the NOTE. A run by hand is not bounded: its
   caller asked for main as it stands and can end it.

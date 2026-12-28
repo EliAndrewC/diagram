@@ -25,7 +25,7 @@ Note what this is and is not for: actually WRITING in `/diagram` is already caug
 
 **`staging` and `develop` are the tools' branches, not a session's** (feature 461 plan D16 to D24; the switch 464 T05). `make
 tiers-init` makes both at `origin/main`; from then on only the tools move them, forward and by compare-and-swap
-(`rust/gate/crates/land_base/src/branches.rs`'s `advance`): a hand-in at `hand-in-base` `staged` commits onto `staging`'s tip,
+(`rust/gate/crates/land_base/src/branches.rs`'s `advance`): a hand-in commits onto `staging`'s tip,
 PROMOTION moves `staging` onto `develop`: the correctness tier (`make lane-start` starts it beside the lane) takes main into
 `staging`, runs its checks (`check-tier-checks`) and moves `develop` on green; VALIDATION moves `develop` onto main: the lane
 freezes `develop`'s tip as one batch, runs its checks (the gate, the review) and lands it on main. "Land" and "check" stay generic
@@ -34,7 +34,7 @@ PROMOTION and VALIDATION"; the GM's words: `F503/rulings-2026-12-05/part-2.md`);
 session never commits on either; "No feature branches" above is unchanged, and the no-branch guard never sees these two because
 no session creates them by hand.
 
-**At `staged` the coordinator files onto `staging`, never main** (464 T61; the GM 2026-11-29, evening: "Why not file tasks in
+**The coordinator files onto `staging`, never main** (464 T61; the GM 2026-11-29, evening: "Why not file tasks in
 develop?"): `make file-staged MSG="<subject>" [FILES="<new paths>"]` in the coordinator's tree commits its delta and brings HEAD
 under `staging` by the swap (a fast-forward, or a merge by the taking of main's rules), so `make builder-brief`, `make
 builder-next` and the scheduling policy, which read `develop`'s `tasks.md` and `plan.md` there, offer the task once the
@@ -53,13 +53,13 @@ a private ref, `refs/l7r/done/<feature>-<task>`, and so is a superseded batch's 
 
 **A batch ended by `make lane-end` keeps its fix-up** (464 T69): one that arrived on `refs/l7r/batch/<id>` is carried onto
 `staging` before the ref is deleted - its delta alone (`git merge-tree --merge-base=<fix>^`), committed on the tip and moved by
-the swap, no work tree touched, and the `owed` line names the commit. Where it cannot be (dropped by a run, a base other than
-`staged`, no `staging`, a conflict, lost swaps) the batch still ends, the commit is kept at `refs/l7r/fixup-ended/<id>` and the
+the swap, no work tree touched, and the `owed` line names the commit. Where it cannot be (dropped by a run,
+no `staging`, a conflict, lost swaps) the batch still ends, the commit is kept at `refs/l7r/fixup-ended/<id>` and the
 `owed` line says why and to carry it onto `staging` by hand, then `make file-staged`; a ref git could not write is said there too,
 with the command that keeps the commit (S1249). No done line is written for the carry, so
 no landing ticks the batch's tasks for it.
 
-**The tools build from develop under `staged`** (464 T62; the GM 2026-11-29, evening: "I also think that tooling probably should
+**The tools build from develop** (464 T62; the GM 2026-11-29, evening: "I also think that tooling probably should
 come from develop"): a hook's guard, the coordinator's own `l7r-gate` and `l7r-rust`, and the lane's and the correctness tier's
 runners run one build of `develop`'s tip (`scripts/hooks/lib/tool-source.sh`; a build that fails to compile, `l7r-guard
 --self-check` or `l7r-gate --version` is kept off and the last good one stays in use); a builder's, check or lane tree's own
@@ -87,8 +87,8 @@ disk or memory, its linker included, opens nothing: it is built again after ten 
   `~/.cache/l7r-tools/build.log`), while builders and promotions still built the tools themselves.
 - **Reopened** by failures often enough to cost throughput: the compile check in the promotion is then weighed again.
 
-**Where a tree starts and where its hand-in lands**: a builder's tree starts at `develop`'s tip, and its hand-in lands on `staging`
-(`hand-in-base` `staged`; `make tiers` refuses `origin`). The setting `start-base` and the two commands that set both bases at once are
-gone since S1774 (2026-12-27; `docs/process/audits/start-base.md`).
+<!-- PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop -->
+**Where a tree starts and where its hand-in lands**: a builder's tree starts at `develop`'s tip, and its hand-in lands on `staging`.
+No setting changes either: the two that did are gone since 2026-12-27 (`docs/process/WORK_COMPARED_WITH_DEVELOP/`).
 
 ---

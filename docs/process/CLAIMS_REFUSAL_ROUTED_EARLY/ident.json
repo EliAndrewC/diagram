@@ -38,7 +38,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/land_run/src/cheap.rs asks it in the first pass, a landing's and, where `hand-in-base` is not `staged`, a hand-in's"
+      "what": "rust/gate/crates/land_run/src/cheap.rs asks it in the first pass, a landing's and a hand-in's that is not onto `staging`, of which there is none now"
     },
     {
       "kind": "tool",
@@ -82,11 +82,11 @@
     },
     {
       "tests": "rust/gate/crates/land_hand_in/src/hand_in/tests.rs",
-      "why": "the hand-in's other steps: its carry, ticks, refusals and landing on staging; what a hand-in at `staged` asks is asserted in hand_in/tests/staged.rs, and its notice in hand_in/claims_owed/tests.rs"
+      "why": "the hand-in's other steps: its carry, ticks, refusals and landing on staging; what a hand-in onto `staging` asks is asserted in hand_in/tests/staged.rs, and its notice in hand_in/claims_owed/tests.rs"
     },
     {
       "tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/",
-      "why": "the hand-in's other steps: its carry, ticks, refusals and landing on staging; what a hand-in at `staged` asks is asserted in hand_in/tests/staged.rs, and its notice in hand_in/claims_owed/tests.rs"
+      "why": "the hand-in's other steps: its carry, ticks, refusals and landing on staging; what a hand-in onto `staging` asks is asserted in hand_in/tests/staged.rs, and its notice in hand_in/claims_owed/tests.rs"
     },
     {
       "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/tests.rs",
