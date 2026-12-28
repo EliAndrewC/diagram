@@ -8,6 +8,9 @@
 //
 // What the session said of a wake, needed or not, stands at the end of its line (the look at finished tasks counts by it, the `pace` crate).
 //
+// The line before the last gives the turns of each cause by the hour, every cause named: a change that takes away the wakes of one kind is judged
+// by that kind, since most of all the turns are the ends of the session's own commands, which it cannot move (S2574).
+//
 // The last line is what a complaint's number is read by (the escalation guard's `complaint.rs`): `NUMBER <a figure> WORK <a count>`. The work
 // is the jobs and agents that ended, since a night with none is quiet with nothing mended.
 
@@ -19,11 +22,11 @@ use l7r_gate_core::Reply;
 use l7r_lane_facts::shown;
 use serde_json::Value;
 
-use super::{cause, commands, holds, text, theirs, wrote};
+use super::{cause, commands, holds, text, theirs, wrote, CAUSES};
 use crate::watchdog::reply;
 
 // The causes whose own notice is a line on the screen.
-const DRAWN: [&str; 4] = ["command", "agent", "hook", "watchdog"];
+const DRAWN: [&str; 5] = ["command", "agent", "hook", "watchdog", "news"];
 
 // A turn the GM did not start.
 #[derive(Debug, Default)]
@@ -185,12 +188,23 @@ pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
         );
     }
     #[allow(clippy::cast_precision_loss)]
-    let rate = drew.len() as f64 / hours;
+    let rate = |n: usize| n as f64 / hours;
+    // all but the GM's own, which are none of these
+    // PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept
+    let causes: Vec<String> = CAUSES[1..]
+        .iter()
+        .map(|(by, _)| {
+            let of = drew.iter().filter(|t| t.by == *by).count();
+            format!("{by} {:.1}", rate(of))
+        })
+        .collect();
     let _ = writeln!(
         said,
-        "{} of the {} turns the GM did not start drew a line on their screen, in {hours:.1} hours\nNUMBER {rate:.1} WORK {}",
+        "{} of the {} turns the GM did not start drew a line on their screen, in {hours:.1} hours\nBY CAUSE, an hour: {}\nNUMBER {:.1} WORK {}",
         drew.len(),
         turns.len(),
+        causes.join(", "),
+        rate(drew.len()),
         turns.iter().filter(ended).count()
     );
     reply(said, String::new(), 0)

@@ -180,7 +180,7 @@ pace-answered: ## [project] {internal} the lane's runner, once a look's reader h
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace answered "$(LOOK)" "$(LOG)"
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
-screen-turns:  ## [project] the coordinating session's turns that the GM did not start and that drew a line on their screen, one a line, then `NUMBER <so many an hour> WORK <jobs and agents that ended>`: the number of the complaint that the session is chatty (S1842)   SINCE=<utc> [UNTIL=<utc>, now]
+screen-turns:  ## [project] the coordinating session's turns that the GM did not start and that drew a line on their screen, one a line, then how many an hour `BY CAUSE`, and `NUMBER <so many an hour> WORK <jobs and agents that ended>`: the number of the complaint that the session is chatty (S1842)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog screen-turns
 
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved

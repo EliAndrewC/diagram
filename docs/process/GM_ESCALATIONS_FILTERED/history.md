@@ -137,3 +137,15 @@
 - **Measurements**: measured 2026-12-28 by `make week-usage`: 3.00, 3.00 and 3.17 points an hour over the 2, 3 and 6 hours before the complaint, 3.00 over
   the 2 hours before their message of 06:11Z; a week spread evenly is 0.60.
 - **Reopens**: a way found to lower the figure with the week used up as fast, or the GM raising it again while it stands within its bar.
+
+## Held news is judged by the turns that news opened (2026-12-28, S2574)
+
+- **Measurements**: `make screen-turns`: news opened 4 turns from 12:00Z to 16:07Z on 2026-12-28, 1.0 an hour, and none in the 6.2 hours after S2441 landed,
+  while 12 pieces waited on the list and were told (`l7r-owed.jsonl`). Of the 21 turns of those hours 12 were ends of the session's own commands.
+- **Weighed**: a further attempt after S1897, S2388 and S2441, not enough because a question was missing: S2441 took every turn the GM did not start for its
+  figure, most of which news never opened, and nothing asked whether its change could move them. Its rule did what it says.
+- **Weighed**: the rule made stricter, S2441's line raised, or the turns counted by cause.
+- **Rejected**: a stricter rule: no news woke the session, so there was nothing to hold. A line raised: the figure would still be moved by the commands.
+- **Taken**: `gm_news_kept` as it stands. `make screen-turns` prints a rate for each cause, S2441's looks at this rule end here, and question 4 of
+  `docs/process/tooling-checklist.md` asks for a figure the change itself moves. The ends of the session's own commands are S2570's.
+- **Reopens**: news that wakes the session over 0.3 times an hour (a GUESS), or news handed over as another kind of wake.

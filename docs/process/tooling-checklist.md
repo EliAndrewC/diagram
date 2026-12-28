@@ -118,6 +118,8 @@ well: "<task> was a further attempt after <tasks>" (`make process-changes` count
   is named with "its dates moved". A change that owes an audit entry writes its figures once, and the other place points to them.
 - The change writes them itself, in its own commit, or its hand-in is refused: as a `looks` trigger in the `ident.json` of the rule it serves; three looks are then taken
   by themselves (`DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at`).
+- The first figure counts what this change can move, and little else: of a total with several causes, the part that is its own (`make screen-turns`
+  prints one by cause). Else the change is called a failure for what others do, or a success for it.
 - A stage that is fed by another is judged for each change it carries, never by its length alone: more changes in one promotion make it
   longer and are no fault. Put the whole way beside it, from a task's start to `develop`, and the tasks landed an hour.
 

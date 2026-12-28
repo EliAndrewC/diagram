@@ -78,6 +78,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/turns/screen.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.gm_news_kept"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
       "citation": "// PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`"
     },
@@ -468,6 +472,7 @@
     "rust/gate/crates/lane_watch/src/passed_over/worth.rs",
     "rust/gate/crates/lane_watch/src/passed_over/worth/tests.rs",
     "rust/gate/crates/lane_watch/src/turns/drawn/tests.rs",
+    "rust/gate/crates/lane_watch/src/turns/screen.rs",
     "rust/gate/crates/lane_watch/src/turns/screen/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
     "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs",
@@ -528,6 +533,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "docs/process/question-lists/measurements-tried.md"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "docs/process/tooling-checklist.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -652,6 +661,14 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2456"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2570"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2574"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -1007,11 +1024,11 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
-      "name": "S2441"
+      "name": "S2455"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
-      "name": "S2455"
+      "name": "S2574"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -1424,8 +1441,16 @@
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/turns/screen.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/turns/screen/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns/screen/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/turns/screen/tests.rs",
