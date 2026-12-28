@@ -219,6 +219,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "scripts/hooks/l7r-kept.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "scripts/make"
     },
     {
@@ -236,6 +240,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S1399"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S1760"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -427,6 +435,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "scripts/hooks/l7r-kept.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "scripts/make"
     },
     {
@@ -448,6 +460,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "S1399"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "S1760"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",

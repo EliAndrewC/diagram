@@ -122,6 +122,17 @@
   after the call moved to the background; or a file told of that another writer changed, such as `make format` in the same command or
   another builder in a tree the script names.
 
+## 2026-12-26: the patterns are compared with the list (S1760)
+
+- **Weighed**: a further attempt after 449 T227, 467 T23, 477 T307, 494 T41, S1399, S2173 and commit a62fdbf032, not enough because of a plain bug:
+  the shell guard's patterns, kept for what the reading of a command's writes cannot see, name the guard files a second time, and nothing
+  compared the two. The commit that made `scripts/hooks/l7r-kept.sh` a guard file on 2026-12-24 left it out of them. The name added
+  alone, the patterns built from the list, or a test that compares the two.
+- **Taken**: the name and the test, `shell_route`: every guard file of the tree is asked of the patterns. An in-place `sed` under
+  `find -exec` or through a variable set to a command's output, and a `uv run python` program, had passed for this file alone.
+- **Rejected**: building the patterns from the list: it judges a whole path, and the patterns look for a name inside a command's text.
+- **Reopens**: a guard file that the list holds and the patterns leave out.
+
 ## 2026-12-27: the look after a script goes where every guard file stands (S2173)
 
 - **Weighed**: a further attempt after 477 T307 and S1399, not enough because each guard had a list of places of its own, and nothing

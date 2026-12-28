@@ -189,6 +189,49 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
     }
 }
 
+// Catches a guard file that `guard_files::named` holds and `GUARD_FILE` leaves out, as `l7r-kept.sh` was: these writes the walk does not
+// place, so the pattern alone judges them. Every file of the tree that the list holds is asked, so the two cannot part.
+#[test]
+fn a_write_the_walk_cannot_place_is_a_guard_write_for_every_guard_file() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
+    let listed = std::process::Command::new("git")
+        .args(["-C", root, "ls-files", "--cached", "--others"])
+        .arg("--exclude-standard")
+        .output()
+        .unwrap();
+    let files = String::from_utf8_lossy(&listed.stdout).into_owned();
+    let held: Vec<&str> = files
+        .lines()
+        .filter(|p| l7r_paths::guard_files::named(&format!("/{p}")))
+        .collect();
+    for path in [
+        "Makefile",
+        ".claude/settings.json",
+        "scripts/hooks/l7r-guard.sh",
+        "scripts/hooks/l7r-kept.sh",
+        "scripts/hooks/l7r-hook",
+    ] {
+        assert!(held.contains(&path), "{path}");
+    }
+    let mut passed = Vec::new();
+    for path in held {
+        for cmd in [
+            format!("find . -name x -exec sed -i s/a/b/ {path} \\;"),
+            format!("D=$(git rev-parse --show-toplevel); sed -i s/a/b/ $D/{path}"),
+            format!("uv run python - <<'EOF'\nopen('{path}','w').write('x')\nEOF"),
+        ] {
+            if v(&cmd) != "guard-write" {
+                passed.push(cmd);
+            }
+        }
+    }
+    assert!(passed.is_empty(), "{passed:#?}");
+    // a suite whose name ends as a dispatcher's does is none
+    let suite = "find . -name x -exec sed -i s/a/b/ tests/hooks/test-l7r-kept.sh \\;";
+    assert_eq!(v(suite), "ok", "{suite}");
+}
+
 // A Python program run from a script file is read as one run from stdin is - the command's own heredoc that writes its path, else the
 // file as it stands at the call - so a script that writes a guard file is a guard write, and one that only reads a guard file, or whose
 // path is computed or absent, is left alone.
