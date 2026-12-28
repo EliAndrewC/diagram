@@ -170,3 +170,14 @@
 - **Taken**: no change; promotion runs those tests.
 - **Reopens**: the threshold of `docs/process/audits/declined-document-readers-at-builder-checks.md`.
 - **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/standalone-s1577-document-readers/results.md`.
+
+## A task's own section asks for no second green (2026-12-27, S2230)
+
+- **Weighed**: a further attempt after 516 T01 and S1831, not enough because the rule was too loose: a green was of the whole tree, whatever
+  the checks read. A green kept by the files each check reads; or kept where what moved is read by none.
+- **Rejected**: one kept for each check: process-idents reads every document outside `specs/`, so an edit there owes a run all the same, now a
+  median of 5 s.
+- **Taken**: the second, in `green_confirmed_at_hand_in`: the text of a standalone task's own file, and a run asked where nothing moved. Of 280
+  such greens in ten busy hours 41 followed an edit of that file alone and 46 no edit seen; of 128 in the next 24 hours, 11 and 14
+  (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2230-greens/results.md`).
+- **Reopens**: a promotion red on a standalone task's own file in work whose green stood so.

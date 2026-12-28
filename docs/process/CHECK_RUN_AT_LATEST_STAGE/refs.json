@@ -76,6 +76,10 @@
     {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     }
   ],
   "named_by": [
@@ -195,6 +199,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S2230"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "464 T153"
     },
     {
@@ -275,11 +283,19 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S1991"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S2092"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S2230"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-15/485-t59-comment-cost/phases.sh",
@@ -626,6 +642,18 @@
       "name": "S2092"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2230-greens/results.md",
+      "name": "S2202"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2230-greens/results.md",
+      "name": "S2221"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2230-greens/results.md",
+      "name": "S2230"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": "S1991"
     },
@@ -802,6 +830,10 @@
     {
       "file": "tests/hooks/test-makefile-layout.sh",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     }
   ]
 }

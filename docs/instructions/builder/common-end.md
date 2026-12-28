@@ -20,8 +20,8 @@ bar split before the conversion rollout). Every builder reads both.
   `hand-in-base` (`staging`'s tip), asks what the commit must answer (`MSG`, its tasks, their ticks and plan sections), commits, keeps
   the commit on its task branch `task/<feature>-<tasks>` (463 T159), releases the tree and prints `handed in to the lane` and the next dispatch.
   - It tests and builds nothing (516 T01): it confirms a green `make builder-checks` of exactly what the tree holds, and refuses at once
-    where none stands. Anything written since the last green, your plan section too, wants `make builder-checks` once more just before the
-    hand-in, with no `CRATE=` where no code moved: that compiles nothing. After a conflict you resolved in code, the refusal names its crates.
+    where none stands. Anything written since the last green, but the text of a standalone task's own file, wants `make builder-checks`
+    once more just before the hand-in, with no `CRATE=` where no code moved. After a conflict you resolved in code, the refusal names its crates.
   - A conflict no rule resolves is left in the tree, its paths named: resolve them, `git add` those paths (the one hand `git add`
     in a pool tree) and run it again. A resume whose base moved meanwhile is applied again and names only what is new (461 T146).
   - To compile on `staging`'s tip before the hand-in: `make builder-done T= F= ONTO_STAGING=1` brings the tree's work there uncommitted and hands nothing in (494 T56).

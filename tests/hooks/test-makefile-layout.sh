@@ -305,6 +305,18 @@ rm -f "$T/during" "$Q/rust/new.rs" "$Q/specs/plan.md"
 rm -f "$T/steps"; run "$Q" builder-checks; ASKED=$(paste -sd, "$T/steps")
 ok "no crate named: the quick checks but the format, nothing compiled, said, and a green naming none" \
    '[ "$RC" = 0 ] && [ "$ASKED" = "${QUICK/rust format,/}" ] && case $OUT in *"nothing was compiled or tested"*) true ;; *) false ;; esac && [ "$(tail -1 "$GREEN" | wc -w)" = 1 ]'
+# S2230: a green that still stands is said and nothing runs. Would catch a run of every check for a task's own section, or one left out.
+# Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
+again() { rm -f "$T/steps"; run "$Q" builder-checks "$@"; }
+none_ran() { [ "$RC" = 0 ] && [ ! -e "$T/steps" ] && case $OUT in *"still stands"*) true ;; *) false ;; esac; }
+OWN="$Q/specs/open/standalone-tasks/S1.md"; mkdir -p "${OWN%/*}"; printf -- '---\nid: S1\n---\na\n' > "$OWN"
+again; ok "a task's file that is new: the checks run" '[ "$RC" = 0 ] && [ -e "$T/steps" ]'
+again; ok "nothing moved since: none runs" 'none_ran'
+echo b >> "$OWN"; again; ok "the text of a standalone task's own file moved: none runs, and the green is of what stands" \
+   'none_ran && [ "$(tail -1 "$GREEN")" = "$(cd "$Q" && scripts/gates/builder-green.sh tree) " ]'
+again LAST_RUN_OK="a look at it"; ok "a stated reason runs them" '[ "$RC" = 0 ] && [ -e "$T/steps" ]'
+echo c > "$Q/docs.md"; again; ok "another document moved: the checks run" '[ "$RC" = 0 ] && [ -e "$T/steps" ]'
+rm -r "$Q/specs/open" "$Q/docs.md"; again
 rm -f "$GREEN"; echo '1 rust cover' > "$T/exits"; run "$Q" crate-checks CRATE=rust/gate
 ok "a make crate-checks red keeps no green" '[ "$RC" != 0 ] && [ ! -e "$GREEN" ]'
 : > "$T/exits"; run "$Q" crate-checks CRATE=rust/gate

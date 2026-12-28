@@ -5,9 +5,10 @@
 // Each green is a line `<git tree> <crate dir> ...` that `scripts/gates/builder-green.sh` writes: the whole tree the checks read, and the
 // crates they compiled and tested. Two things are asked of the tree as it stands ([`refused`]):
 //
-// - a green of exactly this tree, since the checks that compile nothing read every file, the plan section too;
+// - a green of the checks that compile nothing, of exactly this tree or of one that differs in nothing they read, as the script that
+//   writes the greens says ([`stands`]): the text of a standalone task's own file may have moved since;
 // - for each crate whose code the work changes, a green naming it over the same code. Documents (but for `.settings/`), `specs/`
-//   and comments may have moved since, so a plan section written after the tests asks for the quick checks again and never for a build.
+//   and comments may have moved since, so a page written after the tests asks for the quick checks again and never for a build.
 //
 // A stop leaves the work applied on `staging`'s tip, where no green can be of the whole tree without compiling what `staging` gained. So
 // a resume is asked only for the crates whose code was edited since the stop, a conflict resolved by hand among them ([`edited`]). What
@@ -122,6 +123,14 @@ fn untested(crates: &[String]) -> String {
     format!("hand-in: refused - nothing done: no green make builder-checks stands for {crates} as this tree holds it, and a hand-in tests nothing itself (516 T01) - run `make builder-checks CRATE=\"{crates}\"` to its green, then this again\n")
 }
 
+// Whether `tree`'s own script says that a green of the checks that compile nothing stands for `now`. Its word is asked, not its exit
+// alone, since a script that knows no such question may exit 0.
+fn stands(tree: &Path, now: &str) -> bool {
+    let mut script = std::process::Command::new(tree.join(WRITER));
+    l7r_os::spawn::output(script.args(["stands", now]).current_dir(tree))
+        .is_ok_and(|o| o.stdout == b"stands\n")
+}
+
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 // Why the work in `tree` may not be handed in yet; none where a green stands for all of it. `kept` is the work's commit where this run
 // made one ([`kept_work::keep`]).
@@ -134,7 +143,7 @@ pub(super) fn refused(tree: &Path, kept: Option<&str>) -> Result<Option<String>,
     if !crates.is_empty() {
         return Ok(Some(untested(&crates)));
     }
-    if greens.iter().any(|g| g.quick && g.tree == now) {
+    if greens.iter().any(|g| g.quick && g.tree == now) || stands(tree, &now) {
         return Ok(None);
     }
     let moved = greens

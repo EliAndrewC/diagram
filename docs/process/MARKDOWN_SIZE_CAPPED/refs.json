@@ -106,6 +106,10 @@
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls"
     },
     {
+      "file": "scripts/gates/builder-green.sh",
+      "citation": "CAP=20000  # PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
       "file": "scripts/make/gate.mk",
       "citation": "# PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
     }
@@ -165,6 +169,7 @@
     "rust/guard/shared/records/src/features/archive/series/tests.rs",
     "rust/guard/shared/records/src/ledger/folder.rs",
     "rust/guard/shared/records/src/ledger/folder/tests.rs",
+    "scripts/gates/builder-green.sh",
     "scripts/make/gate.mk"
   ],
   "names": [
@@ -573,6 +578,10 @@
     {
       "file": "rust/guard/shared/records/src/ledger/folder/tests.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge"
+    },
+    {
+      "file": "scripts/gates/builder-green.sh",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
     },
     {
       "file": "scripts/make/gate.mk",

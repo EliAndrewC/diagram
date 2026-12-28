@@ -219,3 +219,55 @@ fn a_hand_in_writes_a_list_only_where_staging_moved_it_since_the_green() {
     let text = git(&root, &["show", &format!("refs/heads/staging:{list}")]);
     assert!(text.contains("docs/one.md"), "{text}");
 }
+
+// Would catch a builder sent to run the checks again for the text of its own task's file, which none of them reads, and a green kept over
+// what one does read: the file's fields, its size, a ticked box, another file, a new one, or any where a feature's files moved too.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
+#[test]
+fn a_green_stands_where_only_the_text_of_a_standalone_task_moved() {
+    on_git();
+    let (_dir, _root, t01, _t02) = world("confirmed-own-text");
+    write_executable(
+        &t01.join(WRITER),
+        &std::fs::read_to_string(script()).unwrap(),
+    );
+    let own = "specs/open/standalone-tasks/S1.md";
+    let text = "---\nid: S1\ntitle: one\n---\n\nthe section\n";
+    put(&t01, own, text);
+    let owed = || super::super::refused(&t01, None).unwrap();
+    assert!(owed().is_some());
+    green(&t01, &[]);
+    assert_eq!(owed(), None);
+    put(&t01, own, &text.replace("section", "section, answered"));
+    assert_eq!(owed(), None);
+    let long = format!("{text}{}\n", "a".repeat(20_000));
+    for read in [
+        text.replace("title: one", "title: two"),
+        long,
+        format!("{text}- [x] S1 done\n"),
+    ] {
+        put(&t01, own, &read);
+        assert!(owed().is_some());
+    }
+    put(&t01, own, &text.replace("section", "answers"));
+    for other in ["docs/a.md", "specs/open/standalone-tasks/S2.md"] {
+        put(&t01, other, "a\n");
+        assert!(owed().unwrap().contains(other));
+        std::fs::remove_file(t01.join(other)).unwrap();
+    }
+    assert_eq!(owed(), None);
+    // the crates' tests alone are no green of these checks, and a last green git has dropped stands for nothing
+    let greens = Path::new(&git(&t01, &["rev-parse", "--absolute-git-dir"])).join("builder-green");
+    let kept = std::fs::read_to_string(&greens).unwrap();
+    std::fs::write(&greens, kept.replace(' ', " --tests one")).unwrap();
+    assert!(owed().is_some());
+    std::fs::write(&greens, format!("{}\n", "0123456789".repeat(4))).unwrap();
+    assert!(owed().is_some());
+    // a feature's file in the work: its lint reads every file
+    std::fs::write(&greens, kept).unwrap();
+    put(&t01, "specs/open/features/9002-y/notes.md", "a note\n");
+    green(&t01, &[]);
+    assert_eq!(owed(), None);
+    put(&t01, own, text);
+    assert!(owed().is_some());
+}
