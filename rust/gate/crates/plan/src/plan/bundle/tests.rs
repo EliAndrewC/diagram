@@ -543,6 +543,24 @@ fn the_request_is_trimmed_to_the_amendment_the_blocks_answer() {
     assert!(!read(b, "request.md").contains("> one"));
 }
 
+// The reviewer reads the bundle alone, so the GM's words in a part written by hand ride in its request.md, and no reviewer looks for them
+// in the tree (529 T14's three rounds, 2026-12-26).
+#[test]
+fn the_bundle_holds_the_words_of_a_request_s_part_written_by_hand() {
+    let (_dir, dir) = feature();
+    std::fs::write(
+        dir.join("request.md"),
+        "> one\n\nMore in `request/01-a.md`.\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(dir.join("request")).unwrap();
+    std::fs::write(dir.join("request/01-a.md"), "> the words of that day\n").unwrap();
+    let out = scratch("out");
+    let m = build(&dir, &out, "t", &under(&[("## Notes", "x")]), &[], "h").unwrap();
+    let held = read(m.parent().unwrap(), "request.md");
+    assert!(held.contains("> one") && held.contains("> the words of that day"));
+}
+
 #[test]
 fn the_bundle_is_lean_and_each_block_set_has_its_own_directory() {
     let (root, dir) = feature();

@@ -149,3 +149,13 @@
 - **Rejected**: `make builder-checks` writing the parts in the builder's tree: two trees would name two parts alike, as the plan's did.
 - **Reopens**: an entry lost or held twice after a roll-over; or two sides' parts of one number met in a merge.
 - **Measurements**: `docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312-stops/`.
+
+## 2026-12-28: a request's part written by hand is read too (S2001)
+
+- **Weighed**: a further attempt after S1266, not enough because of a plain bug: it had the plan's reader find a part cut by hand and left
+  the request's reader as it was. Every part under `request/` read whether or not `request.md` holds the tool's index, against the index
+  written into that `request.md`.
+- **Rejected**: the index written into 529's request alone: the next part written by hand would be dropped again, and nothing would say so.
+- **Taken**: `units_moved_whole` holds for it: with no index, the parts follow the whole of `request.md`. Before it, all three rounds of
+  529 T14's plan review (2026-12-26) looked for the GM's words of that day in the tree, since their bundle lacked them.
+- **Reopens**: a review whose bundle lacks words of the GM's that stand under the feature's `request/`.

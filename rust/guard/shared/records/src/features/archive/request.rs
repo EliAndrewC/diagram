@@ -83,12 +83,16 @@ fn line_end(text: &str, at: usize) -> usize {
     text[at..].find('\n').map_or(text.len(), |n| at + n + 1)
 }
 
-// The whole request of feature directory `d` as it stood unsplit, each file read by `read`: `request.md` itself where it is not
-// split, else its head, every part's sections in order and what follows the index's end.
+// The whole request of feature directory `d` as it stood unsplit, each file read by `read`: `request.md` itself where it has no
+// parts, else its head, every part's sections in order and what follows the index's end. A session may write a part by hand and only
+// name it in a sentence, with no index (529's): then every part follows the whole of `request.md`.
+// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole
 pub fn full_with(d: &Path, read: impl Fn(&Path) -> String) -> String {
     let text = read(&d.join(REQUEST));
     let (Some(mark), Some(end)) = (text.find(MARK), text.find(END)) else {
-        return text;
+        return parts(d).iter().fold(text, |whole, part| {
+            format!("{}\n\n{}\n", whole.trim_end(), body(&read(part)).trim_end())
+        });
     };
     let mut out = text[..mark].to_owned();
     for part in parts(d) {

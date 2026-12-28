@@ -116,3 +116,24 @@ fn the_helpers_read_what_is_no_part_as_it_stands() {
     assert!(write(&t.join("absent")).unwrap_err().contains("request.md"));
     assert!(parts(&t.join("absent")).is_empty());
 }
+
+// A part a session wrote by hand has no index's marks in `request.md`, only a sentence naming it (529's): its words are the request's
+// all the same, after `request.md`'s own, and still are once the tool splits that request.
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
+#[test]
+fn a_part_written_by_hand_is_read_after_a_request_with_no_index() {
+    let text =
+        "# 999\n\n## 2026-12-25\n\n> one\n\n## 2026-12-26\n\nHis words stand in `request/01-a.md`.";
+    let (_t, d) = scratch("by-hand", text);
+    std::fs::create_dir_all(d.join(DIR)).unwrap();
+    std::fs::write(d.join("request/01-a.md"), "# The day\n\n> two").unwrap();
+    std::fs::write(d.join("request/02-b.md"), "> three\n").unwrap();
+    assert_eq!(
+        full(&d),
+        format!("{text}\n\n# The day\n\n> two\n\n> three\n")
+    );
+    std::fs::write(d.join(REQUEST), request(8, 4_000)).unwrap();
+    assert!(write(&d).unwrap()[0].starts_with("request/03-"));
+    let whole = full(&d);
+    assert!(whole.contains("> two") && whole.contains("> three") && whole.contains("part 8"));
+}
