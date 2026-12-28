@@ -200,6 +200,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S1309"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S1330"
     },
     {
@@ -308,6 +312,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2400"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2402"
     },
     {
@@ -345,6 +353,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "530 T23"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "docs/process"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -425,6 +437,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2306"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2400"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",

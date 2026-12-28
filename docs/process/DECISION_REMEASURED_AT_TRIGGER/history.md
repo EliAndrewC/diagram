@@ -183,3 +183,13 @@
   them from another file, and each ran before S2099 reached `develop`. None was found after it.
 - **Rejected**: the card's text in the page: eight cards at a time, for figures that mostly need a line of one.
 - **Reopens**: another miss filed on a case that the card of its decision says is none.
+
+## A figure with nothing to count is no miss (2026-12-28, S2400, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S2042, not enough because other: its reader had no answer for a figure whose occasion never came.
+  S1309's floor, one refusal at least of an edit its round never proposed, was read as 0 and filed as ongoing damage. No check of a page had
+  run since it landed: research was off. Of the 16 figures filed as unread by then, 7 had nothing to count either.
+- **Taken**: the answer `nothing`, neither good nor a miss, its log named; it is asked again at the next look, and at the third is filed with
+  those nobody could read. `make process-looks COUNT=1` counts them as NOTHING.
+- **Rejected**: S1309's line alone put right: any floor meets a quiet time. The answer `early` widened: it is for a time the figure names.
+- **Reopens**: a figure settled as `nothing` though its occasion had come, or a miss filed for one that never came.

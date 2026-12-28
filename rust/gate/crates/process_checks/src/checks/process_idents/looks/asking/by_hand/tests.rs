@@ -112,9 +112,11 @@ fn a_figure_left_to_a_person_is_read_and_its_miss_is_filed() {
     assert_eq!(git(&c.dir, &["rev-parse", "staging"]), tip);
     assert_eq!(left(&c.common()).len(), 3);
     // the figure passed over is not counted as read, and its change stands unread
-    assert_eq!(c.pass(72.6, &counted), "UNREAD 1 READ 3");
-    assert_eq!(c.pass(300.0, &counted), "UNREAD 0 READ 3");
-    assert!(count_line(c.dir.path()).stdout.contains(" READ 3"));
+    assert_eq!(c.pass(72.6, &counted), "UNREAD 1 READ 3 NOTHING 0");
+    assert_eq!(c.pass(300.0, &counted), "UNREAD 0 READ 3 NOTHING 0");
+    assert!(count_line(c.dir.path())
+        .stdout
+        .contains(" READ 3 NOTHING 0"));
 }
 
 // Would catch the first look read for every change, or for none where a miss is damage that goes on.
@@ -136,24 +138,36 @@ fn a_first_look_is_read_only_where_a_miss_is_ongoing_damage() {
     assert!(said.contains("0 figure(s)") && said.contains("2 change(s)"));
     assert!(left(&c.common()).is_empty());
     let late = |hours: f64| c.pass(hours, &counted);
-    assert_eq!(late(119.0), "UNREAD 0 READ 0");
-    assert_eq!(late(121.0), "UNREAD 2 READ 0");
+    assert_eq!(late(119.0), "UNREAD 0 READ 0 NOTHING 0");
+    assert_eq!(late(121.0), "UNREAD 2 READ 0 NOTHING 0");
 }
 
-// Would catch a figure put off past the last look, one said with no word of how it was got taken as good, and a use count never judged.
+// Would catch a figure put off past the last look, one said with no word of how it was got taken as good, a use count never judged, and a
+// figure that had nothing to count filed as a miss: of S1309's freeze, 0 refusals while no check of a page ran were read as damage.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
 #[test]
-fn a_figure_too_early_waits_for_the_next_look_and_not_past_the_last() {
-    let c = looked("by-hand-early", &[by_hand("T1", false)], 72.0);
+fn a_figure_too_early_or_with_nothing_to_count_waits_for_the_next_look_and_not_past_the_last() {
+    let c = looked(
+        "by-hand-early",
+        &[by_hand("T1", false), by_hand("T2", true)],
+        72.0,
+    );
     c.pass(72.1, &pass).unwrap();
+    assert!(read_page(&c).contains("- `nothing`: no occasion"));
     let said = [
         answer("T1", "works", "early", &Value::Null),
         json!({"task": "T1", "rule": "SOME_RULE.one", "figure": "unbroken", "stands": "good"})
             .to_string(),
+        answer("T2", "works", "nothing", &json!(0)),
+        answer("T2", "unbroken", "nothing", &json!(0)),
     ];
     c.end(READ, 72.2, &said.join("\n"));
     c.pass(72.3, &pass).unwrap();
-    assert_eq!(stands(&records(&c.dir)[0]), ["early", "unread", "unjudged"]);
+    let all = records(&c.dir);
+    assert_eq!(stands(&all[0]), ["early", "unread", "unjudged"]);
+    assert_eq!(stands(&all[1]), ["nothing", "nothing", "unjudged"]);
+    assert!(left(&c.common()).iter().all(|f| !f.note.contains("T2")));
+    assert_eq!(c.pass(72.4, &counted), "UNREAD 1 READ 0 NOTHING 2");
     let last = 3.0 * 168.0;
     c.pass(last, &take).unwrap();
     c.pass(last + 0.1, &pass).unwrap();
@@ -162,12 +176,16 @@ fn a_figure_too_early_waits_for_the_next_look_and_not_past_the_last() {
         answer("T1", "works", "early", &Value::Null),
         answer("T1", "unbroken", "unread", &Value::Null),
         answer("T1", "used", "good", &json!(3)),
+        answer("T2", "works", "nothing", &json!(0)),
+        answer("T2", "unbroken", "good", &json!(0)),
+        answer("T2", "used", "good", &json!(1)),
     ];
     c.end(READ, last + 0.2, &said.join("\n"));
     c.pass(last + 0.3, &pass).unwrap();
     let all = records(&c.dir);
     assert_eq!(stands(&all[0]), ["early", "unread", "unjudged"]);
-    assert_eq!(stands(&all[1]), ["unread", "unread", "good"]);
+    assert_eq!(stands(&all[2]), ["unread", "unread", "good"]);
+    assert_eq!(stands(&all[3]), ["unread", "good", "good"]);
     // all that nobody could read is one task
     let marks: std::collections::BTreeSet<String> =
         left(&c.common()).into_iter().map(|f| f.mark).collect();

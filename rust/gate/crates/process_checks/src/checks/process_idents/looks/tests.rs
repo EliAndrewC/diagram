@@ -192,28 +192,14 @@ fn a_trigger_is_cut_out_and_the_rest_stays() {
     assert_eq!(gone(&format!("{{\"a\": [{EVENT}]}}")), None);
 }
 
-// Would catch the share of past cases that a change was to catch lost between its trigger and its looks, so that nobody sets one against the other.
-// Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
-#[test]
-fn a_look_holds_the_share_of_past_cases_beside_its_figures() {
-    let mut one = trigger("T1");
-    one["past_cases"] = json!("caught 4 of 5, stopped 0 of 2");
-    let dir = world("looks-past", &[one]);
-    at(&dir, 3.0, "N 4").unwrap();
-    assert_eq!(
-        records(&dir)[0]["past_cases"],
-        "caught 4 of 5, stopped 0 of 2"
-    );
-    let note = &filed(&dir)[0].note;
-    let says = "it was 5; of past cases it was to have caught 4 of 5, stopped 0 of 2";
-    assert!(note.contains(says), "{note}");
-}
-
-// Would catch a look missed, taken twice or not recorded, a miss with no task, and a trigger left standing after its last look.
+// Would catch a look missed, taken twice or not recorded, a miss with no task, a trigger left standing after its last look, and the
+// share of past cases that a change was to catch lost between its trigger and its looks, so that nobody sets one against the other.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
 #[test]
 fn a_change_goes_through_its_three_looks() {
-    let dir = world("looks-three", &[trigger("T1")]);
+    let mut one = trigger("T1");
+    one["past_cases"] = json!("caught 4 of 5, stopped 0 of 2");
+    let dir = world("looks-three", &[one]);
     assert!(at(&dir, 2.0, "N 1")
         .unwrap()
         .contains("1 trigger(s) stand: 0 look(s) taken, 1 not due"));
@@ -228,13 +214,14 @@ fn a_change_goes_through_its_three_looks() {
         (second.len(), second[0].rule.as_str(), second[0].place()),
         (1, "changes SOME_RULE.one", "no")
     );
-    assert!(second[0].note.contains("is 4.0, above 3.0 its line (`make count SINCE=2026-12-01T00:00:00Z`); before the change it was 5"), "{}", second[0].note);
+    assert!(second[0].note.contains("is 4.0, above 3.0 its line (`make count SINCE=2026-12-01T00:00:00Z`); before the change it was 5; of past cases it was to have caught 4 of 5, stopped 0 of 2"), "{}", second[0].note);
     at(&dir, 504.0, "none").unwrap();
     assert!(filed(&dir)
         .iter()
         .any(|f| f.note.contains("gives no number")));
     assert!(filed(&dir).iter().any(|f| f.mark.ends_with(" used")));
     let all = records(&dir);
+    assert_eq!(all[0]["past_cases"], "caught 4 of 5, stopped 0 of 2");
     assert_eq!(
         all.iter()
             .map(|r| r["look"].as_u64().unwrap())

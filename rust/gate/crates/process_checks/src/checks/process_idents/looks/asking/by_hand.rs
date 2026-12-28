@@ -29,6 +29,8 @@ const TRIES: u64 = 3;
 // How long a look's figures may stand unread before the change is counted as missed.
 // PROCESS: GUESS
 const LATE_S: f64 = 172_800.0;
+// What a figure stands as where nothing it could have counted has happened since the change.
+const NOTHING: &str = "nothing";
 // How long a figure no agent could read is counted: its task stands from then on.
 // PROCESS: NONE - a week
 const WEEK_S: f64 = 604_800.0;
@@ -172,6 +174,8 @@ fn settled(w: &World, r: &Value, name: &str, a: &Value) -> Result<Value, String>
         "missed" | "far" => "missed",
         // no later look would ask again
         "early" if n < 3 => "early",
+        // a 0 says nothing where what is counted had no chance to happen: neither good nor a miss
+        NOTHING if n < 3 => NOTHING,
         "cannottell" if n < 3 && excusable(&f) => "cannottell",
         _ => "unread",
     };
@@ -274,6 +278,8 @@ Your last message is one line of JSON for each figure and nothing else, `task`, 
 - `missed`: past its line. `how` then names a case or two.
 - `far`: at twice its line or more, at half of it or less where it must stay above, or past a line of 0.
 - `early`: the time its words name is not over yet. `how` says when it will be.
+- `nothing`: no occasion for what it counts has come since the change: refusals of a check's edits, say, while no check ran. A 0 is then
+  neither good nor a miss. Ask it of every 0. `how` names the log that shows the occasions, and the last one's time. Where one did come, judge the count.
 - `cannottell`: a time whose load stands beside it below, where that load moved and could alone have put it on this side of its line. Not
   for one far past its line, nor one marked as ongoing damage.
 - `unread`: it could not be measured. `how` says why. `value` is null.
@@ -308,7 +314,7 @@ Your last message is one line of JSON for each figure and nothing else, `task`, 
 }
 
 // For `make process-looks COUNT=1`: the changes whose newest look has a figure nobody has judged, be it that it stands unread past [`LATE_S`]
-// or that an agent could not read it within [`WEEK_S`]; and the figures an agent judged.
+// or that an agent could not read it within [`WEEK_S`]; the figures an agent judged; and those that had nothing to count.
 pub fn counted(w: &World) -> String {
     let within =
         |r: &Value, s: f64| l7r_os::iso::parse(words(r, "utc")).is_some_and(|t| w.now - t <= s);
@@ -324,16 +330,20 @@ pub fn counted(w: &World) -> String {
     let staging = l7r_os::work_base::handed_in(w.tree);
     let files = format!("{DIR}/*/{RECORDS}");
     let all = w.git(&["grep", "-h", "-F", "\"read\":", staging, "--", &files]);
-    let judged = |f: &Value| {
-        f["read"].is_string() && ["good", "missed", "damage"].contains(&words(f, "stands"))
+    let standing = |as_one_of: &[&str]| -> usize {
+        rows(&all)
+            .map(|r| {
+                let own = FIGURES.iter().filter(|n| {
+                    let f = &r["figures"][**n];
+                    f["read"].is_string() && as_one_of.contains(&words(f, "stands"))
+                });
+                own.count()
+            })
+            .sum()
     };
-    let read: usize = rows(&all)
-        .map(|r| {
-            let own = FIGURES.iter().filter(|n| judged(&r["figures"][**n]));
-            own.count()
-        })
-        .sum();
-    format!("UNREAD {} READ {read}", late + failed)
+    let read = standing(&["good", "missed", "damage"]);
+    let nothing = standing(&[NOTHING]);
+    format!("UNREAD {} READ {read} NOTHING {nothing}", late + failed)
 }
 
 #[cfg(test)]
