@@ -1,0 +1,25 @@
+{
+  "tasks": {
+    "plan-done.md": {
+      "T04": [
+        "plan-done/001-T04-T04.md"
+      ],
+      "T05": [
+        "plan-done/002-T05-T05.md",
+        "plan-done/003-T05-T05.md",
+        "plan-done/004-T05-T05.md",
+        "plan-done/005-T05-T05.md"
+      ]
+    }
+  },
+  "parts": {
+    "plan-done.md": [
+      "plan-done/001-T04-T04.md",
+      "plan-done/002-T05-T05.md",
+      "plan-done/003-T05-T05.md",
+      "plan-done/004-T05-T05.md",
+      "plan-done/005-T05-T05.md"
+    ]
+  },
+  "bound": 20000
+}

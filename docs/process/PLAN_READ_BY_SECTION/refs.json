@@ -109,6 +109,10 @@
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
+      "name": "specs/closed/features"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
       "name": "S89"
     },
     {
@@ -122,6 +126,10 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
       "name": "S2167"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
+      "name": "S2179"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
@@ -1006,6 +1014,22 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/results.md",
       "name": "498 T13"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-28/s2179-records-by-age/flat_reads.py",
+      "name": "S2179"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-28/s2179-records-by-age/growth.py",
+      "name": "S2167"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-28/s2179-records-by-age/results.md",
+      "name": "S2167"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-28/s2179-records-by-age/results.md",
+      "name": "S2179"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/CLAUDE.md",

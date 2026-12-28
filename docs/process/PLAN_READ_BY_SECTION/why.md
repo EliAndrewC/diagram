@@ -17,7 +17,8 @@ it. The parts keep every word and bound what one read costs.
   `archive/` condition keeps a small feature from being split unasked; the size condition cuts a large record with no one asking.
   Where an `archive/` stands, the flat file is only what ticks wrote since the last cut, and the cut moves it into the parts; no
   source explains why that is done at any size. Nor does any source explain why `make archive-split` has no size limit. A feature
-  that is never ticked again keeps its flat records whole until `make archive-split` is run on it.
+  that is never ticked again keeps its flat records whole until `make archive-split` is run on it; that was done for those that
+  stood past 20,000 bytes, all last ticked before the limit was that low.
 - `part_by_index`: the index is the one way to a part because the id ranges in the parts' names overlap. A tool that needs every
   task still reads every part. Tasks finished since the last cut are in the flat file beside `archive/`, which both routes read too.
 - `direct_read_refused`: a direct read brings in much of a long file that the builder does not need. It is refused only where

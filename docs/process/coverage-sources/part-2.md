@@ -146,8 +146,8 @@ Part 2 of [coverage-sources.md](../coverage-sources.md), which lists every part;
 | `F462/spec.md:24` | (f) a citation of notes messages |
 | `F462/spec.md:45` | RN-168 |
 | `F462/spec.md:52` | (e) FR-005 (a row) restated |
-| `F462/tasks-done.md:268` | RN-169 |
-| `F462/tasks-done.md:342` | RN-170 |
+| `F462/archive/tasks-done/007-T550-T563.md:29` | RN-169 |
+| `F462/archive/tasks-done/011-T585-T595.md:12` | RN-170 |
 | `F462/tasks.md:18` | (e) FR-005 (a row) restated |
 | `F463/migration.md:661` | RN-171 |
 | `F463/migration.md:680` | RN-171 |

@@ -107,3 +107,16 @@
 - **Rejected**: the estimate of 2026-11-27, which had half the reading and three times the calls.
 - **Reopens**: the records' share of builders' input past 20% (a GUESS), by that folder's `carried.py`.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md`, section 4.
+
+## 2026-12-28: the closed features' flat records cut, and records by a feature's age (S2179)
+
+- **Weighed**: leaving the flat records that no tick will cut again, or one run of `make archive-split` over them (RN-018); and a standing
+  watch on how a feature's records grow, or one measurement of it (RN-019).
+- **Taken**: the run, over the 21 features, 19 of them closed, that held a flat record past 20,000 bytes. Every
+  closed one of them was last ticked by 2026-12-07, the day before `cut_when` came down to 20,000 bytes, so a tick leaves no more of them.
+  And no watch: over ten features of 5 to 7 days, the last third of the builders read 0.97 times the records of the first third.
+  Answers RN-018 with `cut_when`. Answers RN-019 with `records_cut`.
+- **Rejected**: cutting every file past the bar in the closed features, 556 of them on that day: no tool cuts most, and the GM's words are of
+  the records of features that landed many tasks.
+- **Reopens**: a flat record past 20,000 bytes in `specs/closed/features/`; or that ratio past 1.5 (a GUESS), by `growth.py`.
+- **Measurements**: `docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-28/s2179-records-by-age/results.md`.

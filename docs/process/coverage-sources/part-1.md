@@ -128,8 +128,8 @@ one for the questions that fit no kind), or, with no sections, by line.
 | RN-166 | `F461/spec.md` | the reviewer's own feature, T512's figures its first data |
 | RN-167 | `F462/request.md` | the GM: with no reviewer yet he must be it |
 | RN-168 | `F462/spec.md` | named in D2: FR-005 |
-| RN-169 | `F462/tasks-done.md` | T562, disk metrics the sixth message asked for |
-| RN-170 | `F462/tasks-done.md` | T588, the builder-reuse knob |
+| RN-169 | `F462/archive/tasks-done/007-T550-T563.md` | T562, disk metrics the sixth message asked for |
+| RN-170 | `F462/archive/tasks-done/011-T585-T595.md` | T588, the builder-reuse knob |
 | RN-171 | `F463/migration.md` | the system made stable before the process reviewer |
 | RN-172 | `F463/spec.md` | US2, its counts to the GM and the reviewer |
 | RN-173 | `F463/spec.md` | FR-006, the base a knob the reviewer can reach |
