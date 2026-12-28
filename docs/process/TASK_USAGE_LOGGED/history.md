@@ -86,3 +86,11 @@
 - **Rejected**: the whole line held back until the transcripts stand still. A close-out can go on for hours, and the task would show no figure till then.
 - **Rejected**: a `Phase` line for what is left in the hand-in: a few small files read, and no transcript.
 - **Reopens**: over 1 in 100 hand-in lines still not whole two hours on.
+
+## 2026-12-28: where a task's tokens go, by price (S2536)
+
+- **Weighed**: the log says what a turn was for, and not what stands in the context that turn pays for. The study followed each block to the end of its run.
+- **Taken**: no rule changed. Of a builder's price 46% is new text written to the cache, 32% reading it again and 22% what the model writes; plan
+  reviews are 15.7% of the day. S2544 to S2556, eight tasks, take the gaps: `measurements/2026-12-28/s2536-tokens/results.md`.
+- **Rejected**: a 5-minute cache for builders. It saves 51.7 M of price on writes and loses 51.0 M in their long waits.
+- **Reopens**: a new price list, or builders' waits of over 270 s down by half (a GUESS).

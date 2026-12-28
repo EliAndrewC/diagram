@@ -104,6 +104,7 @@
     "docs/process/GATE_TIME_ATTRIBUTED/history.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/audits/usage-log-sweep.md",
     "docs/process/measurement/part-2.md",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs",
@@ -155,6 +156,18 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2556"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "494 T84"
     },
     {
@@ -192,6 +205,210 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S2351"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/reds.py",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S1805"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2094"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2165"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2531"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2535"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2546"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2548"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2550"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2552"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2554"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2555"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/results.md",
+      "name": "S2556"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/split.py",
+      "name": "docs/instructions"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/split.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/split.py",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.py",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": ".claude/agents/builder-step-check.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "docs/instructions/builder-report-format.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "docs/instructions/builder/common.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "docs/instructions/builder/fix.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "docs/process/builder-step-checklist.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "docs/process/process-format.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "docs/process/question-lists/answering.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "docs/process/tooling-checklist.md"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/gate/crates/checks/src/checks/builder_steps/list.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/gate/crates/pace/src/pace/walk.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/gate/crates/rustc/src/rustc.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/reaching.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/gate/crates/task_brief/src/builder_done.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/guard/shared/base/src/untracked.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/guard/shared/held_git/src/state.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "rust/guard/shared/tree_walk/src/tree/program.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "scripts/make/builder-checks.mk"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/tables.txt",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/things.py",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/ttl.py",
+      "name": "S2536"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",
