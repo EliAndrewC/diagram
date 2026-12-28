@@ -780,7 +780,8 @@ impl Repo {
             // a file's text, by where it stands or by its id
             return text.map_or_else(|| self.cat_file(&Words::of(&["blob", named])), said);
         }
-        let dir = || self.is_dir(named).then_some("tree");
+        let tree = self.is_dir(named) || self.written.contains_key(named);
+        let dir = || tree.then_some("tree");
         let commit = || self.commit_of(named).map(|_| "commit");
         let text = text.or_else(|| self.files.get(named).cloned());
         let kind = text.as_ref().map(|_| "blob").or_else(dir);

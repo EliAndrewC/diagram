@@ -2,7 +2,10 @@
 
 use std::path::Path;
 
-use super::{files, git_z, held, lines, listed, moved, scans, taken, under, with_tracked};
+use super::{
+    files, git_z, given, held, lines, listed, moved, read_tree, scans, since, taken, under,
+    with_tracked,
+};
 use l7r_os::tempdir::TempDir;
 
 fn put(root: &Path, names: &[&str]) {
@@ -166,4 +169,64 @@ fn what_moved_is_what_ls_files_calls_new_or_modified() {
     let below = at.join("docs");
     assert_eq!(sorted(&below), ["deep/c.md"]);
     assert!(moved(TempDir::new("untracked-moved-none").path()).is_empty());
+}
+
+// The reading of `root` as `builder-green.sh tree` makes it, its index left as it was.
+fn reading(root: &Path) -> String {
+    let index = std::fs::read(root.join(".git/index")).unwrap();
+    git_z(root, &["add", "-A"]).unwrap();
+    let tree = git_z(root, &["write-tree"]).unwrap().concat();
+    std::fs::write(root.join(".git/index"), index).unwrap();
+    format!("{} {}", tree.trim(), root.display())
+}
+
+// Catches a check told of other files by the reading handed to it than by the disk, and one that still looks at the disk.
+#[test]
+fn a_reading_handed_on_names_what_a_scan_does_and_asks_nothing_of_the_disk() {
+    let root = tree("untracked-read");
+    let at = root.path();
+    std::fs::remove_file(at.join("docs/deep/c.md")).unwrap();
+    let sorted = || {
+        let mut all = moved(at);
+        all.sort();
+        (files(at), all)
+    };
+    let by_scan = sorted();
+    let said = reading(at);
+    assert_eq!(given(&said, sorted), by_scan);
+    put(at, &["later.rs"]);
+    assert_eq!(given(&said, sorted), by_scan);
+    assert_ne!(sorted(), by_scan);
+    let read = given(&said, || since(at, "HEAD"));
+    assert_eq!(read, ["HEAD", said.split(' ').next().unwrap()]);
+}
+
+// Catches a reading taken for another tree than its own, or one git does not hold: a diff against it fails, and a caller sees no change.
+#[test]
+fn a_reading_of_another_tree_or_of_none_is_not_taken() {
+    let root = tree("untracked-read-other");
+    let at = root.path();
+    let said = reading(at);
+    let id = said.split(' ').next().unwrap();
+    let other = TempDir::new("untracked-read-elsewhere");
+    let here = at.display();
+    let none = [
+        format!("{id} {}", other.path().display()),
+        format!("{id} /no/such/tree"),
+        format!(" {here}"),
+        format!("{} {here}", "0".repeat(40)),
+        String::new(),
+    ];
+    for said in none {
+        assert_eq!(given(&said, || read_tree(at)), None, "{said}");
+        assert_eq!(given(&said, || since(at, "HEAD")), ["HEAD"], "{said}");
+    }
+    // below the top no path of the tree's is as the caller's
+    assert_eq!(given(&said, || read_tree(&at.join("docs"))), None);
+    // the one given before stands again after an inner one
+    let after = given(&said, || {
+        given("", || ());
+        read_tree(at)
+    });
+    assert_eq!(after.as_deref(), Some(id));
 }

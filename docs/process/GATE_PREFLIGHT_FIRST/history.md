@@ -160,3 +160,20 @@
 - **Reopens**: `times-kept` or `shared-began` above 1 s of `cpu` at the median of a day; the kept list goes if that `cpu`
   shows no gain and `checks-other-min` is no lower a week on. That figure alone does not decide it: its 4.4 before left out the gaps between steps, so
   naming them adds their time to it.
+
+## What changed, asked of git once a run (2026-12-28, S2320)
+
+- **Weighed**: a further attempt after S156, S1975, S2077, S2202, S2225, S2288 and S2286, not enough because other: each cut one step, or
+  one check within itself, and every step still asked git what the tree holds. One reading handed to every step, against a kept answer that a file watcher keeps true.
+- **Taken**: the first, `builder_checks_cheap_first` served and unchanged. The tree is written as one git tree before the first step, as the
+  green that is kept needed already, and each step compares git's objects to it: no look at the disk. It is read again only where the
+  format or process-idents wrote a file. The test run has it for its pick alone: the tests it starts read the disk. The record of file
+  times is left as it is where nothing compiled.
+- **Measurements**: comments, spec-lint, md-size and comment-form together, 8 runs of each side by turns, by a tree's own unoptimized build
+  (2026-12-28): a median of 2.0 processor seconds without the reading and 0.8 with it, `make how-sure` BETTER; the four answers alike. The
+  optimized build, the format and the pick were not timed.
+- **Gives up**: a file written after the reading is not in that run's lists. The end of the run compares the tree and refuses the green, as before.
+- **Rejected**: a file watcher: S2286's reason stands.
+- **Rejected**: the reading handed to the tests too: a test must see the files it writes.
+- **Reopens**: a problem of a builder's own files first named at promotion that its checks had not been told of, or one of the four steps at 0.4
+  processor seconds or above at the median of a week.

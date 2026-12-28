@@ -638,7 +638,10 @@ fn touched_spec_files(root: &Path) -> (PathBuf, Vec<String>) {
     } else {
         base.trim()
     };
-    let mut names = git_text(&top, &["diff", "--no-renames", "--name-only", base]);
+    let since = l7r_base::untracked::since(&top, base);
+    let mut args = vec!["diff", "--no-renames", "--name-only"];
+    args.extend(since.iter().map(String::as_str));
+    let mut names = git_text(&top, &args);
     names += &l7r_base::untracked::lines(&top);
     let files = names
         .split_whitespace()

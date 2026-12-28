@@ -457,6 +457,14 @@ fn a_task_s_own_crates_are_those_it_changed_and_those_built_on_them() {
     assert_eq!(own("rust/b/src/lib.rs"), "b c");
     assert_eq!(own("rust/a/src/lib.rs"), "a b c");
     assert_eq!(own("rust/a/src/tests.rs"), "");
+    // from the reading a builder's checks hand on, which looks at no file: the tree held one edit as it was read, and holds none now
+    std::fs::write(place.root.join("rust/b/src/new.rs"), "// one\n").unwrap();
+    fakes::git(&place.root, &["add", "-A"]);
+    let tree = crate::plan::git_line(&place.root, &["write-tree"]);
+    fakes::git(&place.root, &["reset", "-q", "--hard"]);
+    let read = format!("{tree} {}", place.root.display());
+    let by_read = l7r_base::untracked::given(&read, || own_crates(&place.root));
+    assert_eq!(by_read, "b c");
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.

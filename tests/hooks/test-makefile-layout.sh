@@ -224,6 +224,7 @@ cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 [ -z "\${L7R_GATE_PRINT_FRESH:-}" ] || { echo "\$1" >> "$T/there"; cat "$T/ran" 2>/dev/null; exit 0; }
 [ "\$1 \${2:-}" != "measure event-log" ] || { echo "\$*" >> "$T/told"; exit 0; }
 [ "\$1" != check ] || echo "\${L7R_GATE_AS_BUILT:-}" >> "$T/handed"
+case "\$1 \${2:-}" in "check "* | "rust comments" | "rust format") echo "\${L7R_TREE_READ:-}" >> "$T/read" ;; "rust test") echo "\${L7R_TREE_READ:-none} \${L7R_PICK_TREE:-}" > "$T/picked" ;; esac
 [ "\$1" != meets-staging ] || { echo "\$*" >> "$T/met"; [ ! -e "\$L7R_MEETS_STEPS" ] || echo "\$EPOCHREALTIME a slow step" >> "\$L7R_MEETS_STEPS"; echo "the conflict"; exit "\$(cat "$T/meets" 2>/dev/null || echo 0)"; }
 [ "\$1" != escape ] || { grep -q ' '; exit; }
 case \$1 in rust | check) ;; *) exit 0 ;; esac
@@ -232,6 +233,7 @@ step="\$1 \$2"; case "\$*" in *--refresh-work*) step="\$step --refresh-work" ;; 
 # a test run waits for the word of the checks beside it, as the real one does (reaching.rs), and is a step only once it goes on
 case "\$*" in *" --after /dev/fd/4") cat /dev/fd/4 > "$T/word"; cat "\$L7R_CHECKS_WROTE" > "$T/wrote" 2>/dev/null; [ -s "$T/word" ] || exit 1 ;; esac
 [ "\$step" != "check process-idents" ] || cat "$T/lists" 2>/dev/null
+[ "\$step" != "rust format" ] || . "$T/formats" 2>/dev/null
 echo "\$step" >> "$T/steps"
 [ ! -e "$T/during" ] || . "$T/during"
 while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&2; exit "\$code"; }; done < "$T/exits"
@@ -262,9 +264,20 @@ echo "$T/some/l7r-gate" > "$T/ran"; rm -f "$T/there" "$T/handed" "$T/told"; step
 ok "the build that answers is asked once, and handed to every check" \
    '[ "$RC" = 0 ] && [ "$(paste -sd, "$T/there")" = rust,check ] && [ "$(sort -u "$T/handed")" = "$T/some/l7r-gate" ]'
 ok "the steps between them are logged in one call" \
-   '[ "$(wc -l < "$T/told")" = 1 ] && grep -q -- "--make builder-checks meets-staging:.* green-tree:" "$T/told"'
+   '[ "$(wc -l < "$T/told")" = 1 ] && grep -q -- "--make builder-checks green-tree:.* meets-staging:" "$T/told"'
 rm -f "$T/told"; steps code '1 check md-size'
 ok "...a red run's too, its exit kept" '[ "$RC" != 0 ] && [ "$(wc -l < "$T/told")" = 1 ]'
+# S2320: what the tree holds is read once and handed to each step, and read again where one wrote a file. Would catch a step that is handed
+# nothing, one handed what stood before the format, and a test run whose tests are handed what is the pick's alone.
+now() { echo "$(cd "$Q" && scripts/gates/builder-green.sh tree) $Q"; }
+rm -f "$T/read"; steps code ''
+ok "one reading is handed to every step that asks what changed, and to the test run for its pick alone" \
+   '[ "$RC" = 0 ] && [ "$(wc -l < "$T/read")" = 6 ] && [ "$(sort -u "$T/read")" = "$(now)" ] && [ "$(cat "$T/picked")" = "none $(now)" ]'
+WAS=$(now); echo 'echo x > "'"$Q"'/formatted.rs"; echo "rust-checks: format --changed: rewrote formatted.rs"' > "$T/formats"
+rm -f "$T/read"; steps code ''; rm -f "$T/formats"
+ok "a file the format rewrote: the steps after it are handed the tree as it then is, its line said" \
+   '[ "$RC" = 0 ] && [ "$(uniq "$T/read")" = "$WAS"$'"'\n'"'"$(now)" ] && [ "$(cat "$T/picked")" = "none $(now)" ] && case $OUT in *"rewrote formatted.rs"*) true ;; *) false ;; esac'
+rm -f "$Q/formatted.rs"
 # S156: the test run reads the tree beside those checks, and afresh where they wrote a list
 steps code ''
 ok "green: the test run started beside them is told to go on" '[ "$RC" = 0 ] && [ "$(cat "$T/word")" = go ]'

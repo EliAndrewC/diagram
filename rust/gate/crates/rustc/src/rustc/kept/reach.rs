@@ -110,7 +110,10 @@ pub(in super::super) fn changed_lines(
     dirs: &[String],
 ) -> BTreeMap<String, BTreeSet<usize>> {
     let mut lines: BTreeMap<String, BTreeSet<usize>> = BTreeMap::new();
-    let mut args = vec!["diff", "--no-renames", "--no-color", "-U0", base, "--"];
+    let since = l7r_base::untracked::since(root, base);
+    let mut args = vec!["diff", "--no-renames", "--no-color", "-U0"];
+    args.extend(since.iter().map(String::as_str));
+    args.push("--");
     args.extend(dirs.iter().map(String::as_str));
     let diff = crate::plan::git_line(root, &args);
     let mut file: Option<String> = None;

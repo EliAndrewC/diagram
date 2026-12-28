@@ -24,18 +24,11 @@ fn added(root: &Path) -> Added {
         .filter(|b| !b.is_empty())
         .unwrap_or_else(|| "HEAD".to_owned());
     let mut out: Added = BTreeMap::new();
-    let diff = git_text(
-        root,
-        &[
-            "diff",
-            "-U0",
-            "--no-color",
-            "--no-ext-diff",
-            &base,
-            "--",
-            "*.rs",
-        ],
-    );
+    let since = l7r_base::untracked::since(root, &base);
+    let mut args = vec!["diff", "-U0", "--no-color", "--no-ext-diff"];
+    args.extend(since.iter().map(String::as_str));
+    args.extend(["--", "*.rs"]);
+    let diff = git_text(root, &args);
     let mut path = None;
     for row in rows(&diff) {
         match (row, path) {

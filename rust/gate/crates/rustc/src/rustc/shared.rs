@@ -54,6 +54,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::{Duration, SystemTime};
 
+use l7r_base::untracked;
 use l7r_gate_rustc_base::why::SERVED;
 use l7r_os::tempdir::TempDir;
 use l7r_text::builder_pool;
@@ -248,7 +249,9 @@ impl Shared {
     pub(super) fn began(&self, world: &World) {
         self.began_with_wrapper(world);
         if let Some(cache) = self.cache.as_ref().filter(|c| !c.promotion) {
-            given_back::given_back(world, &cache.notes(), &|| cache.own(&world.root).to_owned());
+            let own = || cache.own(&world.root).to_owned();
+            let own = || untracked::given(&world.root.var(super::reaching::TREE), own);
+            given_back::given_back(world, &cache.notes(), &own);
         }
     }
 

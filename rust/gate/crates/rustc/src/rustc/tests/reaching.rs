@@ -3,6 +3,7 @@
 
 use super::reach::part_of;
 use super::*;
+use crate::rustc::reaching::TREE;
 use crate::Reply;
 
 // A fake cargo whose build names one binary a crate, its library's tests.
@@ -69,11 +70,13 @@ fn after(
     on: Option<&Path>,
 ) -> (Reply, Vec<String>, usize) {
     let wrote = world.target.join("wrote").display().to_string();
+    let read = std::fs::read_to_string(world.target.join("read")).unwrap_or_default();
+    let vars = [("L7R_CHECKS_WROTE", wrote.as_str()), (TREE, read.as_str())];
     let here = || World {
         cargo: world.cargo.clone(),
         path_dir: world.path_dir.clone(),
         target: world.target.clone(),
-        root: l7r_text::env::Rooted::with(root, &[("L7R_CHECKS_WROTE", wrote.as_str())]),
+        root: l7r_text::env::Rooted::with(root, &vars),
         ..part_of(root)(Vec::new())
     };
     let before = calls(world).len();
@@ -415,6 +418,31 @@ fn a_run_beside_the_quick_checks_goes_on_at_their_word_alone() {
     let (done, exes, _) = after(&root, &world, "rust/a", Some(&answer));
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert_eq!(exes, ["a-lib tests::holds"]);
+}
+
+// Catches a pick that asks git of the disk though the checks beside it handed on what they read, and one that keeps to that reading after a
+// file of its crates was written.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn the_first_pick_is_of_the_tree_handed_on_and_a_second_of_the_disk() {
+    let (root, world) = shape();
+    edit(&root, "rust/a/src/lib.rs", "x > 1", "x > 0");
+    fakes::git(&root, &["add", "-A"]);
+    let tree = crate::plan::git_line(&root, &["write-tree"]);
+    fakes::git(&root, &["reset", "-q"]);
+    std::fs::write(
+        world.target.join("read"),
+        format!("{tree} {}", root.display()),
+    )
+    .unwrap();
+    edit(&root, "rust/a/src/lib.rs", "    1\n", "    2 - 1\n");
+    let answer = world.target.join("answer");
+    std::fs::write(&answer, "go\n").unwrap();
+    let (_, exes, _) = after(&root, &world, "rust/a", Some(&answer));
+    assert_eq!(exes, ["a-lib tests::holds"]);
+    std::fs::write(&answer, "go again\n").unwrap();
+    let (_, exes, _) = after(&root, &world, "rust/a", Some(&answer));
+    assert_eq!(exes, ["a-lib tests::holds tests::others"]);
 }
 
 // The binaries run where `a` is edited a second time between the run's first pick and the `go again` of the checks beside it, which name

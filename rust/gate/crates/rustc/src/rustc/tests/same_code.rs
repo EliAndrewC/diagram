@@ -94,9 +94,17 @@ impl Pool {
 
     // A run of `cmd`: the file's time as its builds find it.
     fn run(&self, cmd: &str) -> SystemTime {
+        self.go(cmd, false)
+    }
+
+    // The same, and whether its builds begin a unit, as cargo does for a file at a new time.
+    fn go(&self, cmd: &str, begins: bool) -> SystemTime {
         let found = std::cell::Cell::new(None);
         around(&self.world, cmd, &|| {
             found.set(Some(self.at()));
+            if begins {
+                self.unit("debug", SystemTime::now());
+            }
             // a build outlasts a tick of the file system's clock, by which the record closes
             std::thread::sleep(Duration::from_millis(20));
             reply(0)
@@ -107,7 +115,7 @@ impl Pool {
     // A run of `cmd` that compiles the file: its new time.
     fn anew(&self, cmd: &str) -> SystemTime {
         let began = SystemTime::now();
-        let found = self.run(cmd);
+        let found = self.go(cmd, true);
         assert!(found >= began, "{cmd}: an old time");
         found
     }
@@ -140,6 +148,32 @@ fn a_change_of_comments_keeps_the_time_and_one_of_code_does_not() {
     assert_eq!(pool.run("test"), other);
     // the code of before is a change again, though the tree held it once
     pool.put(CODE, 30);
+    pool.anew("test");
+}
+
+// Catches the whole tree asked of git at the end of a run that built nothing, a record that a build has outdated left standing, and an edit
+// no build has read taken for the code of the last one.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn the_record_is_written_again_only_where_a_unit_was_begun() {
+    let pool = Pool::new();
+    let first = pool.go("test", true);
+    let at = pool.root.join(".git").join(RECORD);
+    let text = || std::fs::read_to_string(&at).unwrap();
+    let record = text();
+    pool.run("test");
+    pool.put(OTHER, 40);
+    let other = pool.run("test");
+    assert!(other != first);
+    assert_eq!(text(), record);
+    // nothing has read that edit, so the code of the last build has its time again
+    pool.put(REWORDED, 30);
+    assert_eq!(pool.run("test"), first);
+    pool.put(OTHER, 20);
+    pool.anew("test");
+    assert_ne!(text(), record);
+    // and now the first code is the change
+    pool.put(CODE, 10);
     pool.anew("test");
 }
 

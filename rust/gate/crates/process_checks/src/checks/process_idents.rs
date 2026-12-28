@@ -200,10 +200,15 @@ pub type Change = (Vec<String>, Vec<String>);
 // # Errors
 // A base git cannot read.
 pub fn changed_since(root: &Path, base: &str) -> Result<Change, String> {
-    let (mut changed, mut placed) = changed_between(root, &[base])?;
+    let since = l7r_base::untracked::since(root, base);
+    let sides: Vec<&str> = since.iter().map(String::as_str).collect();
+    let (mut changed, mut placed) = changed_between(root, &sides)?;
     let new = l7r_base::untracked::files(root).ok_or("git could not list the untracked files")?;
-    changed.extend(new.iter().cloned());
-    placed.extend(new);
+    // a diff against a tree read whole names the new files itself
+    if since.len() == 1 {
+        changed.extend(new.iter().cloned());
+        placed.extend(new);
+    }
     Ok((changed, placed))
 }
 

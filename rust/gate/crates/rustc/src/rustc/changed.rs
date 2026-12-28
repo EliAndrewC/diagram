@@ -77,10 +77,10 @@ pub(super) fn delta(
             "rust-checks: {cmd} {knob}={rev} has no merge base with HEAD - name a commit or branch of this clone ({tier})\n"
         ));
     }
-    let mut files: BTreeSet<String> =
-        git_z(root, &["diff", "--name-only", "--no-renames", "-z", &base])
-            .into_iter()
-            .collect();
+    let since = l7r_base::untracked::since(root, &base);
+    let mut args = vec!["diff", "--name-only", "--no-renames", "-z"];
+    args.extend(since.iter().map(String::as_str));
+    let mut files: BTreeSet<String> = git_z(root, &args).into_iter().collect();
     files.extend(l7r_base::untracked::under(root, &[]));
     let shift = Shift::of(root, (&base, None), &files);
     Ok((files, shift))

@@ -146,7 +146,14 @@ impl Record {
     // The files of `root` as they stand once a run in it has ended, written to `file`. What is known of a file whose time is the same is
     // kept, whatever its comments say by now: that is the text its builds read. A file written while this read it, or since it began,
     // is left out, and so compiles; one put back meanwhile is named with nothing known of it.
+    //
+    // WHERE NO UNIT WAS BEGUN SINCE THE RECORD CLOSED it is left as it is: it tells of the last builds, and they are still the last. A file
+    // edited since stands in it as they read it, and one it does not know is compiled. Writing it asks git for the whole tree.
+    // PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
     fn close(&self, root: &Path, target: &Path, file: &Path) -> Option<()> {
+        if self.closed.is_some_and(|c| !built_since(target, c)) {
+            return Some(());
+        }
         let new = file.with_extension(format!("new-{}", std::process::id()));
         // the file system's own clock, which the units' times are read by
         std::fs::write(&new, "").ok()?;

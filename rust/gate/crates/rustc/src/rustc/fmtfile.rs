@@ -285,8 +285,12 @@ pub(super) const CHANGED: &str = "--changed";
 // The Rust files of `crates` the tree changed against its HEAD - edited, added or not yet tracked - that still stand.
 fn changed_files(root: &Path, crates: &[String]) -> Vec<String> {
     let crates: Vec<&str> = crates.iter().map(String::as_str).collect();
-    let diff = ["diff", "-z", "--name-only", "HEAD", "--"];
-    let mut files = super::kept::git_z(root, &[&diff, &crates[..]].concat());
+    let since = l7r_base::untracked::since(root, "HEAD");
+    let mut args = vec!["diff", "-z", "--name-only"];
+    args.extend(since.iter().map(String::as_str));
+    args.push("--");
+    args.extend(&crates);
+    let mut files = super::kept::git_z(root, &args);
     files.extend(l7r_base::untracked::under(root, &crates));
     files.retain(|f| crate::checks::has_ext(f, "rs") && root.join(f).is_file());
     files.sort();

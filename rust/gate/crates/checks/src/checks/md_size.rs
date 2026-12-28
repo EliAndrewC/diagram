@@ -116,11 +116,11 @@ fn baseline(homes: &[Feature], text: &str, bad: &mut String) -> BTreeMap<String,
 // Each .md the change adds or edits since `base`, with the path a move took it from: a feature's file by where
 // its feature stood ([`Stood`]), which a move too large for git to pair needs, any other as git pairs it.
 fn touched(root: &Path, base: &str) -> Vec<(String, Option<String>)> {
-    let diffed = git_z(
-        root,
-        &["diff", "--name-status", "-M", "-z", base, "--", "*.md"],
-    )
-    .unwrap_or_default();
+    let since = l7r_base::untracked::since(root, base);
+    let mut args = vec!["diff", "--name-status", "-M", "-z"];
+    args.extend(since.iter().map(String::as_str));
+    args.extend(["--", "*.md"]);
+    let diffed = git_z(root, &args).unwrap_or_default();
     let mut out = Vec::new();
     let mut fields = diffed.into_iter();
     while let Some(status) = fields.next() {
@@ -133,7 +133,10 @@ fn touched(root: &Path, base: &str) -> Vec<(String, Option<String>)> {
         }
     }
     let new = l7r_base::untracked::under(root, &["*.md"]);
-    out.extend(new.into_iter().map(|n| (n, None)));
+    // a diff against a tree read whole names a new file itself
+    let told: BTreeSet<String> = out.iter().map(|(n, _)| n.clone()).collect();
+    let untold = new.into_iter().filter(|n| !told.contains(n));
+    out.extend(untold.map(|n| (n, None)));
     out.retain(|(n, _)| root.join(n).is_file());
     let stood = Stood::at(root, base);
     let moved: Vec<Option<String>> = out.iter().map(|(n, _)| stood.path(n)).collect();

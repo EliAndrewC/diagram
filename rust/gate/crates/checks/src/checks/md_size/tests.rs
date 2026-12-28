@@ -53,7 +53,14 @@ fn a_new_md_over_the_bar_is_refused_committed_or_not_and_an_untouched_one_is_not
     // an untouched file over the bar is no change's
     assert_eq!(run(&dir).code, 0);
     put(&dir, "specs/9/new.md", &bytes(CAP + 1));
-    assert!(run(&dir).stderr.contains("specs/9/new.md is 20,001 bytes"));
+    let by_disk = run(&dir);
+    assert!(by_disk.stderr.contains("specs/9/new.md is 20,001 bytes"));
+    // the reading a builder's checks hand on, as `builder-green.sh tree` makes it
+    git(&dir, &["add", "-A"]);
+    let read = format!("{} {}", git(&dir, &["write-tree"]).trim(), dir.display());
+    git(&dir, &["reset", "-q"]);
+    let by_read = l7r_base::untracked::given(&read, || run(&dir));
+    assert_eq!(by_read.stderr, by_disk.stderr);
     commit(&dir);
     assert!(run(&dir).stderr.contains("specs/9/new.md is 20,001 bytes"));
     put(&dir, "notes.txt", &bytes(CAP + 1));

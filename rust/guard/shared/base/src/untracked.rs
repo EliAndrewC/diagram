@@ -12,6 +12,11 @@
 //
 // Inside [`held`] a tree is scanned once and answered from memory after. Outside it every ask scans, since a hand-in or a filing adds
 // files between two of its asks. An answer is never kept past its process.
+//
+// A TREE READ ONCE FOR MANY PROCESSES: `make builder-checks` writes all its tree holds as one git tree (`builder-green.sh tree`) and hands
+// that to each check beside it in [`READ`]. A scan and a diff ([`since`]) then compare what git holds and look at no file of the disk:
+// 0.02 processor seconds for 0.4, and 0.03 for 0.3. It is taken only for the tree it names, so a repository of a test's is
+// scanned as ever; whoever writes a file hands on a new one, or none.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -31,6 +36,45 @@ thread_local! {
     // The scans this thread made, for the tests of every crate that asks here.
     // PROCESS: NONE - a test-only counter, no process decision lies behind it.
     static SCANS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+// The variable a tree's reading is handed in: git's id of the tree, a space and the path of the work tree it was read from.
+pub const READ: &str = "L7R_TREE_READ";
+
+thread_local! {
+    // A reading given on this thread, in place of [`READ`]'s.
+    static GIVEN: RefCell<Option<String>> = const { RefCell::new(None) };
+}
+
+// `f` run with the reading `said`, worded as [`READ`]'s, on this thread only: for a run that takes it for one part of its work, and whose
+// child processes must not.
+pub fn given<T>(said: &str, f: impl FnOnce() -> T) -> T {
+    let prior = GIVEN.with(|g| g.borrow_mut().replace(said.to_owned()));
+    let out = f();
+    GIVEN.with(|g| *g.borrow_mut() = prior);
+    out
+}
+
+// Git's id of all that the tree at `root` holds, its new files too, where a reading of that very tree was handed on.
+#[must_use]
+pub fn read_tree(root: &Path) -> Option<String> {
+    let said = GIVEN.with(|g| g.borrow().clone());
+    let said = said.or_else(|| std::env::var(READ).ok())?;
+    let (tree, at) = said.split_once(' ').filter(|(tree, _)| !tree.is_empty())?;
+    let ours = root.join(".git").exists()
+        && Path::new(at).canonicalize().ok()? == root.canonicalize().ok()?;
+    // one git does not hold would fail each diff, and a caller that reads no answer as no change would pass
+    let held = || git_z(root, &["cat-file", "-e", tree]).is_some();
+    (ours && held()).then(|| tree.to_owned())
+}
+
+// What `git diff` is to compare for the change of the work tree at `root` since `base`: that commit alone, or it and the tree read.
+// Against the tree read, a file git does not track is in the diff, as an added one; a caller that adds [`files`] to it takes each once.
+#[must_use]
+pub fn since(root: &Path, base: &str) -> Vec<String> {
+    let mut sides = vec![base.to_owned()];
+    sides.extend(read_tree(root));
+    sides
 }
 
 // Ends the outermost hold, a panic's unwinding included.
@@ -83,8 +127,36 @@ fn listed(root: &Path, paths: &[&str]) -> Option<Vec<String>> {
     git_z(root, &[&scan, paths].concat())
 }
 
+// [`scan`]'s answer from the tree `read`, none where git does not hold it: a file there that the index lacks is new, and any other that
+// differs has moved.
+fn scan_of(root: &Path, read: &str) -> Option<Scan> {
+    let index = [
+        "diff",
+        "--cached",
+        "-z",
+        "--name-status",
+        "--no-renames",
+        read,
+    ];
+    let said = git_z(root, &index)?;
+    let (mut new, mut moved) = (Vec::new(), Vec::new());
+    for row in said.chunks_exact(2) {
+        let to = if row[0] == "D" { &mut new } else { &mut moved };
+        to.push(row[1].clone());
+    }
+    // a path in conflict has more rows than one
+    for paths in [&mut new, &mut moved] {
+        paths.sort();
+        paths.dedup();
+    }
+    Some((new, Some(moved)))
+}
+
 fn scan(root: &Path) -> Option<Scan> {
     SCANS.with(|n| n.set(n.get() + 1));
+    if let Some(found) = read_tree(root).and_then(|read| scan_of(root, &read)) {
+        return Some(found);
+    }
     // `status` names paths from the tree's top wherever it is asked, so below the top `ls-files` answers, naming them from `root`
     if !root.join(".git").exists() {
         return listed(root, &[]).map(|new| (new, None));

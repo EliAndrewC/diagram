@@ -4,10 +4,10 @@
 use std::path::Path;
 
 use super::super::settings::BASELINE;
-use super::super::{refs, tested, ASKED, DIR};
+use super::super::{changed_since, refs, tested, ASKED, DIR};
 use super::layouts::new_ident;
 use super::{ident, run, with, GOOD};
-use crate::checks::tests::{based, commit, held as repo, put};
+use crate::checks::tests::{based, commit, git, held as repo, put};
 
 const CODE: &str = "rust/gate/crates/y/src/q.rs";
 const TESTS: &str = "rust/gate/crates/y/src/q/tests.rs";
@@ -58,6 +58,33 @@ fn git_is_asked_once_what_changed() {
     assert_eq!(run(&root, &["--delta"]).code, 0);
     assert_eq!(l7r_base::untracked::scans(), 1);
     assert_eq!(ASKED.with(|a| a.borrow().clone()), ["diff"]);
+}
+
+// Catches a file told twice, or not at all, where the change is read from the tree that the checks hand on.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn a_tree_handed_on_tells_the_same_change_as_the_disk() {
+    let dir = repo("pi-delta-handed");
+    put(&dir, CODE, "fn q() {}\n");
+    put(&dir, "gone.rs", "fn g() {}\n");
+    commit(&dir);
+    based(&dir);
+    put(&dir, CODE, "fn q() { }\n");
+    put(&dir, "new.rs", "fn n() {}\n");
+    std::fs::remove_file(dir.join("gone.rs")).unwrap();
+    let change = || {
+        let (mut changed, mut placed) = changed_since(&dir, "HEAD").unwrap();
+        changed.sort();
+        placed.sort();
+        (changed, placed)
+    };
+    let by_disk = change();
+    assert_eq!(by_disk.1, ["gone.rs", "new.rs"]);
+    // the reading a builder's checks hand on, as `builder-green.sh tree` makes it
+    git(&dir, &["add", "-A"]);
+    let read = format!("{} {}", git(&dir, &["write-tree"]).trim(), dir.display());
+    git(&dir, &["reset", "-q"]);
+    assert_eq!(l7r_base::untracked::given(&read, change), by_disk);
 }
 
 // Catches every ticked line of the tree read for an entry added to a history, which can turn none red; and one missed that a change does:

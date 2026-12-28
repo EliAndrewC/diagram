@@ -193,8 +193,12 @@ pub(super) fn added(root: &Path, rev: &str) -> Result<Ran, String> {
     use l7r_gate_core::record::repo::{git_out, git_show};
     let brief_top = format!("{BRIEF}.rs");
     let specs = [HAND_IN, BRIEF, &brief_top, "docs", RECIPES[0], RECIPES[1]];
-    let diff = ["diff", "--name-only", "--no-renames", rev, "--"];
-    let named = git_out(root, &[&diff[..], &specs[..]].concat());
+    let since = l7r_base::untracked::since(root, rev);
+    let mut args = vec!["diff", "--name-only", "--no-renames"];
+    args.extend(since.iter().map(String::as_str));
+    args.push("--");
+    args.extend(specs);
+    let named = git_out(root, &args);
     let mut moved: Vec<String> = named.lines().map(str::to_owned).collect();
     moved.extend(l7r_base::untracked::under(root, &specs));
     let mut ran = Ran::default();

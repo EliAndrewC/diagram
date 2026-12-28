@@ -1,6 +1,6 @@
 // The one comment form asked of what a change wrote, its fix and the sweep of the whole workspace.
 
-use super::super::tests::{based, commit, put, repo};
+use super::super::tests::{based, commit, git, put, repo};
 use super::{cli, rewritten, swept};
 
 fn run(dir: &std::path::Path, flag: &str) -> super::Outcome {
@@ -41,6 +41,12 @@ fn a_doc_marker_the_change_wrote_is_refused_and_one_it_found_or_quoted_is_not() 
         got.stderr
     );
     assert!(got.stderr.contains("make comment-form-fix"));
+    // the reading a builder's checks hand on, as `builder-green.sh tree` makes it
+    git(&dir, &["add", "-A"]);
+    let told = format!("{} {}", git(&dir, &["write-tree"]).trim(), dir.display());
+    git(&dir, &["reset", "-q"]);
+    let by_read = l7r_base::untracked::given(&told, || run(&dir, "--delta"));
+    assert_eq!(by_read.stderr, got.stderr);
     // the fix rewrites exactly those lines, and the check then passes
     let fixed = run(&dir, "--fix");
     assert_eq!(

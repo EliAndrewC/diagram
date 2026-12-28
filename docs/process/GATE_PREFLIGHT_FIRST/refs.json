@@ -78,6 +78,10 @@
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/sources.rs",
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -174,9 +178,11 @@
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/cite.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/delta_reads.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
     "rust/gate/crates/rustc/src/rustc/kept/sources.rs",
     "rust/gate/crates/rustc/src/rustc/side.rs",
     "rust/gate/crates/rustc/src/rustc/tests/built_first.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
@@ -425,6 +431,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S2288"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S2320"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -705,6 +715,10 @@
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/sources.rs",
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -715,6 +729,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/built_first.rs",
       "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
       "file": "rust/guard/command_rules/src/guards/gate_write_hooks.rs",

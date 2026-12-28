@@ -42,6 +42,9 @@ const AFTER: &str = "--after";
 // The variable that names the list of what they wrote. The list has a file of its own, since a build older than it takes any other words of
 // the pipe for a red.
 const WROTE: &str = "L7R_CHECKS_WROTE";
+// The variable that hands this run the reading of the tree that the checks beside it go by, worded as `untracked::READ`'s: taken for the
+// first pick and for the crates the change is of, and under a name of its own, since the tests it starts must see the disk as it is.
+pub(super) const TREE: &str = "L7R_PICK_TREE";
 
 // What the checks beside a run answered.
 #[derive(Debug, PartialEq, Eq)]
@@ -236,7 +239,7 @@ fn tested(
     };
     let dirs: Vec<String> = found.iter().map(|m| shown(world, m)).collect();
     let pick = || phase::stretch(world, "reach-pick", &found, || picked(world, &found));
-    let first = pick();
+    let first = l7r_base::untracked::given(&world.root.var(TREE), pick);
     let (read, got) = match word(args) {
         Word::Go => first,
         Word::Again if stands(world, &found, &first) => first,
