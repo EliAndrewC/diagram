@@ -8,7 +8,9 @@ use std::path::Path;
 
 use l7r_hooks::brought::{files, stash};
 use l7r_os::tool::{ask, ask_git_private, Said};
-use l7r_tree_walk::tree::written::{conflict_side, git_operands, git_writes, source_of, GitWrite};
+use l7r_tree_walk::tree::written::{
+    applied, conflict_side, git_operands, git_writes, source_of, Applied, GitWrite,
+};
 
 use super::{blocks, text_of};
 
@@ -27,7 +29,11 @@ pub(super) fn held_under(cmd: &str, cwd: &str, home: &str) -> Option<String> {
         );
         // outside a repository git writes nothing
         let top = Some(top).filter(Said::ok)?.out;
-        first_held(&top, taken(w, &top, &specs))
+        let patch = (w.sub == "apply")
+            .then(|| applied(cmd, cwd, home, &w.at))
+            .flatten()
+            .and_then(of_patches);
+        first_held(&top, patch.unwrap_or_else(|| taken(w, &top, &specs)))
     })
 }
 
@@ -49,6 +55,32 @@ fn wide(path: &str, at: &str) -> Option<String> {
         return Some(magic.to_owned());
     }
     (path.contains(['*', '?', '[']) || Path::new(path).is_dir()).then(|| path.to_owned())
+}
+
+// The files the patches of `a` take, each from the repository's top: those read from disk, and those git names for the command's
+// own diffs. None where git cannot say one of them.
+fn of_patches(a: Applied) -> Option<Vec<String>> {
+    let mut found = a.names;
+    for d in a.diffs {
+        let ask_in = |words: &[&str]| files(ask_git_private(Path::new(&d.at), &d.at, words));
+        let format: &[&str] = if d.sub == "show" { &["--format="] } else { &[] };
+        let mut words = vec![d.sub.as_str(), "--name-only", "-z", "--no-renames"];
+        words.extend_from_slice(format);
+        words.extend(d.args.iter().map(String::as_str));
+        found.extend(ask_in(&words)?);
+        if a.adds {
+            found.extend(ask_in(&[
+                "ls-files",
+                "--others",
+                "--exclude-standard",
+                "--full-name",
+                "-z",
+                "--",
+                ":/",
+            ])?);
+        }
+    }
+    Some(found)
 }
 
 // The files `w` takes under `specs`, each from the repository's `top`.

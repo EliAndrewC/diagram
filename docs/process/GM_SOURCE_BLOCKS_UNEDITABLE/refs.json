@@ -87,6 +87,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
+      "citation": "// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/source_block_hooks.rs",
       "citation": "// PROCESS: `GM_SOURCE_BLOCKS_UNEDITABLE`"
     },
     {
@@ -143,6 +147,10 @@
     },
     {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
+      "name": "S2430"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/history.md",
       "name": "168 T07"
     },
     {
@@ -196,6 +204,10 @@
     {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/ident.json",
       "name": "S2089"
+    },
+    {
+      "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/ident.json",
+      "name": "S2430"
     },
     {
       "file": "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/measurements/looks.jsonl",

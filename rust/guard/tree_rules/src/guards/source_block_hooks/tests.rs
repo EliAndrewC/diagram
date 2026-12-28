@@ -13,6 +13,8 @@ const BLOCK: &str =
 fn file(tag: &str, text: &str) -> l7r_os::tempdir::Held<String> {
     l7r_os::log::quiet();
     let dir = l7r_os::tempdir::TempDir::new(&format!("guard-source-{tag}"));
+    // a project's file, not a scratch one
+    std::fs::create_dir(dir.join(".git")).unwrap();
     let path = dir.join("doc.md");
     std::fs::write(&path, text).unwrap();
     let held = path.to_string_lossy().into_owned();
@@ -336,4 +338,24 @@ fn a_git_write_over_a_directory_is_refused_and_says_the_way_past() {
         "remove, move or replace doc.md, which holds"
     ));
     assert!(refused(&said, "the other files alone, name them"));
+}
+
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused: a scratch file under `/tmp` that no repository holds is no text of the
+// project's, so a glob that removes a session's own and a program that reads one pass (S2430); a clone's file there is held.
+#[test]
+fn a_scratch_file_in_tmp_passes_and_a_clones_is_held() {
+    l7r_os::log::quiet();
+    let dir = format!("/tmp/l7r-source-scratch-{}", std::process::id());
+    std::fs::create_dir_all(format!("{dir}/own")).unwrap();
+    std::fs::create_dir_all(format!("{dir}/clone/.git")).unwrap();
+    for f in ["own/gm.md", "clone/gm.md"] {
+        std::fs::write(format!("{dir}/{f}"), BLOCK).unwrap();
+    }
+    let bash = |cmd: &str| super::shell(cmd, &dir);
+    assert_eq!(bash(&format!("rm -rf {dir}/own/*")), None);
+    assert_eq!(bash(&format!("sed -i d {dir}/own/gm.md")), None);
+    assert!(bash(&format!("rm -f {dir}/clone/*.md")).is_some());
+    std::os::unix::fs::symlink(format!("{dir}/clone/gm.md"), format!("{dir}/own/link.md")).unwrap();
+    assert!(bash(&format!("sed -i d {dir}/own/link.md")).is_some());
+    std::fs::remove_dir_all(&dir).unwrap();
 }

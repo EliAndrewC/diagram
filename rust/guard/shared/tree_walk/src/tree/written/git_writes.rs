@@ -3,7 +3,149 @@
 // The git writes of a command as git is given them, for a guard that asks git which files one takes: a write that names a directory, a
 // stash or a patch does not say it in its words.
 
-use super::{git_args, in_order, Way};
+use std::path::Path;
+
+use super::{git_args, git_operands, in_order, patched, Way};
+use crate::tree::{normpath, walk_judged, GitRun};
+
+// What the `git apply`s of a command that run at one place take, told from the words and the disk as they stand before it runs.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Applied {
+    // The files the patches already on disk name, each from the repository's top.
+    pub names: Vec<String>,
+    // The command's own diffs, to ask git for their names, where a patch is one the command writes by `git diff|show > p`.
+    pub diffs: Vec<DiffRun>,
+    // The command adds files to the index, so a diff of it may name one git does not yet track.
+    pub adds: bool,
+}
+
+// One `git diff` or `git show` to ask: where it runs, and its words.
+#[derive(Debug, PartialEq, Eq)]
+pub struct DiffRun {
+    pub at: String,
+    pub sub: String,
+    pub args: Vec<String>,
+}
+
+// What the applies of `command` run at `at` take; None where it cannot be told: a patch named by what the walk cannot read, one something
+// but a diff writes, a root or a prefix moved, or a revision moved before it. A loop's patches are each read.
+#[must_use]
+pub fn applied(command: &str, cwd: &str, home: &str, at: &str) -> Option<Applied> {
+    let walk = walk_judged(command, Some(cwd).filter(|c| !c.is_empty()), "", home);
+    let diffing = |head: &str| matches!(git_args(head), Some((s, _)) if s == "diff" || s == "show");
+    // each file the command writes, with whether a diff's redirect writes it
+    let made: Vec<(&str, bool)> = walk
+        .targets
+        .iter()
+        .filter(|t| t.how != "read")
+        // an appended diff leaves what the file held, which is not read
+        .filter_map(|t| {
+            let diff = t.redirect && !t.head.contains(">>") && diffing(&t.head);
+            Some((t.path.as_deref()?, diff))
+        })
+        .collect();
+    let (mut out, mut by_diff, mut seen) = (Applied::default(), false, false);
+    for run in walk.gits.iter().filter(|g| g.sub == "apply") {
+        if run.at.as_deref() != Some(at) {
+            continue;
+        }
+        let (ops, flags) = git_operands(&run.args, &["--directory", "--include", "--exclude"]);
+        if flags.contains(&"--directory") {
+            return None;
+        }
+        let strip = flags
+            .iter()
+            .find_map(|f| f.strip_prefix("-p").and_then(|n| n.parse().ok()))
+            .unwrap_or(1);
+        for op in ops {
+            if op.contains(['$', '`']) {
+                return None;
+            }
+            let p = if op.starts_with('/') {
+                normpath(op)
+            } else {
+                normpath(&format!("{at}/{op}"))
+            };
+            let writers: Vec<bool> = made.iter().filter(|m| m.0 == p).map(|m| m.1).collect();
+            if writers.is_empty() {
+                out.names
+                    .extend(patched(&std::fs::read_to_string(&p).ok()?, strip));
+            } else if strip == 1 && writers.iter().all(|diff| *diff) {
+                by_diff = true;
+            } else {
+                return None;
+            }
+            seen = true;
+        }
+    }
+    if by_diff {
+        if moves_a_ref(command) || walk.gits.iter().any(moves_first) {
+            return None;
+        }
+        for run in &walk.gits {
+            out.adds |= run.sub == "add";
+            out.diffs.extend(asked(run)?);
+        }
+    }
+    seen.then_some(out)
+}
+
+// Whether a git run may change what a diff of the command says, past the files the diff is asked for now. An apply's own files are
+// those of the patches judged here.
+fn moves_first(run: &GitRun) -> bool {
+    run.sub != "apply" && unsettles(&run.sub, &run.args, !run.args.iter().any(|a| a == "--"))
+}
+
+// The diff to ask git for `run`'s files: Some(None) where it makes no patch, None where its names cannot be asked. A pathspec the
+// walk cannot read drops them all, which names more files, never fewer.
+fn asked(run: &GitRun) -> Option<Option<DiffRun>> {
+    if run.sub != "diff" && run.sub != "show" {
+        return Some(None);
+    }
+    let cut = run.args.iter().position(|a| a == "--");
+    let (head, paths) = run.args.split_at(cut.unwrap_or(run.args.len()));
+    let has = |names: &[&str]| head.iter().any(|a| names.iter().any(|n| a.starts_with(n)));
+    // a `show` of `<rev>:<path>` prints a blob
+    let blob = run.sub == "show" && head.iter().any(|a| !a.starts_with('-') && a.contains(':'));
+    let listing = has(&[
+        "--stat",
+        "--numstat",
+        "--shortstat",
+        "--name-",
+        "--quiet",
+        "--check",
+    ]);
+    if blob || (listing && !head.iter().any(|a| a == "-p" || a == "--patch")) {
+        return Some(None);
+    }
+    let moved = [
+        "--output",
+        "--relative",
+        "--no-prefix",
+        "--src-prefix",
+        "--dst-prefix",
+        "--no-index",
+    ];
+    let unread = |a: &String| a.contains(['$', '`']);
+    if has(&moved) || head.iter().any(unread) {
+        return None;
+    }
+    let at = run.at.clone().filter(|d| Path::new(d).is_dir())?;
+    let shaping = ["-p", "-u", "--patch", "--binary", "--full-index", "--stat"];
+    let mut args: Vec<String> = head
+        .iter()
+        .filter(|a| !shaping.contains(&a.as_str()))
+        .cloned()
+        .collect();
+    if !paths.iter().any(unread) {
+        args.extend_from_slice(paths);
+    }
+    Some(Some(DiffRun {
+        at,
+        sub: run.sub.clone(),
+        args,
+    }))
+}
 
 // One git write that brings text other than the committed one.
 #[derive(Debug, PartialEq, Eq)]
@@ -99,7 +241,7 @@ fn moves_stashes(sub: &str, args: &[String]) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::git_writes;
+    use super::{applied, git_writes, DiffRun};
     use l7r_os::tempdir::TempDir;
 
     // Each write comes with where it runs and the paths it names, a discard, a read and a redirect left out, and each earlier
@@ -164,6 +306,49 @@ mod tests {
         }
         for none in ["git checkout -- docs", "git status", "sed -i d a.md"] {
             assert!(read(none).is_empty(), "{none}");
+        }
+    }
+
+    // What an apply takes: the names of a patch on disk, or the command's own diffs to ask; None where neither tells.
+    // Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused.
+    #[test]
+    fn an_apply_takes_a_patchs_names_or_the_commands_diffs() {
+        let dir = TempDir::new("written-applied");
+        let d = dir.path().to_string_lossy().into_owned();
+        std::fs::write(dir.path().join("p1"), "--- a/x\n+++ b/x\n").unwrap();
+        let read = |cmd: &str| applied(cmd, &d, "", &d);
+        assert_eq!(
+            read(&format!("git apply {d}/p1")).unwrap().names,
+            ["x", "x"]
+        );
+        let got = read("git add -N .; git diff --binary HEAD -- $(ls) > p; git diff --stat; git -C /nowhere apply p; git apply p").unwrap();
+        let asked = DiffRun {
+            at: d.clone(),
+            sub: "diff".to_owned(),
+            args: vec!["HEAD".to_owned()],
+        };
+        assert_eq!(
+            (got.diffs, got.adds, got.names.len()),
+            (vec![asked], true, 0)
+        );
+        let shown = read("git show HEAD:a > q; git show HEAD > p; git apply p").unwrap();
+        assert_eq!(
+            (shown.diffs.len(), shown.diffs[0].sub.as_str()),
+            (1, "show")
+        );
+        for none in [
+            "git apply gone",
+            "git apply $(ls)",
+            "git apply --directory=a p1",
+            "cp p1 p; git apply p",
+            "git diff >> p1; git apply p1",
+            "git diff > p; git apply -p0 p",
+            "git fetch; git diff > p; git apply p",
+            "git diff $(cat r) > p; git apply p",
+            "git diff --output=p; git diff > p; git apply p",
+            "git status",
+        ] {
+            assert_eq!(read(none), None, "{none}");
         }
     }
 }

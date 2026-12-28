@@ -186,6 +186,14 @@ fn named(path: &str) -> Vec<String> {
     found
 }
 
+// Whether `path` is a session's scratch: under `/tmp` and in no repository, so none of the project's text. A clone there is held.
+// PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
+fn scratch(path: &str) -> bool {
+    // a link there may lead into a work tree
+    let real = std::fs::canonicalize(path).unwrap_or_else(|_| path.into());
+    real.starts_with("/tmp") && !real.ancestors().any(|a| a.join(".git").exists())
+}
+
 // What a shell command run in `cwd` would do to a file holding a block, or None.
 // PROCESS: GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused
 fn shell(cmd: &str, cwd: &str) -> Option<String> {
@@ -193,7 +201,7 @@ fn shell(cmd: &str, cwd: &str) -> Option<String> {
     changes(cmd, cwd, &home)
         .iter()
         .flat_map(|p| named(p))
-        .find(|p| text_of(p).is_some_and(|t| !blocks(&t).is_empty()))
+        .find(|p| !scratch(p) && text_of(p).is_some_and(|t| !blocks(&t).is_empty()))
         .map(|p| {
             let name = name_of(&p);
             format!("a shell write to {name}, which holds a SOURCE block")
@@ -220,8 +228,8 @@ fn by_directory(cmd: &str, cwd: &str) -> Option<String> {
 // The way to the session's own work past a refused shell write, and past a git write that names no file.
 const SHELL_WAY: &str =
     "To change your own text in this file, use the Edit tool; an append (`>>`) passes.";
-const GIT_WAY: &str = "To bring the other files alone, name them: `git checkout <rev or stash> -- <files>`. For a patch, write its path
-out, in a command after the one that makes it.";
+const GIT_WAY: &str = "To bring the other files alone, name them: `git checkout <rev or stash> -- <files>`. For a patch, write it
+by `git diff` in this command, or name one already made.";
 const DIR_WAY: &str = "To remove, move or copy the other files alone, name them.";
 
 const NO_REASON: &str = "BLOCKED: SOURCE_EDIT_OK with no reason given.

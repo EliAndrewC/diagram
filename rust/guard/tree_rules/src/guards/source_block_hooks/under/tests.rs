@@ -185,3 +185,63 @@ fn an_unread_patch_is_held_by_what_the_repository_holds() {
     commit(none.path());
     assert_eq!(at(&none, "", "git apply $P"), None);
 }
+
+// Asserts GM_SOURCE_BLOCKS_UNEDITABLE.shell_write_refused: a patch the command itself makes by `git diff` is judged by the files git
+// says that diff names, and a loop's patches are each read. Each form here was refused with no block touched (S2430).
+#[test]
+fn a_patch_the_command_makes_is_judged_by_what_its_diff_names() {
+    let dir = repo("source-under-made");
+    let other = repo("source-under-other");
+    let d = dir.path();
+    let gm = Some("docs/gm.md".to_owned());
+    write(d, "ours/a.md", "three\n");
+    let out = TempDir::new("source-under-patches");
+    let o = out.path().to_string_lossy().into_owned();
+    for name in ["s-a.patch", "s-b.patch"] {
+        write(out.path(), name, "--- a/ours/a.md\n+++ b/ours/a.md\n");
+    }
+    write(
+        out.path(),
+        "gm.patch",
+        "--- a/docs/gm.md\n+++ b/docs/gm.md\n",
+    );
+    for cmd in [
+        "git diff > O/p; git apply -R O/p",
+        "git diff HEAD --binary -- $F > O/p; git apply -R O/p",
+        "git diff -- ours > O/p && git apply -R O/p && make x && git apply O/p",
+        "git diff old plain -- ours > O/p; git apply O/p",
+        "git diff --stat; git diff > O/p; git apply -R O/p",
+        "git show HEAD:docs/gm.md > O/x; git diff > O/p; git apply O/p",
+        "git show HEAD > O/p; git apply -R O/p",
+        "git add -N ours; git diff HEAD -- ours > O/p; git apply O/p",
+        "for c in a b; do git apply O/s-$c.patch; done",
+        "B=T; git -C $B diff > O/p; git apply O/p",
+    ] {
+        let t = other.path().to_string_lossy().into_owned();
+        let cmd = cmd
+            .replace("O/", &format!("{o}/"))
+            .replace("=T;", &format!("={t};"));
+        assert_eq!(at(&dir, "", &cmd), None, "{cmd}");
+    }
+    for cmd in [
+        "git diff old > O/p; git apply O/p",
+        "git diff old -- $F > O/p; git apply O/p",
+        "git diff $(cat rev) > O/p; git apply O/p",
+        "git diff --no-prefix > O/p; git apply O/p",
+        "git diff > O/p; git apply -p2 O/p",
+        "git diff > O/p; git apply --directory=ours O/p",
+        "git commit -qam x; git diff > O/p; git apply O/p",
+        "cp O/gm.patch O/p; git apply O/p",
+        "git diff > O/p; echo x >> O/p; git apply O/p",
+        "for c in a gm; do git apply O/$c.patch; done",
+        "for c in gm s-a; do git apply O/$c.patch; done",
+    ] {
+        let cmd = cmd.replace("O/", &format!("{o}/"));
+        assert_eq!(at(&dir, "", &cmd), gm, "{cmd}");
+    }
+    // one `git add` brings into the diff is not yet tracked when the hook asks
+    write(d, "ours/new.md", BLOCK);
+    let added = format!("git add -N ours; git diff > {o}/p; git apply -R {o}/p");
+    assert_eq!(at(&dir, "", &added), Some("ours/new.md".to_owned()));
+    assert_eq!(at(&dir, "docs", &added), Some("ours/new.md".to_owned()));
+}

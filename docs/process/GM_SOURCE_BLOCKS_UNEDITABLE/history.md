@@ -95,3 +95,16 @@
   are. A whole checkout and a scratch directory pass, since a session clears its own.
 - **Rejected**: the disk walked: it would hold copies in a build directory, which are none of the project's.
 - **Reopens**: a block lost by a command that named its directory, or a removal refused where no file of the project held a block.
+
+## 2026-12-28: a patch is judged by what it names, and scratch is scratch (S2430)
+
+- **Weighed**: a further attempt after S1349, 523 T37 and S2089, not enough because S1349 mended the Edit path alone, the next read every patch it could not open as able to
+  change any file, and the last judged a `/tmp` file as the project's where a command named or globbed it. Of the 20 latest
+  refusals of a shell write in a work tree, 19 changed no block (**measured** 2026-12-28, the guard log read whole).
+- **Taken**: git asked what the command's own `git diff` names, a loop's patch names read from the walk's git commands, and a file
+  under `/tmp` in no repository passed, under `shell_write_refused`. Replayed on the 20 on the trees as they
+  stood after, the 2 loop commands with stand-in patches: 19 pass, and the one that rewrote trial trees' bundles holding
+  blocks is still refused.
+- **Rejected**: asking the writer to split the command, which the old message did and builders did not; leaving `/tmp` files held,
+  where a session could not remove its own fixtures.
+- **Reopens**: a block changed by a patch or a `/tmp` command that passed, or more than 5 of 20 such refusals changing no block.

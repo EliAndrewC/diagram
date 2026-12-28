@@ -25,7 +25,7 @@ mod acts;
 mod git_writes;
 
 pub use acts::{acts, Act};
-pub use git_writes::{git_writes, GitWrite};
+pub use git_writes::{applied, git_writes, Applied, DiffRun, GitWrite};
 
 // A git command's subcommand and its words past it, from a walk target's `head`: its global options (`-C <dir>`, `-c <x>`, any flag)
 // read past, its redirects left out; None where the head runs no git.
