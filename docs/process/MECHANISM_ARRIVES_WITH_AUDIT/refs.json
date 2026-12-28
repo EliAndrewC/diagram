@@ -152,7 +152,7 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
-    "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",

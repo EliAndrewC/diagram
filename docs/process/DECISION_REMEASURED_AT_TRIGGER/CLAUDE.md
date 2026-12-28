@@ -34,6 +34,9 @@ Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`
     no command could print it: instead, name the command.
   - Each figure counts what is so when the look is taken. One that counts what a saved reading or results file says, or runs a script whose
     dates are fixed, gives the same number for ever: instead, name what is to be read again, or say that the dates are moved.
+  - A time in a figure's words, such as the last 7 days, never reaches back past the landing: the count runs from the landing or from that
+    time's start, whichever is later, and what came before is only what it is compared with. A figure not past its line, with too little of
+    that time gone to judge it, is `early`, or `nothing` where no occasion came.
 - `time_judged_with_load`: a tool that prints or judges a clock time sets the machine's load beside it, from the sampler's lines: how much
   of the time work waited for a processor, the disk and memory, and the processors' mean speed, which is said and judges nothing. A figure
   of a `looks` trigger that is a clock time says `"clock": true`;

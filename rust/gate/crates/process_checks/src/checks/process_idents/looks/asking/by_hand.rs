@@ -260,7 +260,11 @@ that no command prints. \"The session\" in a figure's words is you. Measure each
 and change nothing.
 
 - The repository is `{}`; its git common directory, `<git common dir>`, is `{}`, with the lane's logs in `l7r-lane/`.
-- Count only what happened after the change reached `develop`, at the time given, unless the figure's words say otherwise.
+- Count only what happened after the change reached `develop`, at the time given. A time in the figure's words, such as \"over the last 7 days\",
+  never reaches back past it: count from the landing or from that time's start, whichever is later. What came before is only what the count is
+  compared with: it may stand in `how`, never in `value`. What the words count as it stands, lines of a file say, is counted as it stands now.
+- Where so little of the time in its words has passed since the landing that the count could still cross its line, answer `early`, or `nothing`
+  where no occasion came; at look 3, the last, judge what has come. A count past its line already, of cases since the landing, is a miss.
 - Give no estimate. Look at two or three of the cases a count finds before you call it a miss: a case that the words do not mean is not one.
 - Each change names its decision's card. Read it before you count: it says what the figure's words mean, such as which files are guard files. A
   commit's subject or a file's name does not say it.
@@ -277,7 +281,7 @@ Your last message is one line of JSON for each figure and nothing else, `task`, 
 - `good`: on the right side of its line, or its words give no line.
 - `missed`: past its line. `how` then names a case or two.
 - `far`: at twice its line or more, at half of it or less where it must stay above, or past a line of 0.
-- `early`: the time its words name is not over yet. `how` says when it will be.
+- `early`: the time its words name, counted from the landing, is not over yet. `how` says when it will be.
 - `nothing`: no occasion for what it counts has come since the change: refusals of a check's edits, say, while no check ran. A 0 is then
   neither good nor a miss. Ask it of every 0. `how` names the log that shows the occasions, and the last one's time. Where one did come, judge the count.
 - `cannottell`: a time whose load stands beside it below, where that load moved and could alone have put it on this side of its line. Not

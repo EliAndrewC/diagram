@@ -201,23 +201,11 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "tests/hooks/test-makefile-layout.sh"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S12"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S1309"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S1330"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S1435"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -229,15 +217,7 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S1572"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S1577"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S1637"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -245,7 +225,7 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S1947"
+      "name": "S1916"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -281,19 +261,11 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S2166"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S2174"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2193"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S2204"
+      "name": "S2203"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -309,31 +281,11 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S2247"
+      "name": "S2222"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S2249"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S2251"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S2253"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S2254"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S2255"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "S2256"
+      "name": "S2286"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -346,6 +298,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2306"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2312"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -369,19 +325,15 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "479 T05"
+      "name": "S2452"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "479 T40"
+      "name": "S2465"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "490 T14"
-    },
-    {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
-      "name": "498 T23"
+      "name": "S2559"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -392,23 +344,115 @@
       "name": "503 T75"
     },
     {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S12"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S1435"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S1572"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S1637"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2019"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2042"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2166"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2174"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2204"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2247"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2249"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2251"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2253"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2254"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2255"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "S2292"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "479 T05"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "479 T40"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "490 T14"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
+      "name": "498 T23"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
       "name": "511 T09"
     },
     {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
       "name": "528 T77"
     },
     {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
       "name": "529 T06"
     },
     {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
       "name": "529 T07"
     },
     {
-      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history/01.md",
       "name": "530 T23"
     },
     {
@@ -445,6 +489,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S1916"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2019"
     },
     {
@@ -477,7 +525,23 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2202"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2203"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2210"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2215"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2222"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -526,6 +590,14 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2440"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2452"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2559"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",

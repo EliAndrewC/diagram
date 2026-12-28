@@ -42,7 +42,8 @@ fn stands(r: &Value) -> Vec<String> {
 }
 
 // Would catch a figure left to a person that nobody is given, a miss that files nothing, one filed twice by a pass cut short, a use count
-// judged before its look, a figure the agent passed over left as if it were good, and an agent not told where the figure's words are defined.
+// judged before its look, a figure the agent passed over left as if it were good, and an agent not told where the figure's words are defined
+// or that a time in them, the last 7 days say, never reaches back past the landing.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
 #[test]
 fn a_figure_left_to_a_person_is_read_and_its_miss_is_filed() {
@@ -58,10 +59,13 @@ fn a_figure_left_to_a_person_is_read_and_its_miss_is_filed() {
         "### T1, `SOME_RULE.one`, look 2",
         "- `works` (ongoing damage): the session: count works",
         "since 2026-12-01T00:00:00Z. Its card: `docs/process/SOME_RULE/CLAUDE.md`.",
+        "never reaches back past it: count from the landing or from that time's start, whichever is later.",
+        "since the landing that the count could still cross its line, answer `early`",
     ] {
         assert!(page.contains(part), "{part}\n{page}");
     }
     assert!(!page.contains("- `used`"));
+    assert!(!page.contains("say otherwise"));
     assert_eq!(c.pass(72.2, &pass).unwrap(), "");
     let said = [
         answer("T1", "works", "far", &json!(9)),
