@@ -346,6 +346,10 @@
     },
     {
       "file": "docs/process/NO_POLLING/history.md",
+      "name": "S2069"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
       "name": "227 T09"
     },
     {
@@ -431,6 +435,10 @@
     {
       "file": "docs/process/NO_POLLING/ident.json",
       "name": "tests/hooks/test-builder-confine-hooks.sh"
+    },
+    {
+      "file": "docs/process/NO_POLLING/ident.json",
+      "name": "S2069"
     },
     {
       "file": "docs/process/NO_POLLING/ident.json",

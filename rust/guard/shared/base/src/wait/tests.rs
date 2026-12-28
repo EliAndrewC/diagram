@@ -736,3 +736,51 @@ fn the_file_checked_is_expanded_by_the_shell_that_expands_the_condition() {
     let proof = proof_of_life("until [ -s \"/tmp/a&b.log\" ]; do sleep 5; done", "w").unwrap();
     assert!(proof.contains("{ w \"/tmp/ab.log\" || exit 3"), "{proof}");
 }
+
+// Catches a file watch refused as a busy wait because the path, or the string sought, stands in the escaped quotes of the string round
+// the loop (S2069), and its proof of life asked of a file the running shell does not watch.
+// Asserts NO_POLLING.file_waits.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.proof_of_life.
+#[test]
+fn a_file_watch_is_read_as_the_shell_that_runs_it_is_given_it() {
+    let set = "D=/tmp; F=/tmp/no-such.log";
+    for cond in [
+        r#"grep -q x "$F""#,
+        "grep -q x $F",
+        r#"grep -q x "/tmp/no-such.log""#,
+        r#"grep -q "a b|c" "${F}""#,
+        r#"grep -q x "$D"/no-such.log"#,
+        r#"[ -s "$F" ] || grep -q "x" "$F""#,
+    ] {
+        let plain = format!("{set}; until {cond} 2>/dev/null; do sleep 5; done");
+        let one = in_double(&plain);
+        for cmd in [in_double(&one), in_single(&one), one, plain] {
+            assert!(file_watching_loop(&cmd), "{cmd}");
+            let proof = proof_of_life(&cmd, "! echo").unwrap();
+            let (rc, out, _) = run_under("bash", &proof);
+            assert_eq!((rc, out.as_str()), (3, "/tmp/no-such.log\n"), "{proof}");
+        }
+    }
+    let outer = r#"F=/tmp/a.log; bash -c "x=1; until grep -q x \"$F\"; do sleep 5; done""#;
+    assert!(file_watching_loop(outer));
+    assert!(file_watching_loop(&in_double(
+        "while read l < \"/tmp/in\"; do :; done"
+    )));
+}
+
+// Catches a wait on no file let through because the marks between two escaped strings were read as one string's text.
+// Asserts NO_POLLING.busy_waits.
+#[test]
+fn a_wait_on_no_file_is_none_in_escaped_quotes_either() {
+    for cond in [
+        r#"[ -s "$A" ] && curl -s "$B""#,
+        r#"cat "$A" | grep -q "x""#,
+        r#"grep -q "$(cat x)" "$A""#,
+        r#"curl -s "$B""#,
+    ] {
+        let plain = format!("x=1; until {cond}; do sleep 5; done");
+        for cmd in [in_double(&plain), in_double(&in_double(&plain)), plain] {
+            assert!(!file_watching_loop(&cmd), "{cmd}");
+        }
+    }
+}

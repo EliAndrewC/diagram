@@ -499,6 +499,10 @@
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },
     {
+      "file": "docs/process/NO_POLLING/history.md",
+      "rule": "WAIT_BOUNDED_BY_PRODUCER.clause_escaped"
+    },
+    {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/why.md",
       "rule": "WAIT_BOUNDED_BY_PRODUCER.dead_waiter_reported"
     },

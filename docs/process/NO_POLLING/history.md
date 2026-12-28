@@ -209,3 +209,13 @@
     guard, against 48 of 151 outlasted before it.
 - **Reopens**: the first entry's case is met by this run and is S1675's to weigh; the checklist itself, when one of its items is found to ask
   for the wrong figure, as `findings.jsonl` says of the first.
+
+## 2026-12-28: S2069, `file_waits` reads a condition as the shell that runs it is given it
+
+- **Weighed**: a further attempt after 212 FR-004, not enough because a plain bug: its steps drop the quotes round a path and leave the
+  backslashes before them, so a `grep` on `\"$F\"` in a `bash -c "..."` string was no file read and its wait was refused. The two
+  `grep` patterns taking a backslash, against the condition with one level of escaping taken off for each double-quoted string round it.
+- **Rejected**: the patterns: `<` and `\$F` need the same, and two escaped strings would still be read as one, which let `[ -s \"$A\" ]
+  && curl -s \"$B\"` through as a wait on a file.
+- **Taken**: the levels taken off, by the count `WAIT_BOUNDED_BY_PRODUCER.clause_escaped` makes already.
+- **Reopens**: a file wait in a quoted string refused, or a wait on something else in one that passes.

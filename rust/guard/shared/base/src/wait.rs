@@ -68,6 +68,10 @@ pattern!(
 pattern!(STDERR_NULL, r"\s2>\s*/dev/null");
 pattern!(SINGLE_PIPE, r"(?<!\|)\|(?!\|)");
 pattern!(JOIN, r"&&|\|\|");
+// A character a backslash escapes inside double quotes
+pattern!(QUOTED_ESCAPE, r#"\\(["$`\\])"#);
+// A quote mark, with the backslashes that escape it for the strings round it
+pattern!(QUOTE_MARK, r#"\\*["']"#);
 pattern!(QUOTE_PUNCT, r"[|<>;&]");
 // A quoted pattern is read to its closing quote, a `|`, `;` or `&` in it included: otherwise `pkill -f 'paid|pay|fee'` would be no
 // process pattern here, and would go on to match its own shell, and any gate running beside it, and end both.
@@ -200,9 +204,14 @@ fn part_kind(part: &str) -> &'static str {
     }
 }
 
-// The neutralized condition where it is the permitted file-watching shape, else None.
-fn watches_a_file(cond: &str) -> Option<String> {
-    let c = cond_grammar(cond)?;
+// The neutralized condition where it is the permitted file-watching shape, else None. `quotes` is how many double-quoted strings it
+// stands in: it is judged as the shell that runs the loop is given it, since a backslash left before a path's quote or its `$` would
+// hide the path (S2069).
+fn watches_a_file(cond: &str, quotes: usize) -> Option<String> {
+    let given = (0..quotes).fold(cond.to_owned(), |inner, _| {
+        QUOTED_ESCAPE.replace_all(&inner, "$1").into_owned()
+    });
+    let c = cond_grammar(&given)?;
     let kinds: Vec<&str> = split(&JOIN, &c).into_iter().map(part_kind).collect();
     (!kinds.is_empty() && !kinds.contains(&"") && kinds.contains(&"file")).then_some(c)
 }
@@ -311,20 +320,34 @@ fn fit(clause: &str, quotes: usize) -> String {
 }
 
 // The path `operand`, read from the condition `cond`, as `cond` writes it: with the backslashes before its `$`, which say the shell that
-// expands it.
-fn as_written<'t>(cond: &'t str, operand: &'t str) -> &'t str {
-    cond.rfind(operand).map_or(operand, |at| {
+// expands it. The quote marks are left out, as the grammar leaves them out of `operand`: `\"\$F\"/a.log` is `\$F/a.log`.
+fn as_written(cond: &str, operand: &str) -> String {
+    let cond = QUOTE_MARK.replace_all(cond, "");
+    let at = cond.rfind(operand);
+    at.map_or(operand, |at| {
         &cond[cond[..at].trim_end_matches('\\').len()..at + operand.len()]
     })
+    .to_owned()
 }
 
-// `cmd` with each loop head given a clause built from its keyword and condition, at the condition's end - or None where `make`
-// adds none.
-fn insert_at_heads(cmd: &str, make: impl Fn(&str, &str) -> Option<String>) -> Option<String> {
+// How many double-quoted strings a head's condition in `code` stands in.
+fn cond_quotes(code: &str, c: &Captures<'_>) -> usize {
+    double_quotes_open(&code[..c.name("cond").map_or(0, |m| m.start())])
+}
+
+// `cmd` with each loop head given a clause built from its keyword, its condition and the double quotes round it, at the condition's
+// end - or None where `make` adds none.
+fn insert_at_heads(
+    cmd: &str,
+    make: impl Fn(&str, &str, usize) -> Option<String>,
+) -> Option<String> {
     let code = shell_code(cmd);
     let at = heads(&code)
         .iter()
-        .filter_map(|c| Some((cond_end(c), make(group(c, "kw"), group(c, "cond"))?)))
+        .filter_map(|c| {
+            let clause = make(group(c, "kw"), group(c, "cond"), cond_quotes(&code, c))?;
+            Some((cond_end(c), clause))
+        })
         .collect();
     insert_all(cmd, &code, at)
 }
@@ -360,9 +383,9 @@ fn insert_all(cmd: &str, code: &str, mut at: Vec<(usize, String)>) -> Option<Str
 // PROCESS: `NO_POLLING.producer_elsewhere`
 #[must_use]
 pub fn proof_of_life(cmd: &str, helper: &str) -> Option<String> {
-    insert_at_heads(cmd, |kw, cond| {
+    insert_at_heads(cmd, |kw, cond, quotes| {
         // the condition read for its proof as given: the grammar drops the guard's own clause
-        let c = watches_a_file(cond)
+        let c = watches_a_file(cond, quotes)
             .filter(|c| !found(&PROOF_OF_LIFE, c) && !found(&PROOF_CLAUSE, cond))?;
         let last = PATH_OPERAND
             .find_iter(&c)
@@ -389,7 +412,7 @@ pub fn file_watching_loop(cmd: &str) -> bool {
     !heads.is_empty()
         && heads
             .iter()
-            .all(|c| watches_a_file(group(c, "cond")).is_some())
+            .all(|c| watches_a_file(group(c, "cond"), cond_quotes(&code, c)).is_some())
 }
 
 // Is this the one permitted wait - backgrounded, and watching a file?
