@@ -1,7 +1,7 @@
 // The walk of one task: three finished, the one in the middle by its minutes is walked, and what stands far above need is asked of the reader.
 
 use super::*;
-use crate::pace::walk;
+use crate::pace::{mends, walk};
 
 const LIST: &str = "rust/gate/crates/checks/builder-steps.json";
 const IDENTS: &str = "builder-checks: check process-idents";
@@ -342,4 +342,46 @@ fn a_look_not_the_runner_s_keeps_nothing_and_a_kept_one_reads_develop() {
     let turns = |name: &str| look["past"][name].is_number();
     assert!(LIMITS.iter().any(|(n, _)| turns(n)), "{look}");
     assert_eq!(rows(&w.place.common).len(), 2);
+}
+
+// Would catch a refused step still run that no look names, one counted in the day after its verdict or once it is out, and a closed task taken for
+// one that goes on.
+// Asserts BUILDER_STEP_WEIGHED.refused_taken_out_next
+#[test]
+fn a_refused_step_still_run_is_counted_and_a_day_on_it_is_past_the_limit() {
+    let w = World::new("pace-refused");
+    let row = |step: &str, min: f64, on: &str, more: &Value| {
+        let mut r =
+            json!({"step": step, "minutes_day": min, "judged": {"verdict": "refuse", "on": on}});
+        for (k, x) in more.as_object().unwrap() {
+            r[k] = x.clone();
+        }
+        r
+    };
+    let rows = json!({"steps": [
+        row("sweep", 5.0, "2026-12-25", &json!({"task": "S7"})),
+        row("format", 19.0, "2026-12-24", &json!({"task": "S8"})),
+        row("old", 1.0, "2026-12-24", &json!({})),
+        row("gone", 90.0, "2026-12-01", &json!({"state": "out"})),
+        {"step": "kept", "minutes_day": 70, "judged": {"verdict": "adopt", "on": "2026-12-01"}}]});
+    w.file(LIST, &rows.to_string());
+    w.file("specs/closed/standalone-tasks/S8.md", "done\n");
+    w.commit("the verdicts");
+    let look = w.look("2026-12-26T09:00:00Z");
+    assert_eq!(look["past"], json!({refused::NAME: 0}));
+    let said = line(&look);
+    assert!(said.contains("steps-refused-a-day-on 2.0 (past its limit)"));
+    assert!(said.contains("steps-refused 3 (25 min a day, the first since 2026-12-24)"));
+    let page = w.page("2026-12-26T09:00:00Z");
+    assert!(page.contains("- format: 19.0 min, refused 2026-12-24; S8, which is closed - OVER A DAY\n- sweep: 5.0 min, refused 2026-12-25; S7\n- old: 1.0 min, refused 2026-12-24; no task named - OVER A DAY\n"), "{page}");
+    assert!(page.contains("A look: 2.0 now"), "{page}");
+    // none refused, and no list at all
+    w.file(LIST, "{\"steps\": []}");
+    w.commit("all taken out");
+    let look = w.look("2026-12-26T13:00:00Z");
+    assert_eq!(look["past"], json!({}));
+    assert!(line(&look).contains("steps-refused 0 (0 min a day)"));
+    assert_eq!(refused::read(None, 0.0), Value::Null);
+    let row = json!({"mends": {"S1": {"figure": refused::NAME, "before": 1.0, "after": 1.0}}});
+    assert!(mends::said(&row, "S1").contains("a look"));
 }

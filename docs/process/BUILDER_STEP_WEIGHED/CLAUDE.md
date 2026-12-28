@@ -24,6 +24,10 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
   taken unread for under an hour (`TRIES` readers of 25 minutes).
 - `verdict_files_itself`: `make builder-step-judged` puts the verdict on `staging`'s row in a commit of its own, and no answers of a fix by
   hand are asked for it. A verdict on answers changed since is refused. A row not yet on `staging` takes it in the tree that holds the row.
+- `refused_taken_out_next`: a refusal filed by `make builder-step-judged` puts the task its row names at the head of the priority's list, behind the
+  names the GM called a priority that head it and the removals whose refused rows take more minutes a day. A row that names no open task is said, and the
+  same command asked again places the one named since. `make pace` counts the refused steps that still run, their minutes a day and since when; one
+  that runs on a day after its verdict is past the limit.
 - `own_page_told`: a change that itself asks more of builders than the rows say is told so in its builder's tree, by the size check, which
   runs there already: a page taken past its row by its bytes, with how much to cut, or by a command it names; a new page
   with no row; a step of the two commands with no row; a command the brief names, or a file it points to, that its row lacks. It is a note: nothing turns red and no verdict is waited

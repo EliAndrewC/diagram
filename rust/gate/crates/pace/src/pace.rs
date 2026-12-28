@@ -6,7 +6,7 @@
 // might overfit to that same 4-line change"). It reads what is written down already: the log of finished tasks ([`finished`]), their commits
 // and the crates' manifests ([`crates`]), the build lines ([`lines`]) and the session's turns ([`turns`]). Each task's figures ([`figures`])
 // are held to the limits of `.settings/pace.json` ([`limits`]), and so are the turns, promotion's two ([`promotion`])
-// and the crates whose tests grew slow ([`slower`]), which are of no task but of the whole look ([`whole`]).
+// the crates whose tests grew slow ([`slower`]) and the refused steps that still run ([`refused`]), which are of no task but of the whole look ([`whole`]).
 //
 // A look that the lane's runner started (`make pace KEEP=1`) is a row of `l7r-lane/pace.jsonl`, held to the settings of `develop`; any other call
 // prints its figures and keeps nothing ([`settings`]): a builder's own once cut a look short and set it against its tree's old list of steps.
@@ -39,6 +39,7 @@ pub mod mends;
 pub mod minutes;
 pub mod page;
 pub mod promotion;
+pub mod refused;
 pub mod settings;
 pub mod slower;
 pub mod small;
@@ -110,11 +111,12 @@ pub fn page_of(common: &Path, utc: &str) -> PathBuf {
 }
 
 // The figures of the whole look, which no task has.
-const WHOLE: [&str; 4] = [
+const WHOLE: [&str; 5] = [
     turns::NAME,
     promotion::COMPILE,
     promotion::WAIT,
     slower::NAME,
+    refused::NAME,
 ];
 
 // The figure `name` of the whole look `row`, where it is one and the look has it.
@@ -124,6 +126,8 @@ pub fn whole(row: &Value, name: &str) -> Option<f64> {
         row["turns"]["rate"].as_f64()
     } else if name == slower::NAME {
         row["tests"]["slower"].as_f64()
+    } else if name == refused::NAME {
+        row["refused"]["old"].as_f64()
     } else {
         row["promotion"][name].as_f64()
     }
@@ -248,6 +252,7 @@ fn look(
     // the day whose builds tell what is usual of a crate (`usual.rs`)
     let day = (since - lines::BACK_S, since);
     row["load"] = json!(machine_load::beside(&place.common, day, (since, now)));
+    row["refused"] = refused::read(walk::listed(settings).ok().as_deref(), now);
     row["past"] = json!(past_in(&row, limits));
     row["walk"] = walk;
     let asked: Vec<String> = walk::asked(&row).map(str::to_owned).collect();
@@ -376,6 +381,9 @@ fn line(row: &Value) -> String {
         let _ = write!(out, "  sized-by-tests-too {by_tests}");
     }
     if let Some(said) = promotion::said(row) {
+        let _ = write!(out, "  {said}");
+    }
+    if let Some(said) = refused::line(row) {
         let _ = write!(out, "  {said}");
     }
     if let Some(said) = walk::line(row) {

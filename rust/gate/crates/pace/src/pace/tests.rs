@@ -19,7 +19,8 @@ use super::minutes::{AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, REFUSED, REVIEW}
 use super::promotion::{COMPILE, WAIT as TO_DEVELOP};
 use super::settings::Settings;
 use super::{
-    cli, finished, git, keep, limits, line, lines, page_of, rows, run, slower, turns, Place,
+    cli, finished, git, keep, limits, line, lines, page_of, refused, rows, run, slower, turns,
+    Place,
 };
 
 mod before_tests;
@@ -62,6 +63,7 @@ const LIMITS: &[(&str, f64)] = &[
     (COMPILE, 1.4),
     (TO_DEVELOP, 15.0),
     (slower::NAME, 0.0),
+    (refused::NAME, 0.0),
 ];
 
 fn time(utc: &str) -> f64 {

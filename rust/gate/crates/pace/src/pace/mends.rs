@@ -17,7 +17,7 @@ use super::answers::is_id;
 use super::figures::EACH;
 use super::limits::Limit;
 use super::minutes;
-use super::{promotion, slower, turns};
+use super::{promotion, refused, slower, turns};
 
 // The looks after a task is closed that its figure is judged by: a day of them.
 // PROCESS: GUESS
@@ -45,6 +45,9 @@ pub fn of(row: &Value, figure: &str) -> Option<(f64, f64)> {
     }
     if figure == slower::NAME {
         return Some((row["tests"]["slower"].as_f64()?, 1.0));
+    }
+    if figure == refused::NAME {
+        return Some((row["refused"]["old"].as_f64()?, 1.0));
     }
     if let Some(changes) = promotion::over(figure) {
         let (each, n) = (&row["promotion"][figure], &row["promotion"][changes]);
@@ -166,7 +169,7 @@ pub fn said(row: &Value, task: &str) -> String {
         "an hour"
     } else if promotion::over(figure).is_some() {
         "a change"
-    } else if figure == slower::NAME {
+    } else if figure == slower::NAME || figure == refused::NAME {
         "a look"
     } else {
         "a task"

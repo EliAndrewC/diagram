@@ -10,6 +10,7 @@ use l7r_gate_checks::checks::builder_steps::readers::{
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::record::repo::utc_now;
 use l7r_gate_land_filing::step_judged;
+use l7r_lane::pool_hold::run::{standing_priority, write_priority};
 use l7r_lane::tiers::{set, By, RUN_DISPATCH};
 
 use super::{World, DEVELOP, STAGING};
@@ -94,5 +95,40 @@ fn a_row_is_promoted_while_its_reader_works_and_its_verdict_follows() {
     assert_eq!(
         held(&w.root, DEVELOP, "one", &key).as_deref(),
         Some("adopt")
+    );
+}
+
+// Would catch a refusal that is filed and leaves the task that takes the step out where it was in the queue.
+// Asserts BUILDER_STEP_WEIGHED.refused_taken_out_next
+#[test]
+fn a_refused_step_s_task_is_next_in_the_queue() {
+    let w = World::new("flow-step-refused");
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    let text = "{\"steps\": [{\"step\": \"one\", \"minutes_day\": 2, \"task\": \"S901\"}]}\n";
+    put(&lane, PATH, text);
+    for id in ["S901", "S902"] {
+        let task = format!("---\nid: {id}\ntitle: a task\ntype: Tooling\nkind: local/tooling\nresearch: rendering\n---\n\n### {id} (why)\n");
+        put(
+            &lane,
+            &format!("specs/open/standalone-tasks/{id}.md"),
+            &task,
+        );
+    }
+    git(&lane, &["add", "-A"]);
+    git(&lane, &["commit", "-qm", "900: a row and its task"]);
+    git(&lane, &["update-ref", STAGING, "HEAD"]);
+    let speed_up = "standalone S902".to_owned();
+    write_priority(&w.common, &[speed_up.clone()], &utc_now()).unwrap();
+    let key = readers::key_of(text, "one").unwrap();
+    let words = ["one", "refuse", "r1", &*key].map(str::to_owned);
+    let said = step_judged::cli(&w.coordinator, &words);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let list = standing_priority(&w.common);
+    assert_eq!(
+        list,
+        ["standalone S901".to_owned(), speed_up],
+        "{}",
+        said.stdout
     );
 }

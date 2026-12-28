@@ -331,7 +331,7 @@ fn took(read: &[Value], of: &Walked<'_>) -> BTreeMap<String, Took> {
 }
 
 // The rows of the steps' list that the log has names for.
-fn listed(from: Settings<'_>) -> Result<Vec<Value>, String> {
+pub(super) fn listed(from: Settings<'_>) -> Result<Vec<Value>, String> {
     let said = from.text(LIST)?;
     let whole: Value = serde_json::from_str(&said).map_err(|e| format!("{LIST}: {e}"))?;
     let rows = whole["steps"].as_array().cloned();

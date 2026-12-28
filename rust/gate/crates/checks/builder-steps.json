@@ -872,6 +872,7 @@
       "should": 0.01,
       "should_sum": "the changed paths, held already, and one task's type read 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: GUESS, no line of the log is its own)",
       "takes": 0.01,
+      "task": "S2276",
       "judged": {
         "verdict": "refuse",
         "by": "aad5ff0aedb6bcd6e",
@@ -916,6 +917,7 @@
       "should": 0.01,
       "should_sum": "the message, held already, and one task's type read 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: GUESS, no line of the log is its own)",
       "takes": 0.01,
+      "task": "S2276",
       "judged": {
         "verdict": "refuse",
         "by": "aad5ff0aedb6bcd6e",
@@ -938,6 +940,7 @@
       "should": 0.01,
       "should_sum": "the task's rows of the review ledger read 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: GUESS, no line of the log is its own)",
       "takes": 0.01,
+      "task": "S2276",
       "judged": {
         "verdict": "refuse",
         "by": "aad5ff0aedb6bcd6e",
@@ -960,6 +963,7 @@
       "should": 0.01,
       "should_sum": "one setting read 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: GUESS, no line of the log is its own)",
       "takes": 0.01,
+      "task": "S2276",
       "judged": {
         "verdict": "refuse",
         "by": "aad5ff0aedb6bcd6e",
@@ -1297,16 +1301,17 @@
         "wait-reply"
       ],
       "bytes": 14810,
+      "readings": [
+        "builder-brief",
+        "comment-form-fix"
+      ],
+      "task": "S2279",
       "judged": {
         "verdict": "refuse",
         "by": "aa91762c383ebd0bc",
         "on": "2026-12-28",
         "key": "3feed5272b90c42b"
-      },
-      "readings": [
-        "builder-brief",
-        "comment-form-fix"
-      ]
+      }
     },
     {
       "step": "read: docs/instructions/builder/common-end.md",
@@ -1328,6 +1333,7 @@
         "task-add"
       ],
       "bytes": 7397,
+      "task": "S2279",
       "judged": {
         "verdict": "refuse",
         "by": "aa91762c383ebd0bc",
@@ -1357,6 +1363,7 @@
         "wait-reply"
       ],
       "bytes": 5376,
+      "task": "S2279",
       "judged": {
         "verdict": "refuse",
         "by": "aa91762c383ebd0bc",
@@ -1381,6 +1388,7 @@
         "task-add"
       ],
       "bytes": 3738,
+      "task": "S2279",
       "judged": {
         "verdict": "refuse",
         "by": "aa91762c383ebd0bc",
@@ -1402,6 +1410,7 @@
       "logged": [],
       "commands": [],
       "bytes": 1611,
+      "task": "S2279",
       "judged": {
         "verdict": "refuse",
         "by": "aa91762c383ebd0bc",
@@ -1427,6 +1436,7 @@
         "crate-checks"
       ],
       "bytes": 1144,
+      "task": "S2279",
       "judged": {
         "verdict": "refuse",
         "by": "aa91762c383ebd0bc",
@@ -1455,6 +1465,7 @@
         "tier-review"
       ],
       "bytes": 6401,
+      "task": "S2279",
       "judged": {
         "verdict": "refuse",
         "by": "aa91762c383ebd0bc",
@@ -1481,6 +1492,7 @@
         "task-add"
       ],
       "bytes": 7178,
+      "task": "S2279",
       "judged": {
         "verdict": "refuse",
         "by": "aa91762c383ebd0bc",
@@ -1504,6 +1516,7 @@
         "builder-brief"
       ],
       "bytes": 1904,
+      "task": "S2279",
       "judged": {
         "verdict": "refuse",
         "by": "aa91762c383ebd0bc",
@@ -1582,6 +1595,7 @@
       "should": 2.5,
       "should_sum": "what 74 suites were last green on compared 0.1, the guard built 1.8, one changed guard's suite of some 100 starts 0.6 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
       "takes": 9.9,
+      "task": "S2279",
       "judged": {
         "verdict": "refuse",
         "by": "a57186d92c607c715",
@@ -1687,6 +1701,7 @@
       "should": 2.6,
       "should_sum": "a start 0.1, the guard built 1.8, one suite of some 100 starts 0.6, its wordings compared 0.1 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
       "takes": 20.3,
+      "task": "S2462",
       "judged": {
         "verdict": "refuse",
         "by": "a57186d92c607c715",
@@ -1796,6 +1811,7 @@
       "should": 0.12,
       "should_sum": "make and a start 0.11, two settings files read 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
       "takes": 0.78,
+      "task": "S2279",
       "judged": {
         "verdict": "refuse",
         "by": "a57186d92c607c715",
@@ -1822,7 +1838,7 @@
       "should": 0.3,
       "should_sum": "make and a start 0.12, 620 open tasks of 2.6 MB read 0.1, the ends of the pool's and the lane's logs 0.08 (GUESS from measured parts, S2311, 2026-12-28; takes: by hand, at a load of 39)",
       "takes": 7.4,
-      "task": "S1002",
+      "task": "S2279",
       "judged": {
         "verdict": "refuse",
         "by": "a57186d92c607c715",

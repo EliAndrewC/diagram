@@ -19,6 +19,7 @@ l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_review_ledger = { path = "../review_ledger" }
 l7r_gate_task_add = { path = "../task_add" }
 l7r_gate_task_base = { path = "../task_base" }
+l7r_gate_task_brief = { path = "../task_brief" }
 l7r_gate_task_tick = { path = "../task_tick" }
 l7r_text = { path = "../../../guard/shared/text" }
 l7r_os = { path = "../../../guard/shared/os" }

@@ -5,6 +5,8 @@
 // A row whose answers `staging` does not hold is one still on its way in the caller's tree. With no `KEY` its verdict is written there, to
 // go in with the row; with one, which is the lane's runner's way, it is refused, since the answers it was given on are gone.
 // PROCESS: BUILDER_STEP_WEIGHED.verdict_files_itself
+//
+// A refusal, filed now or before, also puts the task that takes the step out next ([`removal`]).
 
 use std::path::Path;
 
@@ -16,6 +18,8 @@ use l7r_gate_land_base::scratch_tree;
 use super::branches::STAGING;
 use super::file_staged::file_rows;
 use super::unfinished::git;
+
+mod removal;
 
 // What each such commit's subject opens with.
 pub const SUBJECT: &str = "builder-steps: ";
@@ -55,6 +59,10 @@ pub fn cli(tree: &Path, words: &[String]) -> Reply {
         key.clone()
     };
     match filed(tree, (step, &key), (verdict, by)) {
+        Ok(said) if verdict == "refuse" => {
+            let now = git_show(tree, STAGING, PATH).unwrap_or_default();
+            reply(0, &(said + &removal::placed(tree, &now, step, &utc_now())))
+        }
         Ok(said) => reply(0, &said),
         Err(why) => reply(1, &why),
     }

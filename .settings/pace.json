@@ -115,6 +115,13 @@
     "reason": "no crate's tests need double in a week. The two bars are S968's (GUESSES), replayed over the 132 looks of 2026-12-02 to 2026-12-26: they name the reviews crate (9.8 s to 484.5 s) at each of 15 looks from the day it began, and another crate at 3 (measured 2026-12-26, promotion's kept logs)"
   },
   {
+    "name": "steps-refused-a-day-on",
+    "says": "Steps that every builder pays for though their reader refused them, still in the list of steps a day after the verdict",
+    "needs": "none",
+    "limit": 0,
+    "reason": "a refused step's task goes to the head of the queue as the verdict is filed, so a day is enough to take the step out (a GUESS). 26 stood on 2026-12-28 with nobody told, until the GM asked after them"
+  },
+  {
     "name": "work-min-to-10",
     "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of 1 to 10 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, those under a measurements/ directory left out, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
     "needs": "about 3",

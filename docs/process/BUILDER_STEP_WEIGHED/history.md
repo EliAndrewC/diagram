@@ -1,3 +1,16 @@
+## 2026-12-28: a refused step is taken out next (S2445)
+
+- **Weighed**: a further attempt after S2256 and S2438, not enough because nothing enforced the rule: S2256 left the removals to seven tasks that no list
+  held first, and S2438 files a task put first only for a step its own reader refused once `develop` held it. The GM, 2026-12-28: "Removing whole steps
+  if they are not needed was supposed to be paet of what youdid overnight!"
+- **Taken**: `refused_taken_out_next`. The place is given by the command that files the verdict, through `make prioritize`'s own code, so that waits are
+  pulled and holds lifted as there. The count is a figure of the four-hourly look with a limit of 0, so that a reader answers it and a report names it.
+- **Taken**: `task` of each refused row is the one that takes the step out; `make builder-next` named its speed-up, S1002, and names S2279.
+- **Rejected**: ahead of all, the GM's own named tasks too: his word goes first.
+- **Rejected**: a removal that is held put first with the others: a hold has a reason of its own.
+- **Rejected**: the verdict refused where the row names no task: a reader's verdict would be lost, and the row read again.
+- **Reopens**: a refused step still run two days after its verdict with its task at the head of the list.
+
 ## 2026-12-28: a row is read as it lands, and its verdict files itself (S2438)
 
 - **Weighed**: a further attempt after S1904, S2208, not enough because nothing enforced the rule before promotion's red: the one was refused, the

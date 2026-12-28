@@ -45,6 +45,11 @@ One is of the crates' tests: `crates-tests-slower` counts those whose tests take
 landing began it (question 4, over that crate's files) and which test holds the time: the page names the slowest where the run did, else
 `l7r-lane/attempts/check-*.log`. A test that waits in real time is the cause to file, and so is work repeated for every test.
 
+<!-- PROCESS: BUILDER_STEP_WEIGHED.refused_taken_out_next -->
+`steps-refused-a-day-on` counts steps that a reader refused and builders still run. Ask only of those marked OVER A DAY, and answer once for all: an
+open task that is to take the step out and has not moved, `NOTE <id>`; none named, or a closed one, the task that takes it out, or that has a row put right
+whose step is gone, `TASK <id>`.
+
 A figure that worsens down the line is first divided by what came in: a longer promotion that holds more changes is no finding. Call no change
 good for one stage before you have looked at the whole way, from a task's start to `develop`, and at the finished tasks an hour, which the page gives beside
 promotion's figures. Never answer one of those with builders made slower or fewer changes let through.

@@ -47,7 +47,7 @@ The author does not. The lane's runner starts the `builder-step-check` agent on 
 nobody was asked. Changing an answer afterward asks for a new verdict.
 
 A step that stood before the list is judged the same way, with its measured minutes and reds beside the row. Refused, it runs on until a
-task of its own takes it out or moves it, and the row's `approved` names that task.
+task of its own takes it out or moves it. The row's `task` names that task, and the verdict's command puts it next (`refused_taken_out_next`).
 
 ## What holds it
 
