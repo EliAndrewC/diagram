@@ -1699,6 +1699,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
       "name": "S2465"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/looks.jsonl",
+      "name": "S2623"
     }
   ],
   "rules": [
