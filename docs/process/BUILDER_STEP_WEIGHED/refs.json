@@ -322,6 +322,7 @@
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
+    "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/history/03.md",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history/01.md",
@@ -410,6 +411,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "map-data/CLAUDE.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -510,6 +515,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2532"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2533"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -837,7 +846,15 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "docs/instructions/builder/common.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "docs/instructions/builder/fix.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/measurements/flow-test-share.sh"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -1002,6 +1019,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2532"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2533"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",

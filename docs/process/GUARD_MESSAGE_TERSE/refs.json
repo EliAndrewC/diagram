@@ -14,10 +14,6 @@
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.why_by_ident -->"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->"
-    },
-    {
       "file": "docs/instructions/builder/fixup.md",
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->"
     },
@@ -52,6 +48,10 @@
     {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.list_capped -->"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->"
     },
     {
       "file": "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs",
@@ -161,7 +161,6 @@
   "named_by": [
     ".claude/agents/message-check.md",
     ".tooling/logs/review-ledger/2026-12-31.md",
-    "docs/instructions/builder/common.md",
     "docs/instructions/builder/fixup.md",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/why.md",
@@ -687,10 +686,6 @@
       "rule": "GUARD_MESSAGE_TERSE.why_by_ident"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "GUARD_MESSAGE_TERSE.review_owed"
-    },
-    {
       "file": "docs/instructions/builder/fixup.md",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
     },
@@ -777,6 +772,10 @@
     {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "rust/guard/guide/04-writing-a-guard.md",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
     },
     {
       "file": "rust/guard/run_state/src/guards/blocked_fetch_hooks.rs",

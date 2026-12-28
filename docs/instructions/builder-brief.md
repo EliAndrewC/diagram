@@ -6,7 +6,7 @@ instead, as its brief's `Read` line names it (472 T22: on 2026-12-01 247 of 249 
 
 | file | holds |
 |---|---|
-| `builder/common.md` | what every builder holds to: the stop point, the two tiers of checks, foreground waits, guard messages, the plan read, scratch names |
+| `builder/common.md` | what every builder holds to: the stop point, the two tiers of checks, foreground waits, the plan read |
 | `builder/fix.md` | the `fix` kind |
 | `builder/light.md` | beside the kind's file, for a brief that says `LIGHT TREE`: what may change there, and where the task goes when it needs code |
 | `builder/measurement.md` | the `measurement` kind: no source, the record, its hand-in's account and when it hands in |

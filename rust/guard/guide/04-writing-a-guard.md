@@ -90,6 +90,11 @@ a command run by hand prints every item; a repeat unchanged is one line
 (`l7r_base::once`); the history behind a rule goes in the code's comment, not the reader's message; a word the message only names
 (a spelling it corrected) goes in a code span, since the record keeps the text and the push's house-style delta check reads it.
 
+<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->
+**A builder runs a changed guard's suite once, its code and words final** (470 T09): `make guard-messages SUITE=<guard>`. A message added or
+changed gets a suite case that renders it, or nothing holds it. A wording named as new is no red and is reviewed at validation (S2277): a
+builder dispatches no `message-check` and records no verdict.
+
 **What a guard costs is what its caller waits** (the GM, 2026-12-23, RN-243): a hook holds up every call it matches, so its time is all
 waited on; what it starts in the background runs beside the work. Where a guard's reason or audit entry states time - what it costs or
 what it saves - it says which of the two each figure is, or that it was not measured, and never adds them.

@@ -27,3 +27,8 @@ WHERE THE RECORD GOES (503 T68): `measurements/<YYYY-MM-DD>/<name>/` of what it 
 A measurement's DECISION ENTRY (474 T31): each record it saves is named, by its path, in the `history.md` of the decision it was made for,
 `docs/process/process-decisions.md` or `docs/process/audits/` in the same commit; a feature's as `F451/measurements/...`. The push
 refuses a record no entry names (474 T15).
+
+<!-- PROCESS: WHO_MAY_WRITE_WHERE.builder_confined -->
+LARGE SCRATCH, 1 GB or more in all (a GUESS; one clone is 0.44 GB, so a replay's trees), goes on `/diagram`'s own disk, never `/tmp`:
+`/diagram/.git/l7r-tmp-kept/builders/<feature>-t<n>-*` (`standalone-s<n>-*`). Make copies there by `git clone --shared`, and run git only
+inside one: elsewhere there it acts on `/diagram`'s own repository. Delete each once its figure is written: the sweep takes it only after 3 days (S1827).

@@ -10,8 +10,8 @@
   ],
   "enforcement": [
     {
-      "kind": "checklist",
-      "what": "docs/instructions/builder/common.md, THE FLOW TEST, asks every builder for the case"
+      "kind": "tool",
+      "what": "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs, in make builder-checks, tells a builder that changed a step of the lane and no flow case"
     }
   ],
   "self_assessment": [

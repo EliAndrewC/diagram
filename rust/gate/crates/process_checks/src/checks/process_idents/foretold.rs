@@ -57,6 +57,29 @@ pub(super) fn notice(root: &Path, changed: &[String]) -> String {
     l7r_os::held::held(|| told_of(root, changed, &hold))
 }
 
+// The crates that hold the lane's steps, by how their folders open.
+const STEPS: [&str; 3] = [
+    "rust/gate/crates/land",
+    "rust/gate/crates/lane",
+    "rust/gate/crates/task_tick/",
+];
+const FLOW: &str = "rust/gate/crates/lane_flow/src/flow/";
+
+// The line for a change of the lane's steps that changes no case of the flow test: told, since a rename or a split owes none and only its
+// builder can say so. "" for any other change.
+// PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow
+pub(super) fn flow_note(changed: &[String]) -> String {
+    let rust = |f: &&String| f.ends_with(".rs");
+    let test = |f: &str| f.contains("/tests/") || f.ends_with("tests.rs");
+    let step = |f: &String| STEPS.iter().any(|s| f.starts_with(s)) && !test(f);
+    if changed.iter().filter(rust).any(|f| f.starts_with(FLOW))
+        || !changed.iter().filter(rust).any(step)
+    {
+        return String::new();
+    }
+    format!("check-process-idents: not refused: a step of the lane changed and no case of the flow test: extend or add the one it alters in this commit ({FLOW}CLAUDE.md says which); a change no case could show owes none\n")
+}
+
 // [`notice`]'s lines for the tree `hold` says is held.
 fn told_of(root: &Path, changed: &[String], hold: &builder_pool::Tree) -> String {
     let dirs = capture::features(root);
@@ -94,5 +117,7 @@ fn told_of(root: &Path, changed: &[String], hold: &builder_pool::Tree) -> String
     // past the builder's review tier no section is written
     let planned = l7r_lane_facts::knobs::review_tier_at(root).at_builder();
     let size = Some(size_note(root, said)).filter(|s| planned && !s.is_empty());
-    size.map_or_else(String::new, |s| format!("check-process-idents: {s}\n")) + &told
+    size.map_or_else(String::new, |s| format!("check-process-idents: {s}\n"))
+        + &told
+        + &flow_note(changed)
 }

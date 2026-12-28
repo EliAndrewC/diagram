@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->"
-    },
-    {
       "file": "rust/gate/crates/land_filing/CLAUDE.md",
       "citation": "<!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->"
     },
@@ -32,12 +28,17 @@
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests.rs",
       "citation": "// PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs",
+      "citation": "// PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
     }
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
-    "docs/instructions/builder/common.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
@@ -48,13 +49,11 @@
     "rust/gate/crates/land_run/CLAUDE.md",
     "rust/gate/crates/lane_flow/src/flow.rs",
     "rust/gate/crates/lane_flow/src/flow/CLAUDE.md",
-    "rust/gate/crates/lane_flow/src/flow/tests.rs"
+    "rust/gate/crates/lane_flow/src/flow/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/foretold.rs"
   ],
   "names": [
-    {
-      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/CLAUDE.md",
-      "name": "docs/instructions/builder/common.md"
-    },
     {
       "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/CLAUDE.md",
       "name": "rust/gate/crates/lane_flow/src/flow"
@@ -62,6 +61,10 @@
     {
       "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
       "name": "S49"
+    },
+    {
+      "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
+      "name": "S2533"
     },
     {
       "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
@@ -89,11 +92,11 @@
     },
     {
       "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/ident.json",
-      "name": "docs/instructions/builder/common.md"
+      "name": "rust/gate/crates/lane_flow/src/flow/tests"
     },
     {
       "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/ident.json",
-      "name": "rust/gate/crates/lane_flow/src/flow/tests"
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs"
     },
     {
       "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/measurements/flow-test-share.sh",
@@ -109,10 +112,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
-    },
     {
       "file": "rust/gate/crates/land_filing/CLAUDE.md",
       "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
@@ -140,6 +139,14 @@
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests.rs",
       "rule": "FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs",
+      "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/foretold.rs",
+      "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
     }
   ]
 }

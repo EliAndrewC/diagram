@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->"
-    },
-    {
       "file": "docs/instructions/page-session-rules.md",
       "citation": "<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->"
     },
@@ -56,7 +52,6 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-108.md",
-    "docs/instructions/builder/common.md",
     "docs/instructions/page-session-rules.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
@@ -149,10 +144,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "HOST_REPO_NO_GIT_WRITES.git_write_refused"
-    },
     {
       "file": "docs/instructions/page-session-rules.md",
       "rule": "HOST_REPO_NO_GIT_WRITES.git_write_refused"

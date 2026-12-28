@@ -104,3 +104,16 @@
   (`measurements/2026-12-28/s2528-tests-row/results.md`). The step stays a builder's: 251 red test lines in 99 tasks that day.
 - **Rejected**: the 27 ms a test of the middle crate. What the cheapest crate's take, 17, is nearer to what a test should.
 - **Reopens**: the row refused again, or put back to older words.
+
+## 2026-12-28: the page of every builder holds only what every builder needs and nothing tells (S2533)
+
+- **Weighed**: a further attempt after S2279, not enough because other: it took out the light tree's and the repair's rules and left four passages that only some
+  builders need, beside rules a guard or the brief says. Its row counted guards' refusals, which are faults a command did tell. **The cause**: a rule was written
+  into the one page all builders read each time, whether or not a command or a page nearer the work could say it.
+- **Taken**: by `row_judged`, unchanged: the page goes from 9,801 bytes to 7,754. The flow test is told by `make builder-checks`, a guard's suite stands in the
+  guards' guide, large scratch in `measurement.md`, and what each research label is in `map-data/CLAUDE.md`.
+- **Taken**: the row counts what rests on the page alone, the wait for a check: `measurements/2026-12-28/s2533-waits-kept/`.
+- **Rejected**: the passages in the folders' `CLAUDE.md` alone. Those come only with a file opened by `Read`, and many builders read by `cat`.
+- **Rejected**: the labels in the brief of a task that draws, as the reader named it. Seven tests of the briefs went red with them, blocks past 2,000 characters.
+- **Rejected**: the page taken out whole. Nothing refuses a wait asked in another way before it is cut.
+- **Reopens**: a rule moved off the page and broken twice in a week, or a reader's refusal of the row as it stands now.

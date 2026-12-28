@@ -30,7 +30,7 @@
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->"
     },
     {
-      "file": "docs/instructions/builder/common.md",
+      "file": "docs/instructions/builder/measurement.md",
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.builder_confined -->"
     },
     {
@@ -135,7 +135,7 @@
     ".tooling/logs/review-ledger/2026-12-149.md",
     ".tooling/logs/review-ledger/2026-12-45.md",
     "docs/instructions/builder-brief.md",
-    "docs/instructions/builder/common.md",
+    "docs/instructions/builder/measurement.md",
     "docs/process/BUILDER_CONTEXT_CAP/history/02.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -585,7 +585,7 @@
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "docs/instructions/builder/common.md",
+      "file": "docs/instructions/builder/measurement.md",
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {

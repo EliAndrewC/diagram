@@ -45,3 +45,11 @@
   counting them among D1's long runs. 477 T693 stood in for a builder's program, and later cases for the
   others a runner starts, a brief's among them (511 T23). No reason is recorded.
 - **Reopens**: the first entry's trigger, a fault that a stand-in hid.
+
+## Told by the builder's checks, to whom it concerns (2026-12-28, S2533)
+
+- **Weighed**: a further attempt after 486 D1 and T17, not enough because nothing enforced the rule: 136 of 320 commits that changed the steps had a case.
+  **The cause**: a line that every builder reads before its work, most of them on nothing of the lane.
+- **Taken**: `make builder-checks` tells it where a step changed and no case did, by `lane_change_extends_flow`, reworded.
+- **Rejected**: a refusal. A rename or a crate split owes no case, and only its builder can say so.
+- **Reopens**: under 1 in 3 of such commits with a case.

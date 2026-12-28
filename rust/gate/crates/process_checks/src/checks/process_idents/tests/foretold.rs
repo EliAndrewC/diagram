@@ -130,3 +130,33 @@ fn a_standalone_task_is_told_from_its_own_file_and_those_it_names() {
         assert!(out.stdout.contains(wants), "{wants}: {}", out.stdout);
     }
 }
+
+// Would catch a builder who changed a step of the lane told nothing of the flow test, or one told of it whose change has its case, touches
+// tests or documents alone, or is of no step.
+// Asserts FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow.
+#[test]
+fn a_changed_step_of_the_lane_with_no_flow_case_is_told_of_it() {
+    let step = "rust/gate/crates/land_carry/src/carry.rs";
+    let told = |changed: &[&str]| {
+        let changed: Vec<String> = changed.iter().map(|f| (*f).to_owned()).collect();
+        super::super::foretold::flow_note(&changed)
+    };
+    for one in [
+        step,
+        "rust/gate/crates/lane_tier/src/snapshot.rs",
+        "rust/gate/crates/task_tick/src/tick.rs",
+    ] {
+        assert!(told(&[one]).contains("no case of the flow test"), "{one}");
+    }
+    let case = "rust/gate/crates/lane_flow/src/flow/tests/eject.rs";
+    for none in [
+        vec![step, case],
+        vec!["rust/gate/crates/land_carry/src/carry/tests.rs"],
+        vec!["rust/gate/crates/lane_tier/src/snapshot/tests/order.rs"],
+        vec!["rust/gate/crates/lane/CLAUDE.md"],
+        vec!["rust/gate/crates/plan/src/plan.rs"],
+        vec![],
+    ] {
+        assert_eq!(told(&none), "", "{none:?}");
+    }
+}

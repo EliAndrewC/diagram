@@ -143,6 +143,10 @@ change to it is proposed.
 [`docs/process/LEGACY_MAPS_FROZEN/`](../docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md) before you touch or convert one.
 A cohort of seeds is a stronger test than one map, and a seed that passed before your change and fails after it is a REGRESSION.
 
+**Every rendering decision is labeled at its point of change**: historically accurate, deliberate deviation, map drawing convention, guess
+(searched, silent) or unresearched. An unlabeled guess is the one failure; a `GUESS` or `UNRESEARCHED` number is a knob, never a target to
+defend.
+
 **A fix that FAILED is recorded at the point of change** (a comment beside the code it concerns), so
 a later session does not re-try it. **Before you build on a property of the engine, check whether anyone DECIDED it**
 (`TASK_APPROACH_ANSWERED.property_traced`); a decision left open
