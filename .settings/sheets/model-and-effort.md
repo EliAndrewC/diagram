@@ -30,7 +30,7 @@ move alone: lower beside something plainly worse is a trade, written with both f
 
    | kind | before | worse when | why |
    |---|---|---|---|
-   | a bug that broke what others rely on, found after landing | not told apart in the 175 below | 1 more of a hundred tasks; every case is read | nothing caught it |
+   | a bug that broke what others rely on, found after landing | of 40 of those below, read, none severe: under 1.6% (S2560) | 1 more of a hundred tasks; every case is read | nothing caught it |
    | any other bug filed after | 175 with the kind above, 23% | 5 more of a hundred | it costs a task |
    | a red that found broken behavior | 13 with the kind below, 1.7% | 2 more of a hundred | caught in time, but others waited |
    | a red mended in the test or the paperwork | in the 13 above | 5 more of a hundred | a short repair |
@@ -73,7 +73,7 @@ Looked at and left off: `builders` and `compiler-places`, which move the minutes
 | 2026-09 to 11 | checks on Sonnet, and Opus at medium | before the checklists, older Sonnets | most missed known faults: `docs/process/feature-work/part-2.md`, "Models tried" |
 | 2026-12-28, S2582 | checks on Sonnet 5.6 | with checklists; one to eight cases a check | plan review passed 9 of 9; the step check refused a sound page in 5 of 6; the note check missed one item in 3 of 4 |
 | 2026-12-28, S2625 | the step check on Sonnet again, its words mended | a program weighs the figures first; 15 steps | one verdict a step in 6 of 6 runs, as Opus gave: better words did it |
-| 2026-12-28 on, S2548 | builders, low against medium | by turns some two hours, then low for all but repairs | open: S2560 |
+| 2026-12-28 on, S2548 | builders, low against medium | by turns some two hours, then low for all but repairs; 78 tasks on low against 776 before | 24% less in price at the same sizes, no trouble shown to be worse: low stands (S2560); bugs found late: S2723 |
 | 2026-12-28 on, S2596 | small tooling changes on Sonnet | by turns; Sonnet at medium, the other arm mostly at low since the cut-over | open: S2606 |
 | 2026-12-28 on, S2609 | plan review on Sonnet | ahead of its trial; one in ten read on Opus too | open: S2645 |
 

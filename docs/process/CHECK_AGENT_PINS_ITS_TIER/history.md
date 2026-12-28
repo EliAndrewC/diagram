@@ -128,3 +128,12 @@
 - **Rejected**: the diff rebuilt from the recorded transcript; the commit holds it whole, with what code was written after.
 - **Rejected**: the closed task file as the section: it is written after the review and can name what the review found.
 - **Reopens**: a trial that fixes a case by hand, or throws runs out for a wrong setup.
+
+## Low effort read at 78 finished tasks (2026-12-28, S2560, `judged_by_sheet`)
+
+- **Weighed**: low kept, back to by turns, or medium for a kind of work. At the same sizes a task costs 23.7% less than before (15.2% to 30.6%), and of the
+  15 tasks in trouble each was read: one red of broken behavior, caught in time, and one bug of a task's own, never seen to happen.
+- **Taken**: low stays, and no kind of work is given medium: none has enough tasks on low to say so.
+- **Rejected**: the default of `builder-effort` set to low now: bugs found after a day are not in yet. S2723 sets it.
+- **Reopens**: a severe fault of a low task's own making, or S2723's look.
+- **Measurements**: `measurements/2026-12-28/s2560-low-first-look/results.md`.
