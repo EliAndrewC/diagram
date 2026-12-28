@@ -452,6 +452,7 @@
     "docs/process/ONE_AGENT_PER_JOB/ident.json",
     "docs/process/ONE_AGENT_PER_JOB/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2583-reviews-by-type/tables.txt",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c7.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c4.md",
@@ -2774,6 +2775,10 @@
     {
       "file": "docs/process/LANE_AGENT_ENDED_BY_RUNNER/CLAUDE.md",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2583-reviews-by-type/tables.txt",
+      "rule": "POOL_TREES_KEPT_BUSY.next_named"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c7.md",

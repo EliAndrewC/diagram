@@ -1,3 +1,16 @@
+## What each type of task should get in reviews: put to the GM as four changes (2026-12-28, S2583)
+
+- **Weighed**: the reviews that each type and sort of task gets, by their price beside the building's and by what 80 of them, read by hand, changed.
+  Before landing they are 39.4 M of price on 268.7 M of building, after landing 13.5 M.
+- **Taken**: to put to him: a review that refuses answers alone is settled with no later round (S2586); a small fix that changes no rule gets no look
+  after landing (S2587); a large one is reviewed for its design and gaps alone (S2588); an analysis has its main figure made again by
+  another agent (S2589). The rules stand as they are until he answers.
+- **Rejected**: no plan review for large work of any type, as 11 of 26 blocks read changed the work; a rule for each type, as 5 blocks a type
+  cannot rank them, where size and whether a rule changes can.
+- **Measurements**:
+  - `2026-12-28/s2583-reviews-by-type/results.md`: the table by type, the 80 read, and what each change saves at most.
+- **Reopens**: his answer; or S2568 showing a review's price at half or less, which halves what S2588 saves.
+
 ## A measurement's filing: the checklist and its question list, or the list alone (2026-12-26, S1104)
 
 - **Weighed**: a task of the type Measurement asked the filing checklist's four items beside the eleven questions of its list, against the
