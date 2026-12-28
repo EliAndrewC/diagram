@@ -157,7 +157,7 @@ pub(super) fn held_only(text: &str) -> Result<(String, &'static str), String> {
 }
 
 // `text`, a diff3 merge, with each conflict replaced by what `each` makes of its three sides (ours, base, theirs), or its error.
-fn hunks(
+pub fn hunks(
     text: &str,
     each: &mut dyn FnMut(&[String; 3]) -> Result<String, String>,
 ) -> Result<String, String> {

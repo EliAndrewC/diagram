@@ -14,8 +14,8 @@
 // - A revert may stop on a path that a later hand-in of the chain also changed. That hand-in is then reverted with it, the newest one
 //   that touches a stopping path first ([`stops`]), one at a time until the reverts apply. A merge that took main is never reverted
 //   with it.
-// - An unmerged Rust file that merges clean once the doc comments of its three sides are read as plain `//` ones is merged so
-//   ([`form_merged`]), and the revert goes on.
+// - An unmerged file whose two changes come apart by a rule is no stop ([`apart`]), and the revert goes on: a file a tool writes, a
+//   Rust file that differs only by the form of its comments, a decision's history and its `ident.json`.
 // - One commit moves the branch. It names the tasks, the snapshot and each change reverted with the failing one. Where the swap is
 //   lost to another writer, the revert is built again on the new tip, at most [`TAKE_TRIES`] times.
 // - Each change reverted with the failing one is then carried back onto the new tip by the carry's no-commit form
@@ -249,46 +249,8 @@ pub fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-// Merges the unmerged Rust file `path` again with its three sides in the one comment form, each `///` and `//!` read as `//`
-// (`l7r_gate_comments::comment_form::plain`). Where that merges clean, the result is written and staged. Without this, the revert of a
-// change written in the old form stops on each file whose doc lines were rewritten since beside the change's own lines, and to revert
-// the commit that rewrote them would touch thousands of files. False, the file still unmerged, where it is no Rust file, where a side
-// lacks it, or where the conflict stands in the one form too.
-// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired
-fn form_merged(tree: &Path, path: &str) -> Result<bool, String> {
-    if std::path::Path::new(path)
-        .extension()
-        .is_none_or(|e| e != "rs")
-    {
-        return Ok(false);
-    }
-    let scratch = l7r_os::tempdir::TempDir::new("l7r-eject-form");
-    let mut sides = Vec::new();
-    for (stage, name) in [(2, "ours"), (1, "base"), (3, "theirs")] {
-        let (rc, text) = git(tree, &["show", &format!(":{stage}:{path}")])?;
-        if rc != 0 {
-            return Ok(false);
-        }
-        untick::put(
-            scratch.path(),
-            name,
-            &l7r_gate_comments::comment_form::plain(&text, &|_| true),
-        )?;
-        sides.push(scratch.path().join(name).to_string_lossy().into_owned());
-    }
-    let mut args = vec!["merge-file", "-p", "-q"];
-    args.extend(sides.iter().map(String::as_str));
-    let (rc, merged) = git(tree, &args)?;
-    if rc != 0 {
-        return Ok(false);
-    }
-    untick::put(tree, path, &merged)?;
-    must(tree, &["add", "--", path])?;
-    Ok(true)
-}
-
-// Makes one revert of the stack. Its conflicts in the record are taken as the tip has them, except in the files of `red`. The inner
-// error is the paths it stops on.
+// Makes one revert of the stack. Its conflicts in the record are taken as the tip has them, except in the files of `red`. A file a tool
+// writes and one whose two changes come apart by a rule are settled ([`apart`]). The inner error is the paths it stops on.
 pub fn one(
     tree: &Path,
     tip: &str,
@@ -311,12 +273,14 @@ pub fn one(
         .into_iter()
         .partition(|p| of_record(p) && !red.contains(p));
     put_back(tree, tip, &back)?;
+    let (made, others): (Vec<_>, Vec<_>) = others.into_iter().partition(|p| apart::generated(p));
     let mut stops = Vec::new();
     for path in others {
-        if !form_merged(tree, &path)? {
+        if !apart::merged(tree, &path)? {
             stops.push(path);
         }
     }
+    apart::written(tree, tip, &made, &mut stops)?;
     Ok(if stops.is_empty() { Ok(()) } else { Err(stops) })
 }
 
@@ -934,6 +898,8 @@ fn between() {
 #[cfg(not(test))]
 fn between() {}
 
+pub mod alone;
+mod apart;
 mod develop;
 mod lists;
 mod put_back;

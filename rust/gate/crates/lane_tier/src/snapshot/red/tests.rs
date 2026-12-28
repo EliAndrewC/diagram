@@ -48,3 +48,33 @@ fn a_revert_whose_diff_stops_falls_back_to_the_ejected_commit_s_revert_and_else_
     assert!(said.starts_with("neither the revert "), "{said}");
     assert!(said.contains(&e[..10]), "{said}");
 }
+
+// Two ejected changes inside one prefix: the second's revert commit does not pick there, and the change itself is reverted, though a
+// later one wrote its entry beside it. Would catch the first's revert lost as the pick is undone, by which its red came back into the
+// prefix, and a bisection ended by two entries of one history.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.come_apart_no_stop.
+#[test]
+fn a_second_span_s_revert_keeps_the_first_s_and_passes_a_later_entry() {
+    let (dir, e, _, r1, _) = chain("check-apply-two");
+    let root = dir.join("r");
+    git(&root, &["checkout", "-q", "--detach", &e]);
+    let history = "docs/process/HELD_RULE/history.md";
+    let entry = |n: &str| format!("\n## The {n}\n\n- **Taken**: {n}.\n");
+    let at = |text: &str| {
+        commit(&root, history, text);
+        git(&root, &["rev-parse", "HEAD"])
+    };
+    let (old, own, later) = (entry("old"), entry("own"), entry("later"));
+    at(&old);
+    let c = at(&[&*old, &*own].concat());
+    let prefix = at(&[&*old, &*own, &*later].concat());
+    // a revert commit of `c` made where the history read otherwise
+    at("other\n");
+    let r = at("another\n");
+    git(&root, &["checkout", "-q", "--detach", &prefix]);
+    assert_eq!(apply_revert(&root, &e, &r1), Ok(()));
+    assert_eq!(apply_revert(&root, &c, &r), Ok(()));
+    assert!(!root.join("f.txt").exists());
+    let left = std::fs::read_to_string(root.join(history)).unwrap();
+    assert_eq!(left, [old, later].concat());
+}

@@ -5,6 +5,27 @@
   "triggers": [
     {
       "kind": "looks",
+      "task": "S2327",
+      "rule": "come_apart_no_stop",
+      "past_cases": "caught 7 of 10, stopped 0 of 38",
+      "figures": {
+        "works": {
+          "by_hand": "the session: files of l7r-lane/reverts written since the landing that hold 'stopped on' a path ending in refs.json or make-targets.html; 11 of 30 on 2026-12-28, one is good where the revert takes that decision away, any other is a miss",
+          "no_command": "whether the revert takes the decision away is read from its commit"
+        },
+        "unbroken": {
+          "by_hand": "the session: each eject: revert commit on staging since the landing that changes a docs/process history or ident.json, its diff read for a line the reverted change did not add; 0 on 2026-12-28, above 0 is a miss: another's words lost",
+          "no_command": "whose line it is, is read from the two commits",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: those same revert commits that changed a docs/process refs.json, history or ident.json, or the page of make targets, counted; below 1 at the third look is a miss",
+          "no_command": "no target reads the files of a revert commit"
+        }
+      }
+    },
+    {
+      "kind": "looks",
       "task": "S1245",
       "rule": "stopped_revert_repaired",
       "figures": {
@@ -66,6 +87,10 @@
     },
     {
       "kind": "tool",
+      "what": "rust/gate/crates/land_carry/src/eject_revert/apart.rs settles the files whose two changes come apart by a rule, and eject_revert/alone.rs asks it for the bisections, a candidate formed again and a fix taken off develop"
+    },
+    {
+      "kind": "tool",
       "what": "rust/gate/crates/land_carry/src/eject_revert/develop.rs asks whether develop holds the change"
     },
     {
@@ -80,6 +105,10 @@
     }
   ],
   "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/lane_tier/src/snapshot/red/tests.rs::a_revert_whose_diff_stops_falls_back_to_the_ejected_commit_s_revert_and_else_names_both",
+      "why": "how a bisection applies an ejected change's revert at a prefix, plumbing no card rule states"
+    },
     {
       "tests": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/chain.rs::a_candidate_its_ref_would_not_move_to_stops_the_run_with_no_line_written",
       "why": "a git call that fails, plumbing no card rule states"

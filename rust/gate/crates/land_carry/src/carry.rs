@@ -107,7 +107,9 @@ pub use taken::pick_copy;
 pub use taken::{held_at, stale_stubs};
 mod words;
 
+pub(super) use added::hunks;
 pub use decided::Rules;
+pub(super) use resolve::new_layout;
 use resolve::resolve_parts;
 pub use resolve::{clean_boxes, resolve_all};
 
@@ -185,7 +187,7 @@ pub use union::tasks_union;
 const BY_SECTION: &str = "by section";
 
 // The page `make docs` generates from the Makefile: regenerated after a conflict, never merged.
-const PAGE: &str = "docs/generated/make-targets.html";
+pub(super) const PAGE: &str = "docs/generated/make-targets.html";
 
 // The ident whose generated `docs/process/<IDENT>/refs.json` `path` is, where it is one. After a conflict it is regenerated from the
 // merged tree and never merged: `main` and `staging` each commit their own, so taking main conflicts in it.
@@ -194,7 +196,7 @@ pub(super) fn refs_ident(path: &str) -> Option<&str> {
 }
 // The ident whose `docs/process/<IDENT>/ident.json` `path` is, where it is one: its lists of untested tests and of triggers are merged
 // by whole entry, the rest as text, and its `refs.json`, which lists the paths it names, regenerated after.
-fn ident_json(path: &str) -> Option<&str> {
+pub(super) fn ident_json(path: &str) -> Option<&str> {
     ident_file(path, "ident.json")
 }
 // The ident whose file `name` `path` is, `docs/process/<IDENT>/<name>`, where it is one.

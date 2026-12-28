@@ -7,7 +7,7 @@ asked for it. Under `src/`:
 |---|---|
 | `carry.rs` | `make carry`, and which rule each kind of file gets. Start here when a merge stopped or resolved wrongly |
 | `take_main.rs` | `origin/main` merged into `staging`; `take_main/copies.rs` where main holds copies of what the branch holds, `take_main/base.rs` for a merge that moves no branch |
-| `eject_revert.rs` | a failing change reverted off a branch and its repair filed; `eject_revert/untick.rs` takes its tick and plan section back |
+| `eject_revert.rs` | a failing change reverted off a branch and its repair filed; `eject_revert/untick.rs` takes its tick and plan section back, `eject_revert/apart.rs` settles a file that stops a revert though nobody's work is in the way, `eject_revert/alone.rs` takes a change out for a caller that ejects nothing |
 | `keep.rs` | a merge or revert left in a repair builder's tree with its conflict |
 | `folded.rs` | the fix-up of a batch the lane ended, folded into the next one |
 | `pull_archive.rs` | a merge of main stopped on a feature's archive, finished |

@@ -6,7 +6,7 @@
 use std::path::Path;
 
 use l7r_gate_land_base::branches::short;
-use l7r_gate_land_carry::eject_revert::of_record;
+use l7r_gate_land_carry::eject_revert::alone::alone;
 use l7r_gate_land_carry::pick_copy;
 use serde_json::Value;
 
@@ -19,15 +19,11 @@ mod step;
 
 use step::{Desc, Do, Outcome, Retake};
 
-// `h`'s code taken out of `tree`'s HEAD by `git revert`, its record put back as HEAD has it, and committed: false where it cannot be.
+// `h`'s code taken out of `tree`'s HEAD by its revert, its record left as HEAD has it, and committed: false where it cannot be.
 // PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.record_stays
 pub(in crate::run) fn revert_alone(tree: &Path, id: &str, h: &str, why: &str) -> bool {
-    if git(tree, &["revert", "--no-commit", h]).0 != Some(0) {
+    if alone(tree, h, true) != Ok(true) {
         return false;
-    }
-    let staged = git(tree, &["diff", "--cached", "--name-only"]).1;
-    for p in staged.lines().filter(|p| of_record(p)) {
-        let _ = git(tree, &["checkout", "HEAD", "--", p]);
     }
     let msg = format!(
         "lane: batch {id} - {} ejected from the candidate ({why})",

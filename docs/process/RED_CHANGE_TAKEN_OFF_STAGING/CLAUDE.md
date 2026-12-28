@@ -14,8 +14,11 @@ out (`built_on_leaves_too`).
   a file the change never touched. One integrate repair is filed, and it fixes the red on top of `staging`. Only an ejection asked of
   `develop` itself reverts a change that `develop` holds.
 - `stopped_revert_repaired`: a revert that stops where no later hand-in explains it moves nothing, and one integrate repair is filed, or
-  none where the change is held for the round arbiter, whose ruling files it. A Rust file that stops it only by the form of its comments is
-  merged instead, and the revert goes on.
+  none where the change is held for the round arbiter, whose ruling files it.
+- `come_apart_no_stop`: four kinds of file do not stop a revert, whichever step of the lane makes it, where the two changes in them come apart: a file a tool writes (a
+  decision's `refs.json`, the page of make targets), written again after; whole entries added to a decision's history, the change's own
+  taken out; an `ident.json`, its lists merged by entry; and a Rust file that differs only by the form of its comments. The list of a
+  decision that the revert takes away still stops it.
 - `built_on_leaves_too`: a change held out of a validation batch takes with it each later commit whose pick stops without it, or that
   touches a path it added or a path under a directory it made. The batch's own fix-up stays, without its changes on those paths.
 - `unverified_moves_nothing`: a revert whose end does not verify, something left unfinished or its parent not the tip, moves no branch, and

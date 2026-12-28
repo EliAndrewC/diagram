@@ -18,7 +18,13 @@ A red change on a branch everyone works from has to go without costing the work 
     can take out the work of many. The line is the change's own files because an ejection once reverted 90 files of other work. Record
     files are put back before this is asked.
 - `stopped_revert_repaired`: undoing it takes judgment a tool does not have. The repair names the paths that stopped.
-  A difference in the form of comments takes no judgment: a sweep of that form touched nearly every file and is no one's work.
+- `come_apart_no_stop`: every change to our process writes its decision's list, history and `ident.json`, so two such changes of one
+  decision met there though neither touched the other's words, and the later one's own files then refused the revert.
+  - What a tool writes is no one's work. The one exception is a decision the revert takes away: a later hand-in that changed the list of
+    its citations rests on it.
+  - An entry is taken out only where it stands once, unedited, with nothing written on under it, since otherwise words of another's
+    would go or be left under the wrong heading.
+  - A difference in the form of comments is of the same kind: a sweep of that form touched nearly every file.
 - `built_on_leaves_too`: a pick that goes through does not prove a commit stands without the held change. Git makes a missing directory
   for an added file, and follows a moved file back to its old path, so a crate's directory can be left with no `Cargo.toml`. Cargo then
   refuses the whole workspace, a red that names no change to take out.

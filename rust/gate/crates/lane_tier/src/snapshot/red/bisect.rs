@@ -20,6 +20,7 @@ use std::time::SystemTime;
 
 use l7r_event_log::guards::event_log_hooks::now_stamp;
 use l7r_gate_land_base::branches::{self, short, DEVELOP};
+use l7r_gate_land_carry::eject_revert::alone::{alone, picked};
 use l7r_gate_land_filing::fast_track::{promote, Unmoved};
 use l7r_gate_rustc_base::built::rests_on;
 use serde_json::{json, Value};
@@ -821,18 +822,12 @@ fn back(tree: &Path, spans: &[Span], k: usize, repaired: &[String]) -> Result<()
     Ok(())
 }
 
-// The revert `r` of the ejected commit `e` applied uncommitted in `tree` (step 2): its own diff picked, else `e` reverted.
+// The revert `r` of the ejected commit `e` applied uncommitted in `tree` (step 2): its own diff picked, else `e` reverted, what an earlier
+// span's revert left there kept.
 pub(super) fn apply_revert(tree: &Path, e: &str, r: &str) -> Result<(), String> {
-    if git(tree, &["cherry-pick", "--no-commit", r]).is_some() {
+    if picked(tree, r)? || alone(tree, e, false)? {
         return Ok(());
     }
-    let _ = git(tree, &["cherry-pick", "--abort"]);
-    let _ = git(tree, &["reset", "-q", "--hard"]);
-    if git(tree, &["revert", "--no-commit", e]).is_some() {
-        return Ok(());
-    }
-    let _ = git(tree, &["revert", "--abort"]);
-    let _ = git(tree, &["reset", "-q", "--hard"]);
     Err(format!(
         "neither the revert {} nor a revert of {} applies at this prefix - the bisection cannot run it without that change's code",
         short(r),

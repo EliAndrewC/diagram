@@ -18,6 +18,7 @@ use std::path::Path;
 
 use l7r_event_log::guards::event_log_hooks::now_stamp;
 use l7r_gate_land_base::branches::{self, short, Swap, DEVELOP, STAGING};
+use l7r_gate_land_carry::eject_revert::alone::alone;
 use l7r_gate_land_filing::fast_track;
 use serde_json::{json, Value};
 
@@ -192,18 +193,37 @@ fn end(t: &Tier, fix: &Fix, state: &str, said: &Value) -> Result<(), String> {
     )
 }
 
+// The commit `to` reverted by a commit on `tree`'s HEAD: false, with none made, where it is out already.
+//
+// # Errors
+//
+// Why it is not: a later change it stops on, or a git call that fails.
+fn reverted(tree: &Path, to: &str) -> Result<bool, String> {
+    if !alone(tree, to, false)? {
+        return Err("a later change there builds on it".to_owned());
+    }
+    if git(tree, &["diff", "--cached", "--quiet", "HEAD"]).is_some() {
+        return Ok(false);
+    }
+    let subject = git(tree, &["log", "-1", "--format=%s", to]).unwrap_or_default();
+    let message = format!(
+        "Revert \"{}\"\n\nThis reverts commit {to}.\n",
+        subject.trim()
+    );
+    git(tree, &["commit", "-q", "-m", &message]).ok_or("its revert could not be committed")?;
+    Ok(true)
+}
+
 // The commit `to` reverted on `develop`, `staging` holding that revert first with its own files kept, since the ejection has settled those.
 // Why it stands, or None where it is out, an earlier pass's revert included.
 fn off_develop(t: &Tier, to: &str) -> Result<Option<String>, String> {
     for _ in 0..TRIES {
         let d = super::tip_of(t.common, DEVELOP)?;
         let tree = (t.tree)(&d)?;
-        if git(&tree, &["revert", "--no-edit", to]).is_none() {
-            // a revert of what is out already changes nothing; a stop shows in the index, the file itself perhaps as it was
-            let left = git(&tree, &["status", "--porcelain", "--untracked-files=no"]);
-            let clean = left.is_some_and(|l| l.trim().is_empty());
-            let _ = git(&tree, &["revert", "--abort"]);
-            return Ok((!clean).then(|| "a later change there builds on it".to_owned()));
+        match reverted(&tree, to) {
+            Ok(true) => {}
+            Ok(false) => return Ok(None),
+            Err(why) => return Ok(Some(why)),
         }
         let back = super::tip_of(&tree, "HEAD")?;
         let staging = super::tip_of(&tree, STAGING)?;

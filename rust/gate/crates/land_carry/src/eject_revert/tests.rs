@@ -691,6 +691,7 @@ fn a_layout_tree_ejects_into_the_common_directory_and_no_tree_is_refused() {
     assert!(no.contains(" is no git tree"), "{no}");
 }
 
+mod apart;
 mod carry_back;
 mod comment_form;
 mod develop_holds;

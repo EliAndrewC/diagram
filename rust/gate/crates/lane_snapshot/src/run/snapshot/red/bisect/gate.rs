@@ -18,6 +18,7 @@ use std::fs::File;
 use std::path::Path;
 
 use l7r_event_log::guards::event_log_hooks::now_stamp;
+use l7r_gate_land_carry::eject_revert::alone::{self, picked};
 use l7r_text::layout::log_path_in;
 use serde_json::json;
 
@@ -153,16 +154,16 @@ pub(super) fn alone(l: &Lane, p: &Prefix, inside: &[Span]) -> Result<bool, Strin
 // THE ACTOR: one call, its outcome; no `if` over the repository's state but whether its own call failed. `began` is the clock when
 // the prefix's gating began, set again once a refusal is answered.
 fn act(l: &Lane, p: &Prefix, began: &mut f64, a: Do) -> Result<Outcome, String> {
-    let undone = |args: &[&str]| {
-        let ok = git(p.tree, args).0 == Some(0);
-        if !ok {
-            clean(p.tree);
-        }
-        Outcome::Done(ok)
-    };
     Ok(match a {
-        Do::Pick(r) => undone(&["cherry-pick", "--no-commit", &r]),
-        Do::Revert(e) => undone(&["revert", "--no-commit", &e]),
+        // a pick that stops leaves what an earlier span applied, for the revert asked next
+        Do::Pick(r) => Outcome::Done(picked(p.tree, &r) == Ok(true)),
+        Do::Revert(e) => {
+            let ok = alone::alone(p.tree, &e, false) == Ok(true);
+            if !ok {
+                clean(p.tree);
+            }
+            Outcome::Done(ok)
+        }
         Do::Run(applied) => run(l, p, *began, &applied)?,
         Do::Stop { ran, attempt } => {
             judged_as(&judged(&ran), |stop: &Stop| {

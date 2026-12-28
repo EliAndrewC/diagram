@@ -116,3 +116,20 @@
 - **Rejected**: a repair filed: its builder's tree would be given the same rules, which stop on nothing there, so it would hold no conflict
   to resolve.
 - **Reopens**: the same end twice running on one tip. None stands in the lane's log to 2026-12-28.
+
+## Two changes of one decision come apart (2026-12-28, S2327)
+
+- **Weighed**: a further attempt after 477 T587 and 461 T136, not enough because a plain fault stood: a list a tool writes was read as
+  work. Such files settled by a rule, or the reds left to be fixed on top.
+- **Rejected**: fixed on top: `develop` stood from 07:04Z to 07:32Z on 2026-12-28 behind check-4441's red change, whose revert took S2289
+  and S2307 with it, one of them for a `refs.json` alone.
+- **Taken**: `come_apart_no_stop`, with the comment-form merge moved into it from `stopped_revert_repaired`. The page of make targets and
+  `ident.json` are in it for the same cause: the page alone stopped check-4182 and check-4263, and each process change writes a look.
+- **Taken**: the same rules for the lane's four other reverts, a bisection's two, a candidate's and a fix taken off `develop`. Each made
+  its own `git revert` and stopped at any conflict.
+- **Rejected**: the list of a decision the revert takes away passed over too: the later hand-in's citations would then name nothing.
+- **Measurements**: ten kept reverts made again in a scratch clone, each on the tip it was refused on (2026-12-28). Of the seven that a
+  `refs.json` had stacked another change for, five are now made with nothing stacked (check-2262, 2824, 3916, 4227, 4441). Check-4107
+  and check-4208 stop on a Rust source alone. Of the other three, check-4182 and check-4263 are made, and check-2897, a decision put
+  in the new form, still stops. Whether the reverted trees pass the gate was not run.
+- **Reopens**: a revert refused with a `refs.json` or the page of make targets named as its stop, or a later hand-in's entry lost by one.
