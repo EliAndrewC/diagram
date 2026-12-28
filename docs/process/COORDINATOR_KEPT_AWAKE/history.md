@@ -1,3 +1,17 @@
+## A stop on the GM's word, made again every two hours (2026-12-28, S2126)
+
+- **Measurements**: on 2026-12-27 the GM had the scheduler off from 06:43:58Z; the waiter woke the session at 08:44:49Z, 10:44:59Z and
+  12:45:58Z (`l7r-lane/watchdog-guard.jsonl`), and each time it only made the same stop again: 3 of 14 turns, 2.5 an hour where 1.9 was left.
+- **Weighed**: a first attempt at these wakes, which the entry of 2026-12-24 (`history/08.md`) brought with its bound of 120 minutes.
+- **Weighed**: a longer bound, or every stop quiet while the scheduler is off, or only one that carries the GM's words.
+- **Rejected**: a longer bound: it is as long after the scheduler is on again. Every stop: one made to take up new code would be left standing, the
+  fault of 2026-12-24.
+- **Weighed**: work waiting read as any commit that `staging` has and `develop` lacks, or as work that has stood an hour (`LANE_HEARTBEAT_S`).
+- **Rejected**: any commit: promotion that moves needs nobody, and a filing is such a commit.
+- **Taken**: `watchdog_guarded` as it now reads.
+- **Reopens**: a stop with the GM's words that stayed quiet with the scheduler on or work standing, or one with the scheduler off made again at
+  the waiter's word with nothing waiting.
+
 ## A hand-briefed builder's tree given its moment after its end (2026-12-28, S2199)
 
 - **Measurements**: 17 of the 54 trees said as orphans from 2026-12-21 to 2026-12-28 had a hand brief, or that builder's end, under 10 minutes

@@ -132,12 +132,13 @@ rule here is either one or a check that one runs. No one layer sees every case.
 - **`research_idle`: an empty research place showed nowhere, so the GM saw it first.** This line says where the runner's hand-out
   (`POOL_TREES_KEPT_BUSY.runner_dispatches`) fails. Do instead: the command it prints. Its limits: a wait in words it does not know reads as
   none, and an idle session counts as at work.
-- **`watchdog_guarded`: everything down is seen through the watchdog, so its own absence must be seen by something else.** The second waiter
+- **`watchdog_guarded`: everything down is seen through the watchdog, so its own absence needs another to see it.** The second waiter
   runs as the watchdog does, by the session's start and Stop hooks, its exit the wake. It asks one thing, the watchdog's lock, every 60 s
   (GUESS), so it shares none of the watchdog's faults. The stand-in that `STALLED_SESSION_MARKED` starts counts as none, since it wakes no
   session. The 3 minutes and the 10 are the coordinator's, unmeasured. After a wake the watchdog is off by design until the turn ends, so
   the 3 minutes count from the session's last write, and from 10 minutes past the wake at the latest (unmeasured), so a turn at work is not
-  interrupted. A stop is a decision for a time, so past it the waiter speaks. `make watchdog-restart` leaves no step to forget: the running
+  interrupted. A stop has a time, the GM's own till they
+  end it; then the waiter speaks. `make watchdog-restart` leaves no step to forget: the running
   watchdog runs the current build in its own place, so what started it is still woken by it. Its limit: both go with the session, seen then by the stall watchdog alone. Do instead: `make watchdog`, run in the background.
 - **`one_wake_up`: two wake-ups for one line wake the session twice.** A second lane-wait, or one beside the watchdog, adds no wake source.
   No source names a case for `LANE_WAIT_OK` here, so a session never uses it. Do instead: leave the running one, or where it is wrong stop

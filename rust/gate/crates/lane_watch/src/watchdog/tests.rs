@@ -113,12 +113,15 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
     let common = t.path();
     lane(common);
     // an earlier stop does not end a later watch
-    assert_eq!(stop(common, Some("the GM's stop"), None, 10.0).code, 0);
+    assert_eq!(
+        stop(common, Some("the GM's stop"), (None, None), 10.0).code,
+        0
+    );
     let clock = Cell::new(100.0);
     let sleep = |s: f64| {
         clock.set(clock.get() + s);
         // the session's stop, said during the first wait
-        let _ = stop(common, Some("waiting on the GM"), None, clock.get());
+        let _ = stop(common, Some("waiting on the GM"), (None, None), clock.get());
     };
     let w = Watch {
         common,
@@ -141,11 +144,11 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
     );
     // the watch ended before it stepped the wait, which says nothing here
     assert!((w.lane)().unwrap().is_none());
-    let bare = stop(common, Some("idle"), None, 1.0);
+    let bare = stop(common, Some("idle"), (None, None), 1.0);
     assert_eq!(bare.code, 2);
     assert!(bare.stderr.contains("REASON="), "{}", bare.stderr);
-    assert_eq!(stop(common, None, None, 1.0).code, 2);
-    let said = stop(common, Some("nothing owed now"), None, 1.0);
+    assert_eq!(stop(common, None, (None, None), 1.0).code, 2);
+    let said = stop(common, Some("nothing owed now"), (None, None), 1.0);
     assert!(
         said.stdout.contains("stop recorded (nothing owed now)"),
         "{}",
@@ -159,7 +162,7 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
     assert!(last.contains(quiet), "{last}");
     assert!(last.contains("make watchdog-restart"), "{last}");
     // minutes named, blank, none, or past the most
-    let named = |m: &str| stop(common, Some("nothing owed now"), Some(m), 1.0);
+    let named = |m: &str| stop(common, Some("nothing owed now"), (Some(m), None), 1.0);
     assert_eq!((named(" 120 ").code, named("").code), (0, 0));
     let until: Vec<_> = lines(common)
         .iter()
@@ -175,16 +178,45 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
     }
     // a log that cannot be written is the error, exit 1
     let gone = t.path().join("none");
-    assert_eq!(stop(&gone, Some("nothing owed now"), None, 1.0).code, 1);
+    assert_eq!(
+        stop(&gone, Some("nothing owed now"), (None, None), 1.0).code,
+        1
+    );
     // a log that opens but takes no write (a full disk) is the error too
     let full = t.path().join("full");
     lane(&full);
     std::os::unix::fs::symlink("/dev/full", state::log_path(&full)).unwrap();
-    let said = stop(&full, Some("nothing owed now"), None, 1.0);
+    let said = stop(&full, Some("nothing owed now"), (None, None), 1.0);
     assert_eq!(said.code, 1);
     assert!(said.stderr.contains("watchdog: "), "{}", said.stderr);
     let w = Watch { common: &gone, ..w };
     assert!(watch(&w).is_err());
+}
+
+// Would catch the GM's words lost on the way to the guard, and a stop on them made while the scheduler runs.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
+#[test]
+fn a_stop_keeps_the_gm_s_words_only_while_the_scheduler_is_off() {
+    let t = told::dir("lane-watchdog-stop-gm");
+    let common = &t.path().join("common");
+    lane(common);
+    // the GM's words are kept and said, blank ones are none, and with the scheduler on they are refused
+    let gm = |w: &str| stop(common, Some("the scheduler is off"), (None, Some(w)), 1.0);
+    assert!(gm(" off till Monday ")
+        .stdout
+        .contains("(10 min) and, on the GM's word, for as long after as the scheduler is off"));
+    assert_eq!(lines(common).last().unwrap()["gm"], "off till Monday");
+    assert!(!gm(" ").stdout.contains("on the GM's word"));
+    let clone = l7r_lane_facts::knobs::clone_of(common);
+    let by = l7r_lane::tiers::By {
+        why: "the GM said so",
+        who: "E",
+        utc: "2026-12-28T20:00:00Z",
+    };
+    l7r_lane::tiers::set(&clone, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
+    let on = gm("off till Monday");
+    assert_eq!(on.code, 2);
+    assert!(on.stderr.contains("it is on"), "{}", on.stderr);
 }
 
 // Would catch a filing that wakes the session, one held back while the session works, one not left at all, a finding with something to answer
@@ -1031,7 +1063,10 @@ fn the_command_runs_a_stand_in_by_its_variable() {
     let _host = described::host(move |n| {
         assert!(state::unattended(&at));
         if n == 5 {
-            assert_eq!(stop(&at, Some("the test is over"), None, 1e12).code, 0);
+            assert_eq!(
+                stop(&at, Some("the test is over"), (None, None), 1e12).code,
+                0
+            );
         }
     });
     let done = cli(&common, &env);

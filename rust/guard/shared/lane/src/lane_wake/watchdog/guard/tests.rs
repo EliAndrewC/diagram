@@ -69,7 +69,7 @@ fn a_watchdog_that_died_is_said_three_minutes_after_it_was_last_seen() {
         line,
         "watchdog-guard: NO WATCHDOG RUNS since 1970-01-01T00:21:40Z (3 min): it died - started 1970-01-01T00:16:40Z, no line of its \
          end. Nothing wakes you for the lane or the owed list. Start it now: `make watchdog`, run_in_background: true (or, rightly off, \
-         make watchdog-stop REASON=\"<why>\" FOR=<minutes, at most 120>). Said again every 10 min while it is down."
+         make watchdog-stop REASON=\"<why>\" FOR=<minutes, at most 120>, and WORDS=\"<the GM's>\" where they have the scheduler off: quiet till it is on or work waits). Said again every 10 min while it is down."
     );
     // still down: the next guard, begun as that turn ended, says it ten minutes after, from the same time
     let (at, line) = guard(&common, (1500.0, 9e9), None, QUIET).unwrap();
@@ -104,6 +104,71 @@ fn a_stop_is_quiet_for_its_time_and_said_past_it() {
     let (at, line) = guard(&common, (2900.0, 9e9), None, QUIET).unwrap();
     assert!((at - 3500.0).abs() < 0.1, "{at}");
     assert!(line.contains("since 1970-01-01T00:16:40Z (41 min)"));
+}
+
+// Would catch the wakes of 2026-12-27, one every two hours of a stop that the GM had asked for; and a stop for new code left standing.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
+#[test]
+fn a_stop_on_the_gm_s_word_stands_till_the_scheduler_is_on_or_work_waits() {
+    // a level down, so that the clone's settings stand in the scratch too
+    let (t, _) = lane("gm");
+    let common = t.path().join("common");
+    std::fs::create_dir_all(lane_dir(&common)).unwrap();
+    let stop = |t: f64, gm: bool| {
+        let mut l = json!({"t": t, "event": "stop", "reason": "scheduler off", "until": t + 60.0});
+        if gm {
+            l["gm"] = json!("turn it off");
+        }
+        record(&common, &l).unwrap();
+    };
+    let git = |args: &[&str]| {
+        assert!(l7r_os::testkit::git::run(&common.to_string_lossy(), args).ok());
+    };
+    let now = l7r_os::iso::now();
+    stop(now, true);
+    // most of a day with nothing waiting
+    assert_eq!(guard(&common, (now, now + 72_000.0), None, QUIET), None);
+    // the same stop with no words of theirs speaks at its time
+    stop(now, false);
+    let (at, _) = guard(&common, (now, 9e9), None, QUIET).unwrap();
+    assert!((at - now - 60.0).abs() < 0.1, "{at}");
+    // work short of develop: not while it is under the heartbeat's hour, then said with what waits
+    stop(now + 100.0, true);
+    git(&["init", "-q"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "develop"]);
+    git(&["update-ref", "refs/heads/develop", "HEAD"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "staging"]);
+    git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    let (at, line) = guard(&common, (now + 100.0, 9e9), None, QUIET).unwrap();
+    assert!((3590.0..4400.0).contains(&(at - now)), "{}", at - now);
+    let said = "now past, and work waits: staging 1 commit(s) ahead of develop";
+    assert!(line.contains(said), "{line}");
+    // an owed item come due
+    let next = now + 9000.0;
+    git(&["update-ref", "refs/heads/develop", "HEAD"]);
+    stop(next, true);
+    let item = json!({"note": "ask the GM", "when": "2026-01-01", "state": "open"});
+    std::fs::write(common.join(crate::owed_due::FILE), format!("{item}\n")).unwrap();
+    let (at, line) = guard(&common, (next, 9e9), None, QUIET).unwrap();
+    assert!((at - next - 60.0).abs() < 0.1, "{at}");
+    assert!(line.contains("and an owed item is due: #1 ask the GM"));
+    // the scheduler on again is said at the next look, not at the next asking of the lane
+    std::fs::remove_file(common.join(crate::owed_due::FILE)).unwrap();
+    stop(next + 9000.0, true);
+    let by = crate::tiers::By {
+        why: "the GM said so",
+        who: "E",
+        utc: "2026-12-28T20:00:00Z",
+    };
+    let on = |t: f64| {
+        if t > next + 9200.0 {
+            let clone = l7r_lane_facts::knobs::clone_of(&common);
+            crate::tiers::set(&clone, crate::tiers::RUN_DISPATCH, "runner", by).unwrap();
+        }
+    };
+    let (at, line) = guard(&common, (next + 9000.0, 9e9), None, &on).unwrap();
+    assert!((at - next - 9240.0).abs() < 0.1, "{at}");
+    assert!(line.contains("now past, and the scheduler is on again. Nothing wakes you"));
 }
 
 // A turn at work after a wake is no outage; a session gone quiet with the watchdog still off is, and so is the longest turn.

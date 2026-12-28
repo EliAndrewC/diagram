@@ -26,4 +26,5 @@ session's figures for the GM's ask, and `POLL_S` = 60 s (`L7R_WATCHDOG_GUARD_POL
 check it may be in the middle of, and the launcher's look at the kept tools. Restarts reported as failed that came up later say it is
 too short. `HAND_S` = 6 h (`L7R_WATCHDOG_GUARD_HAND_S`), the age from which a guard gives way to a Stop's, and `LAST_S` = 23 h
 (`L7R_WATCHDOG_GUARD_LAST_S`), at which it wakes the session to be replaced, are GUESSES (S1993) that stand under the hook entry's
-`timeout` of 24 h; a line of the log with `aged` is one such wake. The watchdog's `guard-gone` wakes ask no act that `make watchdog-report` can see, so its share for them is a floor.
+`timeout` of 24 h. A stop with the GM's words (`WORDS=`) is quiet past its minutes while the scheduler is off and nothing waits, the lane asked
+once each `AGAIN_S` (S2126). A line of the log with `aged` is one such wake. The watchdog's `guard-gone` wakes ask no act that `make watchdog-report` can see, so its share for them is a floor.

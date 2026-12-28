@@ -46,7 +46,7 @@ watchdog:       ## [project] the coordinator watchdog, run with run_in_backgroun
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog
 
 # PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
-watchdog-stop:  ## [project] the session rightly idle says why, recorded in l7r-lane/watchdog.jsonl; a running make watchdog ends at its next check, and the Stop's restart (l7r-hook Watchdog) starts none, naming the stop, until make watchdog or a soft cap set in caps.json since lifts it (477 T398, T597); the watchdog's guard (l7r-hook WatchdogGuard) is quiet for FOR minutes (10, at most 120), then wakes the session every 10 until a watchdog runs - to take up new code run make watchdog-restart instead   REASON="<why, two words or more>" [FOR=<minutes>]
+watchdog-stop:  ## [project] the session rightly idle says why, recorded in l7r-lane/watchdog.jsonl; a running make watchdog ends at its next check, and the Stop's restart (l7r-hook Watchdog) starts none, naming the stop, until make watchdog or a soft cap set in caps.json since lifts it (477 T398, T597); the watchdog's guard (l7r-hook WatchdogGuard) is quiet for FOR minutes (10, at most 120), then wakes the session every 10 until a watchdog runs; WORDS=, the GM's, where they have the scheduler off: quiet past that too until it is on, an owed item is due or work stands still an hour - to take up new code run make watchdog-restart instead   REASON="<why, two words or more>" [FOR=<minutes>] [WORDS="<the GM's words>"]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog stop
 
 # PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`

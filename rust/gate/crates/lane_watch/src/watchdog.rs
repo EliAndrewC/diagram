@@ -723,15 +723,21 @@ fn lines_reply(got: Result<Vec<String>, String>) -> Reply {
     }
 }
 
-// `l7r-gate lane watchdog stop` (`make watchdog-stop REASON= [FOR=<minutes>]`): records at `now` the session's reason for being idle,
+// `l7r-gate lane watchdog stop` (`make watchdog-stop REASON= [FOR=<minutes>] [WORDS=<the GM's>]`): records at `now` the session's reason for being idle,
 // on which a running watchdog ends at its next poll, and till when its guard is quiet about it. A reason of fewer than two words, or
 // minutes that are none or past the most a stop may name, is refused (exit 2). Its last line says what happens next, since a stop
-// made to take up new code was once left standing.
+// made to take up new code was once left standing. The GM's `words` make it stand past its time while the scheduler is off; while it is
+// on they are refused, since the scheduler would end such a stop at once.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`
-pub fn stop(common: &Path, reason: Option<&str>, minutes: Option<&str>, now: f64) -> Reply {
-    use state::guard::{AGAIN_S, QUIET_MIN, QUIET_MOST_MIN};
+pub fn stop(
+    common: &Path,
+    reason: Option<&str>,
+    (minutes, words): (Option<&str>, Option<&str>),
+    now: f64,
+) -> Reply {
+    use state::guard::{AGAIN_S, GM, QUIET_MIN, QUIET_MOST_MIN};
     let why = reason.unwrap_or_default().trim();
     if !l7r_base::escape::enough(why) {
         let said = "watchdog: give the reason the session is rightly idle: make watchdog-stop REASON=\"<why, two words or more>\" [FOR=<minutes>]\n";
@@ -740,17 +746,29 @@ pub fn stop(common: &Path, reason: Option<&str>, minutes: Option<&str>, now: f64
     let given = minutes.map(str::trim).filter(|m| !m.is_empty());
     let quiet = given.map_or(Some(QUIET_MIN), |m| m.parse().ok());
     let Some(quiet) = quiet.filter(|m| *m > 0.0 && *m <= QUIET_MOST_MIN) else {
-        let said = format!("watchdog: FOR={} is no number of minutes from 1 to {QUIET_MOST_MIN}, the longest a stop is quiet; a longer one is stopped again when its guard speaks\n", given.unwrap_or_default());
+        let said = format!("watchdog: FOR={} is no number of minutes from 1 to {QUIET_MOST_MIN}, the longest a stop is quiet; a longer one is stopped again when its guard speaks, or, the GM having the scheduler off, made with WORDS=\"<their words>\"\n", given.unwrap_or_default());
         return reply(String::new(), said, 2);
     };
+    let words = words.map(str::trim).filter(|w| !w.is_empty());
+    if words.is_some() && l7r_lane::tiers::run_dispatches(common) {
+        let said = "watchdog: WORDS= is for a stop while the GM has the scheduler off, and it is on: give FOR=<minutes> alone\n";
+        return reply(String::new(), said.to_owned(), 2);
+    }
     let until = now + quiet * 60.0;
-    let line = json!({"utc": stamp(now), "t": now, "event": "stop", "reason": why, "until": until});
+    let mut line =
+        json!({"utc": stamp(now), "t": now, "event": "stop", "reason": why, "until": until});
+    let mut stands = "";
+    if let Some(w) = words {
+        line[GM] = json!(w);
+        stands =
+            " and, on the GM's word, for as long after as the scheduler is off and no work waits";
+    }
     lines_reply(record(common, &line).map(|()| {
         vec![
             format!("watchdog: stop recorded ({why}); a running watchdog ends at its next check"),
             format!(
                 "watchdog: IT STAYS OFF until you run `make watchdog` (run_in_background: true) - no turn's end starts it over a stop. \
-                 Its guard is quiet till {} ({quiet} min), then wakes you every {} min until one runs. To take up new code: make \
+                 Its guard is quiet till {} ({quiet} min){stands}, then wakes you every {} min until one runs. To take up new code: make \
                  watchdog-restart, not a stop",
                 stamp(until),
                 AGAIN_S / 60.0
