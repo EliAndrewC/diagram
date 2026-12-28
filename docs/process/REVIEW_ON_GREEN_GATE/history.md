@@ -151,3 +151,12 @@
 - **Rejected**: free prose: no reader can find where such a reason ends, so a mention would pass as one.
 - **Rejected**: the reason asked on a green gate: a review that needs no escape would be refused for naming the token.
 - **Reopens**: a dispatch with a sound reason in free prose refused, once its form was printed to it.
+
+## `make verify`'s first line says what it does (2026-12-28, S1503)
+
+- **Weighed**: the line that opens `make verify` brought to the card, or taken out. It still said the gate and the review run together,
+  neither alone, which 383 FR-003 had ended.
+- **Taken**: `gate_as_typed`, unchanged: the line says that the command starts the gate and takes the snapshots, and that the reviews are
+  dispatched once the gate is green. With S1407, which mended the engine guide's page, this ends the fault 524 T83 held.
+- **Rejected**: the line taken out: whoever runs the command would not be told that the reviews are still theirs to dispatch.
+- **Reopens**: a review sent before its gate was green by someone who had just run `make verify`.

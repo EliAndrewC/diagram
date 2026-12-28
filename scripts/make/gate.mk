@@ -76,7 +76,7 @@ done:          ## [tests] tier 3, the whole gate: lint, the static checks, the r
 # THE OWED LIST IS READ AGAIN AFTER THE REDRAW (449 T289, 2026-11-22): a compound not current has no legend now, so the list read before
 # `make map` redrew it held none of the units its new elements owe; the snapshot took that list and dropped the genkan's glyph-check
 # and size-audit and the round-trip's ten. Don't snapshot the first reading once a map was redrawn.
-# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares
+# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares, REVIEW_ON_GREEN_GATE.gate_as_typed
 # THE REVIEW TREE (451 T164, 2026-11-22): the gate and the snapshot judged the coordinator's shared working tree, so three builders' half-done
 # edits turned the 449 T312 bundle's gate red or "tree moved" four times and seven finished verdicts NOT-REVIEWABLE. Both build in a
 # worktree at a temporary commit of the bundle's own files on HEAD (scripts/gates/review-tree.sh, which keeps the redraw rule above);
@@ -85,7 +85,7 @@ verify:        ## [tests] THE PAIRED RUN: the gate and the review snapshot built
 ##  T=<task(s)>      the bundle whose work is reviewed: the files lines filed under its tasks name go into the review commit
 ##  F=<feature>      the tasks' feature (default: $SPECIFY_FEATURE)
 ##  FILES="<paths>"  the bundle's files no task's line names (a make target's write), taken in too
-	@printf '\033[1mverify\033[0m: the gate and the independent review run TOGETHER - neither alone (GM 2026-08-29).\n'
+	@printf '\033[1mverify\033[0m: starts the gate and takes the review snapshots; dispatch the reviews once the gate is green (`make verify-wait`).\n'
 	@if [ -z "$(T)" ]; then printf 'make verify: T= is required - the task(s) whose work is reviewed, so the review tree holds their files and no other builder'"'"'s (451 T164): make verify T=<task(s)> [F=<feature>] [FILES="<paths>"]\n' >&2; exit 2; fi
 	@f="$(or $(F),$(SPECIFY_FEATURE))"; [ -n "$$f" ] || { printf 'make verify: F= is required (no SPECIFY_FEATURE exported): make verify F=<feature> T=$(T)\n' >&2; exit 2; }; \
 	  REVIEW_TREE_OK="$(REVIEW_TREE_OK)" bash "$$(git rev-parse --show-toplevel)/scripts/gates/review-tree.sh" "$$f" "$(T)" $(FILES)

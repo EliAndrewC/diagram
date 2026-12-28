@@ -10,7 +10,8 @@
     {
       "kind": "event",
       "case": "a dispatch is refused on a gate that was green for its content, or PAIR_OK, GATE_RED_OK or REVIEW_PREREQ_OK is used, as make guard-log GUARD=pair shows"
-    }
+    },
+    {"kind": "looks", "task": "S1503", "rule": "gate_as_typed", "figures": {"works": {"by_hand": "the session: blocked/review-without-gate and escaped/pair-ok-review rows of make guard-log GUARD=pair after S1503's landing, a review sent before its gate was green; 2 on record to 2026-12-28, both of 2026-12-01, above 0 is a miss"}, "unbroken": {"by_hand": "the session: runs of make verify after S1503's landing that stopped at their first line, with no gate started; 0 on 2026-12-28, above 0 is a miss"}, "used": {"by_hand": "the session: records <git common dir>/review-trees/*.json written after S1503's landing, one a run of make verify; 0 on 2026-12-28, the last of the 36 there written 2026-12-02; below 1 at the third look is a miss only where the map work was switched on meanwhile"}}}
   ],
   "enforcement": [
     {

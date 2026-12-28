@@ -143,7 +143,7 @@
     },
     {
       "file": "scripts/make/gate.mk",
-      "citation": "# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares"
+      "citation": "# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares, REVIEW_ON_GREEN_GATE.gate_as_typed"
     }
   ],
   "named_by": [
@@ -205,6 +205,14 @@
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
       "name": "scripts/gates/review-tree.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "S1407"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
+      "name": "S1503"
     },
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
@@ -305,6 +313,10 @@
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
       "name": "tests/hooks/test-pair-hooks.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_ON_GREEN_GATE/ident.json",
+      "name": "S1503"
     },
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
@@ -531,6 +543,10 @@
     {
       "file": "scripts/gates/review-tree.sh",
       "rule": "REVIEW_ON_GREEN_GATE.verify_prepares"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "REVIEW_ON_GREEN_GATE.gate_as_typed"
     },
     {
       "file": "scripts/make/gate.mk",
