@@ -1,5 +1,8 @@
 // A red snapshot: what the correctness tier does where a snapshot's checks end red.
 //
+// 0. A red that no later snapshot can mend by itself is told to the session at once, with the `make develop-fix` line that ends it
+//    (`red/shut_in.rs`); what follows goes on beside it.
+//
 // 1. Placed from the record, as the lane places a batch's red (`crate::attribute`). The red Phase lines of the run's span in the
 //    tier's tree (from the event logs written since the run began, `red/red_lines.rs`, since the checks run under no feature of their own) and the
 //    attempt file's own red lines are read against the chain's hand-ins: a change's paths are its commit's against its first
@@ -310,6 +313,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     let events = events(t.common, snap.span);
     let place = Place::read(snap.tree, &events);
     let mut reds = read(&events, snap.span, &place, &output);
+    shut_in::said(t, snap, &reds, &output)?;
     // `develop` is asked first of all: a red that is all its own holds no batch
     let probed = probed(t, snap, &reds)?;
     // a test it passes and the snapshot passes too, when run once more, is nobody's
@@ -1324,6 +1328,7 @@ mod named;
 mod on_top;
 mod red_lines;
 pub(super) mod shared;
+mod shut_in;
 mod stands;
 mod stray;
 pub(crate) mod stuck;

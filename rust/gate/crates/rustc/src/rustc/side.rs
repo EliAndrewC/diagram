@@ -283,7 +283,8 @@ pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
                 && !world.only_of(manifest).is_empty()
                 && world.each.contains_key(manifest)
             {
-                git_starts::others(&super::shown(world, manifest), &git, &tests, &|words| {
+                let of = super::shown(world, manifest);
+                git_starts::others((&world.root, &of), &git, &tests, &|words| {
                     program(tmp, words).0
                 });
             }

@@ -48,7 +48,7 @@
 //    each ejection. The snapshot is then run again at once over `staging` without the change, so that `develop` is not left
 //    behind while the repair is made. A red that `develop` shows alone ejects nothing (`red.rs`, step 4). A snapshot that ended
 //    red with nothing ejected is not run again: the tier waits for `staging` to move. The red of a [`REPORTED`] check is only
-//    named, and `develop` moves over it.
+//    named, and `develop` moves over it; what a check finds that holds nobody is filed from its green run (`ruled.rs`).
 //
 //    Each move of `develop` starts the refresh of its tools at once (`Tier::refresh`), so their build does not wait for the next
 //    command that needs them. After the direct route (step 5) it writes its `promoted` line ([`promoted`]) and ticks nothing,
@@ -116,6 +116,7 @@ mod red;
 mod rest;
 mod reverts;
 mod review;
+mod ruled;
 pub mod skipped;
 mod unreverted;
 mod untested;

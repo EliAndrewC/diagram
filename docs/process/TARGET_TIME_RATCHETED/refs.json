@@ -224,7 +224,7 @@
     ".tooling/logs/review-ledger/2026-12-134.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
-    "docs/process/BUILDER_STEP_WEIGHED/history.md",
+    "docs/process/BUILDER_STEP_WEIGHED/history/02.md",
     "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
@@ -910,7 +910,7 @@
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/02.md",
       "rule": "TARGET_TIME_RATCHETED.steps_walked"
     },
     {

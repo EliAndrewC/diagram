@@ -16,12 +16,13 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
   and a page builders read never.
 - `taken_out_stays_out`: a step whose row says `out` may not run again, nor its row be dropped or reopened, without the GM's words, dated,
   in the row's `returned`. A step run by a knob that is off by default does not count as running.
-- `asked_at_promotion`: the list is compared with the tree at each promotion of `staging` to `develop`, never in a builder but for the note of `own_page_told`. A red ejects
-  the change that added the step, as any red there does.
+- `asked_at_promotion`: the list is compared with the tree at each promotion of `staging` to `develop`, never in a builder but for the note of `own_page_told`. Two
+  findings are red there and eject the change that added the step: one its reader refused, and one the GM had taken out (`taken_out_stays_out`). Whatever else this
+  card refuses stops nobody: it is filed, one task a step, first in the queue, and `develop` moves (`RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed`). A list or a tree that
+  cannot be read is red too.
 - `reader_asked_as_it_lands`: the lane's runner starts one `builder-step-check` agent on the rows of `staging` that want a verdict, at each poll
-  and before each promotion. A row whose reader is at work, or adopted it since, turns no promotion red and is only noted. One its reader refused is refused, as is
-  one that `TRIES` readers ended on with no verdict, or that nobody was asked of. Where `develop` took such a row meanwhile, a task is filed for it, first in the queue. A row is
-  taken unread for under an hour (`TRIES` readers of 25 minutes).
+  and before each promotion. A row whose reader is at work, or adopted it since, turns no promotion red and is only noted. One its reader refused is red. One
+  that `TRIES` readers ended on with no verdict, that nobody was asked of, or that was refused once `develop` held it, is filed as a task, first in the queue.
 - `verdict_files_itself`: `make builder-step-judged` puts the verdict on `staging`'s row in a commit of its own, and no answers of a fix by
   hand are asked for it. A verdict on answers changed since is refused. A row not yet on `staging` takes it in the tree that holds the row.
 - `refused_taken_out_next`: a refusal filed by `make builder-step-judged` puts the task its row names at the head of the priority's list, behind the

@@ -62,10 +62,6 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/git_starts.rs",
-      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
-    },
-    {
       "file": "rust/gate/crates/task_tree/src/told.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
     },
@@ -138,6 +134,8 @@
     "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/CLAUDE.md",
     "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/history.md",
     "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/refs.json",
+    "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+    "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/TEST_COST_EARNED/CLAUDE.md",
     "docs/process/TEST_COST_EARNED/history.md",

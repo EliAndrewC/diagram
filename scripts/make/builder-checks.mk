@@ -64,7 +64,7 @@
 # nothing and no slot is held for the wait. `go again`: a list was written, named in the file
 # $L7R_CHECKS_WROTE, and it reads the tree afresh where a crate it tests reads that list (S2286).
 # A STEP ADDED HERE IS PAID FOR BY EVERY BUILDER, many times a day: docs/process/builder-step-checklist.md first, and its row in
-# rust/gate/crates/checks/builder-steps.json, or the promotion refuses it.
+# rust/gate/crates/checks/builder-steps.json, or the promotion files a task against it.
 # PROCESS: BUILDER_STEP_WEIGHED.row_judged
 # A MANIFEST'S SECOND FEATURE SET IS TOLD BEFORE ANYTHING COMPILES (S1648), and asked only where a Cargo.toml under rust/ changed: the
 # promotion compiles the batch before make static's scan reads it, and every batch after pays for the second build until then.

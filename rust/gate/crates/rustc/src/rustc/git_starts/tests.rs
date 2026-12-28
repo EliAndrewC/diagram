@@ -1,7 +1,17 @@
-use super::{left_out, most, others, over, refusal, MOST, STANDING};
+use std::path::Path;
+
+use super::{left_out, most, others, over, refusal, standing, LIST};
 use crate::rustc::Ran;
 
-const ROWS: &str = "# a comment\nrust/a m::old 7\nrust/flow * 99\n";
+const MOST: usize = 5;
+const ROWS: &str = "# a comment\n* * 5\nrust/a m::old 7\nrust/flow * 99\n";
+
+// The tree `root` given a list that lets each module hold five.
+pub(in crate::rustc) fn five(root: &Path) {
+    let list = root.join(LIST);
+    std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+    std::fs::write(&list, "* * 5\n").unwrap();
+}
 
 // `n` tests of `module`, each told twice.
 fn told(module: &str, n: usize) -> String {
@@ -34,10 +44,15 @@ fn a_module_s_sixth_test_that_starts_git_is_refused_and_a_standing_one_s_next() 
 // Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
 #[test]
 fn each_standing_row_is_read_and_allows_more_than_the_rule() {
-    for row in STANDING.lines().filter(|l| !l.starts_with('#')) {
+    let list = include_str!("../git_starts_standing.txt");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    assert_eq!(standing(&root.join("../../../..")), list);
+    assert_eq!(most(list, "rust/any", "m::tests"), MOST);
+    let own = |l: &&str| !l.starts_with(['#', '*']);
+    for row in list.lines().filter(own) {
         let (at, _) = row.rsplit_once(' ').unwrap();
         let (krate, module) = at.split_once(' ').unwrap();
-        assert!(most(STANDING, krate, module) > MOST, "{row}");
+        assert!(most(list, krate, module) > MOST, "{row}");
     }
 }
 
@@ -79,5 +94,5 @@ fn the_tests_a_count_wants_are_those_that_could_take_their_module_past_its_numbe
 fn a_run_that_started_no_git_asks_nothing_more() {
     let dir = l7r_os::tempdir::TempDir::new("git-starts-none");
     let none = |words: &[String]| -> Ran { panic!("asked {words:?}") };
-    others("rust/a", &dir.path().join("git"), &[], &none);
+    others((dir.path(), "rust/a"), &dir.path().join("git"), &[], &none);
 }

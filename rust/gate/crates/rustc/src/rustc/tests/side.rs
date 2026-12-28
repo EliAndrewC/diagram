@@ -114,6 +114,9 @@ fn the_binaries_run_in_cargo_s_order_from_the_crate_with_cargo_s_variables() {
 
 // Six tests of `rust/a` that start the real git and five of `rust/b`, run under the goal `make`: what the run said at once, and its lines.
 fn starts(root: &Path, mut world: Held<World>, make: &str) -> (Reply, Vec<String>, Held<World>) {
+    if !world.root.join(crate::rustc::git_starts::LIST).exists() {
+        crate::rustc::git_starts::tests::five(&world.root);
+    }
     for (crate_, n) in [("a", 6), ("b", 5)] {
         let lib = world.target.join(format!("{crate_}-lib"));
         // a program runs on a worker of its own, which then asks git of the change: this thread's repository is its too
@@ -172,6 +175,7 @@ fn a_fresh_run_counts_the_starts_too() {
     let said = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
     let to = std::sync::Arc::clone(&said);
     world.at_once = Box::new(move |l| to.lock().unwrap().push(l.to_owned()));
+    crate::rustc::git_starts::tests::five(&world.root);
     let done = answer(&world, "test", &[], false);
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert!(said.lock().unwrap()[0].starts_with("rust-checks: GIT TESTS {\"crate\":\"rust/a\""));
@@ -200,6 +204,20 @@ fn promotion_says_a_crate_past_its_number_and_no_run_but_its_builder_s_is_red() 
         let wanted: &[&str] = if make == "check-tier" { &[line] } else { &[] };
         assert_eq!(said, wanted, "{make}");
     }
+}
+
+// Would catch a tree judged by the list of the build that judges it, as three snapshots of 2026-12-28 were: a list mended on `staging` ended
+// nothing there.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.limits_read_from_tree.
+#[test]
+fn the_list_of_the_tree_itself_is_what_judges_it() {
+    let (root, world) = built("one");
+    let list = world.root.join(crate::rustc::git_starts::LIST);
+    std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+    std::fs::write(&list, "* * 4\nrust/a m::tests 6\n").unwrap();
+    let (_, said, _world) = starts(&root, world, "check-tier");
+    let line = "rust-checks: GIT TESTS {\"crate\":\"rust/b\",\"modules\":[[\"m::tests\",5,4]]}";
+    assert_eq!(said, [line]);
 }
 
 // Catches a list made from a part of a crate's tests, a crate short of its rows passed off as counted, and one that names a module within

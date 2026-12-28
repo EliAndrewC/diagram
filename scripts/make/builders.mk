@@ -51,7 +51,7 @@ builder-done:   ## [project] a builder's end in one command, the HAND-IN (featur
 # PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion
 # Never add this to builder-checks, builder-done or the brief: it is the check of what those cost. Develop's shared tools run it, and no
 # build of the promotion tree's own stands behind them: making one held a promotion 12 minutes.
-builder-steps:  ## [project] the steps every builder pays for against rust/gate/crates/checks/builder-steps.json, refusing one with no row, one no reader has adopted and one the GM had taken out (docs/process/builder-step-checklist.md); once a day it also tells the coordinating session each step past twice its stated minutes or memory; the correctness tier runs it at each promotion, a builder never
+builder-steps:  ## [project] the steps every builder pays for against rust/gate/crates/checks/builder-steps.json, refusing one its reader refused and one the GM had taken out, and naming to be filed as a task one with no row, one past its row and one no reader was asked of (docs/process/builder-step-checklist.md); once a day it also tells the coordinating session each step past twice its stated minutes or memory; the correctness tier runs it at each promotion, a builder never
 	@top="$$(git rev-parse --show-toplevel)"; $(UNBUILT) "$$top/scripts/gates/l7r-gate.sh" check builder-steps "$$top" --daily
 
 builder-steps-cost: ## [project] what each step of a builder took on a day, all builders together, waits included, longest first: its minutes, the minutes its row states, the gigabyte-minutes its trees held and the ones its row states, how many times it ran, and what a run took beside what its row states   DAY=YYYY-MM-DD (or DAY=told: what the last three days' tellings came to)

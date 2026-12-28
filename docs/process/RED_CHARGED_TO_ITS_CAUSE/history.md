@@ -88,3 +88,18 @@
   that a mend answers keeps its row, with why no task was filed.
 - **Reopens**: a task filed for a failure whose run lacked the change that closed the test's earlier task; or a failure passed over so whose test then
   failed in a run that held the mend.
+
+## Promotion shut in by its own tool (2026-12-28, S2460)
+
+- **Weighed**: a further attempt after 503 T58 (`BUILDER_STEP_WEIGHED`), S2197, S2032, S2093, S1251 and S2428 (`TESTS_DECIDE_ON_VALUES`), not enough because other: each mended one way to stand still,
+  and none asked whether a red could end at all. `develop`'s build of the tools judges a snapshot, and `develop` takes nothing red, so a mend of the
+  tool waits behind its own red. check-4460 was red for a list compiled into `l7r-rust`, check-4461 for a row that no reader had seen, with no test failed in
+  either; check-4462 for that list again and for 115 failed tests of `task_tick`. `develop` stood from 13:38Z. check-4134 and 4310 were `develop`'s build looking for a file where
+  the snapshot had moved it. The GM: "it looks like promotion
+  has been stuck for over an hour, huh?" The cause: what judges a snapshot is older than the snapshot, and any fault it names holds everybody.
+- **Rejected**: the snapshot's own build of the tools: each run would build them first, and a tool broken on `staging` would judge itself.
+- **Rejected**: every red without a failed test let through: a crate that does not build fails none, and `taken-ids` and `reverts-develop` keep
+  wrong work off `develop`. The check itself says what holds, never the lane by the check's name or words.
+- **Rejected**: `make develop-fix` run by promotion itself: which commit is the mend is a judgment.
+- **Taken**: `no_test_red_filed`, `limits_read_from_tree`, `standing_red_told_with_fix`.
+- **Reopens**: `develop` without code for over an hour while a change waited; or a task filed by `no_test_red_filed` open 24 hours after.

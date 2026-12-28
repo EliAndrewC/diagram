@@ -52,6 +52,16 @@ set by running prefixes of it.
 - `mended_red_starts_no_builder`: before a red costs a builder, its tests are run on `staging`'s tip, where such a run can answer it; where
   they pass, the repair is closed or never filed. In promotion a repair still open for a red left on `staging` is asked again when
   `staging` moves in those tests' crates or suites, while no builder works on it.
+- `no_test_red_filed`: a promotion check that judges a rule and runs no test says by itself which findings hold `develop`; each other is a line of
+  its green run, filed as one task, and `develop` moves. Today: the steps of a builder (`BUILDER_STEP_WEIGHED.asked_at_promotion`) and the tests on
+  the real git. A failing test, a crate that does not build and wrong work on `develop` hold as ever.
+- `limits_read_from_tree`: a list or number of its own file that a promotion check judges by is read from the tree it judges, never compiled
+  in: `develop`'s build judges, so a mended list inside it would not count until it was on `develop`.
+- `standing_red_told_with_fix`: promotion tells the session at once, with the `make develop-fix` command filled in, of a red that the
+  next snapshot cannot end by itself. That is a red of `rust-changed` with no failed test or build, or one of `builder-steps` that is
+  nobody's verdict, while the snapshot changes the program that judged, which the command then leaves out by `SKIP_CHECK=`; or one in a
+  crate or check that was red in the last snapshot asked of it too. Not where a change was put out for that red, a repair of
+  `develop`'s is open for it, or the session was told of a change that could not be put out.
 - `hand_eject_on_ruling_alone`: `make lane-eject` puts one change out of an open batch of validation's, never of a snapshot of promotion's,
   and only where a round arbiter's ruling names the batch and asks that task ejected.
 

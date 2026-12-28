@@ -112,13 +112,43 @@ impl World {
         cli(&args)
     }
 
-    // The one problem said, holding each of `words`.
-    fn refused(&self, words: &[&str]) {
+    // What the check says is wrong: what stops promotion, then what is to be filed.
+    fn wrong(&self) -> (i32, Vec<String>) {
         let got = self.ask(&[]);
-        assert_eq!(got.code, 1, "{}", got.stdout);
-        assert!(got.stderr.contains(" 1 problem(s)"), "{}", got.stderr);
+        let filed = got.stdout.lines().chain(got.stderr.lines());
+        let filed = filed.filter_map(|l| l.strip_prefix(FILED));
+        let filed = filed.map(|l| serde_json::from_str::<Value>(l).unwrap());
+        let filed = filed.map(|r| r["what"].as_str().unwrap().to_owned());
+        let plain = |l: &&str| !l.starts_with(FILED);
+        let held: Vec<&str> = got.stderr.lines().filter(plain).collect();
+        let all = [held.join("\n")].into_iter().chain(filed);
+        (got.code, all.filter(|t| !t.is_empty()).collect())
+    }
+
+    // All that is wrong, as one text.
+    fn said(&self) -> String {
+        self.wrong().1.join("\n")
+    }
+
+    // The one problem that stops promotion, holding each of `words`.
+    fn refused(&self, words: &[&str]) {
+        let (code, said) = self.wrong();
+        let said = said.concat();
+        assert_eq!(code, 1, "{said}");
+        // the last words are read by promotion too (`snapshot/red/shut_in.rs`)
+        assert!(said.contains(" 1 problem(s)"), "{said}");
+        assert!(said.contains("that stop promotion. First ask"), "{said}");
         for w in words {
-            assert!(got.stderr.contains(w), "{w}: {}", got.stderr);
+            assert!(said.contains(w), "{w}: {said}");
+        }
+    }
+
+    // The one problem to be filed, holding each of `words`, which stops nobody.
+    fn filed(&self, words: &[&str]) {
+        let (code, said) = self.wrong();
+        assert_eq!((code, said.len()), (0, 1), "{said:?}");
+        for w in words {
+            assert!(said[0].contains(w), "{w}: {said:?}");
         }
     }
 
@@ -148,18 +178,18 @@ fn the_list_is_read_and_judged_in_the_settings_folder_and_beside_its_check() {
 
 // Asserts BUILDER_STEP_WEIGHED.row_judged
 #[test]
-fn a_step_with_no_row_is_refused_until_a_reader_adopts_its_row() {
+fn a_step_with_no_row_is_filed_until_a_reader_adopts_its_row_and_a_refused_one_stops_promotion() {
     let w = World::new("steps-new");
     assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
     w.put(
         "Makefile",
         &MAKEFILE.replace("rust format", "rust format; \"$$g\" check extra ."),
     );
-    w.refused(&["builder-checks: check extra", "has no row"]);
+    w.filed(&["builder-checks: check extra", "has no row"]);
     let mut rows = w.rows();
     rows.push(answered("builder-checks: check extra", 3.0));
     w.list(&rows);
-    w.refused(&["no reader has adopted", "builder-step-check"]);
+    w.filed(&["no reader has adopted", "builder-step-check"]);
     let step = "builder-checks: check extra";
     assert_eq!(w.ask(&["--judge", step, "refuse", "r1"]).code, 0);
     w.refused(&["was refused by its reader (r1)"]);
@@ -169,7 +199,7 @@ fn a_step_with_no_row_is_refused_until_a_reader_adopts_its_row() {
     let mut rows = w.rows();
     rows.last_mut().unwrap()["minutes_day"] = json!(1);
     w.list(&rows);
-    w.refused(&["no reader has adopted"]);
+    w.filed(&["no reader has adopted"]);
 }
 
 // A step let in with no sum, or one far above it that nobody goes on with, would be paid by every builder unseen.
@@ -199,7 +229,7 @@ fn a_new_step_says_what_it_should_take_and_one_far_above_names_an_open_task() {
         ("takes", Value::Null),
     ] {
         with(&[(field, none)]);
-        w.refused(&["does not say what it should take", "should_sum"]);
+        w.filed(&["does not say what it should take", "should_sum"]);
     }
     with(&[("takes", json!(4.9))]);
     assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
@@ -213,7 +243,7 @@ fn a_new_step_says_what_it_should_take_and_one_far_above_names_an_open_task() {
     git(w.root(), &["add", "specs"]);
     for task in ["", "S8", "F9.T1", "*"] {
         with(&[("takes", json!(5)), ("task", json!(task))]);
-        w.refused(&["10 times the 0.5 it should", "names no open task"]);
+        w.filed(&["10 times the 0.5 it should", "names no open task"]);
     }
     with(&[("takes", json!(5)), ("task", json!("S7"))]);
     assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
@@ -222,7 +252,7 @@ fn a_new_step_says_what_it_should_take_and_one_far_above_names_an_open_task() {
     rows.push(answered("read: docs/more.md", 0.0));
     rows.last_mut().unwrap()["should"] = Value::Null;
     w.list(&rows);
-    assert!(!w.ask(&[]).stderr.contains("what it should take"));
+    assert!(!w.said().contains("what it should take"));
 }
 
 // A row that stood before is asked nothing until its sum moves, and a sum raised is a limit raised.
@@ -252,9 +282,9 @@ fn a_sum_raised_on_a_row_that_stood_wants_a_reader() {
     with(0.4, 0.6);
     assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
     with(0.4, 6.0);
-    w.refused(&["names no open task"]);
+    w.filed(&["names no open task"]);
     with(0.9, 0.6);
-    w.refused(&["no reader has adopted"]);
+    w.filed(&["no reader has adopted"]);
 }
 
 // Asserts BUILDER_STEP_WEIGHED.row_judged
@@ -263,14 +293,14 @@ fn a_step_asked_through_a_function_of_the_recipe_is_read_as_one() {
     let w = World::new("steps-function");
     let through = "; q() { L7R=1 \"$$g\" \"$$@\"; }; q check extra --delta . || rc=1\n";
     w.put("Makefile", &(MAKEFILE.trim_end().to_owned() + through));
-    w.refused(&["\"builder-checks: check extra\"", "has no row"]);
+    w.filed(&["\"builder-checks: check extra\"", "has no row"]);
     // S1577's step, by a verb of another part of the gate, through a function whose body holds a `}` of its own, as the live recipe's does
     let through = "; r=1; q() { case $$1 in rust) a=$$r ;; esac; L7R=\"$${a:-1}\" \"$$g\" \"$$@\"; }; q measure event-log x; q reviews agent-sync || rc=1\n";
     w.put("Makefile", &(MAKEFILE.trim_end().to_owned() + through));
-    w.refused(&["\"builder-checks: reviews agent-sync\"", "has no row"]);
+    w.filed(&["\"builder-checks: reviews agent-sync\"", "has no row"]);
     let by_path = "; \"$$top/scripts/gates/l7r-gate.sh\" selftest --all\n";
     w.put("Makefile", &(MAKEFILE.trim_end().to_owned() + by_path));
-    w.refused(&["\"builder-checks: selftest\"", "has no row"]);
+    w.filed(&["\"builder-checks: selftest\"", "has no row"]);
 }
 
 // Asserts BUILDER_STEP_WEIGHED.taken_out_stays_out
@@ -299,26 +329,26 @@ fn a_step_the_gm_had_taken_out_runs_again_only_on_his_word() {
 
 // Asserts BUILDER_STEP_WEIGHED.row_judged
 #[test]
-fn a_builder_s_file_that_grew_or_names_a_new_command_is_refused() {
+fn a_builder_s_file_that_grew_or_names_a_new_command_is_filed() {
     let w = World::new("steps-told");
     w.put(
         "docs/instructions/builder/common.md",
         "First `make new-thing`.\n",
     );
-    w.refused(&["make new-thing", "commands lack"]);
+    w.filed(&["make new-thing", "commands lack"]);
     w.put(
         "docs/instructions/builder/common.md",
         &"a rule\n".repeat(200),
     );
-    w.refused(&["is 1400 bytes, and its row says 0"]);
+    w.filed(&["is 1400 bytes, and its row says 0"]);
     // a citation is no rule: with 1,200 bytes of them beside it the file is still 1,400
     let cited = "<!-- PROCESS: A_RULE.one -->\n".repeat(41) + &"a rule\n".repeat(200);
     w.put("docs/instructions/builder/common.md", &cited);
-    w.refused(&["is 1400 bytes, and its row says 0"]);
+    w.filed(&["is 1400 bytes, and its row says 0"]);
     let mut rows = w.rows();
     rows[4]["bytes"] = json!(1400);
     w.list(&rows);
-    w.refused(&["asks more than it did"]);
+    w.filed(&["asks more than it did"]);
 }
 
 // What the size check, green, tells the change in `w`.
@@ -351,10 +381,9 @@ fn a_change_is_told_in_its_own_tree_of_a_step_or_an_ask_it_adds() {
         &(MAKEFILE.trim_end().to_owned() + "; \"$$g\" check anew .\n"),
     );
     let said = told(&w);
-    let want = "promotion refuses it: \"builder-checks: check anew\" has no row; \"builder-done: part rows\" has no row; the brief names `make rule-history`, which its row lacks. Take";
+    let want = "promotion files a task for it, or refuses a step taken out: \"builder-checks: check anew\" has no row; \"builder-done: part rows\" has no row; the brief names `make rule-history`, which its row lacks. Take";
     assert!(said.contains(want), "{said}");
-    let promotion = w.ask(&[]).stderr;
-    assert!(promotion.contains(" 3 problem(s)"), "{promotion}");
+    assert_eq!((w.wrong().0, w.wrong().1.len()), (0, 3));
     git(w.root(), &["add", "-A"]);
     git(w.root(), &["commit", "-qm", "another's steps"]);
     w.put(
@@ -443,7 +472,7 @@ fn a_change_is_told_in_its_own_tree_of_a_page_it_took_past_its_row() {
     assert_eq!(told(&w), "", "980 bytes are within the 1,000 allowed");
     w.put(PAGE, &("a rule\n".repeat(150) + "Run `make new-thing`.\n"));
     let said = told(&w);
-    let want = "says, and promotion refuses it: cut 72 bytes, and name no `make new-thing`, or have the row judged\n";
+    let want = "says, and promotion files a task for it: cut 72 bytes, and name no `make new-thing`, or have the row judged\n";
     assert!(said.contains(PAGE) && said.ends_with(want), "{said}");
     git(w.root(), &["add", "-A"]);
     git(w.root(), &["commit", "-qm", "another's growth"]);
@@ -470,7 +499,7 @@ fn an_ask_in_a_file_the_brief_points_to_is_a_step() {
         format!("// a comment of docs/none.md\nfn line() {{ let a = \"{said}\"; std::fs::write(f, a); }}\n#[cfg(test)]\nmod tests {{ \"docs/test.md\" }}\n")
     };
     w.put(RULE, &source("Before any other edit, find the rule."));
-    w.refused(&["points_to lacks, \"rule.rs\" (33 letters)"]);
+    w.filed(&["points_to lacks, \"rule.rs\" (33 letters)"]);
     let mut rows = w.rows();
     rows[3]["points_to"] = json!({"rule.rs": 33});
     w.list(&rows);
@@ -485,10 +514,10 @@ fn an_ask_in_a_file_the_brief_points_to_is_a_step() {
         "rust/gate/crates/task_brief/src/builder_brief/rule/more.rs",
         &format!("\"{}\"", "ask".repeat(80)),
     );
-    w.refused(&["\"rule.rs\", now 277 letters, and its row says 33"]);
+    w.filed(&["\"rule.rs\", now 277 letters, and its row says 33"]);
     rows[3]["points_to"] = json!({"rule.rs": 277});
     w.list(&rows);
-    w.refused(&["\"brief\" is new or asks more than it did"]);
+    w.filed(&["\"brief\" is new or asks more than it did"]);
     assert_eq!(w.ask(&["--judge", "brief", "adopt", "r"]).code, 0);
     assert_eq!(w.ask(&[]).code, 0);
 }
@@ -509,13 +538,13 @@ fn a_document_the_brief_names_is_a_step_and_a_procedure_s_is_not() {
     assert_eq!(w.ask(&[]).code, 0);
     w.put("docs/list.md", "short\n");
     w.put(&format!("{brief}/more.rs"), "\"answer docs/list.md.\"\n");
-    w.refused(&["points_to lacks, \"docs/list.md\" (6 bytes)"]);
+    w.filed(&["points_to lacks, \"docs/list.md\" (6 bytes)"]);
     let mut rows = w.rows();
     rows[3]["points_to"] = json!({"docs/list.md": 6});
     w.list(&rows);
     assert_eq!(w.ask(&[]).code, 0);
     w.put("docs/list.md", &"a rule\n".repeat(200));
-    w.refused(&["\"docs/list.md\", now 1400 bytes, and its row says 6"]);
+    w.filed(&["\"docs/list.md\", now 1400 bytes, and its row says 6"]);
 }
 
 // CHECK-4134 REPLAYED: the builders' files moved to another folder. Rows that still name the old one and rows that name the new both
@@ -542,17 +571,17 @@ fn a_file_moved_with_its_text_is_the_same_step() {
     let mut twice = rows.clone();
     twice.push(answered("read: docs/instructions/builder/common.md", 0.0));
     w.list(&twice);
-    w.refused(&["has two rows"]);
+    w.filed(&["has two rows"]);
     w.list(&rows);
     let second = "docs/instructions/builder/more/common.md";
     w.put(second, "short\n");
-    w.refused(&["a second file of its name"]);
+    w.filed(&["a second file of its name"]);
     std::fs::remove_file(w.root().join(second)).unwrap();
     w.put(
         "docs/instructions/builder/common.md",
         &"a rule\n".repeat(200),
     );
-    w.refused(&["is 1400 bytes, and its row says 0"]);
+    w.filed(&["is 1400 bytes, and its row says 0"]);
     std::fs::remove_file(w.root().join("docs/instructions/builder/common.md")).unwrap();
     let empty = w.ask(&[]);
     assert_eq!(empty.code, 1);
@@ -570,7 +599,7 @@ fn a_step_said_to_run_beside_the_work_shows_it_and_is_told_of_as_such() {
     let mut rows = w.rows();
     rows[0]["waited"] = json!("parallel");
     w.list(&rows);
-    let bare = w.ask(&[]).stderr;
+    let bare = w.said();
     assert!(bare.contains("does not say its shown"), "{bare}");
     // a changed answer is judged again
     assert!(bare.contains("no reader has adopted"), "{bare}");
@@ -590,7 +619,7 @@ fn a_step_said_to_run_beside_the_work_shows_it_and_is_told_of_as_such() {
     assert!(told.contains(want), "{told}");
     rows[0]["waited"] = json!("perhaps");
     w.list(&rows);
-    let said = w.ask(&[]).stderr;
+    let said = w.said();
     assert!(said.contains("does not say its waited"), "{said}");
 }
 
@@ -603,18 +632,13 @@ fn a_row_must_say_all_it_is_asked_once_and_an_idle_one_is_only_noted() {
     rows[0]["minutes_day"] = json!("ten");
     rows[0]["gb_min_day"] = json!(null);
     w.list(&rows);
-    w.refused(&["does not say its catches, minutes_day (a number), gb_min_day (a number)"]);
+    w.filed(&["does not say its catches, minutes_day (a number), gb_min_day (a number)"]);
     let mut rows = w.rows();
     rows[0] = rows[1].clone();
     w.list(&rows);
-    let twice = w.ask(&[]);
-    assert!(
-        twice
-            .stderr
-            .contains("\"builder-done: apply\" has two rows"),
-        "{}",
-        twice.stderr
-    );
+    let twice = w.said();
+    let want = "\"builder-done: apply\" has two rows";
+    assert!(twice.contains(want), "{twice}");
     w.put("rust/gate/crates/land_hand_in/src/hand_in/turn.rs", "");
     git(w.root(), &["checkout", "-q", "--", LIST]);
     let noted = w.ask(&[]);
@@ -758,7 +782,7 @@ fn a_day_s_steps_past_twice_their_stated_minutes_are_told_once_to_the_session() 
         1
     );
     // a day with nothing over is kept and tells nothing, and a red check still tells its day
-    w.put("Makefile", &MAKEFILE.replace("rust format", "rust other"));
+    w.put("Makefile", &MAKEFILE.replace("$(BUILDER_LINT)", "1"));
     let next = daily(w.root(), "2026-12-25T09:00:00Z");
     assert_eq!(next.code, 1);
     assert!(!next.stderr.contains("took"), "{}", next.stderr);
@@ -805,8 +829,8 @@ fn a_command_builders_are_told_of_is_timed_by_their_calls_alone() {
     };
     assert_eq!(took["make decide"], decide);
     assert_eq!(took.len(), 3, "{took:?}");
-    // told beside the refusal of the changed row, which no reader has adopted
-    let said = daily(w.root(), "2026-12-23T09:00:00Z").stderr;
+    // told beside the task asked for the changed row, which no reader has adopted
+    let said = daily(w.root(), "2026-12-23T09:00:00Z").stdout;
     let named = said.contains("no row names: builder-done:apply, make decide - for each");
     assert!(named, "{said}");
 }
@@ -825,7 +849,7 @@ fn a_step_past_twice_its_memory_alone_is_told_of() {
         ".git/l7r-events/samples/mem-samples.jsonl",
         &sample.to_string(),
     );
-    let said = daily(w.root(), "2026-12-23T09:00:00Z").stderr;
+    let said = daily(w.root(), "2026-12-23T09:00:00Z").stdout;
     let told = said.contains(
         "rust format\" (blocking) took 10.000 GB-min a run, stated 0.000 (10 GB-min over 1 runs)",
     );
@@ -1014,13 +1038,13 @@ fn a_logged_row_states_its_runs_and_a_dearer_run_wants_a_reader() {
     let mut rows = w.rows();
     rows[0]["runs_day"] = json!(0);
     w.list(&rows);
-    let got = w.ask(&[]).stderr;
+    let got = w.said();
     assert!(got.contains("does not say its runs_day"), "{got}");
     rows[0]["runs_day"] = json!(2);
     w.list(&rows);
     assert_eq!(w.ask(&[]).code, 0);
     rows[0]["runs_day"] = json!(0.5);
     w.list(&rows);
-    w.refused(&["rust format", "no reader has adopted"]);
+    w.filed(&["rust format", "no reader has adopted"]);
 }
 mod reader_out;

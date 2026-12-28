@@ -218,6 +218,8 @@ pub const EVENTS: &[&str] = &[
     "leftover",
     // a check of that tier that another live run's lock refused, asked again once that run has ended: `target`, `pid` (the run's), `attempt`
     "check-refused",
+    // the units a red snapshot of promotion was red in, and the changes it held (`snapshot/red/shut_in.rs`)
+    "red-units",
 ];
 
 // The repairs' file, in the lane's directory.

@@ -5,6 +5,9 @@
 // It is asked where `staging` is promoted to `develop` (`make builder-steps`, which the correctness tier runs after its own checks) and
 // nowhere in a builder: a check of what builders pay must not be one more thing they pay for.
 //
+// What it finds stops promotion in two cases alone: a step its reader refused, and one the GM had taken out. All else is a line [`FILED`] of a
+// green run, of which the correctness tier files a task (`lane_tier`'s `snapshot/ruled.rs`).
+//
 // One thing is told sooner: a change that takes a page builders read past its row, or adds a step or an ask of the brief that no row
 // covers, hears so from `check md-size`, which runs in its tree already ([`told`]). It is a note: no red, no verdict waited for.
 //
@@ -29,6 +32,8 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-builder-steps";
 const USAGE: &str = "usage: l7r-gate check builder-steps ROOT [--daily | --cost YYYY-MM-DD|told | --judge STEP adopt|refuse BY]\n";
 // The list, under the root.
 const LIST: &str = "rust/gate/crates/checks/builder-steps.json";
+// What opens the line of a fault that is filed and stops nobody; its JSON record follows, `step` and `what`.
+const FILED: &str = "check-builder-steps: TO FILE ";
 
 // `l7r-gate check builder-steps ...`.
 pub(super) fn cli(args: &[String]) -> Outcome {
@@ -85,19 +90,24 @@ fn pages_told(root: &Path, since: &str, changed: &[(String, Option<String>)]) ->
     said.collect()
 }
 
-// The check: green with what it noticed, or every problem with what mends it.
+// The check: green with what it noticed and what is to be filed, or with that every problem that stops promotion.
 fn checked(root: &Path) -> Result<String, String> {
     let rows = list::read(root)?;
     let ran = ran::steps(root)?;
     let moves = || cost::common(root).map_or_else(|_| Vec::new(), |c| readers::moves(&c));
-    let (found, noted) = list::problems(root, &rows, &ran, &moves);
-    let noted: String = noted
-        .iter()
-        .map(|n| format!("check-builder-steps: note - {n}\n"))
-        .collect();
+    let found = list::problems(root, &rows, &ran, &moves);
+    let noted = found.noted.iter();
+    let noted = noted.map(|n| format!("check-builder-steps: note - {n}\n"));
+    let filed = found.filed.iter();
+    let filed = filed.map(|(step, what)| {
+        let record = serde_json::json!({"step": step, "what": what});
+        format!("{FILED}{record}\n")
+    });
+    let noted: String = noted.chain(filed).collect();
+    let found = found.holds;
     if found.is_empty() {
         let mut said = format!(
-            "check-builder-steps: {} steps listed, none unlisted\n",
+            "check-builder-steps: {} steps listed, none that stops promotion\n",
             rows.len()
         ) + &noted;
         for step in list::idle(&rows, &ran) {
@@ -109,7 +119,7 @@ fn checked(root: &Path) -> Result<String, String> {
     for f in &found {
         let _ = writeln!(said, "check-builder-steps: {f}");
     }
-    let _ = writeln!(said, "check-builder-steps: {} problem(s) with {LIST}. First ask whether the step need be a builder's at all: docs/process/builder-step-checklist.md", found.len());
+    let _ = writeln!(said, "check-builder-steps: {} problem(s) with {LIST} that stop promotion. First ask whether the step need be a builder's at all: docs/process/builder-step-checklist.md", found.len());
     Err(said)
 }
 

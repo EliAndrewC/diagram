@@ -6,7 +6,7 @@ use super::super::readers;
 use super::{git, World};
 
 // check-4461 (2026-12-28) replayed: a row that asks more, handed in with no verdict. Would catch a promotion stopped while its reader is at
-// work or once it was adopted, one let through that its reader refused, and one let through that nobody reads.
+// work, was adopted, or where every reader ended with no verdict, one let through that its reader refused, and one that nobody was asked of said nowhere.
 // Asserts BUILDER_STEP_WEIGHED.reader_asked_as_it_lands
 #[test]
 fn a_row_whose_reader_is_at_work_stops_no_promotion() {
@@ -17,7 +17,7 @@ fn a_row_whose_reader_is_at_work_stops_no_promotion() {
     rows[1]["minutes_day"] = json!(3);
     w.list(&rows);
     git(w.root(), &["commit", "-qam", "a row that asks more"]);
-    w.refused(&["no reader has adopted"]);
+    w.filed(&["no reader has adopted", "nor was one asked"]);
     let owed = readers::unread(w.root(), "HEAD");
     let [(step, key)] = owed.as_slice() else {
         panic!("{owed:?}")
@@ -32,15 +32,22 @@ fn a_row_whose_reader_is_at_work_stops_no_promotion() {
         w.put(".git/l7r-lane/lane.jsonl", &log);
         w.ask(&[])
     };
-    let note = "note - \"builder-done: apply\" asks more than it did, and its reader's";
-    for (name, verdict) in [
-        (readers::ASKED, None),
-        (readers::JUDGED, None),
-        (readers::JUDGED, Some("adopt")),
+    let way = "and its reader's verdict comes to staging";
+    for (name, verdict, note) in [
+        (readers::ASKED, None, way),
+        (readers::JUDGED, None, way),
+        (
+            readers::JUDGED,
+            None,
+            "and 2 readers gave no verdict on it: a task is filed",
+        ),
+        (readers::JUDGED, Some("adopt"), way),
     ] {
         let got = moved(name, verdict);
         assert_eq!(got.code, 0, "{}", got.stderr);
-        assert!(got.stdout.contains(note), "{}", got.stdout);
+        let note = format!("note - \"builder-done: apply\" asks more than it did, {note}");
+        assert!(got.stdout.contains(&note), "{}", got.stdout);
+        assert!(!got.stdout.contains("TO FILE"), "{}", got.stdout);
     }
     let got = moved(readers::JUDGED, Some("refuse"));
     assert_eq!(got.code, 1);

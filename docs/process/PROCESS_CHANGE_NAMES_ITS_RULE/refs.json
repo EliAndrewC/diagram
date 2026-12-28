@@ -333,7 +333,7 @@
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
-    "docs/process/BUILDER_STEP_WEIGHED/history.md",
+    "docs/process/BUILDER_STEP_WEIGHED/history/02.md",
     "docs/process/BUILDER_STEP_WEIGHED/ident.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
@@ -2444,7 +2444,7 @@
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
     },
     {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history/02.md",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start"
     },
     {

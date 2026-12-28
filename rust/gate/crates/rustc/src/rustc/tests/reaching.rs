@@ -125,6 +125,7 @@ fn a_changed_function_runs_the_tests_that_reach_it_alone() {
 #[test]
 fn a_module_past_its_number_is_refused_in_the_run_of_the_tests_a_change_reaches() {
     let (root, world) = shape();
+    crate::rustc::git_starts::tests::five(&world.root);
     // `beside` tests of the module stand with the one the change reaches, the first `on_git` of them on the real git, as it is
     let run = |(from, to): (&str, &str), beside: usize, on_git: usize| {
         let lib = world.target.join("a-lib");

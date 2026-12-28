@@ -131,12 +131,12 @@ fn held_of(rows: &[Value], step: &str, key: &str) -> Option<String> {
     stands.then(|| said.unwrap_or_default().to_owned())
 }
 
-// Of the row `r`, which no reader has adopted: what promotion notes where its reader is at work or has adopted it on `staging` since, and
-// what it refuses where one refused it.
+// Of the row `r`, which no reader has adopted: what promotion notes where its reader is at work or has adopted it on `staging` since, or where
+// every reader asked gave no verdict, whose task the runner files as `develop` takes the row (`step_readers.rs`); and what it refuses where one refused it.
 //
 // # Errors
 //
-// The refusal, none (`Ok(None)`) where nobody is reading the row.
+// The refusal; `Ok(None)` where nobody was asked of the row.
 pub(super) fn said(moves: &[Value], r: &Value) -> Result<Option<String>, String> {
     let step = list::name(r);
     let now = reading(moves, step, &list::key(r));
@@ -144,6 +144,7 @@ pub(super) fn said(moves: &[Value], r: &Value) -> Result<Option<String>, String>
         return Ok(Some(format!("{step:?} asks more than it did, and its reader's verdict comes to staging by itself: nothing to do")));
     }
     match now {
+        Reading::Nobody(tried) if tried > 0 => Ok(Some(format!("{step:?} asks more than it did, and {tried} readers gave no verdict on it: a task is filed for it once develop holds it"))),
         Reading::Said(_) => Err(format!(
             "{step:?} was refused by its reader, whose verdict is on staging: take the step out"
         )),

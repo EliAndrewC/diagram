@@ -10,7 +10,7 @@ use l7r_lane_facts::watch_filing::{waiting, Filing};
 use serde_json::json;
 
 use super::again::{another, file, TASK};
-use super::{handed, World, STAGING};
+use super::{handed, World, DEVELOP, STAGING};
 
 // The filing program: `again.rs`'s stand-in.
 fn filing_program(w: &World) {
@@ -38,6 +38,30 @@ fn a_crate_with_too_many_tests_on_the_real_git_is_promoted_and_filed_once() {
     }
     let task = git(&w.root, &["show", &format!("{STAGING}:{TASK}")]);
     assert!(task.contains("\nwatch: git-tests notes\n"), "{task}");
+    assert!(!task.contains("folded in:"), "{task}");
+    assert_eq!(waiting(&w.common), Vec::new());
+}
+
+// A BUILDERS' STEP ITS LIST DOES NOT COVER, over two hand-ins in one snapshot: both reach `develop`, and the step is one task on `staging`.
+// Would catch every finished change held for a row nobody has read, as check-4461 held 90.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed.
+#[test]
+fn a_builders_step_with_no_verdict_is_promoted_with_all_beside_it_and_filed_once() {
+    let w = World::new("flow-builders-step");
+    filing_program(&w);
+    let line =
+        "check-builder-steps: TO FILE {\"step\":\"brief\",\"what\":\"no reader has adopted it\"}\n";
+    let run = |_: &Path, _: &str| (0, line.to_owned());
+    handed(&w.hand_in());
+    another(&w, "two");
+    assert!(w.promote_check("builder-steps", &run));
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+    for name in ["three", "four"] {
+        another(&w, name);
+        assert!(w.promote_check("builder-steps", &run));
+    }
+    let task = git(&w.root, &["show", &format!("{STAGING}:{TASK}")]);
+    assert!(task.contains("\nwatch: builders-step brief\n"), "{task}");
     assert!(!task.contains("folded in:"), "{task}");
     assert_eq!(waiting(&w.common), Vec::new());
 }

@@ -155,7 +155,7 @@ pub(super) fn told_of(rows: &[Value], page: &str, was: &Told, now: &Told) -> Opt
     let Some(r) = row(rows, &format!("read: {page}")) else {
         // one that stood without a row is another's
         return (was.bytes == Some(0)).then(|| {
-            format!("md-size: note - {page} is a new page every builder reads, with no row in {LIST}, and promotion refuses it: take it out, or have its row judged\n")
+            format!("md-size: note - {page} is a new page every builder reads, with no row in {LIST}, and promotion files a task for it: take it out, or have its row judged\n")
         });
     };
     let (new, stated) = past(r, now);
@@ -173,7 +173,7 @@ pub(super) fn told_of(rows: &[Value], page: &str, was: &Told, now: &Told) -> Opt
     }
     (!said.is_empty()).then(|| {
         format!(
-            "md-size: note - {page} asks more of every builder than its row in {LIST} says, and promotion refuses it: {}, or have the row judged\n",
+            "md-size: note - {page} asks more of every builder than its row in {LIST} says, and promotion files a task for it: {}, or have the row judged\n",
             said.join(", and ")
         )
     })
@@ -199,7 +199,7 @@ pub(super) fn told_anew(rows: &[Value], new: &Ran) -> Option<String> {
     }
     (!said.is_empty()).then(|| {
         format!(
-            "md-size: note - this change asks more of every builder than {LIST} says, and promotion refuses it: {}. Take each out, or have its row judged: docs/process/builder-step-checklist.md\n",
+            "md-size: note - this change asks more of every builder than {LIST} says, and promotion files a task for it, or refuses a step taken out: {}. Take each out, or have its row judged: docs/process/builder-step-checklist.md\n",
             said.join("; ")
         )
     })
@@ -233,86 +233,117 @@ fn points_further(r: &Value, before: &Value) -> bool {
     })
 }
 
-// Every problem, each with what mends it, and then what is noted of the rows whose reader is at work. `moves` gives the lane's word of the
-// readers, asked only where a row wants one.
+// What is wrong with the list and the steps, each with what mends it.
+#[derive(Default)]
+pub(super) struct Found {
+    // What stops promotion: a step its reader refused, and one the GM had taken out.
+    // PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion
+    pub(super) holds: Vec<String>,
+    // What stops nobody and is filed as a task: the step, and what is wrong.
+    // PROCESS: RED_CHARGED_TO_ITS_CAUSE.no_test_red_filed
+    pub(super) filed: Vec<(String, String)>,
+    // What asks nothing: a row whose verdict comes by itself.
+    pub(super) noted: Vec<String>,
+}
+
+impl Found {
+    fn file(&mut self, step: &str, what: String) {
+        self.filed.push((step.to_owned(), what));
+    }
+}
+
+// Every problem, and what is noted. `moves` gives the lane's word of the readers, asked only where a row wants one.
 pub(super) fn problems(
     root: &Path,
     rows: &[Value],
     ran: &Ran,
     moves: &dyn Fn() -> Vec<Value>,
-) -> (Vec<String>, Vec<String>) {
-    let mut noted = Vec::new();
-    let mut found: Vec<String> = rows.iter().filter_map(unwhole).collect();
+) -> Found {
+    let mut found = Found::default();
     let mut seen = BTreeSet::new();
-    found.extend(
-        rows.iter()
-            .filter(|r| !seen.insert(known(name(r))))
-            .map(|r| format!("{:?} has two rows", name(r))),
-    );
-    for step in ran.steps.iter().chain(ran.told.keys()) {
-        match row(rows, step) {
-            None => found.push(format!("{step:?} is a step every builder pays for and has no row: take it out, or answer the checklist in a row of its own and have it judged (make builder-step-judged)")),
-            Some(r) if out(r) => found.push(format!("{step:?} runs again, and the GM had it taken out ({}): take it out, or give the row his new words", r["approved"].as_str().unwrap_or_default())),
-            Some(_) => {}
+    for r in rows {
+        if let Some(what) = unwhole(r) {
+            found.file(name(r), what);
+        }
+        if !seen.insert(known(name(r))) {
+            found.file(name(r), format!("{:?} has two rows", name(r)));
         }
     }
-    // one row speaks for one file: a second of its name is read on top of it
-    let mut read = BTreeSet::new();
-    found.extend(ran.told.keys().filter(|step| !read.insert(known(step))).map(|step| {
-        format!("{step:?} is a second file of its name that builders read, and one row cannot speak for both: give it a name of its own, and a row")
-    }));
-    for (step, told) in &ran.told {
-        let Some(r) = row(rows, step) else { continue };
-        found.extend(pointed(r, told));
-        let (new, stated) = past(r, told);
-        if !new.is_empty() {
-            found.push(format!(
-                "{step:?} tells every builder of make {}, which its row's commands lack",
-                new.join(", make ")
-            ));
-        }
-        if let Some(stated) = stated {
-            let bytes = told.bytes.unwrap_or_default();
-            found.push(format!("{step:?} is {bytes} bytes, and its row says {stated}: every builder reads what was added"));
-        }
-    }
+    asked_of(rows, ran, &mut found);
     let base =
         l7r_gate_core::record::repo::git_out(root, &["merge-base", "HEAD", "refs/heads/develop"]);
     let before =
         l7r_gate_core::record::repo::git_show(root, base.trim(), LIST).and_then(|t| parsed(&t));
     // with no list at the base there is nothing a row was added to
     if let Some(before) = before {
-        let owed: Vec<&Value> = rows
-            .iter()
-            .filter(|r| owes_a_reader(r, row(&before, name(r))))
-            .collect();
-        let asked = if owed.is_empty() { Vec::new() } else { moves() };
-        for r in owed {
-            match super::readers::said(&asked, r) {
-                Ok(Some(note)) => noted.push(note),
-                Ok(None) => found.push(unjudged(r)),
-                Err(refused) => found.push(refused),
+        verdicts(rows, &before, moves, &mut found);
+        for r in rows {
+            if let Some(what) = super::should::problem(root, r, row(&before, name(r))) {
+                found.file(name(r), what);
             }
         }
-        found.extend(
-            rows.iter()
-                .filter_map(|r| refused(r, row(&before, name(r)))),
-        );
-        found.extend(
-            rows.iter()
-                .filter_map(|r| super::should::problem(root, r, row(&before, name(r)))),
-        );
-        found.extend(
-            before
-                .iter()
-                .filter(|b| out(b))
-                .filter_map(|b| back(name(b), row(rows, name(b)))),
-        );
     }
-    (found, noted)
+    found
+}
+
+// What the steps of the tree, `ran`, ask of builders past the `rows`.
+fn asked_of(rows: &[Value], ran: &Ran, found: &mut Found) {
+    for step in ran.steps.iter().chain(ran.told.keys()) {
+        match row(rows, step) {
+            None => found.file(step, format!("{step:?} is a step every builder pays for and has no row: take it out, or answer the checklist in a row of its own and have it judged (make builder-step-judged)")),
+            Some(r) if out(r) => found.holds.push(format!("{step:?} runs again, and the GM had it taken out ({}): take it out, or give the row his new words", r["approved"].as_str().unwrap_or_default())),
+            Some(_) => {}
+        }
+    }
+    // one row speaks for one file: a second of its name is read on top of it
+    let mut read = BTreeSet::new();
+    for step in ran.told.keys().filter(|step| !read.insert(known(step))) {
+        found.file(step, format!("{step:?} is a second file of its name that builders read, and one row cannot speak for both: give it a name of its own, and a row"));
+    }
+    for (step, told) in &ran.told {
+        let Some(r) = row(rows, step) else { continue };
+        for what in pointed(r, told) {
+            found.file(step, what);
+        }
+        let (new, stated) = past(r, told);
+        if !new.is_empty() {
+            let new = new.join(", make ");
+            found.file(
+                step,
+                format!(
+                    "{step:?} tells every builder of make {new}, which its row's commands lack"
+                ),
+            );
+        }
+        if let Some(stated) = stated {
+            let bytes = told.bytes.unwrap_or_default();
+            found.file(step, format!("{step:?} is {bytes} bytes, and its row says {stated}: every builder reads what was added"));
+        }
+    }
+}
+
+// What the readers, and the GM's word, say of the `rows` that ask more than those of `before`.
+fn verdicts(rows: &[Value], before: &[Value], moves: &dyn Fn() -> Vec<Value>, found: &mut Found) {
+    let owes = |r: &&Value| owes_a_reader(r, row(before, name(r)));
+    let owed: Vec<&Value> = rows.iter().filter(owes).collect();
+    let asked = if owed.is_empty() { Vec::new() } else { moves() };
+    for r in owed {
+        match super::readers::said(&asked, r) {
+            Ok(Some(note)) => found.noted.push(note),
+            Ok(None) => found.file(name(r), unjudged(r)),
+            Err(refused) => found.holds.push(refused),
+        }
+    }
+    let refused = rows.iter().filter_map(|r| refused(r, row(before, name(r))));
+    found.holds.extend(refused);
+    let gone = before.iter().filter(|b| out(b));
+    found
+        .holds
+        .extend(gone.filter_map(|b| back(name(b), row(rows, name(b)))));
 }
 
 // A row that does not say all it must.
+
 fn unwhole(r: &Value) -> Option<String> {
     let blank = |f: &str| r[f].as_str().is_none_or(|t| t.trim().is_empty());
     let mut lacks: Vec<&str> = SAID.into_iter().filter(|f| blank(f)).collect();
@@ -374,9 +405,9 @@ fn refused(r: &Value, before: Option<&Value>) -> Option<String> {
     })
 }
 
-// What promotion refuses of a row that wants a reader and that none is reading.
+// What is said of a row that wants a reader and that nobody was asked of.
 fn unjudged(r: &Value) -> String {
-    format!("{:?} is new or asks more than it did, and no reader has adopted the answers its row holds: the coordinating session dispatches builder-step-check on it, then make builder-step-judged STEP={:?} VERDICT=adopt|refuse BY=<the reader>", name(r), name(r))
+    format!("{:?} is new or asks more than it did, and no reader has adopted the answers its row holds, nor was one asked: the coordinating session dispatches builder-step-check on it, then make builder-step-judged STEP={:?} VERDICT=adopt|refuse BY=<the reader>", name(r), name(r))
 }
 
 // PROCESS: BUILDER_STEP_WEIGHED.taken_out_stays_out
