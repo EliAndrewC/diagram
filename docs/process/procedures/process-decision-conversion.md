@@ -162,8 +162,8 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   check (plan D7), so the close-out runs none and `make procedure-close` asks none; `make decision-quiz IDENT=<IDENT>` stays
   for a hand run.
   - Pitfall: what it caught (the pilot's Q9) is now `reasons_sourced`'s to catch.
-- The process claims triage: `make claims-triage KIND=process`, its reply recorded by `make claims-triaged KIND=process
-  BUNDLE=<dir> REPLY=<file>`, each claim it names TOUCHES going on to `process-drift`. Kept beside process-format because that
+- The process claims triage: `make claims-triage KIND=process IDENT=<IDENT>`, the ident's own claims alone, so that no two
+  close-outs judge the same ones, its reply recorded by `make claims-triaged KIND=process BUNDLE=<dir> REPLY=<file>`, each claim it names TOUCHES going on to `process-drift`. Kept beside process-format because that
   judges the directory against its sources, never whether each `PROCESS:` citation in the code still matches the rewritten
   text (spec US2 scenario 3).
   - Where no claim is owed a triage, `make claims-triage KIND=process` writes its own `NONE` reply and prints its path as

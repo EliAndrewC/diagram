@@ -202,7 +202,8 @@ script's run of non-blank lines - and runs through the research claims' machiner
 when it is new, when its unit's text moved, or when its ident's `ident.json` or `decision.md` moved since its last verdict:
 
 - `make claims-owed KIND=process` lists what is owed and why. Where only a `decision.md`'s blocks changed, the claims citing it
-  owe a TRIAGE first: `make claims-triage KIND=process` writes one bundle of the changed blocks for the `claims-triage` agent, and
+  owe a TRIAGE first: `make claims-triage KIND=process` writes one bundle of the changed blocks for the `claims-triage` agent
+  (`IDENT=<IDENT>`: the claims citing that decision alone, as its close-out asks), and
   `make claims-triaged KIND=process BUNDLE= REPLY=` sends the claims it names to a full check and clears the rest.
 - `make claims-bundle KIND=process OWED=1` (or `UNITS="<key>,<key>"`) writes the bundle the `process-drift` agent judges: each
   unit's source and claims, and each cited ident's `decision.md` and `ident.json`; `OLD=<IDENT>` adds a converted ident's `decision.md`

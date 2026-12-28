@@ -102,6 +102,11 @@ impl World {
         self.claims.iter().find(|c| c.key == key)
     }
 
+    fn cites(&self, key: &str, ident: &str) -> bool {
+        self.claim(key)
+            .is_some_and(|c| c.names.iter().any(|n| n == ident))
+    }
+
     // The index and the store saved: only the rows of claims that stand, with those of a file this tool could not read
     // ([`keep_unread`]), and only the blocks a row names.
     fn save(&mut self, root: &Path, blocks: Option<&Value>, o: &mut Out) -> Result<(), Fail> {
@@ -168,11 +173,20 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
         }
         "triage" => {
             let due = w.owed();
-            let keys: Vec<String> = due
+            // `IDENT=`: the claims citing that decision alone. Two close-outs at once, each triaging every decision's claims, gave one
+            // claim two answers; the others stay owed, and are counted.
+            let ident = p.text("--ident", "");
+            if !ident.is_empty() && !known(root, &w, ident, "triage", o) {
+                return Ok(1);
+            }
+            let (keys, others): (Vec<String>, Vec<String>) = due
                 .iter()
                 .filter(|(_, why)| why == owed::TRIAGE)
                 .map(|(k, _)| k.clone())
-                .collect();
+                .partition(|k| ident.is_empty() || w.cites(k, ident));
+            if !others.is_empty() {
+                o.say(&format!("claims-triage KIND=process: {} claim(s) citing other decisions owe a triage too, left to a run without IDENT= or with theirs", others.len()));
+            }
             let out = out_dir(root, p, "process-triage");
             let _ = std::fs::remove_dir_all(&out);
             let checked: Vec<&str> = w
@@ -293,6 +307,18 @@ fn bundle(root: &Path, w: &World, p: &Parsed, o: &mut Out) -> Result<i32, Fail> 
     write_bundle(root, w, &pairs, p, o)
 }
 
+// Whether `ident` is cited, or is a decision's that nothing cites; any other, as a misspelled one, is refused in `make claims-<cmd>`'s name.
+fn known(root: &Path, w: &World, ident: &str, cmd: &str, o: &mut Out) -> bool {
+    let known =
+        w.claims.iter().any(|c| c.names.iter().any(|n| n == ident)) || found::stands(root, ident);
+    if !known {
+        o.warn(&format!(
+            "claims-{cmd} KIND=process: no process claim cites {ident}, and no {DIR}/{ident}/ident.json stands - give the ident as its directory is named"
+        ));
+    }
+    known
+}
+
 // `claims-bundle KIND=process IDENT=<IDENT>`: every claim citing `ident` that owes process-drift - new, its unit moved, a full check
 // owed - judged in one bundle, so that a conversion's close-out judges the citations it added, which a triage never shows. A claim owed
 // only a triage is left to `claims-triage` and counted. A decision nothing cites, as a retired one, owes nothing and is told so in the
@@ -306,22 +332,15 @@ fn by_ident(
     p: &Parsed,
     o: &mut Out,
 ) -> Result<i32, Fail> {
-    if !w.claims.iter().any(|c| c.names.iter().any(|n| n == ident)) && !found::stands(root, ident) {
-        o.warn(&format!(
-            "claims-bundle KIND=process: no process claim cites {ident}, and no {DIR}/{ident}/ident.json stands - give the ident as its directory is named"
-        ));
+    if !known(root, w, ident, "bundle", o) {
         return Ok(1);
     }
-    let citing = |k: &str| {
-        w.claim(k)
-            .is_some_and(|c| c.names.iter().any(|n| n == ident))
-    };
     let (triage, pairs): (Vec<_>, Vec<_>) = due
         .iter()
-        .filter(|(k, _)| citing(k))
+        .filter(|(k, _)| w.cites(k, ident))
         .partition(|(_, why)| why == owed::TRIAGE);
     if !triage.is_empty() {
-        o.say(&format!("claims-bundle KIND=process: {} claim(s) citing {ident} owe only a triage first - `make claims-triage KIND=process`", triage.len()));
+        o.say(&format!("claims-bundle KIND=process: {} claim(s) citing {ident} owe only a triage first - `make claims-triage KIND=process IDENT={ident}`", triage.len()));
     }
     if pairs.is_empty() {
         o.say(&format!(

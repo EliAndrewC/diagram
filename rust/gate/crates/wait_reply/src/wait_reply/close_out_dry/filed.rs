@@ -215,4 +215,48 @@ mod e2e {
         sh(cmd);
         assert_eq!(sh("git rev-list --count HEAD"), "2\n");
     }
+
+    // Catches a claims record left uncommitted for a later step: a resume's take, run after staging moved the same lines, then stopped on
+    // it. In a held tree the hand-in makes the one commit, so there each is staged.
+    #[test]
+    fn each_step_that_writes_the_claims_records_keeps_them() {
+        let d = l7r_gate_core::ci::fixtures::scratch("close-out-kept");
+        let at: &Path = &d;
+        let sh = |cmd: &str| {
+            let mut bash = Command::new("bash");
+            let out = bash.args(["-c", cmd]).current_dir(at).output().unwrap();
+            assert!(out.status.success(), "{cmd}: {out:?}");
+            String::from_utf8(out.stdout).unwrap()
+        };
+        sh("git init -q && git config user.name t && git config user.email t@t && mkdir -p docs/process \
+            && echo a | tee docs/process/claims-index.json docs/process/claims-blocks.json && git add . && git commit -qm one");
+        let staged = "M  docs/process/claims-index.json\n";
+        for (own, after) in [
+            (json!({}), ""),
+            (json!({"tree": "/d/b1", "as": "T140"}), staged),
+        ] {
+            let owed = json!({"line": "BUNDLE", "path": "/c/b"});
+            let touches = json!([{"verdict": "TOUCHES", "count": 1, "text": "TOUCHES rust/a.rs::f#X - its rule"}]);
+            let (_, calls) = scene_run(
+                &own,
+                "",
+                &json!({"triage": touches, "format": [0], "runner": {"triage1 bundle": [owed], "drift1 bundle": [owed]}}),
+            );
+            for make in ["make claims-triaged ", "make claims-checked "] {
+                let sent = calls.iter().filter_map(|c| c["prompt"].as_str());
+                let line = sent
+                    .flat_map(str::lines)
+                    .find(|l| l.contains(make))
+                    .unwrap();
+                let (_, ran) = line.split_once(make).unwrap();
+                let (_, kept) = ran.split_once(" && ").unwrap();
+                sh(&format!(
+                    "echo '{make}' >> docs/process/claims-index.json && {kept}"
+                ));
+                assert_eq!(sh("git status --porcelain"), after, "{kept}");
+                // a record that changed nothing is no fault
+                sh(kept);
+            }
+        }
+    }
 }

@@ -150,3 +150,49 @@ fn an_ident_on_the_research_claims_is_refused() {
         "argument --ident: the process claims' alone - KIND=process",
     );
 }
+
+// Catches a close-out triaging the claims of a decision another close-out is on, which gave one claim two answers.
+#[test]
+fn an_ident_triages_its_own_claims_alone_and_leaves_the_others_owed() {
+    let root = world("process-ident-triage");
+    other(&root);
+    let more = "rust/gate/src/other.rs::more#OTHER_RULE";
+    let (code, said) = super::judge(
+        &root,
+        &format!("VERDICT {WAIT} IN-STEP - four\nVERDICT {WAITS} IN-STEP - reads it\nVERDICT {more} IN-STEP - one\n"),
+    );
+    assert_eq!(code, 0, "{said}");
+    let edit = |ident: &str| {
+        let path = format!("docs/process/{ident}/decision.md");
+        put(&root, &path, "# Rule\n\nOther words.\n");
+    };
+    edit("OTHER_RULE");
+    let out = root.join("t-ident");
+    let dir = out.to_string_lossy().into_owned();
+    let ask = |ident: &str| run(&root, &["triage", "--ident", ident, "--out", &dir]);
+    let (code, said) = ask("SLOW_RULE");
+    assert_eq!(code, 0, "{said}");
+    has(&said, "1 claim(s) citing other decisions owe a triage too");
+    has(&said, "no process claim is owed a triage");
+    edit("SLOW_RULE");
+    let (code, said) = ask("SLOW_RULE");
+    assert_eq!(code, 0, "{said}");
+    has(&said, "2 claim(s); dispatch the `claims-triage` agent");
+    let manifest = std::fs::read_to_string(out.join("MANIFEST.md")).unwrap();
+    assert!(!manifest.contains("OTHER_RULE"), "{manifest}");
+    let reply = root.join("reply.md");
+    std::fs::write(&reply, "NONE\n").unwrap();
+    let reply = reply.to_string_lossy();
+    let (code, said) = run(&root, &["triaged", "--bundle", &dir, "--reply", &reply]);
+    assert_eq!(code, 0, "{said}");
+    has(&said, "0 named, 2 cleared");
+    let (_, said) = run(&root, &["owed"]);
+    has(&said, more);
+    assert!(!said.contains(WAIT), "{said}");
+    let (code, said) = ask("NOWHERE_RULE");
+    assert_eq!(code, 1, "{said}");
+    has(
+        &said,
+        "claims-triage KIND=process: no process claim cites NOWHERE_RULE",
+    );
+}

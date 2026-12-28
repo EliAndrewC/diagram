@@ -204,7 +204,7 @@ fn specs(cmd: &str) -> Option<(Vec<Spec>, &'static [&'static str])> {
             vec![v("--bundle"), v("--reply"), v("--kind")],
             &["--bundle", "--reply"],
         ),
-        "triage" => (vec![v("--out"), v("--kind")], &[]),
+        "triage" => (vec![v("--out"), v("--ident"), v("--kind")], &[]),
         "triage-replay" => (vec![v("--out")], &["--out"]),
         "report" => (vec![Spec::flag("--all"), v("--kind")], &[]),
         "carry" => (

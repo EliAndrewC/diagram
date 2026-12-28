@@ -807,10 +807,18 @@ const driftNaming = async (pass, named) => {
 // moved, and one more pass runs after the format runs wherever one of them applied a fix. The drift step's own writing is read by the
 // format run that follows, or by the closing run.
 let triage = ''
+// EACH CLAIMS RECORD IS KEPT BY THE STEP THAT WRITES IT (S1144): committed, or staged in a held tree. Left uncommitted to the last step,
+// the two files stopped a resume's `make procedure-take` where staging had moved the same lines: an uncommitted edit is merged by line,
+// a commit by key (.gitattributes). The one filing stays the last step's (500 T46).
+const RECORDS = 'docs/process/claims-index.json docs/process/claims-blocks.json'
+const recordsCommit = `{ git diff --cached --quiet -- ${RECORDS} || git commit -m "${F} ${T}: its close-out's claims records" -- ${RECORDS}; }`
+const recordsKept = ` && git add -- ${RECORDS}${commits(recordsCommit)}`
 let drift = 'none owed'
 let passes = 0
 let textFixed = false
-const triageBundle = pass => [`triage${pass} bundle`, `Run: cd ${TREE} && make claims-triage KIND=process\nWhere it printed a line ending TRIAGE=<the file it recorded>: "NONE" in line, that line whole in text and the file's path in path. Else return the bundle's directory in path and "BUNDLE" in line.`, 3]
+// THE IDENT'S OWN CLAIMS ALONE ARE TRIAGED (S1144): with every decision's asked, close-outs running at once judged the same claims, and
+// one was cleared by one and marked touched by another. No other decision's claim is judged after its triage here, so none is needed.
+const triageBundle = pass => [`triage${pass} bundle`, `Run: cd ${TREE} && make claims-triage KIND=process IDENT=${ID}\nWhere it printed a line ending TRIAGE=<the file it recorded>: "NONE" in line, that line whole in text and the file's path in path. Else return the bundle's directory in path and "BUNDLE" in line.`, 3]
 // PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.new_citations_judged
 const driftBundle = pass => [`drift${pass} bundle`, `Run: cd ${TREE} && make claims-bundle KIND=process IDENT=${ID}${CONVERSION ? ` OLD=${ID}` : ''}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 4]
 // A pass's reading, with the first format run's beside it where `format` is that run, `{bundle, step, file}`: every judge asked, every
@@ -859,7 +867,7 @@ const claimsRead = async (pass, format) => {
     // showed, and make claims-triage empties the bundle's own directory at each run. Saved alone, a reply that touches only other
     // decisions' claims was refused at the record step of 502 T57, T58 and T59
     triage = `${OUT}/${F}-${T}-triage${pass}/reply.md`
-    const record = [`triage${pass} record`, `${writing(triage, t.text)}\nThen run: cd ${TREE} && cp ${dirAt(tb.path)}/triage.json ${dirAt(triage)}/triage.json && make claims-triaged KIND=process BUNDLE=${dirAt(tb.path)} REPLY=${triage}`, 3, triage]
+    const record = [`triage${pass} record`, `${writing(triage, t.text)}\nThen run: cd ${TREE} && cp ${dirAt(tb.path)}/triage.json ${dirAt(triage)}/triage.json && make claims-triaged KIND=process BUNDLE=${dirAt(tb.path)} REPLY=${triage}${recordsKept}`, 3, triage]
     const r = await stepsOf([...owed, record, [...driftBundle(pass), triage]], phase)
     if (r.stop) return r
     owed = []
@@ -871,7 +879,7 @@ const claimsRead = async (pass, format) => {
     }
   }
   const dfile = `${OUT}/${F}-${T}-drift${pass}.md`
-  if (d) owed.push([`drift${pass} record`, `${writing(dfile, d.text)}\nThen run: cd ${TREE} && make claims-checked KIND=process BUNDLE=${dirAt(cb.path)} REPLY=${dfile}`, 4, dfile])
+  if (d) owed.push([`drift${pass} record`, `${writing(dfile, d.text)}\nThen run: cd ${TREE} && make claims-checked KIND=process BUNDLE=${dirAt(cb.path)} REPLY=${dfile}${recordsKept}`, 4, dfile])
   if (owed.length) {
     const r = await stepsOf(owed, phase)
     if (r.stop) return r
@@ -1101,7 +1109,7 @@ if (closeWrote) {
 // the audit-register check, as no audit entry named the new date's figures directory. So a refused filing stops the close-out as any
 // other step does, and the figures step writes the trial's line, its figures' path whole, under the trials' audit entry. Its number
 // is the task line's own: read from the last figures file, trial 9 was written as 8. The claims records,
-// which trials 9 and 10 left uncommitted under COMMITTED=1, are committed first, a step of their own.
+// which trials 9 and 10 left uncommitted under COMMITTED=1, are committed by the steps that write them, and here what a hand run left.
 // ONE FILING (500 T46): each verdict-apply filed its own commit, a median of 96 s over 87 filings to 2026-12-23, so a close-out of five applies
 // waited on five. Their commits now stand in the tree and go up here together. One goes up before: `make task-add` in this tree files
 // its HEAD, so a fix round's builder is briefed off a `staging` that holds the applies before it. A close-out that stops leaves its
@@ -1141,13 +1149,12 @@ if (CONVERSION) {
   }
   figures = fig.path
 }
-const RECORDS = 'docs/process/claims-index.json docs/process/claims-blocks.json'
 const handIn = `make builder-done T=${ownT} F=${ownF} MSG="<its subject>"`
 // 9. THE TREE FREED (500 T06): make procedure-take held the pool tree it ran in for this close-out
 // (builder_tree/close_out.rs), so no handout took it and no release parked it mid-run; filed, the hold is dropped. A tree it never
 // held (the coordinator's) gives a quiet line; the pool's own hold of the tree, a held task's, stands.
 const end = await stepsOf([
-  ['records', `Run: cd ${TREE} && git add -- ${RECORDS}${beside ? ` ':(glob)docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/*/citation-trials/${ID}.md' ${TRIAL}` : ''}${commits(`{ git diff --cached --quiet -- ${RECORDS} || git commit -m "${F} ${T}: its close-out's claims records" -- ${RECORDS}; }`)}\nNothing printed is a clean run: nothing was left to commit.`, 8],
+  ['records', `Run: cd ${TREE} && git add -- ${RECORDS}${beside ? ` ':(glob)docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/*/citation-trials/${ID}.md' ${TRIAL}` : ''}${commits(recordsCommit)}\nNothing printed is a clean run: nothing was left to commit.`, 8],
   ...(AS ? [] : [
     ['filing', `Run: cd ${TREE} && ${based(idents('--of-whole'))} && make file-staged COMMITTED=1\nReturn the first line make file-staged printed in line. Where it exits non-zero, return ok false, the line that says it STOPPED or refused in line, and every reason it printed in text.`, 8],
     ['free', `Run: cd ${TREE} && make procedure-free F=${F} T=${T}\nReturn its last line in line.`, 9],

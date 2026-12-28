@@ -477,7 +477,7 @@ fn triage_refusal(root: &Path, path: &Path, text: &str, ident: &str) -> Option<S
         }
         let its_own =
             !touched.is_empty() && touched.iter().all(|k| beside["units"].get(*k).is_some());
-        return (!(shown && its_own)).then(|| format!("names no claim of {ident} and is not NONE - triage the ident's process claims (make claims-triage KIND=process)"));
+        return (!(shown && its_own)).then(|| format!("names no claim of {ident} and is not NONE - triage the ident's process claims (make claims-triage KIND=process IDENT={ident})"));
     }
     (!shown).then(|| format!("is NONE, but no triage.json beside it shows a claim of {ident} ({}) - save the reply in the triage's bundle directory, the one make claims-triage KIND=process printed", bundle.display()))
 }

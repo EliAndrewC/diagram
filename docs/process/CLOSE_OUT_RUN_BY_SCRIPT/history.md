@@ -188,3 +188,15 @@
 - **Taken**: `order_is_code` as it stands. The bundle's condition names the case that skips it and says a `NONE` makes it owed; the prompt
   asks an entry of every step up to the first that fails; and a step left out stops as a failed one, its line saying so.
 - **Reopens**: a runner that leaves a step out under the new words.
+
+## The claims records kept as written, and an ident's claims triaged by its own close-out (2026-12-28, S1144)
+
+- **Weighed**: a further attempt after 493 T24, not enough because git asks its merge by key of commits alone, and a take reads an uncommitted
+  edit by line. 511 T70's resume set back the records its steps had left uncommitted and judged 24 claims again; 511 T57 and 511 T63 gave one claim of a third decision two answers, each settled by hand.
+- **Rejected**: the merge by key alone for the two answers: it keeps the touched one over the cleared, but both judgments are paid for.
+- **Rejected**: a filing after each record: the one filing a close-out makes was chosen over a median of 96 s each (500 T46), and with
+  no claim shared nobody else waits on the records.
+- **Rejected**: a lease on each claim, held while a close-out triages it: one more store to keep, for claims whose judging that close-out never does.
+- **Taken**: `order_is_code` as it stands. The step that writes a claims record commits it, or stages it in a held tree, and the triage
+  asks for the claims citing the ident alone; the others stay owed, counted in what it prints.
+- **Reopens**: a resume stopped at its take by the claims records, or a claim given two answers by two close-outs.
