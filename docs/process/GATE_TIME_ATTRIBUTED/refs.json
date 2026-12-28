@@ -135,6 +135,7 @@
     "docs/process/question-lists/task-handling.md",
     "rust/gate/crates/core/src/measure/time_kind.rs",
     "rust/gate/crates/measure/src/measure.rs",
+    "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
     "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
     "rust/gate/crates/measure_time/src/measure/spent/tests.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",
@@ -157,6 +158,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
     "rust/gate/crates/rustc_base/src/why.rs",
     "rust/gate/crates/rustc_base/src/why/tests.rs",
+    "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",
     "rust/guard/shared/event_log/src/waiter.rs",
     "rust/guard/shared/event_log/src/waiter/tests.rs",
@@ -505,6 +507,10 @@
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
     {
+      "file": "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
+    },
+    {
       "file": "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
       "rule": "GATE_TIME_ATTRIBUTED.clock_read"
     },
@@ -627,6 +633,10 @@
     {
       "file": "rust/gate/crates/rustc_base/src/why/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
       "file": "rust/guard/builders/src/guards/last_run_hooks/tests/e2e.rs",

@@ -203,3 +203,21 @@
   lines (a GUESS; at most 5.4% of all coverage minutes over 39 such runs here).
 - **Measurements**: `docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-28/s2165-coverage-reruns/results.md`, with `pairs.tsv`
   beside it, a line a pair.
+
+## The tree is read once for a key (2026-12-28, S2361)
+
+- **Weighed**: a first attempt at the time `last-run.sh` takes around make, which S2293 gave steps of its own. A check started 228
+  programs, 48 of them git: eight listings of the tree by `git status` and six `git diff`, half of the listings before make and half after,
+  the crates' manifests read twice, and a `find` for each run's folder kept there. So: one look a moment; the key kept
+  from the start to the end; or a watcher that says what moved.
+- **Taken**: one look before make and one after, each a `git status` that gives HEAD's commit, the files that differ and the untracked ones,
+  their contents named by one `git hash-object`. The worker takes the crates set apart from its call. `last_output_answers` stands as it was, save
+  that `git add` alone now moves no key. A run starts some 27 programs in place of 228, 7 of them git. Both steps' lines hold their processor
+  seconds, `cpu`, and each step has its row in `rust/gate/crates/checks/builder-steps.json`.
+- **Rejected**: the key of the start used at the end: an edit made while the check ran would be answered as checked.
+- **Rejected**: a watcher (git's fsmonitor): a process for each tree, held all day, to spare 0.25 processor seconds a look.
+- **Reopens**: `run-start` and `run-keep` of `make builder-checks` together past 2.4 processor seconds at a week's median, or an output given
+  for code that had moved.
+- **Measurements**: 2026-12-28, five runs of a make that does nothing, old and new by turns, load 55 to 65 on 22 cores: 3.2 and 4.2 processor
+  seconds a run before, 0.6 and 0.8 after; 13.4 and 8.4 s of clock before, 2.7 and 1.9 after:
+  `docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-28/s2361-around-make/results.md`, its scripts beside it.

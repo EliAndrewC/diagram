@@ -153,7 +153,11 @@ fn a_cut_call_s_check_goes_on_is_followed_to_its_end_and_answers_the_next_ask() 
     let log = || std::fs::read_to_string(w.base.join("logged")).unwrap_or_default();
     assert!(within(|| log().ends_with('\n')));
     let line = log();
-    let words: Vec<&str> = line.split_whitespace().collect();
+    let mut words: Vec<&str> = line.split_whitespace().collect();
+    // the processor seconds of each, more than none since each read the tree by git
+    assert_eq!(words.remove(9), "--cpu", "{line}");
+    let cpu = words.remove(9).split(',').map(|s| s.parse::<f64>());
+    assert!(cpu.map(Result::unwrap).all(|s| s > 0.0), "{line}");
     let whose = ["--src", "gate", "--make", "builder-checks"];
     assert_eq!(
         (line.lines().count(), &words[5..9]),
@@ -273,6 +277,12 @@ fn what_git_says_moves_the_code_or_what_stands_beside_it() {
         g config core.abbrev 14; moved 'names spelled longer'
         echo c > rust/a/old.rs; moved 'a file edited'
         echo n > rust/a/new.rs; moved 'a file added'
+        g add rust/a/new.rs; moved 'the file staged'
+        chmod +x rust/a/new.rs; moved 'its mode'
+        mkdir "rust/a b"; echo n > "rust/a b/c d.rs"; echo n > "rust/a b/é.rs"; moved 'files in a new directory'
+        echo m > "rust/a b/c d.rs"; moved 'one of them edited'
+        rm rust/a/old.rs; moved 'a file gone'
+        g checkout -q HEAD rust/a/old.rs; echo c > rust/a/old.rs; moved 'the file back'
         ln -s rust/a way; moved 'a link to a folder added'
         moved 'the link again'
         ln -sfn specs way; moved 'the link led elsewhere'
@@ -284,6 +294,12 @@ fn what_git_says_moves_the_code_or_what_stands_beside_it() {
         g branch theirs HEAD~1; moved 'the base named'
         aside rust/a; moved 'a crate set apart'
         echo d > rust/a/old.rs; moved 'an edit there'
+        g add .; g commit -qm y; moved 'all committed'
+        g checkout -qb ours; echo o > rust/z.rs; g add .; g commit -qm o; g checkout -q -; echo t > rust/z.rs; g add .; g commit -qm t
+        moved 'two more commits'
+        g merge -q ours > merged 2>&1; rm merged; moved 'a conflict'
+        echo both > rust/z.rs; moved 'the conflict resolved'
+        g add rust/z.rs; moved 'and staged'
         git() { return 128; }; moved 'a git that fails'
     "#;
     let body = format!("source '{}'\n{steps}", script.display());
@@ -294,6 +310,12 @@ fn what_git_says_moves_the_code_or_what_stands_beside_it() {
         "names spelled longer: nothing",
         "a file edited: code",
         "a file added: code",
+        "the file staged: nothing",
+        "its mode: code",
+        "files in a new directory: code",
+        "one of them edited: code",
+        "a file gone: code",
+        "the file back: code",
         "a link to a folder added: code",
         "the link again: nothing",
         "the link led elsewhere: code",
@@ -305,6 +327,11 @@ fn what_git_says_moves_the_code_or_what_stands_beside_it() {
         "the base named: beside",
         "a crate set apart: code beside",
         "an edit there: beside",
+        "all committed: code beside",
+        "two more commits: code beside",
+        "a conflict: code",
+        "the conflict resolved: code",
+        "and staged: nothing",
         "a git that fails: unread",
     ];
     assert_eq!(said.lines().collect::<Vec<_>>(), expected);

@@ -5,7 +5,7 @@
 //
 // ```text
 // l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>]
-//     [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
+//     [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--cpu <s>[,<s>]...] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
 // ```
 //
 // - `t0` and `t1` are UTC seconds since the epoch (`date +%s.%N`, bash's `$EPOCHREALTIME`).
@@ -29,6 +29,7 @@
 // - `--tokens-lent <n>` becomes `tokens_lent`: the most compiler tokens the build's jobserver broker lent at once, past its first.
 // - `--kept-why <why>` becomes `kept_why`: why the launcher ran no kept build in place of this one (`tools_beside` in `tool-source.sh`),
 //   by which `make tool-builds` classes such builds.
+// - `--cpu <s>[,<s>]...` becomes `cpu`, the processor seconds each span used, one for each span in its order (`scripts/gates/last-run.sh`).
 // - `--line <first kind>,<last kind>,<since>,<left>` goes on the `slot-wait` lines alone, as the fields of the line for a compiler token the build
 //   stood in (`l7r_gate_rustc_base::line`).
 
@@ -44,7 +45,7 @@ use super::super::reply;
 use crate::Reply;
 
 // What a call that cannot be read is answered with.
-pub const USAGE: &str = "usage: l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
+pub const USAGE: &str = "usage: l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--cpu <s>[,<s>]...] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
 
 // A span read: its step, start, end, exit code, name and kept log.
 type Span = (String, SystemTime, SystemTime, i32, String, String);
@@ -65,13 +66,13 @@ fn span(word: &str) -> Option<Span> {
     Some((step, t0, t1, code, name, log))
 }
 
-// The command: each span a line, exit 0. A span it cannot read, a `--tokens-lent` that is no count, a `--line` that is none, or a missing `--root` or `--src` is
+// The command: each span a line, exit 0. A span it cannot read, a `--tokens-lent` that is no count, a `--line` that is none, a `--cpu` that is not one number of seconds for each span, or a missing `--root` or `--src` is
 // the usage and exit 2, with nothing written.
 pub fn cli(args: &[String], env: &Reader) -> Reply {
     let (mut root, mut src, mut make, mut feature, mut task, mut spans) =
         (None, None, None, None, None, Vec::new());
-    let (mut wide, mut cargo_json, mut lent, mut kept_why, mut line) =
-        (None, None, None, None, None);
+    let (mut wide, mut cargo_json, mut lent, mut kept_why, mut line, mut cpu) =
+        (None, None, None, None, None, None);
     let mut nested = false;
     let mut findings: Vec<Value> = Vec::new();
     let mut it = args.iter();
@@ -98,6 +99,7 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
             "--tokens-lent" => &mut lent,
             "--kept-why" => &mut kept_why,
             "--line" => &mut line,
+            "--cpu" => &mut cpu,
             word => {
                 let Some(s) = span(word) else {
                     return reply(
@@ -119,6 +121,9 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
         return reply(String::new(), USAGE.to_owned(), 2);
     };
     let Some(line) = line.map_or(Some(Line::default()), |w| Line::read(&w)) else {
+        return reply(String::new(), USAGE.to_owned(), 2);
+    };
+    let Some(cpu) = cpu_of(cpu.as_deref(), spans.len()) else {
         return reply(String::new(), USAGE.to_owned(), 2);
     };
     build.extend(kept_why.map(|w| ("kept_why".to_owned(), Value::from(w))));
@@ -145,6 +150,9 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
         if !findings.is_empty() {
             row.insert("findings".into(), Value::Array(findings.clone()));
         }
+        if let Some(s) = cpu.get(i) {
+            row.insert("cpu".into(), Value::from(*s));
+        }
         if step == "slot-wait" {
             row.extend(line.fields());
         }
@@ -154,6 +162,20 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
         let _ = append_row_with(root, feature.as_deref(), row, env);
     }
     reply(String::new(), String::new(), 0)
+}
+
+// The processor seconds `said` gives each of `spans` spans, to a hundredth, none where nothing is said; None where it is not one number of
+// seconds for each.
+fn cpu_of(said: Option<&str>, spans: usize) -> Option<Vec<f64>> {
+    let Some(said) = said else {
+        return Some(Vec::new());
+    };
+    let read = |w: &str| {
+        let s: f64 = w.parse().ok()?;
+        (s.is_finite() && s >= 0.0).then(|| (s * 100.0).round() / 100.0)
+    };
+    let all: Option<Vec<f64>> = said.split(',').map(read).collect();
+    all.filter(|a| a.len() == spans)
 }
 
 // The build's own fields: `rebuilt` and `units` from cargo's JSON file, where it can be read, and `tokens_lent`; None where the count is not a whole

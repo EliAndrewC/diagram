@@ -99,6 +99,7 @@
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/build-slot.md",
     "docs/process/audits/last-run-output.md",
+    "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_words.rs",

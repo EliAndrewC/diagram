@@ -90,6 +90,10 @@
       "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
     },
     {
+      "file": "scripts/gates/last-run.sh",
+      "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
+    },
+    {
       "file": "scripts/make/gate.mk",
       "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
     },
@@ -137,6 +141,7 @@
     "docs/process/efficiency-tooling/part-3.md",
     "docs/process/efficiency-tooling/part-4.md",
     "docs/process/iteration-loop.md",
+    "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/core/src/logs.rs",
     "rust/gate/crates/core/src/logs/tests.rs",
     "rust/gate/crates/land_run/src/ticks.rs",
@@ -172,7 +177,19 @@
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
       "name": "S2165"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "S2293"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
+      "name": "S2361"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
@@ -331,6 +348,10 @@
       "name": "tests/hooks/test-measure-hooks.sh"
     },
     {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
+      "name": "S2361"
+    },
+    {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-18/489-t86-no-edit-reruns/results.md",
       "name": "scripts/gates/last-run.sh"
     },
@@ -349,6 +370,18 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-28/s2165-coverage-reruns/results.md",
       "name": "S2165"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-28/s2361-around-make/count.sh",
+      "name": "rust/guard/builders"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-28/s2361-around-make/results.md",
+      "name": "S2293"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-28/s2361-around-make/results.md",
+      "name": "S2361"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/results/2026-12-22T05-55-11Z/rows.tsv",

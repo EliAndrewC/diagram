@@ -158,7 +158,6 @@ fn the_command_is_told_as_it_can_be_asked_again() {
         "command",
         r#"
         knobs() { [ -z "${BUILDER_COVER:-}" ] || echo BUILDER_COVER; }
-        git() { echo "$top"; }
         top=$PWD
         BUILDER_COVER=1 command_asked builder-checks 'CRATE=b a'
         cd /
@@ -235,7 +234,7 @@ const READINGS: &str = r#"
 "#;
 
 // A git call that fails on a busy machine must not pass for code that moved; a rewrite of the checks' own under way is looked at again;
-// and an ask that read the moved code once goes by it where no later look can.
+// and an ask's own reading is its first look, never made twice, and its second where that cannot be read.
 // Asserts CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone.
 #[test]
 fn a_run_s_code_has_moved_only_where_two_looks_or_the_ask_say_so() {
@@ -250,9 +249,10 @@ fn a_run_s_code_has_moved_only_where_two_looks_or_the_ask_say_so() {
         of old 'new new'
         of old 'red red'
         of old 'new red'
-        of old 'red red' new
-        of old 'red old' new
-        of old 'red red' old
+        of old new old
+        of old red new
+        of old old new
+        of old new new
         of unread new
     "#;
     check(
@@ -264,9 +264,10 @@ fn a_run_s_code_has_moved_only_where_two_looks_or_the_ask_say_so() {
             "moved after 2 s",
             "stands",
             "stands after 2 s",
+            "stands",
             "moved after 2 s",
             "stands after 2 s",
-            "stands",
+            "moved after 2 s",
             "stands",
         ],
     );
@@ -409,11 +410,9 @@ fn a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved() {
         "kept-by",
         r#"
         mkdir run; echo fine > run/part; echo code > run/state; echo text > run/beside
-        code() { echo "$c"; }
-        side() { echo "$s"; }
         key() { printf '%s+%s' "$1" "$2"; }
         hand='' unkept='' c=code s=text
-        of() { printf '%s: ' "$1"; kept_by run "$2"; echo; }
+        of() { printf '%s: ' "$1"; kept_by run "$2" "$c" "$s"; echo; }
         of green 0; of red 2; of signal 143
         c=new; of 'code moved' 0; c=code
         s=new; of 'text moved' 0; s=text
@@ -462,6 +461,67 @@ fn a_kept_output_answers_with_its_exit_and_leaves_the_guard_a_line() {
             "again: 0",
             "1",
         ],
+    );
+}
+
+// The outputs past the newest are dropped, oldest first, each with what stands beside it, and none while they are few.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
+#[test]
+fn the_oldest_outputs_past_the_kept_count_are_dropped() {
+    check(
+        "drop",
+        r#"
+        KEEP=2
+        drop_old .; ls
+        for n in 3 1 4 2; do for f in $n.log $n.rc $n.ran; do echo > $f; touch -d "2026-01-0$n" $f; done; done
+        drop_old .; echo *
+        drop_old .; echo *
+        "#,
+        &["3.log 3.ran 3.rc 4.log 4.ran 4.rc"; 2],
+    );
+}
+
+// The two steps' processor time is the shell's and its programs', and a gate built before it knew the word writes the lines without it.
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+#[test]
+fn a_run_s_own_steps_are_logged_with_their_processor_time() {
+    check(
+        "logged",
+        r#"
+        times() { printf '0m0.010s 0m0,004s\n1m2.500s 0m0.000s\n'; }
+        spent at; echo "$ms"
+        top=$PWD at=. goals='rust-test decide'
+        logged 1,2 a; echo "no gate: $?"
+        mkdir -p scripts/gates
+        gate() { printf '#!/bin/sh\necho "$*"\n%s\n' "$1" > scripts/gates/l7r-gate.sh; chmod +x scripts/gates/l7r-gate.sh; }
+        gate 'exit 0'; logged 62514,7 a b | sed "s,$top,TOP,"
+        gate 'case "$*" in *--cpu*) exit 2; esac'; logged 62514,7 a b | sed "s,$top,TOP,"
+        "#,
+        &[
+            "62514",
+            "no gate: 0",
+            "measure event-log phase --root TOP --src gate --make rust-test --cpu 62.514,0.007 a b",
+            "measure event-log phase --root TOP --src gate --make rust-test --cpu 62.514,0.007 a b",
+            "measure event-log phase --root TOP --src gate --make rust-test a b",
+        ],
+    );
+}
+
+// The run's pid is waited for without a program a look, and a run that ended with none written is waited for no longer.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+#[test]
+fn a_run_s_pid_is_waited_for_while_it_lives() {
+    check(
+        "pid",
+        r#"
+        mkdir run gone
+        lives() { echo asked >> asks; [ "$1" = run ]; }
+        (read -rt 0.2 < <(:; exec sleep 1); echo 77 > run/pid) &
+        pid_of run; echo "$pid"
+        pid_of gone; echo "none: $pid"
+        mapfile -t asks < asks; echo "${#asks[@]}"
+        "#,
+        &["77", "none: ", "2"],
     );
 }
 
@@ -572,17 +632,18 @@ fn the_last_kept_check_is_told_with_its_exit_and_whether_the_code_stands() {
     check(
         "last-said",
         r#"
-        state() { echo "$c"; }
-        beside() { echo "$s"; }
+        both() { printf '%s\n' "$c" "$s"; }
         printf '%s\n' rust-test code text 'make rust-test ONLY=x' > a.ran
         echo 1 > a.rc; touch -d 2026-01-02T00:00:01Z a.rc
         c=code s=text; last_said a.rc
         s=new; last_said a.rc
         c=new; last_said a.rc
+        both() { return 1; }; last_said a.rc
         "#,
         &[
             "rust-test\t1\t2026-01-02T00:00:01Z\tstands\ta.log\tmake rust-test ONLY=x",
             "rust-test\t1\t2026-01-02T00:00:01Z\tbeside\ta.log\tmake rust-test ONLY=x",
+            "rust-test\t1\t2026-01-02T00:00:01Z\tmoved\ta.log\tmake rust-test ONLY=x",
             "rust-test\t1\t2026-01-02T00:00:01Z\tmoved\ta.log\tmake rust-test ONLY=x",
         ],
     );

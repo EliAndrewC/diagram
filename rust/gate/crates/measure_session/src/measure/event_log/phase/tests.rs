@@ -345,6 +345,36 @@ fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
     );
 }
 
+// Catches a line whose processor seconds are another span's, and a count that does not fit the spans written as if it did.
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+#[test]
+fn each_span_s_line_holds_its_own_processor_seconds() {
+    let d = crate::checks::scratch("measure-phase-door-cpu");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let root = d.display().to_string();
+    let env = Rooted::with(".", &[]);
+    let base = ["--root", &root, "--src", "gate", "--make", "x", "--cpu"];
+    let spans = ["run-start:1:2:0", "run-keep:3:4:0"];
+    let ask = |cpu: &str| {
+        super::cli(
+            &args(&[&base[..], &[cpu], &spans[..]].concat()),
+            env.reader(),
+        )
+    };
+    for bad in ["0.3", "0.3,x", "0.3,-1", "0.3,inf", "1,2,3"] {
+        assert_eq!(ask(bad).code, 2, "{bad}");
+    }
+    assert!(!d.join(".git/l7r-events").exists());
+    assert_eq!(ask("0.314,0.120").code, 0);
+    let mut got: Vec<(String, String)> = lines(&d)
+        .iter()
+        .map(|l| (l["step"].to_string(), l["cpu"].to_string()))
+        .collect();
+    got.sort();
+    let of = |step: &str, cpu: &str| (format!("{step:?}"), cpu.to_owned());
+    assert_eq!(got, [of("run-keep", "0.12"), of("run-start", "0.31")]);
+}
+
 // Catches a tool build's line that names its crates and not why each was compiled, though its launcher handed over cargo's log.
 #[test]
 fn the_build_line_says_why_each_crate_was_compiled() {

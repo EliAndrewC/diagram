@@ -1,6 +1,56 @@
 {
   "steps": [
     {
+      "step": "builder-checks: last-run.sh before make",
+      "does": "reads the tree once and finds the kept output or the run going on that answers, else starts make in a session of its own",
+      "catches": "a check run again on code already answered, and one lost with its call",
+      "seen": "over every goal it holds, 2,052 calls answered from a kept output from 2026-12-19 to 25 and 639 cut calls whose check went on from 2026-12-25 to 28 (the measurements of EXPENSIVE_RUN_NOT_REPEATED and the looks of CHECK_OUTLIVES_ITS_CALL)",
+      "minutes_day": 49,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: 95 runs of builder-checks an hour, counted 2026-12-28 from 07:51Z to 10:57Z, over 24 hours, at 1.3 s, the median of 12 runs over a make that does nothing, load 60 on 22 cores; the other goals it holds pay the same beside this and are in their own rows",
+      "later": "It answers before the check begins, so nothing after the check can stand in for it. Without it each repeat runs whole, minutes each.",
+      "approved": "stood since 2026-12-18 (489 T86, on the GM's words of that day) with no row of its own; its lines date from S2293, and the verdict below is its first (S2361)",
+      "logged": [
+        "builder-checks:run-start"
+      ],
+      "logged_only": true,
+      "should": 0.4,
+      "should_sum": "one git status of 44,767 files 0.25, HEAD's merge base 0.01, the 98 crates' manifests read by one awk 0.03, the changed files' names and two hashes 0.02, some 14 program starts and two of the shell at 5 ms each 0.08 (measured apart 2026-12-28)",
+      "takes": 0.9,
+      "judged": {
+        "verdict": "adopt",
+        "by": "aa546ffc809da2207",
+        "on": "2026-12-28",
+        "key": "13b8c4fd7d353416"
+      }
+    },
+    {
+      "step": "builder-checks: last-run.sh after make",
+      "does": "reads the tree once more and keeps the output for the code the check left",
+      "catches": "an output kept for code that moved while the check ran",
+      "seen": "44 of the 187 runs of builder-checks finished from 06:05Z to 11:10Z on 2026-12-28 were kept by no key and the next run in the tree began on other code (an upper bound: some moved after the end); 57 more had only documents moved, and 79 were kept (state, beside, rc and part of each run in the pool trees' last-run/live)",
+      "minutes_day": 34,
+      "gb_min_day": 0,
+      "waited": "blocking",
+      "measured": "GUESS: as the row above, at 0.9 s a run",
+      "later": "What the check left can only be read as it ends: read at the next ask instead, an edit made in between would pass for the check's own.",
+      "approved": "stood since 2026-12-18 (489 T86, on the GM's words of that day) with no row of its own; its lines date from S2293, and the verdict below is its first (S2361)",
+      "logged": [
+        "builder-checks:run-keep"
+      ],
+      "logged_only": true,
+      "should": 0.35,
+      "should_sum": "one git status of 44,767 files 0.25, HEAD's merge base 0.01, the changed files' names and hashes 0.02, some 10 program starts at 5 ms each 0.05 (measured apart 2026-12-28)",
+      "takes": 0.7,
+      "judged": {
+        "verdict": "adopt",
+        "by": "aa546ffc809da2207",
+        "on": "2026-12-28",
+        "key": "87c64b052ae5ca9d"
+      }
+    },
+    {
       "step": "builder-checks: rust base",
       "does": "finds the commit the change is read from",
       "catches": "a change judged against the wrong base",
