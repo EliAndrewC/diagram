@@ -498,3 +498,17 @@ fn the_lanes_head_start_is_asked_the_first_pass() {
     assert_eq!(said.len(), 1);
     has(&said[0], "no single feature 9001 with a task in");
 }
+
+// Would catch a fix-up handed in with a crate nobody tested; the green `make crate-checks` keeps is enough for it.
+#[test]
+fn a_fix_up_is_handed_in_only_with_a_green_over_its_crates() {
+    let (_dir, root, tree, base) = awaiting("fixup-green");
+    put(&tree, "scripts/gates/builder-green.sh", "#!/bin/sh\n");
+    put(&tree, "rust/x/Cargo.toml", "[package]\n");
+    put(&tree, "rust/x/src/lib.rs", "fn x() {}\n");
+    let said = handed(&tree, &clear);
+    refused(&root, &tree, &base, &said, 2, "CRATE=\"rust/x\"");
+    super::super::confirmed::tests::green(&tree, &["--tests", "x"]);
+    let said = handed(&tree, &clear);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+}

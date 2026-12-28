@@ -1,4 +1,4 @@
-// The tests on real git: the repository in memory runs no hook, and the live `builder-green.sh` starts a git of its own.
+// The tests on real git: the repository in memory runs no hook.
 
 use super::super::on_git;
 use super::*;
@@ -114,19 +114,4 @@ fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held()
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
     assert!(tree.join(REACH).exists());
     assert!(held(&root) && !holds(&root, CARRIED));
-}
-
-// Would catch a fix-up handed in with a crate nobody tested; the green `make crate-checks` keeps is enough for it.
-#[test]
-fn a_fix_up_is_handed_in_only_with_a_green_over_its_crates() {
-    on_git();
-    let (_dir, root, tree, base) = awaiting("fixup-green");
-    put(&tree, "scripts/gates/builder-green.sh", "#!/bin/sh\n");
-    put(&tree, "rust/x/Cargo.toml", "[package]\n");
-    put(&tree, "rust/x/src/lib.rs", "fn x() {}\n");
-    let said = handed(&tree, &clear);
-    refused(&root, &tree, &base, &said, 2, "CRATE=\"rust/x\"");
-    super::super::super::confirmed::tests::green(&tree, &["--tests", "x"]);
-    let said = handed(&tree, &clear);
-    assert_eq!(said.code, 0, "{}", said.stderr);
 }

@@ -53,7 +53,7 @@ mod waived;
 mod wording;
 mod world;
 
-pub(super) use world::{begun, landing, on_git, real_locks, refusing, stepping};
+pub(super) use world::{begun, landing, on_git, printing, real_locks, refusing, stepping};
 
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 pub(super) const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";

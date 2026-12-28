@@ -92,3 +92,14 @@
 - **Measurements**: `measurements/2026-12-28/git-starts/` - git starts and processor seconds of each test program, and the two crates
   mended: `pace` from 1,115 starts to none, `lane` from 876 to 84.
 - **Reopens**: a module past the cap that the check let through, or a test refused though only the real git can answer it.
+
+## The hand-in's tests leave the live scripts to four of them (2026-12-28, S2313)
+
+- **Weighed**: a further attempt after S2301, not enough because nothing was yet done here: it counted `hand_in::confirmed`'s 9 tests on the
+  real git and let them stand at their number. They were there for one script, `builder-green.sh`, whose git no repository in memory answers.
+  The cause: whole hand-ins, some 80 to 280 git starts each, were run on the real git to try the lines that script writes.
+- **Taken**: `real_git_tests_kept_few`, unchanged: 4 tests hold the live scripts to what they write, and ask the reader alone, with no hand-in.
+  The whole hand-ins run in memory over the same lines, written by the test. The module's row in `git_starts_standing.txt` is gone.
+- **Rejected**: the script answered by a copy of it in the tests: every line of it would be written twice, and only the lines are read.
+- **Measurements**: `measurements/2026-12-28/git-starts/land-hand-in.md` - 3,821 git starts to 1,343, 87.1 processor seconds to 70.7.
+- **Reopens**: a hand-in refused or let through for a line the live script writes otherwise than the tests' own.

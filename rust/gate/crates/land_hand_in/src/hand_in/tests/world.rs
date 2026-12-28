@@ -16,7 +16,8 @@ use super::super::super::tests::{fx, fx_uncommitted, Fx};
 fn answered() {
     let answers = |cmd: &Command, input: &str| {
         if cmd.get_program() != "flock" {
-            return stepped(cmd).or_else(|| l7r_held_git::output(cmd, input));
+            let repo = || stepped(cmd).or_else(|| l7r_held_git::output(cmd, input));
+            return told(cmd).or_else(repo);
         }
         let free = || Output {
             status: ExitStatus::default(),
@@ -44,6 +45,25 @@ fn stepped(cmd: &Command) -> Option<Output> {
         stdout: Vec::new(),
         stderr: err.into_bytes(),
     })
+}
+
+// What a program other than git prints, where the test gave its words ([`printing`]).
+fn told(cmd: &Command) -> Option<Output> {
+    let program = Path::new(cmd.get_program());
+    let said = PRINTS.with_borrow(|p| {
+        let of = p.iter().rev().find(|(name, _)| program.ends_with(name))?;
+        Some(of.1.clone())
+    })?;
+    Some(Output {
+        status: ExitStatus::default(),
+        stdout: said.into_bytes(),
+        stderr: Vec::new(),
+    })
+}
+
+// `program`, a path's end, is not started from here on where the repositories are in memory: it prints `out` and exits 0.
+pub fn printing(program: &'static str, out: &str) {
+    PRINTS.with_borrow_mut(|p| p.push((program, out.to_owned())));
 }
 
 // `step` asked before the repository in memory of each git command from here on, given its words: Some is its exit and git's words on
@@ -74,6 +94,8 @@ type Step = Rc<dyn Fn(&[String]) -> Option<(i32, String)>>;
 thread_local! {
     // The test's own answer to a git command, asked first ([`stepping`]).
     static STEP: RefCell<Option<Step>> = const { RefCell::new(None) };
+    // The programs the test answers in place of a start, each with its words ([`printing`]).
+    static PRINTS: RefCell<Vec<(&'static str, String)>> = const { RefCell::new(Vec::new()) };
     // Whether this test's fixtures stand on git itself ([`on_git`]).
     // PROCESS: NONE - a test's own switch, no process decision lies behind it.
     static ON_GIT: Cell<bool> = const { Cell::new(false) };

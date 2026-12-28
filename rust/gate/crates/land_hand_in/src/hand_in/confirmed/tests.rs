@@ -1,50 +1,35 @@
-// What a hand-in confirms of the builder's checks before it does anything, each green written by the script make builder-checks runs.
+// What a hand-in confirms of the builder's checks before it does anything, each green as the script make builder-checks runs writes it.
 
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
 use l7r_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
+use super::super::tests::printing;
 use super::super::tests::staged::{second, two};
 use super::super::tests::{handed, landed, nothing_done};
-use super::super::{none as clear, Named};
-use super::{named, shown, KEEPER, WRITER};
+use super::super::{kept_work, none as clear, Named};
+use super::{git_dir, named, shown, GREENS, KEEPER, WRITER};
 
 mod e2e;
+mod whole;
 
-// The live script, since it is the code tested, over fixture trees.
-fn script() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../..")
-        .join(WRITER)
-}
-
-fn run(tree: &Path, args: &[&str]) -> (bool, String) {
-    let out = Command::new(script())
-        .args(args)
-        .current_dir(tree)
-        .output()
-        .unwrap();
-    let said = [out.stdout, out.stderr].concat();
-    (
-        out.status.success(),
-        String::from_utf8(said).unwrap().trim().to_owned(),
-    )
-}
-
-// `make builder-checks`' record of a green naming `crates`, `make crate-checks`' where the first is `--tests`.
+// The line `builder-green.sh` keeps of a green over what `tree` holds, naming `crates`: `make builder-checks`' own, `make crate-checks`'
+// where the first is `--tests`. `e2e` tests that the live script writes the same tree and the same words.
 pub fn green(tree: &Path, crates: &[&str]) {
-    let (_, held) = run(tree, &["tree"]);
-    let (ok, said) = run(tree, &[&["record", held.as_str()][..], crates].concat());
-    assert!(ok, "{said}");
+    let held = kept_work::snapshot(tree).unwrap();
+    let at = git_dir(tree).unwrap().join(GREENS);
+    let before = std::fs::read_to_string(&at).unwrap_or_default();
+    std::fs::write(at, format!("{before}{held} {}\n", crates.join(" "))).unwrap();
 }
 
 // Two trees at `staging`'s tip, which holds the script and two crates.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
     let (dir, root, t01, t02) = two(tag);
+    // the script the trees hold knows no green but the lines read here
+    printing(WRITER, "");
     for krate in ["one", "two"] {
         let manifest = format!("[package]\nname = \"{krate}\"\n");
         put(&root, &format!("rust/{krate}/Cargo.toml"), &manifest);

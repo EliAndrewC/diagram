@@ -163,7 +163,7 @@ pace:          ## [project] {internal} the lane's runner, every four hours: one 
 pace-report:   ## [project] the last looks at finished tasks, a line each with what was answered to them, and each figure's limit (S1927)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace report
 # PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few
-test-starts:   ## [project] the most real git processes that the tests of the two crates mended by S2301 (lane, pace) started in one run of the last three days, and their mean seconds at promotion
+test-starts:   ## [project] the most real git processes that the tests of lane and pace, mended by S2301, and on a line of its own of land_hand_in, by S2313, started in one run of the last three days, and their mean seconds at promotion
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace starts
 pace-answered: ## [project] {internal} the lane's runner, once a look's reader has ended: its answers taken from its last message, a figure without one filed   LOOK=<utc> LOG=<its log> (S1927)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace answered "$(LOOK)" "$(LOG)"

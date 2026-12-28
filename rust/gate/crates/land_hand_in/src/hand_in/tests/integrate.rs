@@ -820,3 +820,31 @@ fn a_repair_that_changes_a_refusal_answers_for_its_decision() {
     let said = said_as(&tree, "r1", "main", msg);
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
+
+// Would catch a merge's resolution handed in untested, or one that asks for a green over what `main` alone changed.
+#[test]
+fn a_merge_s_repair_is_asked_for_a_green_over_what_it_wrote_itself() {
+    for (tag, text, own) in [
+        ("integrate-green", "fn s() {}\nfn m() {}\n", true),
+        ("integrate-green-theirs", "fn m() {}\n", false),
+    ] {
+        let (_dir, root, tree, _staging, _main) = main_world(tag, true);
+        // the crate's manifest and the script stand in the tree and are no part of the work
+        let beside = "/rust/Cargo.toml\n/scripts/\n";
+        std::fs::create_dir_all(root.join(".git/info")).unwrap();
+        std::fs::write(root.join(".git/info/exclude"), beside).unwrap();
+        put(&tree, "rust/Cargo.toml", "[package]\n");
+        put(&tree, "scripts/gates/builder-green.sh", "#!/bin/sh\n");
+        put(&tree, "rust/lib.rs", text);
+        git(&tree, &["add", "-A"]);
+        if own {
+            let said = handed(&tree, "r1", "main");
+            assert_eq!(said.code, 2);
+            has(&said.stderr, "CRATE=\"rust\"");
+            super::super::confirmed::tests::green(&tree, &["rust"]);
+        }
+        let said = handed(&tree, "r1", "main");
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        answered(&root, "r1");
+    }
+}
