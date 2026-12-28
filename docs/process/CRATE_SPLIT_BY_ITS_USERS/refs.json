@@ -5766,6 +5766,78 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-27/standalone-s2237-test-programs/trial.sh",
       "name": "S2237"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/by_hours.py",
+      "name": "S2263"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/replay.py",
+      "name": "S2237"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/replay.py",
+      "name": "S2263"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/replay.txt",
+      "name": "S112"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/replay.txt",
+      "name": "S1330"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/replay.txt",
+      "name": "S1813"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/replay.txt",
+      "name": "S1870"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/replay.txt",
+      "name": "S2099"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/replay.txt",
+      "name": "S2109"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/replay.txt",
+      "name": "S2113"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/replay.txt",
+      "name": "S2114"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/replay.txt",
+      "name": "503 T62"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/replay.txt",
+      "name": "503 T66"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/results.md",
+      "name": "S1594"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/results.md",
+      "name": "S1906"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/results.md",
+      "name": "S2237"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/results.md",
+      "name": "S2263"
+    },
+    {
+      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/results.md",
+      "name": "S2264"
     }
   ],
   "rules": [

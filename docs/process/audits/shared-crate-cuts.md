@@ -38,3 +38,8 @@ commits), with one constant out of `l7r_lane_facts` (1.91% together;
 2.07% replayed on the moved tree, `docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/standalone-s164-base-in-three/results.md`). Declined: a cut of `l7r_check_rounds`, `l7r_records`, `l7r_hooks`, `l7r_tree_walk`,
 `l7r_lane`, `l7r_lane_facts` or `l7r_event_log`. The best found for each spares 0 to 7 minutes, 0.1% at most. What would reopen one:
 `search.py`, beside that record, run over a later week, showing a cut that spares more than 0.45% of the build minutes.
+
+A guard family, `l7r_guard_command_rules`, weighed by S2263 (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-28/standalone-s2263-command-rules/results.md`, 2026-12-28) and declined:
+`gate_hooks`, `guard_file_hooks`, `make_only_hooks` and `shell_check_hooks` apart from its other five guards. Only `l7r_guard` builds on it and uses all of it, and the two
+halves' tests need nearly the same crates. Modeled, the cut spares 17.5 minutes in the 41 hours since the crate's tests are compiled unoptimized (S1594),
+0.42% of the builders' compile minutes. What would reopen it: a crate that uses one half alone, or a half whose tests alone need many other crates.

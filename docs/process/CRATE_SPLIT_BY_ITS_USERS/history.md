@@ -111,3 +111,13 @@
 - **Measurements**: `measurements/2026-12-27/standalone-s2237-test-programs/results.md`.
 - **Reopens**: a red of the flow test at validation, brought in by an edit of `rust/gate/crates/lane` whose builder ran no flow case, more
   than once in a week (a GUESS).
+
+## A guard family that one crate uses whole (2026-12-28, S2263)
+
+- **Weighed**: `l7r_guard_command_rules` in two between whole guards, which S2237 left to a task of its own because the replay favored it
+  and `users_not_lines` did not.
+- **Rejected**: the cut. `l7r_guard` alone builds on the crate and uses all of it, and its two halves' tests need 13 and 14 crates, all but
+  three the same, so neither is a user apart as the lane's flow test was. The replay does not stand against that: 20 of its 34 minutes were from before
+  S1594 made the crate's tests cheaper to compile, and since then it spares 0.42% of the builders' compile minutes, under the least cut built.
+- **Measurements**: `measurements/2026-12-28/standalone-s2263-command-rules/results.md`.
+- **Reopens**: a crate that uses one half alone, or a half whose tests alone need many other crates.
