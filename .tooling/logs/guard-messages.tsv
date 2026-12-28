@@ -343,6 +343,7 @@ key	verdict	chars	guard	kind	by	over	head
 668c7e2aac88bf14	PASS	413	check-bundle-hooks	refuse	message-check acc689af76ea64109		BLOCKED: source-reader on its prompt: decide first - it names no task
 66a99fc3bb75fbae	PASS	612	escalation-hooks	notice	message-check a0f1744ef3cda48be		THE GM IS BACK: put every question still open to him in
 66c313062239b2a2	PASS	308	shell-check-hooks	refuse	aea6353dd892ef38c		BLOCKED: a `git merge` piped into `tail` can hide its CONFLICT lines,
+66de622800654d96	PASS	1068	shell-check-hooks	refuse	a04adcf6a599e1c19		BLOCKED: this `find` walks the whole container, which pushes every session's programs
 66e3b410a0da475c	PASS	804	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: the command does not parse: bash: -c: line N: unexpected EOF
 66fbeb51949b4bcb	BASELINE	604	spec-commit-hooks	refuse	unreviewed - spec-commit, its refusals reworded by S96 alone, a family of 12 keys: 6 shown in its busiest 7 days, 7,872 characters at most, under 12 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: a spec-amend commit carries only its own feature's files. Outside feature
 672098b8f7215184	PASS	502	static-runs-hooks	notice	a46136c7d5f8b8713		TN order: your last code edit not landed (<path>, N-N-NTN:N:N.NZ) has no
@@ -720,6 +721,7 @@ d2b87ae78063cfdc	PASS	404	agent-prefix-hooks	refuse	a6418ff26764dc897		BLOCKED: 
 d2ec994be1acc437	PASS	377	pool-idle-hooks	refuse	a4ee1d0a8d42dc4ef		pool-idle: feature N already has a spec-cycle running (agent aNb, "N second
 d2f2ac540bd79524	PASS	665	claims-file-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: the research claims sheet is not opened by hand (Write). Ask
 d3fe49eefe1d84a7	PASS	477	house-style-hooks	refuse	a51c66292386230a1		BLOCKED: house style (`colour` [the GM own words - not corrected, only
+d4a1e5e8964e068c	PASS	1068	shell-check-hooks	refuse	a04adcf6a599e1c19		BLOCKED: this `grep` walks the whole container, which pushes every session's programs
 d521830c5ad5d328	PASS	1137	feature-approval-hooks	refuse	name alone, from ca786f1b80ec79b2, 1137 characters: specs/<n>-x -> specs/open/features/<n>-x		BLOCKED: this would add a feature with open work the GM has
 d5a7ebac6e5b532c	PASS	445	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: mine.txt A
 d61822fd6dbc6825	BASELINE	673	clone-sync-hooks	notice	unreviewed - stood before 451 T170		BEHIND MAIN (notice, not a block): main has N commit(s) this clone

@@ -83,3 +83,14 @@
   prompts raised outside a quoted heredoc. In the 57 sessions with a denied prompt 6,031 other calls ran, and it would have stopped
   none, the trials of 497 T83 and of this task left out.
 - **Reopens**: a prompt raised beside `\$\$(` or `$$''(`, or a Claude Code version that no longer asks.
+
+## 2026-12-28: the refusal of a whole-container search names the places the searches looked for (S2043)
+
+- **Weighed**: `whole_disk` fired 240 times from 2026-12-24 to 2026-12-28 10:36Z, 80 of 175 sessions more than once. Its message named a test
+  program's folder alone; by what the 240 looked for, sorted by a script from their commands: 72 a log or state file, 53 a tool's
+  build, 48 no one kind, 36 a test program, 15 an archived source, 14 a workflow's output by its id, 2 a `pkill`.
+- **Taken**: the refusal names a place for each kind, and `docs/instructions/builder/common.md` tells a builder the two
+  most sought, logs and builds, before it searches: builders' trees sent most of the 240, and a message comes after the refused call.
+- **Rejected**: a hint picked by the name sought: a name read wrongly would send the search to the wrong folder.
+- **Rejected**: running the search over the known folders in its place: the answer would look like one for the whole disk.
+- **Reopens**: the firings still over ten a day at the looks, or most of them for a kind of file the refusal does not name.

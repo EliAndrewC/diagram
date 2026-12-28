@@ -49,7 +49,8 @@ stops at a script that opens on `$n`, `${n}` or `$(...)` with an edit in place: 
 escape is for a variable that holds a whole script, or is known not to be empty.
 
 **`whole_disk`.** Such a walk reads the metadata of every file, so the kernel drops the running sessions' programs from memory to
-hold it, and every session slows. Most walks looked for a compiled test program, so the refusal prints where those stand. A depth
+hold it, and every session slows. The refusal prints where the things stand that the walks looked
+for: logs and state files, tools' builds, test programs, tasks' outputs, archived sources. A depth
 of 2 (`SHALLOW`, a GUESS) reads little and passes; `du -d 1` does not, since that shortens what it prints and not what it reads. A
 `pkill -f` of a `find` is held here because a session's shell runs `find` as `bfs`: the pattern matches nothing and the walk goes
 on. An `rg` that names no place after a `cd /` passes, since it may be reading a pipe. The escape is for a file that may be

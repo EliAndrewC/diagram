@@ -57,6 +57,23 @@ fn a_search_over_the_whole_container_is_refused() {
     assert!(named.contains("~/.cache/l7r-cargo-target/<tree>/debug/deps/<crate>-*"));
 }
 
+// Catches a refusal that leaves out a place the refused searches looked for, or prints a doubled brace or a broken line for one.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.whole_disk.
+#[test]
+fn the_refusal_names_each_place_the_walks_looked_for() {
+    let named = said("find / -name lane.jsonl");
+    for place in [
+        "`~/.cache/l7r-cargo-target/<tree>/{tool,debug}/`",
+        "`~/.cache/l7r-tools/good/`",
+        "`find /diagram/.git/[bl]* -maxdepth 3 -name '<name>'`; the hooks', `~/.claude/guard-log/`",
+        "`ls /tmp/claude-*/*/*/tasks/<id>.output`",
+        "`make archive-find KEY=<key>`",
+        "`/diagram/.tooling/{source-archive,page-cache}/<its first 2>/<hash>`",
+    ] {
+        assert!(named.contains(place), "{place}: {named}");
+    }
+}
+
 // Asserts SHELL_COMMAND_CHECKED_FIRST.whole_disk.
 #[test]
 fn a_search_of_a_folder_a_shallow_one_and_a_mention_pass() {

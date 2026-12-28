@@ -149,14 +149,15 @@ kind that changes source stops at the FIRST TIER's checks.
 <!-- PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent -->
 - A builder FORKS NO AGENT AND SPAWNS NO SUB-AGENT (477 T341): it works its crates itself, `make builder-checks` taking them all;
   its one dispatch is a defined check (the plan review, a `message-check`). `context_cap_hooks/split.rs` refuses any other Agent
-  call. WHY: lane-371's fix-up r434 split its crates to two forks, waited ~74 minutes and ended with nothing handed in.
+  call. WHY: a fix-up split its crates to two forks, waited ~74 minutes and handed in nothing.
 - A builder reads its plan sections by `make plan-section T=<task[,task]>` (a section it names by `T=<that id>`; a `### Step <n>`
   unit by `STEP=<n>`, any other heading by `HEADING="<its opening text>"`, 474 T22), never by grep, sed or a Read over plan.md or
-  plan-done.md: those carried 3.68 MB of builders' tool results in two days. `CITED=1` (every section named) printed 4.6 to 18
-  times the plain bytes, so take it only when most of them are needed (451 T499, T501).
+  plan-done.md: those carried 3.68 MB of builders' tool results in two days. `CITED=1` (every section named) prints 4.6 to 18
+  times that: rarely needed.
 - A link failure after a killed build (`undefined hidden symbol`) is healed once by `make rust-test` itself.
+- Never `find /`: logs, state: `/diagram/.git/[bl]*`, tool and test builds: `~/.cache/l7r-cargo-target/<tree>/`.
 - Scratch files go at `/tmp/<feature>-t<n>-*`, as the brief says, or carry that prefix in a scratchpad. Builders share both; the
-  confinement refuses another task's in `/tmp`, and a landing's sweep takes its own tasks' alone (451 T271, 473 T05, 497 T81).
+  confinement refuses another task's in `/tmp`, and a landing's sweep takes its own tasks' alone.
 <!-- PROCESS: WHO_MAY_WRITE_WHERE.builder_confined -->
 - LARGE SCRATCH, 1 GB or more in all (a GUESS; one clone is 0.44 GB, so a replay's trees), goes on `/diagram`'s own disk, never `/tmp`:
   `/diagram/.git/l7r-tmp-kept/builders/<feature>-t<n>-*` (`standalone-s<n>-*`). Make copies there by `git clone --shared`, and run git

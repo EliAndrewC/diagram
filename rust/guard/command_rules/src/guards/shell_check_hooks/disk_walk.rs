@@ -2,8 +2,8 @@
 //
 // A search over the whole container is refused: `find` or `bfs` from `/`, `du` of it, a recursive `grep` or an `rg` over it, and the
 // same from `.` after a `cd /`. It reads the metadata of every file on the disk, so the kernel drops the programs the sessions run from
-// memory to hold it, and every session slows while they are read back. The refusal names the folder to search: most such walks looked
-// for a compiled test binary, which stands in the tree's own cargo target directory.
+// memory to hold it, and every session slows while they are read back. The refusal names the folders that hold what the walks looked for
+// (S2043, 240 of them read 2026-12-28): a test program or a tool's build, a log or state file, a task's output, an archived source.
 //
 // A `find` or an `rg` held to a depth of [`SHALLOW`] walks little and passes; `du -d 1` does not, since that shortens only its print.
 // A `pkill -f` of a `find` is refused too: the shell of a session runs `find` as `bfs`, so the pattern stops nothing.
@@ -51,6 +51,11 @@ fn walk_refusal(program: &str) -> String {
         "BLOCKED: this `{program}` walks the whole container, which pushes every session's programs out of memory. Search the folder \
 that holds the file:
 - a test program `make rust-test` built: `ls -t ~/.cache/l7r-cargo-target/<tree>/debug/deps/<crate>-* | grep -v '[.]d$' | head -1`, <tree> the worktree's name
+- a tool's build (`l7r-gate`, `l7r-guard`): `~/.cache/l7r-cargo-target/<tree>/{{tool,debug}}/`; the shared copies, `~/.cache/l7r-tools/good/`
+- a log or state file (`lane.jsonl`, `builder-pool.log`, a plan review's): `find /diagram/.git/[bl]* -maxdepth 3 -name '<name>'`; the \
+hooks', `~/.claude/guard-log/`
+- a background task's or workflow's output: `ls /tmp/claude-*/*/*/tasks/<id>.output`, a workflow's there once it ends
+- an archived source: `make archive-find KEY=<key>`; by its hash, `/diagram/.tooling/{{source-archive,page-cache}}/<its first 2>/<hash>`
 - a project file: `find /diagram/.worktrees/<tree> -name '<name>'`
 - folder unknown: `find / -maxdepth {SHALLOW}` passes; go down from there.
 Escape: `<your command>  # SHELL_CHECK_OK: <reason: 2+ words, 8+ characters>`"
