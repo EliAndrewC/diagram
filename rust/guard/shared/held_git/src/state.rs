@@ -297,6 +297,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--cached",
             "--dst-prefix=b/",
             "--find-renames",
+            "--ignore-blank-lines",
             "--name-only",
             "--name-status",
             "--no-abbrev",
@@ -311,6 +312,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "--stat",
             "-M",
             "-l0",
+            "-w",
             "-z",
         ],
         "status" => &[
@@ -452,7 +454,7 @@ pub(super) fn known(sub: &str) -> Option<&'static [&'static str]> {
             "-q",
             "-s",
         ],
-        "merge-tree" => &["--no-messages", "--write-tree"],
+        "merge-tree" => &["--name-only", "--no-messages", "--write-tree"],
         "revert" => &["--abort", "--no-commit", "--no-edit", "--quit"],
         "cherry-pick" => &[
             "--abort",

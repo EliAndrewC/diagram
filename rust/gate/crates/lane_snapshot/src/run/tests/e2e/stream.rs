@@ -19,13 +19,14 @@ const TOOL: &str = "rust/gate/crates/x";
 // The gate's stand-in: where the common directory holds `stream-red` and the tree no `fixed.txt` (the file the fix-up adds), the
 // red's Phase line written to the feature's event log as a check writes its own, then the gate goes on "running" - up to 10 s -
 // until the lane's log holds batch `lane.jsonl`'s `fixup` line of this run (`seen` says whether it did, `early` or `late`); then,
-// where `stream-out` stands, that printed as the gate's output and the gate running on until an `appended` wake; red.
-fn paced_gate() -> String {
+// where `stream-out` stands, that printed as the gate's output and the gate running on until an `appended` wake; red. It asks git
+// nothing, so that it runs as a child over a git in memory too.
+fn paced_gate(common: &std::path::Path) -> String {
     let until = |what: &str| {
         format!("i=0; while [ $$i -lt 100 ] && ! tail -n +$$n \"$$c/l7r-lane/lane.jsonl\" | grep -q '{what}'; do sleep 0.1; i=$$((i+1)); done; ")
     };
     [
-        "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); ",
+        &format!("\t@c={}; ", common.display()),
         "if [ -f \"$$c/stream-red\" ] && [ ! -f fixed.txt ]; then n=$$(wc -l < \"$$c/l7r-lane/lane.jsonl\"); ",
         "mkdir -p \"$$c/l7r-events\"; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; ",
         "sed \"s|@TREE@|$$(pwd)|; s|@T@|$$now|g\" \"$$c/stream-red\" >> \"$$c/l7r-events/$$SPECIFY_FEATURE.jsonl\"; ",
@@ -156,7 +157,7 @@ fn reviewed_world() -> (World, impl Fn(&str) -> Option<String>) {
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
     let rules = format!(
         "{makefile}done:\n{}lint-fix:\n\t@printf 'linted\\n' >> $(CRATE)/a.txt\n",
-        paced_gate()
+        paced_gate(&w.common)
     );
     put(&w.clone, "Makefile", &rules);
     git(&w.clone, &["commit", "-qam", "the paced gate"]);

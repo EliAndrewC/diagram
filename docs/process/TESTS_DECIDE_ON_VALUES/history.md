@@ -150,3 +150,17 @@
 - **Rejected**: a stand-in for `make` itself: what the first test asks is whether the real one is reached and the stand-in left behind.
 - **Measurements**: `measurements/2026-12-28/lane-child-programs/` - 231 programs and forks before, 105 after; 1.40 processor seconds, 0.57 after.
 - **Reopens**: a fault in the recipe of `make builders-set`, or in the stand-in, that these tests let through.
+
+## The lane's five whole runs leave the real git where they run twice (2026-12-28, S2346)
+
+- **Weighed**: a further attempt after S2314, not enough because it left the five it shares with `lane_snapshot` for this task. The cause: one
+  set of tests runs in two crates, each for the coverage of its own lines, and the world it stands on could only be the real git.
+- **Taken**: `no_process_started`, unchanged. The crate that runs the tests gives their world its ground: `lane_snapshot` the real git,
+  `lane_batch` the one in memory with the Makefile's recipes done in Rust. The gate beside a review and the lint head start take a given
+  answer first, as the landing does. One gate is still started there, the one that is read while it runs; its recipe asks git nothing.
+- **Taken**: `unknown_git_stops_test`: the git in memory learns `diff --quiet -w --ignore-blank-lines` and `merge-tree --name-only`, each held
+  to the real one by a script.
+- **Rejected**: the five dropped from `lane_batch`: its own lines would lose the tests that drive them. A shell that reads the recipes, as
+  `lane_dispatch`'s tests have: more to keep than the few recipes.
+- **Measurements**: `measurements/2026-12-28/lane-batch-starts/` - 2,780 starts of git before, 26 after.
+- **Reopens**: a recipe changed in `lane_snapshot`'s Makefile and not in `lane_batch`'s `src/tests/held.rs`, which its tests let through.

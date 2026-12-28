@@ -7,7 +7,7 @@
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_os::tempdir::TempDir;
 use l7r_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
@@ -28,6 +28,8 @@ pub(super) struct World {
     // The main checkout, holding the git common directory, detached once the world is made; the trees under its `.worktrees/`.
     checkout: PathBuf,
     pub(super) common: PathBuf,
+    // what the world's git is answered by, put back by its drop
+    _ground: Box<dyn std::any::Any>,
 }
 
 impl World {

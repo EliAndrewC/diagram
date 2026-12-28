@@ -404,8 +404,9 @@ fn mirrored_in(w: &World) -> PathBuf {
 // `develop` ahead of main with no hand-in: a filing the tier ran is fast-forwarded onto main, then engine code is gated and lands
 // alone, each with the mirror refreshed from the coordinator's tree.
 fn develop_s_own_commits_reach_main(w: &World, l: &Lane) {
-    let script = "#!/bin/sh\npwd -P > \"$(git rev-parse --git-common-dir)/mirrored-in\"\n";
-    put(&w.clone, "scripts/sync-with-main.sh", script);
+    let at = w.common.join("mirrored-in");
+    let script = format!("#!/bin/sh\npwd -P > \"{}\"\n", at.display());
+    put(&w.clone, "scripts/sync-with-main.sh", &script);
     let at = w.clone.join("scripts/sync-with-main.sh");
     std::fs::set_permissions(&at, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
     let main = tip(w, "origin/main");

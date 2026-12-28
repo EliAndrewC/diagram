@@ -81,13 +81,11 @@ pub(super) const ASK: &str = concat!(
 // checkout `repo` and the coordinator's tree `repo/.worktrees/coordinator` named in the pool's registry beside the lane's tree, so
 // the runner reads its `specs/`, rulings and `origin/main` where the session keeps them. The coordinator's tree is
 // `l7r_gate_core::ci::layout_world::coordinator_tree`'s, then put on `main`, which the checkout left.
+//
+// It stands on the ground that the crate running these tests gives it: the real git, or the one in memory (`lane_batch`'s
+// `src/tests/held.rs`, which does these recipes in Rust, so one changed here is changed there).
 pub(in super::super) fn world(tag: &str) -> World {
-    made(scratch(tag))
-}
-
-// [`world`] made in `dir`, on the real git, or on the one in memory where the thread's `git` is answered from it (`lane_batch`'s
-// `src/tests/held.rs`).
-pub(in super::super) fn made(dir: TempDir) -> World {
+    let (dir, ground) = super::super::ground::ground(tag);
     let origin = dir.path().join("origin.git");
     let clone = dir.path().join("repo");
     std::fs::create_dir_all(&clone).unwrap();
@@ -176,6 +174,7 @@ pub(in super::super) fn made(dir: TempDir) -> World {
         clone,
         checkout,
         common,
+        _ground: ground,
     }
 }
 

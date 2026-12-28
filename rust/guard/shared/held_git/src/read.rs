@@ -481,6 +481,17 @@ impl Repo {
                 hunks(&was, &now, 0).lines().any(turned)
             });
         }
+        // the files that differ past their spaces and blank lines, asked with `--quiet` alone
+        let blind = ["-w", "--ignore-blank-lines"].map(|f| w.has(f));
+        let known = blind == [false; 2] || (blind == [true; 2] && w.has("--quiet"));
+        assert!(known, "the test's git in memory passes over no such spaces");
+        if blind[0] {
+            let words = |t: &str| -> Vec<String> {
+                let bare = t.lines().map(|l| l.split_whitespace().collect::<String>());
+                bare.filter(|l| !l.is_empty()).collect()
+            };
+            found.retain(|c| c.how != 'M' || words(&a[&c.old]) != words(&b[&c.path]));
+        }
         // a raw row of the files on disk, and a renamed file's, are not known here
         let known = !w.has("--raw") || (w.free.len() == 2 && w.has("--no-renames"));
         assert!(known, "the test's git in memory shows no such row");

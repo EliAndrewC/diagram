@@ -17,3 +17,17 @@ end-to-end tests of `lane_snapshot` that run in this crate too.
 - Processor seconds of the whole, old and new by turns, 8 threads, 4 runs each, at a load of 60 to 100: 30.9, 30.3, 60.5 and 39.3 before, 25.6, 38.0,
   35.9 and 18.5 after. `make how-sure` for a difference of 20%: CANNOT TELL. The counts are what is shown.
 - A run at the usual width lasts as long as `placed.rs`: 45 of 46 s at a load of 60. So the crate's wall time does not fall until S2346 moves the five.
+
+## The five moved too (S2346, measured 2026-12-28)
+
+| one run of the same 429 tests, one at a time | before | after |
+|---|---|---|
+| real `git` started, all | 2,780 | 26 |
+| of them `placed.rs`, `layout.rs`, `stream.rs`, `review.rs`, `fixup.rs` of `lane_snapshot` | 1,489, 390, 359, 261, 255 | 0 |
+| processor seconds, user and system | 31.7 | 9.3 |
+| wall seconds | 50.3 | 20.8 |
+
+- Method: `spy.sh`, as above, on the program built before the change and the one built after it; all tests passed in both.
+- The counts are what is shown. The seconds are one run each, at a load of 39 to 44 of the machine's last minute: no more than a sight of them.
+- The spy saw no `make` in either program, though the old one starts many: it does not count them, and nothing is said of them here.
+- The five still ask the real git, once, in `lane_snapshot`'s own run.

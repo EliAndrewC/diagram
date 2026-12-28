@@ -1,6 +1,6 @@
 // The unowned row's roads over a repository held in memory: a snapshot batch refused on what no change of it wrote, one case a road. What each
 // road decides is tested on values beside its module (`run/unowned/`, `run/spec_taken/`); here its readers and actors run between
-// the step and the resume, on the git in memory and [`super::held`]'s `make`. They stand in this crate alone, whose lines they drive, not in the step's
+// the step and the resume, on the git in memory and [`super::ground`]'s `make`. They stand in this crate alone, whose lines they drive, not in the step's
 // (`l7r_gate_lane_snapshot`), whose own tests take the rest.
 
 use l7r_gate_core::ci::fixtures::{commit, git, held_repo as repo};
@@ -13,7 +13,7 @@ use l7r_gate_lane_batch::run::unowned;
 use l7r_gate_lane_batch::run::unowned::develop::{REFORMED, WAIT};
 use serde_json::{json, Value};
 
-use super::held::{world, Held};
+use super::tests::world::world;
 use super::tests::{lane_of, open, World};
 use super::{resume, step};
 
@@ -31,7 +31,7 @@ const PATHLESS: &str = "entry-gate.sh: RECORD GATE: the delta owes record checks
 const BESIDE: &str = "push-checks: sync-with-main: a process ident's directory is incomplete (above) - it said: check-process-idents: a.txt:25: the setting WHOLE cites no process decision";
 
 // The world whose develop holds [`PART`], the first pass refused on `rows`, and T01's change above it.
-fn refusing(tag: &str, rows: &[&str]) -> (Held, String) {
+fn refusing(tag: &str, rows: &[&str]) -> (World, String) {
     let w = world(tag);
     w.staged();
     w.filing(

@@ -215,11 +215,8 @@ pub(in crate::run) fn beside_gate(
         also: &[],
         beside: true,
     };
-    let done = in_tree(s.tree, &["--no-print-directory", "done"], &env)
-        .stdout(file)
-        .stderr(err)
-        .spawn()
-        .and_then(|child| stream::wait(l, &watch, child))
+    let gate = in_tree(s.tree, &["--no-print-directory", "done"], &env);
+    let done = crate::ask::ran(gate, (file, err), |child| stream::wait(l, &watch, child))
         .map_or(-1, |x| x.code().unwrap_or(-1));
     let t1 = now_stamp(SystemTime::now());
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
@@ -505,12 +502,11 @@ fn gate_done(
                 .and_then(|c| i32::try_from(c).ok())
                 .unwrap_or(-1)
         }
-        None => in_tree(watch.tree, &["--no-print-directory", "done"], env)
-            .stdout(out)
-            .stderr(err)
-            .spawn()
-            .and_then(|child| stream::wait(l, watch, child))
-            .map_or(-1, |x| x.code().unwrap_or(-1)),
+        None => {
+            let gate = in_tree(watch.tree, &["--no-print-directory", "done"], env);
+            crate::ask::ran(gate, (out, err), |child| stream::wait(l, watch, child))
+                .map_or(-1, |x| x.code().unwrap_or(-1))
+        }
     }
 }
 

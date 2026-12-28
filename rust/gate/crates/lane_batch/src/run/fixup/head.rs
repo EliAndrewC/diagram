@@ -246,8 +246,8 @@ impl Making<'_> {
         match a {
             Do::Fix(c) => {
                 let arg = format!("CRATE={c}");
-                let run = in_tree(tree, &["--no-print-directory", "lint-fix", &arg], &[]).output();
-                let (code, out, err) = outcome(run);
+                let mut run = in_tree(tree, &["--no-print-directory", "lint-fix", &arg], &[]);
+                let (code, out, err) = outcome(l7r_os::spawn::output(&mut run));
                 let _ = writeln!(self.said, "== make lint-fix {arg}: exit {code}\n{out}{err}");
                 let _ = std::fs::write(&self.log, &self.said);
                 Outcome::Fixed(c, code == 0)

@@ -200,8 +200,8 @@ impl Repo {
         }
     }
 
-    // `merge-tree --write-tree [--no-messages] [--merge-base=<rev>] <a> <b>`: the tree the two come to, the files left unmerged by their stages, and exit 1
-    // where there is one, then past a blank line each stop in git's words, unless none are asked.
+    // `merge-tree --write-tree [--no-messages] [--name-only] [--merge-base=<rev>] <a> <b>`: the tree the two come to, the files left unmerged by
+    // their stages, or each by its name alone, and exit 1 where there is one, then past a blank line each stop in git's words, unless none are asked.
     pub fn merge_tree(&mut self, from: &str, w: &Words) -> Said {
         let base = w.flags.iter().find_map(|f| f.strip_prefix("--merge-base="));
         let named = base.iter().chain(&w.free);
@@ -228,7 +228,11 @@ impl Repo {
             let held = stages.iter().zip(1..);
             let held = held.filter_map(|(text, n)| Some((text.as_ref()?, n)));
             let name = printed(w, &path);
-            rows.extend(held.map(|(t, n)| format!("100644 {} {n}\t{name}\n", blob_id(t))));
+            if w.has("--name-only") {
+                rows.push(format!("{name}\n"));
+            } else {
+                rows.extend(held.map(|(t, n)| format!("100644 {} {n}\t{name}\n", blob_id(t))));
+            }
             tree.insert(path, on_disk);
         }
         let id = self.kept(tree).out;

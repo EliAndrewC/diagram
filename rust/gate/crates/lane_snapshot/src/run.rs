@@ -170,6 +170,8 @@ fn kept(
 #[cfg(test)]
 mod described;
 #[cfg(test)]
+mod ground;
+#[cfg(test)]
 mod resumed;
 #[cfg(test)]
 mod tests;
