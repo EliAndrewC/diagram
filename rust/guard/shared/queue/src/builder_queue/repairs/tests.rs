@@ -780,9 +780,9 @@ fn a_taskless_repair_is_held_under_main_with_its_id_its_task() {
     assert!(open(&common).is_empty());
 }
 
-// At `staged` a repair's handout applies its ejected changes onto `staging`. Where `staging` already holds every one of them, as after
+// A repair's handout applies its ejected changes onto `staging`. Where `staging` already holds every one of them, as after
 // a hand put them back, that apply is empty, so the offer passes the entry over naming `make repair-moot`. It is offered while
-// `staging` holds the change only reverted, and at any other hand-in base.
+// `staging` holds the change only reverted.
 #[test]
 fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moot() {
     let dir = TempDir::new("builder-queue-repairs-empty-apply");
@@ -815,11 +815,11 @@ fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moo
         &format!("{entry}\n"),
     );
     put(&common.join("l7r-lane/lane.jsonl"), &format!("{eject}\n"));
-    // the origin hand-in base (no knob): offered, whatever staging holds
+    // staging holds the change only reverted, so its apply brings it back: offered, before the registry names a tree
     assert_eq!(ids(&offer(&common, &[]).ready), ["r9"]);
-    // the knob in the coordinator's tree, the registry's, never the checkout
+    // the registry names the coordinator's tree
     registry(&common, &[]);
-    // staged, the change only reverted on staging: its apply brings it back - offered
+    // and offered alike once it does
     assert_eq!(ids(&offer(&common, &[]).ready), ["r9"]);
     // put back on staging by hand: the apply is empty - passed over, naming the command that closes it
     put(&checkout.join("rust/a.rs"), "fn a() {\n    one();\n}\n");
@@ -860,7 +860,7 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     let deletes = sha(&checkout, "HEAD");
     git(&checkout, &["update-ref", "refs/heads/staging", "HEAD"]);
     let common = checkout.join(".git");
-    // the knob in the coordinator's tree, the registry's, never the checkout
+    // the registry names the coordinator's tree
     registry(&common, &[]);
     let entry = |id: &str, task: &str, change: &str, why: &str, unit: &str| {
         format!(

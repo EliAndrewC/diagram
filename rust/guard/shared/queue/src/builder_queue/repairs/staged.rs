@@ -361,7 +361,7 @@ pub(super) fn waits(known: &Ancestry, r: &Repair, open: &[Repair]) -> Option<Str
     ))
 }
 
-// Why the handout of `r` would give its builder nothing to repair, where that is so. At the `staged` hand-in base a repair's handout
+// Why the handout of `r` would give its builder nothing to repair, where that is so. A repair's handout
 // applies its ejected changes onto `staging`, and where `staging` already holds them all, as after a hand put one back, nothing is
 // applied. Asked as the apply is made: each change merged onto `staging` against its own parent, as a cherry-pick does, leaves
 // `staging`'s tree as it is. Each is asked against `staging` alone, since a stack whose first changes apply empty still stands at
@@ -370,8 +370,7 @@ pub(super) fn waits(known: &Ancestry, r: &Repair, open: &[Repair]) -> Option<Str
 // The line names `make repair-moot`, so only an entry that command can close is passed over. It refuses an arbiter's repair whose ruling
 // asks work of the change ([`asks_no_process`]) and a change that only deletes lines of code ([`deletions_only`]), so both stay
 // offered: otherwise each command would name the other and the repair would never close. None too for an integrate entry or a fix-up,
-// which have their own base, for an entry that ejects nothing, for another hand-in base, and for a git read that fails, a conflict
-// being one.
+// which have their own base, for an entry that ejects nothing, and for a git read that fails, a conflict being one.
 pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
     if r.kind == super::INTEGRATE || r.kind == super::FIXUP || r.changes.is_empty() {
         return None;

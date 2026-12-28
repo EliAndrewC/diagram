@@ -2,7 +2,7 @@
 // switch that suspends the coordinator's step-back, the lane's runner its switch record (`Layout::switch_home`). Each reads a path
 // that its own sources fix, so where a tree's layout has moved a record, a build made before the move finds no file. Read as never
 // set, that is a wrong answer with nothing said: the step-back, which refuses dispatches once a feature's hour is up, goes on
-// refusing though it was suspended, and the runner works from the wrong hand-in base.
+// refusing though it was suspended, and the runner works from a setting's built-in value, not the one set.
 //
 // Every tree of this project tracks its records, so a record missing from one is never "unset": its layout moved it past the build
 // reading it, or it was deleted. [`missing`] says which file, where, and from which build, for each reader to refuse with or lead

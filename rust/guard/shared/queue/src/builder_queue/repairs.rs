@@ -54,7 +54,7 @@
 //   its push's output or its carry's log with its conflicting files ([`Repair::read`]), its handout leaving the conflict in the
 //   tree for its builder (`builder_brief.rs`);
 // - WAITING - a `with` entry whose revert is not on `develop` yet, an unmerged snapshot behind an open taking ([`staged::waits`]);
-// - ITS APPLY EMPTY - at `staged`, every ejected change already on `staging`, so its handout would apply nothing
+// - ITS APPLY EMPTY - every ejected change already on `staging`, so its handout would apply nothing
 //   ([`staged::empty_apply`]): named with the `make repair-moot` that closes it.
 //
 // A missing file is no entry, read for nothing: the Stop guard asks this on every turn's end.
