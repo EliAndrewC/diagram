@@ -11,7 +11,9 @@ use serde::{Deserialize, Serialize};
 
 // The file, from the tree's root.
 pub(super) const FILE: &str = ".settings/agent-models.json";
+// no setting: a check runs on one of these by its card's rule, which no setting moves
 pub(super) const MODELS: [&str; 2] = ["opus", "sonnet"];
+// no setting: every effort Claude Code takes, none of them picked
 pub(super) const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 // The model and the effort of an agent that runs on whatever the session runs on: its file carries neither key.
 pub(super) const SESSION: &str = "session";

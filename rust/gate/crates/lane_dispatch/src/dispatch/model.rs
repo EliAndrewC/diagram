@@ -31,11 +31,13 @@ pub const KNOB: &str = "builder-model";
 // The dispatch line's field that keeps the model.
 pub const FIELD: &str = "model";
 // The cheaper model.
+// no setting: the harness's name for the model the setting `builder-model`'s values speak of
 pub const SONNET: &str = "sonnet";
 // The setting of every Sonnet builder's effort, apart from `builder-effort` so that the effort trial tries the session's model alone.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
 pub const EFFORT_KNOB: &str = "sonnet-builder-effort";
 // Its default: the GM's for the small changes' trial and the plain measurements.
+// no setting: the default of the setting above, which `make tiers SET=` moves
 pub const EFFORT: &str = "medium";
 // The dispatch line's field that keeps the arm of a small change's first builder, [`SONNET`] or [`SESSION`].
 pub const ARM: &str = "small_trial";

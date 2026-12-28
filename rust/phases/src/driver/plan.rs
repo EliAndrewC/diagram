@@ -24,6 +24,7 @@ use crate::water_frame::{admitted, roll_plan};
 //     the cluster's shape - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: the lump and the line along a levee or a road are the attested forms (round, elongated); the crescent a GUESS there
 //     the lane forms - GUESS: research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html records the spine, the T, the Y and the cross as guesses
 //     the settlement form's shares - research/questions/0031-clustered-and-scattered-villages-shuson-sanson.drawing.html: half clustered, three in ten scattered, two in ten as rows
+// no setting: `medium` here is a size of field, no effort
 pub const KNOBS: [(&str, &[&str], &str); 21] = [
     (
         "settlement_form",

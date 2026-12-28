@@ -32,6 +32,7 @@ const JOIN_S: f64 = 30.0;
 // The record, in the lane's directory: a line for each stall.
 const FILE: &str = "stalls.jsonl";
 // What of a sample a stall's line keeps, beside its time.
+// no setting: `max` here is a field's name, no effort
 const KEPT: [&str; 10] = [
     "utc", "host", "own", "others", "load1", "cur", "max", "rustc", "held", "top_args",
 ];

@@ -14,6 +14,7 @@ use super::fixes::{Commit, Task};
 const SYSTEM: &str = include_str!("reader.txt");
 // The setting of the model that reads, and its default.
 const KNOB: &str = "bug-reader-model";
+// no setting: the default of the setting above, which `make tiers SET=` moves
 const MODEL: &str = "haiku";
 
 // The longest a read is waited for.

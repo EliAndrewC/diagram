@@ -23,6 +23,7 @@ pub(super) const SCANS: &[Scan] = &[
     ("build-closure", l7r_gate_core::build::closure::scan),
     ("citation-inventory", documents::citation_inventory::scan),
     ("claude-md-quotes", documents::claude_md_quotes::scan),
+    ("constant-tiers", documents::constant_tiers::scan),
     ("derived-quick", documents::derived_quick::scan),
     ("docs-mechanism", documents::docs_mechanism::scan),
     ("dry-run-floor", super::run_plausible::history::scan),

@@ -90,6 +90,7 @@ impl Kind {
 //   of the `make watchdog-stop` that stands;
 // - `turns_today` the coordinating session's turns, set only on a day past the bar, `turns_bar` the bar, and `turns_causes` its three
 //   largest causes, a list ([`crate::turns`]).
+// no setting: `max` here is a field's name, no effort
 pub(super) const NAMES: &[(&str, Kind)] = &[
     ("builders", Kind::Number),
     ("doc", Kind::Number),

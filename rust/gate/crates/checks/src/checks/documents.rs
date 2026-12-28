@@ -7,6 +7,7 @@ pub(super) mod agent_models;
 pub(super) mod agent_waves;
 pub(super) mod citation_inventory;
 pub(super) mod claude_md_quotes;
+pub(super) mod constant_tiers;
 pub(super) mod derived_quick;
 pub(super) mod docs_mechanism;
 pub(super) mod escape_records;

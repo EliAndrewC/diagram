@@ -46,6 +46,10 @@
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/constant_tiers.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
@@ -206,6 +210,8 @@
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/task-handling.md",
     "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
+    "rust/gate/crates/checks/src/checks/documents/constant_tiers.rs",
+    "rust/gate/crates/checks/src/checks/documents/constant_tiers/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/trials.rs",
@@ -502,6 +508,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/constant_tiers.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs"
     },
     {
@@ -563,6 +573,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "S2655"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "S2662"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -828,6 +842,14 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/constant_tiers.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/constant_tiers/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {

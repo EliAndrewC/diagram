@@ -17,6 +17,7 @@ use serde_json::{json, Map, Value};
 // Dollars a million tokens - input, output, cache read, cache write - by model; a model not named is priced as the first. The
 // prices are as of 2026-11-03, from the claude-api skill.
 // PROCESS: NONE
+// no setting: each row is one model's published price, keyed by its name, and nothing picks a model here
 pub const PRICES: [(&str, [f64; 4]); 3] = [
     ("claude-opus-5-5", [4.0, 20.0, 0.20, 5.0]),
     ("claude-sonnet-5-5", [2.0, 10.0, 0.10, 2.5]),

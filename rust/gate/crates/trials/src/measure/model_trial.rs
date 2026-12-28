@@ -41,6 +41,7 @@ const SIGNALS: [&str; 16] = [
     "FINDING",
 ];
 // The alias, which names the newest Sonnet; `usage` prints the version each run had.
+// no setting: the model a trial tries where its words name none; `--model` names another for one run
 const SONNET: &str = "sonnet";
 
 fn compiled(pattern: &str) -> Regex {

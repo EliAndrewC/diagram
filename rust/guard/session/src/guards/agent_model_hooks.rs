@@ -52,6 +52,7 @@ const RULE: &str = include_str!("agent_model_rule.txt");
 // PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet
 // PROCESS: AGENT_MODEL_BY_WORK_KIND.other_names_refused
 // The models an ad-hoc dispatch may name, those for reading work. Any other name is refused, as the opening comment explains.
+// no setting: the models the rule of AGENT_MODEL_BY_WORK_KIND names for reading work, moved only with that rule
 pub(crate) const READING: [&str; 2] = ["sonnet", "haiku"];
 
 // PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types

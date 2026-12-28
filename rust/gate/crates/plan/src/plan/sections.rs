@@ -36,6 +36,7 @@ thread_local! {
 // Words a "typo" may never touch: a number, a quantity, a negation or a quantifier changes a decision however few letters it moves
 // - "two" -> "ten", "all" -> "any", "must" -> "may".
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
+// no setting: `max` here is a word of English that states a figure, no effort
 const GUARDED: [&str; 74] = [
     "zero",
     "one",

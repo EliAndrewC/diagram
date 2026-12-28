@@ -189,3 +189,12 @@
 - **Taken**: two literals stay, each with a comment saying why no one would move it: the lapse readings' `--effort medium`, part of what was
   measured with their prompts, and the model of the session in `model_trial/runs.rs` that only dispatches the check on trial.
 - **Reopens**: another choice found in the code by whoever wanted it moved.
+
+## A model or an effort written as a constant is refused (2026-12-28, S2662)
+
+- **Weighed**: a further attempt after 499 T83, S2635 and S2655, not enough because nothing enforced the rule: each sweep was read by
+  hand and left more. The cause: a constant is the easiest way to write a choice, and nothing said no.
+- **Taken**: the scan `constant_tiers.rs`, a step of `make static`, over a `const` or `static` holding such a word, in a table too, and such a word after
+  `--model`, `--effort` or `--fallback-model`, with `// no setting: <why>` to let one stand.
+- **Rejected**: every such literal in any position: a setting's own values and fallbacks are written so, and each would owe a comment.
+- **Reopens**: a choice found written in another form, or by 2027-02-28 no red of it but on lines that name no choice.

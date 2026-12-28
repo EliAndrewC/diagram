@@ -58,4 +58,8 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 **Refused** by `make tiers SET=`, nothing written: no reason, a tree other than the coordinator's, a name not on the list, a switch with a
 command of its own (named), and a value the setting does not take or already has. No escape: give what the refusal names. That a task was filed for a mere change of number is refused by no tool.
 
+**Refused** by `make static` (the scan `constant_tiers.rs`): outside tests, a `const` or `static` of the Rust under `rust/` holding a
+string that is a model's or an effort's word, alone or in a list, a tuple or a struct, and such a word straight after `--model`, `--effort` or `--fallback-model`. Escape: a
+`// no setting: <why>` comment above it, saying why no one would move it.
+
 Which value a setting should hold, and on whose word it moves, is the decision it belongs to: `MEASURED_MAX_BUILDERS` for the builders.
