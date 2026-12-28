@@ -194,3 +194,15 @@
 - **Rejected**: growing, which would have used 14% to 17% more of all builders' tokens. That is worked out, since no builder grew.
 - **Reopens**: builders let past 340,000 tokens on purpose, which alone would show their work there; or time worth more than tokens.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md`, section 2.
+
+## 2026-12-28: a file the brief gives to be read is no handoff to write (S1907, S1919)
+
+- **Weighed**: the name `-rule.md` passed over by the cap alone; what stands in the file kept at each brief; or the file moved out of
+  `l7r-handoffs/`.
+- **Taken**: the last, in `handoff_exit`: the brief's file on the task's rule is `l7r-task-rules/<feature>-<tasks>.md`. The cap took every
+  file of `l7r-handoffs/` that a brief names for the handoff to write, and the next brief wrote the rule over it: 503 T62, 503 T65 and
+  S2225 each lost their handoff so, recovered from the transcript by hand. A conversion's source notes, named in the same way by
+  a fix round's brief, are passed over by the cap by their name.
+- **Rejected**: the first two, since four readers of that folder take a file named for the task as the builder's, and each would need
+  the exception: the cap, the brief's `GO ON FROM IT`, the runner's `RESUME` line, and the check that a builder has ended.
+- **Reopens**: a handoff found in `l7r-task-rules/`, or a builder told at the cap to write to a file its brief gave it to read.

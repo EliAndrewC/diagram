@@ -156,6 +156,8 @@
     "docs/process/MEASURED_MAX_BUILDERS/why.md",
     "docs/process/PLAN_READ_BY_SECTION/history.md",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/RESEARCH_SESSION_LOAD_CAPPED/history.md",
     "docs/process/RESEARCH_SESSION_LOAD_CAPPED/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
@@ -229,6 +231,14 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S1907"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S1919"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "S2002"
     },
     {
@@ -238,6 +248,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "S2211"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S2225"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -349,6 +363,14 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "503 T62"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "503 T65"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "516 T19"
     },
     {
@@ -442,6 +464,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
       "name": "tests/hooks/test-set-down-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "S1907"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",

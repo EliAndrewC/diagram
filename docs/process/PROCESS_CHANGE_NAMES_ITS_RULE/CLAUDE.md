@@ -7,7 +7,7 @@ A process change is any change to how our process behaves or what it asks: a rul
   `none: <why>`, for work that changes nothing of our process. One filed by a program is
   written `unsettled`, which its start settles. Map work is asked nothing. A finished task whose field changes or adds a rule is held to a history entry, as the
   marker in a task's line is.
-- `confirmed_at_the_start`: the builder's brief points to a file that gives the rule as its card has it, whether its card or its
+- `confirmed_at_the_start`: the builder's brief points to a file, in a folder that holds no handoff (`l7r-task-rules/`), that gives the rule as its card has it, whether its card or its
   decision's history has changed since the filing, an entry reworded among the changes, and the rules added since that are near: those of
   the same decision, and those cited in the files the task names. A moved task's filing is its first, under the name it had then. Where something has, the builder writes `rule-confirmed: <why it still fits>` in the task's file, or names
   another in `rule`, before anything is built. A task whose rule is `unsettled`, or cannot be read, is asked for it

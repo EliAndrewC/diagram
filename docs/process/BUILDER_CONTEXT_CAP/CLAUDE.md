@@ -11,7 +11,8 @@ A builder reads files in parts; past 300,000 tokens of context it may only write
   began is told once, by a notice, to build one part that compiles, file the rest and hand in; not a measurement, a fix-up or a lane
   repair. It refuses nothing, so no escape.
 - `handoff_exit`: the exit is a Write, Edit or Read of `<git common dir>/l7r-handoffs/<task>-<agent id>.md`, of the builder's
-  report `l7r-reports/<feature>-<task>.md`, or of a handoff its brief names there; the git dir is the session's tree's.
+  report `l7r-reports/<feature>-<task>.md`, or of a handoff its brief names there, which a conversion's source notes (`-sources.md`) are
+  not; the git dir is the session's tree's. The brief's file on the task's rule stands in another folder, `l7r-task-rules/`.
 - `wrap_up_band`: from the cap to 40,000 past it (`CEILING_TOKENS`, a GUESS) the stop point's steps and reads pass, each recorded
   `wrap-up`; code and any other dispatch are refused naming what is left. Escape as `cap`.
 - `stop_point_split`: a code builder (its brief has a line opening `STOP POINT`) is refused a `claims-triage` or `impl-drift`

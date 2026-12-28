@@ -193,3 +193,10 @@
 - **Taken**: the 33 older triggers whose task named such a figure and that had no mark are marked here, 34 figures (observed 2026-12-27, method: a
   script over every task file that holds the six, each answer read beside its trigger). So are 10 figures of the 8 more that had landed by the hand-in.
 - **Reopens**: a mark on another figure than the answer names, or an answer reworded to `None` only to pass.
+
+## The file on a task's rule has a folder of its own (2026-12-28, S1907, S1919)
+
+- **Weighed**: keeping what a builder wrote in the file past the rule's own text, or refusing a handoff written to it.
+- **Taken**: `confirmed_at_the_start` writes it to `l7r-task-rules/`, out of the handoffs' folder, where the cap sent builders to it and the
+  next brief wrote over what they left. Why no less would do is in `BUILDER_CONTEXT_CAP`'s entry of the same day.
+- **Reopens**: a handoff found in that folder.

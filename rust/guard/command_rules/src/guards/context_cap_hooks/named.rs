@@ -6,11 +6,18 @@
 // The brief is read, not the task's id, because it is the one text that says which file this builder was told to write:
 // a bundle's file names every task of it, and an id could be matched only by guessing at the forms of names. A path the
 // brief gives in another directory counts by its file name alone, in this repository's handoffs directory.
+//
+// A conversion's source notes ([`SOURCES`]) stand in that directory and are named by its fix round's brief to be read: a handoff written
+// there would take their place.
 
 use std::path::{Path, PathBuf};
 
+// The end of the name of a conversion's source notes, which are no handoff.
+const SOURCES: &str = "-sources.md";
+
 // The handoff files `brief` names, as paths in `dir`, in the brief's order, each once: every word holding
-// `/l7r-handoffs/` whose file name ends `.md`, less the punctuation around it.
+// `/l7r-handoffs/` whose file name ends `.md`, less the punctuation around it, but the
+// source notes.
 // PROCESS: BUILDER_CONTEXT_CAP.handoff_exit
 pub(super) fn named(brief: &str, dir: &Path) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = Vec::new();
@@ -26,7 +33,8 @@ pub(super) fn named(brief: &str, dir: &Path) -> Vec<PathBuf> {
         let plain = name
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'));
-        if plain && Path::new(name).extension().is_some_and(|e| e == "md") {
+        let handoff = plain && !name.ends_with(SOURCES);
+        if handoff && Path::new(name).extension().is_some_and(|e| e == "md") {
             let p = dir.join(name);
             if !out.contains(&p) {
                 out.push(p);
@@ -57,6 +65,20 @@ mod tests {
             ]
         );
         assert!(named("", d).is_empty());
+    }
+
+    // Would catch a file the brief gives its builder to read taken for the handoff to write: the builder stopped at the cap is told to write
+    // over it, and what it held is lost, or the handoff at the next brief.
+    #[test]
+    fn a_file_named_to_be_read_is_no_handoff() {
+        // Asserts BUILDER_CONTEXT_CAP.handoff_exit.
+        let brief = "RULE: read /c/.git/l7r-task-rules/standalone-S1907.md before any edit.\n\
+            SHAPE: a fix round of a conversion: read its source notes, /c/.git/l7r-handoffs/522-T5-sources.md, before any source;\n\
+            stop with a handoff at /c/.git/l7r-handoffs/522-T5-build.md";
+        assert_eq!(
+            named(brief, Path::new("/h")),
+            [PathBuf::from("/h/522-T5-build.md")]
+        );
     }
 
     // A brief's prose may give the form of a handoff's name; read as a file, it would have the refusal name a

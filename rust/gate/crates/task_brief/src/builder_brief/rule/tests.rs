@@ -62,7 +62,7 @@ fn told(dir: &Path, root: &Path) -> String {
         .map(|f| ("T01".to_owned(), l7r_records::features::task_view::line(f)))
         .collect();
     let said = line((root, dir), ("9001", &["T01".to_owned()]), &lines);
-    let file = dir.join("l7r-handoffs/9001-T01-rule.md");
+    let file = dir.join("l7r-task-rules/9001-T01.md");
     if said.is_empty() {
         assert!(!file.exists());
         return said;
@@ -238,4 +238,24 @@ fn a_standalone_task_s_filing_is_the_commit_that_added_its_file() {
     landed(&root);
     let head = super::git(&root, &["rev-parse", "HEAD"]);
     assert_eq!(super::filing(&root, rel).as_deref(), Some(head.trim()));
+}
+
+// Would catch the rule's file written among the handoffs again, where a builder at its context cap leaves its own and the next brief
+// writes over it.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start.
+#[test]
+fn a_brief_again_leaves_every_handoff_as_it_stands() {
+    let (dir, root) = world("brief-rule-again", "rule: serves A.one\n");
+    let left = ["9001-T01-rule.md", "9001-T01.md", "T01-a1.md"];
+    for name in left {
+        put(&dir, &format!("l7r-handoffs/{name}"), "what is left\n");
+    }
+    assert!(told(&dir, &root).contains("serves `A.one`"));
+    assert!(told(&dir, &root).contains("serves `A.one`"));
+    for name in left {
+        let kept = std::fs::read_to_string(dir.join("l7r-handoffs").join(name)).unwrap();
+        assert_eq!(kept, "what is left\n", "{name}");
+    }
+    let files = std::fs::read_dir(dir.join("l7r-handoffs")).unwrap().count();
+    assert_eq!(files, left.len());
 }

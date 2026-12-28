@@ -3,8 +3,12 @@
 // that another change has moved meanwhile is confirmed, or named again, before anything is built. A task a program filed, which had nobody
 // to ask, names it now.
 //
-// IT IS A FILE OF ITS OWN, `<git common dir>/l7r-handoffs/<feature>-<tasks>-rule.md`, which one line of the brief names: a card's rule and
+// IT IS A FILE OF ITS OWN, `<git common dir>/l7r-task-rules/<feature>-<tasks>.md`, which one line of the brief names: a card's rule and
 // what changed beside it would take the block past the prefix guard's 2,000 characters.
+//
+// ITS FOLDER IS NOT THE HANDOFFS': a file of `l7r-handoffs/` that a brief names is one its builder may write its handoff to at the context
+// cap, and one written there for a task is what the next builder is sent to read. This file is written whole at every brief, so a handoff
+// left in it would be lost.
 //
 // WHAT STOOD AT THE FILING is the tree of the commit that first held the task: its file, or its line of a list before tasks were files,
 // under the first id it had where it was moved ([`filing`]). One that no commit holds yet is compared with nothing. An entry of the history
@@ -32,8 +36,8 @@ use l7r_text::names::STANDALONE;
 
 use crate::tasks_of::feature_dir;
 
-// The end of the file's name, by which it is told from a builder's handoff.
-pub(super) const ENDS: &str = "-rule.md";
+// The folder of these files under the common git directory.
+const RULES: &str = "l7r-task-rules";
 
 // `git -C tree <args>`'s output, "" where it fails: what did not stand at a commit is no text there.
 fn git(tree: &Path, args: &[&str]) -> String {
@@ -264,11 +268,10 @@ pub(super) fn line<T: AsRef<str>>(
             let _ = write!(md, "## {key} {task}: its process rule\n\n{said}\n");
         }
     }
-    let file = common
-        .join("l7r-handoffs")
-        .join(format!("{key}-{}{ENDS}", tasks.join("-")));
+    let dir = common.join(RULES);
+    let file = dir.join(format!("{key}-{}.md", tasks.join("-")));
     let written = !md.is_empty()
-        && std::fs::create_dir_all(common.join("l7r-handoffs")).is_ok()
+        && std::fs::create_dir_all(&dir).is_ok()
         && std::fs::write(&file, md).is_ok();
     if written {
         format!("RULE: read {} before any edit.\n", file.display())
