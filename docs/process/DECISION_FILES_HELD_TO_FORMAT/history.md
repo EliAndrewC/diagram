@@ -226,3 +226,18 @@
 - **Measurements**: which tests were refused, and what made them owe a rule.
   - `measurements/2026-12-28/s2312-stops/` - 19 of 37 refused runs asked only tests that no code citing the decision reaches, by the
     citations of a39e8270fc.
+
+## A hand-in assembles the lists its work can move (2026-12-28, S2298)
+
+- **Weighed**: a further attempt after S166's repair r719, not enough because its premise did not hold: it skipped the lists where `staging`'s move since the
+  builder's green shares no decision with the work. That was so in 1 of 60 hand-ins, since a base stands 68 to 1,075 files behind and
+  its move touches 71 to 224 decisions, so the question was asked each time and spared nothing.
+- **Weighed**: what `write:lists` spends: 7.4 processor seconds a hand-in, 10 watched from outside. The largest part was a whole reading of
+  the tree, 4 to 11 s, asked where the work changed any source of the two crates that hold the lists' writer. 10 of 60 hand-ins did,
+  and 2 of those changed the writer.
+- **Taken**: `touched_lists_alone` as it stands. A hand-in's first write asks no such question; a carry still does, its move being small. The
+  whole reading is asked for the writer's own sources alone, a list that a test holds. A directory that a decision names counts only where
+  the change made or emptied it, and the untracked files are listed once a step. Each step's line holds `cpu`, its processor seconds.
+- **Rejected**: keeping the lists one decision at a time: a work touched 25 decisions and shared 23 of them with the move, at the middle of the 60.
+- **Rejected**: `claims rekey` asked less often: 40 of 1,176 hand-ins were asked it, at about 1.2 processor seconds each.
+- **Reopens**: a stale list left by a hand-in whose work changed a source that the test does not know the writer reads.

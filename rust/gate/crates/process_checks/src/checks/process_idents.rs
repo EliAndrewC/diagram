@@ -139,11 +139,25 @@ fn refresh_work(root: &Path, changed: &[String]) -> Result<Vec<String>, String> 
 }
 
 // Whether a new-layout ident is touched both by a hand-in's `work` and by `moved`, what its base gained since its lists were
-// written, `placed` the paths of it added or deleted (`refs/refresh.rs`'s `shared`): where none is, the lists written stand.
+// written (`refs/refresh.rs`'s `shared`): where none is, the lists written stand.
 #[must_use]
-pub fn refs_shared(root: &Path, work: &[String], moved: &[String], placed: &[String]) -> bool {
-    refs::shared(root, work, moved, placed)
+pub fn refs_shared(root: &Path, work: &Change, moved: &Change) -> bool {
+    refs::shared(root, work, moved)
 }
+
+// The sources that say what a list holds and which change touches one, from the tree's top, one ending in `/` a whole directory. A
+// hand-in whose work changes one has its lists written by the tree's own build, from the whole tree ([`refreshed_since`]). `tested.rs`,
+// which `refs/` reads too, tells only what a builder's check judges and no list.
+pub const WRITER: [&str; 8] = [
+    "rust/gate/crates/claims/src/claims/process/cite.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/bundles.rs",
+    "rust/gate/crates/process_checks/src/checks/process_coverage/ledger.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/cite.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/refs/",
+    "rust/gate/crates/process_checks/src/checks/process_idents/rules.rs",
+];
 
 // What `--refresh-work` says of each `refs.json` it wrote, one a line, the path after it.
 pub const WRITTEN: &str = "check-process-idents: written: ";
@@ -156,10 +170,15 @@ pub const WRITTEN: &str = "check-process-idents: written: ";
 // A base git cannot read, or a `refs.json` that could not be written.
 pub fn refresh_since(root: &Path, base: &str) -> Result<Vec<String>, String> {
     // the untracked files read once for every reader below: each has read before the first list is written
-    l7r_base::untracked::held(|| {
-        let (changed, placed) = changed_since(root, base)?;
-        refs::since(root, base, &changed, &placed)
-    })
+    l7r_base::untracked::held(|| refresh_changed(root, base, &changed_since(root, base)?))
+}
+
+// [`refresh_since`] for a caller that has asked `change`, [`changed_since`]'s answer, already.
+//
+// # Errors
+// A `refs.json` that could not be written.
+pub fn refresh_changed(root: &Path, base: &str, change: &Change) -> Result<Vec<String>, String> {
+    refs::since(root, base, &change.0, &change.1)
 }
 
 // Whether `root`'s change against `base`, its untracked files too, touches any new-layout ident, so that [`refresh_since`] could write.
@@ -173,9 +192,28 @@ pub fn refs_reached(root: &Path, base: &str) -> Result<bool, String> {
     })
 }
 
-// The paths `root` changes against `base`, a renamed file's two among them, and its untracked files; then those of them added or deleted.
-fn changed_since(root: &Path, base: &str) -> Result<(Vec<String>, Vec<String>), String> {
-    let diff = git_said(root, &["diff", "-z", "--name-status", "--no-renames", base])?;
+// The paths a change holds, and those of them it added or deleted.
+pub type Change = (Vec<String>, Vec<String>);
+
+// The paths `root` changes against `base`, a renamed file's two among them, and its untracked files.
+//
+// # Errors
+// A base git cannot read.
+pub fn changed_since(root: &Path, base: &str) -> Result<Change, String> {
+    let (mut changed, mut placed) = changed_between(root, &[base])?;
+    let new = l7r_base::untracked::files(root).ok_or("git could not list the untracked files")?;
+    changed.extend(new.iter().cloned());
+    placed.extend(new);
+    Ok((changed, placed))
+}
+
+// What differs between two commits, or between one and the work tree's tracked files.
+//
+// # Errors
+// A commit git cannot read.
+pub fn changed_between(root: &Path, commits: &[&str]) -> Result<Change, String> {
+    let ask = ["diff", "-z", "--name-status", "--no-renames"];
+    let diff = git_said(root, &[&ask, commits].concat())?;
     let (mut changed, mut placed) = (Vec::new(), Vec::new());
     let mut words = diff.split('\0');
     while let (Some(status), Some(path)) = (words.next(), words.next()) {
@@ -184,9 +222,6 @@ fn changed_since(root: &Path, base: &str) -> Result<(Vec<String>, Vec<String>), 
             placed.push(path.to_owned());
         }
     }
-    let new = l7r_base::untracked::files(root).ok_or("git could not list the untracked files")?;
-    changed.extend(new.iter().cloned());
-    placed.extend(new);
     Ok((changed, placed))
 }
 
@@ -204,7 +239,7 @@ fn git_said(root: &Path, args: &[&str]) -> Result<String, String> {
 }
 
 // `--refresh-work BASE [ROOT]`: [`refresh_since`]'s lists, each file written said as a [`WRITTEN`] line. A hand-in whose work changes
-// this crate or one it links asks it of the tree's own build, so that the lists are written by the code the work carries: the
+// what the lists are written by ([`WRITER`]) asks it of the tree's own build, so that the lists are written by the code the work carries: the
 // coordinator's older build would put back what the work takes out of them, and no check would refuse it. The whole tree is read for
 // it, since the base's lists were written by the rule the work replaces.
 fn refreshed_since(root: &Path, base: &str) -> Outcome {

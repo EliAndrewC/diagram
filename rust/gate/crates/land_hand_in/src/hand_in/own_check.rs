@@ -14,25 +14,21 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_comments::comment_form::strip;
-use l7r_gate_core::build::runs_in;
+use l7r_gate_process_checks::checks::process_idents::WRITER;
 use serde_json::Value;
 
 use super::super::unfinished::git;
 use super::super::Land;
-use super::wording;
-
-// The crates that hold the lists' writer.
-const HOLD: [&str; 2] = ["rust/gate/crates/checks", "rust/gate/crates/process_checks"];
 
 // The program that writes them, as the launcher builds it in a builder's tree, under the tree's build cache.
 const PROGRAM: &str = "cheap/l7r-gate-checks";
 
 // PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 // PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone
-// `tree`'s own tools as they stand built, `cache` its build cache, where the work changes a source of the lists' writer; none where the
+// `tree`'s own tools as they stand built, `cache` its build cache, where `work`, its paths changed from `base`, changes a source of the lists' writer; none where the
 // hand-in's own answer is the same.
-pub fn writer(tree: &Path, base: &str, cache: Option<&Path>) -> Option<Land> {
-    let changed = sources(tree, wording::against(tree, base), base);
+pub fn writer(tree: &Path, base: &str, work: &[String], cache: Option<&Path>) -> Option<Land> {
+    let changed = sources(tree, work, base);
     let source = changed.first()?;
     let own = Land::own_tools(tree);
     let built = cache.and_then(|c| holding(tree, &c.join(PROGRAM), &changed));
@@ -51,14 +47,17 @@ pub fn writer(tree: &Path, base: &str, cache: Option<&Path>) -> Option<Land> {
     Some(own)
 }
 
-// The sources of [`HOLD`] among `paths` changed but for their comments from the commit `old` to the working tree.
-fn sources(tree: &Path, paths: Vec<String>, old: &str) -> Vec<String> {
-    let held = |p: &String| {
-        HOLD.iter().any(|d| p.starts_with(&format!("{d}/")))
-            && runs_in(p, &HOLD)
-            && !comments_alone(tree, p, old)
-    };
-    paths.into_iter().filter(held).collect()
+// Whether `path` is one of the lists' writer's sources ([`WRITER`]).
+pub fn writes(path: &str) -> bool {
+    WRITER
+        .iter()
+        .any(|w| path == *w || w.ends_with('/') && path.starts_with(w))
+}
+
+// The writer's sources among `paths` changed but for their comments from the commit `old` to the working tree.
+fn sources(tree: &Path, paths: &[String], old: &str) -> Vec<String> {
+    let held = |p: &&String| writes(p) && !comments_alone(tree, p, old);
+    paths.iter().filter(held).cloned().collect()
 }
 
 // `program` where it was built from each of `changed` as it stands in `tree` now, by the id the launcher writes beside it (`build_id`): a
@@ -107,40 +106,47 @@ fn comments_alone(tree: &Path, path: &str, old: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
+
     use l7r_gate_core::ci::fixtures::{git, put};
 
+    use super::super::super::Land;
     use super::super::tests::pool;
-    use super::writer;
+    use super::super::wording::against;
 
-    // The tree's own program is asked for a source of a crate that holds the writer, and for nothing else: not a directory's CLAUDE.md,
-    // a crate it links, nor one whose name only begins with theirs.
+    fn writer(tree: &Path, base: &str, cache: Option<&Path>) -> Option<Land> {
+        super::writer(tree, base, &against(tree, base), cache)
+    }
+
+    // The tree's own program is asked for a source of the lists' writer, and for nothing else: not another check of its crates, which
+    // sent one hand-in in six to a whole reading of the tree, nor a file whose name only begins with one's.
     // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
     #[test]
-    fn the_own_program_is_asked_where_the_work_changes_a_crate_that_holds_the_writer() {
+    fn the_own_program_is_asked_where_the_work_changes_the_writer_and_nowhere_else() {
         let (_dir, _root, tree) = pool("hand-in-own-check");
-        let dep = |name: &str| format!("[dependencies]\na = {{ path = \"../{name}\" }}\n");
-        put(&tree, "rust/gate/crates/checks/Cargo.toml", &dep("claims"));
-        put(&tree, "rust/gate/crates/claims/Cargo.toml", &dep("core"));
-        git(&tree, &["add", "-A"]);
-        git(&tree, &["commit", "-qm", "the crates"]);
         for other in [
-            "rust/gate/crates/checks/CLAUDE.md",
-            "rust/gate/crates/checks_more/src/a.rs",
-            "rust/gate/crates/land/src/a.rs",
-            "rust/gate/crates/core/src/a.rs",
+            "rust/gate/crates/checks/src/a.rs",
+            "rust/gate/crates/process_checks/Cargo.toml",
+            "rust/gate/crates/process_checks/src/checks/process_idents/named.rs",
+            "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs.md",
         ] {
             put(&tree, other, "a\n");
             assert!(writer(&tree, "HEAD", None).is_none(), "{other}");
         }
-        let held = "rust/gate/crates/process_checks/src/a.rs";
-        put(&tree, held, "fn a() {}\n");
-        let own = writer(&tree, "HEAD", None).expect("the tree's own program");
-        // it is run as it stands, never built
-        let (_, said) = own.run(&["env"], &[]).unwrap();
-        assert!(said.lines().any(|l| l == "L7R_GATE_AS_BUILT=1"), "{said}");
-        std::fs::remove_file(tree.join(held)).unwrap();
-        put(&tree, "rust/gate/crates/checks/src/a.rs", "fn a() {}\n");
-        assert!(writer(&tree, "HEAD", None).is_some());
+        for held in super::WRITER {
+            // a directory of the writer's, by a file in it
+            let held = if held.ends_with('/') {
+                format!("{held}new.rs")
+            } else {
+                held.to_owned()
+            };
+            put(&tree, &held, "fn a() {}\n");
+            let own = writer(&tree, "HEAD", None).expect("the tree's own program");
+            // it is run as it stands, never built
+            let (_, said) = own.run(&["env"], &[]).unwrap();
+            assert!(said.lines().any(|l| l == "L7R_GATE_AS_BUILT=1"), "{said}");
+            std::fs::remove_file(tree.join(held)).unwrap();
+        }
     }
 
     // A source the same but for its comments is passed over; one that also changes code, is new, is gone or is no Rust file still asks.
@@ -149,11 +155,9 @@ mod tests {
     fn a_change_of_comments_alone_is_no_change_of_the_writer() {
         let (_dir, _root, tree) = pool("hand-in-own-check-comments");
         let (a, b) = (
-            "rust/gate/crates/checks/src/a.rs",
-            "rust/gate/crates/checks/src/b.rs",
+            "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
+            "rust/gate/crates/process_checks/src/checks/process_idents/refs/b.rs",
         );
-        let manifest = "rust/gate/crates/checks/Cargo.toml";
-        put(&tree, manifest, "[package]\n");
         put(&tree, a, "// one\nfn a() {}\n");
         put(&tree, b, "fn b() {}\n");
         git(&tree, &["add", "-A"]);
@@ -167,12 +171,16 @@ mod tests {
         assert!(writer(&tree, "HEAD", None).is_some());
         put(&tree, b, "fn b() {}\n");
         assert!(writer(&tree, "HEAD", None).is_none());
-        // a new file of comments alone has no source to compare with; a manifest's `//` is no comment
-        let new = "rust/gate/crates/checks/src/new.rs";
+        // a new file of comments alone has no source to compare with; a file of the writer's directory that is no Rust has no such comments
+        let new = "rust/gate/crates/process_checks/src/checks/process_idents/refs/new.rs";
         put(&tree, new, "// a note\n");
         assert!(writer(&tree, "HEAD", None).is_some());
         std::fs::remove_file(tree.join(new)).unwrap();
-        put(&tree, manifest, "[package]\n// x\n");
+        let other = "rust/gate/crates/process_checks/src/checks/process_idents/refs/data.json";
+        put(&tree, other, "{}\n");
+        git(&tree, &["add", "-A"]);
+        git(&tree, &["commit", "-qm", "no Rust"]);
+        put(&tree, other, "{}\n// x\n");
         assert!(writer(&tree, "HEAD", None).is_some());
     }
 
@@ -184,9 +192,9 @@ mod tests {
     fn the_tree_s_own_build_writes_the_lists_where_it_holds_the_work_s_writer() {
         let (dir, _root, tree) = pool("hand-in-own-check-built");
         let (a, b, c) = (
-            "rust/gate/crates/checks/src/a.rs",
-            "rust/gate/crates/process_checks/src/b.rs",
-            "rust/gate/crates/checks/src/c.rs",
+            "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
+            "rust/gate/crates/process_checks/src/checks/process_idents/refs/b.rs",
+            "rust/gate/crates/process_checks/src/checks/process_idents/rules.rs",
         );
         for p in [a, b, c] {
             put(&tree, p, "fn old() {}\n");

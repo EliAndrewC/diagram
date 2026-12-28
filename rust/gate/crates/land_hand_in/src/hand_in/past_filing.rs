@@ -8,7 +8,6 @@
 // (`staged::carried`).
 
 use std::collections::BTreeSet;
-use std::time::SystemTime;
 
 use l7r_gate_core::spec_dir;
 
@@ -38,7 +37,7 @@ pub(super) fn carried(hand: &mut Hand, sha: &str, tip: &str) -> Option<String> {
     if hand.tries == HAND_IN_TRIES {
         return None;
     }
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let again = made(hand, sha, tip).ok().flatten()?;
     stepped(hand.f, "carry", began, 0);
     hand.tries += 1;

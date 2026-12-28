@@ -651,13 +651,13 @@
     },
     {
       "step": "builder-done: part lists",
-      "does": "writes the refs.json of each decision the work touches, where the builder's green has not left it right, and the claims index's rows of a unit the work moved",
+      "does": "writes the refs.json of each decision the work touches, where it is not as the tree now makes it, and the claims index's rows of a unit the work moved",
       "catches": "a decision's list or a claim's row that no longer says what the tree holds: check process-idents refuses the first, and the claims gate reads the second to say what a change owes",
-      "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path), 206 carried a refs.json and 61 the claims index. builder-checks writes the lists too, so the hand-in found some written: since this repair it leaves those as they are",
-      "minutes_day": 144.0,
-      "gb_min_day": 21.6,
+      "seen": "of the 293 hand-in commits on staging on 2026-12-24 (git log by the hand-in's own trailer, by path), 206 carried a refs.json and 61 the claims index. builder-checks writes the lists too, on the builder's base; the hand-in puts the work onto staging's tip, 68 to 1,075 files further on, and in 59 of the 60 newest hand-ins on 2026-12-28 what staging gained had reached a decision the work touches (told from the stored lists), so the green's lists could not be taken as they stood",
+      "minutes_day": 63.0,
+      "gb_min_day": 7.8,
       "waited": "blocking",
-      "measured": "Not new work: a hand-in has done it since before this list stood, in a stretch between settle and the first pass or the tick that no line of the log covered. That stretch took 431 min and 65.5 GB-min over 543 runs on 2026-12-24 (method: settle's end to the next line's start in the hand-ins' Phase lines, the trees' memory from the sampler). S166 gives it its line and makes it cheaper. Stated as a ceiling, with nothing spared by the question below: the lists 80 min, 543 runs at the 3.2 to 3.7 s of a run by hand with the files out of memory (7.0 to 9.9 s before S166), doubled for what process-idents took inside a hand-in against by hand, and 37 that read the whole tree; the claims rows 64 min, 303 first writes at the 12.6 s that followed the lists' command in the logs, though a run by hand takes 0.5 s and only a work that can move a row asks it. The first logged day replaces it. Narrower: a first write asks, as a carry does, whether staging's move since the confirmed green reaches a decision the work touches, and writes no list where it does not",
+      "measured": "By the log: 63.0 min and 7.8 GB-min over 665 runs on 2026-12-26, 14.8 min and 2.2 GB-min over 171 runs on 2026-12-27 (make builder-steps-cost), before S2298's change; the busier day is stated. In processor seconds 7.4 a run (10 live hand-ins read from /proc on 2026-12-28), the largest part a whole reading of the tree in one hand-in of six. S2298 asks that reading for the lists' writer's own sources alone, 2 of the 10 hand-ins of 60 that asked it, asks git once in place of three times, and assembles no decision for a directory that stood before and after. Tried and taken out by S2298: the question whether staging's move reaches a decision the work touches, put before a run's first write by S166's repair r719 on this list's first verdict. It answered no in 1 of 60, and to answer it read every file staging had gained and every decision's list; what that reading cost by itself was not measured. One decision at a time spares little more: at the middle of the 60 a work touched 25 and shared 23. A lost swap's carry keeps the question, its move being small. Not measured: the step's time after the change, which only a landed hand-in shows; its line now holds cpu, its processor seconds",
       "later": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in: a file left to a later writer is stale until that writer comes, and the check that compares it is red for every session meanwhile; the landing writes none. A stale list or row stops others' work, not its author's. The claims rows were not written from 2026-12-25 (c719257a49) on, the rekey refusing one path written two ways: mended in this same change",
       "approved": "the work itself stood before this list, unlisted and never weighed; the reader's verdict below is its first",
       "logged": [
@@ -665,9 +665,9 @@
       ],
       "judged": {
         "verdict": "adopt",
-        "by": "a4b4ab570cdccf065",
-        "on": "2026-12-25",
-        "key": "9a5dd8ff5fff03f8"
+        "by": "a946a84db6765b448",
+        "on": "2026-12-28",
+        "key": "ec9f03c496a14b59"
       },
       "task": "S2311"
     },

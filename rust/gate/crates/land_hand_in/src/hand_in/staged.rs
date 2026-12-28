@@ -117,7 +117,7 @@ pub fn carried(hand: &mut Hand, sha: &str, tip: String, first: FirstPass) -> Res
     hand.base = tip;
     hand.carried = true;
     // the carry onto the tip that stands is its own line, `carry`, as the first apply's is `apply`
-    let began = std::time::SystemTime::now();
+    let began = l7r_os::cpu::began();
     // the work's sources keep their times across it, so a build of the work stands (`kept_times.rs`)
     let times = kept_times::read_kept(&hand.tree, sha)?;
     let applied = placed(hand);

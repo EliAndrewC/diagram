@@ -337,7 +337,7 @@ fn stepped(f: &Found, step: &str, began: SystemTime, code: i32) {
     for part in f.parts() {
         let name = format!("{step}:{}", part.name);
         let span = (part.began, part.ended);
-        super::phase::hand_in_span(&root, (&feature, f.tasks()), &name, span, 0);
+        super::phase::hand_in_span(&root, (&feature, f.tasks()), &name, span, part.cpu, 0);
     }
     super::phase::hand_in_line(&root, (&feature, f.tasks()), step, began, code);
 }
@@ -349,7 +349,7 @@ fn lined<T>(
     step: &str,
     go: impl FnOnce() -> Result<Result<T, Reply>, String>,
 ) -> Result<Result<T, Reply>, String> {
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let done = go();
     let code = done
         .as_ref()
@@ -392,8 +392,6 @@ struct Hand<'a> {
     // What the run's last `claims rekey` said of a failure, "" where it went through or none was asked (`generated.rs`): a lost swap's
     // carry may ask none, and the failure still stands.
     unmoved: String,
-    // The base the builder's confirmed green wrote the decisions' lists on, "" where none is known to have (`confirmed::listed_on`).
-    green: String,
     // What the write of the ledger rows said, once this run has written them (`rows.rs`).
     rows: Option<String>,
     // How many times a lost swap of `staging` was carried onto its new tip in this run.
@@ -509,7 +507,7 @@ pub(super) fn run_named(
     named: Named,
     first: FirstPass,
 ) -> Reply {
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let words = Words {
         msg,
         guard,
@@ -587,7 +585,7 @@ fn handed(
     first: FirstPass,
     (named, kept): (Named, Option<&str>),
 ) -> Result<Reply, String> {
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let tree = f.tree().to_path_buf();
     let key = ref_name(f.feature(), &f.tasks()[0]);
     let files = git_dir(&tree)?.join(FILES);
@@ -603,7 +601,6 @@ fn handed(
         base: String::new(),
         listed: String::new(),
         unmoved: String::new(),
-        green: String::new(),
         rows: None,
         tries: 0,
         carried: false,
@@ -628,10 +625,6 @@ fn handed(
     if let Some(why) = unready {
         since_base::unfold(&hand.tree, folded.as_deref())?;
         return Ok(said(why, 2));
-    }
-    // work brought alone was asked no green, and commits folded back were no part of what the green's lists were told from
-    if !named.bring && folded.is_none() {
-        hand.green = confirmed::listed_on(&hand.tree)?;
     }
     let now = base_now(f, &hand.tree);
     if !matches!(now, Ok(Ok(_))) {
@@ -660,10 +653,10 @@ fn unready(f: &Found, (tree, kept): (&Path, Option<&str>)) -> Result<Option<Stri
 // whose base moved comes through here again, its HEAD the base it stopped on and its work as the builder resolved it.
 fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     let f = hand.f;
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     f.sweep();
     f.part("sweep", began);
-    let scratch = SystemTime::now();
+    let scratch = l7r_os::cpu::began();
     io(std::fs::create_dir_all(&hand.files))?;
     let message = hand.file("message");
     io(std::fs::write(&message, f.message()))?;
@@ -717,7 +710,7 @@ fn scratch_commit(tree: &Path, message: &str) -> Result<String, String> {
 
 // The scratch refs and the base file written, and the scratch commit, where the tree stands, applied onto the base.
 fn placed(hand: &Hand) -> Result<Applied, String> {
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     confirmed::applied(hand);
     for task in hand.f.tasks() {
         let name = scratch_ref(hand.f.feature(), task);
@@ -726,7 +719,7 @@ fn placed(hand: &Hand) -> Result<Applied, String> {
     io(std::fs::write(hand.file("held"), &hand.held))?;
     io(std::fs::write(hand.file("base"), &hand.base))?;
     hand.f.part("detach", began);
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let applied = apply_onto(&hand.tree, &hand.sha, &hand.base, false);
     hand.times_back();
     hand.f.part("pick", began);
@@ -775,7 +768,7 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
 
 // Step 5: a standing hand-in resumed in the tree that left it.
 fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, String> {
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     // read before the rules resolve what they can: what they write is no edit of the builder's
     // work only brought onto `staging` is not handed in: it is compiled after, and the hand-in asks its green then
     let untested = if hand.named.bring {
@@ -835,7 +828,7 @@ fn outcome(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply,
 
 // ... said; a verified one on to the commit.
 fn ended_at(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply, String> {
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let (tree, base) = (
         hand.tree.display().to_string(),
         Hand::short(&hand.base).to_owned(),

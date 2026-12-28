@@ -1,6 +1,6 @@
 // The idents' `refs.json` regenerated with the change that moved them. The file is stored, and regenerated only for the idents a change
-// touches, since a scan of every ident at each check would be slow. Three callers, each for its own commit:
-// - the hand-in, before its first pass reads the tree ([`written`], from `rust/gate/crates/land_hand_in/src/hand_in/generated.rs`);
+// touches, since a scan of every ident at each check would be slow. Two callers, each for its own commit, beside
+// the hand-in, which writes its own (`rust/gate/crates/land_hand_in/src/hand_in/generated.rs`):
 // - `make file-staged` in both its forms and `make tick`, against `staging` ([`filed`]): a commit on the clone's HEAD before the filing
 //   takes that HEAD by ref;
 // - the filing beside a `develop` handout (`land --file-beside`), in its scratch tree ([`handed`]).
@@ -128,15 +128,6 @@ pub fn handed(tree: &Path, filing: &str) -> Result<(String, Option<String>), Str
     Ok((at, Some(said)))
 }
 
-// The hand-in's own. At a hand-in the tree is the commit: the work applied uncommitted on `base`, every file of it taken by the hand-in's
-// one commit. So each ident the work touches (the tree against `base`, its untracked files too) has its `refs.json` written from the
-// working tree, none held back, with each further list that a written one moves, and all are left uncommitted for that commit to carry. The
-// files written. A hand-in whose work changes this writer asks the same of the tree's own build instead
-// (`rust/gate/crates/land_hand_in/src/hand_in/generated.rs`).
-pub fn written(tree: &Path, base: &str) -> Result<Vec<String>, String> {
-    refresh_since(tree, base)
-}
-
 #[cfg(test)]
 mod tests {
     // A refs file the scratch tree does not hold is an error naming it, never a silent skip.
@@ -145,20 +136,5 @@ mod tests {
         let t = l7r_os::tempdir::TempDir::new("process-refs-copy");
         let got = super::copy_in(&t.join("aside"), &t, "docs/process/X/refs.json");
         assert!(got.unwrap_err().starts_with("docs/process/X/refs.json: "));
-    }
-
-    // Catches a hand-in's refs written from the commit alone: the work against the base and its untracked files are read, and
-    // a change touching no ident writes nothing; a base git cannot read is the error.
-    // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
-    #[test]
-    fn a_hand_in_touching_no_ident_writes_no_refs() {
-        use l7r_gate_core::ci::fixtures::{commit, put};
-        let t = l7r_os::tempdir::TempDir::new("process-refs-written");
-        l7r_gate_land_base::testkit::held::init(&t);
-        commit(&t, "a.md", "a\n");
-        put(&t, "a.md", "b\n");
-        put(&t, "new.md", "n\n");
-        assert_eq!(super::written(&t, "HEAD"), Ok(Vec::new()));
-        assert!(super::written(&t, "no-such-base").is_err());
     }
 }

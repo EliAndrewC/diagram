@@ -329,9 +329,9 @@ fn a_move_shares_an_ident_with_the_work_only_where_it_touches_one_the_work_does(
         "- [ ] T02 NEW_RULE\n",
     );
     commit(&root);
-    let work = changed(&["docs/a.md"]);
+    let work = (changed(&["docs/a.md"]), Vec::new());
     let asked = |moved: &[&str], placed: &[&str]| {
-        super::super::refs_shared(&root, &work, &changed(moved), &changed(placed))
+        super::super::refs_shared(&root, &work, &(changed(moved), changed(placed)))
     };
     let count = greps(|| {
         assert!(!asked(&["specs/open/features/9001-x/tasks.md"], &[]));
@@ -339,8 +339,95 @@ fn a_move_shares_an_ident_with_the_work_only_where_it_touches_one_the_work_does(
         assert!(!asked(&["rust/gate/tool.rs"], &[]));
         assert!(asked(&["rust/gate/tool.rs"], &["rust/gate/tool.rs"]));
         assert!(asked(&["docs/b.md", "docs/c.md"], &[]));
+        // work that only modified a path the ident names moves none of its list
+        let tool = (changed(&["rust/gate/tool.rs"]), Vec::new());
+        let theirs = (changed(&["docs/c.md"]), Vec::new());
+        assert!(!super::super::refs_shared(&root, &tool, &theirs));
     });
     assert_eq!(count, 0);
+}
+
+// An ident naming a directory is touched where the change made it or emptied it, and not where other files stand in it: `names` holds
+// the path in both states. Would catch every ident that names `docs/` assembled for one new file there, as each was until S2298, and a
+// directory gone from a list or missing from it.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
+#[test]
+fn a_directory_touches_an_ident_only_where_the_change_made_or_emptied_it() {
+    let root = repo("pi-refresh-directory");
+    new_ident(&root, "NEW_RULE");
+    let why = format!("{DIR}/NEW_RULE/why.md");
+    put(&root, &why, "Its files are in docs/kept and docs/made.\n");
+    put(&root, "docs/kept/a.md", "a\n");
+    commit(&root);
+    regenerate_refs(&root, &["NEW_RULE"]).unwrap();
+    commit(&root);
+    let touched = || refs_reached(&root, "HEAD").unwrap();
+    let holds = |dir: &str| refs(&root, "NEW_RULE").contains(&format!("\"{dir}\""));
+    assert!(holds("docs/kept") && !holds("docs/made"));
+    // another file where one stands
+    put(&root, "docs/kept/b.md", "b\n");
+    assert!(!touched());
+    std::fs::remove_file(root.join("docs/kept/b.md")).unwrap();
+    // a directory made
+    put(&root, "docs/made/a.md", "a\n");
+    assert!(touched());
+    super::super::refresh_since(&root, "HEAD").unwrap();
+    assert!(holds("docs/made"));
+    commit(&root);
+    // and one emptied
+    std::fs::remove_file(root.join("docs/kept/a.md")).unwrap();
+    git(&root, &["add", "-A"]);
+    assert!(touched());
+    super::super::refresh_since(&root, "HEAD").unwrap();
+    assert!(!holds("docs/kept") && holds("docs/made"));
+}
+
+// Each source the lists' writer reads its own code from is in `WRITER`, which a hand-in asks to know whether an older build may write the
+// lists. Would catch a module the writer begins to use that nobody lists. `tested` tells what a builder's check judges, and no list.
+#[test]
+fn the_writer_s_sources_are_each_listed() {
+    let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let here = "src/checks/process_idents";
+    let listed = |rel: &str| {
+        let path = format!("rust/gate/crates/process_checks/{rel}");
+        super::super::WRITER.contains(&path.as_str())
+    };
+    let used = fancy_regex::Regex::new(
+        r"(?:super|crate::checks)::(?:\{([a-z_, ]+)|([a-z_]+(?:::[a-z_]+)?))",
+    )
+    .unwrap();
+    let mut seen = 0;
+    for file in [
+        "refs.rs",
+        "refs/kept.rs",
+        "refs/refresh.rs",
+        "cite.rs",
+        "rules.rs",
+    ] {
+        let text = std::fs::read_to_string(top.join(here).join(file)).unwrap();
+        for found in used.captures_iter(&text).flatten() {
+            let names = found.get(1).or_else(|| found.get(2)).unwrap().as_str();
+            for name in names
+                .split([',', ' '])
+                .filter(|n| !n.is_empty() && *n != "tested")
+            {
+                let name = name.replace("::", "/");
+                let own = [name.as_str(), name.split('/').next().unwrap()];
+                let own = own.map(|n| format!("{here}/{n}.rs"));
+                let wide = format!("src/checks/{name}.rs");
+                let stand = own
+                    .iter()
+                    .chain([&wide])
+                    .find(|rel| top.join(rel).is_file());
+                assert!(stand.is_none_or(|rel| listed(rel)), "{file}: {name}");
+                seen += usize::from(stand.is_some());
+            }
+        }
+    }
+    assert!(seen >= 5, "{seen}");
+    for path in super::super::WRITER {
+        assert!(top.join("../../../..").join(path).exists(), "{path}");
+    }
 }
 
 // The one pattern the tree is grepped with finds each ident where one's name begins another's, as a pattern for each would.

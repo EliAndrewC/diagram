@@ -71,7 +71,7 @@ pub(super) fn committed(
         made.sha.clone_from(closed);
     }
     loop {
-        let began = SystemTime::now();
+        let began = l7r_os::cpu::began();
         let swap = staged::moved(hand, &made.sha);
         stepped(hand.f, "swap", began, i32::from(swap != Ok(None)));
         match swap {
@@ -133,7 +133,7 @@ fn strayed(tree: &Path, staged: &[String]) -> Vec<String> {
 // What the hand-in writes into its tree before its first pass reads it (`staged` the work's paths), and its commit's message. The
 // `write` line stepped, its parts those that read more than the work's own files.
 fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
-    let start = SystemTime::now();
+    let start = l7r_os::cpu::began();
     // a late note this tree held beside its section, and so built, is handed in unmarked, to be archived with its task at the tick
     let unmarked = late::seen(hand)?;
     // a conversion's close-out is filed as its own task, the conversion left open to it
@@ -149,7 +149,7 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     // come before the lists below, since a row may name a decision
     if hand.rows.is_none() {
         let (feature, tasks) = (hand.f.feature(), hand.f.tasks());
-        let began = SystemTime::now();
+        let began = l7r_os::cpu::began();
         let said = rows::written(&hand.tree, feature, tasks, hand.named.home);
         hand.f.part("rows", began);
         hand.rows = Some(said);
@@ -157,17 +157,11 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     let rows = hand.rows.clone().unwrap_or_default();
     // the touched idents' refs.json and the claims' moved rows are written here, since the landing writes none; on a lost swap's
     // carry only those that `staging`'s move reaches
-    let lists = SystemTime::now();
-    // a page or a crate's index written just now was no part of the green's tree, and may name a decision
-    let green = if page.is_empty() && rolled.is_empty() {
-        hand.green.as_str()
-    } else {
-        ""
-    };
+    let lists = l7r_os::cpu::began();
     let (generated, regenerated, rekey) = generated::written(
         &hand.tree,
         &hand.base,
-        (&hand.listed, green),
+        &hand.listed,
         hand.cache().as_deref(),
     )?;
     hand.f.part("lists", lists);
@@ -199,7 +193,7 @@ fn first_asked(hand: &Hand, first: FirstPass, message: &str) -> Option<Reply> {
     }
     let ((tree, base), again) = (where_of(hand), rerun(hand));
     let kind = hand.f.kind().unwrap_or_default();
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let reasons = first(&Asked {
         tree: &hand.tree,
         base: &hand.base,
@@ -218,7 +212,7 @@ fn first_asked(hand: &Hand, first: FirstPass, message: &str) -> Option<Reply> {
 fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
     let ((tree, base), again) = (where_of(hand), rerun(hand));
     // the records a clear first pass wrote into the tree go into the commit with the work
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     staging::all(&hand.tree)?;
     let staged = lines(&must(
         &hand.tree,
@@ -236,7 +230,7 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
         Ok(done) => done,
         Err(refused) => return Ok(Err(refused)),
     };
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let (rc, out) = decisions::commit(hand, message)?;
     stepped(hand.f, "commit", began, rc);
     if rc != 0 {
@@ -254,7 +248,7 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
 // The commit `made` kept on its task branch and the tree released, the notices read before the release, the direct landing asked; the hand-in's end said with every line `w` wrote.
 fn kept(hand: &mut Hand, made: &Made, w: &Written) -> Result<Reply, String> {
     let ((tree, base), sha) = (where_of(hand), made.sha.as_str());
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     // a copied measurement script is flagged, never refused; read before the keep releases the tree
     let flagged = copied::notice(&hand.tree, &hand.base, sha);
     // a feature with no plan review that the work brings into the batch is told
@@ -316,7 +310,7 @@ fn landed_direct(
     tick_only: &[String],
     asked: bool,
 ) -> Result<Option<String>, String> {
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let direct = if asked {
         direct::at_hand_in(hand.f, &hand.tree, sha, tick_only)?
     } else {

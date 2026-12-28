@@ -6,8 +6,8 @@ use std::time::SystemTime;
 
 use super::Found;
 
-// A part's name, written after its step's, and its span.
-#[derive(Debug, Clone, PartialEq, Eq)]
+// A part's name, written after its step's, its span and what it spent.
+#[derive(Debug, Clone, PartialEq)]
 pub struct Part {
     // The part's name.
     pub name: &'static str,
@@ -15,18 +15,26 @@ pub struct Part {
     pub began: SystemTime,
     // When it ended.
     pub ended: SystemTime,
+    // The processor seconds it took, read at its end, since its line is written with its step's; none where its start read none.
+    pub cpu: Option<f64>,
 }
 
 impl Found {
     // `name`, a part of the step in hand, timed from `began` to now.
     pub fn part(&self, name: &'static str, began: SystemTime) {
         let ended = SystemTime::now();
-        self.spans.borrow_mut().push(Part { name, began, ended });
+        let cpu = l7r_os::cpu::since(began);
+        self.spans.borrow_mut().push(Part {
+            name,
+            began,
+            ended,
+            cpu,
+        });
     }
 
     // `go` run and timed as the part `name`.
     pub fn timed<T>(&self, name: &'static str, go: impl FnOnce() -> T) -> T {
-        let began = SystemTime::now();
+        let began = l7r_os::cpu::began();
         let done = go();
         self.part(name, began);
         done

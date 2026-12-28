@@ -44,7 +44,6 @@ use std::cell::RefCell;
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
-use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
@@ -544,7 +543,7 @@ impl Found {
 
     fn kept_in(&self, sha: &str, handed_in: Option<&str>, env: &Env) -> Reply {
         let (p, tree, a) = (&self.p, &self.tree, self.ask());
-        let began = SystemTime::now();
+        let began = l7r_os::cpu::began();
         self.spend();
         let (kept, unkept) = self.keep_refs(sha);
         if handed_in.is_none() && !unkept.is_empty() {
@@ -552,7 +551,7 @@ impl Found {
         }
         self.supersede(&kept);
         self.part("refs", began);
-        let began = SystemTime::now();
+        let began = l7r_os::cpu::began();
         builder_tree::log_line(p, &self.done_line(sha, handed_in, env));
         self.part("log", began);
         if !self.rest.is_empty() {

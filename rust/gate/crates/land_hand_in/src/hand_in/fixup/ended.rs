@@ -14,7 +14,6 @@
 //    commit would conflict with its fix of them.
 
 use std::path::Path;
-use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::Found;
@@ -69,7 +68,7 @@ pub fn handed(f: &Found, id: &str, batch: &str) -> Result<Reply, String> {
     if let Err(refusal) = ready {
         return Ok(refusal);
     }
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let settled = settle(f);
     stepped(f, "settle", began, i32::from(settled.is_err()));
     let message = settled?;
@@ -86,7 +85,7 @@ pub fn handed(f: &Found, id: &str, batch: &str) -> Result<Reply, String> {
         Err(refusal) => return Ok(refusal),
     };
     let base = must(tree, &["rev-parse", "HEAD^"])?;
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let mut kept = match f.kept_for_carry(&sha) {
         Ok(kept) => kept,
         Err(refusal) => return Ok(refusal),

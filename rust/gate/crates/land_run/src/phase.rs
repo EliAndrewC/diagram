@@ -165,22 +165,26 @@ pub fn hand_in_line(
         (feature, tasks),
         step,
         (began, SystemTime::now()),
+        l7r_os::cpu::since(began),
         code,
     );
 }
 
-// [`hand_in_line`] of a span already ended: a step's part, timed where it ran.
+// [`hand_in_line`] of a span already ended: a step's part, timed where it ran. `cpu` is the processor seconds the span took, its
+// children's among them; none where its start was not read for them.
 pub fn hand_in_span(
     root: &Rooted,
     (feature, tasks): (&str, &[String]),
     step: &str,
     span: (SystemTime, SystemTime),
+    cpu: Option<f64>,
     code: i32,
 ) {
     let make = run_target(Path::new("/proc"), std::process::id());
     let mut row = phase_row(HAND_IN, step, span, code, &make, root);
     row.insert("task".into(), json!(tasks.first()));
     row.insert("feature".into(), Value::from(feature));
+    row.extend(cpu.map(|s| ("cpu".to_owned(), Value::from(s))));
     let _ = append_row_with(root, Some(feature), row, root.reader());
 }
 

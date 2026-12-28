@@ -4,7 +4,6 @@
 // (`rust/gate/programs/land/src/lib.rs`).
 
 use std::path::Path;
-use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_land_hand_in::{in_lane, lane_started, onto_staging_asked};
@@ -39,7 +38,7 @@ pub fn land_or_hand_in(args: &[String], cwd: &Path, lane: &dyn LaneSteps) -> Rep
     let var = |k: &str| std::env::var(k).unwrap_or_default();
     let handed = !onto_staging_asked(args, &var);
     // the start of the runner is timed as the hand-in's `lane-start` Phase line, wherever [`LaneSteps::on_hand_in`] starts it
-    let (began, started) = (SystemTime::now(), in_lane(done.code) && handed);
+    let (began, started) = (l7r_os::cpu::began(), in_lane(done.code) && handed);
     let reply = lane.on_hand_in(args, done, handed, cwd);
     let reply = lane.on_hand_in_check_tier(args, reply, handed, cwd);
     lane_started(args, cwd, began, started);

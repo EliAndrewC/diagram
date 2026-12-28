@@ -110,6 +110,14 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
     assert_eq!(parts(&root, "tick"), ["stage", "index", "root"]);
     let all = lines(&root);
     assert!(all.iter().all(|l| l["src"] != "land"));
+    // each says the processor seconds it took, a part's told where it ended and so never over its step's
+    let cpu = |step: &str| {
+        let line = all.iter().find(|l| l["step"] == step).unwrap();
+        line["cpu"].as_f64().unwrap()
+    };
+    let mut ours = all.iter().filter(|l| l["src"] == "hand-in");
+    assert!(ours.all(|l| l["cpu"].is_number()));
+    assert!(cpu("apply:sweep") <= cpu("apply"));
     let part = all.iter().find(|l| l["step"] == "keep:next").unwrap();
     assert_eq!(
         (part["task"].as_str(), part["code"].as_i64()),

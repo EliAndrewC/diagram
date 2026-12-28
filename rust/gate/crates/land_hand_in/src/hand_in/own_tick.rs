@@ -62,7 +62,7 @@ pub(super) fn in_commit(
     staged: &[String],
     began: SystemTime,
 ) -> Result<Result<(String, Vec<String>), Reply>, String> {
-    let began_index = SystemTime::now();
+    let began_index = l7r_os::cpu::began();
     // the index as the work staged it, to which a refused tick's own staged writes (an archive part it added) are put back
     let index = must(&hand.tree, &["write-tree"])?;
     hand.f.part("index", began_index);
@@ -239,7 +239,7 @@ pub fn ticked(
     write: closing_report::Writer,
     mark: Mark,
 ) -> Result<String, String> {
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let root = tick::repo_root(tree);
     mark("root", began);
     let at = tree.to_string_lossy().into_owned();
@@ -297,7 +297,7 @@ pub fn ticked(
             format!("{feature}'s last open tasks only look something up, and could not be made standalone:\n{e}")
         })?;
         out += &went.unwrap_or_default();
-        let began = SystemTime::now();
+        let began = l7r_os::cpu::began();
         let report = closing_report::written(tree, feature, &open, write);
         mark("report", began);
         if let Err(e) = report {
@@ -316,7 +316,7 @@ pub fn ticked(
             // a wording-only section judged by the tree's own changes, not every hand-in on `staging` since its start
             ask.changed = Some(changed.to_vec());
             ask.repair = repair.map(str::to_owned);
-            let began = SystemTime::now();
+            let began = l7r_os::cpu::began();
             let said = tick::tick(&ask, false, true);
             mark("tick", began);
             if said.code != 0 {

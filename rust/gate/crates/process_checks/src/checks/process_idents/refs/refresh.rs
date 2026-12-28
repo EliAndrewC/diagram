@@ -11,11 +11,11 @@
 // - a file outside `specs/` that names it now, as a whole word: one that began to; a file under `specs/` is never collected, so a
 //   filing that changes `specs/` alone writes no `refs.json` but by the next way; or
 // - a path, or a directory holding one, that its own files name: a named path added or deleted moves `names`, the compared list. A
-//   directory a changed file stands in counts whether or not the change made or emptied it, so an ident naming a broad directory
-//   is considered more often than it moves, never less; the write is skipped where the bytes are the same.
+//   directory counts only where no other file of the tree stands in it, so that the change made it or emptied it ([`placing`]): counted
+//   for every added file, `docs/process` alone touched nearly every ident, and a hand-in assembled them all (S2298).
 //
-// To find them, each changed file is read once, and each new-layout ident's `refs.json` and own files, but none of the tree's other
-// files; where nothing is touched there is no `git grep`.
+// To find them, each changed file is read once, and each new-layout ident's `refs.json`; their own files only where a path was added or
+// deleted, and none of the tree's other files; where nothing is touched there is no `git grep`.
 //
 // The writing goes on until no list moves ([`settle`]). A `refs.json` is itself a file naming idents, so writing one moves the lists of
 // the idents it begins or stops naming. Those are written again, each from the scan brought up to the files just written, still with one
@@ -133,16 +133,17 @@ pub(in super::super) fn moved(
 }
 
 // Whether some new-layout ident is touched both by `work` and by `moved`, another's change laid under it since the lists were written.
-// Where none is, each list the work wrote stands as it was written, and no grep is needed to know it. `placed` is what of `moved` was
-// added or deleted: only those paths can move `names` by the fourth way, never a file that was only modified.
+// Where none is, each list the work wrote stands as it was written, and no grep is needed to know it.
 pub(in super::super) fn shared(
     root: &Path,
-    work: &[String],
-    moved: &[String],
-    placed: &[String],
+    work: &super::super::Change,
+    moved: &super::super::Change,
 ) -> bool {
-    let theirs = touched(root, moved, placed);
-    !theirs.is_empty() && touched(root, work, work).iter().any(|n| theirs.contains(n))
+    let theirs = touched(root, &moved.0, &moved.1);
+    !theirs.is_empty()
+        && touched(root, &work.0, &work.1)
+            .iter()
+            .any(|n| theirs.contains(n))
 }
 
 // PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone
@@ -150,12 +151,7 @@ pub(in super::super) fn shared(
 // The new-layout idents `changed` touches (the module's four ways), by name; `placed`, those of its paths whose standing it may move,
 // is what the fourth way reads.
 fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
-    // each such path and each directory it stands in, as `names` tells a path
-    touched_by(root, changed, &paths_of(placed))
-}
-
-// [`touched`], the fourth way read of `paths` as they are given.
-fn touched_by(root: &Path, changed: &[String], paths: &BTreeSet<String>) -> Vec<String> {
+    let paths = &placing(root, placed);
     // each changed file that stands, read once - none under `SPECS`, whose naming no list holds
     let texts: Vec<Vec<u8>> = changed
         .iter()
@@ -192,18 +188,7 @@ pub(in super::super) fn judged(
     if changed.iter().any(|f| f == tested::BASELINE) {
         return None;
     }
-    // a directory that holds other files stood before the change and stands after it: were it read here, one new file under `rust/`
-    // would have nearly every ident judged
-    let mut paths = paths_of(placed);
-    if !placed.is_empty() {
-        let new: BTreeSet<&String> = placed.iter().collect();
-        let mut all = l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default();
-        all.retain(|f| !new.contains(f));
-        for standing in paths_of(&all) {
-            paths.remove(&standing);
-        }
-    }
-    let mut out: BTreeSet<String> = touched_by(root, changed, &paths).into_iter().collect();
+    let mut out: BTreeSet<String> = touched(root, changed, placed).into_iter().collect();
     out.extend(changed.iter().filter_map(|f| {
         let (name, _) = f.strip_prefix(DIR)?.strip_prefix('/')?.split_once('/')?;
         Some(name.to_owned())
@@ -251,14 +236,30 @@ fn stored(root: &Path, name: &str) -> Value {
         .unwrap_or(Value::Null)
 }
 
-// Whether some new-layout ident's own files name one of `placed`, paths added or deleted, or a directory one stands in: the fourth way
-// alone, for a change that no other way reaches.
+// Whether some new-layout ident's own files name one of `placed`, paths added or deleted, or a directory they made or emptied: the fourth
+// way alone, for a change that no other way reaches.
 pub(in super::super) fn placed_named(root: &Path, placed: &[String]) -> bool {
-    let paths = paths_of(placed);
-    !placed.is_empty() && idents(root).iter().any(|n| names_one(root, n, &paths))
+    let paths = placing(root, placed);
+    !paths.is_empty() && idents(root).iter().any(|n| names_one(root, n, &paths))
 }
 
-// Whether `name`'s own files name one of `paths`.
+// The paths `names` may tell otherwise for `placed`: each of them, and each directory that no other file of the tree stands in. No git is
+// asked where none is placed.
+fn placing(root: &Path, placed: &[String]) -> BTreeSet<String> {
+    let mut paths = paths_of(placed);
+    if paths.is_empty() {
+        return paths;
+    }
+    let new: BTreeSet<&String> = placed.iter().collect();
+    let mut rest = l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default();
+    rest.retain(|f| !new.contains(f));
+    for standing in paths_of(&rest) {
+        paths.remove(&standing);
+    }
+    paths
+}
+
+// Whether `name`'s own files name one of `paths`, none of them read where there is no path.
 fn names_one(root: &Path, name: &str, paths: &BTreeSet<String>) -> bool {
     // most changes add and delete no file, and there are thousands of these to read
     if paths.is_empty() {
@@ -267,8 +268,16 @@ fn names_one(root: &Path, name: &str, paths: &BTreeSet<String>) -> bool {
     #[cfg(test)]
     super::super::asked("own files");
     let own = place(name);
+    let sought: Vec<memchr::memmem::Finder> = paths
+        .iter()
+        .map(|p| memchr::memmem::Finder::new(p.as_bytes()))
+        .collect();
     own_files(&root.join(&own)).iter().any(|f| {
         let text = std::fs::read_to_string(f).unwrap_or_default();
+        // most files hold none of the paths in any form, which costs far less to tell than each path they name
+        if !sought.iter().any(|p| p.find(text.as_bytes()).is_some()) {
+            return false;
+        }
         let mut found = named_paths(&text, paths, &own);
         found.next().is_some()
     })

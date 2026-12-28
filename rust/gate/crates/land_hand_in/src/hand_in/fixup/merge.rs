@@ -17,7 +17,6 @@
 // A builder that ends with the merge stopped leaves it to the taking of main: its tree's release puts it back.
 
 use std::path::Path;
-use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::Found;
@@ -92,7 +91,7 @@ fn made(tree: &Path, owed: &Owed) -> Result<End, String> {
 // PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.merged_at_hand_in, FIXUP_MERGED_BY_ITS_BUILDER.batch_never_waits, FIXUP_MERGED_BY_ITS_BUILDER.conflict_is_the_builders, FIXUP_MERGED_BY_ITS_BUILDER.main_taken_as_backstop
 pub fn first(f: &Found, owed: &Owed) -> Result<Reply, String> {
     let tree = f.tree();
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let end = made(tree, owed).unwrap_or_else(End::Not);
     let code = match end {
         End::Merged(_) | End::Held => 0,

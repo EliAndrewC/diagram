@@ -225,12 +225,11 @@ fn an_edit_in_the_tick_the_index_was_written_in_is_read() {
     assert_eq!(run(&t01, &["tree"]), (true, kept));
 }
 
-// The lists the builder's green left are handed in as they stand, and written anew once another's work reached the same decision. The
-// green here wrote none, so a list in the commit is the hand-in's own writing. Would catch a hand-in that writes every list again after
-// the green did, and one that leaves a list without what `staging` gained.
+// A list the builder's green left unwritten, or that lacks what `staging` gained since, is written by the hand-in. Would catch a hand-in
+// that takes the lists for the green's own.
 // Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
 #[test]
-fn a_hand_in_writes_a_list_only_where_staging_moved_it_since_the_green() {
+fn a_hand_in_writes_the_list_its_green_and_staging_s_move_left_short() {
     on_git();
     let (_dir, root, t01, t02) = world("confirmed-lists");
     let list = "docs/process/FLOW_RULE/refs.json";
@@ -244,19 +243,13 @@ fn a_hand_in_writes_a_list_only_where_staging_moved_it_since_the_green() {
         put(tree, file, "under FLOW_RULE\n");
         green(tree, &[]);
     }
-    let holds_list = || {
-        git(
-            &root,
-            &["ls-tree", "-r", "--name-only", "refs/heads/staging"],
-        )
-        .contains(list)
-    };
+    let stored = || git(&root, &["show", &format!("refs/heads/staging:{list}")]);
     landed(&second(&t02));
-    assert!(!holds_list());
+    assert!(stored().contains("docs/two.md"), "{}", stored());
     landed(&handed(&t01, &clear));
-    assert!(holds_list());
-    let text = git(&root, &["show", &format!("refs/heads/staging:{list}")]);
-    assert!(text.contains("docs/one.md"), "{text}");
+    let both = stored();
+    assert!(both.contains("docs/one.md"), "{both}");
+    assert!(both.contains("docs/two.md"), "{both}");
 }
 
 // Would catch a builder sent to run the checks again for the text of its own task's file, which none of them reads, and a green kept over

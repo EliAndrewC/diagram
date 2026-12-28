@@ -34,8 +34,6 @@
 // also where this one exits [`OWED`] with its merge into `staging` left to the builder. `wake::dead` is quiet for a batch awaiting
 // its fix-up, so where no runner lives nothing else would take the commit.
 
-use std::time::SystemTime;
-
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tree::builder_tree::stopped_merge::{self, Owed, OWED};
@@ -137,12 +135,12 @@ pub fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
     };
     let (base, short) = (r.base.as_str(), Hand::short(&r.base));
     // timed by `stepped`, not `lined`: the settle refuses nothing, so a refusal's arm would be a line no test reaches
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let settled = settle(f);
     stepped(f, "settle", began, i32::from(settled.is_err()));
     let message = settled?;
     let subject = f.message();
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let reasons = first(&Asked {
         tree,
         base,

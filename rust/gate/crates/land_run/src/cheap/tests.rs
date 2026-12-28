@@ -646,14 +646,11 @@ fn an_ident(root: &Path, name: &str) {
 }
 
 #[test]
-fn a_hand_in_writes_the_refs_its_work_moved_into_its_commit_and_a_landing_none() {
-    // a hand-in writes the `refs.json` its work moved; a landing that wrote one would commit it onto main
+fn a_landing_writes_no_refs_its_delta_moved() {
+    // the hand-in writes the `refs.json` its work moved; a landing that wrote one would commit it onto main
     let fx = fx("cheap-refs");
     let d = fx.root.join("specs/open/features/449-x");
     an_ident(&fx.root, "HELD_RULE");
-    an_ident(&fx.root, "OTHER_RULE");
-    // OTHER_RULE is named by a file the work leaves alone: its refs.json is not written
-    put(&fx.root, "docs/other.md", "OTHER_RULE\n");
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "the idents"]);
     git(&fx.root, &["push", "-q", "origin", "HEAD:main"]);
@@ -666,17 +663,6 @@ fn a_hand_in_writes_the_refs_its_work_moved_into_its_commit_and_a_landing_none()
         .unwrap();
     assert!(!fx.root.join("docs/process/HELD_RULE/refs.json").exists());
     assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), head);
-    // the hand-in: its work applied uncommitted on the base, an untracked file of it naming the ident too
-    let base = git(&fx.root, &["rev-parse", "HEAD^"]);
-    git(&fx.root, &["reset", "-q", "--soft", &base]);
-    put(&fx.root, "docs/also.md", "and HELD_RULE again\n");
-    let written = l7r_gate_land_filing::process_refs::written(&fx.root, &base).unwrap();
-    assert_eq!(written, vec!["docs/process/HELD_RULE/refs.json"]);
-    assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), base);
-    let stored = std::fs::read_to_string(fx.root.join("docs/process/HELD_RULE/refs.json")).unwrap();
-    assert!(stored.contains("\"docs/named.md\""), "{stored}");
-    assert!(stored.contains("\"docs/also.md\""), "{stored}");
-    assert!(!fx.root.join("docs/process/OTHER_RULE/refs.json").exists());
 }
 
 // A landing's carry and known drift go onto `staging`, the landing's HEAD and tree as they were: committed onto that HEAD, the

@@ -34,7 +34,6 @@
 //    commit already stands on `staging`, where the correctness tier reads it. The tree is released.
 
 use std::path::Path;
-use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::Found;
@@ -177,12 +176,12 @@ pub(super) fn swapped(
     let at = tree.display();
     let mut on = (head, 0);
     loop {
-        let began = SystemTime::now();
+        let began = l7r_os::cpu::began();
         let sha = made(tree, r, &on.0, message);
         stepped(f, "commit", began, i32::from(sha.is_err()));
         let sha = sha?;
         between();
-        let began = SystemTime::now();
+        let began = l7r_os::cpu::began();
         let swap = branches::advance(tree, STAGING, &sha, &on.0);
         stepped(f, "swap", began, i32::from(swap != Ok(Swap::Moved)));
         let lost = match swap {
@@ -193,7 +192,7 @@ pub(super) fn swapped(
                 return Ok(said(format!("hand-in: STOPPED - nothing committed: {STAGING} could not be moved: {why}\nthe work is uncommitted in {at} on {}, its last commit kept at {}; run it again: {again}\n", short(&on.0), scratch(f)), 1));
             }
             Ok(Swap::Moved) => {
-                let began = SystemTime::now();
+                let began = l7r_os::cpu::began();
                 let reply = kept(f, r, &sha, on.1);
                 stepped(f, "keep", began, reply.as_ref().map_or(1, |k| k.code));
                 break reply;
@@ -276,7 +275,7 @@ fn onto(
 ) -> Result<Option<Reply>, String> {
     let (tree, again) = (f.tree(), f.command());
     let at = tree.display();
-    let began = SystemTime::now();
+    let began = l7r_os::cpu::began();
     let carry = carried(tree, merge, sha, tip);
     stepped(f, "carry", began, carry.as_ref().map_or(1, Carry::code));
     match carry? {
