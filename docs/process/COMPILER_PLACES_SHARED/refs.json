@@ -407,10 +407,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "docs/process/audits/build-slot/part-5.md"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "docs/process/audits/build-slot/part-7.md"
     },
     {
@@ -451,27 +447,19 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S2243"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S2245"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "477 T358"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "489 T74"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "494 T22"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "494 T92"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "497 T12"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "497 T54"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -484,14 +472,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "497 T98"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "499 T52"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "499 T54"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -644,6 +624,34 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
       "name": "497 T98"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/02.md",
+      "name": "docs/process/audits/build-slot/part-5.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/02.md",
+      "name": "489 T74"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/02.md",
+      "name": "494 T22"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/02.md",
+      "name": "497 T12"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/02.md",
+      "name": "497 T54"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/02.md",
+      "name": "499 T52"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/02.md",
+      "name": "499 T54"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
@@ -3932,6 +3940,54 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1721-critical-places-after/results.md",
       "name": "S1947"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/compare.py",
+      "name": "S1954"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/compare.py",
+      "name": "S2005"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/hours.py",
+      "name": "S1954"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc/shared.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/results.md",
+      "name": "S1329"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/results.md",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/results.md",
+      "name": "S1954"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/results.md",
+      "name": "S2005"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/results.md",
+      "name": "S2033"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/results.md",
+      "name": "S2243"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/results.md",
+      "name": "S2245"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/results.md",
+      "name": "501 T40"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/looks.jsonl",

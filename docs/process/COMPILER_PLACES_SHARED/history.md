@@ -1,23 +1,3 @@
-## No slot waited for, and idle places lent (2026-12-20, 489 T74, 494 T22, 499 T54)
-
-- **Weighed**: the slots kept, retired alone, or retired with the idle places lent. The GM's words are in 494's request.md, "2026-12-19: why
-  build slots at all, and the compiler limit alone (494 T22)".
-- **Rejected**: the slots retired alone: in a replay of nine hours that gained nothing.
-- **Taken**: `slots_hold_nothing_back` with the lending: the long builds' time from asked to done fell 58 to 76% in the replay
-  (`docs/process/audits/build-slot/part-5.md`), and the builders' waits stood at 134.8 minutes an hour live, against 185.9 before the short
-  builds' lane (499 T54).
-- **Reopens**: a kill by the memory guard with the slots past the count in use.
-
-## Every real cargo, and a place taken back (2026-12-19 and 2026-12-20, 497 T12, 497 T54, 499 T52)
-
-- **Weighed**: launchers that hold a place with nothing under them left until they end, or ended; and a launcher's or a measurement's own
-  cargo left outside the count, or brought in.
-- **Rejected**: leaving the holders: three of them held 3 of the 4 places in use for about an hour (497 T12).
-- **Rejected**: a cargo outside: 249 of 20,000 samples held more than eight compilers, 23 at the most (497 T54,
-  `docs/process/audits/build-slot/part-5.md`), and a measurement's own ran 1 to 3 beside the pool's 6 to 8 (499 T52).
-- **Taken**: `abandoned_place_taken_back` and `every_cargo_joins`.
-- **Reopens**: a sample over nine compilers whose cargo no one can name.
-
 ## A builder's gate build first, on trial (2026-12-21, 499 T57)
 
 - **Weighed**: that build in line as any other, or before the tests', lints' and other builds of a builder.
@@ -230,3 +210,13 @@
 - **Taken**: `idle_critical_place_lent`, as it stands.
 - **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1721-critical-places-after/results.md`.
 - **Reopens**: a day in which promotion's checks wait 40 minutes or more for a place (GUESS, as S1716's). S130's naming is then wanted first.
+
+## 2026-12-27: the CPU at 15 read, and not settled (S1954)
+
+- **Weighed**: `builders_yield_cpu` kept at 15, or put back to 10.
+- **Rejected**: 10, for now: 7.0 hours at 15 with 12 builders at work cannot tell the two apart. Promotion's compiles moved -1.0% beside the
+  builders', anywhere from -15.7% to +22.0%.
+- **Taken**: `builders_yield_cpu`, as it stands: 15, still on trial.
+- **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-27/standalone-s1954-niceness-15/results.md`.
+- **Reopens**: S2243's turns of 10 and 15, read by S2245 at about 40 hours each: 10 where the builders' seconds rise by more than
+  promotion's fall.
