@@ -44,7 +44,9 @@ wait that can only find itself, and a waiter already spinning is named.
 - **`clause_escaped`: the guard's rewrite must not break the command it bounds.** Both clauses hold a `"`, which would close the
   string the loop stands in, and the ceiling's `$` would be read by the outer shell, before the loop runs. Inside single quotes
   nothing is escaped, since no clause holds a single quote. Each shell on the way to the loop takes one level of escaping off, so
-  the levels are counted, each string read as the shell it is handed to reads it. The watched path is copied as the command
+  the levels are counted, each string read as the shell it is handed to reads it. The outer shell
+  expands the body of `bash <<E` too, so a clause left plain there compares a constant 0 and never fires; a `"` is plain text in
+  that body, and a backslash before it would stay. The watched path is copied as the command
   writes it: in `bash -c "until [ -s $F ] ..."` the outer shell expands `$F`, and the inner one may have no such variable.
 - **`no_self_match`: a wait that matches its own command can never end, and no rewrite fixes it.** A pattern whose text stands
   in its own command matches that command's shell, bracketed or not, so a `pgrep` wait never ends and a `pkill` kills its own

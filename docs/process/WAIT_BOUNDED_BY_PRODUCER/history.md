@@ -204,3 +204,14 @@
 - **Rejected**: the refusal: the levels can be counted, and a refused command only costs a rewrite by hand.
 - **Taken**: `clause_escaped` as the card gives it, the watched path keeping the command's own escaping.
 - **Reopens**: a command that parsed before the guard's clause was added and does not after.
+
+## 2026-12-28: S2064, `clause_escaped` counts an unquoted here-document round the loop
+
+- **Weighed**: a further attempt after 295 T06, 467 T60, S1397, not enough because a plain bug: S1397 counted double-quoted
+  strings alone. In `bash <<E` the outer shell worked out the ceiling's elapsed time before the loop ran, a constant 0, so `wait_ceiling` never ended it.
+- **Rejected**: the quotes escaped there as well: that shell takes no backslash off a `"`, and the clause would not parse.
+- **Rejected**: the refusal of such a command: the levels can be counted, as for quotes.
+- **Taken**: `clause_escaped` as the card gives it, each body read as the shell it is handed to reads it, among the quotes round it.
+  Of no-poll's 1,748 clause rewrites from 2026-11-28 to 12-28, none was of a loop handed to a shell so (`make guard-log
+  GUARD=no-poll FULL=1 SINCE=2026-11-28`, searched for `sh <<` and an unquoted word): the fault was found by reading, not by a stall.
+- **Reopens**: a wait in a here-document that outlived its ceiling, or whose command parsed before the clause and not after.

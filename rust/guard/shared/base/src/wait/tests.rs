@@ -784,3 +784,75 @@ fn a_wait_on_no_file_is_none_in_escaped_quotes_either() {
         }
     }
 }
+
+// `script` as a shell's input by a here-document, its word unquoted, written so that the shell it is handed to reads `script`.
+fn in_body(word: &str, script: &str) -> String {
+    let mut body = script.to_owned();
+    for c in ['\\', '$', '`'] {
+        body = body.replace(c, &format!("\\{c}"));
+    }
+    format!("bash <<{word}\n{body}\n{word}")
+}
+
+// Catches a ceiling in an unquoted here-document's body whose elapsed time the outer shell works out before the loop runs, a constant 0
+// that never fires: each command is run with the clock's start set where only the loop's own shell sees it.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.clause_escaped.
+#[test]
+fn a_ceiling_in_an_expanded_here_document_is_worked_out_by_the_loops_own_shell() {
+    for script in [
+        "L7R_WAIT_T0=1; until false; do exit 7; done",
+        "L7R_WAIT_T0=1; while true; do exit 7; done",
+        "L7R_WAIT_T0=1; for i in 1; do exit 7; done",
+    ] {
+        let one = in_body("E", script);
+        for cmd in [
+            in_body("F", &one),
+            in_double(&one),
+            in_single(&one),
+            in_body("F", &in_double(script)),
+            in_body("F", &in_single(script)),
+            one.replacen("bash <<E", "cat <<-E | bash", 1),
+            one.replacen("bash <<E", "bash <<'E'", 1),
+            one.replacen("bash <<E", "bash <<\\E", 1),
+            format!("bash -c \"$(cat <<E\n{script}\nE\n)\""),
+            // a body, a here-string or a shift before it opens nothing round it
+            format!("cat > /dev/null <<E; cat > /dev/null <<'F'\n8\" $(echo ')')\nEE\nE\nit's\nF\n{one}"),
+            format!("cat <<<G > /dev/null; : $((1<<2)) \"$((1<<2))\" $( (echo a) )\n{one}"),
+            format!("bash <<F\n: $((1<<2)) \"it's\" \\\n8\n{script}\nF"),
+            one,
+        ] {
+            let ceiled = add_ceiling(&cmd, 60).unwrap();
+            let (out, err) = codes_under("bash", &[ceiled.clone()]);
+            assert_eq!((codes(&out), err.as_str()), (vec![4], ""), "{ceiled}");
+        }
+    }
+}
+
+// Catches a clause escaped in a here-document's `$(...)`, which the outer shell runs itself, and a watched file's variable escaped where
+// that shell expands it.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.proof_of_life.
+// Asserts WAIT_BOUNDED_BY_PRODUCER.clause_escaped.
+#[test]
+fn a_clause_in_an_expanded_here_document_keeps_what_the_outer_shell_runs() {
+    let run = "bash <<E\necho '$(L7R_WAIT_T0=1; until false; do exit 7; done)'\nE";
+    let (_, out, err) = run_under("bash", &add_ceiling(run, 60).unwrap());
+    assert!(out.starts_with("WAIT TIMED OUT"), "{out}{err}");
+    let watch = "F=/tmp/no-such.log; bash <<E\nuntil [ -s \"$F\" ]; do sleep 5; done\nE";
+    let inner = in_body(
+        "E",
+        "F=/tmp/no-such.log; until [ -s \"$F\" ]; do sleep 5; done",
+    );
+    let sought = in_body(
+        "E",
+        &in_double(
+            "F=/tmp/no-such.log; until grep -q \"a b\" \"$F\" 2>/dev/null; do sleep 5; done",
+        ),
+    );
+    for cmd in [watch, &inner, &sought] {
+        assert!(file_watching_loop(cmd), "{cmd}");
+        let proof = proof_of_life(cmd, "! echo").unwrap();
+        let (rc, out, _) = run_under("bash", &proof);
+        assert_eq!((rc, out.as_str()), (3, "/tmp/no-such.log\n"), "{proof}");
+    }
+}

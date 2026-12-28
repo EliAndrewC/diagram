@@ -3,13 +3,16 @@
 // schedule. A quoted string is read by `shape::quoted_spans`, not by a pattern: a backtracking pattern takes exponential time on a quote
 // that nothing closes.
 
+use std::collections::VecDeque;
 use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
 use serde_json::Value;
 
-use l7r_text::shape::{blank_text_bodies, quoted_spans, run_by_interpreter, strip_quotes};
+use l7r_text::shape::{
+    blank_text_bodies, quoted_spans, run_by_interpreter, strip_quotes, DELIMITER,
+};
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
@@ -68,8 +71,6 @@ pattern!(
 pattern!(STDERR_NULL, r"\s2>\s*/dev/null");
 pattern!(SINGLE_PIPE, r"(?<!\|)\|(?!\|)");
 pattern!(JOIN, r"&&|\|\|");
-// A character a backslash escapes inside double quotes
-pattern!(QUOTED_ESCAPE, r#"\\(["$`\\])"#);
 // A quote mark, with the backslashes that escape it for the strings round it
 pattern!(QUOTE_MARK, r#"\\*["']"#);
 pattern!(QUOTE_PUNCT, r"[|<>;&]");
@@ -122,6 +123,11 @@ pattern!(SLEEP_N, r"\bsleep\s+(\d+)");
 pattern!(
     RUNS_FILE,
     r"(?:^|[;&|\s])(?:(?:bash|sh)\s+(?:-\w+\s+)*([^\s;&|-][^\s;&|]*)|(\./[^\s;&|]+))"
+);
+// A here-document's word, behind its `<<`
+pattern!(
+    HERE_WORD,
+    &format!(r#"^-?[ \t]*(?<quote>['"\\]?)(?<word>{DELIMITER})['"]?"#)
 );
 pattern!(STMT_SEP, r"[;\n]");
 pattern!(LEAVES, r"\b(?:break|exit|return)\b");
@@ -204,71 +210,164 @@ fn part_kind(part: &str) -> &'static str {
     }
 }
 
-// The neutralized condition where it is the permitted file-watching shape, else None. `quotes` is how many double-quoted strings it
-// stands in: it is judged as the shell that runs the loop is given it, since a backslash left before a path's quote or its `$` would
-// hide the path (S2069).
-fn watches_a_file(cond: &str, quotes: usize) -> Option<String> {
-    let given = (0..quotes).fold(cond.to_owned(), |inner, _| {
-        QUOTED_ESCAPE.replace_all(&inner, "$1").into_owned()
-    });
+// `text` as the shell it is handed to is given it: the backslash before each of `escapes` taken off.
+fn given(text: &str, escapes: &str) -> String {
+    let (mut out, mut chars) = (String::new(), text.chars().peekable());
+    while let Some(c) = chars.next() {
+        let escaped = chars.next_if(|&n| c == '\\' && escapes.contains(n));
+        out.push(escaped.unwrap_or(c));
+    }
+    out
+}
+
+// The neutralized condition where it is the permitted file-watching shape, else None. `round` is what [`escapes_round`] gives where it
+// stands: it is judged as the shell that runs the loop is given it, since a backslash left before a path's quote or its `$` would hide
+// the path (S2069).
+fn watches_a_file(cond: &str, round: &[&str]) -> Option<String> {
+    let given = round
+        .iter()
+        .fold(cond.to_owned(), |inner, escapes| given(&inner, escapes));
     let c = cond_grammar(&given)?;
     let kinds: Vec<&str> = split(&JOIN, &c).into_iter().map(part_kind).collect();
     (!kinds.is_empty() && !kinds.contains(&"") && kinds.contains(&"file")).then_some(c)
 }
 
-// What the end of a text stands in: code, with the parentheses open in it, or a quoted string, with its value so far.
+// What the end of a text stands in: code, with the parentheses open in it, or a quoted string or a here-document's body, with its value
+// so far.
 enum Open {
     Code(usize),
     Double(String),
     Single(String),
+    Body(HereDoc, String),
 }
 
-// The value so far of the quoted string `text` ends inside, and whether its quotes are double ones - or None where it ends in code. A
-// `$(...)` inside double quotes is code again; a comment's quotes open nothing.
-fn open_string(text: &str) -> Option<(String, bool)> {
-    let mut open = vec![Open::Code(0)];
-    let mut chars = text.chars().peekable();
-    let mut before = ' ';
-    while let Some(c) = chars.next() {
+// A here-document as its opener gives it: the word that ends it, and whether the shell expands its body (the word is unquoted).
+struct HereDoc {
+    word: String,
+    expands: bool,
+}
+
+// The here-document the text behind a `<<` opens, and the length of its word there - or None where that text names none.
+fn here_doc(text: &str) -> Option<(HereDoc, usize)> {
+    let c = HERE_WORD.captures(text).ok().flatten()?;
+    let word = group(&c, "word").to_owned();
+    let expands = group(&c, "quote").is_empty();
+    Some((HereDoc { word, expands }, c.get(0)?.end()))
+}
+
+// The length of the line start that ends the body of `doc`, where `text` opens with one.
+fn body_end(doc: &HereDoc, text: &str) -> Option<usize> {
+    let after = text
+        .trim_start_matches([' ', '\t'])
+        .strip_prefix(&doc.word)?;
+    let longer = |c: char| !c.is_whitespace() && !"'\"\\;&|<>()`".contains(c);
+    (!after.starts_with(longer)).then_some(text.len() - after.len())
+}
+
+// The length of the arithmetic `text` opens with, `((` through `))`, or 0: a `<<` in it is a shift and opens no here-document.
+fn arithmetic(text: &str) -> usize {
+    let mut depth = 0;
+    let end = text.find(|c| {
+        depth += i32::from(c == '(') - i32::from(c == ')');
+        depth == 0
+    });
+    end.filter(|&end| text.starts_with("((") && text[..end].ends_with(')'))
+        .map_or(0, |end| end + 1)
+}
+
+// What the shell takes off the text of an open string or body before another shell reads it: one backslash before each of these.
+const QUOTED: &str = "\\\"$`";
+const EXPANDED: &str = "\\$`";
+const NOTHING: &str = "";
+
+// The value so far of the quoted string or here-document body `text` ends inside, and the characters a backslash escapes there - or
+// None where it ends in code. A `$(...)` inside double quotes or an expanded body is code again; a comment's quotes open nothing.
+fn open_string(text: &str) -> Option<(String, &'static str)> {
+    let (mut open, mut docs) = (vec![Open::Code(0)], VecDeque::new());
+    let (mut at, mut before) = (0, ' ');
+    while let Some(c) = text[at..].chars().next() {
+        at += c.len_utf8();
+        let rest = &text[at..];
+        let next = rest.chars().next();
         let nested = open.len() > 1;
-        match (open.last_mut()?, c) {
+        let top = open.last_mut()?;
+        let escapes = escapes_in(top);
+        match (top, c) {
             (Open::Single(_), '\'') | (Open::Double(_), '"') => drop(open.pop()),
             (Open::Code(0), ')') if nested => drop(open.pop()),
             (Open::Code(_), '\'') => open.push(Open::Single(String::new())),
             (Open::Code(_), '"') => open.push(Open::Double(String::new())),
-            (Open::Code(_), '\\') => drop(chars.next()),
+            (Open::Code(_), '\\') => at += next.map_or(0, char::len_utf8),
             (Open::Code(_), '#') if before.is_whitespace() || before == ';' => {
-                while chars.next_if(|&n| n != '\n').is_some() {}
+                at += rest.find('\n').unwrap_or(rest.len());
             }
-            (Open::Code(parens), '(') => *parens += 1,
+            (Open::Code(_), '<') if rest.starts_with("<<") => at += 2,
+            (Open::Code(_), '<') if next == Some('<') => {
+                let (doc, len) = here_doc(&rest[1..]).unzip();
+                docs.extend(doc);
+                at += 1 + len.unwrap_or(0);
+            }
+            (Open::Code(_), '\n') => {
+                open.extend(docs.pop_front().map(|doc| Open::Body(doc, String::new())));
+            }
+            (Open::Code(parens), '(') => match arithmetic(&text[at - 1..]) {
+                0 => *parens += 1,
+                len => at += len - 1,
+            },
             (Open::Code(parens), ')') => *parens = parens.saturating_sub(1),
             (Open::Code(_), _) => {}
-            (Open::Double(_), '$') if chars.next_if_eq(&'(').is_some() => open.push(Open::Code(0)),
-            (Open::Double(value), '\\') => match chars.next() {
-                Some('\n') | None => {}
-                Some(n) if "\"$`\\".contains(n) => value.push(n),
-                Some(n) => value.extend([c, n]),
+            (_, '$') if !escapes.is_empty() && next == Some('(') => match arithmetic(rest) {
+                0 => {
+                    at += 1;
+                    open.push(Open::Code(0));
+                }
+                len => at += len,
             },
-            (Open::Double(value) | Open::Single(value), _) => value.push(c),
+            (Open::Double(value) | Open::Single(value) | Open::Body(_, value), _) => {
+                let escaped = next.filter(|_| c == '\\' && !escapes.is_empty());
+                at += escaped.map_or(0, char::len_utf8);
+                match escaped {
+                    Some('\n') => {}
+                    Some(n) if escapes.contains(n) => value.push(n),
+                    Some(n) => value.extend([c, n]),
+                    None => value.push(c),
+                }
+            }
         }
         before = c;
+        if let (Some(Open::Body(doc, _)), '\n') = (open.last(), c) {
+            if let Some(len) = body_end(doc, &text[at..]) {
+                open.pop();
+                at += len;
+            }
+        }
     }
-    match open.pop()? {
+    let end = open.pop()?;
+    let escapes = escapes_in(&end);
+    match end {
         Open::Code(_) => None,
-        Open::Double(value) => Some((value, true)),
-        Open::Single(value) => Some((value, false)),
+        Open::Double(value) | Open::Single(value) | Open::Body(_, value) => Some((value, escapes)),
     }
 }
 
-// How many double-quoted strings, one inside another, the end of `text` stands in: each string's value is read in turn as the shell it
-// is handed to reads it. Single quotes round or between them count for nothing.
-fn double_quotes_open(text: &str) -> usize {
-    let (mut text, mut count) = (text.to_owned(), 0);
-    while let Some((value, double)) = open_string(&text) {
-        count += usize::from(double);
-        text = shell_code(&value);
+// The characters a backslash escapes in `open`: none in code, single quotes, or a body whose word is quoted.
+const fn escapes_in(open: &Open) -> &'static str {
+    match open {
+        Open::Double(_) => QUOTED,
+        Open::Body(HereDoc { expands: true, .. }, _) => EXPANDED,
+        _ => NOTHING,
     }
-    count
+}
+
+// What each string and here-document body the end of `text` stands in, one inside another, asks escaped in a clause there, the outermost
+// first: each one's value is read in turn as the shell it is handed to reads it.
+fn escapes_round(text: &str) -> Vec<&'static str> {
+    let (mut text, mut round) = (text.to_owned(), Vec::new());
+    while let Some((value, escapes)) = open_string(&text) {
+        round.push(escapes);
+        text = value;
+    }
+    round
 }
 
 // Is byte `pos` of `cmd` inside a quote an assignment opened (`POLL_OK="... ; until ..."`), a value's words and never a command?
@@ -295,16 +394,14 @@ fn in_assigned_quote(cmd: &str, pos: usize) -> bool {
 // Round a part of a clause copied from the command, which is written for the quotes it stands in already.
 const COPIED: char = '\0';
 
-// A clause escaped to stand inside `quotes` double-quoted strings, once for each, since every shell on the way in takes one level off;
-// a part between two [`COPIED`] marks as it stands.
+// A clause escaped to stand where [`escapes_round`] gives `round`: once for each, the innermost first, since every shell on the way in
+// takes one level off; a part between two [`COPIED`] marks as it stands.
 // PROCESS: `WAIT_BOUNDED_BY_PRODUCER.clause_escaped`
-fn fit(clause: &str, quotes: usize) -> String {
+fn fit(clause: &str, round: &[&str]) -> String {
     let escaped = |part: &str| {
-        (0..quotes).fold(part.to_owned(), |inner, _| {
-            inner
-                .replace('\\', "\\\\")
-                .replace('"', "\\\"")
-                .replace('$', "\\$")
+        round.iter().rev().fold(part.to_owned(), |inner, escapes| {
+            let each = |c: char| escapes.contains(c).then_some('\\').into_iter().chain([c]);
+            inner.chars().flat_map(each).collect()
         })
     };
     let parts = clause.split(COPIED).enumerate();
@@ -330,26 +427,26 @@ fn as_written(cond: &str, operand: &str) -> String {
     .to_owned()
 }
 
-// How many double-quoted strings a head's condition in `code` stands in.
-fn cond_quotes(code: &str, c: &Captures<'_>) -> usize {
-    double_quotes_open(&code[..c.name("cond").map_or(0, |m| m.start())])
+// [`escapes_round`] where a head's condition stands in `cmd`.
+fn cond_round(cmd: &str, c: &Captures<'_>) -> Vec<&'static str> {
+    escapes_round(&cmd[..c.name("cond").map_or(0, |m| m.start())])
 }
 
-// `cmd` with each loop head given a clause built from its keyword, its condition and the double quotes round it, at the condition's
+// `cmd` with each loop head given a clause built from its keyword, its condition and what stands round it, at the condition's
 // end - or None where `make` adds none.
 fn insert_at_heads(
     cmd: &str,
-    make: impl Fn(&str, &str, usize) -> Option<String>,
+    make: impl Fn(&str, &str, &[&str]) -> Option<String>,
 ) -> Option<String> {
     let code = shell_code(cmd);
     let at = heads(&code)
         .iter()
         .filter_map(|c| {
-            let clause = make(group(c, "kw"), group(c, "cond"), cond_quotes(&code, c))?;
+            let clause = make(group(c, "kw"), group(c, "cond"), &cond_round(cmd, c))?;
             Some((cond_end(c), clause))
         })
         .collect();
-    insert_all(cmd, &code, at)
+    insert_all(cmd, at)
 }
 
 // `cmd` as the loop readers search it: the body of each here-document no shell runs blanked in place, since it is a file's or a
@@ -365,13 +462,12 @@ fn cond_end(c: &Captures<'_>) -> usize {
         .map_or(0, |m| m.start() + m.as_str().trim_end().len())
 }
 
-// `cmd` with each clause inserted at its byte, fitted to the quotes open there in `code`, its [`shell_code`] - or None where there is
-// none.
-fn insert_all(cmd: &str, code: &str, mut at: Vec<(usize, String)>) -> Option<String> {
+// `cmd` with each clause inserted at its byte, fitted to the quotes and here-documents open there - or None where there is none.
+fn insert_all(cmd: &str, mut at: Vec<(usize, String)>) -> Option<String> {
     at.sort_by_key(|(pos, _)| *pos);
     let (mut out, mut shift) = (cmd.to_owned(), 0);
     for (pos, clause) in &at {
-        let clause = fit(clause, double_quotes_open(&code[..*pos]));
+        let clause = fit(clause, &escapes_round(&cmd[..*pos]));
         out.insert_str(pos + shift, &clause);
         shift += clause.len();
     }
@@ -383,9 +479,9 @@ fn insert_all(cmd: &str, code: &str, mut at: Vec<(usize, String)>) -> Option<Str
 // PROCESS: `NO_POLLING.producer_elsewhere`
 #[must_use]
 pub fn proof_of_life(cmd: &str, helper: &str) -> Option<String> {
-    insert_at_heads(cmd, |kw, cond, quotes| {
+    insert_at_heads(cmd, |kw, cond, round| {
         // the condition read for its proof as given: the grammar drops the guard's own clause
-        let c = watches_a_file(cond, quotes)
+        let c = watches_a_file(cond, round)
             .filter(|c| !found(&PROOF_OF_LIFE, c) && !found(&PROOF_CLAUSE, cond))?;
         let last = PATH_OPERAND
             .find_iter(&c)
@@ -412,7 +508,7 @@ pub fn file_watching_loop(cmd: &str) -> bool {
     !heads.is_empty()
         && heads
             .iter()
-            .all(|c| watches_a_file(group(c, "cond"), cond_quotes(&code, c)).is_some())
+            .all(|c| watches_a_file(group(c, "cond"), &cond_round(cmd, c)).is_some())
 }
 
 // Is this the one permitted wait - backgrounded, and watching a file?
@@ -558,7 +654,7 @@ pub fn add_ceiling(cmd: &str, seconds: u64) -> Option<String> {
                 )
             }),
     );
-    insert_all(cmd, &code, at)
+    insert_all(cmd, at)
 }
 
 // The `while` and `until` heads of `text`, past any inside a quote an assignment opened.

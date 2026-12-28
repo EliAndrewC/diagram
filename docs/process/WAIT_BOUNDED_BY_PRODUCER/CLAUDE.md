@@ -11,8 +11,9 @@ Every wait the no-poll guard lets through ends: with its writer gone, at its cei
   TIMED OUT` and exits 4. A command already holding `WAIT TIMED OUT` is left alone; a longer wait is launched
   again. A here-document's body gets one only where a shell runs it: any other is a file's or a message's text, never changed.
 - `clause_escaped`: a proof-of-life or ceiling clause put into a loop inside double quotes (`bash -c "until ..."`) has its own
-  `"`, `$` and `\` escaped once for each double-quoted string round the loop, so the command still parses; outside quotes, inside
-  single ones alone or in a `$(...)` it is added as it stands. The watched path keeps the command's own escaping.
+  `"`, `$` and `\` escaped once for each double-quoted string round the loop, so the command still parses, and one in a
+  here-document whose word is unquoted (`bash <<E`) its `$` and `\`; outside these, inside single quotes or a quoted word's body
+  alone, or in a `$(...)`, it is added as it stands. The watched path keeps the command's own escaping.
 - `no_self_match`: a `pgrep -f` or `pkill -f` pattern that still matches its own command's text after `NO_POLLING`'s
   corrections is refused, `POLL_OK` or not, naming the PID and log forms to wait by instead.
 - `dead_waiter_reported`: a loop holding a `sleep`, one of the files that end it read gone by `writer_alive`, is named with its pid,
