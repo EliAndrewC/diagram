@@ -9,7 +9,8 @@
 // WHO READS IT: every wide build (`cargo test --no-run`, `cargo check`) of a tree a task holds. A build that found nothing cost 14% more
 // CPU (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/results.md`), so the crates the task
 // changed, and those built on them, are compiled past it ([`own_crates`]): no other tree has them. A changed test file is no change of
-// its library. A build that runs its tests has no wrapper, which they would read as theirs; nor has a tree no task holds.
+// its library. A build that runs its tests has no wrapper, which they would read as theirs; nor has a tree no task holds, but for
+// promotion's second tree, where `develop` is asked a failed test (S2216): it changes no crate, so all of it is asked of the cache.
 //
 // ONE PATH IN EVERY TREE'S LIBRARIES (S1572): the key of a crate holds the bytes of the libraries it is built on, and a library names
 // the files it came from, so two trees' libraries differed. Every compile of such a tree goes through [`WRAPPER`], which has the compiler
@@ -93,7 +94,7 @@ const FULL: u64 = 18 << 30;
 // started before the asking goes on dropping by the older times.
 const AHEAD: Duration = Duration::from_secs(2 * 3600);
 
-// A run's use of the shared cache: none; or a task's, or promotion's.
+// A run's use of the shared cache: none; or a task's, or one of promotion's two trees'.
 #[derive(Default)]
 pub(super) struct Shared {
     cache: Option<Cache>,
@@ -102,8 +103,10 @@ pub(super) struct Shared {
 struct Cache {
     exe: PathBuf,
     dir: PathBuf,
-    // Whether the tree is promotion's, which has no change of its own.
+    // Whether the tree is promotion's, which fills it.
     promotion: bool,
+    // Whether the tree holds a task's change: neither of promotion's does.
+    task: bool,
     own: OnceLock<String>,
     server: OnceLock<Option<Server>>,
 }
@@ -163,13 +166,12 @@ pub(super) fn version(text: &str) -> &str {
         .unwrap_or_default()
 }
 
-// Whether `tree` has the cache, by the registry under `common`: none where neither a task nor promotion holds it, else whether it is
-// promotion's.
-fn holder(common: &Path, tree: &Path) -> Option<bool> {
+// Who holds `tree`, by the registry under `common`, where its builds have the cache: a task, or promotion, of either of its trees.
+fn holder(common: &Path, tree: &Path) -> Option<builder_pool::Tree> {
+    let has = |t: &builder_pool::Tree| t.check() || t.check_develop() || !t.reserved();
     builder_pool::read_all(common)
         .into_iter()
-        .find(|t| t.tree == tree && !t.free() && (t.check() || !t.reserved()))
-        .map(|t| t.check())
+        .find(|t| t.tree == tree && !t.free() && has(t))
 }
 
 // The packages a task's change leaves no other tree to have compiled, by name: those with a file changed since the tree's start, a test
@@ -214,7 +216,7 @@ pub(super) fn own_crates(root: &Path) -> String {
 }
 
 impl Shared {
-    // What a run of `tree` has: the cache under `home`, where a task or promotion holds the tree.
+    // What a run of `tree` has: the cache under `home`, where [`holder`] finds one.
     pub(super) fn of(tree: &Path, slots: &Path, home: &Path) -> Self {
         let off = std::fs::read_to_string(slots.join(FILE)).is_ok_and(|w| w.trim() == "off");
         let base = home.join(".cache/l7r-sccache");
@@ -225,10 +227,11 @@ impl Shared {
         let common = l7r_text::layout::common_dir(tree);
         let holder = common.and_then(|common| holder(&common, tree));
         Self {
-            cache: holder.map(|promotion| Cache {
+            cache: holder.map(|t| Cache {
                 exe,
                 dir: base.join("cache"),
-                promotion,
+                promotion: t.check(),
+                task: !t.reserved(),
                 own: OnceLock::new(),
                 server: OnceLock::new(),
             }),
@@ -475,11 +478,11 @@ impl Cache {
         self.dir.with_file_name("stands")
     }
 
-    // The names of the crates of the tree at `root` that are its task's own ([`own_crates`]), read once a run; promotion has none.
+    // The names of the crates of the tree at `root` that are its task's own ([`own_crates`]), read once a run; promotion's trees have none.
     fn own(&self, root: &Path) -> &str {
-        self.own.get_or_init(|| match self.promotion {
-            true => String::new(),
-            false => own_crates(root),
+        self.own.get_or_init(|| match self.task {
+            true => own_crates(root),
+            false => String::new(),
         })
     }
 

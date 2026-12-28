@@ -184,3 +184,13 @@
 - **Rejected**: a scan that refuses a lock compiled in: that was the one place.
 - **Measurements**: `measurements/2026-12-27/standalone-s2217-lock/results.md`.
 - **Reopens**: a build of code that has this in which cargo names the lock as why a crate is compiled, by its `lock.js`.
+
+## Promotion's second tree reads the cache (2026-12-27, S2216)
+
+- **Weighed**: a further attempt after S1947, not enough because the rule was too loose: it names promotion's builds and a task's, and the second tree, which came
+  later (525 T05), is neither. It compiled 117 libraries again that promotion had just put in the cache, 332 of its first build's 560 compile seconds.
+- **Weighed**: its own crates left out of the cache, as a task's are, or none. Asked at `staging`'s tip, all that `staging` holds and `develop` does not would count as its own.
+- **Rejected**: the second tree filling the cache as the first does: one fill before `develop` moves is enough.
+- **Taken**: `unchanged_from_cache`: every crate it builds is asked of the cache. Its test programs are still compiled, 228 of those seconds: the cache keeps none.
+- **Measurements**: `measurements/2026-12-27/standalone-s2216-second-tree/results.md`.
+- **Reopens**: under 80% (a GUESS) of the libraries it asks for served over a day, by its `units.py`.

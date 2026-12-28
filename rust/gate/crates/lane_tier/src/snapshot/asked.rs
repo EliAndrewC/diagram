@@ -38,9 +38,10 @@ const BY_NAME: &str = "rust-checks: BY NAME ";
 // PROCESS: GUESS - half a second, against the minutes a question takes; a look reads what the file gained
 pub const LOOK: Duration = Duration::from_millis(500);
 
-// Past this the second tree's build directory is emptied and built again, in KiB.
-// PROCESS: GUESS - 6 GB, half of what the first tree's grows to
-const FULL_KIB: u64 = 6 * 1024 * 1024;
+// How many times what it held once built the second tree's build directory may hold, past which it is emptied and built again. No size
+// of its own: 6 GB stood 4% above what 41 crates left on 2026-12-28, and a build that ends past the size is made at every start (S2216).
+// PROCESS: GUESS - 2, about what the first tree's has grown to beside it
+const GROWN: u64 = 2;
 
 // How many of the last questions to `develop` name the crates the second tree is first built for.
 // PROCESS: GUESS - 200, about a week's
@@ -511,19 +512,26 @@ fn crates(lane: &[Value]) -> Vec<String> {
     all
 }
 
-// The second tree built for the crates `develop` was lately asked about, once: a file in the lane's directory says it was. Past `full` KiB
-// its build directory `cache` is emptied and built again. A crate's tests are built by asking it for a test no crate has. The turn is given
+// The second tree built for the crates `develop` was lately asked about, once: a file in the lane's directory says it was, and
+// how many KiB its build directory `cache` then held. Past [`GROWN`] times that the directory is emptied and built again. A file with no size, one from
+// before 2026-12-28, is given the directory's own as it is found. A crate's tests are built by asking it for a test no crate has. The turn is given
 // up after each crate, so that a question waits for one crate's build at the most. An error is said in the lane's log and ends it; the
 // runner's next start tries again.
 //
 // # Errors
 //
 // A tree that could not be brought, or a file that could not be written.
-fn built(common: &Path, second: &Second, cache: &Path, full: u64) -> Result<(), String> {
+fn built(common: &Path, second: &Second, cache: &Path) -> Result<(), String> {
     let dir = common.join(log::DIR);
     let done = dir.join("develop-built");
-    if done.is_file() {
-        if size_kib(cache).unwrap_or(0) <= full {
+    if let Ok(held) = std::fs::read_to_string(&done) {
+        let Some(now) = size_kib(cache) else {
+            return Ok(());
+        };
+        let Ok(held) = held.trim().parse::<u64>() else {
+            return crate::tier::at(&done, std::fs::write(&done, now.to_string()));
+        };
+        if now <= held * GROWN {
             return Ok(());
         }
         let _turn = TURN.lock().unwrap_or_else(PoisonError::into_inner);
@@ -546,12 +554,14 @@ fn built(common: &Path, second: &Second, cache: &Path, full: u64) -> Result<(), 
             ask(tree, (c, &none), &attempt, run)
         })?;
     }
+    let kib = size_kib(cache);
     line(
         common,
         "develop-built",
-        &json!({"crates": crates, "minutes": minutes(began), "kib": size_kib(cache), "attempt": attempt.to_string_lossy()}),
+        &json!({"crates": crates, "minutes": minutes(began), "kib": kib, "attempt": attempt.to_string_lossy()}),
     )?;
-    crate::tier::at(&done, std::fs::write(&done, ""))
+    let held = kib.map(|k| k.to_string()).unwrap_or_default();
+    crate::tier::at(&done, std::fs::write(&done, held))
 }
 
 // [`built`], as the runner starts it on a thread of its own: `second`'s runs take an ordinary compiler place, `caches` is the root of the
@@ -560,7 +570,7 @@ pub fn readied(common: &Path, second: &Second, caches: &Path) {
     let tree = l7r_text::layout::Layout::from_common(common)
         .role_tree(l7r_text::builder_pool::CHECK_DEVELOP);
     let cache = l7r_text::builder_pool::cache(caches, &tree);
-    if let Err(why) = built(common, second, &cache, FULL_KIB) {
+    if let Err(why) = built(common, second, &cache) {
         let _ = line(common, "develop-built", &json!({"why": why}));
     }
 }

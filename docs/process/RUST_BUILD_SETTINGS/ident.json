@@ -91,6 +91,23 @@
     {
       "kind": "event",
       "case": "the Rust toolchain moves, or a build setting or a lint level is proposed for change"
+    },
+    {
+      "kind": "looks",
+      "task": "S2216",
+      "rule": "unchanged_from_cache",
+      "figures": {
+        "works": {
+          "by_hand": "the session: the share served of the libraries promotion's second tree asked for, by units.py of measurements/2026-12-27/standalone-s2216-second-tree over the event files and /diagram/.worktrees/check-develop, 0 of 117 on 2026-12-27, to be 80% or more"
+        },
+        "unbroken": {
+          "by_hand": "the session: develop-built rows of l7r-lane/lane.jsonl with crates, one on 2026-12-27, no more than one a day",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: the event logs' Phase lines with step shared-build and clone /diagram/.worktrees/check-develop, 0 on 2026-12-27, one or more by the third look"
+        }
+      }
     }
   ],
   "enforcement": [

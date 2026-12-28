@@ -196,7 +196,7 @@ fn every_run_of_a_task_has_the_cache_and_writes_its_own_counts() {
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
-// Catches promotion's tree, which fills the cache, left out as it was.
+// Catches either of promotion's trees left out: the first fills the cache, and the second compiled 41 crates that stood in it (S2216).
 #[test]
 fn a_task_s_tree_and_promotion_s_have_the_cache_and_no_other_nor_one_turned_off_or_not_installed() {
     let place = Place::new(0, SERVED);
@@ -205,7 +205,7 @@ fn a_task_s_tree_and_promotion_s_have_the_cache_and_no_other_nor_one_turned_off_
         place.held(tasks, "t1");
         assert!(!place.has(&world), "{tasks:?}");
     }
-    for tasks in [["check"], ["S1"]] {
+    for tasks in [["check"], ["check-develop"], ["S1"]] {
         place.held(&tasks, "t1");
         assert!(place.has(&world), "{tasks:?}");
     }
@@ -452,6 +452,22 @@ fn a_task_s_own_crates_are_those_it_changed_and_those_built_on_them() {
     assert_eq!(own("rust/b/src/lib.rs"), "b c");
     assert_eq!(own("rust/a/src/lib.rs"), "a b c");
     assert_eq!(own("rust/a/src/tests.rs"), "");
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches what stands on `staging` alone taken for a change of promotion's own where its second tree is asked there: those crates, and all
+// built on them, would go past the cache.
+#[test]
+fn a_crate_that_differs_is_a_task_s_own_and_neither_of_promotion_s_trees_has_one() {
+    let place = Place::new(0, SERVED);
+    four(&place);
+    std::fs::write(place.root.join("rust/b/src/lib.rs"), "// one\n").unwrap();
+    let world = place.world();
+    for (holder, own) in [("S1", "b c"), ("check", ""), ("check-develop", "")] {
+        place.held(&[holder], "t1");
+        let env = place.told(&world, &place.shared(), &["check"]);
+        assert_eq!(env["L7R_OWN_CRATES"], own, "{holder}");
+    }
 }
 
 // The library `krate` of `target`'s test builds made at `time`, over a unit begun then; the cache was asked for it where `asked`.

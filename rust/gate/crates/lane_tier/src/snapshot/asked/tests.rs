@@ -145,10 +145,11 @@ fn a_run_that_judged_nothing_is_no_answer() {
     assert!(answered.judged());
 }
 
-// Would catch the second tree built at every start of the runner, never emptied, or its first build never made.
+// Would catch the second tree built at every start of the runner, as where its size is one its own build passes, never emptied, or its
+// first build never made.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
-fn the_second_tree_is_built_once_and_again_when_it_is_past_its_size() {
+fn the_second_tree_is_built_once_and_again_when_it_has_grown_to_twice_that() {
     let dir = l7r_os::tempdir::TempDir::new("asked-built");
     let (common, cache) = (dir.join("common"), dir.join("cache"));
     let checkout = dir.join("tree");
@@ -169,19 +170,38 @@ fn the_second_tree_is_built_once_and_again_when_it_is_past_its_size() {
         look: LOOK,
     };
     // `develop` was asked nothing yet: nothing to build, and the next start looks again
-    built(&common, &second, &cache, 10).unwrap();
+    built(&common, &second, &cache).unwrap();
     assert!(ran.lock().unwrap().is_empty());
     for c in ["rust/a", "rust/b", "rust/a"] {
         line(&common, "probe", &json!({"crate": c})).unwrap();
     }
-    built(&common, &second, &cache, 1000).unwrap();
+    built(&common, &second, &cache).unwrap();
     let first = ran.lock().unwrap().clone();
     let of = |c: &str| format!("rust-test CRATE={c} AGAIN=none::none L7R_RUST_FRESH=1");
     assert_eq!(first, [of("rust/a"), of("rust/b")]);
-    built(&common, &second, &cache, 1000).unwrap();
-    assert_eq!(ran.lock().unwrap().len(), 2);
-    built(&common, &second, &cache, 10).unwrap();
-    assert_eq!(ran.lock().unwrap().len(), 4);
+    // what it held is kept, and it is built again only once grown past twice that
+    let done = common.join(log::DIR).join("develop-built");
+    let kept = || std::fs::read_to_string(&done).unwrap();
+    let held = kept();
+    assert_eq!(held.parse(), Ok(size_kib(&cache).unwrap()));
+    let starts = |runs: usize| {
+        built(&common, &second, &cache).unwrap();
+        assert_eq!(ran.lock().unwrap().len(), runs);
+    };
+    starts(2);
+    std::fs::write(cache.join("more"), vec![1_u8; 30_000]).unwrap();
+    starts(2);
+    std::fs::write(cache.join("more"), vec![1_u8; 90_000]).unwrap();
+    starts(4);
+    assert!(!cache.join("more").exists(), "emptied first");
+    assert_eq!(kept(), held);
+    // a file from before the size was kept takes the size as it is found, and one with no directory beside it is left
+    std::fs::write(&done, "").unwrap();
+    starts(4);
+    assert_eq!(kept(), held);
+    std::fs::remove_dir_all(&cache).unwrap();
+    starts(4);
+    assert_eq!(kept(), held);
     // a tree that cannot be brought is said, and ends nothing but the build
     let none = |_: &str| Err("no tree".to_owned());
     let broken = Second {
@@ -189,7 +209,7 @@ fn the_second_tree_is_built_once_and_again_when_it_is_past_its_size() {
         make: &make,
         look: LOOK,
     };
-    std::fs::remove_file(common.join(log::DIR).join("develop-built")).unwrap();
+    std::fs::remove_file(&done).unwrap();
     readied(&common, &broken, &dir);
     let lane = log::read(&common);
     assert_eq!(lane.last().unwrap()["why"], "no tree");

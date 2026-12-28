@@ -184,3 +184,11 @@
   repair and no task).
 - **Reopens**: a change put out though the tip passed its failed tests; or searches that a pass ends later than they would have ended waiting, more often than a
   red answer spares them the wait.
+
+## The second tree's size follows what it was built to (2026-12-27, S2216)
+
+- **Weighed**: when the build directory of `check-develop` is emptied. At 6 GB (525 T05's guess) its first build had already filled 96% of that; once past it, a build as large
+  would end past it again, and be made anew at each start of the runner, 25 to 99 a day.
+- **Rejected**: a larger fixed size: the next growth of the code meets it again.
+- **Taken**: `develop_asked_first` stands as it is. The directory is emptied past twice (a GUESS) what it held once built, which the lane keeps with the mark that it was built.
+- **Reopens**: more than one `develop-built` row with crates in a day.

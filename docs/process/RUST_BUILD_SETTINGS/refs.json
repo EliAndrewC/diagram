@@ -231,11 +231,19 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S2216"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S2217"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "451 T316"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "525 T05"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/01.md",
@@ -283,11 +291,31 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
       "name": "S134"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
       "name": "S160"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "S1527"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "S1572"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "S1628"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "S1652"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
@@ -347,27 +375,11 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",
-      "name": "rust/guard/command_rules"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",
-      "name": "S1527"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",
-      "name": "S1572"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",
       "name": "S1628"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",
       "name": "S1648"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",
-      "name": "S1652"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
@@ -428,6 +440,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S2215"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S2216"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
@@ -1668,6 +1684,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2215-fill-short/why_staging.py",
       "name": "S2215"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2216-second-tree/results.md",
+      "name": "S2216"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2217-lock/lock.js",
