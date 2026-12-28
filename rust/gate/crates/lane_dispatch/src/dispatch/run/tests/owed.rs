@@ -4,9 +4,12 @@
 // what it owes.
 
 use l7r_lane::lane_wake::take_unread_split;
+use serde_json::json;
 
-use super::super::{next, notes, owes};
-use super::{repo, run_list, PROGRAM};
+use super::super::{ended, next, notes, owes, DISPATCHED, ENDED};
+use super::{moves_named, repo, run_list, PROGRAM};
+use crate::dispatch::builder::FIELD;
+use crate::{log, moves};
 
 // Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]
@@ -102,4 +105,50 @@ fn a_report_of_notes_alone_owes_nothing_and_its_notes_are_kept() {
     assert_eq!(notes(Some(&of(" nothing owed"))), None);
     assert_eq!(notes(Some("STATE: x\n")), None);
     assert_eq!(notes(None), None);
+}
+
+// Would catch a helper started for a builder that is done and asks nothing, its STATE saying `STOP POINT met` and not `handed in`: S1976
+// and S863 on 2026-12-28. The pool's log says it is done, but not over a STATE that names what is not met, nor by a line from before
+// its start or of another tree.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
+#[test]
+fn a_task_the_pool_s_log_has_closed_owes_nothing_where_its_report_asks_nothing() {
+    let (t, common) = repo("s2566-closed");
+    let reports = common.join("l7r-reports");
+    std::fs::create_dir_all(&reports).unwrap();
+    let met = "STATE: x; STOP POINT met";
+    let none = "FOR THE SESSION: none";
+    let (at, before) = ("2026-12-28T08:33:08Z", "2026-12-28T07:00:00Z");
+    // the builder's tree by its number, the pool's line, the report's STATE and field, and whether its end wakes
+    let cases = [
+        ((at, "done", "/b1"), met, "FOR THE SESSION: NOTE: y", false),
+        ((at, "withdrawn", "/b2"), met, none, false),
+        ((at, "done", "/b3"), met, "FOR THE SESSION: file T9", true),
+        ((at, "done", "/b4"), "STATE: x; NOT met: z", none, true),
+        ((before, "done", "/b5"), met, none, true),
+        ((at, "done", "/b0"), met, none, true),
+        ((at, "release", "/b7"), met, none, true),
+    ];
+    let mut pool = String::new();
+    for (n, ((utc, event, tree), state, field, _)) in (1..).zip(cases) {
+        let line = json!({"utc": utc, "event": event, "tree": tree});
+        pool.push_str(&format!("{line}\n"));
+        let report = reports.join(format!("477-T{n}.md"));
+        std::fs::write(&report, format!("{state}\n{field}\n")).unwrap();
+        let mv = json!({"move": DISPATCHED, "task": format!("477 T{n}"), "run": "u", "pid": 4242, "agent_log": format!("/a/{n}.log"), FIELD: format!("/b{n}"), "marker": "run-x", "report": report.to_string_lossy()});
+        log::append(&common, "2026-12-28T08:00:00Z", moves::MOVE, &mv).unwrap();
+    }
+    std::fs::write(common.join(l7r_text::names::POOL_LOG), pool).unwrap();
+    let env = crate::dispatch::tests::no_env;
+    let _ = ended(
+        &common,
+        &env,
+        "2026-12-28T09:00:00Z",
+        &t.path().join("proc"),
+    );
+    let owes: Vec<bool> = moves_named(&common, ENDED)
+        .iter()
+        .map(|m| m["owes"] == true)
+        .collect();
+    assert_eq!(owes, cases.map(|c| c.3));
 }

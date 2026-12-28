@@ -47,16 +47,30 @@ pub enum Checking {
 // log.
 #[must_use]
 pub fn finished(pool: &[Value], d: &Value, report: &str) -> bool {
-    let since = started_at(d);
-    let handed = pool.iter().any(|l| {
-        l["event"] == "done"
+    since(pool, d, &["done"]) || stops(report)
+}
+
+// Whether `pool` holds one of `events` for the tree of dispatch line `d` since its builder started.
+fn since(pool: &[Value], d: &Value, events: &[&str]) -> bool {
+    let start = started_at(d);
+    pool.iter().any(|l| {
+        l["event"].as_str().is_some_and(|e| events.contains(&e))
             && l["tree"] == d[FIELD]
             && l["utc"]
                 .as_str()
                 .and_then(l7r_os::iso::parse)
-                .is_some_and(|t| t >= since)
-    });
-    handed || stops(report)
+                .is_some_and(|t| t >= start)
+    })
+}
+
+// Whether the task of dispatch line `d` is off its builder's hands by `pool`, whatever words `report` has for it: handed in or withdrawn
+// since the builder started, its STATE naming nothing `not met`. Two builders of 2026-12-28 (S1976, S863) wrote `STOP POINT met` with
+// no `handed in`, asked nothing, and each woke the desk all the same.
+// PROCESS: COORDINATOR_KEPT_AWAKE.woken_only_to_act
+#[must_use]
+pub fn closed(pool: &[Value], d: &Value, report: &str) -> bool {
+    since(pool, d, &["done", "withdrawn"])
+        && !field(report, "STATE:").to_lowercase().contains("not met")
 }
 
 // Whether report `text` says its builder stops, by the module's rule.

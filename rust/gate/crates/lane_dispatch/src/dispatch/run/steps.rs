@@ -14,11 +14,12 @@
 
 use std::path::Path;
 
+use l7r_lane::lane_log::kept;
 use l7r_queue::builder_queue::{light::BACK, repairs};
 use l7r_queue::handout::idle::stopped::report_name;
 use serde_json::{json, Value};
 
-use super::{asks, launch, not_before, started_at};
+use super::{asks, launch, not_before, report, started_at};
 use crate::dispatch::builder::FIELD;
 use crate::dispatch::reap::written;
 use crate::log;
@@ -88,7 +89,9 @@ pub(super) fn taken(
 ) -> (Option<String>, bool) {
     let mut step =
         |s: &str| (!open || of(s) == Some(Step::Rust)).then(|| take(common, env, now, d, s));
-    let owed = asks::owed(text, turned_back(common, d), &mut step);
+    let pool = || kept::pool_lines(common, &["\"done\"", "\"withdrawn\""]);
+    let closed = !open && text.is_some_and(|t| report::closed(&pool(), d, t));
+    let owed = asks::owed(text, closed || turned_back(common, d), &mut step);
     (owed, turned_back(common, d))
 }
 
@@ -173,7 +176,7 @@ fn rust(common: &Path, now: &str, d: &Value) -> Result<(), String> {
 #[must_use]
 pub fn turned_back(common: &Path, d: &Value) -> bool {
     let since = started_at(d);
-    l7r_lane::lane_log::kept::pool_lines(common, &["\"light-back\""])
+    kept::pool_lines(common, &["\"light-back\""])
         .iter()
         .any(|l| {
             l["event"] == BACK

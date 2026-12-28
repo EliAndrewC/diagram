@@ -10,8 +10,8 @@ use l7r_text::builder_pool;
 use serde_json::json;
 
 use super::World;
-use crate::dispatch::builder::SHELL;
-use crate::dispatch::run::{empty, with_beside_as, DISPATCHED, ENDED, REFUSED};
+use crate::dispatch::builder::{FIELD, SHELL};
+use crate::dispatch::run::{empty, ended, with_beside_as, DISPATCHED, ENDED, REFUSED};
 use crate::dispatch::PROGRAM;
 use crate::supervised::Which;
 use crate::{log, moves};
@@ -94,6 +94,34 @@ fn a_builder_s_end_is_read_while_another_task_is_being_briefed() {
     assert!(read, "T01's end stood unread behind T02's brief");
     let told = l7r_lane::lane_wake::take_unread_split(&w.common);
     let of = told.iter().find(|(l, _)| l.contains("900 T01")).unwrap();
+    assert!(of.0.contains("noted: T09 is half built") && of.1, "{of:?}");
+}
+
+// A builder that handed in and asks nothing wakes no one, though its report's STATE does not say `handed in`: the hand-in's own line of the
+// pool's log does (S2566). Would catch the runner reading another form of that line than the hand-in writes.
+// Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
+#[test]
+fn a_handed_in_builder_s_end_wakes_no_one_whatever_words_its_state_has() {
+    let w = World::new("flow-ends-closed");
+    let report = w.common.join("l7r-reports/900-T01.md");
+    std::fs::create_dir_all(report.parent().unwrap()).unwrap();
+    let mv = json!({"move": DISPATCHED, "task": "900 T01", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/1.log", FIELD: w.tree, "marker": "run-900-T01", "report": report});
+    log::append(&w.common, &utc_now(), moves::MOVE, &mv).unwrap();
+    let said = w.hand_in();
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let text = "STATE: 900 T01; STOP POINT met\nFOR THE SESSION: NOTE: T09 is half built\n";
+    std::fs::write(&report, text).unwrap();
+    let _ = ended(
+        &w.common,
+        &|_| None,
+        &utc_now(),
+        std::path::Path::new("/no-proc"),
+    );
+    let told = l7r_lane::lane_wake::take_unread_split(&w.common);
+    let of = told
+        .iter()
+        .find(|(l, _)| l.contains("run-list builder for 900 T01"))
+        .unwrap();
     assert!(of.0.contains("noted: T09 is half built") && of.1, "{of:?}");
 }
 

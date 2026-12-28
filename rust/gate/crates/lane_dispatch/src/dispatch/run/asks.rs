@@ -18,7 +18,7 @@ pub fn owes(text: Option<&str>) -> Option<String> {
 }
 
 // What a run builder's report `text` owes the session: none where the builder is done - its STATE says it handed in or stopped before
-// building, or its hand-in was turned `back` - and its FOR THE SESSION field asks nothing: `nothing owed`, `none`, a blank heading with
+// building, or the pool's log does (`back`: its hand-in turned back, or its task closed) - and its FOR THE SESSION field asks nothing: `nothing owed`, `none`, a blank heading with
 // no item under it, notes alone ([`NOTE`]), or steps the runner took ([`RUNNER`]). Else its items ([`session_of`]), or what is missing.
 //
 // `take` takes the step an item's words name, and says why where it did not (none: not tried). It is asked only of a builder that is

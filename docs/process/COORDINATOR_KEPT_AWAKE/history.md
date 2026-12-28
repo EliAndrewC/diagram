@@ -110,3 +110,18 @@
 - **Rejected**: it tells of an event, which no reading finds again; what a program could tell of it is S2566's.
 - **Taken**: `desk_answers_first` as it now reads. What came to nothing is a `lapsed` line of `watchdog.jsonl`.
 - **Reopens**: promotion idle or an owed item that stood and reached no helper, or no `lapsed` line in a week.
+
+## A builder's end that asks nothing, told by the pool's log (2026-12-28, S2566)
+
+- **Measurements**: from 2026-12-26 to 2026-12-28T17:20Z, 154 of 1,134 ends of run-list builders asked for a wake (`lane.jsonl`), 82 of them of a task
+  handed in or withdrawn. In 4 the report asked nothing: 3 of a task so closed (S1784, S1976, S863), their STATE saying `STOP POINT met` with
+  no `handed in`, and one with work not met, rightly told.
+- **Measurements**: 20 helpers' reports on such ends that read as nothing left to do, read by hand. A program could have told 1, S1976. In 7 another hand had
+  done it or was at it, in 3 an open task held the find, and in 9 the helper judged that nothing was owed.
+- **Weighed**: a further attempt after 468 T129, 477 T486, T546, 526 T20, S1509 and S2555, not enough because a plain bug: the runner took a builder as
+  done by the words of its STATE alone, and S2555 left these lines aside.
+- **Weighed**: the ask dropped as its helper starts, where a task it names is closed or has a builder.
+- **Rejected**: of the tasks the 20 name, none was closed as the helper started, and two had a builder. "Take S2352 early" was then done
+  and "withdraw S2140" was not, so the name alone does not tell; the words would have to be read, which is the helper's work.
+- **Taken**: `woken_only_to_act` as it stands: the pool's log says whether the task is closed, unless STATE names what is not met.
+- **Reopens**: an ask or work not met that stood in a report whose end woke nobody, or half of 20 such helpers with a task they name closed at their start.
