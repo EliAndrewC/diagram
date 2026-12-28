@@ -32,3 +32,11 @@ and begin on step 1.
 The GM asked for ten Rokugan names and was given them, `Karo` among them as "the steward who runs the household so the daimyo doesn't have to".
 
 > I like `karo` a lot so let's go with that.  Depending on the kanji it can mean either the assistant or a furnace / boiler which also seems appropriate.
+
+The session answered with three readings: 家老 (*karō*), a chief retainer, who runs the household for their lord; 火炉 (*karo*), a furnace or firebox;
+過労 (*karō*), overwork, as in 過労死 (*karōshi*), death by overwork. The first and third have a long *ō* and the second does not, though all three are
+written alike in plain letters.
+
+> True, we should add this subtlety and the third meaning to our notes and whatnot which explain the project name.
+
+So the project's own page on its name holds all three with their kanji, and says which vowel is long.
