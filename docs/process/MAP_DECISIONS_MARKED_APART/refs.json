@@ -99,6 +99,10 @@
       "name": "532 T03"
     },
     {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T07"
+    },
+    {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": ".settings/split"
     },
@@ -112,6 +116,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/split/src/count/tests.rs"
     },
     {
@@ -121,6 +129,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/split/src/sides/tests.rs"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/guard"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -137,6 +149,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T03"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T07"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/looks.jsonl",

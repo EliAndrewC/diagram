@@ -8,5 +8,6 @@
 | `tasks.rs` | which side a task and its own file are on |
 | `ties.rs` | what a tie between the two sides is, of six kinds, and what a line of a file is asked |
 | `ties/words.rs`, `ties/paths.rs` | which words of a line are the map project's, by `words.json`; which side a path in it is on |
+| `ties/code.rs`, `ties/modules.rs` | what a Rust file declares, brings in and names; which file each path in the code leads to, through re-exports |
 | `ties/place.rs` | whether a tie stands in code, a comment, a test or a record of work done |
 | `count.rs`, `count/tied.rs` | what `make split-count` counts and prints; its table of ties |

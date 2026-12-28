@@ -69,6 +69,27 @@
           "below": 1
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T07",
+      "rule": "mark_alone_places",
+      "figures": {
+        "works": {
+          "by_hand": "the session: every `mod` and `use` line of the factory's Rust files outside tests that leads to one of the map project's files in a factory crate, for five of those files drawn at random (make split-count LIST='map project', the .rs files under rust/gate/crates/core, checks, cohort, trials, measure, review_owed and rust/guard, through shuf -n 5), searched by the file's module name with git grep and laid beside make split-count TIES=dependencies; 0 lines left out on 2026-12-28, above 0 is a miss, minor",
+          "no_command": "a second program that finds the lines would be the first one written again"
+        },
+        "unbroken": {
+          "target": "split-count",
+          "figure": "([0-9]+)  files git tracks",
+          "below": 1
+        },
+        "used": {
+          "target": "split-count",
+          "figure": "([0-9]+) .*  needs: ",
+          "below": 106
+        }
+      }
     }
   ],
   "enforcement": [

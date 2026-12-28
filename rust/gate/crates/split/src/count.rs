@@ -3,7 +3,8 @@
 // files instead, an unplaced one after its number of map words. Files are counted as the index of the tree names them, so a new file
 // counts once git tracks it. Each is counted once, so the counts add up to the total, which is `git ls-files`'s.
 //
-// Last come the ties between the two sides, by their kind ([`tied`]); `TIES=<kind>` prints that kind's, each with its file and line.
+// Last come the ties between the two sides, by their kind ([`tied`]); `TIES=<kind>` prints that kind's, each with its file and line. A file
+// marked as holding the factory's rules or code, which names nothing of the factory's, is told as one of its first line.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;

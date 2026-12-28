@@ -8,7 +8,8 @@ research tools too.
   characters inside one name. The longest pattern that fits a file places it; two as long that disagree leave it unplaced.
 - `by-hand.json` - what no pattern should place, rows of `path` (a pattern too), `side` and `reason`. These come before the patterns.
   A row with `"factory": "held"` or `"used"`, beside a `side` or in place of one, marks a file of the map project that names the factory's
-  things (`TIES=candidates`): it holds the factory's own rules or code, or it only uses the factory and is no tie.
+  things (`TIES=candidates`): it holds the factory's own rules or code, or it only uses the factory and is no tie. A `held` file that names
+  nothing of the factory's is listed there too, once, saying so.
   The rows that end in `/` mark whole folders `used`, `specs/` among them, whose tasks and plans hold no rule in force; a file that does hold the
   factory's rules or code gets a row of its own, `held`, which is longer and so wins. A map feature's folder takes a row here too, and a task or
   ruling in it that is the factory's one of its own. Judge a file of code by who calls it too: general code that the factory calls is `held`, or
@@ -18,6 +19,10 @@ research tools too.
   `not` are phrases that hold a listed word in another sense, under `not files` the ends of paths that only look like the map project's.
   Under `own names` are `l7r` and `diagram`, the names of this repository: every crate bears the one, so they are no ties, and `TIES=names` tells
   them apart. Under `root` is the folder it stands in, `/diagram`: any path written out from there is a tie of the kind `paths`.
+
+What a file is built on needs no word: `TIES=dependencies` and `TIES=needs` follow each path in the Rust code to the file that defines what it
+names, so a map module inside one of the factory's crates shows at each line that uses it. A line built on another crate of the other side
+is told by the `Cargo.toml` alone, where that of its own crate names it.
 
 A process decision is in neither list: the mark `"about": "maps"` in its own `ident.json` puts its folder on the map project's side, and one
 without it is the factory's (`MAP_DECISIONS_MARKED_APART`). A row that places a decision's folder is refused.

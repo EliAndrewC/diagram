@@ -3,21 +3,24 @@ use std::path::Path;
 use l7r_os::tempdir::TempDir;
 
 use super::place::Place;
-use super::{Kind, Reader};
+use super::{Kind, Reader, HELD};
 use crate::sides::{Lists, DIR};
 
 const LISTS: &str = r#"{
   "factory": ["tools/", "docs/process/", "Makefile"],
-  "map project": ["cakes/", "docs/process/ICING_IS_WHITE/"]
+  "map project": ["cakes/", "tools/oven/src/icing.rs", "docs/process/ICING_IS_WHITE/"]
 }"#;
 const BY_HAND: &str = r#"[
   {"path": "cakes/guide.md", "factory": "used", "reason": "it says what to run"},
+  {"path": "cakes/tests.rs", "factory": "held", "reason": "it says how work is tried"},
   {"path": "cakes/rules.md", "factory": "held", "reason": "it says how work is done"}
 ]"#;
 const FILES: &[&str] = &[
     "Makefile",
     "tools/a.rs",
     "tools/oven/Cargo.toml",
+    "tools/oven/src/lib.rs",
+    "tools/oven/src/icing.rs",
     "cakes/plum/Cargo.toml",
     "cakes/plum/stones.rs",
     "cakes/plum/pan.rs",
@@ -25,6 +28,9 @@ const FILES: &[&str] = &[
     "docs/process/OVENS_ARE_HOT/ident.json",
     "LICENSE",
 ];
+
+const OVEN: &str = "mod icing;\npub fn heat() {}\nuse crate::icing::bakery; // icing\n";
+const ICING: &str = "use crate::heat;\n";
 
 fn tree() -> TempDir {
     let tree = TempDir::new("split-ties");
@@ -37,6 +43,10 @@ fn tree() -> TempDir {
     .unwrap();
     let make = "X := 1\nA:=1\nbake heat:  ## heat it\n\tsee: this\n";
     std::fs::write(tree.path().join("Makefile"), make).unwrap();
+    let oven = tree.path().join("tools/oven/src");
+    std::fs::create_dir_all(&oven).unwrap();
+    std::fs::write(oven.join("lib.rs"), OVEN).unwrap();
+    std::fs::write(oven.join("icing.rs"), ICING).unwrap();
     tree
 }
 
@@ -98,6 +108,40 @@ fn a_package_is_tied_by_what_it_is_built_on_across_the_line() {
     let text = "[dependencies]\noven = { path = \"../../tools/oven\" }\n";
     let wanted: Wanted = &[(2, Kind::Needs, "tools/oven", Place::Code)];
     check("cakes/plum/Cargo.toml", text, wanted);
+}
+
+// Would catch the code of a module left out where its crate is on its user's side, its words counted again as words, and the same on the map
+// project's side.
+#[test]
+fn code_is_tied_by_the_modules_it_is_built_on() {
+    let wanted: Wanted = &[
+        (
+            1,
+            Kind::Dependencies,
+            "tools/oven/src/icing.rs",
+            Place::Code,
+        ),
+        (3, Kind::Names, "bakery", Place::Code),
+        (
+            3,
+            Kind::Dependencies,
+            "tools/oven/src/icing.rs",
+            Place::Code,
+        ),
+    ];
+    check("tools/oven/src/lib.rs", OVEN, wanted);
+    let wanted: Wanted = &[(1, Kind::Needs, "tools/oven/src/lib.rs", Place::Code)];
+    check("tools/oven/src/icing.rs", ICING, wanted);
+}
+
+// Would catch a file that a session marked as the factory's left out of the list since it names nothing of it.
+#[test]
+fn a_held_file_that_names_nothing_of_the_factory_is_a_candidate_still() {
+    let wanted: Wanted = &[(1, Kind::Candidates, HELD, Place::Code)];
+    check("cakes/rules.md", "wash your hands\n", wanted);
+    let wanted: Wanted = &[(1, Kind::Candidates, HELD, Place::Test)];
+    check("cakes/tests.rs", "", wanted);
+    check("cakes/plum.md", "wash your hands\n", &[]);
 }
 
 // Would catch a marked file still asked of a session, and a file that holds factory matter left out of the count.

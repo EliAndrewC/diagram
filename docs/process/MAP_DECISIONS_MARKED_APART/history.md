@@ -66,3 +66,15 @@
 - **Measurements**: 75,424 ties in the factory's files, 50,925 of them in records of work done, and 7,744 names in the 1,402 candidate files, by
   `make split-count`, 2026-12-28. Of 50 ties in code drawn at random and read, none was false and one doubtful.
 - **Reopens**: a word of `.settings/split/words.json` found to mean something else, or a tie found by hand that the count passed over.
+
+## The code built on a module of the other side (2026-12-28, F532.T07)
+
+- **Weighed**: a further attempt after F532.T03, whose `Reopens` case came true: a tie found by hand that the count passed over. A plain bug:
+  T03 read a `Cargo.toml` alone, and the map project's modules inside the factory's own crates stand in none.
+- **Rejected**: a match on the last names of each path: `cohort` is a module of the map project in one crate and of the factory in another, and
+  a re-export hides the crate it comes from.
+- **Taken**: `mark_alone_places` as it stands. `make split-count` follows each path in the Rust code to the file that defines what it names, and
+  lists a file marked `held` that names nothing of the factory's.
+- **Measurements**: factory code built on the map project's, outside tests: 28 lines before, 112 after, 84 of them Rust code in 35 files built on 28 modules, by
+  `make split-count TIES=dependencies`, 2026-12-28; the marked files listed went from 43 to 48.
+- **Reopens**: a module of the other side used by code and not listed, found by hand.

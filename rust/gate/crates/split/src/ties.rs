@@ -3,8 +3,11 @@
 // `words.json` beside those lists, and both are read from the tree judged, so that the count and a check of new code never disagree.
 //
 // A path is taken first ([`paths`]) and its words are not counted again; what is left of the line is looked through for the words
-// ([`words`]). A dependency's own line in a `Cargo.toml` is that tie and no other.
+// ([`words`]). A dependency's own line in a `Cargo.toml` is that tie and no other. A line of Rust code is first asked what it is built on
+// ([`modules`]), and the words of a path so told are not counted again.
 
+pub mod code;
+pub mod modules;
 pub mod paths;
 pub mod place;
 pub mod words;
@@ -13,6 +16,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use crate::sides::{Lists, Matter, Side, DECISIONS, DIR};
+use modules::Modules;
 use paths::Paths;
 use place::{Line, Place, Places};
 use words::Words;
@@ -82,7 +86,9 @@ impl Kind {
     #[must_use]
     pub fn may_hold(self, path: &str) -> bool {
         match self {
-            Self::Dependencies | Self::Needs => path.ends_with("Cargo.toml"),
+            Self::Dependencies | Self::Needs => {
+                path.ends_with("Cargo.toml") || path.ends_with(".rs")
+            }
             Self::Documents => place::document(path),
             Self::Paths | Self::Words => !place::document(path),
             Self::Candidates | Self::Names => true,
@@ -103,10 +109,14 @@ pub struct Tie {
     pub place: Place,
 }
 
+// What a file marked `held` is shown by where it names nothing of the factory's: general code that the factory calls, or a rule in plain words.
+const HELD: &str = "held, and names nothing of the factory's";
+
 pub struct Reader<'t> {
     lists: &'t Lists,
     words: Words,
     paths: Paths<'t>,
+    modules: Modules,
     // the factory's process decisions, and the make targets of its make files
     decisions: BTreeSet<&'t str>,
     targets: BTreeSet<String>,
@@ -134,6 +144,7 @@ impl<'t> Reader<'t> {
             lists,
             words: Words::of(&text)?,
             paths: Paths::of(tracked, lists),
+            modules: Modules::of(root, tracked),
             decisions: decisions.collect(),
             targets: make.flat_map(|text| targets(&text)).collect(),
         })
@@ -153,6 +164,7 @@ impl<'t> Reader<'t> {
     }
 
     // The ties of the file at `path`, whose text is `text`, in the order of its lines. A file that is on neither side ties nothing.
+    // What its Rust code is built on is read from the tree, not from `text`.
     pub fn ties(&mut self, path: &str, text: &str) -> Vec<Tie> {
         let side = self.lists.side(path);
         let (depends, names) = match side {
@@ -162,13 +174,19 @@ impl<'t> Reader<'t> {
             _ => return Vec::new(),
         };
         // a file marked as only using the factory still shows what its code is built on
-        let read = names != Kind::Candidates || self.lists.matter(path) != Some(Matter::Used);
+        let matter = self
+            .lists
+            .matter(path)
+            .filter(|_| names == Kind::Candidates);
+        let read = matter != Some(Matter::Used);
+        let mut built = self.modules.ties(path, self.lists);
         let mut places = Places::of(path, text);
         let mut manifest = path.ends_with("Cargo.toml").then(Manifest::default);
         let mut out = Vec::new();
         for (n, line) in (1..).zip(text.lines()) {
             let at = places.next(line);
-            let found = match manifest.as_mut().and_then(|m| m.package(path, line)) {
+            let built = built.remove(&n).unwrap_or_default();
+            let mut found = match manifest.as_mut().and_then(|m| m.package(path, line)) {
                 Some((package, place)) => {
                     let other = self.lists.side(&format!("{package}/Cargo.toml"));
                     let tied = other.is_some() && other != side;
@@ -178,8 +196,10 @@ impl<'t> Reader<'t> {
                 }
                 None if !read => Vec::new(),
                 None if names == Kind::Candidates => self.of_factory(line, &at),
-                None => self.of_map_project(line, &at, names),
+                None => self.of_map_project(line, &at, names, &built.spans),
             };
+            let on = built.on.into_iter();
+            found.extend(on.map(|(file, from)| (depends, file, at.at(from))));
             out.extend(found.into_iter().map(|(kind, name, place)| Tie {
                 kind,
                 line: n,
@@ -187,18 +207,35 @@ impl<'t> Reader<'t> {
                 place,
             }));
         }
+        if matter == Some(Matter::Held) && !out.iter().any(|t| t.kind == names) {
+            out.push(Tie {
+                kind: names,
+                line: 1,
+                name: HELD.to_owned(),
+                place: Places::of(path, text).next("").at(0),
+            });
+        }
         out
     }
 
     // The map project's folders and files that `line` names, as ties of the kind `paths`, then its other words.
-    fn of_map_project(&mut self, line: &str, at: &Line, paths: Kind) -> Vec<(Kind, String, Place)> {
+    fn of_map_project(
+        &mut self,
+        line: &str,
+        at: &Line,
+        paths: Kind,
+        built: &[(usize, usize)],
+    ) -> Vec<(Kind, String, Place)> {
         let spans = self.named(line, Side::MapProject);
         let words = match paths {
             Kind::Paths => Kind::Words,
             other => other,
         };
         let mut out = once(line, at, paths, &spans);
-        let found = self.words.found(line, &spans);
+        let told = |f: &words::Found| built.iter().any(|s| s.0 <= f.at && f.at < s.1);
+        let mut found = self.words.found(line, &spans);
+        // the repository's own name in such a path is still to be renamed
+        found.retain(|f| f.own || !told(f));
         let tie = |f: words::Found| {
             let kind = if f.own { Kind::Names } else { words };
             (kind, f.name.to_owned(), at.at(f.at))
@@ -288,17 +325,9 @@ impl Manifest {
         }
         let (_, rest) = line.split_once("path = \"")?;
         let (to, _) = rest.split_once('"')?;
-        let mut at: Vec<&str> = manifest.split('/').collect();
-        at.pop();
-        for part in to.split('/') {
-            match part {
-                "." => {}
-                ".." => drop(at.pop()),
-                name => at.push(name),
-            }
-        }
+        let (folder, _) = manifest.rsplit_once('/').unwrap_or_default();
         let place = if self.dev { Place::Test } else { Place::Code };
-        Some((at.join("/"), place))
+        Some((modules::below(folder, to), place))
     }
 }
 
