@@ -158,6 +158,10 @@
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.verdict_files_itself"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/CLAUDE.md",
+      "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/step_readers.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.reader_asked_as_it_lands"
     },
@@ -261,6 +265,7 @@
     "rust/gate/crates/checks/src/checks/builder_steps/tests/reader_out.rs",
     "rust/gate/crates/land_filing/src/step_judged.rs",
     "rust/gate/crates/land_filing/src/step_judged/tests.rs",
+    "rust/gate/crates/land_hand_in/CLAUDE.md",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/step_readers.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/step_readers.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/step_reader.rs",
@@ -336,6 +341,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2275"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -616,6 +625,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2275"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -1266,6 +1279,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/step_judged/tests.rs",
       "rule": "BUILDER_STEP_WEIGHED.verdict_files_itself"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/CLAUDE.md",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/step_readers.rs",

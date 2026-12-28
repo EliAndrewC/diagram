@@ -22,7 +22,10 @@ pub(super) fn on_index<T>(
     let mut own = None;
     placed_in(dir, words, |repos, at, _| {
         let repo = innermost(repos, at).filter(|repo| index != repo.own.join("index"));
-        own = repo.map(|repo| repo.given(index));
+        own = repo.map(|repo| {
+            repo.moved_in();
+            repo.given(index)
+        });
         fails(0)
     });
     let told = then();
@@ -54,6 +57,19 @@ impl Repo {
         };
         let id = held.len() == 40 && held.iter().all(u8::is_ascii_hexdigit);
         !(id || held == OWN.as_bytes() || held.starts_with(b"DIRC"))
+    }
+
+    // An index that a command wrote elsewhere and code then moved into the place of the tree's own is the tree's index from here on, as git
+    // reads whatever file stands there.
+    pub fn moved_in(&mut self) {
+        let at = self.own.join("index");
+        let held = super::state::bytes(&at).unwrap_or_default();
+        let id = String::from_utf8(held).unwrap_or_default();
+        // an id of no index written here is a fixture's, read past as before
+        if id.len() == 40 && (self.aside.contains_key(&id) || self.files_of(&id).is_some()) {
+            let _ = self.given(&at);
+            std::fs::write(at, OWN).unwrap();
+        }
     }
 
     // The index in the file `at` taken for one command, an empty one where there is no such file. The tree's own is returned, for

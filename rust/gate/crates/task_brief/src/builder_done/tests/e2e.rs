@@ -75,8 +75,6 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     put(&b1, "scripts/a.py", "x = 2\n");
     put(&b1, "scripts/new.py", "y = 1\n");
     put(&b1, "default_1.profraw", "");
-    put(&b1, "rust/x/default_2.profraw", "");
-    put(&b1, "rust/x/kept.profraw", "");
     let said = done(&b1, &e, "T01", " 9001 T01: the reader reads\n", "");
     assert_eq!(said.code, 0);
     // the commit: the builder's work on the clone's HEAD, the subject and the trailer, under a ref of its own
@@ -89,11 +87,6 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
         git(&root, &["show", "--name-only", "--format=", &sha]),
         "scripts/a.py\nscripts/new.py"
     );
-    // the stray profile files went, another ignored file stayed
-    assert!(
-        !b1.join("default_1.profraw").exists() && !b1.join("rust/x/default_2.profraw").exists()
-    );
-    assert!(b1.join("rust/x/kept.profraw").exists());
     // the clone is untouched, the tree free and back at the clone's HEAD
     assert_eq!(git(&root, &["rev-parse", "HEAD"]), head);
     assert!(pool_of(&root)[0].free());

@@ -138,7 +138,6 @@ pub fn handed(f: &Found) -> Result<Reply, String> {
     };
     let message = dir.join(MESSAGE);
     let settled = lined(f, "settle", || {
-        f.sweep();
         io(std::fs::write(&message, f.message()))?;
         staging::all(tree)?;
         let (text, kind) = (f.message(), f.kind().unwrap_or_default());
@@ -244,7 +243,6 @@ fn handout_base(f: &Found, head: &str) -> Result<bool, String> {
 // else the reply ([`onto`]).
 fn based(f: &Found, merge: bool, base: &str, tip: &str) -> Result<Option<Reply>, String> {
     let tree = f.tree();
-    f.sweep();
     staging::all(tree)?;
     let files = must(tree, &["write-tree"])?;
     let sha = must(

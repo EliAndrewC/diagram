@@ -97,10 +97,7 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
         ])
     );
     // apply and keep each say their parts, so that a long one says which part ran long
-    assert_eq!(
-        parts(&root, "apply"),
-        ["sweep", "scratch", "detach", "pick"]
-    );
+    assert_eq!(parts(&root, "apply"), ["scratch", "detach", "pick"]);
     let keep = ["claims", "refs", "log", "release", "marks", "next", "list"];
     assert_eq!(parts(&root, "keep"), keep);
     // and what the hand-in writes before its checks, which no line said while it took 41% of the hand-ins' time (S166)
@@ -117,7 +114,7 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
     };
     let mut ours = all.iter().filter(|l| l["src"] == "hand-in");
     assert!(ours.all(|l| l["cpu"].is_number()));
-    assert!(cpu("apply:sweep") <= cpu("apply"));
+    assert!(cpu("apply:scratch") <= cpu("apply"));
     let part = all.iter().find(|l| l["step"] == "keep:next").unwrap();
     assert_eq!(
         (part["task"].as_str(), part["code"].as_i64()),

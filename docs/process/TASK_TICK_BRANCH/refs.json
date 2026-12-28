@@ -42,10 +42,6 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.hand_in_accounts_for_tasks"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/direct.rs",
-      "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in"
     },
@@ -210,7 +206,6 @@
     "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/completes.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/completes/tests.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/direct.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/section_built.rs",
@@ -477,10 +472,6 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/section_built.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/direct.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -1335,10 +1326,6 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/completes/tests.rs",
       "rule": "TASK_TICK_BRANCH.hand_in_accounts_for_tasks"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/direct.rs",
-      "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",

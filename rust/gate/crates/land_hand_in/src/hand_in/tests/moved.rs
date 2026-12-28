@@ -2,7 +2,10 @@
 // stopped on, it would leave the lane's carry to meet its files again. So a resume that ends verified reads the hand-in base again and,
 // where that moved, applies the work as resolved onto the base as it is now.
 
+use std::cell::Cell;
 use std::path::PathBuf;
+use std::process::Command;
+use std::rc::Rc;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_os::tempdir::TempDir;
@@ -10,7 +13,8 @@ use l7r_os::tempdir::TempDir;
 use super::super::super::tests::has;
 use super::super::{none as clear, Asked};
 use super::{
-    commit, done, files, handed_at_head, holds, landed, nothing_done, pool, pushed, DONE, SCRATCH,
+    commit, done, files, handed_at_head, handed_out, holds, landed, nothing_done, pool, pushed,
+    DONE, SCRATCH,
 };
 
 // A hand-in onto `staging` stopped on a conflict in rust/lib.rs, `staging` then moved by a commit of `later`, and the conflict resolved
@@ -49,6 +53,55 @@ fn a_resumed_hand_in_whose_base_moved_is_re_applied_onto_the_base_as_it_is_now()
     assert_eq!(lib, "fn both() {}");
     assert!(!holds(&root, SCRATCH));
     assert!(!files(&tree).exists());
+}
+
+// A resume onto a base that moved lays the commit the run kept the work in, and makes another only where a path was left for its rule to
+// resolve, which the kept work could not hold. Would catch the work staged and committed twice in one run, and a kept commit taken
+// without what the rule then wrote.
+#[test]
+fn a_resume_makes_a_second_commit_only_where_a_rule_still_had_a_path_to_resolve() {
+    const LOG: &str = "docs/log.md";
+    for ruled in [false, true] {
+        let (_dir, root, tree) = pool("hand-in-moved-once");
+        let union = (".gitattributes", "docs/log.md merge=union\n");
+        pushed(&root, "a log", &[union, (LOG, "first\n")]);
+        handed_out(&root, &tree);
+        let theirs = [
+            ("rust/lib.rs", "fn main_s() {}\n"),
+            (LOG, "first\ntheirs\n"),
+        ];
+        pushed(&root, "main's", &theirs[..1 + usize::from(ruled)]);
+        put(&tree, "rust/lib.rs", "fn builder() {}\n");
+        put(&tree, LOG, "first\nours\n");
+        let said = handed_at_head(&tree, &clear);
+        nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
+        let unmerged = git(&tree, &["diff", "--name-only", "--diff-filter=U"]);
+        assert_eq!(unmerged.contains(LOG), ruled, "{unmerged}");
+        pushed(&root, "later", &[("rust/later.rs", "fn later() {}\n")]);
+        put(&tree, "rust/lib.rs", "fn both() {}\n");
+        git(&tree, &["add", "--", "rust/lib.rs"]);
+        let made = Rc::new(Cell::new(0));
+        let told = Rc::clone(&made);
+        let seen = move |cmd: &Command, _: &str| {
+            let has = |w: &str| cmd.get_args().any(|x| x == w);
+            // the kept commit is of a message in words, the tree's own of one in a file
+            told.set(told.get() + usize::from(has("commit-tree") && has("-F")));
+            None
+        };
+        l7r_os::spawn::answering(Some(Rc::new(seen)));
+        let resumed = handed_at_head(&tree, &clear);
+        l7r_os::spawn::answering(None);
+        landed(&resumed);
+        has(&resumed.stdout, "hand-in: the base moved since ");
+        assert_eq!(made.get(), usize::from(ruled));
+        let log = git(&root, &["show", &format!("{DONE}:{LOG}")]);
+        assert_eq!(
+            (log.contains("ours"), log.contains("theirs")),
+            (true, ruled)
+        );
+        let lib = git(&root, &["show", &format!("{DONE}:rust/lib.rs")]);
+        assert_eq!(lib, "fn both() {}");
+    }
 }
 
 #[test]

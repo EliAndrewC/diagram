@@ -11,15 +11,14 @@
 //    the exact re-run). It refuses too where a done commit of one of the tasks is not yet carried and the tree's handout did not build
 //    on it, because the new commit would be written over that one's ref. A handout normally builds on such a commit ([`build_on`]), so
 //    this is the backstop for a tree held some other way.
-// 2. It removes the stray `default_*.profraw` files an instrumented binary dropped.
-// 3. It stages everything not ignored and commits it through `git commit -F <file>`: `MSG` the subject, a `GUARD_EDIT_OK:` line when
+// 2. It stages everything not ignored and commits it through `git commit -F <file>`: `MSG` the subject, a `GUARD_EDIT_OK:` line when
 //    `GUARD=` is given, the co-author trailer.
-// 4. It keeps the commit under a ref, so that it outlives the tree's next handout (git may prune a commit no ref names), and appends a
+// 3. It keeps the commit under a ref, so that it outlives the tree's next handout (git may prune a commit no ref names), and appends a
 //    `done` line to the pool's log. The ref is the handout's task branch ([`Found::keep_refs`]). Where git refuses the ref, the commit
 //    is undone and the tree stays held; a hand-in's, which `staging` holds by then, is said instead.
-// 5. It releases the tree, as `make builder-tree-release` does ([`builder_tree::release`]). A tree briefed for a repair whose builder
+// 4. It releases the tree, as `make builder-tree-release` does ([`builder_tree::release`]). A tree briefed for a repair whose builder
 //    hands in only some of its tasks stays held for the rest ([`Found::stays`]), and the last of them releases it.
-// 6. It prints, last, the two commands to run next, in this order: the next dispatch, then `make land` of these tasks, with `make
+// 5. It prints, last, the two commands to run next, in this order: the next dispatch, then `make land` of these tasks, with `make
 //    carry` beside it for a carry by hand or one that stopped. After a hand-in the lane does the landing, so the second is the lane's
 //    line instead. This command never carries, lands or pushes.
 //
@@ -257,11 +256,10 @@ fn kept_words(kept: &[String]) -> String {
     format!("kept at {}", kept.join(", "))
 }
 
-// The tree committed, kept and released: steps 2 to 6 of this file's opening.
+// The tree committed, kept and released: steps 2 to 5 of this file's opening.
 fn commit(f: &Found) -> Reply {
     let tree = &f.tree;
     let git = &f.doors.git;
-    f.sweep();
     let file = match (f.doors.git_dir)(tree) {
         Ok(dir) => dir.join(MESSAGE),
         Err(e) => {
@@ -460,23 +458,6 @@ impl Found {
         format!("{}\n{body}{guard}\n{}\n", self.subject, self.trailer)
     }
 
-    // The stray profile files an instrumented binary dropped, removed: at the root and under `rust/`, where a test program runs. Git
-    // ignores them, so one left elsewhere is in no commit, and to look for it would open every directory of the tree.
-    pub fn sweep(&self) {
-        let strays = [
-            "ls-files",
-            "-o",
-            "-z",
-            "--",
-            ":(glob)default_*.profraw",
-            ":(glob)rust/**/default_*.profraw",
-        ];
-        let (_, out, _) = (self.doors.git)(&self.tree, &strays);
-        for stray in out.split('\0').filter(|f| !f.is_empty()) {
-            let _ = std::fs::remove_file(self.tree.join(stray));
-        }
-    }
-
     // The clone's git common directory: where the lane's files and the batch's ref are.
     #[must_use]
     pub fn common(&self) -> &Path {
@@ -510,7 +491,7 @@ impl Found {
     }
 
     // `sha`, the tree's commit, kept under the tasks' refs, its `done` line logged, the tree released and the next two commands printed
-    // (steps 4 to 6 of this file's opening). A hand-in's line says `"handed_in": true` and, as `"base"`, the word of the base its
+    // (steps 3 to 5 of this file's opening). A hand-in's line says `"handed_in": true` and, as `"base"`, the word of the base its
     // commit stands on (`handed_in`): `clone`, `origin` or `staged`.
     #[must_use]
     pub fn kept(&self, sha: &str, handed_in: Option<&str>) -> Reply {

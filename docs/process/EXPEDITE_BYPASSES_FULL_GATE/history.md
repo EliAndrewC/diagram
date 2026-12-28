@@ -96,3 +96,14 @@
 - **Rejected**: an ident of its own beside this one: two decisions would then say how an urgent fix goes, and the old one would hold a single
   line for `main`. Promotion held until the skipped check has run: a failed build of the tools would hold back its own mend.
 - **Reopens**: a fix put on `develop` so that was no mend of what stopped promotion; or a skipped check still owed a day after its fix went in.
+
+## The hand-in lands nothing on `main` itself (2026-12-28, S2275)
+
+- **Weighed**: a further attempt after 468 T44, 468 T46, 530 T13 and S2197, not enough because other: S2197 gave a fix that waits behind the gate it mends its
+  own road to `develop`, and left standing the one of 468 T46, by which the hand-in of such a change of tests or scripts tried `main`, its builder
+  waiting. In the event log it ran once, on 2026-12-02 for 468 T75, and failed. S2197 kept a direct route to `main` and spoke of promotion's.
+- **Taken**: the hand-in's road goes, with the mode of `scripts/land-tooling.sh` that only it called. No rule changes: `mends_what_stops_it` puts such a fix
+  on `develop`, where the GM said it matters, and promotion still tries each `[blocking]` change on `main`.
+- **Weighed**: that promotion's own route has pushed nothing since 2026-12-26: 9 tries of 9 refused over one commit that does not apply to `main`.
+  The road taken out went to the same `main` with the same kind of patch, and is no stand-in for it. S2458 is to mend it.
+- **Reopens**: a `[blocking]` fix of tests or scripts that `main` needed before its promotion, and `make develop-fix` could not serve.

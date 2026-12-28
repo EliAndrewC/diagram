@@ -90,7 +90,6 @@ pub fn built(args: &[String], cwd: &Path, (evidence, model): (&str, &str), close
 fn closed(f: &Found, evidence: &str, close: &Close) -> Result<Reply, String> {
     let tree = f.tree();
     let (tasks, feature) = (f.tasks().join(","), f.feature());
-    f.sweep();
     if let Some((change, filed)) = carried(f, tree)? {
         // a filing alone (`make task-add`'s spec files) is no work to hand in, so its builder is told to put it back and leave the
         // filing to the session through its report

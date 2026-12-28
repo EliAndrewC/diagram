@@ -720,6 +720,7 @@ impl Repo {
         if (writes.contains(sub) || *sub == "status") && self.index_corrupt() {
             return refused(128, "error: bad signature\nfatal: index file corrupt");
         }
+        self.moved_in();
         self.answered(from, words, &w)
     }
 

@@ -31,10 +31,9 @@ pub const NEXT: &str = "the next dispatch\n";
 // What git and the pool's trees say. A field left at its default says nothing stands, waits or fails.
 #[derive(Default)]
 pub struct Says {
-    // `git status --porcelain -z`, the Rust diff, the stray profile files and the agent files a commit adds.
+    // `git status --porcelain -z`, the Rust diff and the agent files a commit adds.
     pub status: String,
     pub diff: String,
-    pub strays: String,
     pub added: String,
     // Why git refuses the commit, cannot read its HEAD, cannot undo it, and cannot name the tree's git directory.
     pub commit: Option<String>,
@@ -296,7 +295,6 @@ fn answer(s: &Says, acts: &RefCell<Vec<String>>, args: &[&str]) -> (bool, String
     match args[0] {
         "status" => return yes(&s.status),
         "diff" => return yes(&s.diff),
-        "ls-files" => return yes(&s.strays),
         "diff-tree" => return yes(&s.added),
         "rev-parse" => return or(&s.head, &format!("{SHA}\n")),
         "add" | "commit" | "reset" | "update-ref" => {}

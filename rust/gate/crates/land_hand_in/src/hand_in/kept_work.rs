@@ -1,8 +1,8 @@
 // A hand-in's work is a commit before anything else is done with it. As the hand-in starts, the whole tree as its builder left it,
 // with new files and a resume's hand resolutions, is committed on the tree's HEAD without touching the tree, its index or its HEAD,
 // and kept at `refs/l7r/hand-in-work/<feature>-<task>`, one a task. It stands whatever stops the hand-in, killed or refused, and is
-// deleted once the work is handed in. The scratch commit is not enough: it lacks what the builder edits after a stop, and those
-// edits would stand in the tree alone.
+// deleted once the work is handed in. The scratch commit is this same one where it can be (`kept_scratch`). The scratch commit a stop
+// left is not enough: it lacks what the builder edits after it, and those edits would stand in the tree alone.
 //
 // It is not on the task branch, since every reader of the hand-in refs (`task_refs::read`) takes a task branch's commit as a
 // hand-in made, to be queued, landed and swept.
@@ -55,12 +55,10 @@ pub(super) fn keep(f: &Found) -> Result<Option<String>, String> {
     Ok(Some(sha))
 }
 
-// The index [`keep`] staged the work in made `tree`'s own, so that the files are not read and written to git's store a second time. The
-// caller stages the tree after it, which takes what was edited since; so where there is no such index, only time is lost.
-pub(super) fn staged(tree: &Path) {
-    if let Ok(dir) = git_dir(tree) {
-        let _ = std::fs::rename(dir.join(STAGED), dir.join("index"));
-    }
+// The index [`keep`] staged the work in made `tree`'s own, so that the files are not read and written to git's store a second time;
+// whether there was one.
+pub(super) fn staged(tree: &Path) -> bool {
+    git_dir(tree).is_ok_and(|dir| std::fs::rename(dir.join(STAGED), dir.join("index")).is_ok())
 }
 
 // The git tree of the work `kept` ([`keep`]), else [`snapshot`]: what this run has just written is not staged and written again for each of

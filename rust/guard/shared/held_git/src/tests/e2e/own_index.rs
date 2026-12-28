@@ -45,9 +45,15 @@ fn an_index_file_of_its_own_is_kept_apart_as_the_real_git_keeps_it() {
         assert_eq!(git(true, "write-tree").0, Some(0));
         said.push(git(false, "ls-files"));
         said.push(git(false, "status --porcelain"));
+        // moved into the place of the tree's own, it is the tree's index
+        let own = format!("{}/.git/own", *at);
+        std::fs::rename(own, format!("{}/.git/index", *at)).unwrap();
+        said.push(git(false, "status --porcelain"));
+        said.push(git(false, "ls-files"));
         said
     };
     let real = asked(true);
     assert_eq!(asked(false), real);
     assert_eq!(real[2].1, "a.md\nnew.md\n");
+    assert_eq!(real[5].1, "M  a.md\nA  new.md\n");
 }

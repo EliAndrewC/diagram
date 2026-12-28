@@ -81,7 +81,6 @@ pub fn lane_pass(tree: &std::path::Path, base: &str, feature: &str, message: &st
 // The work staged whole, engine code too (what it owes is the batch's landing's to rule, the module's doc, step 3), with its message
 // written into the tree's git directory: that message's path.
 fn settle(f: &Found) -> Result<std::path::PathBuf, String> {
-    f.sweep();
     let message = git_dir(f.tree())?.join(MESSAGE);
     io(std::fs::write(&message, f.message()))?;
     staging::all(f.tree()).map(|()| message)

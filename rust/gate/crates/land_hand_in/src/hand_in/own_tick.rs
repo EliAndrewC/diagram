@@ -50,8 +50,7 @@ pub(super) const NOTE: &str =
 // The hand-in's own tick in its tree, everything already staged; `staged` is those paths, `began` its `tick` line's start. A build
 // half ticks nothing.
 //
-// `Ok` is what the tick said and the paths it alone wrote or took away, never the work's own, everything staged again. `direct.rs`
-// takes the tick's paths out of the commit's files before it judges whether the hand-in is tooling alone.
+// `Ok` is what the tick said, everything staged again.
 //
 // `Err` is the refusal to reply. The tick's writes are put back, tracked files to the index and the files it added removed, so the
 // tree stands as a first pass's refusal leaves it: the work applied, uncommitted, a resume's hand resolutions kept. Putting back
@@ -61,7 +60,7 @@ pub(super) fn in_commit(
     message: &str,
     staged: &[String],
     began: SystemTime,
-) -> Result<Result<(String, Vec<String>), Reply>, String> {
+) -> Result<Result<String, Reply>, String> {
     let began_index = l7r_os::cpu::began();
     // the index as the work staged it, to which a refused tick's own staged writes (an archive part it added) are put back
     let index = must(&hand.tree, &["write-tree"])?;
@@ -98,20 +97,7 @@ pub(super) fn in_commit(
         }
     };
     staging::all(&hand.tree)?;
-    // against the work's own index, and by both paths of a file the tick moved, so that a path the work moved away is never the tick's
-    let wrote = [
-        "diff",
-        "--cached",
-        "--no-renames",
-        "--name-only",
-        index.trim(),
-    ];
-    let now = lines(&must(&hand.tree, &wrote)?);
-    // a file the tick took away is the tick's though the hand-in wrote in it first, as in the task's own file, which the tick closes
-    let took = |p: &String| !hand.tree.join(p).exists();
-    let alone = |p: &String| took(p) || !staged.contains(p);
-    let tick_only = now.into_iter().filter(alone).collect();
-    Ok(Ok((said_ticks, tick_only)))
+    Ok(Ok(said_ticks))
 }
 
 // The decisions the work draws `UNRESEARCHED` in the files of `staged`, each held by a standalone Research task filed in the hand-in's one

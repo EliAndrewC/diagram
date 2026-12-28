@@ -45,19 +45,12 @@ fn a_found_tree_says_its_command_and_its_commit_s_message() {
     }
 }
 
-// The refusals asked of the tree as it stands, and the stray profile files removed before it is staged.
+// The refusals asked of the tree as it stands.
 #[test]
-fn a_found_tree_is_unready_with_nothing_to_commit_and_its_profile_files_are_swept() {
+fn a_found_tree_is_unready_with_nothing_to_commit() {
     let w = world("done-found-ready", "T01");
     let f = w.found("T01", "m").ok().unwrap();
     assert!(f.unready().unwrap().contains("nothing to commit"));
-    let (stray, kept) = (w.b1.join("default_3.profraw"), w.b1.join("kept.profraw"));
-    for file in [&stray, &kept] {
-        std::fs::write(file, "").unwrap();
-    }
-    w.says.borrow_mut().strays = "default_3.profraw\0".to_owned();
-    f.sweep();
-    assert_eq!((stray.exists(), kept.exists()), (false, true));
     w.change(" M", "scripts/a.py", "x = 3\n");
     assert_eq!(f.unready(), None);
 }

@@ -12,11 +12,11 @@ In `src/hand_in/`:
 - `based.rs`, `staged.rs`: which base, and the hand-in onto `staging`.
 - `since_base.rs`: commits already in the tree. `scratch.rs`: scratch files set aside. `late.rs`: a note filed on the task while its
   builder worked.
-- `kept_work.rs`: the work kept as a commit before anything else.
+- `kept_work.rs`: the work kept as a commit before anything else, which the hand-in then lays on `staging`: it is not staged and committed twice.
+  <!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->
 - `committed.rs`: the first pass, the tick, the commit and the move of the branch.
 - `past_filing.rs`: the move lost to a filing, made again without the rest.
 - `onto_staging.rs`: `ONTO_STAGING=1`, the work brought onto the tip and no further.
-- `direct.rs`: a `[blocking]` change of tests or scripts landed on main at once.
 
 **The builder's options when a conflict was resolved by hand**
 

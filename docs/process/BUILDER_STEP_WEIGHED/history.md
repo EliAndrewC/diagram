@@ -162,3 +162,14 @@
 - **Rejected**: its log name under the row of `make decide`: the look would then hold two commands to one sum, and the refusal would show nowhere.
 - **Reopens**: S2474 withdrawn with the command still asked of builders, a stale make-targets page on `staging` from a builder's hand-in, or builders
   still running `make docs` 5 times a day or more.
+
+## 2026-12-28: two refused parts of the hand-in go, and the third does its work once (S2275)
+
+- **Weighed**: a further attempt after S2256, not enough because other: it judged the rows and left each refused step's mend to a task of its own.
+- **Taken**: `sweep` and `direct` are `out`, by `row_judged` unchanged. Nothing `sweep` removed could be committed: `.gitignore` names `*.profraw`.
+- **Taken**: `scratch` uses the commit the run began by keeping the work in, and makes one only after folded commits, where a resume had a
+  path left for its rule to resolve, or where that commit's index is gone. Its git calls take 0.03 processor seconds for 0.17.
+- **Weighed**: an edit made while the hand-in runs that stops the checkout. The way back would drop it, so it is kept as a commit first, and the
+  refusal names where.
+- **Rejected**: the sweep moved to a disk sweep. Four stray files stood in all the pool's trees, and a tree's next build writes over its own.
+- **Reopens**: a hand-in whose commit lacks a file its builder left in the tree, or stray profile files that take a tree's disk.

@@ -11,9 +11,9 @@ use l7r_text::logs_dir;
 
 use super::super::unfinished::lines;
 use super::{
-    claims_owed, copied, decisions, direct, generated, late, must, others, own_tick, page,
-    past_filing, plan, relocated, rerun, rows, said, settled, staged, staging, stepped, trial,
-    unclosed, unreviewed, Asked, FirstPass, Hand,
+    claims_owed, copied, decisions, generated, late, must, others, own_tick, page, past_filing,
+    plan, relocated, rerun, rows, said, settled, staged, staging, stepped, trial, unclosed,
+    unreviewed, Asked, FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -35,11 +35,10 @@ struct Written {
     message: String,
 }
 
-// What the commit came to: its sha, the tick's lines and the paths the tick alone wrote.
+// What the commit came to: its sha and the tick's lines.
 struct Made {
     sha: String,
     ticked: String,
-    tick_only: Vec<String>,
     // The tasks its tick closed, each its feature and id; none for a build half.
     done: Vec<(String, String)>,
 }
@@ -226,7 +225,7 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
     hand.f.part("stage", began);
     // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
     // the hand-in carries its tick - box, note and archive move - in its one commit
-    let (ticked, tick_only) = match own_tick::in_commit(hand, message, &staged, began)? {
+    let ticked = match own_tick::in_commit(hand, message, &staged, began)? {
         Ok(done) => done,
         Err(refused) => return Ok(Err(refused)),
     };
@@ -240,12 +239,11 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
     Ok(Ok(Made {
         sha,
         ticked,
-        tick_only,
         done: own_tick::closed(hand.f, message),
     }))
 }
 
-// The commit `made` kept on its task branch and the tree released, the notices read before the release, the direct landing asked; the hand-in's end said with every line `w` wrote.
+// The commit `made` kept on its task branch and the tree released, the notices read before the release; the hand-in's end said with every line `w` wrote.
 fn kept(hand: &mut Hand, made: &Made, w: &Written) -> Result<Reply, String> {
     let ((tree, base), sha) = (where_of(hand), made.sha.as_str());
     let began = l7r_os::cpu::began();
@@ -281,7 +279,6 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written) -> Result<Reply, String> {
         .map_or_else(String::new, |c| own_tick::off_the_list(&c, &made.done));
     hand.spent()?;
     stepped(hand.f, "keep", began, kept.code);
-    let direct = landed_direct(hand, sha, &made.tick_only, kept.code == 0)?;
     let moved = staged::said_moved(hand.tries);
     let Written {
         unmarked,
@@ -293,36 +290,10 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written) -> Result<Reply, String> {
         ..
     } = w;
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{}{rows}{closing}{flagged}{others}{brought}{owing}{unclosed}{off}{}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{}{rows}{closing}{flagged}{others}{brought}{owing}{unclosed}{off}{}",
         made.ticked,
         hand.unmoved,
-        direct.unwrap_or_default(),
         kept.stdout
     );
     Ok(kept)
-}
-
-// A [blocking] hand-in of tooling only, on `staging` now, landed on main at once by land-tooling's route (`direct.rs`), asked only
-// where `asked` (the commit went onto `staging` and its keep held); its line, the `direct` step stepped beside it.
-fn landed_direct(
-    hand: &Hand,
-    sha: &str,
-    tick_only: &[String],
-    asked: bool,
-) -> Result<Option<String>, String> {
-    let began = l7r_os::cpu::began();
-    let direct = if asked {
-        direct::at_hand_in(hand.f, &hand.tree, sha, tick_only)?
-    } else {
-        None
-    };
-    if let Some(line) = &direct {
-        stepped(
-            hand.f,
-            "direct",
-            began,
-            i32::from(!line.contains("landed on main at once")),
-        );
-    }
-    Ok(direct)
 }

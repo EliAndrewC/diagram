@@ -24,7 +24,6 @@ mod branch;
 mod built_times;
 mod closing;
 mod copied;
-mod direct;
 mod fix;
 mod fixup;
 mod fixup_merge;

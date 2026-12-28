@@ -10,7 +10,8 @@
 //    tree's handout), and nothing is done on any. And no green `make builder-checks` stands for what the tree
 //    holds (`confirmed.rs`). The hand-in confirms that green and tests, builds and checks nothing itself.
 // 2. The base is found: `staging`'s tip ([`staged`]), before the scratch commit is made, so a refusal here leaves none to undo.
-// 3. The work is committed as a scratch commit on the tree's HEAD, kept at `refs/l7r/hand-in/<feature>-<task>`, one ref a task, and
+// 3. The scratch commit is the one the run began by keeping the work in (`hand_in/kept_work.rs`), or, where commits were folded back
+//    or a path still stood unmerged, one made of the tree on its HEAD. It is kept at `refs/l7r/hand-in/<feature>-<task>`, one ref a task, and
 //    the base's sha is written to `<the tree's git dir>/l7r-hand-in/<feature>-<first task>.base`.
 // 4. The tree is detached at the base and the scratch commit applied by the carry's rules, uncommitted (`carry::apply`). Its
 //    outcomes:
@@ -632,7 +633,7 @@ fn handed(
     };
     if rc == 0 {
         stepped(f, "ready", began, 0);
-        return resume(&mut hand, &scratch, first);
+        return resume(&mut hand, &scratch, first, kept);
     }
     // the commits since the tree's base (a carry by hand) are the hand-in's too, put back on a refusal
     let folded = since_base::fold(f, &hand.tree)?;
@@ -661,7 +662,8 @@ fn handed(
     if clean {
         return onto_staging::moved_clean(&hand);
     }
-    scratched(&mut hand, first)
+    // commits folded into the work are not in the commit it was kept in
+    scratched(&mut hand, first, kept.filter(|_| folded.is_none()))
 }
 
 // Why the tree's work may not be handed in as it stands, its scratch commit not yet made.
@@ -674,19 +676,23 @@ fn unready(f: &Found, (tree, kept): (&Path, Option<&str>)) -> Result<Option<Stri
 }
 
 // Steps 3 and 4: the tree's work, uncommitted on its HEAD, committed as the scratch commit and placed on `hand.base`. A resume
-// whose base moved comes through here again, its HEAD the base it stopped on and its work as the builder resolved it.
-fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
+// whose base moved comes through here again, its HEAD the base it stopped on and its work as the builder resolved it. `work` is the commit the
+// run began by keeping the work in, none where that is not all of it.
+fn scratched(hand: &mut Hand, first: FirstPass, work: Option<&str>) -> Result<Reply, String> {
     let f = hand.f;
     let began = l7r_os::cpu::began();
-    f.sweep();
-    f.part("sweep", began);
-    let scratch = l7r_os::cpu::began();
     io(std::fs::create_dir_all(&hand.files))?;
     let message = hand.file("message");
     io(std::fs::write(&message, f.message()))?;
-    kept_work::staged(&hand.tree);
-    staging::all(&hand.tree)?;
-    hand.sha = match scratch_commit(&hand.tree, &message.to_string_lossy()) {
+    let made = match kept_scratch(&hand.tree, work) {
+        Ok(Some(sha)) => Ok(sha),
+        Err(why) => Err(why),
+        Ok(None) => {
+            staging::all(&hand.tree)?;
+            scratch_commit(&hand.tree, &message.to_string_lossy())
+        }
+    };
+    hand.sha = match made {
         Ok(sha) => sha,
         Err(why) => {
             must(&hand.tree, &["reset", "-q"])?;
@@ -697,7 +703,7 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     if hand.held.is_empty() {
         hand.held.clone_from(&hand.sha);
     }
-    f.part("scratch", scratch);
+    f.part("scratch", began);
     // the tree still holds what its builder last built: the times its sources have are kept across the checkouts from here on
     if let Some(cache) = hand.cache() {
         built_times::note(&hand.tree, &cache, &hand.sha);
@@ -711,12 +717,40 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     match applied {
         Ok(applied) => outcome(hand, applied, first),
         Err(why) => {
+            let late = late_edit(hand);
             hand.undo()?;
             Err(format!(
-                "{why} - the work is back in the tree uncommitted, on its old base"
+                "{why} - the work is back in the tree uncommitted, on its old base{late}"
             ))
         }
     }
+}
+
+// An edit made since the work was kept is what a checkout refuses to write over, and the way back would drop it: it is kept as a commit,
+// and this says where. Once HEAD has moved to the base, what differs is the half-made apply and no edit, and the kept work stands as it is.
+fn late_edit(hand: &Hand) -> String {
+    let at_work = must(&hand.tree, &["rev-parse", "HEAD"]).is_ok_and(|head| head == hand.sha);
+    if at_work && matches!(kept_work::keep(hand.f), Ok(Some(_))) {
+        let at = format!("{}{}", kept_work::WORK, hand.key);
+        return format!(", and an edit made while this ran stands in {at}");
+    }
+    String::new()
+}
+
+// The commit `work` that the run began by keeping the work in made the scratch commit: HEAD moved to it, and the index it was written
+// from made the tree's own. None where there is no such commit, it holds no change, or its index is gone; the tree is then staged and
+// committed ([`scratch_commit`]). The tree is not looked at again. What is written in it after the work was kept is in neither: it stands
+// uncommitted and is staged with the rest once the work is applied, as an edit made after the staging always was.
+fn kept_scratch(tree: &Path, work: Option<&str>) -> Result<Option<String>, String> {
+    let Some(sha) = work else {
+        return Ok(None);
+    };
+    let of = |rev: &str| must(tree, &["rev-parse", &format!("{rev}^{{tree}}")]);
+    if of(sha)? == of("HEAD")? || !kept_work::staged(tree) {
+        return Ok(None);
+    }
+    must(tree, &["update-ref", "--no-deref", "HEAD", sha])?;
+    Ok(Some(sha.to_owned()))
 }
 
 // What stands staged in `tree` committed on its HEAD with the message at `message`, and HEAD moved to it: the commit. `git commit` and a
@@ -791,8 +825,14 @@ fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
     Ok(Resumed::Ended(end))
 }
 
-// Step 5: a standing hand-in resumed in the tree that left it.
-fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, String> {
+// Step 5: a standing hand-in resumed in the tree that left it, `work` the commit this run began by keeping it in. There is none where a
+// path stood unmerged ([`kept_work::keep`]), and only such paths are written by the rules here, so one that stands holds the work as resolved.
+fn resume(
+    hand: &mut Hand,
+    scratch: &str,
+    first: FirstPass,
+    work: Option<&str>,
+) -> Result<Reply, String> {
     let began = l7r_os::cpu::began();
     // read before the rules resolve what they can: what they write is no edit of the builder's
     // work only brought onto `staging` is not handed in: it is compiled after, and the hand-in asks its green then
@@ -832,7 +872,7 @@ fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, Str
     // the stop's refs and files go, and the tree is as a fresh hand-in finds one: its HEAD the old base, the resolved work uncommitted
     hand.spent()?;
     hand.base = now;
-    let mut reply = scratched(hand, first)?;
+    let mut reply = scratched(hand, first, work)?;
     let told = if reply.code == 0 {
         &mut reply.stdout
     } else {
@@ -900,7 +940,6 @@ mod confirmed;
 pub use completes::ticked as completed;
 mod copied;
 mod decisions;
-mod direct;
 mod fixup;
 mod formatted;
 pub use fixup::lane_pass;

@@ -137,7 +137,7 @@ impl Land {
 //
 // Inside some steps' spans there is one line a part, `<step>:<part>`, each code 0 (`Found::part`), written just before its
 // step's. The time of these steps does not follow the size of the work, so their own line could not say which part ran long:
-// - `apply:sweep` (the stray profraw files), `apply:scratch` (everything staged and the scratch commit made), `apply:detach` (the
+// - `apply:scratch` (the commit the work was kept in made the scratch commit, or everything staged and one made), `apply:detach` (the
 //   scratch refs and the base file written, and no more since the scratch commit takes HEAD off its branch) and `apply:pick` (the work and
 //   the base joined, the tree brought to it, and the verified end);
 // - `write:own` (the feature's own files and the make page), `write:lists` (the decisions' `refs.json` and the claims' moved rows) and

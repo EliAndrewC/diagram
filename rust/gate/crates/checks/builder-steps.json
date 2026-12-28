@@ -611,49 +611,38 @@
       "does": "removes stray profile files",
       "catches": "a profile file committed",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 5.6,
-      "gb_min_day": 1.6,
-      "runs_day": 749,
-      "waited": "blocking",
-      "measured": "2026-12-26, 749 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
-      "later": "It can go with nothing put in its place: `.gitignore` names `*.profraw`, so the hand-in's staging never takes a new one. Lost: stray ignored files stay on disk, for a disk sweep and not a builder's wait.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2275 acts on (S2256)",
-      "logged": [
-        "builder-done:apply:sweep"
-      ],
-      "should": 0.01,
-      "should_sum": "one look for files of one name where the tests leave them 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
-      "takes": 0.04,
-      "judged": {
-        "verdict": "refuse",
-        "by": "ac6576f2b848989c2",
-        "on": "2026-12-28",
-        "key": "c6680ff2c080b54b"
-      }
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "nothing is left to catch: .gitignore names *.profraw, so the staging takes none",
+      "approved": "taken out by S2275 on the refusal of the reader ac6576f2b848989c2 (S2256, 2026-12-28)",
+      "logged": [],
+      "state": "out"
     },
     {
       "step": "builder-done: part scratch",
-      "does": "commits the work to a scratch commit",
-      "catches": "work lost by a stopped hand-in",
-      "seen": "not counted: the step stood before this list",
-      "minutes_day": 11.6,
-      "gb_min_day": 2.2,
+      "does": "takes the commit the work was kept in as the scratch commit; makes one only where commits were folded back, or on a resume that had a path left for its rule to resolve",
+      "catches": "a hand-in with no commit to lay on the tip of staging",
+      "seen": "every hand-in needs it, 6,045 in the event log to 2026-12-28 (its apply:scratch lines): it is no check but the commit that is laid on staging",
+      "minutes_day": 3.7,
+      "gb_min_day": 0.7,
       "runs_day": 749,
       "waited": "blocking",
-      "measured": "2026-12-26, 749 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084)",
-      "later": "Promotion cannot do it, but the hand-in's first step already commits the same work to a ref. Use that commit, and make a new one only where commits were folded back or a resume resolved more. Lost: nothing if those two cases stay.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2275 acts on (S2256)",
+      "measured": "worked out, at most: on 2026-12-26 581 fresh runs took 9.6 min, times 0.03 of 0.17 processor seconds, what is left of their git calls, 1.7; and 175 resumes took 2.0, left whole, though one with nothing for a rule to resolve now goes the short way too (the apply:scratch lines of the event log, S2275)",
+      "later": "Nothing is asked here: it is the commit the join with staging needs, and no later stage has the tree. The work is no longer staged and committed twice in one run.",
+      "approved": "refused by its first reader for the second commit, which S2275 took out; judged again as it now stands",
       "logged": [
         "builder-done:apply:scratch"
       ],
       "should": 0.02,
-      "should_sum": "the commit the run has already kept the work in read and named, three git questions, 0.02 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
-      "takes": 0.17,
+      "should_sum": "the commit the run has already kept the work in read and named, three git questions, 0.02 (GUESS from measured parts, S2311, 2026-12-28; takes: processor seconds of its git calls run alone, 0.03 with the kept commit and 0.17 without, at the 581 and 175 of that day, S2275)",
+      "takes": 0.06,
       "judged": {
-        "verdict": "refuse",
-        "by": "ac6576f2b848989c2",
+        "verdict": "adopt",
+        "by": "a613f518986e30be4",
         "on": "2026-12-28",
-        "key": "6b88ad8cb27f625b"
+        "key": "c69c9831cc42bf3e"
       }
     },
     {
@@ -1194,27 +1183,17 @@
     },
     {
       "step": "builder-done: direct",
-      "does": "says in the log that a hand-in went by the direct road",
-      "catches": "nothing of its own",
+      "does": "lands a [blocking] change of tests or scripts on main with the builder waiting",
+      "catches": "a fix of the gate that waits behind the gate it mends",
       "seen": "not counted: the step stood before this list",
       "minutes_day": 0,
       "gb_min_day": 0,
-      "waited": "blocking",
-      "measured": "0 on 2026-12-22: no line in the log",
-      "later": "Promotion's runner already tries a promoted `[blocking]` task on `main` by itself. Lost: a fix in `tests/` or `scripts/` alone would wait for its promotion; `make develop-fix` serves where promotion is stopped.",
-      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2275 acts on (S2256)",
-      "logged": [
-        "builder-done:direct"
-      ],
-      "should": 0.01,
-      "should_sum": "one setting read and one line of the log written 0.01 (GUESS from measured parts, S2311, 2026-12-28; takes: GUESS, no line of the log is its own)",
-      "takes": 0.01,
-      "judged": {
-        "verdict": "refuse",
-        "by": "ac6576f2b848989c2",
-        "on": "2026-12-28",
-        "key": "758a76856f451777"
-      }
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "promotion's runner tries each promoted [blocking] task on main by itself, and make develop-fix serves where promotion is stopped",
+      "approved": "taken out by S2275 on the refusal of the reader ac6576f2b848989c2 (S2256, 2026-12-28)",
+      "logged": [],
+      "state": "out"
     },
     {
       "step": "builder-done: waits and builds",
