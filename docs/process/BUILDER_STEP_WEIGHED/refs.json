@@ -309,8 +309,6 @@
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
-    "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
-    "docs/process/BUILDER_REPORT_FIXED_FORMAT/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
@@ -513,10 +511,6 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2530"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
-      "name": "S2531"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -848,6 +842,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "docs/instructions/builder-report-format.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "docs/instructions/builder/common.md"
     },
     {
@@ -1020,10 +1018,6 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
-      "name": "S2531"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2532"
     },
     {
@@ -1053,6 +1047,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2208-promotion-reds/replay.py",
       "name": "docs/instructions/builder"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2208-promotion-reds/replay.py",
+      "name": "docs/instructions/builder-report-format.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2208-promotion-reds/replay.py",
@@ -1241,6 +1239,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
       "name": ".claude/agents/builder.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "docs/instructions/builder-report-format.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
@@ -1548,6 +1550,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2625-steady-verdict/rows.json",
+      "name": "docs/instructions/builder-report-format.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2625-steady-verdict/rows.json",
       "name": "docs/instructions/builder/common.md"
     },
     {
@@ -1557,6 +1563,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2625-steady-verdict/rows.json",
       "name": "docs/instructions/builder/light.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2625-steady-verdict/runs.txt",
+      "name": "docs/instructions/builder-report-format.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2625-steady-verdict/runs.txt",
@@ -1581,6 +1591,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
       "name": "docs/instructions/builder"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "docs/instructions/builder-report-format.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",

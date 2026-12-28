@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/builder-report-format.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
+    },
+    {
       "file": "docs/instructions/builder/common.md",
       "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code, TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
     },
@@ -28,6 +32,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/instructions/builder-report-format.md",
     "docs/instructions/builder/common.md",
     "docs/instructions/builder/fix.md",
     "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
@@ -205,6 +210,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/instructions/builder-report-format.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
+    },
     {
       "file": "docs/instructions/builder/common.md",
       "rule": "TESTS_WRITTEN_WITH_CODE.no_logic_covered_only"

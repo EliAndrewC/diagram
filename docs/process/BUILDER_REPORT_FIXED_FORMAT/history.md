@@ -30,12 +30,6 @@
   - `2026-12-22T22-18-38Z`: of 2,887 reports, median 2,818 bytes, longest 10,530; each older field stands in 2,876 or more,
     `NOT BUILT`, two days old, in 301
 
-## A page of its own, or printed by the checks (2026-12-28, S2531)
-
-- **Weighed**: the page read by every builder, which its reader refused (BUILDER_STEP_WEIGHED), against the form printed by each kept green of the checks.
-- **Taken**: printed, with `fields_fixed` and the other rules unchanged in what they ask.
-- **Reopens**: a report that lacked a field because its builder had no green run.
-
 ## A gate on the unbuilt parts, or the field alone (2026-12-25, 499 T63)
 
 - **Weighed**: a refusal at the hand-in where a part of the task line is not accounted for, against the field as it stands.

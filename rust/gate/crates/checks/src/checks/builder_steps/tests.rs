@@ -54,6 +54,7 @@ impl World {
         for f in [
             "docs/instructions/builder/common.md",
             ".claude/agents/builder.md",
+            "docs/instructions/builder-report-format.md",
         ] {
             w.put(f, "short\n");
         }
@@ -73,6 +74,7 @@ impl World {
             [
                 "docs/instructions/builder/common.md",
                 ".claude/agents/builder.md",
+                "docs/instructions/builder-report-format.md",
             ]
             .iter()
             .map(|f| answered(&format!("read: {f}"), 0.0)),
@@ -620,7 +622,7 @@ fn a_file_moved_with_its_text_is_the_same_step() {
             moved += 1;
         }
     }
-    assert_eq!(moved, 1);
+    assert_eq!(moved, 2);
     w.list(&rows);
     let got = w.ask(&[]);
     assert_eq!(got.code, 0, "{}", got.stderr);

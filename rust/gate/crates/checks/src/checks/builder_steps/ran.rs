@@ -16,6 +16,7 @@ const OF_A_KIND: &str = "procedure.rs";
 const RECIPES: [&str; 2] = ["Makefile", "scripts/make/builder-checks.mk"];
 const READ: &str = "docs/instructions/builder";
 const AGENT: &str = ".claude/agents/builder.md";
+const REPORT: &str = "docs/instructions/builder-report-format.md";
 
 // A document a builder is given: the make targets it names, and the bytes of what it tells: a line citing a process decision names the
 // rule beside it and adds none, so it is not counted (check-3923, 2026-12-25: five such citations made the batch red).
@@ -144,7 +145,7 @@ pub(super) fn steps(root: &Path) -> Result<Ran, String> {
     if docs.is_empty() {
         return Err(format!("no file a builder reads was found under {READ}: what is read there has moved, so mend {}\n", file!()));
     }
-    docs.push(root.join(AGENT));
+    docs.extend([root.join(AGENT), root.join(REPORT)]);
     for f in docs {
         let text = read(&f)?;
         let name = f.strip_prefix(root).unwrap_or(&f).display().to_string();
@@ -253,7 +254,7 @@ fn unexpanded(text: &str) -> String {
 // Whether `rel` is a page every builder reads.
 pub(super) fn is_read(rel: &str) -> bool {
     let within = |p: &str| p.starts_with('/') && !p.starts_with("/tests") && rel.ends_with(".md");
-    rel == AGENT || rel.strip_prefix(READ).is_some_and(within)
+    rel == AGENT || rel == REPORT || rel.strip_prefix(READ).is_some_and(within)
 }
 
 // What a page tells a builder.
