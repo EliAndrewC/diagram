@@ -1002,15 +1002,15 @@
     },
     {
       "step": "brief",
-      "does": "the block a builder starts from, with the commands it names",
-      "catches": "a builder working by no rule",
-      "seen": "not counted: the step stood before this list",
+      "does": "the block a builder starts from, with the commands it names; where the process rule its task names was reworded, taken off its card or put on it since the filing, or a new rule was set near it, one line sends it to a file that says so",
+      "catches": "a builder working by no rule, or by a process rule that no longer fits since its task was filed",
+      "seen": "the block: briefs written by hand broke the sizing rules five times in one day, each builder ending at or past its context cap (docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md). The file: 27 of 923 builders had such a change while their task waited, 2026-12-26 to 2026-12-28 06:24Z; none was found whose work the file changed (docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md)",
       "minutes_day": 5,
       "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "Keep the block: tree, kind, stop point and hand-in line must exist before any work. Leave an unsettled rule, and the placement checklist with it, to make decide, which refuses it already, and write the rule file only where something changed since the filing. Lost: a builder settles its rule once the work is known, not before it.",
-      "approved": "it stood before this list; the verdict below is a refusal, which S2289 acts on (S2256)",
+      "measured": "minutes_day IS THE OLD GUESS, NOT THE MEASURE, which is 26: it is left as it stood because the row is refused, and is to be set with the GM's answer on the rule file (S2289). The measure: 923 builders' transcripts, 2026-12-26 to 2026-12-28 06:24Z: 36 minutes from brief to first call, a median of 2 s each, and 24 over the 27 told of such a change, so 26 a day, 10 of them the file's; at the rate of 2026-12-28 alone 88, 73 of them the file's. No lock, slot or build is waited for. Method: docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md",
+      "later": "The block names this task's tree, kind, stop point and hand-in line, which must exist before any work, and promotion comes after the builder has ended. The file is the recheck at the start that the GM spoke of (approved): the first make decide came at a median of 10.7 minutes and the first code edit at 5.4, in 121 builders' transcripts (the reader aef8a5101eef70ea8, a rough match). History entries alone, an unsettled or missing rule and the placement checklist are left to make decide (S2289).",
+      "approved": "the block stood before this list. The file: the GM, 2026-12-25, on naming a task's rule: \"when we start the task, we might want to recheck whether that's still valid, because presumably some of our tasks sit around for a while, stuff changes, et cetera\" (specs/closed/features/529-process-changes-learn/request.md). Its reader holds that these words do not settle it, and refused the file, not the block, on 2026-12-28: whether the file stays at the start is put to the GM (S2289)",
       "logged": [],
       "commands": [
         "builder-done",
@@ -1031,14 +1031,13 @@
         "where-time"
       ],
       "points_to": {
-        "docs/process/placement-checklist.md": 2133,
-        "rule.rs": 1388
+        "rule.rs": 833
       },
       "judged": {
         "verdict": "refuse",
-        "by": "ad9453c25a6ae4eb4",
+        "by": "aef8a5101eef70ea8",
         "on": "2026-12-28",
-        "key": "ccff8a456020ac33"
+        "key": "ca52ebd34bab5b35"
       }
     },
     {

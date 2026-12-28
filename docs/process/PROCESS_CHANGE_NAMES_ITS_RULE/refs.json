@@ -230,6 +230,10 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start, BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
       "file": "rust/gate/crates/task_tick/src/wording/rule.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review"
     },
@@ -261,6 +265,8 @@
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
@@ -383,6 +389,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S18"
     },
     {
@@ -479,11 +489,19 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "451 T337"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "489 T90"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "529 T01"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -695,6 +713,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/count.py"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "docs/process/hand-edit-checklist.md"
     },
     {
@@ -799,6 +821,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S1154"
     },
     {
@@ -880,6 +906,14 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S2228"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2310"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
@@ -1834,6 +1868,14 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start"
     },
     {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",

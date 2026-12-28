@@ -112,3 +112,19 @@
   that waits for its verdict: no promotion was red over one to 2026-12-28.
 - **Reopens**: a promotion red over a step or an ask of the brief whose builder was told and went on, twice in a week. S2228's builder was told
   of a page (2026-12-28, repair r748) and handed it in all the same: the first such case, which counts toward S2208's own line.
+
+## 2026-12-28: the brief sends a builder to its rule only where that may no longer fit (S2289)
+
+- **Weighed**: a further attempt after S2256, not enough because it only judged: it refused the brief's row and left the mend to this task. After
+  S1913, which made the file visible to `row_judged` and changed nothing of when it is written.
+- **Weighed**: the file for every task that names a rule, as it stood; for any change since the filing; for a change of the named rule or a
+  rule added near it; for the first of these two alone; or no file.
+- **Rejected**: any change, history entries among them: refused by the reader, who found no work that the file had changed.
+- **Taken**: the third, on the GM's words of 2026-12-25 that a rule be rechecked as its task starts. The files gone took 60 minutes a day.
+- **Weighed**: the reader refused the fourth, and then the third with those words before it: they are tentative and weigh no cost, no work was
+  found that the file changed, and `make decide` could say it. It would have this narrowing land all the same. So the row stays refused, and
+  whether the file stays at the start is put to the GM.
+- **Taken**: `minutes_day` left at the guess of 5, the row's `measured` giving the 26 measured: a refused row that states more minutes stops
+  every promotion, and this step asks less than it did.
+- **Reopens**: the GM's word on the recheck, or a week in which no builder names another rule by the file.
+- **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md`.

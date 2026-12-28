@@ -4,8 +4,8 @@
 //
 // ITS FORM: `serves <IDENT>.<rule>`, `changes <IDENT>.<rule>` or `adds <IDENT>.<rule>: <the rule in a sentence>`, several with `;`, or
 // `none: <why>`. A `;` inside a sentence is part of it, since a new rule opens with one of the three words. No square bracket: a reader of
-// lines sees the field as the tag `[rule: ...]`. [`UNSETTLED`] is what a program writes that has nobody to ask, which the builder's start
-// settles. A tooling task with no field is refused one at `make decide` (`questions/answers/change.rs`).
+// lines sees the field as the tag `[rule: ...]`. [`UNSETTLED`] is what a program writes that has nobody to ask, which its builder
+// settles before `make decide`. A tooling task with no field is refused one at `make decide` (`questions/answers/change.rs`).
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing
 
 use std::collections::BTreeSet;

@@ -1,7 +1,8 @@
-// THE PROCESS RULE A TASK NAMES, TOLD TO ITS BUILDER AT THE START: the rule as its card has it, whether its card or its decision's
-// history has changed since the task was filed, and the rules added since that are near it. A task waits days before its start, and a rule
-// that another change has moved meanwhile is confirmed, or named again, before anything is built. A task a program filed, which had nobody
-// to ask, names it now.
+// THE PROCESS RULE A TASK NAMES, TOLD TO ITS BUILDER AT THE START WHERE IT MAY FIT NO LONGER: the rule as its card has it, how that differs
+// from what stood as the task was filed, and the rules added since that are near it. A task waits days before its start, and a rule that
+// another change has moved meanwhile, or set a nearer one beside, is confirmed, or named again, before anything is built. Where neither is
+// so, there is no file and the brief has no line (S2289). A new entry in the decision's history changes no rule: `make decide` puts it to
+// the builder with the earlier attempts.
 //
 // IT IS A FILE OF ITS OWN, `<git common dir>/l7r-task-rules/<feature>-<tasks>.md`, which one line of the brief names: a card's rule and
 // what changed beside it would take the block past the prefix guard's 2,000 characters.
@@ -11,14 +12,14 @@
 // left in it would be lost.
 //
 // WHAT STOOD AT THE FILING is the tree of the commit that first held the task: its file, or its line of a list before tasks were files,
-// under the first id it had where it was moved ([`filing`]). One that no commit holds yet is compared with nothing. An entry of the history
-// counts as changed where its text does, and as new by its heading, so one moved whole into a part of the history is neither. NEAR are
-// the other rules of the decision, and the rules cited in the files the task names.
+// under the first id it had where it was moved ([`filing`]). One that no commit holds yet is compared with nothing. NEAR are the other
+// rules of the decision, and the rules cited in the files the task names.
 //
 // It names no command to run: one named here would be a step of every builder's (`docs/process/builder-step-checklist.md`).
 //
-// Nothing here refuses: the brief asks, and the answer stands in the task's file. A task that names no rule is told nothing
-// here: that ask was most of these files, each a search from nothing (529 T12). `make decide` asks it, once its work is known. A task that is a line of a list, a
+// Nothing here refuses: the brief asks, and the answer stands in the task's file. A task that names no rule, whose rule a program left
+// unsettled or whose field cannot be read is told nothing here: each was a search from nothing (529 T12), and `make decide` refuses all
+// three once the work is known (`change_refusal`). A task that is a line of a list, a
 // repair and a close-out's round have no such file.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start
 
@@ -27,7 +28,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_plan::plan::rule::{
-    card, card_path, cited, of_line, read, Named, Said, Way, CONFIRMED, FIELD, FORM, HOME,
+    card, card_path, cited, of_line, read, Named, Said, Way, CONFIRMED, FIELD,
 };
 use l7r_records::features::moved::{ids, moves, Reference};
 use l7r_records::features::task_view::{file_of, touches_of};
@@ -57,43 +58,6 @@ fn added(now: &[(String, String)], then: &[(String, String)]) -> Vec<String> {
         .iter()
         .filter(|(n, _)| !then.iter().any(|(o, _)| o == n));
     new.map(|(n, _)| n.clone()).collect()
-}
-
-// The entries of `ident`'s history at the commit `at`, in all its files: each heading, and its text with its spaces made one.
-fn entries_at(tree: &Path, at: &str, ident: &str) -> Vec<(String, String)> {
-    let [whole, parts] = ["history.md", "history"].map(|f| format!("{HOME}/{ident}/{f}"));
-    let files = git(
-        tree,
-        &["ls-tree", "-r", "--name-only", at, "--", &whole, &parts],
-    );
-    let mut out: Vec<(String, String)> = Vec::new();
-    for file in files.lines() {
-        let text = git(tree, &["show", &format!("{at}:{file}")]);
-        for entry in format!("\n{text}").split("\n## ").skip(1) {
-            let (heading, body) = entry.split_once('\n').unwrap_or((entry, ""));
-            let body: Vec<&str> = body.split_whitespace().collect();
-            out.push((heading.trim().to_owned(), body.join(" ")));
-        }
-    }
-    out
-}
-
-// What has changed in `ident`'s history since the commit `at`, a line each: the entries new, of other words, and gone.
-fn history_changes(tree: &Path, at: &str, ident: &str) -> Vec<String> {
-    let [then, now] = [at, "HEAD"].map(|c| entries_at(tree, c, ident));
-    let has = |of: &[(String, String)], heading: &str| of.iter().any(|(h, _)| h == heading);
-    let mut out = Vec::new();
-    for entry in now.iter().filter(|e| !then.contains(e)) {
-        let what = if has(&then, &entry.0) {
-            "an entry with other words"
-        } else {
-            "a new entry"
-        };
-        out.push(format!("{what} in {ident}'s history: {}", entry.0));
-    }
-    let gone = then.iter().filter(|(h, _)| !has(&now, h));
-    out.extend(gone.map(|(h, _)| format!("an entry gone from {ident}'s history: {h}")));
-    out
 }
 
 // Every name of the task whose file is at `rel`, the feature's key and its id, the oldest first: `ids`
@@ -132,7 +96,7 @@ fn filing(tree: &Path, rel: &str) -> Option<String> {
     })
 }
 
-// What has changed since the commit `at` of the rules `named`, and of the cards and histories of their decisions, a line each.
+// What has changed since the commit `at` of the rules `named`, and the rules added to their decisions, a line each.
 fn changes(tree: &Path, at: &str, named: &[Named]) -> Vec<String> {
     let mut out = Vec::new();
     let idents: BTreeSet<&str> = named.iter().map(|n| n.ident.as_str()).collect();
@@ -157,7 +121,6 @@ fn changes(tree: &Path, at: &str, named: &[Named]) -> Vec<String> {
         if !near.is_empty() {
             out.push(format!("rules added to {ident}: {}", near.join(", ")));
         }
-        out.extend(history_changes(tree, at, ident));
     }
     out
 }
@@ -184,8 +147,22 @@ fn near_in_files(tree: &Path, at: &str, touches: &str, named: &[Named]) -> Vec<S
     out
 }
 
-// The rules `named` in the task's file at `rel`, each as its card has it, and what has changed since the filing.
-fn of_named(tree: &Path, rel: &str, line: &str, named: &[Named]) -> String {
+// The rules `named` in the task's file at `rel`, each as its card has it, and what has changed since the filing; none where nothing has, or
+// where no commit holds the task yet.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start, BUILDER_STEP_WEIGHED.row_judged
+fn of_named(tree: &Path, rel: &str, line: &str, named: &[Named]) -> Option<String> {
+    let at = filing(tree, rel)?;
+    let mut told = changes(tree, &at, named);
+    let near = near_in_files(tree, &at, touches_of(line).unwrap_or_default(), named);
+    if !near.is_empty() {
+        told.push(format!(
+            "rules its files cite, added since: {}",
+            near.join(", ")
+        ));
+    }
+    if told.is_empty() {
+        return None;
+    }
     let mut md = String::new();
     for n in named {
         let rules = rules_at(tree, "HEAD", &n.ident);
@@ -196,21 +173,6 @@ fn of_named(tree: &Path, rel: &str, line: &str, named: &[Named]) -> String {
             None => "(on no card now)",
         };
         let _ = writeln!(md, "- {} `{}`: {words}", n.way.word(), n.cited());
-    }
-    let Some(at) = filing(tree, rel) else {
-        return md;
-    };
-    let mut told = changes(tree, &at, named);
-    let near = near_in_files(tree, &at, touches_of(line).unwrap_or_default(), named);
-    if !near.is_empty() {
-        told.push(format!(
-            "rules its files cite, added since: {}",
-            near.join(", ")
-        ));
-    }
-    if told.is_empty() {
-        md.push_str("\nNothing of it has changed since the task was filed.\n");
-        return md;
     }
     let short: String = at.chars().take(10).collect();
     let _ = write!(md, "\nCHANGED SINCE THE TASK WAS FILED ({short}):\n");
@@ -226,19 +188,14 @@ fn of_named(tree: &Path, rel: &str, line: &str, named: &[Named]) -> String {
     } else {
         let _ = writeln!(md, "\nBefore any other edit, write in the header of {rel}: `{CONFIRMED}: <why the rule still fits>`, or in `{FIELD}` the rule that fits now.");
     }
-    md
+    Some(md)
 }
 
 // What the builder of the task `line`, its file at `rel`, is told of its rule; none where there is nothing to say.
 fn of_task(tree: &Path, rel: &str, line: &str) -> Option<String> {
-    let ask = |why: &str| {
-        format!("{why} Before any other edit, write it in the header of {rel}, `{FIELD}: ...`: {FORM}. Find the rule by docs/process/placement-checklist.md. `none` is for work that changes nothing of how our process behaves or what it asks.\n")
-    };
     match read(of_line(line)?) {
-        Ok(Said::Unsettled) => Some(ask("Its rule is unsettled: a program filed it.")),
-        Err(why) => Some(ask(&format!("Its `{FIELD}` cannot be read: {why}."))),
-        Ok(Said::None(_)) => None,
-        Ok(Said::Rules(named)) => Some(of_named(tree, rel, line, &named)),
+        Ok(Said::Rules(named)) => of_named(tree, rel, line, &named),
+        Ok(Said::Unsettled | Said::None(_)) | Err(_) => None,
     }
 }
 

@@ -255,6 +255,7 @@
     "docs/process/process-decisions/part-3.md",
     "docs/process/process-decisions/part-7.md",
     "docs/process/process-format.md",
+    "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/task_base/src/run_held.rs",
     "rust/gate/crates/task_base/src/run_held/held_tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",

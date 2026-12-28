@@ -88,7 +88,7 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
     let boxes = once::text(&dir.join("tasks.md"));
     let line = line_of(&boxes, task).filter(|l| tooling_line(l))?;
     match rule::of_line(line).map(rule::read) {
-        None | Some(Ok(Said::Unsettled)) => return Some(format!("{task} names no process rule. Write `{FIELD}: ...` in the header of its task file: {FORM}. The files it changes cite their rules on `PROCESS:` lines")),
+        None | Some(Ok(Said::Unsettled)) => return Some(format!("{task} names no process rule. Write `{FIELD}: ...` in the header of its task file: {FORM}. The files it changes cite their rules on `PROCESS:` lines; where none of those fits, find it by docs/process/placement-checklist.md")),
         Some(Err(why)) => return Some(format!("{task}'s field `{FIELD}`: {why}")),
         Some(Ok(Said::None(why))) => return left_out::unweighed(root, task, line, &why),
         Some(Ok(Said::Rules(_))) => {}

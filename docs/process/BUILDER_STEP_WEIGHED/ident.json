@@ -66,6 +66,10 @@
   ],
   "untested_by_design": [
     {
+      "tests": "rust/gate/crates/task_brief/src/builder_brief/rule/tests.rs",
+      "why": "what the brief's file tells of a task's rule and when it is written, PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start's; that such a file is a step is tested beside the list"
+    },
+    {
       "tests": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs::what_cannot_be_read_is_refused",
       "why": "what the check says where a file it reads is missing; no rule of this card"
     },

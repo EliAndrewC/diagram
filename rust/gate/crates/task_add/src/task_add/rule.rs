@@ -3,7 +3,7 @@
 // (`make rule-history`), and three tasks on one rule in a week did not ask why the one before was not enough.
 //
 // A rule on no card is refused, and so is a tooling task that names none and does not say why; a program's filing, which has nobody to ask, is
-// written `unsettled`, with a kind or without; its builder settles that one at the start, and is asked for no other (529 T12). Map work
+// written `unsettled`, with a kind or without; its builder settles that one before `make decide`, which refuses it. Map work
 // is asked nothing, and may name one.
 //
 // The SECTION= file's own header may give the field in place of `RULE=`, and is held to the same.

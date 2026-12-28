@@ -86,6 +86,10 @@
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start, BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: BUILDER_STEP_WEIGHED.row_judged"
     },
@@ -118,12 +122,16 @@
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/builder-steps.md",
     "docs/process/builder-step-checklist.md",
+    "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/checks/src/checks/builder_steps.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
@@ -131,6 +139,7 @@
     "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
     "rust/gate/crates/lane_runner/src/runner/check.rs",
     "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
     "scripts/make/builder-checks.mk",
     "scripts/make/builders.mk"
   ],
@@ -270,6 +279,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/rule/tests.rs"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -616,6 +629,14 @@
       "name": "494 T42"
     },
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md",
+      "name": "S1918"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md",
+      "name": "S2289"
+    },
+    {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
       "name": "rust/gate/crates/checks/builder-steps.json"
     },
@@ -652,6 +673,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
       "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {
       "file": "docs/process/builder-step-checklist.md",
@@ -724,6 +749,10 @@
     {
       "file": "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
       "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {
       "file": "scripts/make/builder-checks.mk",

@@ -35,13 +35,8 @@ fn world(tag: &str, fields: &str) -> (TempDir, PathBuf) {
     card(&root, "B", "- `old`: o.\n");
     put(
         &root,
-        "docs/process/A/history.md",
-        "## Moved (2026-12-01, 9001 T9)\n\n- **Taken**: this\n  way.\n\n## Mended (9001 T7)\n\nx\n\n## Dropped (9001 T6)\n",
-    );
-    put(
-        &root,
         "src/a.rs",
-        &format!("// {}: B.old, B.new\n// {}: A.six\n", "PROCESS", "PROCESS"),
+        &format!("// {}: B.old, B.new\n", "PROCESS"),
     );
     task_files(&root.join("specs/open/features/9001-x"), "# Tasks\n");
     filed(&root, fields);
@@ -74,51 +69,32 @@ fn told(dir: &Path, root: &Path) -> String {
     std::fs::read_to_string(file).unwrap()
 }
 
-// Would catch a rule's change, its decision's new, reworded or dropped entry or a new rule near it that the builder is not told of, and an
-// entry moved whole told as either.
+// Would catch a file written where nothing has changed or an entry of the history alone is new; and a rule reworded, taken off its card or
+// put on it, or a new one beside it, that the builder is not told of and asked to confirm.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start.
 #[test]
 fn a_rule_that_changed_since_the_filing_is_told_and_asked_to_be_confirmed() {
-    let fields = "touches: src/a.rs\nrule: changes A.one; serves A.two; adds A.six: a sixth rule; serves B.gone\n";
+    let fields = "rule: changes A.one; serves A.two; adds A.six: a sixth rule; serves B.gone\n";
     let (dir, root) = world("brief-rule", fields);
-    let said = told(&dir, &root);
-    let rules = "## 9001 T01: its process rule\n\n- changes `A.one`: the first rule.\n- serves `A.two`: b.\n- adds `A.six`: a sixth rule\n- serves `B.gone`: (on no card now)\n\nNothing of it has changed since the task was filed.\n";
-    // no command stands in it: one would be a step every builder pays for
-    assert!(said.starts_with(rules), "{said}");
-    assert!(!said.contains("`make "), "{said}");
+    assert_eq!(told(&dir, &root), "");
+    let entry = "## Another (2026-12-02, 9001 T8)\n";
+    put(&root, "docs/process/A/history.md", entry);
+    landed(&root);
+    assert_eq!(told(&dir, &root), "", "an entry changes no rule");
     card(
         &root,
         "A",
         "- `one`: other words.\n- `six`: here.\n- `seven`: new.\n",
     );
-    card(&root, "B", "- `old`: o.\n- `new`: n.\n- `uncited`: u.\n");
-    put(
-        &root,
-        "docs/process/A/history.md",
-        "## Another (2026-12-02, 9001 T8)\n\n## Mended (9001 T7)\n\nIts result was over the bar.\n",
-    );
-    put(
-        &root,
-        "docs/process/A/history/01.md",
-        "## Moved (2026-12-01, 9001 T9)\n\n- **Taken**: this way.\n",
-    );
+    card(&root, "B", "- `old`: o.\n- `new`: n.\n");
     landed(&root);
     let said = told(&dir, &root);
-    for what in [
-        "- `A.one` has other words; at the filing: the first rule.\n",
-        "- `A.two` is on the card no longer\n",
-        "- `A.six` stands on the card, and did not\n",
-        "- rules added to A: seven\n",
-        "- a new entry in A's history: Another (2026-12-02, 9001 T8)\n",
-        "- an entry with other words in A's history: Mended (9001 T7)\n",
-        "- an entry gone from A's history: Dropped (9001 T6)\n",
-        "- rules added to B: new, uncited\n",
-        "in the header of specs/open/features/9001-x/tasks/F9001.T01.md: `rule-confirmed: <why the rule still fits>`",
-    ] {
-        assert!(said.contains(what), "{what}: {said}");
-    }
-    assert!(said.contains("\nCHANGED SINCE THE TASK WAS FILED ("),);
-    assert!(!said.contains("history: Moved"), "{said}");
+    let rules = "## 9001 T01: its process rule\n\n- changes `A.one`: other words.\n- serves `A.two`: (on no card now)\n- adds `A.six`: here.\n- serves `B.gone`: (on no card now)\n\nCHANGED SINCE THE TASK WAS FILED (";
+    assert!(said.starts_with(rules), "{said}");
+    // no command stands in it: one would be a step every builder pays for
+    assert!(!said.contains("`make "), "{said}");
+    let what = "\n- `A.one` has other words; at the filing: the first rule.\n- `A.two` is on the card no longer\n- `A.six` stands on the card, and did not\n- rules added to A: seven\n- rules added to B: new\n\nBefore any other edit, write in the header of specs/open/features/9001-x/tasks/F9001.T01.md: `rule-confirmed: <why the rule still fits>`";
+    assert!(said.contains(what), "{said}");
     filed(&root, &format!("{fields}rule-confirmed: it fits still\n"));
     let said = told(&dir, &root);
     assert!(said.contains("Confirmed already: it fits still. "),);
@@ -136,51 +112,43 @@ fn a_rule_the_files_cite_that_is_new_since_is_told() {
         let said = told(&dir, &root);
         let near = "- rules its files cite, added since: B.new\n";
         assert_eq!(said.contains(near), tells, "{said}");
+        assert_eq!(said.is_empty(), !tells, "{said}");
     }
 }
 
-// Would catch a task a program filed started with no rule asked, and one asked that `make decide` asks, or that owes none.
+// Would catch a builder sent, before its first edit, to settle a rule that `make decide` refuses anyway, or sent to a file with no rule to
+// tell. The rule is reworded in each world, so that one that can be read is told of it.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start.
 #[test]
-fn only_a_rule_left_unsettled_or_unreadable_is_asked_for() {
-    for (fields, asks) in [
-        ("kind: local/tooling\n", ""),
-        ("", ""),
-        (
-            "rule: unsettled\n",
-            "Its rule is unsettled: a program filed it. Before any other edit",
-        ),
-        (
-            "rule: the lane\n",
-            "Its `rule` cannot be read: `the lane` is not of the form",
-        ),
-        ("kind: local/map\n", ""),
-        ("rule: none: a file split alone\n", ""),
+fn a_rule_unsettled_unreadable_or_absent_is_left_to_the_plan_check() {
+    for (rule, tells) in [
+        ("rule: serves A.one\n", true),
+        ("rule: unsettled\n", false),
+        ("rule: the lane\n", false),
+        ("rule: none: a file split alone\n", false),
+        ("", false),
     ] {
-        let (dir, root) = world("brief-rule-none", fields);
-        let said = told(&dir, &root);
-        assert!(said.contains(asks) && said.is_empty() == asks.is_empty(),);
+        let (dir, root) = world("brief-rule-none", rule);
+        card(&root, "A", "- `one`: other words.\n");
+        landed(&root);
+        assert_eq!(!told(&dir, &root).is_empty(), tells, "{rule}");
     }
 }
 
-// A file no commit holds yet is compared with nothing; a task that is a line of a list, and one of no feature, have none to write in.
+// Would catch a new task told of an addition as a change: one no commit holds yet is compared with nothing. A task that is a line of a list,
+// and one of no feature, have no file to write in.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start.
 #[test]
 fn what_cannot_be_compared_or_written_is_passed_over() {
     let (dir, root) = world("brief-rule-new", "rule: serves A.one\n");
-    std::fs::rename(
-        root.join(TASK),
-        root.join("specs/open/features/9001-x/tasks/F9001.T02.md"),
-    )
-    .unwrap();
+    let new = "specs/open/features/9001-x/tasks/F9001.T02.md";
     let text = "---\nid: F9001.T02\ntitle: a task\ntype: Lane\nrule: serves A.one\n---\n";
-    put(&root, "specs/open/features/9001-x/tasks/F9001.T02.md", text);
-    let said = told(&dir, &root);
-    assert!(said.contains("- serves `A.one`: the first rule.\n") && !said.contains("changed"),);
+    put(&root, new, text);
     let of = |key: &str, id: &str| {
         let lines = [(id.to_owned(), format!("- [ ] {id} [rule: serves A.one] x"))];
         line((&root, &dir), (key, &[id.to_owned()]), &lines)
     };
+    assert_eq!(of("9001", "T02"), "");
     assert_eq!(of("9001", "T07"), "");
     assert_eq!(of("9009", "T02"), "");
 }
@@ -246,6 +214,8 @@ fn a_standalone_task_s_filing_is_the_commit_that_added_its_file() {
 #[test]
 fn a_brief_again_leaves_every_handoff_as_it_stands() {
     let (dir, root) = world("brief-rule-again", "rule: serves A.one\n");
+    card(&root, "A", "- `one`: other words.\n");
+    landed(&root);
     let left = ["9001-T01-rule.md", "9001-T01.md", "T01-a1.md"];
     for name in left {
         put(&dir, &format!("l7r-handoffs/{name}"), "what is left\n");

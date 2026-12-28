@@ -131,3 +131,20 @@
 - **Taken**: the hand-in, with `no_command` as the way through.
 - **Rejected**: the check of every trigger: it would hold the triggers that stand and eject work already handed in.
 - **Reopens**: reasons in `no_command` that a command would have answered.
+
+## The start tells a builder only that its rule may no longer fit (2026-12-28, S2289)
+
+- **Weighed**: a further attempt after 529 T12, not enough because the rule was too loose: it took the ask off tasks that name no rule and left it
+  on a program's filing, with a file for every other rule, changed or not. **The cause**: the file was written for whatever could be said of
+  a rule, and not for something the builder has to decide.
+- **Weighed**: a further attempt after 529 T01, not enough because other: it built the file with no count of what it takes. Its trouble, a rule
+  changed while its task waited, stays mended.
+- **Weighed**: S1907 and S1919 moved the file to a folder of its own: another trouble, and that stands.
+- **Taken**: `confirmed_at_the_start` tells of the named rule's own change and of rules added near it: either can make a rule fit no longer,
+  which is what the GM wanted rechecked at the start ("whether that's still valid", 2026-12-25).
+- **Rejected**: the named rule alone, or no file, as two readings of the builders' steps asked: the first misses a nearer rule, and the
+  second ends the recheck he spoke of. That no builder was found whose work the file changed is put to him.
+- **Rejected**: a new history entry told by itself, as 529 FR-005 had it: 15 of 36 builders were told of that alone, and no rule changed for it.
+- **Taken**: an unsettled or unreadable rule is left to `make decide`, whose refusal now names the placement checklist, as only the file did.
+- **Reopens**: a task handed in with its rule unsettled, or the GM's word on the recheck.
+- **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md`.

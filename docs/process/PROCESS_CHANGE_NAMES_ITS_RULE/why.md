@@ -9,17 +9,17 @@ mend it. `unnamed_refused`: being told was not enough, since whoever files has o
 does.
 
 A task can wait days for its builder, and the rule it names may be reworded, taken away or joined by a closer one meanwhile. That is what
-`confirmed_at_the_start` looks for. It is quiet where nothing moved, so that the question is asked only when there is something to
-decide. It compares the decision's whole history and not the entries of the one rule, because an entry that bears on a rule does not always
-name it. An entry whose words alone were changed is told too, since that is how the result of an attempt is often written in; one moved
-whole into a part of the history is not. "At the filing" is the first commit that held the task, under whatever name and in whatever
-list it then stood: a task that has been moved has waited the longest, and most may have changed. The rule stands in a file beside the brief,
-for the brief itself has to stay under the 2,000 characters past which a repeated block is refused.
+`confirmed_at_the_start` looks for: the GM wanted the rule rechecked at the start, since "some of our tasks sit around for a while, stuff
+changes" (`F529/request.md`, 2026-12-25). It is quiet where the rule stands with nothing new near it, with no file to open, so that a builder
+stops only when there is something to decide. A new entry in the history was told there too at first; it records how a rule was weighed and
+leaves the rule as it fits. "At the filing" is the first commit that held the task, under whatever name and in whatever list it then stood: a
+task that has been moved has waited the longest, and most may have changed. The rule stands in a file beside the brief, for the brief itself
+has to stay under the 2,000 characters past which a repeated block is refused.
 
 A task that names no rule is not asked for one there. Most open tasks were filed before anyone was asked, so nearly every builder would
 begin by finding a rule from nothing, for work that often changes none. `make decide` puts the question later, when the
 builder knows what its work changes and has the rules cited in those files before it, and while the review can still be given the earlier
-attempts. Only a program's filing is asked at the start.
+attempts. A program's filing, left `unsettled`, waits for it in the same way.
 
 `earlier_attempts_printed` goes by shared notes and tasks because an attempt under another decision seldom names this rule. It takes
 one such step and no more: a second reaches entries that have nothing to do with the trouble. It prints headings and `Reopens` lines alone,
