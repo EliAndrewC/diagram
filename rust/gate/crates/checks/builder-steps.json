@@ -1261,7 +1261,13 @@
       "bytes": 9801,
       "readings": [
         "comment-form-fix"
-      ]
+      ],
+      "judged": {
+        "verdict": "refuse",
+        "by": "builder-step-check-2026-12-28T162403Z",
+        "on": "2026-12-28",
+        "key": "5fd775210466acf7"
+      }
     },
     {
       "step": "read: docs/instructions/builder/common-end.md",
