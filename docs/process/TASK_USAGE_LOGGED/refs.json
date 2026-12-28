@@ -430,6 +430,10 @@
       "name": "S2548"
     },
     {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/read.py",
+      "name": "S2596"
+    },
+    {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/results.md",
       "name": "docs/process/audits/builder-effort.md"
     },
@@ -440,6 +444,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/results.md",
       "name": "S2548"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2548-effort-trial/results.md",
+      "name": "S2596"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/looks.jsonl",

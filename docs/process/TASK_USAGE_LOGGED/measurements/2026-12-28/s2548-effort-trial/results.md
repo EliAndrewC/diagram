@@ -24,3 +24,6 @@ an arm finish in a day, so 15% takes about three days. Reds are too few to tell 
 
 **What the price holds**: a task's builders with the agents they started, all its hand-ins and the work after them. A builder that ended with nothing handed in is
 in its task's price only as far as the usage log puts it there (not checked); the count of second builders shows it apart.
+
+**Since S2596** a small change may be built on Sonnet, at medium: `read.py` leaves every task with a builder on another model out of both arms, so
+fewer tasks an arm finish in a day than the count above.

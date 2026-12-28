@@ -12,5 +12,5 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
   its row in the table there. Instead: change the file and the row together, saying why.
 - `session_tier_named`: an agent named as running on the session's own model and effort that pins either. They are `builder` and the
   decision quiz's writer and grader. The lane's runner starts `builder` on Sonnet for a plain measurement alone (one figure or a quick count, no
-  code landed), by the setting `builder-model`; a task two such builders stopped on goes to the session's model. The setting
-  `builder-effort` starts one at low or medium effort, by turns while its trial runs.
+  code landed), until two such builders have stopped on it, and, on trial by turns, for half the small changes to tooling, until one has; the
+  setting `builder-model` says which. The setting `builder-effort` starts any other at low or medium effort, by turns while its trial runs.

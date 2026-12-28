@@ -5,7 +5,8 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{of, FIELD, KNOB};
+use super::{of, ARM, FIELD, KNOB};
+use crate::dispatch::effort;
 use crate::dispatch::run::{next, stop, DISPATCHED};
 use crate::dispatch::stand::{self, repo};
 use crate::dispatch::PROGRAM;
@@ -13,7 +14,7 @@ use crate::moves;
 
 // Lists the setting in the clone at `root`, its value there `state`.
 fn set(root: &Path, state: &str) {
-    let row = json!({KNOB: {"takes": ["session", "measurements-on-sonnet"], "default": state, "sets": "x"}});
+    let row = json!({KNOB: {"takes": ["session", "measurements-on-sonnet", "small-by-turns", "small-on-sonnet"], "default": state, "sets": "x"}});
     std::fs::create_dir_all(root.join(".settings")).unwrap();
     std::fs::write(root.join(".settings/knobs.json"), row.to_string()).unwrap();
 }
@@ -34,7 +35,7 @@ const PLAIN: (&str, &str, &str) = ("Measurement", "docs", "one figure");
 fn a_plain_measurement_alone_is_on_sonnet() {
     let (t, common) = repo("s2591-plain");
     let tree = t.path();
-    let on = |name: &str| of(&common, tree, &[], name);
+    let on = |name: &str| of(&common, tree, &[], name).model;
     file(tree, "S1", PLAIN);
     // a clone that does not list the setting passes no model
     assert_eq!(on("standalone S1"), None);
@@ -89,28 +90,146 @@ fn a_task_two_sonnet_builders_stopped_on_goes_to_the_session_s_model() {
         sent("standalone S1", json!("sonnet"), "e"),
         json!({"event": moves::MOVE, "move": stop::STOPPED, "agent_log": "e"}),
     ];
-    let on = |lines: &[Value]| of(&common, tree, lines, "standalone S1");
+    let on = |lines: &[Value]| of(&common, tree, lines, "standalone S1").model;
     assert_eq!(on(&lines), Some("sonnet"));
     lines.push(sent("standalone S1,S2", json!("sonnet"), "f"));
     assert_eq!(on(&lines), None);
 }
 
-// Catches a model read and not passed to the builder, or passed and not kept for the reading after.
+// Files the standalone task `id` in `tree` as a small change to tooling, `more` its other header lines, `rule` and `title` among them.
+fn small(tree: &Path, id: &str, (types, kind, more): (&str, &str, &str)) {
+    let dir = tree.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&dir).unwrap();
+    let text = format!("---\nid: {id}\ntype: {types}\nkind: {kind}\n{more}\n---\n\n### {id}\n");
+    std::fs::write(dir.join(format!("{id}.md")), text).unwrap();
+}
+
+const SMALL: (&str, &str, &str) = (
+    "Hook",
+    "local/tooling",
+    "title: a wrong word\nrule: serves A.b",
+);
+
+// Catches a task built on Sonnet whose filing does not show it small, an arm that follows the effort trial's digit, and a trial that
+// its setting does not start or end.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
+#[test]
+fn a_small_change_is_on_sonnet_by_its_second_binary_digit() {
+    let (t, common) = repo("s2596-small");
+    let tree = t.path();
+    let on = |name: &str| {
+        let s = of(&common, tree, &[], name);
+        (s.model, s.arm)
+    };
+    let (none, sonnet, session) = (
+        (None, None),
+        (Some("sonnet"), Some("sonnet")),
+        (None, Some("session")),
+    );
+    for id in ["S5", "S10", "S11", "S20", "S21"] {
+        small(tree, id, SMALL);
+    }
+    file(tree, "S30", PLAIN);
+    for (state, odd, even) in [
+        ("session", none, none),
+        ("measurements-on-sonnet", none, none),
+        ("small-by-turns", sonnet, session),
+        ("small-on-sonnet", sonnet, sonnet),
+    ] {
+        set(tree, state);
+        for id in ["S10", "S11", "S11,S20"] {
+            assert_eq!(on(&format!("standalone {id}")), odd, "{state} {id}");
+        }
+        for id in ["S5", "S20", "S21", "S20,S11"] {
+            assert_eq!(on(&format!("standalone {id}")), even, "{state} {id}");
+        }
+        assert_eq!(on("standalone S10 (repair r9)"), none);
+        // a plain measurement is in no arm, and one beside a small change is neither
+        let plain = if state == "session" {
+            None
+        } else {
+            Some("sonnet")
+        };
+        assert_eq!(on("standalone S30"), (plain, None), "{state}");
+        assert_eq!(on("standalone S30,S10"), none, "{state}");
+    }
+    set(tree, "small-by-turns");
+    let local = "local/tooling";
+    let rows = [
+        (("Lane", local, "title: a\nrule: none: no rule"), sonnet),
+        (("Lane", local, "title: a\nrule: changes A.b"), none),
+        (("Lane", local, "title: a\nrule: adds A.b"), none),
+        (("Lane", local, "title: a\nrule: unsettled"), none),
+        (("Lane", local, "title: a"), none),
+        (("Lane", "mechanism/tooling", SMALL.2), none),
+        (("Lane", "local/map", SMALL.2), none),
+        (("Measurement, Lane", local, SMALL.2), none),
+        (
+            ("Lane", local, "title: a\nrule: serves A.b\nblocking: yes"),
+            none,
+        ),
+        (
+            (
+                "Check",
+                local,
+                "title: check x is red on staging\nrule: serves A.b",
+            ),
+            none,
+        ),
+    ];
+    for (row, want) in rows {
+        small(tree, "S10", row);
+        assert_eq!(on("standalone S10"), want, "{row:?}");
+    }
+}
+
+// Catches a small change that a second Sonnet builder is sent to, and one begun on the session's model that a later start puts on
+// Sonnet, its price then in neither arm.
+// Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
+#[test]
+fn a_small_change_one_builder_stopped_on_stays_on_the_session_s_model() {
+    let (t, common) = repo("s2596-stops");
+    let tree = t.path();
+    set(tree, "small-by-turns");
+    small(tree, "S10", SMALL);
+    let on = |lines: &[Value]| of(&common, tree, lines, "standalone S10");
+    for model in [json!("sonnet"), Value::Null] {
+        let mut lines = vec![
+            json!({"event": moves::MOVE, "move": DISPATCHED, "task": "standalone S10", FIELD: model, "agent_log": "a"}),
+        ];
+        assert_eq!(on(&lines), super::Start::default(), "{model}");
+        // one the session stopped is no stop of its own
+        lines.push(json!({"event": moves::MOVE, "move": stop::STOPPED, "agent_log": "a"}));
+        assert_eq!(on(&lines).model, Some("sonnet"), "{model}");
+    }
+}
+
+// Catches a model or an arm read and not passed to the builder or kept for the reading after, and a Sonnet builder at the effort
+// trial's low.
 // Asserts CHECK_AGENT_PINS_ITS_TIER.session_tier_named.
 #[test]
 fn a_start_passes_the_model_and_its_dispatch_line_keeps_it() {
     let (t, common) = repo("s2591-start");
-    set(t.path(), "measurements-on-sonnet");
+    let knobs = json!({
+        KNOB: {"takes": ["session", "small-by-turns"], "default": "small-by-turns", "sets": "x"},
+        effort::KNOB: {"takes": ["session", "low"], "default": "low", "sets": "x"},
+    });
+    std::fs::create_dir_all(t.path().join(".settings")).unwrap();
+    std::fs::write(t.path().join(".settings/knobs.json"), knobs.to_string()).unwrap();
     let stub = t.path().join("stub");
     stand::script(&stub, "#!/bin/sh\necho \"given $*\"\n");
     let program = stub.to_string_lossy().into_owned();
     let env = |k: &str| (k == PROGRAM).then(|| program.clone());
-    let list = ["standalone S1", "standalone S2"].map(|n| (n.to_owned(), None));
+    let list = ["standalone S1", "standalone S10", "standalone S20"].map(|n| (n.to_owned(), None));
     let set_at = ("the GM's run", "2026-12-28T17:00:00Z");
     l7r_lane::pool_hold::run::set(&common, &list, set_at, (false, 2, 10)).unwrap();
-    let start = |id: &str, row| {
+    let start = |id: &str| {
         let tree = t.path().join(id);
-        file(&tree, id, row);
+        if id == "S1" {
+            file(&tree, id, PLAIN);
+        } else {
+            small(&tree, id, SMALL);
+        }
         let brief = format!(
             "printf 'BUILDER-BRIEF standalone {id} KIND=fix JOBS=1 TREE={}\\n'",
             tree.display()
@@ -120,9 +239,16 @@ fn a_start_passes_the_model_and_its_dispatch_line_keeps_it() {
         let said = std::fs::read_to_string(made[0]["agent_log"].as_str().unwrap()).unwrap();
         (made[0].clone(), said)
     };
-    let (line, said) = start("S1", PLAIN);
-    assert_eq!(line[FIELD], "sonnet");
-    assert!(said.contains(" --model sonnet"), "{said}");
-    let (line, said) = start("S2", ("Lane", "docs", "one figure"));
-    assert!(line.get(FIELD).is_none() && !said.contains("--model"));
+    for (id, model, arm, at) in [
+        ("S1", Some("sonnet"), None, "medium"),
+        ("S10", Some("sonnet"), Some("sonnet"), "medium"),
+        ("S20", None, Some("session"), "low"),
+    ] {
+        let (line, said) = start(id);
+        assert_eq!(line.get(FIELD).and_then(Value::as_str), model, "{id}");
+        assert_eq!(line.get(ARM).and_then(Value::as_str), arm, "{id}");
+        assert_eq!(line[effort::FIELD], at, "{id}");
+        assert!(said.contains(&format!(" --effort {at}")), "{said}");
+        assert_eq!(said.contains(" --model sonnet"), model.is_some(), "{said}");
+    }
 }

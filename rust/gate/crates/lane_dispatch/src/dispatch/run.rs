@@ -415,15 +415,18 @@ fn started(
     let mark = marker(name);
     let mut argv = command(program);
     argv.extend(super::builder::flags(env("HOME").as_deref(), &tree));
-    let effort = effort::of(common, name);
+    let on = model::of(common, &tree, &log::read(common), name);
+    let effort = on
+        .model
+        .map_or_else(|| effort::of(common, name), |_| Some(model::EFFORT));
     argv.extend(
         effort
             .iter()
             .flat_map(|e| ["--effort".to_owned(), (*e).to_owned()]),
     );
-    let on = model::of(common, &tree, &log::read(common), name);
     argv.extend(
-        on.iter()
+        on.model
+            .iter()
             .flat_map(|m| ["--model".to_owned(), (*m).to_owned()]),
     );
     let fed = format!("{}{then}", prompt(&block, name));
@@ -446,8 +449,11 @@ fn started(
     if let Some(e) = effort {
         mv[effort::FIELD] = json!(e);
     }
-    if let Some(m) = on {
+    if let Some(m) = on.model {
         mv[model::FIELD] = json!(m);
+    }
+    if let Some(arm) = on.arm {
+        mv[model::ARM] = json!(arm);
     }
     if let Some(one) = env(super::account::ONE) {
         mv[super::account::FIELD] = json!(one);

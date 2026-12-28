@@ -31,6 +31,7 @@
     "docs/process/CHEAPER_CHECK_PROVED/history.md",
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
     "docs/process/audits/builder-model.md",
+    "docs/process/audits/small-changes-on-sonnet.md",
     "docs/process/feature-work/part-2.md",
     "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
@@ -44,6 +45,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "docs/process/audits/builder-model.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "docs/process/audits/small-changes-on-sonnet.md"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
@@ -63,6 +68,14 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "S2606"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "470 T103"
     },
     {
@@ -76,6 +89,10 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
       "name": "S2591"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
+      "name": "S2596"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/read.py",
@@ -124,6 +141,38 @@
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2591-plain-measurements/results.md",
       "name": "529 T04"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/read.py",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/read.py",
+      "name": "S2548"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/read.py",
+      "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/results.md",
+      "name": "docs/process/audits/small-changes-on-sonnet.md"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/results.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/results.md",
+      "name": "S2596"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/results.md",
+      "name": "S2606"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/s2596-small-by-turns/splits.py",
+      "name": "S2596"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/results/2026-12-23T17-31-51Z/commands.txt",

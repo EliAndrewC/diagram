@@ -3,9 +3,15 @@
 // - `session`: no `--model` is passed, so every builder runs on the session's model.
 // - `measurements-on-sonnet`: a builder whose tasks are all plain measurements ([`plain`]) runs on Sonnet, every other on the
 //   session's. The GM asked for it ahead of a trial (S2591); S2582 reads how it went.
+// - `small-by-turns`: that, and a trial (S2596): of the tasks whose filing shows a small change to tooling ([`small`]), one whose first
+//   id has a 1 for its second binary digit (2 and 3 of every four ids) is started on Sonnet, any other on the session's model. The
+//   last binary digit, odd or even, is the effort trial's (`super::effort`), so neither trial's arms lean to one of the other's.
+// - `small-on-sonnet`: every such task on Sonnet, for when the trial says so.
 //
-// A builder that mends a red (a repair on the run list; a batch's fix-up, which `super::builder` starts) is given none. A task that
-// [`STOPS`] Sonnet builders have worked on goes to the session's model. The dispatch line keeps the model in its field [`FIELD`].
+// A builder that mends a red (a repair on the run list; a batch's fix-up, which `super::builder` starts) is given none. A plain
+// measurement that [`STOPS`] Sonnet builders have worked on goes to the session's model, a small change after one builder. The dispatch
+// line keeps the model in its field [`FIELD`], and a trial task's arm in [`ARM`]: its file may read otherwise by the time the trial is read.
+// A Sonnet builder runs at [`EFFORT`], whatever `builder-effort` says.
 // PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named
 
 use std::path::Path;
@@ -24,26 +30,71 @@ use super::run::{stop, DISPATCHED};
 pub const KNOB: &str = "builder-model";
 // The dispatch line's field that keeps the model.
 pub const FIELD: &str = "model";
-// The model of a plain measurement's builder.
+// The cheaper model.
 pub const SONNET: &str = "sonnet";
-// How many Sonnet builders of a task may end with it still to do before the session's model takes it: the GM's.
+// The effort of every Sonnet builder: the GM's for the small changes' trial, and for the plain measurements so that the effort trial
+// tries the session's model alone.
+pub const EFFORT: &str = "medium";
+// The dispatch line's field that keeps the arm of a small change's first builder, [`SONNET`] or [`SESSION`].
+pub const ARM: &str = "small_trial";
+// The arm on the session's model.
+const SESSION: &str = "session";
+// How many Sonnet builders of a plain measurement may end with it still to do before the session's model takes it: the GM's.
 // PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named
 const STOPS: usize = 2;
 
-// The model the builder of the run list's `name` (`standalone S12`, `499 T26,T27`) is started on in `tree`, which its brief took,
-// in the clone whose git common directory is `common`, the lane's log being `lines`; none where it is the session's.
+// What a builder is started on: its model, none where it is the session's, and its task's arm of the trial, none where it is in none.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Start {
+    pub model: Option<&'static str>,
+    pub arm: Option<&'static str>,
+}
+
+// What the builder of the run list's `name` (`standalone S12`, `499 T26,T27`) is started on in `tree`, which its brief took, in the
+// clone whose git common directory is `common`, the lane's log being `lines`.
 #[must_use]
-pub fn of(common: &Path, tree: &Path, lines: &[Value], name: &str) -> Option<&'static str> {
-    if repair_of(name).is_some() || value(&clone_of(common), KNOB).ok()? != "measurements-on-sonnet"
-    {
-        return None;
+pub fn of(common: &Path, tree: &Path, lines: &[Value], name: &str) -> Start {
+    let state = value(&clone_of(common), KNOB).unwrap_or_default();
+    let small_too = matches!(state.as_str(), "small-by-turns" | "small-on-sonnet");
+    if repair_of(name).is_some() || !(small_too || state == "measurements-on-sonnet") {
+        return Start::default();
     }
     let (feature, ids) = feature_ids(name);
-    let on_sonnet = ids.split(',').all(|id| {
-        read(tree, &format!("{feature} {id}")).is_some_and(|t| plain(&t))
-            && stops(lines, (feature, id)) < STOPS
-    });
-    on_sonnet.then_some(SONNET)
+    let all = |fits: fn(&TaskFile) -> bool, on: Option<&str>, most: usize| {
+        ids.split(',').all(|id| {
+            read(tree, &format!("{feature} {id}")).is_some_and(|t| fits(&t))
+                && builders(lines, (feature, id), on) < most
+        })
+    };
+    if all(plain, Some(SONNET), STOPS) {
+        return Start {
+            model: Some(SONNET),
+            arm: None,
+        };
+    }
+    // one builder before it, on either model, leaves a small change on the session's: a task's price then belongs to its first one's arm
+    if !small_too || !all(small, None, 1) {
+        return Start::default();
+    }
+    if state == "small-on-sonnet" || second_bit(ids) {
+        Start {
+            model: Some(SONNET),
+            arm: Some(SONNET),
+        }
+    } else {
+        Start {
+            model: None,
+            arm: Some(SESSION),
+        }
+    }
+}
+
+// Whether the second binary digit of the first of `ids` is 1. No decimal digit but the last alternates fast enough: tasks filed in one
+// ten are alike, and by the tens digit the halves differed by 21% in price before the trial.
+fn second_bit(ids: &str) -> bool {
+    let first = ids.split(',').next().unwrap_or_default();
+    let number: String = first.chars().filter(char::is_ascii_digit).collect();
+    number.parse::<u64>().is_ok_and(|n| n / 2 % 2 == 1)
 }
 
 // The file of the task `name` in `tree`; none where it stands as a line of a list, which says no sort.
@@ -70,13 +121,31 @@ fn plain(t: &TaskFile) -> bool {
     first == MEASUREMENT && docs && matches!(sort, Some("one figure" | "quick count"))
 }
 
-// How many Sonnet builders the task `id` of `feature` has had in `lines`, alone or beside others. One the session stopped is left
-// out, since that is no stop of its own.
-fn stops(lines: &[Value], (feature, id): (&str, &str)) -> usize {
+// Whether the filing of `t` shows a small change to tooling: its kind `local`, its rule served or none (one it changes or adds, or has not
+// settled, is not), its first type no Measurement, nothing waiting on it (`blocking`), and its title of no red to mend. Of 244 such
+// tasks begun 2026-12-26 to 28, 201 were small by their sections (docs/process/audits/small-changes-on-sonnet.md).
+fn small(t: &TaskFile) -> bool {
+    let field = |key: &str| t.other(key).unwrap_or_default();
+    let rule = field("rule");
+    let red = ["is red", "are red", "stands red", "stand red"];
+    field("kind") == "local/tooling"
+        && (rule.starts_with("serves ") || rule.starts_with("none"))
+        && field("blocking") != "yes"
+        && !t
+            .work_type
+            .as_deref()
+            .unwrap_or_default()
+            .starts_with(MEASUREMENT)
+        && !red.iter().any(|r| t.title.contains(r))
+}
+
+// How many builders the task `id` of `feature` has had in `lines`, alone or beside others: those started on the model `on`, or all.
+// One the session stopped is left out, since that is no stop of its own.
+fn builders(lines: &[Value], (feature, id): (&str, &str), on: Option<&str>) -> usize {
     let its = |l: &&Value| {
         let (f, ids) = feature_ids(l["task"].as_str().unwrap_or_default());
         is(l, DISPATCHED)
-            && l[FIELD] == SONNET
+            && on.is_none_or(|m| l[FIELD] == m)
             && f == feature
             && ids.split(',').any(|i| i == id)
             && stop::of(lines, l).is_none()

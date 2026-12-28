@@ -176,12 +176,14 @@
   "builder-model": {
     "takes": [
       "session",
-      "measurements-on-sonnet"
+      "measurements-on-sonnet",
+      "small-by-turns",
+      "small-on-sonnet"
     ],
-    "default": "measurements-on-sonnet",
-    "sets": "the model the lane's runner starts a run-list builder on: the session's for all (session), or Sonnet for a plain measurement and the session's for the rest (measurements-on-sonnet): its first type Measurement, its kind docs, its sort one figure or a quick count; a builder that mends a red, and a task two Sonnet builders stopped on, are always on the session's",
-    "why": "Set ahead of its trial at the GM's word (S2591): Sonnet costs half as much a token, and a plain count follows a procedure (`docs/process/audits/builder-model.md`). To end it at once: `session`.",
-    "place": "never moved: no before and after judges it; S2582 reads the tasks built on Sonnet against those before and sets the value that stands"
+    "default": "small-by-turns",
+    "sets": "the model the lane's runner starts a run-list builder on: the session's for all (session); Sonnet for a plain measurement (measurements-on-sonnet): first type Measurement, kind docs, sort one figure or a quick count; that and a trial (small-by-turns): of the tasks filed as small changes to tooling (kind local/tooling, their rule served or none, not blocking, no red to mend) one whose first id has a 1 for its second binary digit on Sonnet, any other on the session's; or all of those on Sonnet (small-on-sonnet). A Sonnet builder runs at medium effort. A builder that mends a red, a plain measurement two Sonnet builders stopped on and a small change one builder stopped on are always on the session's",
+    "why": "Plain measurements moved ahead of their trial at the GM's word (S2591, `docs/process/audits/builder-model.md`); small changes are on trial from S2596 (`docs/process/audits/small-changes-on-sonnet.md`), Sonnet costing half as much a token. To end the trial at once: `measurements-on-sonnet`; all of it: `session`.",
+    "place": "never moved: no before and after judges it; S2582 reads the plain measurements, and S2606 the trial, and each sets the value that stands"
   },
   "embed-places": {
     "takes": "count",

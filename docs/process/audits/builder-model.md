@@ -21,3 +21,4 @@ then we can take the measurements after the fact". Sonnet costs half as much a t
   own and was filed as `one figure` (7 of 24), so `docs/process/question-lists/measurements.md` has one now.
 - **Turned down**: telling an analysis by words of its title: "which", "how much" and "find" open plain counts and analyses alike.
 - **Turned down**: a trial by turns, as `builder-effort` has: with 24 such tasks in nine days it would take months.
+- **Beside it** since S2596: small changes to tooling, on trial by the same setting (`docs/process/audits/small-changes-on-sonnet.md`).

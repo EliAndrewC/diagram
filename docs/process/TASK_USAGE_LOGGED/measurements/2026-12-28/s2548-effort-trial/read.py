@@ -2,6 +2,7 @@
 # usage: read.py <SINCE iso> <UNTIL iso> [ids]
 # The arm is the `effort` of the lane log's run-dispatch lines; with `ids` it is the first id's last digit instead (odd low, even
 # medium), for a stretch before the trial, where both arms ran at medium: the two must not differ then.
+# A task with a builder on another model (`model`, the trial of S2596) is in neither arm.
 # Price in fresh tokens: read from the cache .05, written 2 (an hour), output 5, as S2536's split.py. The usage log holds a task's
 # builders and their reviews in one figure, all its hand-ins, and the work after them.
 import sys, json, math, random, collections as C, statistics as st
@@ -19,7 +20,7 @@ for d in lines('l7r-lane/lane.jsonl'):
     if d.get('move') == 'run-dispatch' and '(repair' not in d['task']:
         f, _, t = d['task'].partition(' '); first = t.split(',')[0]
         if not first[-1:].isdigit(): continue
-        e = ('low' if int(first[-1]) % 2 else 'medium') if ids else d.get('effort')
+        e = ('low' if int(first[-1]) % 2 else 'medium') if ids else 'sonnet' if d.get('model') else d.get('effort')
         for x in t.split(','): arms[key(f, x)].add(e); runs[key(f, x)] += 1
     elif d.get('event') == 'eject' and d.get('why') == 'red':
         for x in str(d.get('ticked') or '').replace(',', ' ').split():

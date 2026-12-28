@@ -53,3 +53,12 @@
   It is judged on the price of a finished task with all its builders and reviews, second builders, and reds in promotion
   (`docs/process/audits/builder-effort.md`). S2560 reads it, sets the value that stands and writes the outcome here.
 - **Reopens**: a new model, or a builder's price a task that moves by half.
+
+## Small changes to tooling, on Sonnet by turns (2026-12-28, S2596, the GM)
+
+- **Weighed**: every small change moved at once, as the plain measurements were, against half of them. The GM asked for a try "while
+  establishing the measurements"; some 80 are finished a day, so two arms side by side answer in about a day.
+- **Taken**: `session_tier_named` with a second exception, by turns, the setting's value `small-by-turns`. How a small change is told and which
+  digit parts the arms: `docs/process/audits/small-changes-on-sonnet.md`.
+- **Reopens**: S2606's figures, which make it every small change or none.
+- **Measurements**: `measurements/2026-12-28/s2596-small-by-turns/results.md`, the two halves before it.
