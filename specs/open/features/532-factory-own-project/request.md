@@ -26,3 +26,9 @@ and begin on step 1.
 ## 2026-12-28, about 10 AM ET: the approval
 
 > yes please
+
+## 2026-12-28, about 9:52 AM ET: its name
+
+The GM asked for ten Rokugan names and was given them, `Karo` among them as "the steward who runs the household so the daimyo doesn't have to".
+
+> I like `karo` a lot so let's go with that.  Depending on the kanji it can mean either the assistant or a furnace / boiler which also seems appropriate.
