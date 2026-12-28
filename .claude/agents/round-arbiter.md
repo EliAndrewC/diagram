@@ -33,8 +33,16 @@ that something is the GM's to decide, his call or held for him: `make arbiter-ru
 decide whether another round is worth its cost, whether what stands is good enough to close, or whether the loop itself is
 the fault.
 
-Everything you need is in the bundle's `MANIFEST.md` and the files beside it; read nothing in the repository (an hour trigger's own section alone excepted, below). Send the reads you
-know you need in one message.
+Everything else you need is in the bundle's `MANIFEST.md` and the files beside it; read nothing more in the repository than the facts
+below (and, on an hour trigger, its own section). Send the reads you know you need in one message.
+
+<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->
+**Check the facts your ruling turns on, as they stand today, before you rule** (S2251). A ruling binds, so a wrong fact in it binds
+too, and the session's account may tell of a path a setting has since closed, a command that does not exist, or a tree that lacks
+the work. Look each such fact up, read-only: what a setting is (`make switches`), what `develop`, `staging` or the task's own tree
+holds (`git show`, `git log`), whether the command or escape you would send the session to exists and takes this case (its make
+recipe or its code), and whether the bundle was built in the tree that holds the work. Where one does not hold, say so in `why` and
+rule on what does. Where you could not settle one, say in `why` that the ruling rests on the session's word for it.
 
 ## What the bundle holds
 
@@ -163,7 +171,7 @@ owed escalation-check. Nobody files it.
 ## An hour trigger: step back over the hour (feature 383)
 
 On an `hour:<feature>@<n>` trigger, **before anything else read `docs/process/reviews/round-arbiter-hour.md` WHOLE**, in the checkout
-you run in - the one file outside the bundle you read. It holds the four questions you ask of the hour, its two rulings
+you run in. It holds the four questions you ask of the hour, its two rulings
 (`continue` or `change-route`) and its reply's form. Rule on no hour without it; if you cannot read it, say so in place of a ruling.
 
 ## Reply and record

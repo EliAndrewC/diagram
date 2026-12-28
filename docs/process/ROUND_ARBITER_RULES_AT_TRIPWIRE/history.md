@@ -42,35 +42,6 @@
 - **Taken**: `quote_fix_held`, one trigger for every footnote of the page flagged `HOLD_AT` rounds running.
 - **Reopens**: a page ruled twice in one round.
 
-## A unit's round count: per feature, or following the unit (2026-11-25, 451 T227, T248)
-
-- **Weighed**: the count kept per active feature and restarted at any later batch, against following the unit and restarting
-  only where its subject moved upstream, after record-format on 0097 ran four times across features on 2026-11-24 with no
-  tripwire and its rounds spanned two batches ten `origin/main` moves apart (451 T227's and T248's lines).
-- **Taken**: both (`round_capped`), for the reasons why.md gives; commits 358de4441d and f2d1bb9cb8. They change the record checks
-  alone; a review check's two rounds stay counted within a feature. T248 narrows how the round arbiter's ruling on
-  `round:modal-depiction|modal:hamlet/woodland-commons@3` was built (`specs/374-match-the-research-continued/arbiter.jsonl`): a
-  fresh count for a change no earlier round saw. T227 carries out no ruling; it mended a count lost when the active feature changed.
-- **Reopens**: a third round on one unit with no trigger.
-
-## The lane's own red (2026-11-27, 461 T17)
-
-- **Weighed**: the red-gate trigger for every run, against leaving the landing lane's own runs to the lane, the lane's tree
-  and an open batch, or its runner, telling them apart so a variable set by hand changes nothing (461 T17's line).
-- **Taken**: the lane's runs left to the lane (`red_gate_held`); commit 9dfdb30bcd. The ground is 461's plan D6, step 4, under its
-  FR-008, that no existing check is dropped: inside the lane the tripwire is kept, keyed by task, and fires at a task's second red.
-- **Reopens**: a by-hand landing that passes as the lane's.
-
-## The reversal read: the whole log, or a screen and an index (2026-11-27, 451 T383, T392, T443, T458, T459)
-
-- **Weighed**: reading the feature's whole event log on every Edit (78.3 ms of a pool tree's 89.8 ms Edit hook, 451 T392's
-  line), against a screen of each line before its parse (451 T383, T458), a chunked read and a derived index the reader keeps.
-- **Taken**: both, `CHUNK`, `WINDOW` and `STALE` GUESSes from the 2026-11-27 measurement; `SWEEP_AGE` an hour, a GUESS
-  from 451 T459's line set far past that measurement's 12 ms rebuild, the longest a live writer's file stands; no rule's
-  behavior changed; commits 1e57f6cae2 and d7d9ae77fe.
-- **Measurements**: the read priced by chunk and by index (`measurements.jsonl` line 2).
-- **Reopens**: a missed put-back, or the Edit hook back near 451 T392's 78.3 ms.
-
 ## An ended builder's put-backs (2026-12-09, 477 T278, T312)
 
 - **Weighed**: a builder's reversal rows left for a ruling no one asks, against swept at its own hand-in and, for one that ended
@@ -251,3 +222,13 @@
 - **Taken**: `cascade_tripped` counts a dispatch every guard let through, marked by a write kept until then, as 477 T566 did for a review's
   round; the row itself is still written at the decision, under the lock a wave's checks share. A check's bundle is ruled on first.
 - **Reopens**: a loop of checks that ran and tripped no cascade because their rows were never marked.
+
+## A ruling's facts: the session's word, or looked up (2026-12-28, S2251)
+
+- **Weighed**: a first attempt at this trouble (RN-054): the facts a question states taken as given, against each that the ruling turns
+  on looked up first. Of 771 rulings in 30 days, 7 beside RN-054's rested on a fact that did not hold, a floor
+  (`measurements/2026-12-28/s2251-stated-facts/results.md`).
+- **Rejected**: the session made to prove its facts in the question: it is the one that believes the old path.
+- **Taken**: `ruling_binds`, its words unchanged: the arbiter's file has it look those facts up in the settings, the branches and the
+  commands, the one leave it has to read outside its bundle beside the hour's section.
+- **Reopens**: a ruling given since that a later one takes back over a fact a look would have shown.

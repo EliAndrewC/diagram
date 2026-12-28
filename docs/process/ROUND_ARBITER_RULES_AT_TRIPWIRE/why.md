@@ -95,6 +95,8 @@ on the bath bullet's return (`F375/spec.md`, its table of loops measured and SC-
   batch would take in rounds that queue is ruling. Their hold ends with the queue's own ruling, or with the queue. A capped round's
   `accept` names the reviewer `upheld` or `overturned`, as reviewer calibration counts. The escape exists because Claude Code can
   miss an agent file added mid-session; it does not pass a ruling the agent could give.
+  Because a ruling binds, the arbiter looks up the facts it turns on before it rules: of 771 rulings in the 30 days to 2026-12-28, at
+  least 8 rested on a setting, a branch or a command that was not as the session or the bundle had it.
 - **`asked_first`: the arbiter before the GM.** A session about to stop and ask the GM how the process should go asks the arbiter
   first; a question of what he wants built is still his. On an ask, `continue` means go on as the question proposed, `accept` that
   what was asked about stands, waived, and `process-fault` that the process is wrong and its `tooling_fix` is owed. The ruling stays

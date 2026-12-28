@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->"
     },
     {
+      "file": ".claude/agents/round-arbiter.md",
+      "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds -->"
+    },
+    {
       "file": ".claude/agents/spec-cycle.md",
       "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped -->"
     },
@@ -333,6 +337,7 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/ident.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/IDLE_SESSION_RUNS_TESTS/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
     "docs/process/LANE_CARRIED_PAST_A_STICK/refs.json",
@@ -492,6 +497,10 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "S2251"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "375 T16"
     },
     {
@@ -500,27 +509,7 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "451 T227"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "451 T383"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "451 T392"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "451 T459"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "451 T482"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "461 T17"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -681,6 +670,26 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
       "name": "449 T302"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
+      "name": "451 T227"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
+      "name": "451 T383"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
+      "name": "451 T392"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
+      "name": "451 T459"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
+      "name": "461 T17"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -1032,6 +1041,10 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "S2251"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "477 T726"
     },
     {
@@ -1121,6 +1134,18 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t458-spell.py",
       "name": "451 T458"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2251-stated-facts/results.md",
+      "name": ".claude/agents/round-arbiter.md"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2251-stated-facts/results.md",
+      "name": "S2251"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2251-stated-facts/rulings.sh",
+      "name": "S2251"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/CLAUDE.md",
