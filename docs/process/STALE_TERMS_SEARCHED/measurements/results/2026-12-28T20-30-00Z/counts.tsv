@@ -1,0 +1,17 @@
+kind	what	count
+refusals	blocked/stale-terms rows, 2026-11-28 to 2026-12-28	67
+refusals	with an earlier dispatch in the log to compare with	66
+refusals	rebuilt with a candidate	58
+refusals	rebuilt with none (work not committed at the time)	8
+candidates	of the 58	968
+candidates	of the 58, a criterion left behind	30
+mended	refusals after which a named line was mended before the next dispatch	4
+mended	of these, naming a criterion	4
+seconds	median from a refusal to the feature's next dispatch	11
+refuse on	any candidate (as built)	58
+refuse on	any candidate, records and archives not searched	58
+refuse on	a change made in the spec's own files, or a criterion	36
+refuse on	an old value within 40 characters of its subject, or a criterion	54
+refuse on	an old value within 15 characters of its subject, or a criterion	47
+refuse on	an old value that is a number, or a criterion	39
+refuse on	a criterion alone (taken)	19

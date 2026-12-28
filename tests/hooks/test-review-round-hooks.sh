@@ -183,26 +183,37 @@ out=$(agent settlement-review "look at specs/open/features/301-fixture")
 
 # GUARD_EDIT_OK: feature 253 - new cases for the operation the guard gained (the old value is looked for before
 # a later round is spent); no existing case changes.
-echo "10. a value changed and its OLD value still stands beside its subject: the round is refused before it is spent"
+echo "10. a criterion left behind its rewritten requirement: the round is refused before it is spent; a dropped word alone is told"
 # Asserts LATER_ROUND_READS_DIFF.spent_when_sent.
 # Asserts STALE_TERMS_SEARCHED.searched_before_sent.
 # Asserts STALE_TERMS_SEARCHED.reason_passes.
 # GUARD_EDIT_OK: feature 253 - the fixture spec ends in its Review history, which the search rightly skips, so
 # the new lines open a section of their own.
-printf '\n## More requirements\n\n| `gizmo` | sonnet | high |\n\n**FR-009** `gizmo` runs on Sonnet at high effort.\n' >> "$FIX/specs/open/features/301-fixture/spec.md"
+printf '\n## More requirements\n\n| `gizmo` | sonnet | high |\n\n**FR-009** `gizmo` runs on Sonnet at high effort.\n\n**SC-009** (FR-009) a run at high effort is seen.\n' >> "$FIX/specs/open/features/301-fixture/spec.md"
 out=$(agent spec-fidelity "MODE 3 of specs/open/features/301-fixture")
 [ "$(rc)" -eq 0 ] && ok "lines only ADDED carry no old value: the round goes through (and the snapshot now holds them)" || no "an append was refused" "(rc=$(rc))"
 sed -i 's/| `gizmo` | sonnet | high |/| `gizmo` | opus | high |/' "$FIX/specs/open/features/301-fixture/spec.md"
+# GUARD_EDIT_OK: S1430 - a dropped word alone no longer refuses, so this case tells it and the refusal's own case is a criterion
+# A builder's tree asks develop's kept gate, which may be older than the guard here, so a stand-in gives the search's answers: the number
+# of candidates and of criteria, then the list. The search's own tests hold that it prints them so (stale_terms/tests.rs).
+answers() { mkdir -p "$T/$1/tool"; printf '#!/bin/bash\nprintf "%%s\\n" "%s" "%s"\n' "$2" "$3" | tee "$T/$1/tool/l7r-gate" > "$T/$1/tool/l7r-gate-rest"; chmod +x "$T/$1/tool/"*; }
+answers told "1 0" "spec.md:9 gizmo still with sonnet"
+answers held "1 1" "spec.md:11 SC-009 cites FR-009"
+out=$(L7R_GATE_TARGET="$T/told" L7R_GATE_CARGO=/bin/false agent spec-fidelity "MODE 3 of specs/open/features/301-fixture")
+said=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.additionalContext')
+[ "$(rc)" -eq 0 ] && [[ $said == *"has 1 line(s) that may still carry an old value"*"make stale-terms F=301 AGAINST="* ]] && ok "the table moved to opus and FR-009 still says Sonnet: the round goes out and is told" || no "a dropped word was not told" "(rc=$(rc) ${said:0:200})"
+logged mode-3-preamble-stale-told && ok "...recorded under a word of its own" || no "the told round was not recorded"
+sed -i 's/runs on Sonnet at high effort/runs on Opus at low effort/' "$FIX/specs/open/features/301-fixture/spec.md"
 before=$(state 301-fixture)
-out=$(agent spec-fidelity "MODE 3 of specs/open/features/301-fixture")
-[ "$(rc)" -eq 2 ] && [ -z "$out" ] && ok "the table moved to opus and FR-009 still says Sonnet: the dispatch is REFUSED" || no "a stale value was dispatched to a reviewer" "(rc=$(rc))"
-grep -q 'spec.md:[0-9]' "$T/err" && grep -q 'gizmo' "$T/err" && grep -qi 'sonnet' "$T/err" && ok "...naming the line, the subject and the old value" || no "the refusal does not name the candidate"
+out=$(L7R_GATE_TARGET="$T/held" L7R_GATE_CARGO=/bin/false agent spec-fidelity "MODE 3 of specs/open/features/301-fixture")
+[ "$(rc)" -eq 2 ] && [ -z "$out" ] && ok "FR-009 is rewritten and SC-009 still says high effort: the dispatch is REFUSED" || no "a criterion left behind was dispatched to a reviewer" "(rc=$(rc))"
+grep -q 'spec.md:[0-9]' "$T/err" && grep -q 'SC-009' "$T/err" && grep -q 'FR-009' "$T/err" && ok "...naming the line, the criterion and the requirement" || no "the refusal does not name the candidate"
 grep -q 'STALE_TERMS_OK' "$T/err" && grep -q 'then dispatch again' "$T/err" && ok "...and both ways on" || no "the refusal does not say what to do"
-[ "$(state 301-fixture)" = "$before" ] && grep -q 'sonnet | high' "$FIX/.git/review-round/301-fixture/snapshot/spec.md" && ok "...with no round counted and the snapshot unmoved" || no "a refused dispatch moved the state"
+[ "$(state 301-fixture)" = "$before" ] && grep -q 'Sonnet at high' "$FIX/.git/review-round/301-fixture/snapshot/spec.md" && ok "...with no round counted and the snapshot unmoved" || no "a refused dispatch moved the state"
 logged stale-terms && ok "...recorded blocked/stale-terms" || no "stale-terms not recorded"
 out=$(agent spec-fidelity 'MODE 3 of specs/open/features/301-fixture STALE_TERMS_OK')
 [ "$(rc)" -eq 2 ] && ok "a bare STALE_TERMS_OK is refused" || no "a bare token was allowed"
-out=$(agent spec-fidelity 'MODE 3 of specs/open/features/301-fixture STALE_TERMS_OK="FR-009 describes the proposal, not the landing"')
+out=$(agent spec-fidelity 'MODE 3 of specs/open/features/301-fixture STALE_TERMS_OK="SC-009 measures the proposal, not the landing"')
 [ "$(rc)" -eq 0 ] && [ "$(printf '%s' "$out" | type_of 2>/dev/null)" = "spec-fidelity-verify" ] && ok "with a reason the round is rewritten and routed as ever" || no "the escape did not pass" "(rc=$(rc))"
 logged mode-3-preamble-stale-ok && ok "...and the escape is recorded with its reason" || no "the escape was not recorded"
 out=$(agent spec-fidelity "MODE 3 of specs/open/features/301-fixture")

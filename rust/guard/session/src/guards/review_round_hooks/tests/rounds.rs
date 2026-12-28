@@ -453,7 +453,7 @@ fn a_full_reading_is_searched_for_old_values_first() {
     // Asserts STALE_TERMS_SEARCHED.searched_before_sent.
     // Asserts STALE_TERMS_SEARCHED.reason_passes.
     let d = world("full-stale");
-    let c = ctx(&d, "2\nthe rendered lines", NO_ACTIVE);
+    let c = ctx(&d, "2 1\nthe rendered lines", NO_ACTIVE);
     // Nothing stands to compare a first reading with, so it is not searched.
     assert_eq!(spec(FULL, &d, &c).rule, "review-round-ok");
     let o = spec(FULL, &d, &c);

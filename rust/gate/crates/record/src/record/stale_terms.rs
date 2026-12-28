@@ -30,6 +30,7 @@ const SKIP_NAMES: &[&str] = &[
     "measurements.json",
 ];
 const SKIP_DIR: &str = "measure";
+const ARCHIVE_DIR: &str = "archive";
 const COMMON: &str = "the and for that this with from are was were has have had not but its their they them then than into onto over each when where which while will would should could may must can one two all any more most some such only also both here there what how why who does did done being been same other after before under between against about";
 
 fn compiled(p: &str) -> Regex {
@@ -271,13 +272,19 @@ fn written_over(
 }
 
 // A file no candidate may come from: a skipped name or a skipped directory.
+//
+// A log only added to and the archive of what is done say what was so when they were written. They gave 223 of the 968 candidates of
+// 58 refusals rebuilt on 2026-12-28, none of them mended.
 // PROCESS: STALE_TERMS_SEARCHED.records_not_searched
 fn skipped(name: &str) -> bool {
     let path = Path::new(name);
     let last = path.file_name().unwrap_or_default().to_string_lossy();
     SKIP_NAMES.contains(&last.as_ref())
-        // a plan review's archived parts, its reviewers' own text
-        || name.contains("archive/plan-review/")
+        || last.ends_with(".jsonl")
+        || matches!(last.as_ref(), "plan-done.md" | "tasks-done.md")
+        || path
+            .parent()
+            .is_some_and(|p| p.iter().any(|c| c == ARCHIVE_DIR))
         // a split request's parts, skipped as request.md is
         || path.parent().is_some_and(|p| p.ends_with("request"))
         || path
@@ -584,9 +591,10 @@ fn read_ref(clone: &Path, reference: &str, feature: &str) -> Files {
     out
 }
 
+// The criteria come first: the guard refuses on them alone, and its refusal shows only the first few.
 fn all_found(old: &Files, new: &Files) -> Vec<Candidate> {
-    let mut found = stale_candidates(old, new);
-    found.extend(criteria_left_behind(old, new));
+    let mut found = criteria_left_behind(old, new);
+    found.extend(stale_candidates(old, new));
     found
 }
 
@@ -652,8 +660,8 @@ pub fn cli(args: &[String]) -> Reply {
     )
 }
 
-// `record stale-dirs <old dir> <new dir> [<rest>]`: what the review-round guard asks. It prints the count and then the candidates
-// as [`render`] shows them with `rest`, or nothing where there is none.
+// `record stale-dirs <old dir> <new dir> [<rest>]`: what the review-round guard asks. It prints `<candidates> <criteria among
+// them>` and then the candidates as [`render`] shows them with `rest`, or nothing where there is none.
 // PROCESS: STALE_TERMS_SEARCHED.searched_before_sent
 pub fn dirs_cli(args: &[String]) -> Reply {
     let (old, new, rest) = match args {
@@ -665,7 +673,8 @@ pub fn dirs_cli(args: &[String]) -> Reply {
     let out = if found.is_empty() {
         String::new()
     } else {
-        format!("{}\n{}\n", found.len(), render(&found, rest))
+        let criteria = found.iter().filter(|c| c.criterion).count();
+        format!("{} {criteria}\n{}\n", found.len(), render(&found, rest))
     };
     reply(out, String::new(), 0)
 }

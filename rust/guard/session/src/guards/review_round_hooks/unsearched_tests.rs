@@ -1,4 +1,4 @@
-// A later round whose old-value search did not run: the round goes out, and its dispatch says so.
+// A later round whose old-value search did not run, or named no criterion: the round goes out, and its dispatch says so.
 
 use std::path::Path;
 
@@ -48,6 +48,7 @@ fn a_search_that_failed_is_said_in_the_dispatch() {
         ),
         ((1, "2\nhalf a list", ""), "it ended with exit 1)"),
         ((0, "no count", ""), "its answer could not be read"),
+        ((0, "2\nno criteria counted", ""), "could not be read"),
         ((3, "", long.as_str()), "exit 3: xxx"),
     ];
     for ((code, out, err), why) in cases {
@@ -103,4 +104,26 @@ fn a_full_reading_that_was_not_searched_is_told_so() {
     let o = spec(full, &d, &searching(&d, &said));
     assert_eq!((o.event, o.rule.as_str()), ("escaped", "review-round-ok"));
     assert!(notices(&o).contains("NOT searched") && o.detail.contains("unsearched: "));
+}
+
+// Catches a round held for lines that hold a dropped word alone (62 refusals, 58 answered by the escape), and one let go with nothing said.
+#[test]
+fn dropped_words_alone_let_the_round_go_and_are_told() {
+    // Asserts STALE_TERMS_SEARCHED.searched_before_sent.
+    let d = world("told");
+    let said = Said {
+        code: 0,
+        out: "3 0\nthe rendered lines".to_owned(),
+        err: String::new(),
+    };
+    let c = searching(&d, &said);
+    spec("MODE 2 of specs/open/features/301-x", &d, &c);
+    let o = spec("MODE 3 of specs/open/features/301-x", &d, &c);
+    assert_eq!(
+        (o.event, o.rule.as_str()),
+        ("rewrote", "mode-3-preamble-stale-told")
+    );
+    let told = notices(&o);
+    assert!(told.contains("has 3 line(s) that may still carry an old value. The round goes out. List them: make stale-terms F=301 AGAINST=<"), "{told}");
+    assert!(o.detail.contains("told: 3 candidate(s)"), "{}", o.detail);
 }

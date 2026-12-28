@@ -441,7 +441,7 @@ fn an_old_value_refuses_the_round_before_it_is_spent() {
     // Asserts STALE_TERMS_SEARCHED.searched_before_sent.
     // Asserts STALE_TERMS_SEARCHED.reason_passes.
     let d = world("stale");
-    let c = ctx(&d, "2\nthe rendered lines", NO_ACTIVE);
+    let c = ctx(&d, "2 1\nthe rendered lines", NO_ACTIVE);
     spec("MODE 2 of specs/open/features/301-x", &d, &c);
     let o = spec("MODE 3 of specs/open/features/301-x", &d, &c);
     assert_eq!(o.rule, "stale-terms");

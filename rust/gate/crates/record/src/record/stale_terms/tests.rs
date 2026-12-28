@@ -63,7 +63,16 @@ fn skipped_files_and_history_and_verify_notes_keep_their_old_values() {
     assert!(watched_lines("request.md", "x\n").is_empty());
     assert!(watched_lines("request/01-the-question.md", "x\n").is_empty());
     assert!(watched_lines("measure/a.md", "x\n").is_empty());
-    assert!(watched_lines("archive/plan-review/001-T1-T2.json", "x\n").is_empty());
+    for record in [
+        "archive/plan-review/001-T1-T2.json",
+        "archive/tasks-done/001.md",
+        "arbiter.jsonl",
+        "plan-done.md",
+        "tasks-done.md",
+    ] {
+        assert!(watched_lines(record, "x\n").is_empty(), "{record}");
+    }
+    assert_eq!(watched_lines("archive-notes.md", "x\n").len(), 1);
     let text = "a\n## Review history\nb\n## Next\nc\n      verify: d\n";
     assert_eq!(
         watched_lines("s.md", text)
@@ -371,10 +380,17 @@ fn the_guards_question_gives_the_count_and_the_report_or_nothing() {
     );
     let got = dirs_cli(&words(&[&old, &new]));
     assert!(
-        got.stdout.starts_with("1\nstale-terms: 1 candidate(s)"),
+        got.stdout.starts_with("1 0\nstale-terms: 1 candidate(s)"),
         "{}",
         got.stdout
     );
+    // The guard refuses on a criterion alone, so it is counted apart and shown before the lines that hold a dropped word.
+    let spec = |rule: &str| format!("- **FR-001** {rule}\n- **SC-001** (FR-001) it holds.\n");
+    write(&root, "old/spec.md", spec("one.").as_bytes());
+    write(&root, "new/spec.md", spec("two.").as_bytes());
+    let got = dirs_cli(&words(&[&old, &new])).stdout;
+    assert!(got.starts_with("2 1\n"), "{got}");
+    assert!(got.find("SC-001") < got.find("keep `tier`"), "{got}");
     assert_eq!(dirs_cli(&words(&[&new, &new])).stdout, "");
     assert_eq!(dirs_cli(&[]).code, 2);
 }
@@ -412,7 +428,7 @@ fn the_guards_report_shows_a_few_candidates_and_the_command_for_the_rest() {
     );
     assert!(dirs_cli(&words(&[&old, &new, "make stale-terms F=451"]))
         .stdout
-        .starts_with("1\n"));
+        .starts_with("1 0\n"));
 }
 
 // A plain word names its subject only as a code span. The lines are a real amendment's, whose changed line named `end` in a span:
@@ -432,12 +448,12 @@ const CONTRACT: &str = "| FR-007 | `static_runs_hooks` (new guard), PreToolUse B
 fn a_plain_word_subject_is_named_only_as_its_code_span_and_the_real_catch_stands() {
     let old = files(&[
         ("plan.md", LANDING_OLD),
-        ("plan-done.md", HISTORY),
+        ("plan/01-t1.md", HISTORY),
         ("contracts/refusals.md", CONTRACT),
     ]);
     let new = files(&[
         ("plan.md", LANDING_NEW),
-        ("plan-done.md", HISTORY),
+        ("plan/01-t1.md", HISTORY),
         ("contracts/refusals.md", CONTRACT),
     ]);
     let found = stale_candidates(&old, &new);
@@ -554,7 +570,7 @@ fn a_word_re_wrapped_onto_the_next_line_is_no_old_value_and_the_real_catches_sta
     let unchanged = [
         ("contracts/refusals.md", CONTRACT),
         ("tasks.md", "- T12 before T13 (one guard). T13 and T14 after T03 (the line's `task`) and T06 (the landing's `end` line naming its tasks, D5), T14\n"),
-        ("plan-done.md", "    T18's) and `landed`. THE PUSH IS THE LANDING (the plan review's T06-stop-after-push): the `end` is written the moment the push\n"),
+        ("plan/01-t1.md", "    T18's) and `landed`. THE PUSH IS THE LANDING (the plan review's T06-stop-after-push): the `end` is written the moment the push\n"),
         ("quickstart.md", "- `make land F=<n> T=\"T1,T2\" NOTE=...`: both tasks land.\n"),
     ];
     let with = |plan: String| {

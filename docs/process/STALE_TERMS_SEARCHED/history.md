@@ -134,3 +134,22 @@
 - **Rejected**: the old lines joined into one: 462 lines more, a term of one beside a word dropped from another. Only the old line that
   shares most words: 112 lines lost. Only a term itself kept in place: 412 lost.
 - **Reopens**: refusals whose every candidate comes from a passage of another length, all false.
+
+## Only a criterion left behind refuses (2026-12-28, S1430)
+
+- **Weighed**: a further attempt after 451 T54 and 451 T73, not enough because each cut the lines named and hardly the refusals, one false
+  line being enough to refuse. What the search reads, and whether it still refuses, on a replay of the 67 refusals since 2026-11-28 (the 62 of the task and
+  five after it). 66 had an earlier dispatch to compare with, and 58 were rebuilt with a candidate, 968 in all.
+- **Measurements**: the past refusals rebuilt from git, and each way of refusing priced on them.
+  - `measurements/results/2026-12-28T20-30-00Z/` - after four refusals a line was mended before the next dispatch: 463 on 11-28, 496 on
+    12-18, 495 on 12-19 and 531 on 12-27. All four named a criterion left behind. In 531's the line mended held a dropped word, and its
+    criterion was right as it stood, so there the criterion carried the refusal by chance. Of the 58, 19 named a criterion; after none of
+    the other 39 was a line mended. The next dispatch came a median of 11 seconds after a refusal: the lines had been read before it.
+- **Taken**: `searched_before_sent` refuses on a criterion alone, 19 of the 58, and tells a round of the other lines. This departs from
+  253's FR-002, by which any candidate refused. `records_not_searched` takes the `.jsonl` logs, the archive and the done files, which
+  held 223 of the 968 candidates and none that was mended.
+- **Rejected**: narrowing the files alone, since all 58 are then still refused; only the changes made in the spec, which loses 531's
+  mended line; only old values within 15 characters of the subject, which still refuses 47; only a
+  criterion whose requirement was rewritten by much, since the mended ones gained 3 to 65 words and the others 3 to 356; no refusal at all, which loses the four.
+- **Reopens**: a later round spent on an old value its dispatch had told of; or, of 20 refusals on a criterion, fewer than 2 after which
+  a line is mended (a GUESS).

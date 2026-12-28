@@ -1,10 +1,12 @@
 A later review round costs nearly what a first reading does, and much of what it finds is text the session left saying the old thing. A
 search finds that text for no model tokens. So it runs before the round is spent, where the dispatch is made.
 
-- `searched_before_sent` refuses, so that the lines are mended before the round is spent. Whether a
+- `searched_before_sent` refuses, so that the lines are mended before the round is spent. It refuses on a criterion alone, since the four
+  refusals of 66 after which a line was mended all named one, and no line was mended after a refusal on dropped words alone: the drafter has
+  run the search by hand and read those lines already. Such a round is told of them, so that a stale one can still be mended. Whether a
   candidate is stale only the session can say. It holds the rounds the guard rewrites: a first reading has nothing to compare, and a
-  plan review or an exception check is not a round of the spec. The refusal shows two candidates (`GUARD_MESSAGE_TERSE`'s
-  cap, a GUESS) and names the command for the rest.
+  plan review or an exception check is not a round of the spec. The refusal shows two candidates, criteria first (`GUARD_MESSAGE_TERSE`'s
+  cap, a GUESS), and names the command for the rest.
   - A search that fails is said and holds nothing: a broken binary would else hold the later rounds of features that carry no old value. The
     notice names a commit to compare with, since the dispatch that went out replaced the snapshot.
   - A full reading asked with `REVIEW_ROUND_OK` is searched too, since that escape opens the rewrite alone.
@@ -34,7 +36,7 @@ search finds that text for no model tokens. So it runs before the round is spent
     in it stood on, or, keeping none, from those written over where it stands. A line put in between kept words came from none.
     A line only moved past another may therefore be named.
 - `records_not_searched` lists what keeps an old value rightly: the GM's own words, a history of what used to be, a dated note, recorded
-  figures and verdicts, a harness's code, and research, whose tables keep the value that was tested. All else is searched, so that a kind
+  figures and verdicts, a log only added to, the archive of what is done, a harness's code, and research, whose tables keep the value that was tested. All else is searched, so that a kind
   of file nobody foresaw is not passed over, except a file of 1,000,000 bytes or more. No source explains that limit.
 - `reason_passes` is for candidates that are right as they stand, such as a line describing the proposal and not the outcome. It opens this
   search alone, for the one dispatch, and its reason is recorded. The reason is two words and eight characters or more, the floor
