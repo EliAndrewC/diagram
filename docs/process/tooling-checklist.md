@@ -67,7 +67,7 @@ thing, one answer serves both: write it once and name it in the other (`as quest
 
 ## 2. Is this a further attempt at something tried before?
 
-- **SETTLED BY**: the entries that `make plan-section` prints as tried before at the rule, opened before the approach is chosen, and each
+- **SETTLED BY**: the entries that `make plan-section` prints as tried before at the rule, read before the approach is chosen, and each
   that tried to mend the same trouble named by its task or date. None is an answer, with the command that showed it. A fix made by hand has no
   task to print them for: `make rule-history RULE=<IDENT>.<rule>`.
 - The same trouble means that what is complained of now is what the earlier work set out to mend, whatever its means. A trouble that the earlier
@@ -81,9 +81,11 @@ thing, one answer serves both: write it once and name it in the other (`as quest
 
 ## 3. Why was each earlier attempt not enough, and what in this work mends that?
 
-- **SETTLED BY**: for the latest attempt, and each earlier one whose reason differs, one reason in these words, with what shows it: a plain bug;
-  the rule was too loose; nothing enforced the rule; the wrong checklist was used; a question was missing; a reviewer did not see it; or
-  `other: ` with your own. Beside each, what this work brings against it, from the table in `docs/process/tooling-checklist.md`. A first attempt says so.
+- **SETTLED BY**: for the latest attempt, and each earlier one whose reason differs, one reason in these words, with what shows it, and what this work
+  brings against it, here in brackets: a plain bug (the test that would have caught it); the rule was too loose (the rule reworded on its card);
+  nothing enforced the rule (a tool, or else a question or a reviewer's criterion); the wrong checklist was used (what let it be picked, mended);
+  a question was missing (the question, on its list); a reviewer did not see it (the criterion or the bundle that would have shown it); or
+  `other: ` with your own. A first attempt says so.
 - After two attempts or more, also **the cause under them all**, in one sentence opening "The cause:": what gives rise to the trouble, never how
   it shows. Say whether this work takes that cause away or leaves it standing. Work that changes only how it shows leaves it standing, and then
   the cause is mended first, here or in an open task named.

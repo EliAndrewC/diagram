@@ -122,6 +122,14 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/left_out.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
@@ -464,6 +472,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md"
     },
     {
@@ -561,6 +573,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2474"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2550"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -1168,6 +1184,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2550"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "529 T05"
     },
     {
@@ -1197,6 +1217,22 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2304-decide/results.md",
       "name": "S2304"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2550-process-pages/own.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2550-process-pages/own.py",
+      "name": "S2550"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2550-process-pages/results.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2550-process-pages/results.md",
+      "name": "S2550"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/CLAUDE.md",
@@ -2615,6 +2651,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change/earlier/tests.rs",

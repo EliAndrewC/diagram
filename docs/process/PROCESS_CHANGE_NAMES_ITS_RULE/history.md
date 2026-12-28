@@ -124,3 +124,18 @@
 - **Rejected**: a row for the command as a step of its own: refused by its reader, `BUILDER_STEP_WEIGHED`'s entry of S2454.
 - **Rejected**: a task with no rule yet asked for one there: 529 T12 took that out.
 - **Reopens**: builders still running `make rule-history` 50 times a day or more, or an attempt shown at the start and still left out at the review.
+
+## What a change needs of its decision's pages is shown whole (2026-12-28, S2550, `earlier_attempts_printed`)
+
+- **Weighed**: a further attempt after S2474, not enough because other: it showed each entry's heading and told its builder to open the entry, and
+  said nothing of the rule's words or the trigger's form. **The cause**: a page that names a place and not what stands there sends its reader to the
+  whole file. Of 347 builders whose task named a rule, 296 opened its card, history or `ident.json`, or ran `make rule-history`: 5.5 M of price a day.
+- **Weighed**: 529 T12 kept the attempts from a builder for the cost of a command. 529 T03 (the reviewer's reading) and S2066: other troubles.
+- **Taken**: the card's words, the entries that name the rule whole, and the trigger's form. Question 3 says itself what mends each reason, for which 177
+  calls opened the checklist.
+- **Rejected**: every entry whole: one that only shares a note or a task is mostly of another trouble. It stands by its heading.
+- **Rejected**: a real trigger as the example: some hold a figure that the hand-in now refuses.
+- **Weighed**: what it costs. It adds some 1.5 M a day to what `make plan-section` prints, so 4.0 M at most is saved, not the 26 M (GUESS) of the task's title:
+  most of what builders open under `docs/process/` belongs to no rule their task names.
+- **Measurements**: `measurements/2026-12-28/s2550-process-pages/results.md`.
+- **Reopens**: builders who open their rule's own pages as often as before, or an entry shown by its heading that its builder needed whole.

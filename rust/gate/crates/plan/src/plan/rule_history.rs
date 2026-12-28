@@ -45,7 +45,7 @@ static DATE: LazyLock<Regex> = LazyLock::new(|| {
     l7r_text::regex::build(r"\b20\d\d-\d\d-\d\d\b").unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// One entry of a decision's history: its decision, where it stands, its heading, its text whole on one line, its `Reopens` lines, the last
+// One entry of a decision's history: its decision, where it stands, its heading, its text whole, its `Reopens` lines, the last
 // day its heading gives ("" where it gives none), and the reviewer notes and tasks its heading names, which are those it came from.
 struct Entry {
     ident: String,
@@ -98,6 +98,14 @@ impl Entry {
     }
 }
 
+// What `make plan-section` shows of one rule: its words as its card has them, "" for one on no card; its entries to read first, those that
+// name it whole as far as there was room and the rest by their headings; and how many others its decision holds.
+pub(super) struct Shown {
+    pub words: String,
+    pub first: Vec<String>,
+    pub others: usize,
+}
+
 // The tasks `text` names, `477 T486` or `S1509`.
 fn tasks(text: &str) -> BTreeSet<String> {
     let all = histories::ids(text).into_iter();
@@ -120,8 +128,8 @@ fn entries(ident: &str, at: &str, text: &str) -> Vec<Entry> {
             continue;
         };
         let words = line.trim();
-        entry.text.push(' ');
-        entry.text.push_str(words);
+        entry.text.push('\n');
+        entry.text.push_str(line.trim_end());
         if let Some(case) = words.strip_prefix("- **Reopens**:") {
             entry.reopens.push(case.trim().to_owned());
             open = true;
@@ -235,19 +243,40 @@ fn parted<'e>(
     (first, near)
 }
 
-// The entries to read first for the rule, as they are printed, and how many others its decision holds, the entry of the task `own` left out;
-// None where the tree holds no decisions.
+// One entry with all its words, so that nobody opens its file for them.
+fn whole_entry(e: &Entry) -> String {
+    let body = e.text.strip_prefix(&e.heading).unwrap_or_default().trim();
+    format!("- {}: {} [whole] {}\n{body}\n", e.ident, e.heading, e.at)
+}
+
+// What is shown of the rule, the entry of the task `own` left out; None where the tree holds no decisions. The entries that name the rule are
+// given whole, the newest first, while `room`, in bytes, holds them; what they take is taken from it.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed
-pub(super) fn first(root: &Path, rule: (&str, &str), own: &str) -> Option<(Vec<String>, usize)> {
+pub(super) fn first(
+    root: &Path,
+    (ident, rule): (&str, &str),
+    own: &str,
+    room: &mut usize,
+) -> Option<Shown> {
     root.join(HOME).is_dir().then(|| {
         let entries = of_tree(root);
-        let (first, near) = parted(root, &entries, rule, &[]);
+        let (first, near) = parted(root, &entries, (ident, rule), &[]);
         let others = |e: &Entry| !e.sources.contains(own);
         let first = first.iter().filter(|(e, _)| others(e));
-        (
-            first.map(|(e, why)| printed(e, why)).collect(),
-            near.iter().filter(|(e, _)| others(e)).count(),
-        )
+        let first = first.map(|(e, why)| {
+            if !e.names(ident, rule) || e.text.len() > *room {
+                return printed(e, why);
+            }
+            *room -= e.text.len();
+            whole_entry(e)
+        });
+        let text = std::fs::read_to_string(root.join(card_path(ident))).unwrap_or_default();
+        let words = card(&text).into_iter().find(|(name, _)| name == rule);
+        Shown {
+            words: words.map(|(_, words)| words).unwrap_or_default(),
+            first: first.collect(),
+            others: near.iter().filter(|(e, _)| others(e)).count(),
+        }
     })
 }
 
