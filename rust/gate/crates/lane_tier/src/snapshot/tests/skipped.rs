@@ -19,7 +19,7 @@ struct Put {
 }
 
 fn put_on(tag: &str) -> Put {
-    let w = World::real(tag);
+    let w = World::new(tag);
     let from = w.tip(DEVELOP);
     w.hand_in("waits.txt");
     let fix = w.hand_in("fix.txt");
@@ -198,7 +198,7 @@ fn a_swap_lost_each_time_is_said_and_the_fix_stands() {
         made
     });
     p.built(&p.to, true);
-    crate::develop_fix::tests::rival(&p.w.root, [&beside[0], &beside[1]], usize::MAX);
+    l7r_gate_land_base::testkit::held::rival(DEVELOP, [&beside[0], &beside[1]], usize::MAX);
     p.asked(2, "broke\n");
     l7r_os::spawn::answering(None);
     assert_eq!(p.states(), ["owed", "stands"]);

@@ -1,4 +1,4 @@
-// The look at how rightly new tasks are typed, filed by the runner when it is due (`snapshot/look.rs`), on real `git`, the filing program
+// The look at how rightly new tasks are typed, filed by the runner when it is due (`snapshot/look.rs`), the filing program
 // a stand-in.
 
 use l7r_os::testkit::says;
@@ -31,7 +31,7 @@ fn task(w: &World, id: &str) {
 // Asserts TASK_IS_ITS_OWN_FILE.labels_looked_at.
 #[test]
 fn a_look_is_filed_once_when_enough_tasks_were_filed() {
-    let w = World::real("look-due");
+    let w = World::new("look-due");
     let filer = filer(&w);
     // no look on record: nothing is due
     batch(&w, 100.0, "rust/c/a.rs", "");
@@ -54,7 +54,7 @@ fn a_look_is_filed_once_when_enough_tasks_were_filed() {
 // Asserts TASK_IS_ITS_OWN_FILE.labels_looked_at.
 #[test]
 fn a_look_that_cannot_be_filed_is_said_once_a_day_and_tried_again() {
-    let w = World::real("look-refused");
+    let w = World::new("look-refused");
     let filer = filer(&w);
     batch(&w, 50.0, "rust/c/z.rs", "");
     looked(&w, &w.tip(STAGING));

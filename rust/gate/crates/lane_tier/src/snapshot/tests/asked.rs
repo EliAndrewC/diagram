@@ -1,5 +1,5 @@
 // A test that failed twice asked of `develop` while the run goes on, and run once more on the batch where `develop` passes it
-// (`snapshot/asked.rs`), on real `git`.
+// (`snapshot/asked.rs`).
 
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -108,8 +108,11 @@ fn stepped(w: &World, case: &Case, second: bool) -> Vec<String> {
         2
     };
     let asked = Mutex::new(());
-    let common = w.common.clone();
-    let there = |c: &str| second_tree(&common, c);
+    let (common, share) = (w.common.clone(), w.sharing());
+    let there = |c: &str| {
+        share();
+        second_tree(&common, c)
+    };
     let ask = |_: &Path, target: &str, attempt: &Path| {
         let _one = asked.lock().unwrap();
         by_name(target, attempt, case.develop)
@@ -157,7 +160,7 @@ fn at(w: &World, event: &str) -> usize {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop, RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_failure_whose_cause_is_gone_charges_nobody_and_the_batch_is_promoted() {
-    let w = World::real("asked-4001");
+    let w = World::new("asked-4001");
     let case = Case {
         tests: &["t::a", "t::b", "t::c"],
         develop: passes,
@@ -189,7 +192,7 @@ fn a_failure_whose_cause_is_gone_charges_nobody_and_the_batch_is_promoted() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
 #[test]
 fn without_a_second_tree_the_questions_are_asked_after_the_run() {
-    let w = World::real("asked-one-tree");
+    let w = World::new("asked-one-tree");
     let case = Case {
         tests: &["t::a"],
         develop: passes,
@@ -206,7 +209,7 @@ fn without_a_second_tree_the_questions_are_asked_after_the_run() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
 #[test]
 fn beside_a_failure_of_the_batch_s_own_only_that_one_is_searched_for() {
-    let w = World::real("asked-own");
+    let w = World::new("asked-own");
     let case = Case {
         tests: &["t::a", "t::b"],
         develop: passes,
@@ -228,7 +231,7 @@ fn beside_a_failure_of_the_batch_s_own_only_that_one_is_searched_for() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop, RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted.
 #[test]
 fn beside_a_failure_develop_shares_the_batch_is_promoted_and_one_repair_owed() {
-    let w = World::real("asked-shared");
+    let w = World::new("asked-shared");
     let case = Case {
         tests: &["t::a", "t::b"],
         develop: |n| if n == "t::a" { "passed" } else { "failed" },
@@ -251,7 +254,7 @@ fn a_test_develop_lacks_is_not_run_a_third_time_and_one_that_fails_again_goes_on
         develop: lacks,
         third: passes,
     };
-    let w = World::real("asked-lacks");
+    let w = World::new("asked-lacks");
     stepped(&w, &lacking, true);
     assert!(of(&w, "asked-again").is_empty());
     assert_eq!(of(&w, "asked-develop")[0]["lacking"], json!(["t::a"]));
@@ -261,7 +264,7 @@ fn a_test_develop_lacks_is_not_run_a_third_time_and_one_that_fails_again_goes_on
         develop: passes,
         third: fails,
     };
-    let w = World::real("asked-fails");
+    let w = World::new("asked-fails");
     stepped(&w, &real, true);
     assert_eq!(of(&w, "asked-again")[0]["failed"], json!(["t::a"]));
     assert!(of(&w, "cleared").is_empty());
@@ -272,7 +275,7 @@ fn a_test_develop_lacks_is_not_run_a_third_time_and_one_that_fails_again_goes_on
 // Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_second_tree_that_cannot_be_brought_is_said_and_the_first_is_asked() {
-    let w = World::real("asked-no-tree");
+    let w = World::new("asked-no-tree");
     commit_on_develop(&w, "rust/c/lib.rs", "fn c() {}\n");
     w.hand_in("rust/c/b.rs");
     let checks = vec!["rust-test".to_owned()];
@@ -365,7 +368,7 @@ const WHOLE: &str = "rust-test CRATE=rust/c L7R_RUST_FRESH=1";
 // Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_question_by_name_that_is_refused_is_asked_of_the_whole_crate() {
-    let w = World::real("asked-refused");
+    let w = World::new("asked-refused");
     let asked = refused(&w, None);
     assert!(asked.iter().any(|t| t == WHOLE), "{asked:?}");
     assert_eq!(of(&w, "probe")[0]["code"], 0);
@@ -375,9 +378,12 @@ fn a_question_by_name_that_is_refused_is_asked_of_the_whole_crate() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_question_the_second_tree_refuses_is_no_answer_in_time() {
-    let w = World::real("asked-refused-second");
-    let common = w.common.clone();
-    let tree = |c: &str| second_tree(&common, c);
+    let w = World::new("asked-refused-second");
+    let (common, share) = (w.common.clone(), w.sharing());
+    let tree = |c: &str| {
+        share();
+        second_tree(&common, c)
+    };
     let put = Mutex::new(Vec::new());
     let make = |_: &Path, target: &str, attempt: &Path| {
         put.lock().unwrap().push(target.to_owned());

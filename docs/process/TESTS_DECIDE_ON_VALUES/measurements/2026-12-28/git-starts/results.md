@@ -36,6 +36,22 @@ column: no program was built where the count ran (4 crates).
   Since S2237 moved them out, 2026-12-28T05:04Z, its line in `make check-tier` takes 3.0 s over 22 runs, and `lane_flow`'s 80.1 s over 18.
   `pace`'s took 4.3 s there over 33 runs on 2026-12-27 (`after.py`).
 
+## The third mended (S2324, 2026-12-28)
+
+`lane_tier`: 10,032 starts in one run to 897, 866 of them by the five tests of its `e2e`, one test at a time with the stand-in for `git`.
+
+| 8 threads, old and new by turns | runs | processor s, each | middle | wall s, each | middle |
+|---|---|---|---|---|---|
+| before | 8 | 118.4 113.7 180.0 110.8 145.8 123.2 189.2 141.6 | 132.4 | 36.7 35.7 44.6 37.5 57.5 34.0 63.9 62.1 | 41.0 |
+| after | 7 | 116.1 91.3 122.6 91.6 112.2 93.9 80.5 | 93.9 | 27.2 28.6 35.0 33.6 25.8 33.0 43.4 | 33.0 |
+
+- For a difference of 30%, `make how-sure` says CANNOT TELL for both, at a load of 45 to 97. With one thread the processor seconds went from 179.9
+  to 97.1, but there the stand-in starts a shell more for each git, some 9,100 of them in the old run alone.
+- The old program is the one that stood in the tree when the work began, from a base a little older: 425 tests, where the new one has 429, one of
+  them this task's.
+- Each test alone, at a load of 75 to 116: 112.8 s in all, 9.0 of them the five real ones. So the 424 others take 0.24 s each with next to no
+  process started; some 60 of them are newly in memory, the rest were there before. What they spend it on goes on in S2348.
+
 ## Which modules the check catches
 
 36 modules held more than 5 tests that start git, by the survey (`modules.txt`, the flow's left out). The check sees 33 of them: 29 are in

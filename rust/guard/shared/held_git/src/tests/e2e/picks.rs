@@ -257,3 +257,52 @@ const SCRIPT: &[Step] = &[
 fn it_joins_picks_and_lists_as_the_real_git_does() {
     compared(SCRIPT);
 }
+
+// Would catch a file that one side moved and the other took away joined with no stop, or by other stages than git's: whichever side
+// moved it, and where the other side has a new file at its new path, of other words or the same.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
+#[test]
+fn a_file_moved_on_one_side_and_gone_on_the_other_stops_as_the_real_git_s_does() {
+    const ASKS: &[Step] = &[
+        Git("merge-tree --write-tree moved gone"),
+        Git("merge-tree --write-tree gone moved"),
+        Git("merge-tree --write-tree moved anew"),
+        Git("merge-tree --write-tree anew moved"),
+        Git("merge-tree --write-tree moved same"),
+        Git("merge -q -m m gone"),
+        Git("ls-files -u"),
+        Git("diff --name-only --diff-filter=U"),
+        Git("merge --abort"),
+        Git("merge -q -m m anew"),
+        Git("ls-files -u"),
+        Git("status --porcelain"),
+    ];
+    let made = [
+        Write("a.md", "a\n"),
+        Write("was.md", BASE),
+        Git("add -A"),
+        Git("commit -qm base"),
+        Git("branch gone"),
+        Git("branch anew"),
+        Git("branch same"),
+        Git("checkout -q -b moved"),
+        Git("mv was.md now.md"),
+        Git("commit -qm moved"),
+        Git("checkout -q gone"),
+        Git("rm -q was.md"),
+        Git("commit -qm gone"),
+        Git("checkout -q anew"),
+        Git("rm -q was.md"),
+        Write("now.md", "another\n"),
+        Git("add -A"),
+        Git("commit -qm anew"),
+        Git("checkout -q same"),
+        Git("rm -q was.md"),
+        Git("commit -qm took"),
+        Write("now.md", BASE),
+        Git("add -A"),
+        Git("commit -qm same"),
+        Git("checkout -q moved"),
+    ];
+    compared(&[&made, ASKS].concat());
+}

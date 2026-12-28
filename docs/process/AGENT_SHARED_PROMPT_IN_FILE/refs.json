@@ -115,6 +115,7 @@
     "rust/gate/crates/lane_flow/src/flow/tests/copies.rs",
     "rust/gate/crates/lane_tier/src/snapshot/copies.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
     "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
     "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks.rs",
@@ -326,6 +327,10 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
     },
     {

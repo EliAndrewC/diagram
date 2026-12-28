@@ -1,4 +1,4 @@
-// The report of a test that failed in promotion and passed when run again alone (`snapshot/again.rs`), on real `git`, the filing program
+// The report of a test that failed in promotion and passed when run again alone (`snapshot/again.rs`), the filing program
 // a stand-in that puts the task's file on `staging` as the lane's own filing does.
 
 use std::cell::RefCell;
@@ -130,7 +130,7 @@ fn kept(w: &World, id: &str) -> PathBuf {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
 #[test]
 fn each_test_that_passed_again_is_a_task_of_its_own_and_develop_has_moved() {
-    let w = World::real("again-two");
+    let w = World::new("again-two");
     let filer = filer(&w);
     commit_on_develop(&w, "rust/c/held.rs", "fn held() {}\n");
     let text = said(&w, &["t::held", "t::new"], &[]);
@@ -198,7 +198,7 @@ pub(super) fn commit_on_develop(w: &World, path: &str, text: &str) {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
 #[test]
 fn a_test_with_an_open_task_is_noted_in_it_and_its_outputs_go_with_the_task() {
-    let w = World::real("again-fold");
+    let w = World::new("again-fold");
     let filer = filer(&w);
     // another test's open task, whose header this one's opens
     w.hand_in("seed.txt");
@@ -247,7 +247,7 @@ fn a_test_with_an_open_task_is_noted_in_it_and_its_outputs_go_with_the_task() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
 #[test]
 fn a_batch_s_outputs_stay_while_one_task_filed_from_it_is_open() {
-    let w = World::real("again-swept");
+    let w = World::new("again-swept");
     let _filer = filer(&w);
     batch(&w, 0.0, "a1.txt", &said(&w, &["t::one", "t::two"], &[]));
     batch(&w, 0.5, "a2.txt", "");
@@ -263,7 +263,7 @@ fn a_batch_s_outputs_stay_while_one_task_filed_from_it_is_open() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
 #[test]
 fn a_filing_that_fails_owes_its_command_and_keeps_its_outputs() {
-    let w = World::real("again-owed");
+    let w = World::new("again-owed");
     let filer = filer(&w);
     *filer.refuses.borrow_mut() = Some(Said {
         code: 2,
@@ -301,7 +301,7 @@ fn a_filing_that_fails_owes_its_command_and_keeps_its_outputs() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
 #[test]
 fn a_rerun_a_stopped_runner_left_is_reported_by_the_next_batch_once() {
-    let w = World::real("again-stopped");
+    let w = World::new("again-stopped");
     let filer = filer(&w);
     batch(&w, 0.0, "a1.txt", "");
     let attempts = w.common.join("l7r-lane/attempts");
@@ -321,7 +321,7 @@ fn a_rerun_a_stopped_runner_left_is_reported_by_the_next_batch_once() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
 #[test]
 fn a_test_that_failed_again_has_a_row_and_no_task() {
-    let w = World::real("again-red");
+    let w = World::new("again-red");
     let filer = filer(&w);
     batch(&w, 0.0, "bad.txt", &said(&w, &[], &["t::real"]));
     batch(&w, 1.0, "good.txt", "");
@@ -352,7 +352,7 @@ fn a_filing_past_its_limit_is_ended_with_what_it_started() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop.
 #[test]
 fn a_test_that_passed_only_the_third_time_is_filed_as_passed_and_says_so() {
-    let w = World::real("again-third");
+    let w = World::new("again-third");
     let filer = filer(&w);
     let run = said(&w, &[], &["t::x"]);
     batch(&w, 100.0, "rust/c/b.rs", &run);

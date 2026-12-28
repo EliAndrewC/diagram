@@ -1,6 +1,6 @@
 // Which open tasks a red is filed under, and what their titles name.
 
-use l7r_gate_core::ci::fixtures::{commit, git};
+use l7r_gate_core::ci::fixtures::{commit, git, held};
 use l7r_os::tempdir::TempDir;
 
 use super::*;
@@ -22,7 +22,7 @@ fn task(root: &Path, id: &str, title: &str, more: &str) {
 fn only_an_open_blocking_fix_whose_title_names_the_crate_is_its_repair() {
     let dir = TempDir::new("red-filed");
     let root = dir.path();
-    git(root, &["init", "-q", "-b", "main"]);
+    held(root, &["-b", "main"]);
     git(root, &["config", "user.email", "t@t"]);
     git(root, &["config", "user.name", "t"]);
     let (both, red) = (

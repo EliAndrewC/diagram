@@ -17,7 +17,9 @@ const DEVELOP: &str = "refs/heads/develop";
 const MAIN: &str = "refs/remotes/origin/main";
 
 struct World {
-    _dir: Box<dyn std::any::Any>,
+    // the described repository; none on real `git`, whose directory is the next field
+    told: Option<l7r_gate_task_tree::told::Told>,
+    _dir: Option<l7r_os::tempdir::TempDir>,
     root: PathBuf,
     common: PathBuf,
 }
@@ -27,13 +29,26 @@ impl World {
     fn new(tag: &str) -> Self {
         let (dir, root) = Self::place(tag);
         let told = l7r_gate_task_tree::told::empty(dir, &root);
-        Self::made(Box::new(told), root)
+        Self::made(Some(told), None, root)
     }
 
     // The same world on real `git`, for a test that asks what the description does not answer.
     fn real(tag: &str) -> Self {
         let (dir, root) = Self::place(tag);
-        Self::made(Box::new(dir), root)
+        Self::made(None, Some(dir), root)
+    }
+
+    // [`World::new`] with real locks, for a test that holds one: a described lock is always free.
+    fn locked(tag: &str) -> Self {
+        let (dir, root) = Self::place(tag);
+        let told = l7r_gate_task_tree::told::empty(dir, &root);
+        told.real_locks();
+        Self::made(Some(told), None, root)
+    }
+
+    // The described repository given to a thread the tier starts, for a stand-in on that thread to call first.
+    fn sharing(&self) -> impl Fn() + Send + Sync {
+        self.told.as_ref().unwrap().sharing()
     }
 
     // the checkout one directory down, so the side trees made beside it stay inside the scratch directory
@@ -44,7 +59,11 @@ impl World {
         (dir, root)
     }
 
-    fn made(dir: Box<dyn std::any::Any>, root: PathBuf) -> Self {
+    fn made(
+        told: Option<l7r_gate_task_tree::told::Told>,
+        dir: Option<l7r_os::tempdir::TempDir>,
+        root: PathBuf,
+    ) -> Self {
         git(&root, &["init", "-q", "-b", "main"]);
         git(&root, &["config", "user.email", "t@t"]);
         git(&root, &["config", "user.name", "t"]);
@@ -55,6 +74,7 @@ impl World {
         l7r_gate_core::ci::layout_world::coordinator_tree(&root);
         let common = root.join(".git");
         Self {
+            told,
             _dir: dir,
             root,
             common,

@@ -111,6 +111,7 @@
     "rust/gate/crates/pace/src/pace/tests/starts_tests.rs",
     "rust/gate/crates/rustc/src/rustc/git_starts.rs",
     "rust/gate/crates/rustc/src/rustc/git_starts/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/shared/held_git/src/lib.rs",
     "rust/guard/shared/held_git/src/state.rs",
@@ -176,7 +177,15 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2324"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S2346"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2348"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -248,6 +257,14 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/measure_time"
     },
     {
@@ -297,6 +314,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S2314"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S2324"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/assign.rules",
@@ -1687,6 +1708,10 @@
       "name": "S2333"
     },
     {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/results.md",
+      "name": "S2348"
+    },
+    {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/rows.tsv",
       "name": "rust/gate"
     },
@@ -2550,6 +2575,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/git_starts/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt",
       "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
     {

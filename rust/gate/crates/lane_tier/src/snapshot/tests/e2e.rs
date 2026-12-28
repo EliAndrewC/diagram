@@ -90,3 +90,11 @@ fn the_blocking_pick_lays_no_box_main_already_holds_again() {
     let subject = |s: &str| git(&dir, &["log", "-1", "--format=%s%x00%at", s]);
     assert_eq!(subject(&tip), subject(&change));
 }
+
+// Would catch: a refused sync stopping the runner, and one leaving its half in the tree.
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion.
+// Real `git`: a hook of the repository's refuses the commit, and the description runs no hook.
+#[test]
+fn copies_whose_commit_is_refused_leave_the_tip_as_it_stands() {
+    copies::refused_by_a_hook(World::real("tier-copies-refused"));
+}

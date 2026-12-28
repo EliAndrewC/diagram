@@ -26,7 +26,7 @@ fn owed(w: &World) -> Vec<Value> {
 
 // A world whose `develop` holds feature 448 with the spec `spec`.
 fn holding(tag: &str, spec: &str) -> World {
-    let w = World::real(tag);
+    let w = World::new(tag);
     let sha = w.hand_in_files(&[(SPEC, spec)]);
     git(&w.root, &["update-ref", DEVELOP, &sha]);
     w
@@ -127,7 +127,7 @@ fn a_bisection_s_green_prefix_that_closes_a_feature_with_no_report_moves_no_deve
 // Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn a_closing_check_that_cannot_be_asked_holds() {
-    let w = World::real("check-closes-unread");
+    let w = World::new("check-closes-unread");
     let said = super::super::closes::owing(&w.root, "no-such-commit", "HEAD", &[]);
     assert_eq!(said.len(), 1, "{said:?}");
     let why = "what closing owes could not be asked: ";

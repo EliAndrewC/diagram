@@ -180,6 +180,20 @@ fn says(c: &Commit, w: &Words) -> bool {
     asked.is_empty() || found.any(|f| f)
 }
 
+// The rule of the pattern `p` found as a whole word, no letter, digit or `_` on either side.
+fn bounded(p: &str) -> Regex {
+    extended::built(&format!(r"(?<![A-Za-z0-9_])(?:{p})(?![A-Za-z0-9_])"))
+}
+
+// `words` as a pattern in which each character stands for itself.
+fn literal(words: &str) -> String {
+    let own = |c: char| match c.is_ascii_punctuation() {
+        true => format!("\\{c}"),
+        false => c.to_string(),
+    };
+    words.chars().map(own).collect()
+}
+
 // What tells whether a line holds one of a `grep`'s `patterns`, each a whole word with `-w`: plain words where it goes `by` them.
 fn holding<'a>(w: &Words, by: bool, patterns: &'a [&str]) -> impl Fn(&str) -> bool + 'a {
     let whole = w.has("-w");
@@ -187,7 +201,7 @@ fn holding<'a>(w: &Words, by: bool, patterns: &'a [&str]) -> impl Fn(&str) -> bo
     let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
     let names_in = move |p: &'a str| {
         let one = p.strip_prefix('(')?.strip_suffix(')')?;
-        let plain = whole && one.chars().all(|c| word(c) || c == '|');
+        let plain = whole && !by && one.chars().all(|c| word(c) || c == '|');
         plain.then(|| one.split('|').collect::<Vec<&str>>())
     };
     let mut names: Vec<&str> = patterns
@@ -195,18 +209,17 @@ fn holding<'a>(w: &Words, by: bool, patterns: &'a [&str]) -> impl Fn(&str) -> bo
         .filter_map(|p| names_in(p))
         .flatten()
         .collect();
-    // a plain pattern asked for whole is one word, found as the names are
-    let known = !(by && whole) || patterns.iter().all(|p| p.chars().all(word));
-    assert!(known, "only single words are found: {patterns:?}");
-    if by && whole {
-        names.extend(patterns);
-    }
-    let rules = patterns
-        .iter()
-        .filter(move |p| !by && names_in(p).is_none());
-    let rules = rules.map(|p| match whole {
-        true => extended::built(&format!(r"(?<![A-Za-z0-9_])(?:{p})(?![A-Za-z0-9_])")),
-        false => extended::built(p),
+    // a plain pattern asked for whole that is one word is found as the names are; one of several, as a rule that reads each character as itself
+    let one = move |p: &str| p.chars().all(word);
+    names.extend(patterns.iter().filter(|p| by && whole && one(p)));
+    let rules = patterns.iter().filter(move |p| match by {
+        true => whole && !one(p),
+        false => names_in(p).is_none(),
+    });
+    let rules = rules.map(|p| match (whole, by) {
+        (true, true) => bounded(&literal(p)),
+        (true, false) => bounded(p),
+        (false, _) => extended::built(p),
     });
     let rules: Vec<Regex> = rules.collect();
     move |line| {

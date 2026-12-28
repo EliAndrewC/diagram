@@ -27,7 +27,10 @@ fn put(tree: &Path, path: &str, text: &str) {
 
 // A world whose `develop` holds the real table's pages and agent files, in step where `in_step`.
 fn world(tag: &str, in_step: bool) -> World {
-    let w = World::real(tag);
+    paged(World::new(tag), in_step)
+}
+
+fn paged(w: World, in_step: bool) -> World {
     let at = hand(&w, "the pages and their copies", &|side| {
         for (agent, sources) in SYNC {
             put(side, agent, "The contract.\n");
@@ -92,18 +95,29 @@ fn an_ejected_page_s_copies_are_written_back() {
     assert!(agent.contains("rule one") && !agent.contains("rule two"));
 }
 
-// Would catch: copies written by a rule the snapshot replaces or `develop` does not hold, a refused sync stopping the runner, and one
-// leaving its half in the tree.
+// The sync asked of `staging`'s tip leaves the tip and the tier's tree as they stand.
+fn left(w: &World) {
+    let s = staging_at(w);
+    let tree = brought(&w.common, "").unwrap();
+    assert_eq!(synced(&tree, &develop_at(w), s.clone()), Ok(s.clone()));
+    assert_eq!(staging_at(w), s);
+    assert_eq!(git(&tree, &["status", "--porcelain"]), "");
+}
+
+// A page's change whose copies a hook of the repository `w` refuses to have committed.
+pub(super) fn refused_by_a_hook(w: World) {
+    let w = paged(w, true);
+    hand(&w, "a page", &|side| put(side, PAGE, "rule two\n"));
+    let hook = w.common.join("hooks/pre-commit");
+    std::fs::create_dir_all(hook.parent().unwrap()).unwrap();
+    l7r_gate_core::write_executable(&hook, HOOK);
+    left(&w);
+}
+
+// Would catch: copies written by a rule the snapshot replaces or `develop` does not hold, and a page taken away stopping the runner.
 // Asserts AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion.
 #[test]
-fn a_sync_that_is_not_this_build_s_or_is_refused_leaves_the_tip_as_it_stands() {
-    let left = |w: &World| {
-        let s = staging_at(w);
-        let tree = brought(&w.common, "").unwrap();
-        assert_eq!(synced(&tree, &develop_at(w), s.clone()), Ok(s.clone()));
-        assert_eq!(staging_at(w), s);
-        assert_eq!(git(&tree, &["status", "--porcelain"]), "");
-    };
+fn a_sync_that_is_not_this_build_s_leaves_the_tip_as_it_stands() {
     let w = world("tier-copies-older", false);
     hand(&w, "a page", &|side| put(side, PAGE, "rule two\n"));
     left(&w);
@@ -113,13 +127,7 @@ fn a_sync_that_is_not_this_build_s_or_is_refused_leaves_the_tip_as_it_stands() {
         put(side, RULE, "// another rule\n");
     });
     left(&w);
-    let w = world("tier-copies-refused", true);
-    hand(&w, "a page", &|side| put(side, PAGE, "rule two\n"));
-    let hook = w.common.join("hooks/pre-commit");
-    std::fs::create_dir_all(hook.parent().unwrap()).unwrap();
-    l7r_gate_core::write_executable(&hook, HOOK);
-    left(&w);
-    std::fs::remove_file(&hook).unwrap();
+    let w = world("tier-copies-gone", true);
     // a page taken away: nothing to write the copy from
     hand(&w, "a page gone", &|side| {
         std::fs::remove_file(side.join(PAGE)).unwrap();

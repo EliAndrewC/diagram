@@ -1,4 +1,4 @@
-// The filings made beside a batch's run (`snapshot/beside.rs`), on real `git`.
+// The filings made beside a batch's run (`snapshot/beside.rs`).
 
 use std::cell::Cell;
 use std::time::{Duration, Instant};
@@ -43,7 +43,7 @@ fn poll(w: &World, during: &dyn Fn()) -> Result<bool, String> {
 // Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
 #[test]
 fn a_filing_is_made_while_the_checks_run() {
-    let w = World::real("beside-at-once");
+    let w = World::new("beside-at-once");
     let (before, after) = (Cell::new(9), Cell::new(9));
     let during = || {
         let start = Instant::now();
@@ -65,7 +65,7 @@ fn a_filing_is_made_while_the_checks_run() {
 // Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
 #[test]
 fn a_filing_that_errs_is_said_once_the_batch_is_dealt_with() {
-    let w = World::real("beside-errs");
+    let w = World::new("beside-errs");
     std::fs::create_dir_all(w.common.join("l7r-lane/busy-day.md")).unwrap();
     let said = poll(&w, &|| ()).unwrap_err();
     assert!(said.contains("busy-day.md"), "{said}");

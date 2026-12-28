@@ -36,24 +36,43 @@ fn moved(base: &Tree, side: &Tree) -> BTreeMap<String, String> {
         .collect()
 }
 
+// Has the three trees of a join hold each file that one side moved where it stands now. Returned: the paths of those the other side took
+// away, at which git stops. Where the other side has a file of its own at that path, the two are two new files under one name.
+fn follow([base, ours, theirs]: [&mut Tree; 3]) -> BTreeSet<String> {
+    let (mine, other) = (moved(base, ours), moved(base, theirs));
+    let mut lost = BTreeSet::new();
+    for (was, now) in mine.iter().chain(&other) {
+        let both = mine.get(was).zip(other.get(was));
+        // two sides that moved one file apart: git stops, and nothing here does
+        let apart = both.is_some_and(|(m, o)| m != o);
+        assert!(!apart, "the test's git in memory: {was} moved apart");
+        let beside = if mine.contains_key(was) {
+            &theirs
+        } else {
+            &ours
+        };
+        if both.is_none() && !beside.contains_key(was) {
+            let text = base.remove(was).unwrap();
+            if !beside.contains_key(now) {
+                base.insert(now.clone(), text);
+                lost.insert(now.clone());
+            }
+            continue;
+        }
+        for side in [&mut *base, &mut *ours, &mut *theirs] {
+            if let Some(text) = side.remove(was) {
+                side.insert(now.clone(), text);
+            }
+        }
+    }
+    lost
+}
+
 impl Repo {
     // `base`, `ours` and `theirs` joined, a stop written in `style`, marked with the two sides' `names`. A file one side moved is joined where it stands now.
     pub fn union(&self, [base, ours, theirs]: [&Tree; 3], names: [&str; 2], style: Style) -> Union {
         let [mut base, mut ours, mut theirs] = [base, ours, theirs].map(Clone::clone);
-        let (mine, other) = (moved(&base, &ours), moved(&base, &theirs));
-        for (was, now) in mine.iter().chain(&other) {
-            let apart = mine
-                .get(was)
-                .zip(other.get(was))
-                .is_some_and(|(m, o)| m != o);
-            // two sides that moved one file apart: git stops, and nothing here does
-            assert!(!apart, "the test's git in memory: {was} moved apart");
-            for side in [&mut base, &mut ours, &mut theirs] {
-                if let Some(text) = side.remove(was) {
-                    side.insert(now.clone(), text);
-                }
-            }
-        }
+        let lost = follow([&mut base, &mut ours, &mut theirs]);
         let mut out = Union {
             tree: Tree::new(),
             stopped: BTreeMap::new(),
@@ -65,7 +84,9 @@ impl Repo {
             .collect();
         for path in paths {
             let [b, o, t] = [&base, &ours, &theirs].map(|side| side.get(path));
-            let settled = if o == t || b == t {
+            let settled = if lost.contains(path) {
+                None
+            } else if o == t || b == t {
                 Some(o.cloned())
             } else if b == o {
                 Some(t.cloned())

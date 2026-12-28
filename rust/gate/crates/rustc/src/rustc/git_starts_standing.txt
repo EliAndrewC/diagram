@@ -1,3 +1,4 @@
+# PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few
 # modules over the cap of 5 tests on the real git when the count began (2026-12-28): crate, module, how many; a number only goes down
 # the lane's flow tests run whole batches and are no module's: every module of that crate
 rust/gate/crates/lane_flow * 99
@@ -8,11 +9,6 @@ rust/gate/crates/lane_dispatch dispatch::run::several::tests 6
 rust/gate/crates/lane_dispatch review::tests 9
 rust/gate/crates/lane_snapshot run::snapshot::alone::tests 7
 rust/gate/crates/lane_snapshot run::snapshot::tests 7
-rust/gate/crates/lane_tier develop_fix::tests 12
-rust/gate/crates/lane_tier snapshot::tests::again 7
-rust/gate/crates/lane_tier snapshot::tests::asked 8
-rust/gate/crates/lane_tier snapshot::tests::copies 6
-rust/gate/crates/lane_tier snapshot::tests::question 7
 rust/gate/crates/plan plan::record::tests 6
 rust/gate/crates/plan plan::record::tests::accept 8
 rust/gate/crates/rustc rustc::tests::shared 14

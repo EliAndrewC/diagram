@@ -1,4 +1,4 @@
-// An ended day of the coordinating session's past its line, filed by the runner (`snapshot/busy_day.rs`), on real `git`, the filing
+// An ended day of the coordinating session's past its line, filed by the runner (`snapshot/busy_day.rs`), the filing
 // program a stand-in.
 
 use l7r_lane_facts::busy_day;
@@ -16,7 +16,7 @@ fn past(w: &World, day: &str) {
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed.
 #[test]
 fn a_day_past_its_line_is_filed_once_and_none_beside_the_open_task() {
-    let w = World::real("busy-day");
+    let w = World::new("busy-day");
     let filer = filer(&w);
     batch(&w, 100.0, "rust/c/a.rs", "");
     assert_eq!(filer.count(), 0);
@@ -39,7 +39,7 @@ fn a_day_past_its_line_is_filed_once_and_none_beside_the_open_task() {
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed.
 #[test]
 fn a_day_that_cannot_be_filed_is_said_once_and_tried_again() {
-    let w = World::real("busy-day-refused");
+    let w = World::new("busy-day-refused");
     let filer = filer(&w);
     past(&w, "2026-12-24");
     let mut no = says(2, "");

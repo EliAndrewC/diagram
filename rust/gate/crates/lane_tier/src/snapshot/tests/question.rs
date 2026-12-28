@@ -1,4 +1,4 @@
-// `staging`'s tip asked beside a search and a charge (`red/tip/question.rs`), over the tier's whole step on real `git`: by the failed tests
+// `staging`'s tip asked beside a search and a charge (`red/tip/question.rs`), over the tier's whole step: by the failed tests
 // alone, in the second tree, with no change taken out before the answer is in.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -101,10 +101,11 @@ fn stepped(w: &World, case: &Case) -> (usize, Vec<String>) {
         }
         code
     };
-    let common = w.common.clone();
+    let (common, share) = (w.common.clone(), w.sharing());
     let start = w.tip(DEVELOP);
     let brings = case.brought;
     let there = |c: &str| {
+        share();
         if c != start && !brings {
             return Err("no tree".to_owned());
         }
@@ -147,7 +148,7 @@ fn stepped(w: &World, case: &Case) -> (usize, Vec<String>) {
 
 // A clone whose `develop` holds the package `crate_b`.
 fn world(tag: &str) -> World {
-    let w = World::real(tag);
+    let w = World::new(tag);
     commit_on_develop(&w, "rust/crate_b/Cargo.toml", "[package]\n");
     w
 }
@@ -330,8 +331,11 @@ fn suite(
         );
         2
     };
-    let common = w.common.clone();
-    let there = |c: &str| second_tree(&common, c);
+    let (common, share) = (w.common.clone(), w.sharing());
+    let there = |c: &str| {
+        share();
+        second_tree(&common, c)
+    };
     let ask = |_: &Path, _: &str, _: &Path| {
         wait(&|| runs.load(Ordering::SeqCst) >= after);
         answer
@@ -362,7 +366,7 @@ fn suite(
 // Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn a_search_that_ends_on_an_unsteady_suite_waits_for_the_tip() {
-    let w = World::real("check-question-stray");
+    let w = World::new("check-question-stray");
     assert_eq!(suite(&w, &|n, _| Some(n), (0, 2)), 2);
     let row = of(&w, "recheck");
     assert_eq!((row.len(), &row[0]["beside"]), (1, &json!(true)));
@@ -375,7 +379,7 @@ fn a_search_that_ends_on_an_unsteady_suite_waits_for_the_tip() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
 fn the_session_is_told_once_of_a_search_that_goes_on() {
-    let w = World::real("check-question-told");
+    let w = World::new("check-question-told");
     suite(
         &w,
         &|_, tree| tree.join("f2.txt").exists().then_some(1),

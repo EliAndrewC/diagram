@@ -116,3 +116,16 @@
 - **Rejected**: `lane_snapshot`'s five end-to-end tests moved here as well: they need the rest of its Makefile in Rust, and go on in S2346.
 - **Measurements**: `measurements/2026-12-28/lane-batch-starts/` - 4,363 starts of git before, 2,779 after, 2,753 of them those five.
 - **Reopens**: a fault in the batch's run that its tests on the git in memory let through.
+
+## The tier's tests leave the real git, and the git in memory learns a stop (2026-12-28, S2324)
+
+- **Weighed**: a further attempt after S2301, 491 D4, 491 T24 and 491 T58, not enough because each left the tests of `lane_tier`, which starts
+  git the most, on the real one: S2301 mended two other crates, and the git in memory lacked what these asked. The cause: a world for the real
+  git stood beside the one in memory, and a test took it wherever the one in memory fell short, in place of teaching it.
+- **Taken**: every test of its five modules past the cap on the git in memory, as `real_git_tests_kept_few` asks; five stay on the real one, in
+  its `e2e`. The git in memory finds several words as a whole word, and a thread that the tier starts is given the test's repository.
+- **Taken**: a file that one side moved and the other took away stops a merge, as git does. The git in memory had joined it with no
+  stop, the case 491 T58 names to be reopened by; a script runs it on both, under `unknown_git_stops_test`.
+- **Rejected**: the build at a higher optimization for the git in memory, untried here: S2348 weighs it with the rest of what these tests take.
+- **Measurements**: `measurements/2026-12-28/git-starts/results.md`, "The third mended": 10,032 starts to 897; the time by turns CANNOT TELL.
+- **Reopens**: a fault in the tier that its tests let through because the git in memory answered otherwise than git.

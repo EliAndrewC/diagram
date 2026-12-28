@@ -1,4 +1,4 @@
-// What the coordinator's watchdog found and left to be filed, filed by the runner (`snapshot/watched.rs`), on real `git`, the filing
+// What the coordinator's watchdog found and left to be filed, filed by the runner (`snapshot/watched.rs`), the filing
 // program a stand-in.
 
 use l7r_lane_facts::watch_filing::{waiting, Filing};
@@ -30,7 +30,7 @@ fn slow(w: &World, hook: &str, note: &str) -> Filing {
 // Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
 #[test]
 fn each_is_filed_after_a_batch_and_its_next_figures_go_into_its_task() {
-    let w = World::real("watched");
+    let w = World::new("watched");
     let filer = filer(&w);
     batch(&w, 100.0, "rust/c/a.rs", "");
     assert_eq!(filer.count(), 0);
@@ -64,7 +64,7 @@ fn each_is_filed_after_a_batch_and_its_next_figures_go_into_its_task() {
 // Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
 #[test]
 fn a_task_filed_by_hand_that_names_the_hook_takes_its_figures() {
-    let w = World::real("watched-by-hand");
+    let w = World::new("watched-by-hand");
     let filer = filer(&w);
     let task = |id: &str, kind: &str, title: &str, text: &str| {
         let head = format!("---\nid: {id}\ntitle: {title}\nkind: {kind}/tooling\n---\n\n{text}\n");
@@ -94,7 +94,7 @@ fn a_task_filed_by_hand_that_names_the_hook_takes_its_figures() {
 // Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
 #[test]
 fn a_filing_that_is_refused_is_said_once_and_the_others_are_made() {
-    let w = World::real("watched-refused");
+    let w = World::new("watched-refused");
     let filer = filer(&w);
     let mut no = says(2, "");
     no.err = "task-add: refused\n".to_owned();

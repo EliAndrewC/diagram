@@ -355,4 +355,4 @@ fn put(f: &Fix, read: &Read, aside: &Path, on: &(String, String)) -> Result<Move
 
 mod stopped;
 #[cfg(test)]
-pub(crate) mod tests;
+mod tests;

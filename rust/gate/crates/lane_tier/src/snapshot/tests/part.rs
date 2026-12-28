@@ -362,8 +362,8 @@ fn a_part_whose_suite_strays_is_said_to_be_left() {
 // Asserts RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again.
 #[test]
 fn a_mend_beside_the_repair_s_builder_lets_the_snapshots_go_on() {
-    // on real git, since a described repository's runs answer every lock as free
-    let (w, _) = broken(World::real("check-part-worked"));
+    // the turn is a real lock, held by this test
+    let (w, _) = broken(World::locked("check-part-worked"));
     assert!(stepped(&w, &reds, &|_| {}));
     let turn = crate::dispatch::run::one_path::turn(&w.common, "r1", 0.0);
     assert!(turn.is_some());

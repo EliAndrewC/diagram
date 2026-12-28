@@ -24,6 +24,7 @@ mod store;
 
 // One step of the script: a file written or removed under both repositories, a directory moved with a link left at its
 // old place, or a git command run in both.
+#[derive(Clone, Copy)]
 enum Step {
     Write(&'static str, &'static str),
     Remove(&'static str),

@@ -1,13 +1,14 @@
-// `make develop-fix` on a scratch repository: `staging` a change ahead of `develop`, then the fix of the fault that turned check-7 red.
+// `make develop-fix` on a repository in memory: `staging` a change ahead of `develop`, then the fix of the fault that turned check-7 red.
 // The fix alone reaches `develop`, its tests run first; each refusal moves nothing; and promotion's runner is started again whatever came
 // of the move.
 
 use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, held, put};
 use l7r_gate_core::Reply;
 use l7r_gate_land_base::branches::{DEVELOP, STAGING};
+use l7r_gate_land_base::testkit::held::rival;
 use serde_json::json;
 
 use super::{develop_fix, Ask, Fix, EVENT, TRIES};
@@ -43,11 +44,10 @@ impl World {
         let dir = l7r_os::tempdir::TempDir::new(tag);
         let root = dir.join("clone");
         std::fs::create_dir_all(&root).unwrap();
-        git(&root, &["init", "-q", "-b", "main"]);
+        held(&root, &["-b", "main"]);
         for (k, v) in [("user.email", "t@t"), ("user.name", "t")] {
             git(&root, &["config", k, v]);
         }
-        git(&root, &["config", "maintenance.auto", "false"]);
         put(&root, "a.rs", "flaky\n");
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "the start"]);
@@ -166,32 +166,6 @@ impl World {
         assert!(!lines(&self.common).iter().any(|l| l["event"] == EVENT));
         assert!(!self.holds(DEVELOP, "a.rs").contains("steady"));
     }
-}
-
-// Another writer of `develop` beside the command, as `held::rival` is one of a repository in memory: before each of the next `swaps`
-// swaps it moves `develop` to whichever of `to` it does not stand at, and the swap is lost. The swap itself is still git's own.
-pub(crate) fn rival(root: &Path, to: [&str; 2], swaps: usize) {
-    let (root, to) = (root.to_path_buf(), to.map(str::to_owned));
-    let left = Cell::new(swaps);
-    let own = move |args: &[&str]| {
-        let mut c = std::process::Command::new("git");
-        let done = c.arg("-C").arg(&root).args(args).output().unwrap();
-        assert!(done.status.success(), "{done:?}");
-        String::from_utf8_lossy(&done.stdout).trim().to_owned()
-    };
-    let answers = move |cmd: &std::process::Command, _: &str| {
-        let words: Vec<_> = cmd.get_args().map(|w| w.to_string_lossy()).collect();
-        let swap = words
-            .windows(2)
-            .any(|w| w[0] == "update-ref" && w[1] == DEVELOP);
-        if swap && left.get() > 0 {
-            left.set(left.get() - 1);
-            let stands = own(&["rev-parse", DEVELOP]);
-            own(&["update-ref", DEVELOP, &to[usize::from(stands == to[0])]]);
-        }
-        None
-    };
-    l7r_os::spawn::answering(Some(std::rc::Rc::new(answers)));
 }
 
 fn afresh() -> String {
@@ -516,13 +490,13 @@ fn promotion_is_started_again_whatever_came_of_the_move_and_only_where_it_ran() 
         &[("specs/open/features/9-x/b.md", "b\n")],
         "another",
     );
-    rival(&w.root, [&filed, &other], usize::MAX);
+    rival(DEVELOP, [&filed, &other], usize::MAX);
     let (r, _) = w.run(&w.ask());
     l7r_os::spawn::answering(None);
     w.refused(&r, 1, "was lost 3 times running");
     // none ran, so none is started; the one swap lost is made again
     git(&w.root, &["update-ref", DEVELOP, &d]);
-    rival(&w.root, [&d, &filed], 1);
+    rival(DEVELOP, [&d, &filed], 1);
     let (r, did) = w.run_with(&w.ask(), &|_, _| 0, &|| Ok(false));
     l7r_os::spawn::answering(None);
     assert_eq!(r.code, 0, "{}", r.stderr);
