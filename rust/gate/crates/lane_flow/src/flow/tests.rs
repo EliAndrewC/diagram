@@ -101,6 +101,7 @@ mod speed_sum;
 mod standalone;
 // the world's repository, made once
 mod start;
+mod step_reader;
 mod stood_before;
 // a stopped builder's task briefed again first
 mod stopped;

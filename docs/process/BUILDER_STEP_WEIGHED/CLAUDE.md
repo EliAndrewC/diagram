@@ -4,7 +4,7 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
 `docs/instructions/builder/`. Each has a row in `rust/gate/crates/checks/builder-steps.json`.
 
 - `row_judged`: a step with no row is refused, and so is a row added, or asking more minutes, in a day or a run, more commands or more bytes than it did, until the
-  `builder-step-check` agent has adopted the answers it holds. An answer changed afterward asks again. A file grown more than
+  `builder-step-check` agent has adopted the answers it holds; while that agent is at work it passes, by `reader_asked_as_it_lands`. An answer changed afterward asks again. A file grown more than
   `GROWN` bytes past what its row states is refused until the row states them. A file is known by its own name, so one moved to
   another folder with its text is the same step, whichever folder its row names; a second file of the same name is refused.
   A file the brief points a builder to is a step whether or not it names a command: a document the brief names, or a file it writes for
@@ -18,6 +18,12 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
   in the row's `returned`. A step run by a knob that is off by default does not count as running.
 - `asked_at_promotion`: the list is compared with the tree at each promotion of `staging` to `develop`, never in a builder but for the note of `own_page_told`. A red ejects
   the change that added the step, as any red there does.
+- `reader_asked_as_it_lands`: the lane's runner starts one `builder-step-check` agent on the rows of `staging` that want a verdict, at each poll
+  and before each promotion. A row whose reader is at work, or adopted it since, turns no promotion red and is only noted. One its reader refused is refused, as is
+  one that `TRIES` readers ended on with no verdict, or that nobody was asked of. Where `develop` took such a row meanwhile, a task is filed for it, first in the queue. A row is
+  taken unread for under an hour (`TRIES` readers of 25 minutes).
+- `verdict_files_itself`: `make builder-step-judged` puts the verdict on `staging`'s row in a commit of its own, and no answers of a fix by
+  hand are asked for it. A verdict on answers changed since is refused. A row not yet on `staging` takes it in the tree that holds the row.
 - `own_page_told`: a change that itself asks more of builders than the rows say is told so in its builder's tree, by the size check, which
   runs there already: a page taken past its row by its bytes, with how much to cut, or by a command it names; a new page
   with no row; a step of the two commands with no row; a command the brief names, or a file it points to, that its row lacks. It is a note: nothing turns red and no verdict is waited

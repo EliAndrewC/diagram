@@ -17,6 +17,7 @@ readers = [
 [dependencies]
 l7r_gate_core = { path = "../core" }
 # the container's memory limit and its memory in use (519 T34)
+l7r_gate_checks = { path = "../checks" }
 l7r_gate_memory = { path = "../memory" }
 l7r_gate_lane_base = { path = "../lane_base" }
 l7r_gate_process_checks = { path = "../process_checks" }

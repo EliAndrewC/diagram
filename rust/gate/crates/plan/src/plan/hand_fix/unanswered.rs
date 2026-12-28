@@ -17,7 +17,7 @@ pub mod small;
 
 // What a tool of the lane, or a step that has its own record, writes as a commit's subject. A tool's commit in a form not listed here is
 // taken for a fix made by hand, and the filing stops on it: add its form.
-const BY_TOOL: &str = r"^(eject|file-staged|chore|arbiter): |^fix-up r\d|^withdrawn as |^ticked as |^r\d+: |\brepair r\d|\bformat fix round\b|^process-looks: |\bat the md-size bar \(make file-staged, ";
+const BY_TOOL: &str = r"^(eject|file-staged|chore|arbiter): |^fix-up r\d|^withdrawn as |^ticked as |^r\d+: |\brepair r\d|\bformat fix round\b|^process-looks: |^builder-steps: |\bat the md-size bar \(make file-staged, ";
 // The form of `git log --name-only` that [`commits`] reads.
 const FORM: &str = "--format=%x1e%H%x1f%at%x1f%s%x1f%(trailers:key=Ledger-rows,separator=%x2C)%x1f";
 

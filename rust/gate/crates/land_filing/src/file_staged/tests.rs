@@ -26,17 +26,17 @@ pub(super) const HOME: &str = "specs/open/features/451-x";
 const FAITHFUL_SPEC: &str =
     "# Feature\n\n**Status**: Draft\n**Approved**: the GM, 2026-12-01, \"please build this one\"\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
 // A record of switches with every one at its default.
-pub(super) const UNSET: &str = "{}\n";
+pub(crate) const UNSET: &str = "{}\n";
 
 // A clone whose record of switches is `knob`, `staging` at its HEAD, a tool tree detached beside it for a hand-in's stand-in.
-pub(super) struct World {
+pub(crate) struct World {
     dir: TempDir,
-    pub(super) root: PathBuf,
+    pub(crate) root: PathBuf,
     tool: PathBuf,
 }
 
 impl World {
-    pub(super) fn new(tag: &str, knob: &str) -> Self {
+    pub(crate) fn new(tag: &str, knob: &str) -> Self {
         Self::of(repo(tag), knob)
     }
 
@@ -70,11 +70,11 @@ impl World {
     }
 
     // A hand-in's stand-in: `files` committed on `staging`'s tip in the tool's tree, `staging` moved to it.
-    fn hand_in(&self, files: &[(&str, &str)]) -> String {
+    pub(crate) fn hand_in(&self, files: &[(&str, &str)]) -> String {
         hand_in_at(&self.tool, files)
     }
 
-    pub(super) fn rev(&self, name: &str) -> String {
+    pub(crate) fn rev(&self, name: &str) -> String {
         git(&self.root, &["rev-parse", name])
     }
 

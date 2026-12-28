@@ -474,6 +474,7 @@ pub fn in_flight(common: &Path, proc: &Path) -> bool {
         || misses::in_flight(&lines, proc)
         || complaints::in_flight(&lines, proc)
         || pace::in_flight(&lines, proc)
+        || step_readers::in_flight(&lines, proc)
 }
 
 // Whether the builder of dispatch line `d` lives.
@@ -780,7 +781,7 @@ pub fn ends_until(
     let stood = stood.unwrap_or(finished::FINAL_S);
     let at = || restart::At { common, env, now };
     let run = || l7r_lane::tiers::run_dispatches(common);
-    let steps: [&dyn Fn() -> Vec<Value>; 9] = [
+    let steps: [&dyn Fn() -> Vec<Value>; 10] = [
         &|| finished::reap(common, now, proc, &home, stood),
         &|| moves::ended(common, env, now, proc),
         // the GM's corrections, whose two days run whatever the knob says
@@ -789,6 +790,8 @@ pub fn ends_until(
         &|| complaints::sweep(at(), proc),
         // and the look at finished tasks, which shows what slows the builders
         &|| pace::sweep(at(), proc),
+        // and the readers of the builders' steps that landed on staging, whose verdicts promotion would else wait for
+        &|| step_readers::sweep(at(), proc),
         // and the settings' trials whose hours have passed
         &|| trials::sweep(at()).into_iter().collect(),
         &|| {
@@ -993,6 +996,8 @@ pub mod restart;
 mod said_once;
 // a listed or designated task its brief's size sets aside, said once
 pub mod sized;
+// the readers of the builders' steps that landed on staging
+pub mod step_readers;
 // the steps of a builder's report that the runner takes itself
 pub mod steps;
 // `make run-stop`, the session's stop of a run-list builder

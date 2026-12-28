@@ -398,6 +398,19 @@ fn repair_builders(common: &Path) -> bool {
         || !crate::dispatch::builder::tier::held(common).is_empty()
 }
 
+// The readers of the builders' steps asked before a promotion takes its changes, so that a row that landed a moment ago is not met by it
+// with nobody asked.
+// PROCESS: BUILDER_STEP_WEIGHED.reader_asked_as_it_lands
+fn steps_read(common: &Path, env: &dyn Fn(&str) -> Option<String>) {
+    let now = l7r_gate_core::record::repo::utc_now();
+    let at = crate::dispatch::run::restart::At {
+        common,
+        env,
+        now: &now,
+    };
+    let _ = crate::dispatch::run::step_readers::sweep(at, Path::new("/proc"));
+}
+
 // The second tree, where `develop` is asked a failed test, built beside the runner's work where it was not yet (`snapshot::readied`). The
 // thread ends with the runner, and the next one's goes on.
 fn second_built(common: &Path, env: &dyn Fn(&str) -> Option<String>) {
@@ -486,6 +499,7 @@ fn work_cli_with(
                 look: snapshot::LOOK,
             }),
         };
+        steps_read(common, env);
         let ran = snapshot::polled(&t, &mut seen, &mut rest);
         let busy = repair_builders(common) || l7r_lane::lane_wake::promotion_dispatches(common);
         ran.map(|r| r || busy)

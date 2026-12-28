@@ -10,6 +10,7 @@
 //
 // - `ran.rs`: the steps the tree's own recipe, hand-in, brief and builder files hold.
 // - `list.rs`: the list read, and what is wrong with it.
+// - `readers.rs`: who is reading a row, by the lane's log.
 // - `should.rs`: what a step should take, stated on its row.
 // - `cost.rs`: what each step took in a day, against what its row states.
 
@@ -21,6 +22,7 @@ use super::Outcome;
 pub(super) mod cost;
 mod list;
 mod ran;
+pub mod readers;
 mod should;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-builder-steps";
@@ -87,18 +89,23 @@ fn pages_told(root: &Path, since: &str, changed: &[(String, Option<String>)]) ->
 fn checked(root: &Path) -> Result<String, String> {
     let rows = list::read(root)?;
     let ran = ran::steps(root)?;
-    let found = list::problems(root, &rows, &ran);
+    let moves = || cost::common(root).map_or_else(|_| Vec::new(), |c| readers::moves(&c));
+    let (found, noted) = list::problems(root, &rows, &ran, &moves);
+    let noted: String = noted
+        .iter()
+        .map(|n| format!("check-builder-steps: note - {n}\n"))
+        .collect();
     if found.is_empty() {
         let mut said = format!(
             "check-builder-steps: {} steps listed, none unlisted\n",
             rows.len()
-        );
+        ) + &noted;
         for step in list::idle(&rows, &ran) {
             let _ = writeln!(said, "check-builder-steps: note - {step:?} is listed and no longer runs; take its row out with the next change here");
         }
         return Ok(said);
     }
-    let mut said = String::new();
+    let mut said = noted;
     for f in &found {
         let _ = writeln!(said, "check-builder-steps: {f}");
     }

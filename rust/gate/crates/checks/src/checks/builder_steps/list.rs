@@ -41,7 +41,7 @@ pub(super) fn read(root: &Path) -> Result<Vec<Value>, String> {
     })
 }
 
-fn parsed(text: &str) -> Option<Vec<Value>> {
+pub(super) fn parsed(text: &str) -> Option<Vec<Value>> {
     let whole: Value = serde_json::from_str(text).ok()?;
     let rows = whole["steps"].as_array()?.clone();
     rows.iter().all(|r| r["step"].is_string()).then_some(rows)
@@ -108,7 +108,7 @@ fn known(step: &str) -> &str {
     }
 }
 
-fn row<'a>(rows: &'a [Value], step: &str) -> Option<&'a Value> {
+pub(super) fn row<'a>(rows: &'a [Value], step: &str) -> Option<&'a Value> {
     rows.iter().find(|r| known(name(r)) == known(step))
 }
 
@@ -127,7 +127,7 @@ pub(super) fn idle(rows: &[Value], ran: &Ran) -> Vec<String> {
 }
 
 // The answers a verdict was given on: a changed answer is a verdict not given. The task that goes on with a step is no answer.
-fn key(row: &Value) -> String {
+pub(super) fn key(row: &Value) -> String {
     let mut asked = row.clone();
     if let Some(fields) = asked.as_object_mut() {
         fields.shift_remove("judged");
@@ -233,8 +233,15 @@ fn points_further(r: &Value, before: &Value) -> bool {
     })
 }
 
-// Every problem, each with what mends it.
-pub(super) fn problems(root: &Path, rows: &[Value], ran: &Ran) -> Vec<String> {
+// Every problem, each with what mends it, and then what is noted of the rows whose reader is at work. `moves` gives the lane's word of the
+// readers, asked only where a row wants one.
+pub(super) fn problems(
+    root: &Path,
+    rows: &[Value],
+    ran: &Ran,
+    moves: &dyn Fn() -> Vec<Value>,
+) -> (Vec<String>, Vec<String>) {
+    let mut noted = Vec::new();
     let mut found: Vec<String> = rows.iter().filter_map(unwhole).collect();
     let mut seen = BTreeSet::new();
     found.extend(
@@ -275,9 +282,21 @@ pub(super) fn problems(root: &Path, rows: &[Value], ran: &Ran) -> Vec<String> {
         l7r_gate_core::record::repo::git_show(root, base.trim(), LIST).and_then(|t| parsed(&t));
     // with no list at the base there is nothing a row was added to
     if let Some(before) = before {
+        let owed: Vec<&Value> = rows
+            .iter()
+            .filter(|r| owes_a_reader(r, row(&before, name(r))))
+            .collect();
+        let asked = if owed.is_empty() { Vec::new() } else { moves() };
+        for r in owed {
+            match super::readers::said(&asked, r) {
+                Ok(Some(note)) => noted.push(note),
+                Ok(None) => found.push(unjudged(r)),
+                Err(refused) => found.push(refused),
+            }
+        }
         found.extend(
             rows.iter()
-                .filter_map(|r| unjudged(r, row(&before, name(r)))),
+                .filter_map(|r| refused(r, row(&before, name(r)))),
         );
         found.extend(
             rows.iter()
@@ -290,7 +309,7 @@ pub(super) fn problems(root: &Path, rows: &[Value], ran: &Ran) -> Vec<String> {
                 .filter_map(|b| back(name(b), row(rows, name(b)))),
         );
     }
-    found
+    (found, noted)
 }
 
 // A row that does not say all it must.
@@ -319,9 +338,8 @@ fn unwhole(r: &Value) -> Option<String> {
     (!lacks.is_empty()).then(|| format!("{:?} does not say its {}", name(r), lacks.join(", ")))
 }
 
-// A row added or brought back since `before`, one that now asks more of a builder, or one whose `waited` changed, without a reader's
-// `adopt` on the answers it holds.
-fn unjudged(r: &Value, before: Option<&Value>) -> Option<String> {
+// Whether `r` is a row added or brought back since `before`, one that now asks more of a builder, or one whose `waited` changed.
+fn asks_more(r: &Value, before: Option<&Value>) -> bool {
     let more = before.is_none_or(|b| {
         let grown = !words(r, "commands").is_subset(&words(b, "commands"));
         out(b)
@@ -334,19 +352,31 @@ fn unjudged(r: &Value, before: Option<&Value>) -> Option<String> {
             || waited(r) != waited(b)
             || super::should::raised(r, b)
     });
-    if out(r) || !more {
-        return None;
-    }
+    more && !out(r)
+}
+
+// Whether `r` asks more than `before` did with no reader's verdict on the answers it holds. A refusal stands whatever its row says since.
+pub(super) fn owes_a_reader(r: &Value, before: Option<&Value>) -> bool {
     let judged = &r["judged"];
-    if judged["verdict"] == "refuse" {
-        return Some(format!(
+    let stands = judged["verdict"] == "adopt" && judged["key"] == key(r).as_str();
+    asks_more(r, before) && judged["verdict"] != "refuse" && !stands
+}
+
+// The refusal of a row that asks more than `before` did and that its reader refused.
+fn refused(r: &Value, before: Option<&Value>) -> Option<String> {
+    let judged = &r["judged"];
+    (asks_more(r, before) && judged["verdict"] == "refuse").then(|| {
+        format!(
             "{:?} was refused by its reader ({}): take the step out",
             name(r),
             judged["by"].as_str().unwrap_or_default()
-        ));
-    }
-    let stands = judged["verdict"] == "adopt" && judged["key"] == key(r).as_str();
-    (!stands).then(|| format!("{:?} is new or asks more than it did, and no reader has adopted the answers its row holds: the coordinating session dispatches builder-step-check on it, then make builder-step-judged STEP={:?} VERDICT=adopt|refuse BY=<the reader>", name(r), name(r)))
+        )
+    })
+}
+
+// What promotion refuses of a row that wants a reader and that none is reading.
+fn unjudged(r: &Value) -> String {
+    format!("{:?} is new or asks more than it did, and no reader has adopted the answers its row holds: the coordinating session dispatches builder-step-check on it, then make builder-step-judged STEP={:?} VERDICT=adopt|refuse BY=<the reader>", name(r), name(r))
 }
 
 // PROCESS: BUILDER_STEP_WEIGHED.taken_out_stays_out
@@ -359,7 +389,7 @@ fn back(step: &str, now: Option<&Value>) -> Option<String> {
     (!stands).then(|| format!("{step:?} was taken out on the GM's word and its row no longer says so: put the row back, or give it \"returned\" with his words, dated (the GM 2026-01-31: \"...\")"))
 }
 
-// A reader's verdict written on its row.
+// A reader's verdict written on its row in the tree `root`.
 //
 // # Errors
 //
@@ -372,17 +402,29 @@ pub(super) fn judge(
     on: &str,
 ) -> Result<String, String> {
     let mut rows = read(root)?;
-    let Some(r) = rows.iter_mut().find(|r| name(r) == step) else {
+    if !mark(&mut rows, step, (verdict, by, on)) {
         return Err(format!(
             "check-builder-steps: {step:?} has no row in {LIST}\n"
         ));
-    };
-    let on_what = key(r);
-    r["judged"] = json!({"verdict": verdict, "by": by, "on": on, "key": on_what});
-    let text = serde_json::to_string_pretty(&json!({ "steps": rows })).unwrap_or_default();
-    std::fs::write(l7r_text::settings_dir::at(root, LIST), text + "\n")
+    }
+    std::fs::write(l7r_text::settings_dir::at(root, LIST), written(&rows))
         .map_err(|e| format!("check-builder-steps: {LIST}: {e}\n"))?;
     Ok(format!(
         "check-builder-steps: {step:?} - {verdict}, by {by}\n"
     ))
+}
+
+// `verdict` by `by` on the day `on`, put on the row of `step` for the answers it holds; false where no row is `step`'s.
+pub(super) fn mark(rows: &mut [Value], step: &str, (verdict, by, on): (&str, &str, &str)) -> bool {
+    let Some(r) = rows.iter_mut().find(|r| name(r) == step) else {
+        return false;
+    };
+    let on_what = key(r);
+    r["judged"] = json!({"verdict": verdict, "by": by, "on": on, "key": on_what});
+    true
+}
+
+// The list's file of `rows`.
+pub(super) fn written(rows: &[Value]) -> String {
+    serde_json::to_string_pretty(&json!({ "steps": rows })).unwrap_or_default() + "\n"
 }

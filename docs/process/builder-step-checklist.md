@@ -42,8 +42,9 @@ A step added in prose counts: a rule every builder must read or follow is paid f
 
 ## Who judges it
 
-The author does not. The coordinating session dispatches the `builder-step-check` agent on the row, and records its verdict with
-`make builder-step-judged STEP="<step>" VERDICT=adopt|refuse BY=<the agent's id>`. Changing an answer afterward asks for a new verdict.
+The author does not. The lane's runner starts the `builder-step-check` agent on the row as it lands on `staging`, and files its verdict by
+`make builder-step-judged STEP="<step>" VERDICT=adopt|refuse BY=<the agent's id>`; the coordinating session does so where promotion says
+nobody was asked. Changing an answer afterward asks for a new verdict.
 
 A step that stood before the list is judged the same way, with its measured minutes and reds beside the row. Refused, it runs on until a
 task of its own takes it out or moves it, and the row's `approved` names that task.

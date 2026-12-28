@@ -37,6 +37,7 @@
       "measurement": null,
       "at": "rust/gate/crates/checks/src/checks/builder_steps/list.rs:ASKED"
     },
+    {"name": "TRIES", "value": 2, "date": "2026-12-28", "measurement": null, "at": "rust/gate/crates/checks/src/checks/builder_steps/readers.rs:TRIES"},
     {"name": "TIMES", "value": 10.0, "date": "2026-12-28", "measurement": null, "at": "rust/gate/crates/checks/src/checks/builder_steps/should.rs:TIMES"},
     {"name": "OFTEN_MIN", "value": 60.0, "date": "2026-12-28", "measurement": null, "at": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs:OFTEN_MIN"},
     {"name": "SLEPT_S", "value": 300, "date": "2026-12-28", "measurement": null, "at": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs:SLEPT_S"},
@@ -44,6 +45,7 @@
     {"name": "RUNNING", "value": 3, "date": "2026-12-28", "measurement": null, "at": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs:RUNNING"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S2438", "rule": "row_judged", "past_cases": "caught 1 of 1, stopped 0 of 4", "figures": {"works": {"by_hand": "the session: promotions since S2438 reached develop red for a row with no verdict, from grep -l 'no reader has adopted the answers' /diagram/.git/l7r-lane/attempts/check-*.log; 1 before (check-4461, 2026-12-28), above 0 is a miss", "no_command": "which reds came after the task reached develop is read from the lane's records by a person"}, "unbroken": {"by_hand": "the session: steps that a reader the runner started refused once develop held them and that builders still run, open task or not, each with its hours since the refusal, from the step-readers-settled lines of /diagram/.git/l7r-lane/lane.jsonl beside the rows develop holds; 0 before, one past 24 h is a miss", "no_command": "whether builders still run a step is read from its row and the make files", "ongoing": true}, "used": {"by_hand": "the session: step-readers-asked lines of /diagram/.git/l7r-lane/lane.jsonl beside the changes on staging that made a row ask more; 0 before, none for a change that did is a miss", "no_command": "no command counts the lane's moves by name"}}},
     {"kind": "looks", "task": "S2084", "rule": "day_told", "past_cases": "caught 4 of 4, stopped 0 of 135", "figures": {"works": {"target": "builder-steps-cost DAY=told", "figure": "RUNNING ([0-9]+)", "above": 2}, "unbroken": {"target": "builder-steps-cost DAY=told", "figure": "UNNAMED ([0-9]+)", "above": 3}, "used": {"target": "builder-steps-cost DAY=told", "figure": "TOLD ([0-9]+)", "below": 1}}},
     {"kind": "looks", "task": "S2341", "rule": "should_stated", "figures": {"works": {"by_hand": "the session: runs that make builder-steps-cost DAY=<a day since> gives builder-done: carry, less the lines of the event logs of that day with make builder-done, step carry and src hand-in; 206 on 2026-12-27 before the work, above 0 is a miss", "no_command": "the command prints a step's runs and not the src of the lines behind them"}, "unbroken": {"target": "pace-report", "figure": "(?s).*steps-walked ([0-9]+)", "below": 10}, "used": {"by_hand": "the session: lines of the event logs of that day with make builder-done and src overlap, which the two readers leave out; 206 on 2026-12-27, 0 is a miss, since the records then go by another name", "no_command": "no command counts the event log's lines by their src"}}},
     {"kind": "looks", "task": "S2311", "rule": "should_stated", "figures": {"works": {"target": "pace-report", "figure": "(?s).*steps-no-should ([0-9]+)", "above": 0}, "unbroken": {"by_hand": "the look's reader: rows of rust/gate/crates/checks/builder-steps.json whose should an answer of a four-hourly look since S2311 landed found wrong; 0 on 2026-12-28, above 5 is a miss", "no_command": "whether a sum is right is said in the words of the look's answers, which no program reads"}, "used": {"target": "pace-report", "figure": "(?s).*steps-walked ([0-9]+)", "below": 10}}},
@@ -60,6 +62,10 @@
     {"kind": "looks", "task": "S2352", "rule": "should_stated", "figures": {"works": {"by_hand": "the session: promotions red in builder-steps over a row with no should, should_sum or takes, from grep -l 'does not say what it should take' /diagram/.git/l7r-lane/attempts/check-*.log, whose change was handed in after S2352 reached develop; above 0 is a miss", "no_command": "which change a red names, and when it was handed in, is read from the lane's records by a person"}, "unbroken": {"by_hand": "the session: repairs of the week in l7r-lane/repairs.jsonl for a make file's line missing from its list, whose builder ran make builder-checks after S2352; above 0 is a miss", "no_command": "which list a repair was for is said in its words alone"}, "used": {"target": "tool-yield KIND=check", "figure": "check-make-lists \\|[^|]*\\|[^|]*\\|[^|]*\\| ([0-9]+)", "below": 1, "before": 2}}}
   ],
   "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_dispatch/src/dispatch/run/step_readers.rs starts the reader and files its verdict by make builder-step-judged"
+    },
     {
       "kind": "tool",
       "what": "rust/gate/crates/checks/src/checks/builder_steps.rs compares the list with the tree and tells the day's costs; rust/gate/crates/lane_runner/src/runner/check.rs runs it at each promotion"

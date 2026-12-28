@@ -12,7 +12,7 @@ use l7r_gate_process_checks::checks::{
 
 mod audit_register;
 pub use audit_register::TOLD as REGISTER_TOLD;
-mod builder_steps;
+pub mod builder_steps;
 mod comment_form;
 mod conflict;
 mod coverage_marks;

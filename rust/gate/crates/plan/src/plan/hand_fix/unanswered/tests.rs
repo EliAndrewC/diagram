@@ -43,6 +43,8 @@ fn a_fix_is_unanswered_until_its_answers_or_those_of_its_pick_are_kept() {
     let base = git_line(&root, &["rev-parse", "HEAD"]);
     commit(&root, "specs/a.md", "a filing");
     commit(&root, "rust/a.rs", "eject: revert T1");
+    let judged = "builder-steps: \"brief\" - adopt by its reader (r1)";
+    commit(&root, "rust/gate/crates/checks/builder-steps.json", judged);
     let rolled =
         "land: CLAUDE.md rolled over by topic at the md-size bar (make file-staged, 477 T463)";
     commit(&root, "rust/gate/CLAUDE.md", rolled);

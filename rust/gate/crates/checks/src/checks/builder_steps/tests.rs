@@ -1023,3 +1023,4 @@ fn a_logged_row_states_its_runs_and_a_dearer_run_wants_a_reader() {
     w.list(&rows);
     w.refused(&["rust format", "no reader has adopted"]);
 }
+mod reader_out;

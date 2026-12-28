@@ -4,6 +4,7 @@ pub mod fast_track;
 pub mod file_staged;
 pub mod guides;
 pub mod process_refs;
+pub mod step_judged;
 mod tree_edit;
 
 #[cfg(test)]

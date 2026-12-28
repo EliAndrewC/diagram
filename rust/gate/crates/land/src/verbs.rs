@@ -7,7 +7,7 @@ use std::path::Path;
 use l7r_gate_core::Reply;
 use l7r_gate_land_base::{branches, unfinished};
 use l7r_gate_land_carry::{carry, keep, pull_archive, take_main};
-use l7r_gate_land_filing::file_staged;
+use l7r_gate_land_filing::{file_staged, step_judged};
 use l7r_gate_land_hand_in::hand_in;
 use l7r_gate_land_run::HandHold;
 
@@ -68,6 +68,8 @@ fn arm(args: &[String]) -> Option<Arm> {
         Some("--file-onto-staging") if n == 2 => {
             |a, cwd, _| file_staged::file_from(&root(cwd), &a[1])
         }
+        // `make builder-step-judged`: a reader's verdict on a builder's step, filed onto `staging`
+        Some("--step-judged") if n == 5 => |a, cwd, _| step_judged::cli(&root(cwd), &a[1..]),
         // the clone's HEAD filed onto `staging` beside a handout, from a scratch tree of its own
         Some("--file-beside") if n == 2 => |a, cwd, _| file_staged::file_beside(&root(cwd), &a[1]),
         Some("--take-main") if n == 1 => {

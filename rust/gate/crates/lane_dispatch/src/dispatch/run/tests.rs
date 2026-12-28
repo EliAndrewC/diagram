@@ -614,6 +614,7 @@ mod trials;
 // what is asked before a start with no run list standing
 mod room;
 mod sized;
+mod step_readers;
 mod tools_red;
 mod twice;
 mod withdrawn;

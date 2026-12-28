@@ -1,3 +1,16 @@
+## 2026-12-28: a row is read as it lands, and its verdict files itself (S2438)
+
+- **Weighed**: a further attempt after S1904, S2208, not enough because nothing enforced the rule before promotion's red: the one was refused, the
+  other tells a builder of its pages alone. `check-4461` was red for
+  a row that S2373 (bf24193387) had landed 46 minutes before, with 90 changes in it. The verdict's own commit was then stopped for a hand fix's answers.
+- **Weighed**: the hand-in waiting for a reader (a builder's tree held for minutes); promotion waiting for it (every change held, as now); or the
+  row taken while its reader is at work.
+- **Taken**: the third, for under an hour: 32 readings took 4.5 minutes at the median, 20.5 at the most. S2208 rejected letting a red through
+  where nobody weighed the page. A step refused late costs its minutes, 5 a day at the median of the 25 refused, until a task put first takes it out.
+- **Taken**: one reader for all the rows that land together, and a verdict bound to the answers it was given on.
+- **Rejected**: every row without a verdict let through: where the runner starts nobody, promotion refuses it and names the session, as before.
+- **Reopens**: a promotion red over a row that nobody had been asked of, or a refused step that builders still ran 24 h after its refusal, task or none.
+
 ## 2026-12-28: the brief sends a builder to its rule only where that may no longer fit (S2289)
 
 - **Weighed**: a further attempt after S2256, not enough because it only judged: it refused the brief's row and left the mend to this task. After

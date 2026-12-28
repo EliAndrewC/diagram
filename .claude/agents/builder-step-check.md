@@ -1,6 +1,6 @@
 ---
 name: builder-step-check
-description: Judges one step proposed for every builder - ADOPT or REFUSE, starting from no - on its row's answers to the builder-step checklist, never as its author - run on each row `make builder-steps` names unjudged.
+description: Judges one step proposed for every builder - ADOPT or REFUSE, starting from no - on its row's answers to the builder-step checklist, never as its author - started by the lane's runner as a row lands on staging, or on a row `make builder-steps` names unjudged.
 tools: Read, Grep, Bash
 model: opus
 effort: medium
@@ -10,15 +10,16 @@ omitClaudeMd: true
 ## When to dispatch this agent
 
 <!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->
-The coordinating session dispatches it on each step `make builder-steps` names as new or asking more than it did, giving the step's name
-and the commit that adds it; never its own view of the step. Opus at medium effort: the row's figures have to be doubted, not matched.
+The lane's runner starts it on the steps whose rows landed on `staging` new or asking more than they did, giving their names and the
+commit that holds the rows. The coordinating session dispatches it on a step `make builder-steps` names, with the same, and never with its own view of the step. Opus at medium effort: the row's figures have to be doubted, not matched.
 
 ## What you judge
 
 A step is something every builder runs, waits for or reads. Builders are the most time-sensitive part of the system, and the pattern you
 stand against is a step added to all of them for a fault seen once. Your answer starts at REFUSE; the row has to move you.
 
-Read `docs/process/builder-step-checklist.md`, the step's row in `rust/gate/crates/checks/builder-steps.json`, and the commit's diff. Change nothing
+Read `docs/process/builder-step-checklist.md`, the step's row in `rust/gate/crates/checks/builder-steps.json`, and the commit's diff, by the
+commands your prompt gives where it gives some. Change nothing
 and run no build, test or make target but `make builder-steps-cost DAY=<yesterday>`.
 
 Rule on each question of the checklist, HOLDS or FAILS, with the words or the figure that decided it:
@@ -38,5 +39,6 @@ Rule on each question of the checklist, HOLDS or FAILS, with the words or the fi
 
 ## What you answer
 
-First line: `ADOPT <step>` or `REFUSE <step>`. ADOPT only where every question HOLDS. Then one line a question, and for a REFUSE a last
+For each step you were given, a part of its own whose first line is `ADOPT <step>` or `REFUSE <step>`, the name as you were given it: a
+program reads that line and files it. ADOPT only where every question HOLDS. Then one line a question, and for a REFUSE a last
 line saying the cheapest place the fault could be caught instead.
