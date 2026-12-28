@@ -822,7 +822,12 @@ fn routed(world: &World, args: &[String]) -> Reply {
     if args.first().map(String::as_str) == Some("test-times") {
         let mut rest = args.to_vec();
         "test".clone_into(&mut rest[0]);
+        let git = rest.iter().any(|a| a == git_starts::FLAG);
+        rest.retain(|a| a != git_starts::FLAG);
         if let Some((_, named, false)) = parse(&rest).filter(|_| only::of(&rest).is_empty()) {
+            if git && !named.is_empty() {
+                return git_starts::rows(world, &named);
+            }
             let timed = times::test_times(world, &named, times::BAR, times::RUNS);
             return time_kind::headed(args, false, timed);
         }
@@ -831,7 +836,7 @@ fn routed(world: &World, args: &[String]) -> Reply {
         return Reply {
             stdout: String::new(),
             stderr: only::uncrated(args).unwrap_or_else(|| format!(
-                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust lint --fix --crate DIR...\n       l7r-gate rust lint [--crate DIR]... [--own REV] --wide\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust test [--crate DIR]... --own REV\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times --crate DIR...\n       l7r-gate rust comments --base REV\n       l7r-gate rust fn-length --base REV | --held | --all\n",
+                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust lint --fix --crate DIR...\n       l7r-gate rust lint [--crate DIR]... [--own REV] --wide\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust test [--crate DIR]... --own REV\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times [--git] --crate DIR...\n       l7r-gate rust comments --base REV\n       l7r-gate rust fn-length --base REV | --held | --all\n",
                 COMMANDS.join(",")
             )),
             code: 2,
@@ -852,6 +857,7 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
     let mut words = args.to_vec();
     if let Some(first) = words.first_mut().filter(|w| *w == "test-times") {
         "test".clone_into(first);
+        words.retain(|a| a != git_starts::FLAG);
     }
     // a usage error writes nothing, and nor does a one-file format (`--file`, which `parse` does not read): neither takes the lock
     if parse(&words).is_none() {

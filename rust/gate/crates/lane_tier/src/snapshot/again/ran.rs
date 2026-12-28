@@ -33,9 +33,8 @@ fn is_of(name: &str, id: &str) -> bool {
         .is_some_and(|rest| rest.is_empty() || rest.starts_with('-'))
 }
 
-// The reruns the attempts of the batch `id` say, in the files' order, each once: an attempt answered without a run holds the output of the
-// run that answered it (`red/known.rs`), and its lines are that run's.
-pub(super) fn cases(common: &Path, id: &str) -> Vec<Case> {
+// The attempts' files of the batch `id` and what each holds, in order: its own run's last.
+pub(in super::super) fn texts(common: &Path, id: &str) -> Vec<(PathBuf, String)> {
     let dir = common.join(log::DIR).join(crate::ask::ATTEMPTS);
     let entries = std::fs::read_dir(dir).into_iter().flatten().flatten();
     let mut files: Vec<PathBuf> = entries
@@ -43,10 +42,19 @@ pub(super) fn cases(common: &Path, id: &str) -> Vec<Case> {
         .map(|e| e.path())
         .collect();
     files.sort();
+    let text = |f: &PathBuf| {
+        let held = std::fs::read(f).unwrap_or_default();
+        String::from_utf8_lossy(&held).into_owned()
+    };
+    files.into_iter().map(|f| (f.clone(), text(&f))).collect()
+}
+
+// The reruns the attempts of the batch `id` say, in the files' order, each once: an attempt answered without a run holds the output of the
+// run that answered it (`red/known.rs`), and its lines are that run's.
+pub(super) fn cases(common: &Path, id: &str) -> Vec<Case> {
     let mut told = Vec::new();
-    for f in files {
-        let text = std::fs::read(&f).unwrap_or_default();
-        let records = said(&String::from_utf8_lossy(&text));
+    for (f, text) in texts(common, id) {
+        let records = said(&text);
         if !records.is_empty() {
             told.push((f, records));
         }

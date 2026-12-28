@@ -15,6 +15,8 @@ decisions they checked take microseconds once what `git` said is a value.
   filter `e2e::` pick them out, so that the rest can be shown to pass with `git` and `make` off the `PATH`.
   - The cap is a GUESS, set with no measurement. A module here is the one the `e2e` stands in. The lane's flow tests, which run
     whole batches, are no module's and are not counted.
+  - Promotion files and does not refuse: two changes that add a test each are green alone and past the cap together, and a module past it
+    breaks nothing. On 2026-12-28 it held 45 changes back with every test green.
   - Where the code falls short: the modules named in `git_starts_standing.txt`. The fault is filed.
   - The check sees a `git` started through `l7r_os`, by the name of the test that started it. One started another way it does not see: a
     test's own `Command`, a script, a `make`, or a thread that the test made. Nor does it count in the coverage run.

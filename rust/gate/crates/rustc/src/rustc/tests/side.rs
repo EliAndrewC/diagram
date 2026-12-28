@@ -2,6 +2,7 @@
 
 use super::phases::phases;
 use super::*;
+use crate::Reply;
 use serde_json::{json, Value};
 
 mod e2e;
@@ -111,24 +112,39 @@ fn the_binaries_run_in_cargo_s_order_from_the_crate_with_cargo_s_variables() {
     );
 }
 
-// Catches a crate let through with six tests of one module on the real git, and starts that its line does not say.
-#[test]
-fn a_crate_s_tests_on_the_real_git_are_counted_and_too_many_are_red() {
-    let (root, world) = built("one");
-    let starts = |crate_: &str, n: usize| {
+// Six tests of `rust/a` that start the real git and five of `rust/b`, run under the goal `make`: what the run said at once, and its lines.
+fn starts(root: &Path, mut world: Held<World>, make: &str) -> (Reply, Vec<String>, Held<World>) {
+    for (crate_, n) in [("a", 6), ("b", 5)] {
         let lib = world.target.join(format!("{crate_}-lib"));
+        // a program runs on a worker of its own, which then asks git of the change: this thread's repository is its too
+        let repository = l7r_os::testkit::git::sharing();
         fakes::binary(&lib, "starts git", move |c| {
+            repository();
             let told: String = (0..n).map(|t| format!("m::tests::t{t}\n")).collect();
             std::fs::write(c.var(crate::rustc::git_starts::TO), told).unwrap();
             fakes::says(0, "test result: ok. 9 passed\n")
         });
-    };
-    starts("a", 6);
-    starts("b", 5);
+    }
+    let said = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let to = std::sync::Arc::clone(&said);
+    world.make = make.to_owned();
+    world.at_once = Box::new(move |l| to.lock().unwrap().push(l.to_owned()));
+    std::fs::write(root.join("notes.txt"), "no crate's\n").unwrap();
     let done = answer(&world, "test", &[], false);
-    assert_eq!(done.code, 1);
-    let said = "rust-checks: rust/a: 6 tests of `m::tests` start the real git, 5 may\n  fix: ";
-    assert!(done.stderr.contains(said), "{}", done.stderr);
+    let said = said.lock().unwrap().clone();
+    (done, said, world)
+}
+
+// Catches a builder's crate let through with six tests of one module on the real git, and starts that its line does not say.
+// Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
+#[test]
+fn a_builder_s_crate_with_too_many_tests_on_the_real_git_is_red() {
+    let (root, world) = built("one");
+    std::fs::write(root.join("rust/a/src/lib.rs"), "fn moved() {}\n").unwrap();
+    let (done, said, _world) = starts(&root, world, "rust-test");
+    assert_eq!((done.code, said.len()), (1, 0));
+    let refused = "rust-checks: rust/a: 6 tests of `m::tests` start the real git, 5 may\n  fix: ";
+    assert!(done.stderr.contains(refused), "{}", done.stderr);
     assert!(!done.stderr.contains("rust/b: 5 tests"));
     let lines = phases(&root);
     let of = |c: &str| {
@@ -138,30 +154,78 @@ fn a_crate_s_tests_on_the_real_git_are_counted_and_too_many_are_red() {
     assert_eq!((of("rust/a"), of("rust/b")), (json!(6), json!(5)));
 }
 
-// Would catch a fresh run that counts nothing: promotion asks `develop` by one whether a crate is red there too, and was told of a module
-// past its number that all is well, so the changes beside it were searched for the one that brought the red.
+// Would catch a fresh run that counts nothing, so that promotion's question to `develop` names no crate past its number.
 // Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
 #[test]
 fn a_fresh_run_counts_the_starts_too() {
     let (root, ..) = kept_crates();
     let mut world = fakes::world_of(&root, |c| {
-        if c.is("test --tests", &["rust/a/Cargo.toml"]) {
+        let built = c.words.iter().any(|w| w == "--no-run");
+        if !built && c.is("test ", &["--tests", "rust/a/Cargo.toml"]) {
             let told: String = (0..6).map(|t| format!("m::tests::t{t}\n")).collect();
             std::fs::write(c.var(crate::rustc::git_starts::TO), told).unwrap();
         }
         fakes::says(0, "test result: ok. 9 passed\n")
     });
     world.no_reuse = true;
+    world.make = "check-tier".to_owned();
+    let said = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let to = std::sync::Arc::clone(&said);
+    world.at_once = Box::new(move |l| to.lock().unwrap().push(l.to_owned()));
     let done = answer(&world, "test", &[], false);
-    let said = "rust-checks: rust/a: 6 tests of `m::tests` start the real git, 5 may\n  fix: ";
-    assert!(
-        done.code == 1 && done.stderr.contains(said),
-        "{}",
-        done.stderr
-    );
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert!(said.lock().unwrap()[0].starts_with("rust-checks: GIT TESTS {\"crate\":\"rust/a\""));
     let lines = phases(&root);
     let own = |l: &&Value| l["step"] == "test" && l["crates"] == json!(["rust/a"]);
     assert_eq!(lines.iter().find(own).unwrap()["git_starts"], json!(6));
+}
+
+// Catches a builder refused for a crate it did not touch, a promotion red over green tests or silent on the crate, and another gate red.
+// Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
+#[test]
+fn promotion_says_a_crate_past_its_number_and_no_run_but_its_builder_s_is_red() {
+    for (make, touched) in [
+        ("builder-checks", false),
+        ("static", true),
+        ("check-tier", true),
+    ] {
+        let (root, world) = built("one");
+        fakes::commit(&root, "both crates as they stand");
+        if touched {
+            std::fs::write(root.join("rust/a/src/lib.rs"), "fn moved() {}\n").unwrap();
+        }
+        let (done, said, _world) = starts(&root, world, make);
+        assert_eq!(done.code, 0, "{make}: {}", done.stderr);
+        let line = "rust-checks: GIT TESTS {\"crate\":\"rust/a\",\"modules\":[[\"m::tests\",6,5]]}";
+        let wanted: &[&str] = if make == "check-tier" { &[line] } else { &[] };
+        assert_eq!(said, wanted, "{make}");
+    }
+}
+
+// Catches a list made from a part of a crate's tests, a crate short of its rows passed off as counted, and one that names a module within
+// the rule.
+// Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
+#[test]
+fn the_rows_of_the_list_are_counted_over_whole_crates() {
+    let (root, world) = built("one");
+    let (.., world) = starts(&root, world, "test-times");
+    let ask = |of: &[&str]| {
+        let words = [&["test-times", "--git"], of].concat();
+        dispatch(&world, &own(&words))
+    };
+    let both = ask(&["--crate", "rust/a", "--crate", "rust/b"]);
+    assert_eq!(
+        (both.stdout.as_str(), both.code),
+        ("rust/a m::tests 6\n", 0)
+    );
+    fakes::binary(&world.target.join("b-it"), "red", |_| {
+        fakes::says(101, "boom\n")
+    });
+    let short = ask(&["--crate", "rust/b"]);
+    assert_eq!(short.code, 1);
+    let said = "test-times: rust/b is not counted whole:\n";
+    assert!(short.stderr.starts_with(said) && short.stderr.contains("\nboom\n"));
+    assert_eq!(ask(&[]).code, 2);
 }
 
 #[test]

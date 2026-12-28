@@ -8,8 +8,9 @@ A unit test of the Rust tooling hands its code values and starts no process, so 
   answer is held to the real git by scripts run on both. Instead: teach it the command, with its step in those scripts.
 - `real_git_tests_kept_few`: a test that only a real program can answer stands in its module's own `e2e` test module, at most 5 a module
   (a GUESS), with a comment saying why nothing stands in for it. `make rust-test` and `make builder-checks` count the tests of each module
-  that start the real git, in an `e2e` or not, and refuse a crate where one holds more. The modules past the cap on 2026-12-28 keep their
-  own number, which only goes down (`rust/gate/crates/rustc/src/rustc/git_starts_standing.txt`).
+  that start the real git, in an `e2e` or not, and refuse a crate that the change touches where one holds more. Promotion is not red for
+  it: it files the crate as one task. The modules past the cap on 2026-12-28 keep their own number, which only goes down
+  (`rust/gate/crates/rustc/src/rustc/git_starts_standing.txt`, its rows from `make test-times CRATE="<dir> ..." GIT=1`).
 - `slow_test_rewritten`: a unit test of 100 ms or more is rewritten. One of 10 ms or more is too, unless a named list gives its reason. A
   slow test is not moved to a later stage instead, and one taken out is mapped to the test that now checks its decision.
 - `heavy_test_one_off`: a test that needs gigabytes of memory is no unit test. An integration test that heavy is a one-off, run by hand on

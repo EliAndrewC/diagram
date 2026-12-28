@@ -1,8 +1,16 @@
 // THE TESTS THAT START THE REAL GIT, COUNTED. A crate's test program tells a file of each `git` it starts, by the test that did
-// (`l7r_os::testkit::git::starting`), and a crate with more than [`MOST`] such tests in one module is red: the rule was written down on
+// (`l7r_os::testkit::git::starting`), and more than [`MOST`] such tests in one module are too many: the rule was written down on
 // 2026-12-16 with nothing to hold it, and ten days later one new module's 39 tests started 1,115 a run. The modules that stood over it when the
 // count began are in `git_starts_standing.txt`, each with its own number, which goes down as they are mended and never up. The number
 // of starts goes on the run's `test` line.
+//
+// WHO IS TOLD. A builder's own run of a crate that its change touches is red, for its builder can mend it. Promotion never is: two changes
+// that add a test each are green alone and past the number together, and a module past it breaks nothing, yet on 2026-12-28 five such modules
+// held 45 changes back. Promotion says the crate on a line of its output ([`SAID`] and a JSON record), and the runner files it as one task
+// (`rust/gate/crates/lane_tier/src/snapshot/git_tests.rs`). Any other run says nothing.
+//
+// THE LIST IS MADE BY THIS COUNT: `make test-times CRATE="<dir> ..." GIT=1` runs each crate's tests whole, as promotion does, and prints
+// its rows ([`rows`]). The first list was made otherwise, and left ten modules out.
 //
 // NOT SEEN: a `git` started past `l7r_os` (a test's own `Command`, a script, a `make`), and one from a thread a test made, which is counted
 // for the crate and for no test. A run of the tests that a hand names (`ONLY=`, `AGAIN=`) counts those alone. The coverage run counts nothing.
@@ -15,7 +23,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use super::Ran;
+use serde_json::json;
+
+use super::kept::test_targets;
+use super::run::TESTS;
+use super::{cargo_in, changed, crates, shown, side, start, Ran, World};
+use crate::Reply;
 
 // The variable that names the file, as `l7r_os`'s test build reads it.
 pub(super) const TO: &str = "L7R_GIT_STARTS";
@@ -24,6 +37,12 @@ pub(super) const TO: &str = "L7R_GIT_STARTS";
 const MOST: usize = 5;
 // A row a module that stood over [`MOST`]: its crate, the module (`*`: every one of the crate) and how many it may hold.
 const STANDING: &str = include_str!("git_starts_standing.txt");
+// The make goals of a builder's own run.
+const BUILDERS: [&str; 2] = ["builder-checks", "rust-test"];
+// What opens promotion's line of a crate past its number; its JSON record follows.
+const SAID: &str = "rust-checks: GIT TESTS ";
+// The flag of `rust test-times` that asks for the list's rows.
+pub(super) const FLAG: &str = "--git";
 
 // How many tests of `module` of the crate `krate` may start it, by the rows of `standing`.
 fn most(standing: &str, krate: &str, module: &str) -> usize {
@@ -86,25 +105,92 @@ pub(super) fn others(krate: &str, at: &Path, ran: &[String], program: &dyn Fn(&[
     }
 }
 
-// The modules of `krate` with more tests than they may that started it, by the names `told`, a line a start: each with what to do.
-fn over(standing: &str, krate: &str, told: &str) -> Vec<String> {
-    let past = counted(told).into_iter().filter_map(|(module, n)| {
-        let most = most(standing, krate, module);
-        (n > most).then(|| format!("rust-checks: {krate}: {n} tests of `{module}` start the real git, {most} may\n  fix: hand the code \
-            its values, or hold the repository in memory (`l7r_gate_core::ci::fixtures::held_repo`, in a guard `l7r_os::testkit::git::run`)\n"))
-    });
-    past.collect()
+// A module past its number: its name, how many of its tests started it, and how many may.
+type Past<'a> = (&'a str, usize, usize);
+
+// The modules of `krate` with more tests than they may that started it, by the names `told`, a line a start.
+fn over<'a>(standing: &str, krate: &str, told: &'a str) -> Vec<Past<'a>> {
+    let all = counted(told).into_iter();
+    let all = all.map(|(module, n)| (module, n, most(standing, krate, module)));
+    all.filter(|(_, n, most)| n > most).collect()
 }
 
-// The starts told to the file `at` by the tests of `krate`, whose run `ran` is red where a module holds too many of them.
-pub(super) fn judged(krate: &str, at: &Path, ran: &mut Ran) -> usize {
+// What a builder is told of a module past its number.
+fn refusal(krate: &str, (module, n, most): &Past) -> String {
+    format!("rust-checks: {krate}: {n} tests of `{module}` start the real git, {most} may\n  fix: hand the code \
+        its values, or hold the repository in memory (`l7r_gate_core::ci::fixtures::held_repo`, in a guard `l7r_os::testkit::git::run`)\n")
+}
+
+// Whether the tree's change holds a file of the crate at `dir`: one whose nearest manifest is the crate's.
+fn touched(root: &Path, dir: &str) -> bool {
+    let of = |file: &String| {
+        let mut above = Path::new(file).ancestors().skip(1);
+        above.find(|d| root.join(d).join("Cargo.toml").is_file()) == Some(Path::new(dir))
+    };
+    let files = changed::files_since(root, &start::base_of(root));
+    files.iter().any(of)
+}
+
+// How many starts the tests of the crate `manifest` told to the file `at`, and their run `ran` judged by who asked for it (the module's head).
+// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few
+pub(super) fn judged(world: &World, manifest: &Path, at: &Path, ran: &mut Ran) -> usize {
     let told = std::fs::read_to_string(at).unwrap_or_default();
-    let over = over(STANDING, krate, &told);
-    if !over.is_empty() {
+    let krate = shown(world, manifest);
+    let over = over(STANDING, &krate, &told);
+    if !over.is_empty() && super::again::asked(world) {
+        // a run of some tests counts those alone, and the whole run has said the crate
+        if world.only_of(manifest).is_empty() {
+            let said = json!({"crate": krate, "modules": over});
+            (world.at_once)(&format!("{SAID}{said}"));
+        }
+    } else if !over.is_empty()
+        && BUILDERS.contains(&world.make.as_str())
+        && touched(&world.root, &krate)
+    {
         ran.code = if ran.code == 0 { 1 } else { ran.code };
-        ran.stderr.push_str(&over.concat());
+        let said: String = over.iter().map(|past| refusal(&krate, past)).collect();
+        ran.stderr.push_str(&said);
     }
     told.lines().count()
+}
+
+// `rust test-times --git --crate DIR...`: the list's rows of the crates `named`, each crate's tests run whole; exit 1 where a crate's did
+// not build or pass, whose rows may be short.
+pub(super) fn rows(world: &World, named: &[String]) -> Reply {
+    let (mut stdout, mut stderr) = (String::new(), String::new());
+    for manifest in crates(&world.root, named) {
+        let krate = shown(world, &manifest);
+        let args = [
+            "test",
+            "--no-run",
+            "--message-format=json",
+            "--quiet",
+            TESTS,
+        ];
+        let built = cargo_in(world, &args, &manifest, &[], None);
+        let (ran, told) = if built.code == 0 {
+            let exes = test_targets(&built.stdout);
+            side::run_told(world, &side::Job::whole(&manifest, exes))
+        } else {
+            (built, String::new())
+        };
+        for (module, n, _) in over("", &krate, &told) {
+            stdout.push_str(&format!("{krate} {module} {n}\n"));
+        }
+        if ran.code != 0 {
+            let said = format!(
+                "test-times: {krate} is not counted whole:\n{}{}\n",
+                ran.stdout, ran.stderr
+            );
+            stderr.push_str(&said);
+        }
+    }
+    let code = i32::from(!stderr.is_empty());
+    Reply {
+        stdout,
+        stderr,
+        code,
+    }
 }
 
 #[cfg(test)]

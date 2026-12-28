@@ -33,7 +33,7 @@ use crate::git::git;
 use crate::log;
 use crate::tier::{at, line, lines};
 
-mod ran;
+pub(super) mod ran;
 
 // What opens a rerun's line in an attempt's file.
 pub(super) const SAID: &str = "rust-checks: AGAIN ";
@@ -65,7 +65,12 @@ type Test = (String, String);
 
 // The reruns' records in `text`, an attempt's output.
 pub(super) fn said(text: &str) -> Vec<Value> {
-    let said = text.lines().filter_map(|l| l.strip_prefix(SAID));
+    on_lines(text, SAID)
+}
+
+// The records on the lines of `text` that open `open`.
+pub(super) fn on_lines(text: &str, open: &str) -> Vec<Value> {
+    let said = text.lines().filter_map(|l| l.strip_prefix(open));
     said.filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .collect()
 }
@@ -381,8 +386,13 @@ fn open_task(tree: &Path, (krate, name): &Test) -> Option<String> {
 
 // The open standalone task on `staging` whose header holds the line `header`.
 pub(super) fn open_with(tree: &Path, header: &str) -> Option<String> {
+    open_at(tree, STAGING, header)
+}
+
+// The same in the commit or branch `rev`.
+pub(super) fn open_at(tree: &Path, rev: &str, header: &str) -> Option<String> {
     let dir = home(Kind::Standalone);
-    let found = git(tree, &["grep", "-F", header, STAGING, "--", &dir])?;
+    let found = git(tree, &["grep", "-F", header, rev, "--", &dir])?;
     let path = whole_header(&found, header).next();
     path.map(|p| id_of(p).to_owned())
 }

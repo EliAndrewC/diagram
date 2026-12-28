@@ -36,6 +36,18 @@ pub(super) struct Job {
     pub(super) readers: Vec<String>,
     pub(super) standing: bool,
 }
+
+impl Job {
+    // Every test of the binaries `exes`, just built.
+    pub(super) fn whole(manifest: &Path, exes: Vec<String>) -> Self {
+        Self {
+            manifest: manifest.to_path_buf(),
+            exes,
+            readers: Vec::new(),
+            standing: false,
+        }
+    }
+}
 // What `family_by_family` gives: the tests' part, its runs with it, and the part compiled beside it, where there is one.
 type Tested<'a> = (Built<'a>, Option<Built<'a>>);
 
@@ -198,6 +210,11 @@ fn cargo_s(world: &World, manifest: &Path, git: &Path) -> BTreeMap<String, Strin
 // comes of it, so that no batch goes on with a program of its own never run.
 // PROCESS: CODE_COMMENT_SAYS_WHY.no_doctest
 fn run_built(world: &World, job: &Job) -> Ran {
+    run_told(world, job).0
+}
+
+// [`run_built`], and the real `git` its tests started, a line each (`git_starts.rs`).
+pub(super) fn run_told(world: &World, job: &Job) -> (Ran, String) {
     let (manifest, exes, readers) = (job.manifest.as_path(), &job.exes, &job.readers);
     // a red of a program that may be old is no failure yet: its tests are not run again, nor is its output kept
     let again = again::asked(world) && !job.standing;
@@ -280,7 +297,8 @@ fn run_built(world: &World, job: &Job) -> Ran {
         }
         all
     });
-    let git = git_starts::judged(&super::shown(world, manifest), &git, &mut ran);
+    let starts = std::fs::read_to_string(&git).unwrap_or_default();
+    let git = git_starts::judged(world, manifest, &git, &mut ran);
     // a red run's output kept and named (`failed.rs`)
     let old = job.standing && ran.code != 0;
     let failed = (!old)
@@ -293,5 +311,5 @@ fn run_built(world: &World, job: &Job) -> Ran {
         (began, ran.code),
         (caught.as_deref(), failed.as_deref(), Some(git)),
     );
-    ran
+    (ran, starts)
 }

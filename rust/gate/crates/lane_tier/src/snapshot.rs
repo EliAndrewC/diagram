@@ -103,6 +103,7 @@ mod copies;
 pub mod direct;
 mod early;
 mod first;
+mod git_tests;
 mod kept;
 mod later;
 mod leftover;

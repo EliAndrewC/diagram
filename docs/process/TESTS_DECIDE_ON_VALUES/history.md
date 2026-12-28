@@ -115,3 +115,15 @@
 - **Measurements**: `measurements/2026-12-28/lane-tier-questions/results.md` - 2,142 to 1,614 million instructions; the time by turns CANNOT TELL.
   The tests stand 12.5 times above what they need. The cause under it, whole steps run for one decision, is left standing for S2457.
 - **Reopens**: the git in memory answering for a repository that had left its place, or a fault of the tier's tree that only the pool's own making shows.
+
+## Promotion files a module past its number and is not red for it (2026-12-28, S2428)
+
+- **Weighed**: a further attempt after S2301 and S2415, not enough because both leave promotion red by a count that no change alone answers for.
+  check-4460 was red over 45 changes with every test green. S2415 has a builder's own run count a module whole, which stops one change that takes
+  a module past its number; two that add a test each still pass alone and meet in promotion. The cause: a rule for whoever writes a test was
+  enforced where nobody is writing one. Promotion silent, or red, or saying it and filing it.
+- **Taken**: `real_git_tests_kept_few`, changed: red only in a builder's own run of a crate that its change touches. Promotion says the crate, and
+  its runner files one task a crate, by the way the watchdog's findings go, which keeps one whose filing failed.
+- **Taken**: `make test-times CRATE="<dir> ..." GIT=1` prints the list's rows by the count promotion makes, whole crates.
+- **Rejected**: the number raised, or a row added for each new module: the list would grow, and the next two changes meet the same red.
+- **Reopens**: a crate's task open for a week while the crate's count climbs, which would say that filing alone does not hold the rule.

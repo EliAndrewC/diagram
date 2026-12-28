@@ -256,7 +256,7 @@ pub(super) fn tested(
         ran.stdout = alive::split(&ran.stdout).0;
         ran
     });
-    let starts = git_starts::judged(&shown(world, manifest), &git, &mut ran);
+    let starts = git_starts::judged(world, manifest, &git, &mut ran);
     (ran, caught, starts)
 }
 

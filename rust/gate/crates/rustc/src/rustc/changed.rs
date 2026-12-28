@@ -77,13 +77,19 @@ pub(super) fn delta(
             "rust-checks: {cmd} {knob}={rev} has no merge base with HEAD - name a commit or branch of this clone ({tier})\n"
         ));
     }
-    let since = l7r_base::untracked::since(root, &base);
+    let files = files_since(root, &base);
+    let shift = Shift::of(root, (&base, None), &files);
+    Ok((files, shift))
+}
+
+// The files that differ from the commit `base` in the tree, the untracked ones among them.
+pub(super) fn files_since(root: &Path, base: &str) -> BTreeSet<String> {
+    let since = l7r_base::untracked::since(root, base);
     let mut args = vec!["diff", "--name-only", "--no-renames", "-z"];
     args.extend(since.iter().map(String::as_str));
     let mut files: BTreeSet<String> = git_z(root, &args).into_iter().collect();
     files.extend(l7r_base::untracked::under(root, &[]));
-    let shift = Shift::of(root, (&base, None), &files);
-    Ok((files, shift))
+    files
 }
 
 // Is `path` a directory's `CLAUDE.md`, or a part of one (a `.md` file directly in a `guide/` directory)? These are notes for a session

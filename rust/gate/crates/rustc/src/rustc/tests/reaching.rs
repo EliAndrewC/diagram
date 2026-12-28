@@ -75,6 +75,7 @@ fn after(
     let here = || World {
         cargo: world.cargo.clone(),
         path_dir: world.path_dir.clone(),
+        make: "builder-checks".to_owned(),
         target: world.target.clone(),
         root: l7r_text::env::Rooted::with(root, &vars),
         ..part_of(root)(Vec::new())
@@ -127,7 +128,10 @@ fn a_module_past_its_number_is_refused_in_the_run_of_the_tests_a_change_reaches(
     // `beside` tests of the module stand with the one the change reaches, the first `on_git` of them on the real git, as it is
     let run = |(from, to): (&str, &str), beside: usize, on_git: usize| {
         let lib = world.target.join("a-lib");
+        // the program's worker then asks git of the change: this thread's repository is its too
+        let repository = l7r_os::testkit::git::sharing();
         fakes::binary(&lib, &format!("{beside} {on_git}"), move |c| {
+            repository();
             if c.opens("--list") {
                 let rest: String = (0..beside)
                     .map(|n| format!("tests::t{n}: test\n"))

@@ -887,6 +887,7 @@ mod direct;
 mod e2e;
 mod edges;
 mod first;
+mod git_tests;
 mod hand_ins;
 mod joined;
 mod known;

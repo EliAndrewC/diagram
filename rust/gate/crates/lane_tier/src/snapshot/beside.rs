@@ -1,4 +1,5 @@
-// WHAT WAITS TO BE FILED IS FILED BESIDE A BATCH'S RUN, where nothing waits on it: the batch before's reruns (`again.rs`), the look at new
+// WHAT WAITS TO BE FILED IS FILED BESIDE A BATCH'S RUN, where nothing waits on it: the batch before's reruns (`again.rs`), its crates with too many
+// tests on the real git (`git_tests.rs`), the look at new
 // tasks' labels (`look.rs`), the session's busy day (`busy_day.rs`) and the watchdog's findings (`watched.rs`). A filing takes 8 to 47 s,
 // and one made between two batches held every change behind it as long. The run's checks take minutes, so the filings have ended before it,
 // and the runner's restart onto a newer tool, which comes after the run, waits for none.
@@ -6,7 +7,7 @@
 
 use std::path::Path;
 
-use super::{again, busy_day, look, watched, Tier};
+use super::{again, busy_day, git_tests, look, watched, Tier};
 
 // What a filing reads: the clone's git common directory, and the tier's clock as the run began.
 pub(super) struct Files<'a> {
@@ -52,5 +53,6 @@ fn filed(f: &Files, nth: usize) -> Result<(), String> {
     again::report(f, nth.saturating_sub(1))?;
     look::filed(f)?;
     busy_day::filed(f)?;
+    git_tests::kept(f, nth.saturating_sub(1))?;
     watched::filed(f)
 }

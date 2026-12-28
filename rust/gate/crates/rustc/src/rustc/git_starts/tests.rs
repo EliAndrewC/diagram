@@ -1,4 +1,4 @@
-use super::{judged, left_out, most, others, over, MOST, STANDING};
+use super::{left_out, most, others, over, refusal, MOST, STANDING};
 use crate::rustc::Ran;
 
 const ROWS: &str = "# a comment\nrust/a m::old 7\nrust/flow * 99\n";
@@ -22,31 +22,12 @@ fn a_module_s_sixth_test_that_starts_git_is_refused_and_a_standing_one_s_next() 
     // a thread of a test's own, and a run on the program's first thread, name no module
     assert_eq!(refused("rust/a", "-\nmain\n"), 0);
     let both = told("m::old", 8) + &told("n::tests", 6);
-    let said = over(ROWS, "rust/a", &both);
-    assert!(said[0].starts_with(
+    let past = over(ROWS, "rust/a", &both);
+    assert_eq!(past, [("m::old", 8, 7), ("n::tests", 6, 5)]);
+    let said = refusal("rust/a", &past[0]);
+    assert!(said.starts_with(
         "rust-checks: rust/a: 8 tests of `m::old` start the real git, 7 may\n  fix: "
     ));
-    assert!(said[1].contains(" 6 tests of `n::tests` start the real git, 5 may\n"));
-}
-
-// Catches a red run turned to another exit, a green one left green, and the starts miscounted.
-// Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
-#[test]
-fn a_run_over_the_cap_is_red_and_its_starts_are_counted() {
-    let dir = l7r_os::tempdir::TempDir::new("git-starts");
-    let at = dir.path().join("git");
-    let run = |code: i32| {
-        let mut ran = Ran {
-            code,
-            stdout: String::new(),
-            stderr: String::new(),
-        };
-        let n = judged("rust/a", &at, &mut ran);
-        (n, ran.code, !ran.stderr.is_empty())
-    };
-    assert_eq!(run(0), (0, 0, false));
-    std::fs::write(&at, told("m::tests", 6)).unwrap();
-    assert_eq!((run(0), run(101)), ((12, 1, true), (12, 101, true)));
 }
 
 // Catches a row of the standing list that is not read, and one that no longer allows more than the rule does.

@@ -2,6 +2,8 @@
 // hand-in is promoted, and the hook's task stands on `staging`; found again, its figures are a note in that task. The filing program is
 // `again.rs`'s stand-in.
 
+use std::path::Path;
+
 use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_lane_watch::watchdog::{filing, Finding};
 use l7r_lane_facts::watch_filing::{waiting, Filing};
@@ -10,16 +12,41 @@ use serde_json::json;
 use super::again::{another, file, TASK};
 use super::{handed, World, STAGING};
 
-// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
-#[test]
-fn a_slow_hook_goes_from_the_watch_to_a_task_on_staging_and_then_a_note_in_it() {
-    let w = World::new("flow-watched");
+// The filing program: `again.rs`'s stand-in.
+fn filing_program(w: &World) {
     let gate = w.root.parent().unwrap().join("gate.sh");
     l7r_gate_core::write_executable(&gate, "#!/bin/sh\nexit 0\n");
     l7r_os::testkit::program("timeout", move |c, words| {
         let said = file(c, &gate, words);
         l7r_os::testkit::says(said.code, &said.stdout)
     });
+}
+
+// A CRATE PAST ITS NUMBER OF TESTS ON THE REAL GIT: its batch is promoted, and the crate is one task on `staging` though the next says it too.
+// Asserts TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few.
+#[test]
+fn a_crate_with_too_many_tests_on_the_real_git_is_promoted_and_filed_once() {
+    let w = World::new("flow-git-tests");
+    filing_program(&w);
+    let line = "rust-checks: GIT TESTS {\"crate\":\"notes\",\"modules\":[[\"m::tests\",6,5]]}\n";
+    let run = |_: &Path, _: &str| (0, line.to_owned());
+    handed(&w.hand_in());
+    assert!(w.promote_saying(&run));
+    for name in ["two", "three"] {
+        another(&w, name);
+        assert!(w.promote_saying(&run));
+    }
+    let task = git(&w.root, &["show", &format!("{STAGING}:{TASK}")]);
+    assert!(task.contains("\nwatch: git-tests notes\n"), "{task}");
+    assert!(!task.contains("folded in:"), "{task}");
+    assert_eq!(waiting(&w.common), Vec::new());
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+#[test]
+fn a_slow_hook_goes_from_the_watch_to_a_task_on_staging_and_then_a_note_in_it() {
+    let w = World::new("flow-watched");
+    filing_program(&w);
     std::fs::create_dir_all(w.common.join("l7r-lane")).unwrap();
     let left = |note: &str| {
         let one = Filing {
