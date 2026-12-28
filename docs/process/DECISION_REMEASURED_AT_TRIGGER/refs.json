@@ -98,6 +98,10 @@
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/scatter.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
@@ -133,6 +137,7 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
     "Makefile",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
@@ -180,6 +185,8 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/clock/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/kept.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/reads.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/scatter.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/scatter/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
@@ -285,6 +292,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2246"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2286"
     },
     {
@@ -333,7 +344,19 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2559"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2620"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2660"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -601,6 +624,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2620"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "503 T75"
     },
     {
@@ -610,6 +637,42 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "529 T07"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-a-mean/hours.py",
+      "name": "S2211"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-a-mean/hours.py",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-a-mean/past.py",
+      "name": "S2211"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-a-mean/past.py",
+      "name": "S2246"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-a-mean/past.py",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-a-mean/results.md",
+      "name": "S2211"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-a-mean/results.md",
+      "name": "S2246"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-a-mean/results.md",
+      "name": "S2538"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/scatter-of-a-mean/results.md",
+      "name": "S2620"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/speed-beside-load/speed.py",
@@ -1028,6 +1091,14 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/reads.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/scatter.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/scatter/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",

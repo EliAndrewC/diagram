@@ -3,7 +3,7 @@
 use l7r_gate_core::ci::fixtures::git;
 use serde_json::{json, Value};
 
-use super::{cli, one, sizes};
+use super::{cli, error, one, sizes};
 
 const AT: &str = "2026-12-28T03:00:00.000Z";
 
@@ -151,9 +151,18 @@ fn the_table_holds_the_small_tasks_beside_all() {
         got.stdout
     );
     assert!(
-        got.stdout.contains("| all its turns | 20.00 | 25.00 |"),
+        got.stdout
+            .contains("| all its turns | 20.00 | 25.00 ± 5.00 |"),
         "{}",
         got.stdout
     );
     assert_eq!(cli(&[], &d).code, 2);
+}
+
+// Catches an error printed for a mean of one builder, which would read as a figure sure to the last digit.
+#[test]
+fn a_mean_of_one_has_no_error() {
+    let (a, b) = ([1.0; 13], [3.0; 13]);
+    assert_eq!(error(&[&a], 0), None);
+    assert_eq!(error(&[&a, &b], 0), Some(1.0));
 }

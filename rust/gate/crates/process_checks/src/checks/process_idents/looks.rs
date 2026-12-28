@@ -13,6 +13,7 @@ pub mod asking;
 pub mod clock;
 pub mod kept;
 mod reads;
+pub mod scatter;
 pub mod take;
 
 pub const KIND: &str = "looks";
@@ -100,7 +101,8 @@ pub enum Stands {
     Good,
     // The use count before the look that judges it, or a figure a person reads.
     Unjudged,
-    // A clock time on a side of its line that the machine's load alone could have put it on (`clock.rs`).
+    // A clock time on a side of its line that the machine's load alone could have put it on (`clock.rs`), or a mean past it by no more than
+    // its own scatter (`scatter.rs`).
     CannotTell,
     // Its command gave no number.
     Unread,

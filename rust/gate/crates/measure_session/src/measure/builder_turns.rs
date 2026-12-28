@@ -2,7 +2,8 @@
 // the turns our own tools cost it. A builder of under 15 turns is left out: it was stopped, or had nothing to build. A small task is one
 // whose commits on `staging` hold 1 to 10 code lines, tests left out. The figures and their phases are S2211's
 // (docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2211-builder-turns/results.md), so that a later count stands beside them; the
-// last four rows are what S2538 set the read bar by.
+// last four rows are what S2538 set the read bar by. Behind each mean over all stands its standard error, `±`, by which a look at a landed
+// change tells a miss from chance (S2620).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -154,6 +155,21 @@ fn sizes(log: &str) -> BTreeMap<String, u64> {
     out
 }
 
+fn count(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap_or(u32::MAX))
+}
+
+fn mean(of: &[&[f64; COUNTS]], i: usize) -> f64 {
+    of.iter().map(|n| n[i]).fold(0.0, |a, b| a + b) / count(of.len().max(1))
+}
+
+// The standard error of the mean of row `i` over the builders `of`; none for fewer than two, which show no scatter.
+fn error(of: &[&[f64; COUNTS]], i: usize) -> Option<f64> {
+    let (n, middle) = (count(of.len()), mean(of, i));
+    let off = of.iter().map(|b| (b[i] - middle).powi(2)).sum::<f64>();
+    (of.len() > 1).then(|| (off / (n - 1.0) / n).sqrt())
+}
+
 // `measure builder-turns <root> <since, ISO UTC>`
 pub fn cli(args: &[String], projects: &Path) -> Reply {
     let [root, since] = args else {
@@ -192,10 +208,6 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
         .map(|(_, n)| n)
         .collect();
     let every: Vec<_> = found.iter().map(|(_, n)| n).collect();
-    let mean = |of: &[&[f64; COUNTS]], i: usize| {
-        of.iter().map(|n| n[i]).fold(0.0, |a, b| a + b)
-            / f64::from(u32::try_from(of.len().max(1)).unwrap_or(u32::MAX))
-    };
     let mut out = format!(
         "| a builder, at the mean | {} small tasks | all {} |\n|---|---:|---:|\n",
         few.len(),
@@ -204,9 +216,10 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
     for (i, row) in ROWS.iter().enumerate() {
         let _ = writeln!(
             out,
-            "| {row} | {:.2} | {:.2} |",
+            "| {row} | {:.2} | {:.2}{} |",
             mean(&few, i),
-            mean(&every, i)
+            mean(&every, i),
+            error(&every, i).map_or_else(String::new, |e| format!(" ± {e:.2}"))
         );
     }
     super::reply(out, String::new(), 0)

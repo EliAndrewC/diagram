@@ -1,3 +1,19 @@
+## A mean's miss is weighed by its scatter (2026-12-28, S2620, `process_change_looked_at`)
+
+- **Weighed**: a first attempt. S2620 was filed as a further attempt at `BUILDER_CONTEXT_CAP.call_reads_barred`, whose S2538 needed none:
+  its look read 138.92 thousand bytes against 130 over the 17 builders of one hour, and the same command gave 84.62 over 105 four hours later.
+  The read bar changed again; a least count of cases in each trigger; a later first look; or the scatter printed by the command.
+- **Taken**: the last. `make builder-turns` prints the standard error behind each mean over all its builders, and a miss within two of its
+  line is `cannottell` at looks 1 and 2. Of the two misses it had filed, both are within (S2538's, and S2246's 1.21 against 1.2, S2660);
+  S2211's 1.71 against 1.2 over 272 builders stands. Under the bar before S2538, 10 of 71 one-hour looks would have missed S2538's line; 3 still would.
+- **Rejected**: a least count, which each trigger's writer would guess, and which lets off a far miss with a near one; a later look, which keeps
+  every plain miss waiting too; the bar changed, against S2538's prices, for a figure that is good.
+  Left as they are: a pass by chance at an early look, which the later looks judge; and the other commands that print a mean without its error.
+- **Reopens**: a task filed from a miss that the next look finds good (`TURNED` of `make process-looks COUNT=1` above 1, or by hand where the
+  command prints no error).
+- **Measurements**:
+  - `measurements/2026-12-28/scatter-of-a-mean/` - the past looks and one-hour looks replayed: `past.py`, `hours.py`, and what they printed, `results.md`
+
 ## The processor's speed is said beside the load, and judges nothing yet (2026-12-28, S2306, `time_judged_with_load`)
 
 - **Weighed**: a further attempt after S2292, not enough because no sample held the speed until S2300: the speed in the factor an unchanged

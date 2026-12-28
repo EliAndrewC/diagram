@@ -152,6 +152,8 @@
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/measurements/looks.jsonl",
@@ -3180,6 +3182,10 @@
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
       "rule": "BUILDER_CONTEXT_CAP.cap"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
     },
     {
       "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/CLAUDE.md",

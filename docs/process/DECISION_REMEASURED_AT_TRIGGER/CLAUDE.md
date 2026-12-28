@@ -26,6 +26,9 @@ Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`
   week have passed, at the latest at three times the time (GUESSES), and records them in `measurements/looks.jsonl`, which restarts no count.
   A figure past its line, or whose command gives no number, files a task and undoes nothing. One marked `ongoing` at twice its line is put
   first, and logged with no wake. After the third look the trigger is taken out.
+  - A mean over few cases moves by chance alone. Where the command prints the mean's standard error behind it (`138.92 ± 24.37`), a miss
+    within twice that (GUESS) of its line is `cannottell` at the first two looks and files nothing. The last look's miss and ongoing damage
+    stand. A command that prints a mean over cases prints it so.
   - A figure left to a person is read by an agent (`measure-reader`), at the second and the third look, and at the first where one is
     marked `ongoing`: 8 changes at a time (GUESS), one agent after the other. It is told which card says what the figure's words mean. What
     it finds is written into the look's record, and a miss is a miss as above. One that had nothing to count since the change stands as

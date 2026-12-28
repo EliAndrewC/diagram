@@ -19,7 +19,8 @@ use serde_json::{json, Value};
 
 use super::super::landed::{args, landed};
 use super::{
-    asking, clock, earliest, line, next, stands, without, words, Stands, FIGURES, KIND, PAST,
+    asking, clock, earliest, line, next, scatter, stands, without, words, Stands, FIGURES, KIND,
+    PAST,
 };
 use crate::checks::{git_text, Outcome};
 
@@ -251,7 +252,8 @@ impl World<'_> {
             let printed = (!command.is_empty())
                 .then(|| (self.run)(&command))
                 .flatten();
-            let x = printed.and_then(|out| number(&out, words(f, "figure")));
+            let out = printed.unwrap_or_default();
+            let x = number(&out, words(f, "figure"));
             let mut how = stands(name, f, n, x);
             let mut row = f.clone();
             if clocked(name) {
@@ -259,6 +261,10 @@ impl World<'_> {
                 row["clock"] = json!(true);
                 row["load"] = json!({"before": before.map(|l| l.kept()), "now": since.map(|l| l.kept()), "times": times.map(|t| (t * 100.0).round() / 100.0),
                     "said": machine_load::compared(before.as_ref(), since.as_ref())});
+            }
+            if let Some(error) = scatter::beside(&out, words(f, "figure")) {
+                how = scatter::weighed(how, f, n, x.unwrap_or_default(), error);
+                row[scatter::ERROR] = json!(error);
             }
             row["ran"] = json!(command);
             row["value"] = json!(x);
@@ -585,7 +591,7 @@ fn twice(all: &[Value]) -> usize {
 }
 
 // `make process-looks COUNT=1`: the looks on record on `staging`, those that may have waited past an hour, the longest run, those taken
-// twice, and what was asked of an agent after them ([`asking::counted`]).
+// twice, what became of the means that came with their scatter, and what was asked of an agent after them ([`asking::counted`]).
 #[must_use]
 pub fn counted(root: &Path) -> Outcome {
     let all = on_record(root);
@@ -609,10 +615,11 @@ pub fn counted(root: &Path) -> Outcome {
         .filter_map(|r| r["run_s"].as_f64())
         .fold(0.0, f64::max);
     Outcome::out(format!(
-        "TAKEN {} LATE {late} SLOWEST {slowest} TWICE {} CLOCKED {} UNTOLD {untold} LOADLESS {bare} SPEEDLESS {speedless} {}\n",
+        "TAKEN {} LATE {late} SLOWEST {slowest} TWICE {} CLOCKED {} UNTOLD {untold} LOADLESS {bare} SPEEDLESS {speedless} {} {}\n",
         all.len(),
         twice(&all),
         timed.len(),
+        scatter::counted(&all),
         asking::counted(root)
     ))
 }
