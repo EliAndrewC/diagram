@@ -5,9 +5,9 @@
 // What a change reaches, read by the readers scan's lines (`readers.rs`'s [`Source`]: strings, characters and comments blanked, a
 // function ended at its closing brace): the functions of the named crates, tests among them, holding a line the delta changed - `git
 // diff` against the merge base, the work tree included, and the untracked files - the start. Each crate is closed over its own functions
-// - one is reached where a call of its body resolves to a reached function (`scope.rs`: by its module, its `use` declarations and its
-// `impl` blocks, never by a bare name) or it names a changed or reached item, and an item (a `static`, a `const`, a type, a macro) is
-// reached where its own text does either, a name that a format string captures (`{WIDE}`) being named as any other - and passes on to the
+// - one is reached where a call of its body, or a function it hands on by name (`map(x)`, a table's `a::x`), resolves to a reached function
+// (`scope.rs`: by its module, its `use` declarations and its `impl` blocks, never by a bare name) or it names a changed or reached item,
+// and an item (a `static`, a `const`, a type, a macro) is reached where its own text does either, a name that a format string captures (`{WIDE}`) being named as any other - and passes on to the
 // crates built on it only the names they can call: its reached `pub` functions and the changed or reached `pub` items, met there through a
 // method (`.x`, only for a function taking `self`), or for a function a path or its module's `use` naming where it is - a segment of its
 // module path or its crate's name - and for an item a path or any `use` naming the crate. The tests among the reached are what runs.
@@ -15,8 +15,8 @@
 // Label: the algorithmically easier route - modules, imports and blocks read by lines, not a type-checked call graph: a method call
 // reaches every like-named function taking `self`, and a path's word is matched, not resolved, so it errs toward running more; a test is
 // reached by any static call path, whether or not its run takes that branch. What it can miss is a test reaching the change only through
-// a function passed by name uncalled, a trait's function the language calls (`Display::fmt`, `Drop::drop`), a re-export under another
-// name or into a module outside its own path (an `x` of `tick::refusal` called as `other::x(`; as `tick::x(` or `<crate>::x(` it is met),
+// a function handed on by a bare name that the body handing it on also gives a variable, a trait's function the language calls
+// (`Display::fmt`, `Drop::drop`), a re-export under another name or into a module outside its own path (an `x` of `tick::refusal` called as `other::x(`; as `tick::x(` or `<crate>::x(` it is met),
 // a call `scope.rs` names as missed, or a test outside `src/`. The landing's gate still runs every crate whole.
 //
 // A changed line in no function: an item's (a `struct`'s field, a `const`'s value) is that item's name, found on the line or the
@@ -308,13 +308,15 @@ fn changed_name(source: &Source, i: usize, said: &str) -> Result<Option<Name>, (
 // What a function's body names: every word, those its format strings capture among them; the words called (`x(`, `x::<`); each word named
 // through a path or a method with what it was named through - the path's segment before it (`plan` of `plan::x`), or `.` for a method
 // (`.x`); and each call as written - bare (`x(`), a method's (`.x(`) or through its path's segments (`a::b::x(`, a segment no word, as `>`
-// of `T<u8>::x(`, as `<`).
+// of `T<u8>::x(`, as `<`). A function handed on by its path (`a::x`, in a table or as an argument) is a call too, since whoever is handed it
+// calls it where no name of it stands; by its bare name (`map(x)`) it is one of `handed`, but for a name the body itself binds.
 #[derive(Default)]
 struct Said {
     words: BTreeSet<String>,
     calls: BTreeSet<String>,
     through: BTreeMap<String, BTreeSet<String>>,
     called: BTreeSet<Call>,
+    handed: BTreeSet<String>,
 }
 
 // One call as written: its path's segments before the name (none for a bare call), or a method's.
@@ -350,6 +352,16 @@ fn segments(mut text: &str) -> Vec<String> {
 fn word_before(text: &str) -> Option<&str> {
     let word = &text[text.trim_end_matches(ident).len()..];
     (!word.is_empty()).then_some(word)
+}
+
+// Does the word between `before` and `after` name a variable there - a `let`'s, a loop's, a parameter's or a closure's? A name taken out
+// of a pattern (`let (x, y)`) is not seen to, which errs toward running more; a function handed on in a body that binds its name too is lost.
+fn binds(before: &str, after: &str) -> bool {
+    let before = before.trim_end().trim_end_matches('&').trim_end();
+    let typed = after.starts_with(':') && !after.starts_with("::");
+    matches!(word_before(before), Some("let" | "mut" | "for"))
+        || before.ends_with('|')
+        || (typed || after.starts_with('|')) && (before.is_empty() || before.ends_with(['(', ',']))
 }
 
 // `word` put in `set`, copied only where it is new there: a body says most of its words many times.
@@ -398,16 +410,23 @@ impl Said {
 
     fn of(lines: &[String]) -> Self {
         let mut said = Said::default();
+        let mut bound: BTreeSet<&str> = BTreeSet::new();
         for line in lines {
             let mut at = 0;
             while let Some(start) = line[at..].find(ident).map(|n| at + n) {
                 let end = line[start..]
                     .find(|c| !ident(c))
                     .map_or(line.len(), |n| start + n);
-                said.word(&line[..start], &line[start..end], line[end..].trim_start());
+                let (before, word, after) =
+                    (&line[..start], &line[start..end], line[end..].trim_start());
+                said.word(before, word, after);
+                if binds(before, after) {
+                    bound.insert(word);
+                }
                 at = end;
             }
         }
+        said.handed.retain(|word| !bound.contains(word.as_str()));
         said
     }
 
@@ -416,7 +435,14 @@ impl Said {
         put(&mut self.words, word);
         let method = before.ends_with('.');
         let path = before.strip_suffix("::");
-        if after.starts_with('(') || after.starts_with("::<") {
+        let called = after.starts_with('(') || after.starts_with("::<");
+        // a function's name: no type, variant or constant, no segment of a path and no macro
+        let handed = !called
+            && !method
+            && !word.starts_with(|c: char| c.is_uppercase() || c.is_numeric())
+            && !after.starts_with("::")
+            && !after.starts_with('!');
+        if called || handed && path.is_some() {
             put(&mut self.calls, word);
             let name = word.to_owned();
             self.called.insert(if method {
@@ -426,6 +452,8 @@ impl Said {
             } else {
                 Call::Bare(name)
             });
+        } else if handed && !after.starts_with(':') {
+            put(&mut self.handed, word);
         }
         if let Some(by) = method.then_some(".").or_else(|| word_before(path?)) {
             put(self.through.entry(word.to_owned()).or_default(), by);
@@ -554,13 +582,14 @@ impl Fn {
     // The function or item `id` whose text says `said`, its calls resolved in `scope`; `member` its block, where it is a function of one.
     fn of(id: Id, said: Said, member: &Member, scope: &Scope, upstream: &BTreeSet<String>) -> Self {
         let own = member.as_ref().map(|(names, _)| names.as_slice());
-        let callees = said
-            .called
-            .iter()
+        let handed = said.handed.iter().filter(|word| scope.brings(word));
+        let handed: Vec<Call> = handed.map(|word| Call::Bare(word.clone())).collect();
+        let calls = || said.called.iter().chain(&handed);
+        let callees = calls()
             .flat_map(|call| scope.callees(&id.0, own, call))
             .collect();
         let mut outside: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-        for call in &said.called {
+        for call in calls() {
             for (name, words) in scope.called_outside(&id.0, call, upstream) {
                 outside.entry(name).or_default().extend(words);
             }
@@ -901,7 +930,7 @@ type Closed = (Vec<String>, Vec<(PathBuf, Vec<(String, bool)>)>);
 // reaches a changed name; `Err` the line no rule names, `<file>:<line>`, where every crate runs whole. Five narrowings, without which a
 // small change reaches a large part of the tests above it through names that only look alike:
 //
-// - A function's name is reached where it is called, never where a local or a field bears it (`at`, `notes`).
+// - A function's name is reached where it is called or handed on, never where a local or a field bears it (`at`, `notes`).
 // - Only a crate's reached `pub` functions and changed `pub` items pass to the crates built on it.
 // - A passed name is met there only through a path naming its crate, a method or an import from it; met through any path, one crate's
 //   `cli` would be every crate's own `super::cli(`.

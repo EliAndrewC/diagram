@@ -688,3 +688,65 @@ fn a_test_loaded_through_an_inline_module_s_path_is_picked_by_its_true_name() {
         }]
     );
 }
+
+// Would catch a table of functions, or one handed to another function, that no test of the function handed on is picked through: such a
+// name is called where nobody reads it, so naming it counts as a call. A field, a variant and a variable bearing its name do not.
+// Asserts CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests.
+#[test]
+fn a_function_handed_on_by_name_reaches_what_names_it() {
+    let root = shape();
+    let test = |name: &str, body: &str| {
+        format!("    #[test]\n    fn {name}() {{\n        {body}\n    }}\n")
+    };
+    let tests = [
+        test(
+            "by_table",
+            "assert!(super::TABLE.iter().all(|(_, f)| f(2)));",
+        ),
+        test("by_bare", "assert!(Some(2).is_some_and(super::given));"),
+        test("by_import", "assert!(Some(2).is_some_and(brought));"),
+        test(
+            "by_type",
+            "assert!(Some(2).map(super::Held::over).is_some());",
+        ),
+        test(
+            "by_field",
+            "assert!(super::field(&super::Held { held: 1 }));",
+        ),
+        test("by_variant", "assert!(super::kind(super::Kind::Held));"),
+        test(
+            "by_variable",
+            "assert!(super::bound(1) && super::taken(true, &[true]));",
+        ),
+    ]
+    .concat();
+    let lib = format!(
+        "//! x\nmod inner;\npub const TABLE: &[(&str, fn(u8) -> bool)] = &[(\"held\", inner::held)];\n\npub fn given(x: u8) -> bool {{\n    use inner::held;\n    Some(x).is_some_and(held)\n}}\n\npub struct Held {{\n    held: u8,\n}}\n\nimpl Held {{\n    pub fn over(x: u8) -> bool {{\n        inner::held(x)\n    }}\n}}\n\npub enum Kind {{\n    Held,\n}}\n\npub fn field(x: &Held) -> bool {{\n    x.held == 1\n}}\n\npub fn kind(x: Kind) -> bool {{\n    matches!(x, Kind::Held)\n}}\n\npub fn bound(x: u8) -> bool {{\n    let held = x == 1;\n    Some(held) == Some(true)\n}}\n\npub fn taken(held: bool, all: &[bool]) -> bool {{\n    Some(held).is_some() && all.iter().any(|held| *held)\n}}\n\n#[cfg(test)]\nmod tests {{\n    use super::inner::held as brought;\n\n{tests}}}\n"
+    );
+    add(&root, "plan", &[], &lib);
+    let inner = root.join("rust/gate/crates/plan/src/inner.rs");
+    std::fs::write(&inner, "pub fn held(x: u8) -> bool {\n    x > 1\n}\n").unwrap();
+    // another crate's: through its path, and through a `use`
+    let far = [
+        test("by_path", "assert!(super::FAR[0](2));"),
+        test("by_use", "assert!(super::near(2));"),
+        test("by_neither", "assert!(super::own(1));"),
+    ]
+    .concat();
+    add(
+        &root,
+        "land",
+        &["plan"],
+        &format!("//! x\nuse plan::given;\npub static FAR: [fn(u8) -> bool; 1] = [plan::given];\n\npub fn near(x: u8) -> bool {{\n    Some(x).is_some_and(given)\n}}\n\npub fn own(x: u8) -> bool {{\n    x == 1\n}}\n\n#[cfg(test)]\nmod tests {{\n{far}}}\n"),
+    );
+    commit(&root);
+    std::fs::write(&inner, "pub fn held(x: u8) -> bool {\n    x > 2\n}\n").unwrap();
+    let got = hit(&root, &["gate/crates/plan", "gate/crates/land"]);
+    let named =
+        |names: &[&str]| -> Vec<String> { names.iter().map(|n| format!("tests::{n}")).collect() };
+    assert_eq!(
+        got[0],
+        named(&["by_bare", "by_import", "by_table", "by_type"])
+    );
+    assert_eq!(got[1], named(&["by_path", "by_use"]));
+}

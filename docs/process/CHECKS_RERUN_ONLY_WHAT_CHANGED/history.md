@@ -179,3 +179,18 @@
   crate's 13 tests where it was 5; over all the gate's crates at most 15 of 10,396 tests more, and the pick took no longer.
 - **Rejected**: every word of a string: a message that says a constant's name in prose would run its tests.
 - **Reopens**: a promotion red on a test that shows a changed constant through a format string and was not picked for it.
+
+## A function handed on by name (2026-12-28, S2640)
+
+- **Weighed**: a further attempt after S2225, S2511, S2562 and S2567, not enough because each mended another part of the pick; S1722 had left
+  this one aside and said so. A function was reached by its calls alone, and one in a table (`SCANS`) or given to another (`map(x)`) is
+  called where nobody reads its name. S2658 changed a scan of that table, its checks were green, and the table's own test was red at promotion
+  (check-4603). Either names by a path alone count as calls, or bare names too, or bare names but for those the body gives a variable.
+- **Taken**: the third, `builder_runs_reached_tests` served and unchanged. Of a `let`, a loop, a parameter and a closure's the name is seen.
+- **Measurements**: the pick run over the 74 newest changes of 6 crates or fewer before S2658 (2026-12-28, `own_reached` in a scratch clone, each
+  against its parent): 22,204 of 51,937 tests before, 22,257 by paths alone, 23,803 with every bare name, 22,473 as taken in its trial form;
+  as built, 14,062 where 13,935 were picked over the 38 newest. On S2658's own change the old pick left the red test out and this one takes
+  it. The 38 took 110 s twice over where they took 100, by the clock, an unoptimized build on a busy machine.
+- **Rejected**: names by a path alone: `map(x)` in the function's own module would still be missed.
+- **Rejected**: every bare name: a variable would run the tests of a function that shares its name.
+- **Reopens**: a promotion red on a test that reaches a change and was not picked for it.

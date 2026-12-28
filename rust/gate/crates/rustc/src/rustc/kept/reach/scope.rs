@@ -12,7 +12,7 @@
 // (an alias, a generic, a segment no word as `<T as U>::x(`) every `x` of a block, but for the `new` of [`OTHERS_NEW`]'s types. A path the crate's modules do not hold (another
 // crate's, `std::`) names none of its functions: another crate's names cross by `Said::reaches`. Label: the algorithmically easier
 // route - modules, imports and blocks read by lines, no type read; what it can miss is a call through a macro's own path
-// (`$crate::x`), a free function called as a value (`map(x)`), or a block's function reached through a type alias a block also
+// (`$crate::x`), or a block's function reached through a type alias a block also
 // names - a `use` inside a function's body is read as its module's, which holds it, so a call it imports is still seen there.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -179,6 +179,7 @@ pub(super) struct Scope {
     members: BTreeMap<String, Vec<Member>>,
     typed: BTreeMap<String, BTreeSet<String>>,
     imports: BTreeMap<String, Vec<Import>>,
+    seen: BTreeSet<String>,
 }
 
 // The paths of one `use` declaration's text (the `use` to its `;`), each with the name it is seen by: `use a::{b, c as d, e::*}`
@@ -317,12 +318,16 @@ impl Scope {
 
     // A `use` declaration's text, in `module`.
     pub(super) fn import(&mut self, module: &str, text: &str) {
+        let paths = use_paths(text);
+        self.seen.extend(paths.iter().map(|(_, seen)| seen.clone()));
         let imports = self.imports.entry(module.to_owned()).or_default();
-        imports.extend(
-            use_paths(text)
-                .into_iter()
-                .map(|(path, seen)| Import { path, seen }),
-        );
+        imports.extend(paths.into_iter().map(|(path, seen)| Import { path, seen }));
+    }
+
+    // Can `word` be a free function's bare name anywhere in the crate - one defined in it, or a name a `use` of it brings in? Asked before
+    // a word is resolved, as nearly every one is a variable's.
+    pub(super) fn brings(&self, word: &str) -> bool {
+        self.defs.contains_key(word) || self.seen.contains(word)
     }
 
     // The module `segs` names, read from `at` as the compiler reads a path: `crate`, `self` and `super` from the root, `at` and its

@@ -17,9 +17,8 @@
 // WHERE THE CHANGE IS OF COMMENTS ALONE NOTHING IS PICKED, BUILT OR TESTED (`comments.rs`), and the run ends before any lock or slot. In a
 // light tree any other change is refused, as every step that compiles is (`light.rs`).
 //
-// WHAT IT MISSES is `kept/reach.rs`'s list - a function passed by name uncalled, one called from a `static`, a trait's function the
-// language calls (`Display::fmt`, `Drop::drop`) - so a green here is no crate's green: the correctness tier runs each changed crate
-// whole (`make rust-changed`) before develop moves. `make rust-test CRATE=` is the whole run by hand.
+// WHAT IT MISSES is `kept/reach.rs`'s list - a trait's function the language calls (`Display::fmt`, `Drop::drop`), a re-export
+// under another name - so a green here is no crate's green: the correctness tier runs each changed crate whole (`make rust-changed`) before develop moves. `make rust-test CRATE=` is the whole run by hand.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;

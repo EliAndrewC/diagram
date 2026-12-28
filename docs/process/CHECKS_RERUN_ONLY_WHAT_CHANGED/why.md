@@ -15,8 +15,7 @@ the queue; in a builder, on the builder, many times a day.
 - **`no_green_kept`: this is the backstop the fix-up's rules lean on.**
 - **`builder_runs_reached_tests`: a builder should wait for the tests its change can break.** Reach is read from names in the source,
   not from types, so it errs toward running more; where it cannot follow a change it gives up and runs the crate. It still misses a
-  test that reaches the change only through a function passed by name, one called from a `static`, or a trait's function the language
-  itself calls. So the green is no crate's green, and promotion runs each changed crate whole.
+  test that reaches the change only through a trait's function the language itself calls, or a re-export under another name. So the green is no crate's green, and promotion runs each changed crate whole.
 - **`filtered_green_kept`: chosen tests say nothing of the others.** Under the same words the answer is the same, and asking the
   compiler for a build only to learn that costs a wait for a place.
 - **`whole_left_to_coverage`: the coverage run runs every one of those tests itself.** The plain run before it is only a quicker red, which
