@@ -31,6 +31,10 @@
     },
     {
       "file": "scripts/gates/l7r-gate.sh",
+      "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
       "citation": "# PROCESS: HOOK_AND_GUARD_BRANCH.shell_from_develop"
     },
     {
@@ -128,6 +132,7 @@
     "scripts/hooks/lib/tool-refresh.sh",
     "scripts/hooks/lib/tool-source.sh",
     "scripts/land-tooling.sh",
+    "tests/hooks/test-l7r-gate.17.sh",
     "tests/hooks/test-l7r-gate.19.sh",
     "tests/hooks/test-l7r-guard.sh",
     "tests/hooks/test-l7r-hook.sh",
@@ -184,6 +189,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
+      "name": "S1974"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/history.md",
       "name": "S2249"
     },
     {
@@ -216,6 +225,10 @@
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": ".tooling/logs/review-ledger"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs"
     },
     {
@@ -241,6 +254,10 @@
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
       "name": "tests/hooks/test-one-build.sh"
+    },
+    {
+      "file": "docs/process/HOOK_AND_GUARD_BRANCH/ident.json",
+      "name": "S1974"
     },
     {
       "file": "docs/process/HOOK_AND_GUARD_BRANCH/why.md",
@@ -350,6 +367,10 @@
     },
     {
       "file": "scripts/land-tooling.sh",
+      "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.17.sh",
       "rule": "HOOK_AND_GUARD_BRANCH.guard_from_develop"
     },
     {

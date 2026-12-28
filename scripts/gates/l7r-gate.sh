@@ -387,7 +387,7 @@ stale() {
   touch -d "@$((us / 1000000)).$(printf %06d $((us % 1000000)))" "$BIN"
   return 1
 }
-# L7R_GATE_STALE_OK=1 runs the binary there is, stale or not, and builds none (feature 449 T129): the Makefile's parse-time goals line
+# L7R_GATE_STALE_OK=1 runs a binary there is, stale or not (`as_it_stands`), and builds none (449 T129): the Makefile's parse-time goals line
 # records a make's goals on every make, and a build there would put the release l7r-gate's rebuild back in front of `make rust-test`
 # after a gate-crate edit, which T93 took out of that loop; a stale binary writes the same line. With no binary it builds as before.
 # L7R_GATE_NO_BUILD=1 builds none even where there is no binary, and exits 1 (feature 449 T143): `guard_log` runs `log guard` from
@@ -429,8 +429,17 @@ esac
 # build its HEAD holds, else develop's good build, else the tree's own, stale. Only a tree with none of them builds, as any call does.
 # It is `make builder-checks`' ask for the checks that compile nothing. They stood minutes behind a shared build of the tools, or made
 # the tree's own, to answer in seconds; a rule of theirs the tree itself edits is judged at promotion.
-# So does L7R_GATE_STALE_OK in a tree with no binary: every make's first line in a new tree compiled one to log its goals (516).
-if { [ -n "${L7R_GATE_AS_BUILT:-}" ] || { [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -z "${L7R_GATE_PRINT_FRESH:-}" ] && [ ! -x "$BIN" ]; }; } && [ "$RUN" = "$BIN" ] && { gate_like || [ "$SHARED" = l7r-rust ]; } \
+# So does L7R_GATE_STALE_OK in a tree with no binary: every make's first line in a new tree compiled one to log its goals (516). And in
+# one whose own is stale and older than the kept build (S1974): b7's was four days old and looked for two ledgers where they had been, so a
+# merge driver fell back to git's union, which wrote a row twice. An own build made since the kept one was laid (its `commit` file's time: a
+# program linked from an older build keeps that one's) may hold the tree's edits, and runs as before, no source walked.
+# PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+as_it_stands() {
+  [ -z "${L7R_GATE_AS_BUILT:-}" ] || return 0
+  [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || return 1
+  [ ! -x "$BIN" ] || [ "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}/good/commit" -nt "$BIN" ]
+}
+if as_it_stands && [ "$RUN" = "$BIN" ] && { gate_like || [ "$SHARED" = l7r-rust ]; } \
   && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; } && stale; then
   . "$HERE/../hooks/lib/tool-source.sh"
   tools_at "$real"; tools_clone_of "$TREE"
@@ -439,7 +448,10 @@ if { [ -n "${L7R_GATE_AS_BUILT:-}" ] || { [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -
   TOOLS_BIN=$([ "$BIN" != "$TARGET/tool/l7r-gate" ] || gate_area "${1:-}"
     BIN="$TARGET/cheap/${BIN##*/}"; [ ! -x "$BIN" ] || stale || printf '%s' "$BIN")
   if [ -n "$TOOLS_BIN" ]; then :
-  elif [ -n "$TOOLS_CLONE" ]; then tools_newest "$TREE" "$SHARED" "$TOOLS_CLONE" || tools_use "$TOOLS_CLONE" "$SHARED"; fi
+  elif [ -n "$TOOLS_CLONE" ]; then tools_newest "$TREE" "$SHARED" "$TOOLS_CLONE" || tools_use "$TOOLS_CLONE" "$SHARED"
+    # the kept build nearest HEAD may be older than the tree's own, though develop's last is not
+    [ -n "${L7R_GATE_AS_BUILT:-}" ] || [ ! -x "$BIN" ] || [ "${TOOLS_BIN%/*}/commit" -nt "$BIN" ] || TOOLS_BIN=
+  fi
   if [ -n "$TOOLS_BIN" ]; then
     [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
     L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json" 2>/dev/null)

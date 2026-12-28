@@ -2,6 +2,7 @@
   "label": "RULED",
   "summary": "The guards and gate tools every call runs, and the scripts that start them, are the one copy built from `develop`",
   "triggers": [
+    {"kind": "looks", "task": "S1974", "rule": "guard_from_develop", "figures": {"works": {"by_hand": "the session: rows of .tooling/logs/review-ledger/ added since the landing that stand twice, by sort and uniq -d, and in one pool tree whose own l7r-gate is older than the kept build, the program that bash -x of its launcher with L7R_GATE_STALE_OK=1 and --version starts; 89 rows on 2026-12-28, a new one or the tree's own old program is a miss", "no_command": "which program a launcher starts is seen only by tracing it in a tree that holds an old one"}, "unbroken": {"by_hand": "the session: merges since the landing in which a merge driver's launcher failed or compiled, by the lane's log and the builders' transcripts; above 0 is a miss", "ongoing": true, "no_command": "a driver's failure is said on the merge's stderr alone, which no log keeps"}, "used": {"by_hand": "the session: pool trees whose own tool/l7r-gate under ~/.cache/l7r-cargo-target is older than ~/.cache/l7r-tools/good/commit; 8 on 2026-12-28; none at the first look means that nothing uses the new choice", "no_command": "a listing of file times, read once a look"}}},
     {
       "kind": "event",
       "case": "the process review ruling on which branch the guards run from, or a develop guard's wrong block locking sessions out"

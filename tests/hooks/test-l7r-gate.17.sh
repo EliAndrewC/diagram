@@ -133,5 +133,24 @@ rm -r "$B/rust/guard/questions"
 git -C "$B" checkout -q --detach staging; rm -rf "$TMP/target" "$TMP/built"
 is "a tree that changes no guard code: nothing said" "|" "$(told "$B" b-hooks before)|$(told "$B" b-hooks after)"
 is "L7R_GATE_STALE_OK with no binary, under no suite: a kept build" "kept l7r-gate x," "$(L7R_GATE_STALE_OK=1 "$B/scripts/gates/l7r-gate.sh" x 2>&1),$(cat "$TMP/built" 2>/dev/null)"
+# A TREE'S OWN OLD BUILD GIVES WAY TO A NEWER KEPT ONE (S1974): a merge driver's program of four days before looked for a ledger where it
+# no longer was. Catches the tree's own run though stale and older, with the runner's `good/` named beside it or not.
+# Asserts HOOK_AND_GUARD_BRANCH.guard_from_develop.
+own() { mkdir -p "$TMP/target/tool"; printf '#!/usr/bin/env bash\necho "own $*"\n' > "$TMP/target/tool/l7r-gate"; chmod +x "$TMP/target/tool/l7r-gate"; touch -d "$1" "$TMP/target/tool/l7r-gate"; }
+as_is() { L7R_GATE_STALE_OK=1 "$B/scripts/gates/l7r-gate.sh" x 2>&1; }
+own '-4 days'
+is "...with a stale binary older than the kept build: the kept one, none built" "kept l7r-gate x," "$(as_is),$(cat "$TMP/built" 2>/dev/null)"
+is "...and the runner's build named: the kept one" "kept l7r-gate x" "$(L7R_GATE_FRESH="$TOOLS/good/l7r-gate" as_is)"
+is "...and no build allowed, as the guard log asks: the kept one" "kept l7r-gate x" "$(L7R_GATE_NO_BUILD=1 as_is)"
+touch -d '-5 days' "$TOOLS/good.$good/commit"
+is "...a stale binary newer than the kept build, which may hold the tree's edits: the tree's own" "own x" "$(as_is)"
+# another kept build, develop's last and not in the tree's HEAD, is newer; the one nearest HEAD is older than the tree's own
+last=$(git -C "$M" commit-tree -p "$good" -m last "$good^{tree}"); cp -r "$TOOLS/good.$good" "$TOOLS/good.$last"; echo "$last" > "$TOOLS/good.$last/commit"
+ln -sfn "good.$last" "$TOOLS/good"; touch -d '-5 days' "$TOOLS/good.$good/commit"
+is "...only a build past the tree's HEAD is newer: the tree's own" "own x" "$(as_is)"
+ln -sfn "good.$good" "$TOOLS/good"; rm -r "$TOOLS/good.$last"; touch "$TOOLS/good.$good/commit"
+# the sources put back to a time before the build, so that it is current though older than the kept one
+find "$B/rust" "$B/.cargo" -exec touch -d '-9 days' {} +; own '+1 second'; touch -d '+1 hour' "$TOOLS/good.$good/commit"
+is "...a binary the tree's sources have not passed: the tree's own, though the kept one is newer" "own x" "$(as_is)"
 [ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"
 exit "$FAILED"

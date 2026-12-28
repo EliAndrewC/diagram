@@ -112,3 +112,13 @@
   tree that runs them: filed as S1416, for when map work resumes, and put to the GM as an exception until then.
 - **Rejected**: the drawing programs converted now: no tree built one in the 24 hours before, map work being off.
 - **Reopens**: a build of a drawing program in a tree while S1416 is open and map work is on.
+
+## A tree's own old build gives way to a newer kept one (2026-12-28, S1974)
+
+- **Weighed**: a call that takes a build as it stands running the tree's own binary however old, as it had, against the kept build where that
+  is the newer. A tree's binary of 2026-12-22 ran a merge driver on 2026-12-26 that looked for the review ledger where it no longer was;
+  the merge fell back to git's union, which wrote a row twice.
+- **Taken**: `guard_from_develop`, unchanged: the kept build, where the tree's own is stale and older than it.
+- **Rejected**: the kept build always: an own build made since may hold the change the tree is trying.
+- **Rejected**: the build that the lane's runner names, taken by every call: it would pass by the check that a kept build knows the command.
+- **Reopens**: a record misread by a tree's own old build, or a call whose tree's own newer build was passed over.
