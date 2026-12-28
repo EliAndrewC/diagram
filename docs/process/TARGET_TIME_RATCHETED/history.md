@@ -166,3 +166,15 @@
 - **Rejected**: a limit in `.settings/pace.json`. A day's window would put one stop before the readers of six looks. S2460's three looks judge it.
 - **Rejected**: the kinds told by the check's name. `rust-changed` is red for a test, a build and a rule alike.
 - **Reopens**: a stop of over an hour that a look left out, or a red it gave the wrong kind.
+
+## 2026-12-28: the look a speed-up landed in is held to neither side (S2475)
+
+- **Weighed**: a further attempt after S1939, not enough because of a plain bug: the first look to see the task closed was counted among those before, though it landed within that
+  look's hours. S2220's 51.4 turns "up to its landing" held 85 tasks at 35.9 from a look that ran 3 hours and 20 minutes past it.
+- **Taken**: `finished_tasks_looked_at` leaves that look out. Of 21 verdicts taken again by the kept rows, two change, S2002's and S2230's, both to
+  fallen; S2220 stays not fallen, 54.3 against 49.9.
+- **Rejected**: turns held to tasks of one size. By code lines they fell to 0.87 of before, by files changed to 0.99: the measure of size chosen would
+  have settled the verdict.
+- **Rejected**: that look counted among those after. S2220 would pass, at 44.3 over seven looks, by tasks partly worked before it landed.
+- **Reopens**: a speed-up whose reader finds the figure held against hours in which the change stood.
+- **Measurements**: `docs/process/TARGET_TIME_RATCHETED/measurements/2026-12-28/s2475-turns/results.md`.

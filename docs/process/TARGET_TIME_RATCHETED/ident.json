@@ -20,6 +20,29 @@
     {"name": "SHARE", "value": 0.05, "date": "2026-12-28", "measurement": null, "at": "rust/gate/crates/pace/src/pace/walk.rs:SHARE"}
   ],
   "triggers": [
+  {
+   "kind": "looks",
+   "task": "S2475",
+   "rule": "finished_tasks_looked_at",
+   "figures": {
+    "works": {
+     "by_hand": "the session: tasks under judged in the looks of l7r-lane/pace.jsonl since the landing whose mends before is the mean with the look that holds them under closed counted in, above 0 is a miss, where it was 21 of 21 on 2026-12-28",
+     "no_command": "pace-report prints a verdict and not the looks it was reckoned from",
+     "clock": false
+    },
+    "unbroken": {
+     "target": "pace-report",
+     "figure": "(?s).*look-processor-s ([0-9.]+)",
+     "above": 25,
+     "clock": false
+    },
+    "used": {
+     "by_hand": "the session: tasks under judged in the looks of l7r-lane/pace.jsonl since the landing, below 1 is a miss",
+     "no_command": "pace-report prints a verdict and not how many were taken",
+     "clock": false
+    }
+   }
+  },
     {"kind":"looks","task":"S2465","rule":"finished_tasks_looked_at","figures":{"works":{"by_hand":"the session: of the stretches over 60 minutes and the red snapshots of the day before the last kept look, read in l7r-lane/lane.jsonl and the attempts' files, those that the look left out, added, or gave another kind; 0 of 23 on 2026-12-28, above 0 is a miss","no_command":"the command that prints them is the one judged","clock":false},"unbroken":{"target":"pace-report","figure":"[\\s\\S]*look-processor-s ([0-9.]+)","above":30,"before":19.9,"clock":true},"used":{"by_hand":"the session: rows of l7r-lane/pace.jsonl whose promotion.stood holds stretches; 0 before S2465, below 1 at the third look is a miss","no_command":"make pace-report prints the last looks and counts none"}}},
     {"kind":"looks","task":"S2448","rule":"finished_tasks_looked_at","figures":{"works":{"by_hand":"the session: tasks named under moved-s in the pages l7r-lane/pace-*.md that changed a crate which the dep reasons of their own build lines lead to, none, where 1 of 13 was at 2026-12-28T13:52Z","no_command":"the page is joined with the build lines' reasons and the task's files, which no report does","clock":false},"unbroken":{"target":"pace-report","figure":"[\\s\\S]*look-processor-s ([0-9.]+)","above":30,"before":8.8,"clock":true},"used":{"by_hand":"the session: tasks a week whose build lines in l7r-events give as a reason a dependency of ours that the manifests on develop do not name, one or more","no_command":"the build lines are joined with the manifests, which no report does","clock":false}}},
     {"kind": "looks", "task": "S2418", "rule": "finished_tasks_looked_at", "figures": {"works": {"by_hand": "the session: tasks in l7r-lane/pace.jsonl with a size over 0 though every code file of their commit stands under a measurements/ directory, none, where 24 of 612 were before", "no_command": "the look's rows are joined with git's file lists, which no report does", "clock": false}, "unbroken": {"by_hand": "the session: tasks in l7r-lane/pace.jsonl of size 0 whose commit changes Rust, shell, make, JavaScript or TOML lines outside measurements/ and the tests, none", "no_command": "the look's rows are joined with git's file lists, which no report does", "clock": false}, "used": {"by_hand": "the session: tasks in l7r-lane/pace.jsonl whose commit holds a script under measurements/, one or more a week", "no_command": "the look's rows are joined with git's file lists, which no report does", "clock": false}}},

@@ -1,6 +1,6 @@
 // WHETHER A CLOSED SPEED TASK LOWERED ITS FIGURE. The task named one as it was filed (the field `figure` of its header, `make task-add FIGURE=`);
-// the first look that sees it closed on `develop` writes it in its row, under `closed`, and the looks after are held against that one and those
-// before. Where the figure has not fallen, or can be read no more, the task is named to the look's reader, whether or not the figure is past its limit and whether or not a
+// the first look that sees it closed on `develop` writes it in its row, under `closed`, and the looks after are held against those before. That
+// one is held to neither side: it landed within that look's hours, and some of their tasks were finished with it in place (S2475). Where the figure has not fallen, or can be read no more, the task is named to the look's reader, whether or not the figure is past its limit and whether or not a
 // look had named the task: it stands in the row under `mends`, and under `past` as a figure does, by which the runner starts the reader and the
 // reader's answer is taken.
 //
@@ -140,7 +140,7 @@ pub fn judge(
             continue;
         }
         let Some(at) = at else { continue };
-        let (was, since) = looks.split_at(at + 1);
+        let (was, since) = (&looks[..at], &looks[at + 1..]);
         let since: Vec<&Value> = since.iter().copied().chain([&*row]).collect();
         let has = since.iter().filter(|r| of(r, &figure).is_some()).count();
         if has < AFTER && since.len() < LONGEST {

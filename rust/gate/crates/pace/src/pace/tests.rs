@@ -846,6 +846,34 @@ fn a_closed_speed_task_is_judged_once_a_day_after() {
     assert_eq!(named["mends"]["S24"]["after"], Value::Null);
 }
 
+// Catches a speed task that did lower its figure named as one that did not, since the look it landed in, whose tasks had it in place, was counted
+// among those before it: S2220's was, with 85 tasks at 35.9 turns against 54.3 (S2475).
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn the_look_a_speed_task_landed_in_is_held_to_neither_side() {
+    let w = World::new("pace-mends-landing");
+    w.says("NUMBER 1.0 WORK 3");
+    let look = |n: u32, turns: u32| {
+        let at = |h: u32| format!("2026-12-{:02}T{:02}:00:00Z", 1 + h / 24, h % 24);
+        w.finished(
+            "standalone",
+            &format!("S{}", 100 + n),
+            &at(n * 4 + 1),
+            turns,
+        );
+        w.look(&at(n * 4 + 4))
+    };
+    look(0, 20);
+    closed_tasks(&w);
+    assert_eq!(look(1, 2)["closed"]["S20"], "turns");
+    for n in 2..7 {
+        assert!(look(n, 15)["judged"]["S20"].is_null());
+    }
+    let row = look(7, 15);
+    assert_eq!(row["judged"]["S20"], true, "{row}");
+    assert!(row["mends"]["S20"].is_null());
+}
+
 // Catches a task judged by the hour shown as one judged by the task, and one whose figure no look before it had taken for a mend that worked.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
