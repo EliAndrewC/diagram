@@ -35,3 +35,6 @@ typed for it the two are about even, so what the bar saves can only be in the re
 274 sessions) and S1508 (this measurement as one `measure` subcommand).
 SINCE 2026-12-28 (S2538) the bar is 16,000 bytes, and 24,000 while the builder's context is under a third of its cap (S2211, then three
 times 8,000); why, with the figures, is in `docs/process/BUILDER_CONTEXT_CAP/history.md`.
+
+<!-- PROCESS: GUARD_FIRINGS_LOGGED.refusals_budgeted -->
+Its refusals are held to their own budget, 1.2 turns with a read refused a builder, not to the 10 a day a guard is held to (S2246).

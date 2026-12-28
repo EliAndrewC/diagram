@@ -23,8 +23,11 @@ A builder reads files in parts; past 300,000 tokens of context it may only write
 - `resume_refused`: a `SendMessage` to a builder past the cap, or whose brief's task has landed or been ticked since its dispatch,
   is refused naming a fresh dispatch with the handoff. Escape: `CONTEXT_OK="<reason>"` in its `summary`.
 - `idle_shared`: the idle check reads the same cap, naming a builder past it for a fresh dispatch, never a wake. No escape.
+<!-- PROCESS: GUARD_FIRINGS_LOGGED.refusals_budgeted -->
 - `call_reads_barred`: a pool builder's call whose file reads together print more than the knob `builder-read-bar` (16,000 bytes, set on what refusals
   were measured to cost; 0 is no bar; half as much again while its context is under a third of `cap`) is refused before it runs, naming each file's bytes and the ranged read to use; a file its brief orders read whole is not counted. Escape:
-  `WHOLE_READ_OK="<reason>"` in a Bash command, or a brief line `WHOLE_READ_OK: <reason>`.
+  `WHOLE_READ_OK="<reason>"` in a Bash command, or a brief line `WHOLE_READ_OK: <reason>`. Its refusals have a budget of their own, not the
+  10 a day of `GUARD_FIRINGS_LOGGED.refusals_budgeted`: at most 1.2 turns with a read refused a builder (`make builder-turns`), a count
+  a day growing with the builders at work.
 - `conversion_reads_in_parts`: a builder converting a process decision reads its sources by search and writes each file once that
   part's sources are read (`docs/process/conversion-reading.md`). An instruction: nothing refuses, so no escape.

@@ -2,6 +2,14 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/CLAUDE.md",
+      "citation": "<!-- PROCESS: GUARD_FIRINGS_LOGGED.refusals_budgeted -->"
+    },
+    {
+      "file": "docs/process/audits/builder-read-bar.md",
+      "citation": "<!-- PROCESS: GUARD_FIRINGS_LOGGED.refusals_budgeted -->"
+    },
+    {
       "file": "docs/process/efficiency-tooling/part-1.md",
       "citation": "<!-- PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration -->"
     },
@@ -113,6 +121,8 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-108.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/BUILDER_CONTEXT_CAP/CLAUDE.md",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_FIRINGS_LOGGED.md",
@@ -133,6 +143,7 @@
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/history/02.md",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
+    "docs/process/audits/builder-read-bar.md",
     "docs/process/audits/citation-trials/522-T60.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -165,6 +176,10 @@
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/CLAUDE.md",
       "name": "docs/process/question-lists/hooks.md"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2246-read-bar-refusals/results.md"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
@@ -335,6 +350,10 @@
       "name": "S2168"
     },
     {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "S2246"
+    },
+    {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
       "name": "tests/hooks/test-guard-log.sh"
     },
@@ -373,6 +392,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/CLAUDE.md",
+      "rule": "GUARD_FIRINGS_LOGGED.refusals_budgeted"
+    },
+    {
       "file": "docs/process/CONTAINER_KILL_REFUSED/refs.json",
       "rule": "GUARD_FIRINGS_LOGGED.rule_named"
     },
@@ -382,6 +405,10 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/why.md",
+      "rule": "GUARD_FIRINGS_LOGGED.refusals_budgeted"
+    },
+    {
+      "file": "docs/process/audits/builder-read-bar.md",
       "rule": "GUARD_FIRINGS_LOGGED.refusals_budgeted"
     },
     {

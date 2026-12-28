@@ -164,3 +164,13 @@
 - **Taken**: `rule_named`, its wording unchanged: `lane-gate-pattern` and `keep-alive-killed` beside the two old names.
 - **Rejected**: the text in the entry: a count goes by rule, and the text holds a pid and a command line that differ each time.
 - **Reopens**: a guard found logging two refusals under one rule. The other guards were not read for it.
+
+## A rule with a budget of its own, and its guard's count (2026-12-28, S2246)
+
+- **Weighed**: a further attempt after S2168, not enough because the rule was too loose: it let one rule of a guard take a budget of its
+  own and did not say whether those refusals still count against the guard's 10. Counted still, or left out.
+- **Taken**: left out, in `refusals_budgeted`. Counted still, the guard would stay over 10 by the budgeted rule alone and be filed again.
+  The guard's other rules stay held to 10. The first case is `builder-confine`'s whole reads (`BUILDER_CONTEXT_CAP.call_reads_barred`).
+- **Rejected**: the whole guard taken out of the count, which would hide its other rules: `outside-tree` refused 46 calls on 2026-12-28.
+- **Reopens**: a guard whose budgeted rules hold most of its refusals and whose sessions still complain of it.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2246-read-bar-refusals/results.md`.
