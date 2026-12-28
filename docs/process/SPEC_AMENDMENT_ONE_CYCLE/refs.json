@@ -262,6 +262,10 @@
       "name": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12"
     },
     {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/looks.jsonl",
+      "name": "S2616"
+    },
+    {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/results/2026-12-25T07-22-48Z/commands.txt",
       "name": "477 T389"
     },
