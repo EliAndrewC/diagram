@@ -29,7 +29,7 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   code, or changed no code), and where they went beside the compiler: checks, refused hand-ins, plan review and the
   time between two builders. What they went to in all is told by part, held to no limit, and what no part names is told too, as is what of
   a run of checks no step names. So is what the
-  builds of a change of 1 to 10 code lines compiled, by why: its own crates' tests, those crates, the crates above them, those the base moved, and libraries nothing used. The reader asks of each figure whether it still measures the right thing.
+  builds of a change of 1 to 10 code lines compiled, by why: its own crates' tests, those crates, the crates above them, those the base moved, and libraries nothing used. So is, of the day before, how long `develop` took no code while a change waited, over an hour each time, and what the snapshots were red in. The reader asks of each figure whether it still measures the right thing.
   Promotion is held in the same look by the changes it carried, never by the length of a run: its compile minutes a change with Rust in it, and
   how long a change waits from `staging` to `develop`, with the tasks landed an hour beside them. So
   are the crates whose tests take over twice their week's time, the machine's load taken out, by the logs of promotion's own runs. A

@@ -44,6 +44,7 @@ pub mod settings;
 pub mod slower;
 pub mod small;
 pub mod starts;
+pub mod stood;
 pub mod turns;
 pub mod usual;
 pub mod walk;
@@ -383,6 +384,9 @@ fn line(row: &Value) -> String {
     if let Some(said) = promotion::said(row) {
         let _ = write!(out, "  {said}");
     }
+    if let Some(said) = stood::line(row) {
+        let _ = write!(out, "  {said}");
+    }
     if let Some(said) = refused::line(row) {
         let _ = write!(out, "  {said}");
     }
@@ -426,7 +430,7 @@ fn report(place: &Place) -> Result<String, String> {
     Ok(out)
 }
 
-// `l7r-gate measure pace look [<since> <until>]|keep|report|starts|crate-users <crate>...|answered <look> <log>`, in `place`.
+// `l7r-gate measure pace look [<since> <until>]|keep|report [<since>]|starts|crate-users <crate>...|answered <look> <log>`, in `place`.
 #[must_use]
 pub fn cli(args: &[String], place: &Place) -> Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -437,12 +441,16 @@ pub fn cli(args: &[String], place: &Place) -> Reply {
             shown(place, &before, hours(&before, l7r_os::iso::now()))
         }
         ["look", from, to] => past(place, from, to),
-        ["report"] => report(place),
+        ["report"] | ["report", ""] => report(place),
+        ["report", from] => match l7r_os::iso::parse(from) {
+            Some(since) => stood::since(&place.common, since, l7r_os::iso::now()),
+            None => Err(format!("{from:?} is no time, as 2026-12-26T05:00:00Z")),
+        },
         ["starts"] => Ok(starts::report(&place.common, l7r_os::iso::now())),
         ["crate-users", ref asked @ ..] => crates::report(&place.tree, asked),
         ["answered", look, log] => answers::take(&place.common, look, Path::new(log)),
         _ => {
-            let usage = "usage: l7r-gate measure pace look [<since> <until>]|keep|report|starts|crate-users <crate>...|answered <look's utc> <its reader's log> (make pace, pace-report, test-starts, crate-users, pace-answered)\n";
+            let usage = "usage: l7r-gate measure pace look [<since> <until>]|keep|report [<since>]|starts|crate-users <crate>...|answered <look's utc> <its reader's log> (make pace, pace-report, test-starts, crate-users, pace-answered)\n";
             return reply(String::new(), usage.to_owned(), 2);
         }
     };

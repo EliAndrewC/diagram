@@ -6,10 +6,12 @@
 //   reached `develop` in those hours;
 // - [`WAIT`], the minutes from a change's landing on `staging` to its reaching `develop`, the mean of all that arrived: what a growing batch harms.
 //
-// Beside them stand the finished tasks that landed on `develop` an hour, for a stage is not judged without the whole way.
+// Beside them stand the finished tasks that landed on `develop` an hour, for a stage is not judged without the whole way; and how long `develop`
+// stood still, with what the snapshots were red in ([`super::stood`]).
 //
 // The moves are the lane log's `moved` lines. A change is a commit of `staging`'s own line, a merge as one, that touched more than `specs/`. One
-// taken out again, and the revert that did it, are none; its repair is a change of its own, whose wait begins at its own landing.
+// taken out again, and the revert that did it, are none; its repair is a change of its own, whose wait begins at its own landing. A search in a
+// red snapshot moves `develop` to a part of it: that move carried the part, and the line names its last commit beside the whole snapshot.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::BTreeSet;
@@ -22,6 +24,7 @@ use super::figures::Spent;
 use super::finished::{self, Closings, Commit, Done};
 use super::git;
 use super::lines::Line;
+use super::stood;
 
 pub const COMPILE: &str = "compile-min-a-change";
 pub const WAIT: &str = "wait-to-develop-min";
@@ -39,13 +42,18 @@ pub fn over(figure: &str) -> Option<&'static str> {
     }
 }
 
-// A change on `staging`, and when it landed there.
-struct Change {
-    at: f64,
-    commit: Commit,
+// A commit of `staging`'s own line, and when it landed there.
+pub(super) struct Change {
+    pub(super) at: f64,
+    pub(super) commit: Commit,
 }
 
 impl Change {
+    // Whether it is a change: it touched more than `specs/`, and is none of `out`.
+    pub(super) fn real(&self, out: &BTreeSet<String>) -> bool {
+        self.commit.2.iter().any(|f| !f.starts_with("specs/")) && !out.contains(&self.commit.0)
+    }
+
     fn rust(&self) -> bool {
         let built = |f: &String| {
             let kind = Path::new(f)
@@ -61,40 +69,75 @@ impl Change {
     }
 }
 
-// The lane log's lines of a move to `develop` up to `now`, the oldest first, and the commits taken out of `staging` with their reverts. None
-// where the log cannot be read.
-fn log(common: &Path, now: f64) -> Option<(Vec<(f64, Value)>, BTreeSet<String>)> {
-    let bytes = std::fs::read(lane_dir(common).join("lane.jsonl")).ok()?;
-    let (mut moves, mut out) = (Vec::new(), BTreeSet::new());
-    // most lines are of something else, and are told so by their text
-    let wanted = |l: &&str| {
-        ["\"moved\"", "\"eject\"", "\"revert\""]
-            .iter()
-            .any(|e| l.contains(e))
-    };
-    for l in String::from_utf8_lossy(&bytes).lines().filter(wanted) {
-        let v: Value = serde_json::from_str(l).unwrap_or_default();
-        let names: &[&str] = match v["event"].as_str() {
-            Some("moved") => {
-                let at = v["utc"].as_str().and_then(l7r_os::iso::parse);
-                moves.extend(at.filter(|t| *t < now).map(|t| (t, v)));
-                continue;
-            }
-            Some("eject") => &["change", "revert"],
-            Some("revert") => &["reverted", "to"],
-            _ => continue,
-        };
-        out.extend(
-            names
-                .iter()
-                .filter_map(|k| v[k].as_str().map(str::to_owned)),
-        );
-    }
-    Some((moves, out))
+// What the lane's log says of promotion up to a time, the oldest first.
+#[derive(Default)]
+pub(super) struct Log {
+    // The moves of `develop` to a snapshot, or to a part of one.
+    pub(super) moves: Vec<(f64, Value)>,
+    // When `make develop-fix` put a mend onto `develop`.
+    pub(super) fixes: Vec<f64>,
+    // The runs of promotion's checks, those of a search in a red snapshot with them.
+    pub(super) runs: Vec<(f64, Value)>,
+    // The reds told with the command that ends them (`lane_tier`'s `shut_in.rs`).
+    pub(super) told: usize,
+    // The commits taken out of `staging`, with their reverts.
+    pub(super) out: BTreeSet<String>,
 }
 
-// The changes of `range`, those in `out` left out.
-fn changes(common: &Path, range: &str, out: &BTreeSet<String>) -> Result<Vec<Change>, String> {
+impl Log {
+    fn take(&mut self, v: Value, now: f64) {
+        let at = v["utc"].as_str().and_then(l7r_os::iso::parse);
+        let names: &[&str] = match v["event"].as_str() {
+            Some("eject") => &["change", "revert"],
+            Some("revert") => &["reverted", "to"],
+            event => {
+                let Some(at) = at.filter(|t| *t < now) else {
+                    return;
+                };
+                match event {
+                    Some("moved") => self.moves.push((at, v)),
+                    Some("develop-fix") => self.fixes.push(at),
+                    Some("run") if v["tier"] == "check" => self.runs.push((at, v)),
+                    Some("owed") if v["shut_in"] == true => self.told += 1,
+                    _ => {}
+                }
+                return;
+            }
+        };
+        let named = names.iter().filter_map(|k| v[k].as_str());
+        self.out.extend(named.map(str::to_owned));
+    }
+}
+
+// The lane's log up to `now`; none where it cannot be read.
+pub(super) fn log(common: &Path, now: f64) -> Option<Log> {
+    let bytes = std::fs::read(lane_dir(common).join("lane.jsonl")).ok()?;
+    let mut log = Log::default();
+    // most lines are of something else, and are told so by their text
+    let wanted = |l: &&str| {
+        let said = l.split_once("\"event\":\"").map(|(_, rest)| rest);
+        let event = said.and_then(|r| r.split('"').next());
+        matches!(
+            event,
+            Some("moved" | "eject" | "revert" | "run" | "develop-fix")
+        ) || l.contains("\"shut_in\"")
+    };
+    for l in String::from_utf8_lossy(&bytes).lines().filter(wanted) {
+        log.take(serde_json::from_str(l).unwrap_or_default(), now);
+    }
+    Some(log)
+}
+
+// The last commit that the move `v` carried to `develop`: of a part of a snapshot the part's own, and from before the line named that, what
+// `develop` was moved to.
+pub(super) fn end(v: &Value) -> &str {
+    let of_part = if v["prefix"].is_null() { "" } else { "to" };
+    let named = ["ran", of_part, "snapshot"];
+    named.iter().find_map(|k| v[k].as_str()).unwrap_or_default()
+}
+
+// The commits of `range` on its own line, the newest first.
+pub(super) fn landings(common: &Path, range: &str) -> Result<Vec<Change>, String> {
     let words = [
         "log",
         range,
@@ -105,13 +148,18 @@ fn changes(common: &Path, range: &str, out: &BTreeSet<String>) -> Result<Vec<Cha
     ];
     let one = |(hash, rest, files): Commit| {
         let (at, subject) = rest.split_once(' ')?;
-        let real = files.iter().any(|f| !f.starts_with("specs/")) && !out.contains(&hash);
         let at = at.parse().ok()?;
         let commit = (hash, subject.to_owned(), files);
-        real.then_some(Change { at, commit })
+        Some(Change { at, commit })
     };
     let all = finished::parsed(&git(common, &words)?);
     Ok(all.into_iter().filter_map(one).collect())
+}
+
+// The changes of `range`, those in `out` left out.
+fn changes(common: &Path, range: &str, out: &BTreeSet<String>) -> Result<Vec<Change>, String> {
+    let all = landings(common, range)?;
+    Ok(all.into_iter().filter(|c| c.real(out)).collect())
 }
 
 fn count(n: usize) -> f64 {
@@ -138,29 +186,25 @@ pub fn read(
             spent.add(COMPILE, u, secs, &l.run.unwrap_or_default().to_string());
         }
     }
-    let Some((moves, out)) = log(common, now) else {
+    let Some(log) = log(common, now) else {
         return (Value::Null, Some("promotion's moves (l7r-lane/lane.jsonl)"));
     };
     // a move that git cannot read any more loses its own changes and no others
     let (mut carried, mut lost, mut moved) = (Vec::new(), false, 0);
-    for (at, v) in moves.iter().filter(|(at, _)| *at >= since) {
+    for (at, v) in log.moves.iter().filter(|(at, _)| *at >= since) {
         moved += 1;
-        let end = |k: &str| v[k].as_str().unwrap_or_default();
-        match changes(
-            common,
-            &format!("{}..{}", end("from"), end("snapshot")),
-            &out,
-        ) {
+        let from = v["from"].as_str().unwrap_or_default();
+        match changes(common, &format!("{from}..{}", end(v)), &log.out) {
             Ok(all) => carried.extend(all.into_iter().map(|c| (c.minutes(*at), c))),
             Err(_) => lost = true,
         }
     }
     carried.sort_by(|a, b| b.0.total_cmp(&a.0));
     let code = carried.iter().filter(|(_, c)| c.rust()).count();
-    let last = moves.last().and_then(|(_, v)| v["snapshot"].as_str());
+    let last = log.moves.last().map(|(_, v)| end(v));
     let after = last.map(|s| format!("{s}..{}", finished::branch(common)));
     let left = after
-        .and_then(|r| changes(common, &r, &out).ok())
+        .and_then(|r| changes(common, &r, &log.out).ok())
         .unwrap_or_default();
     let left: Vec<f64> = left
         .iter()
@@ -191,6 +235,7 @@ pub fn read(
     row["tasks_an_hour"] = json!(
         count(landed(common, (&commits, closings), (since, now))) * 3600.0 / (now - since).max(1.0)
     );
+    row["stood"] = stood::read(common, &log, now);
     let lacks = if lost || moved == 0 && builds > 0 {
         Some("promotion's moves (l7r-lane/lane.jsonl)")
     } else if code > 0 && builds == 0 {

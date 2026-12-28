@@ -28,6 +28,7 @@ mod minutes_tests;
 mod slower_tests;
 mod small_tests;
 mod starts_tests;
+mod stood_tests;
 mod walk_tests;
 use slower_tests::{attempt, tested};
 

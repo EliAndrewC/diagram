@@ -18,6 +18,7 @@ beyond what each one's change needed, by the logs they left. It builds nothing. 
 | `pace/turns.rs` | the session's turns an hour, right and needless |
 | `pace/mends.rs` | whether a closed speed task lowered the figure it named, and when that is judged |
 | `pace/promotion.rs` | promotion's two figures, each a change's: compiling, and the wait from `staging` to `develop`; the finished tasks landed an hour |
+| `pace/stood.rs` | how long `develop` took no code while a change waited, the snapshots red by kind, and the rules' findings filed |
 | `pace/refused.rs` | the steps that their reader refused and that still run, and those a day after the verdict |
 | `pace/walk.rs` | every step of the median task beside what the step should take |
 | `pace/page.rs` | the page that the look's reader judges by |

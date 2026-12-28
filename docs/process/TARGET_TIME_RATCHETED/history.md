@@ -1,35 +1,3 @@
-## 2026-12-27: the 400 s of `make done` put to the GM, unmoved (S2078)
-
-- **Weighed**: a further attempt after 174, 192, S1435, not enough because each number was of the gate as it then was, and nothing asks for a new
-  one when the gate is replaced. A new number measured, the row no longer armed, or the 400 s left as it stands.
-- **Weighed**: whether `make done` still gates anything. It does, what goes to main, but it has not run since 2026-12-22, the day the GM switched
-  validation off (the lane's `hold.json`). Validation runs it without `FULL=1`, so the ratchet would judge none of its runs either.
-- **Taken**: a duty added to `baseline_pinned`: whoever replaces what a judged target runs measures its baseline again. The line stands at both
-  recipes in `scripts/make/gate.mk`. It is the session's addition, not the GM's words.
-- **Taken**: the 400 s as it stands, since the number is the GM's. The question is on his list (Q4, `make gm-review`), with the row not armed
-  recommended and the 400 s kept in it, because `PUSH_NEEDS_GREEN_GATE.too_fast_refused` takes its floor for a full run from it.
-- **Rejected**: a number taken from the runs on record. The last 25 full ones are the Python gate's, and the Rust gate's 296 green runs of December
-  reused results: 10 to 2,540 s, median 220, which times the change (`full_runs_only`).
-- **Rejected**: five full runs made now. They would build the whole gate five times beside the builders, for a check that nothing calls.
-- **Rejected**: a check that refuses a changed recipe with an unmoved baseline. Most edits of a recipe leave its time as it was, so it would stop
-  correct work.
-- **Reopens**: the GM's answer, five green `FULL=1` runs on record, or a judged target rewritten with its baseline neither measured nor filed.
-- **Measurements**:
-  - `measurements/results/2026-12-27T01-30-00Z/`: the 1,239 runs of `make done` since 2026-11-10T05:26Z: 665 green, all reusing results, 481 failed,
-    93 already verified, none with `FULL=1`.
-
-## 2026-12-27: the 400 s of `make done` stays armed, and Q4 is cut (S2105)
-
-- **Weighed**: a further attempt after 171, 174, S1435, S2078, not enough because the first three turned the unarmed row down without
-  saying that the GM had, which stood in 171's `spec.md` alone, and S2078 put the choice to him again. The row armed, or not
-  armed until the Rust gate has full runs.
-- **Taken**: the row as it stands, `baseline_pinned` unmoved at 400 s and armed. He was offered `make done` left unarmed on 2026-08-30 and
-  declined (171's `spec.md`, D1), so escalation-check cut Q4 on 2026-12-27. Nothing waited on his answer: no green `FULL=1` run is on record.
-- **Rejected**: the row not armed, which S2078 recommended: it is what he declined. That the fifth full run may be refused with nothing
-  slower is met by measuring first, as below.
-- **Reopens**: green `FULL=1` runs on record. Their median is pinned with its reason before the fifth is judged, or from those five if the
-  fifth is refused with nothing slower. A number materially off 400 s goes to the GM as a `know` question.
-
 ## 2026-12-27: a library is held with the texts below it (S2120)
 
 - **Weighed**: a further attempt after S1992, S2005 and S2038, not enough because of a plain bug: each mended another miscount, and a library
@@ -183,3 +151,18 @@
 - **Rejected**: a crate made again at another setting still charged where it stands on one the task changed. `moved-s` never did; S2449 holds that cause.
 - **Rejected**: the kept rows written again. Each says what its look judged by.
 - **Reopens**: a look whose reader finds a crate named under `moved-s` that stood, as it was built, on one the task had changed.
+
+## 2026-12-28: how long promotion stood, and what its snapshots were red in (S2465)
+
+- **Weighed**: a further attempt after 501 T34, S1251 and S2497 (`COORDINATOR_KEPT_AWAKE`), not enough because other: each mends the alarm that speaks
+  while `develop` stands, and nothing kept that it had stood, how long, and what the snapshots were red in. S1957's mean wait says nothing while nothing
+  arrives. On 2026-12-28 `develop` took no code from 08:46Z to 12:05Z nor from 13:38Z to 16:07Z with changes waiting; the alarm spoke, and the GM asked.
+- **Taken**: `finished_tasks_looked_at` also tells, over the day before the look, the stretches over 60 minutes in which a change waited and none
+  arrived, the whole snapshots red by what was wrong, and the rules' findings filed in place of a red. `make pace-report SINCE=`
+  asks the same from a time to now, by which S2460's looks count no stop from before it landed.
+- **Taken**: a move of a part of a red snapshot counts that part alone, where it counted the whole snapshot, and again at the next move. Over 07:51Z to
+  10:19Z of 2026-12-28 the changes carried were 24 and not 26 (measured 2026-12-28, `make pace` by both builds).
+- **Rejected**: the look's own hours. A stop that lasts from one look into the next would be cut in two, each part under the hour.
+- **Rejected**: a limit in `.settings/pace.json`. A day's window would put one stop before the readers of six looks. S2460's three looks judge it.
+- **Rejected**: the kinds told by the check's name. `rust-changed` is red for a test, a build and a rule alike.
+- **Reopens**: a stop of over an hour that a look left out, or a red it gave the wrong kind.
