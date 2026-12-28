@@ -256,6 +256,10 @@
       "name": "S1177"
     },
     {
+      "file": "docs/process/STALLED_SESSION_MARKED/measurements/looks.jsonl",
+      "name": "S1432"
+    },
+    {
       "file": "docs/process/STALLED_SESSION_MARKED/why.md",
       "name": "scripts/hooks/l7r-guard.sh"
     }
