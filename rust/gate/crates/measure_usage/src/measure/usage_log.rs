@@ -11,7 +11,7 @@
 // A LINE: `utc`; `feature` and `tasks` (a task's alone; a bundle is one line, its tokens not told apart); `percent`, the account's 7-day
 // figure; `resets`, when its week resets; `read`, when the figure was read; `account`, its `name` and the first 8 characters of its `id`,
 // never the email; `turns` and `tokens` (`fresh`, `cache_write`, `cache_read`, `output`, `total`); what they went on - `parts`,
-// `activity`, `minutes`, `builds` ([`parts`]); `for`, the tasks a repair or a fix round mended. What could not be read, and a figure of a
+// `activity`, `minutes`, `held`, `builds` ([`parts`]); `for`, the tasks a repair or a fix round mended. What could not be read, and a figure of a
 // week since reset, is the word `unknown`. In an old line with no `cache_write`, `fresh` holds both.
 //
 // AN HOUR'S LINE holds no task and no percentage: `hour` and `sources` ([`sources`]' doc).

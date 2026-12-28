@@ -69,9 +69,9 @@ pub const REPORTS: &[Report] = &[
         &[
             (
                 Waited,
-                "a task's minutes, its build minutes and the minutes by category (each second booked once)",
+                "what held a task up, the first column of its table; its minutes, build minutes and the minutes by category (each second booked once)",
             ),
-            (Beside, "the minutes by agent"),
+            (Beside, "what ran beside it, the second column; the minutes by agent"),
         ],
     ),
     (

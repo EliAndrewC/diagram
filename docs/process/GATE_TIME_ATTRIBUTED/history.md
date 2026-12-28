@@ -209,3 +209,16 @@
 - **Rejected**: the sampler's record: each reader would have to join it to the lines, and the sampler can be off.
 - **Taken**: `suspend_told`. The readers' minutes still count the suspend, which S2241 is to mend.
 - **Reopens**: a step's line over 5 minutes across a gap in the sampler's record, with no `asleep`.
+
+## A finished task's blocking is told apart by the tool (2026-12-28, S2285)
+
+- **Weighed**: a further attempt after 516 T27, not enough because nothing did it: that rule had each report say which of its figures the work
+  waits on, and left it to a session to work out what held one task up. The GM, 2026-12-28: "does this breakdown actually distinguish overlapping and
+  non-blocking stuff from blocking stuff? ... at the tooling level, so that that's not something that you have to remember?" So: a short
+  table cut from `make task-time`'s page; the same worked out again from transcripts when asked; or the rows logged as a task finishes.
+- **Taken**: `blocking_told_apart` has a finished task's rows logged with its other figures (`held`), and `make task-time-turns-and-tokens` print
+  them: for the median task first, for one by `T=`. Tasks are ranked there by the minutes that held them up, idle time left out.
+- **Rejected**: `make task-time`'s page: it takes minutes to make and books a check by its make target, not its steps. The transcripts read
+  again: that report reads the log alone (`TASK_USAGE_LOGGED.reported_from_log_alone`), and transcripts are deleted.
+- **Rejected**: the older lines written again, as in S2209: a task logged before this says so in its table.
+- **Reopens**: a task's table whose largest row does not say what was waited for: two make targets in one row, or no step recorded.

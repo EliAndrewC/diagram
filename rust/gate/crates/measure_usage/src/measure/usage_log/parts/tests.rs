@@ -4,7 +4,7 @@ use super::super::read::Turn;
 use super::*;
 use l7r_lane_facts::builder_brief::Marker;
 
-fn builder_of(feature: &str, task: &str, kind: &str) -> Agent {
+pub(super) fn builder_of(feature: &str, task: &str, kind: &str) -> Agent {
     let marker = Marker {
         feature: feature.to_owned(),
         task: task.to_owned(),
@@ -15,7 +15,7 @@ fn builder_of(feature: &str, task: &str, kind: &str) -> Agent {
     agent(Head::Builder(marker), "builder")
 }
 
-fn agent(head: Head, kind: &str) -> Agent {
+pub(super) fn agent(head: Head, kind: &str) -> Agent {
     Agent {
         head,
         kind: kind.to_owned(),
@@ -27,7 +27,12 @@ fn agent(head: Head, kind: &str) -> Agent {
 
 impl Agent {
     // With a turn over `span` that made one call, its result at `end`; an empty tool is none.
-    fn did(mut self, (from, to): (f64, f64), (tool, said): (&str, &str), end: f64) -> Self {
+    pub(super) fn did(
+        mut self,
+        (from, to): (f64, f64),
+        (tool, said): (&str, &str),
+        end: f64,
+    ) -> Self {
         let uses = [(tool.to_owned(), said.to_owned())];
         self.turns.push(Turn {
             from,
@@ -61,11 +66,13 @@ fn ran(sid: &str, tree: &str, span: (f64, f64), cat: &'static str) -> Phase {
         sid: sid.to_owned(),
         tree: tree.into(),
         span,
-        cat,
+        cat: Some(cat),
+        step: "s".into(),
+        make: Word::default(),
     }
 }
 
-const ALL: (f64, f64) = (f64::MIN, f64::INFINITY);
+pub(super) const ALL: (f64, f64) = (f64::MIN, f64::INFINITY);
 
 // A builder that read, checked, asked its plan review and handed in, and a repair three minutes later.
 fn task() -> Vec<Agent> {

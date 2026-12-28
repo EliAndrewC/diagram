@@ -26,7 +26,9 @@ A feature's time is booked by task and piece, compile time by what it compiled, 
   step prints, take the line of the session before them, and a resumed session keeps the one it was started with. The lane's own starts write
   the open task whose line or `waits-on:` field names the work.
 - `blocking_told_apart`: a report, checklist or audit entry that states time says of each figure whether the work waits on it, it runs
-  beside the work, or that was not measured. Rows go by the blocking minutes, and the kinds are never added. A new `l7r-gate measure`
+  beside the work, or that was not measured. Rows go by the blocking minutes, and the kinds are never added. For a
+  finished task no session works it out: `make task-time-turns-and-tokens` opens with the median task's table, and `T=<task>` prints one
+  task's, a row a kind of work, with what held the task up and what ran beside it. A wait is named by what was waited for; idle time is in neither. A new `l7r-gate measure`
   report in neither list of `time_kind.rs` fails a test. Instead: add its row to the list of kinds or, where it states no time, to the
   list of those that state none, never both. There is no escape.
 

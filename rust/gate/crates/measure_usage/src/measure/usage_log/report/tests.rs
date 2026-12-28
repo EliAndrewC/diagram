@@ -85,7 +85,7 @@ fn a_task_is_its_last_line_and_what_came_after_it() {
     task_row(&mut out, t);
     assert_eq!(
         out,
-        "| 494 T1 | local/tooling | 14.0 | 4.00 | 10 | 6 | 4.0 | - | - |\n"
+        "| 494 T1 | local/tooling | 12.0 | 2.0 | 4.00 | 10 | 6 | 4.0 | - | - |\n"
     );
 }
 
@@ -185,9 +185,9 @@ fn what_the_log_lacks_is_named_and_never_a_zero() {
         "3 task(s) done on develop",
         "No logged line, so in no figure below (`make usage-fill` fills in those whose transcripts still stand): 494 T3.",
         "its transcripts not found (`make usage-fill` fills in those whose transcripts still stand): 494 T2.",
-        "in the first table alone (`make usage-fill` fills in those whose transcripts still stand): 494 T1.",
-        "| 494 T1 | local/tooling | - | 2.00 | 5 | - | - |",
-        "| 494 T2 | untagged | - | - | - | - | - |",
+        "in the table of the tasks alone (`make usage-fill` fills in those whose transcripts still stand): 494 T1.",
+        "| 494 T1 | local/tooling | - | - | 2.00 | 5 | - | - |",
+        "| 494 T2 | untagged | - | - | - | - | - | - |",
         "\n0.0 min, 0.00 million tokens, 0 turns, 0 builds.",
         "No task of the window is named by a sample.\n",
         "Not finished, so not yet logged: 2026-12-19T14:00:00Z.",
@@ -196,6 +196,26 @@ fn what_the_log_lacks_is_named_and_never_a_zero() {
     }
     let picked = said.contains("percentile") || said.contains("median");
     assert!(!picked, "{said}");
+}
+
+// Catches a task that lay a day between two builders told as the slowest, or picked as the median.
+// Asserts GATE_TIME_ATTRIBUTED.blocking_told_apart.
+#[test]
+fn tasks_are_ranked_by_the_minutes_that_held_them_up() {
+    let mut lain = line_of(NOW, "494", &["T1"], 1500.0, 1);
+    lain["minutes"]["by"] = json!({"git": 9.0, "idle: between two builders": 1490.0});
+    let log = rows(&[
+        lain,
+        line_of(NOW, "494", &["T2"], 20.0, 1),
+        line_of(NOW, "494", &["T3"], 30.0, 1),
+    ]);
+    let got = read_of(&log, &["T1", "T2", "T3"]);
+    let names: Vec<&str> = got.tasks.iter().map(|t| t.name.as_str()).collect();
+    assert_eq!(names, ["494 T3", "494 T2", "494 T1"]);
+    let mut out = String::new();
+    held::median(&mut out, &got.tasks.iter().collect::<Vec<_>>());
+    let title = "## What held the median task up, and what ran beside it: 494 T2 ";
+    assert!(out.starts_with(title), "{out}");
 }
 
 #[test]
@@ -392,7 +412,11 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
         NOW - 300,
         "- [x] T1 [kind: local/tooling] one\n- [x] T2 two\n- [x] T3 three\n",
     );
-    let row = line_of(NOW - 700, "494", &["T1"], 10.0, 1_000_000);
+    let row = with(
+        line_of(NOW - 700, "494", &["T1"], 10.0, 1_000_000),
+        "held",
+        json!({"checks: a": [6.0, 0.0], "waiting for the plan review": [1.0, 3.5], "git": [0.1, 0.0], "make x": [0.05, 0.1]}),
+    );
     put(&root.join(".git").join(FILE), &format!("{row}\n"));
     // T1's tree in two samples: its peak and mean, and the window's percentiles over it
     let samples = root.join(".git").join(samples::DIR).join(samples::FILE);
@@ -407,15 +431,22 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
     };
     let got = ask(&[]);
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+    let table = "| what | held the task up, min | share | ran beside it, min |\n|---|---|---|---|\n| checks: a | 6.0 | 66.7% | 0.0 |\n\
+        | waiting for the plan review | 1.0 | 11.1% | 3.5 |\n| smaller rows, 2 of them | 0.2 | 1.7% | 0.1 |\n\
+        | logged before what held a task up was, so not told apart | 1.9 | 20.6% | 0.0 |\n| all that held it up | 9.0 | 100.0% | never added |\n\n\
+        Idle, left out: 1.0 min.\n";
     for want in [
         "# Time, turns and tokens, 2026-12-18T14:00:00Z to 2026-12-19T14:00:00Z\n\n2 task(s) done on develop",
         "still stand): 494 T2.\n",
-        "| 494 T1 | local/tooling | 10.0 | 2.00 | 5 | 3 | 2.0 | 3.00 | 2.00 |\n",
+        "| 494 T1 | local/tooling | 9.0 | 1.0 | 2.00 | 5 | 3 | 2.0 | 3.00 | 2.00 |\n",
         "Over 1 task(s) named by a sample.\n\n| figure | p10 | median | p90 | p99 |\n|---|---|---|---|---|\n| peak | 3.00 | 3.00 | 3.00 | 3.00 |\n| mean | 2.00 | 2.00 | 2.00 | 2.00 |\n",
         "| git | 7.0 | 70.0% |\n",
+        // the page opens with the median's table, and what no row holds is told
+        "still stand): 494 T2.\n\n## What held the median task up, and what ran beside it: 494 T1 (local/tooling)\n\n",
+        table,
         "| builder | claude-opus-5-5 | 9.0 | 1.00 | 50.0% | 4 | 1.00 | 0.00 | 0.00 | 0.00 |\n",
         "| reading | 1.00 | 50.0% | 4 |\n",
-        "## The 10th percentile, median, 90th percentile task by minutes: 494 T1 (local/tooling)\n",
+        "## The 10th percentile, median, 90th percentile task by the minutes that held it up: 494 T1 (local/tooling)\n\n9.0 min, ",
     ] {
         assert!(got.stdout.contains(want), "{want}\n{}", got.stdout);
     }
@@ -436,8 +467,17 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
         .stdout
         .starts_with(&opens(NOW - 7200)));
     assert_eq!(std::fs::read_to_string(&marker).unwrap(), before);
+    // one task's table alone, whatever the window
+    let one = ask(&["--task", "T1", "--feature", "494-lane"]);
+    let title = "# What held 494 T1 (local/tooling) up, and what ran beside it\n\n";
+    assert_eq!(one.stdout, format!("{title}{table}\n"));
     for (args, code, why) in [
-        (&["--nope"][..], 2, "usage: "),
+        (
+            &["--task", "S9"][..],
+            1,
+            "the usage log holds no minutes of standalone S9: ",
+        ),
+        (&["--nope"], 2, "usage: "),
         (&["--until", "soon"], 1, "task-time-turns-and-tokens: "),
         (&["--since", "xh"], 1, "<N>h or an ISO time"),
         (

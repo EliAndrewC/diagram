@@ -1,12 +1,13 @@
 // The steps a builder's runs held, from the event logs' `Phase` lines: a check's wait on a build slot, its compile and its tests, by the
-// category `make task-time` books each to (`columns::category`).
+// category `make task-time` books each to (`columns::category`); and the steps it books to none, a check's own, which
+// [`super::parts::held`] tells by name.
 
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use super::super::events::{or_s, ts, Event};
+use super::super::events::{or_s, ts, Event, Word};
 use super::super::where_time::columns::{category, scratch_wait};
 use super::read::written;
 
@@ -21,7 +22,19 @@ pub struct Phase {
     // The tree it ran in.
     pub tree: PathBuf,
     pub span: (f64, f64),
-    pub cat: &'static str,
+    // None for a check's step that `make task-time` books to its run.
+    pub cat: Option<&'static str>,
+    // Its name and the make target it ran under; no name for a step told by none ([`named`]).
+    pub step: Word,
+    pub make: Word,
+}
+
+// The span over which the shared cache served a build: it holds the build and the tests after it, and is no work of its own.
+const SERVED: &str = "shared-build";
+
+// Whether a step is told by its name: those of a check's own run, and none of a hand-in, whose steps stand inside each other.
+fn named(src: &str, step: &str) -> bool {
+    ["rust", "check", "gate"].contains(&src) && step != SERVED
 }
 
 // The text of `file` from a line written before `since` on, or the whole of it.
@@ -50,17 +63,25 @@ fn time(line: &str) -> Option<f64> {
     ts(row["t"].as_str()?).ok()
 }
 
-// A line's phase, where it is one of a category.
+// A line's phase, where it is one of a category or a step told by its name.
 fn phase(line: &str) -> Option<Phase> {
     let fields: serde_json::Map<String, serde_json::Value> = serde_json::from_str(line).ok()?;
     let row = Event::from(fields);
     let at = |k: &str| ts(&or_s(&row, k)).ok();
-    let cat = category(&row).filter(|_| !scratch_wait(&row))?;
+    if scratch_wait(&row) {
+        return None;
+    }
+    let (cat, step) = (category(&row), or_s(&row, "step"));
+    if cat.is_none() && !named(&or_s(&row, "src"), &step) {
+        return None;
+    }
     Some(Phase {
         sid: or_s(&row, "sid"),
         tree: or_s(&row, "clone").into(),
         span: (at("t0")?, at("t1")?),
         cat,
+        step: step.as_str().into(),
+        make: or_s(&row, "make").as_str().into(),
     })
 }
 
@@ -102,15 +123,28 @@ mod tests {
             "{\"ev\":\"Phase\",\"t\":\"2026-12-19T10:11:00Z\"}".to_owned(),
             line(20, "slot-wait", ",\"scratch\":true"),
             line(20, "slot-wait", ""),
-            line(30, "test", ""),
+            line(30, "test", ",\"make\":\"rust-test\""),
+            line(31, "shared-build", ""),
+            line(32, "format", ",\"make\":\"builder-checks\""),
+            line(33, "settle", "").replace("\"rust\"", "\"hand-in\""),
             "cut \"Phase\"".to_owned(),
         ];
         std::fs::write(logs.join("494-x.jsonl"), text.join("\n")).unwrap();
         std::fs::write(logs.join("notes.log"), text.join("\n")).unwrap();
         let since = ts("2026-12-19T10:05:00Z").unwrap();
         for first in [10, 900, TAIL] {
-            let cats: Vec<&str> = load_by(&dir, since, first).iter().map(|p| p.cat).collect();
-            let want = ["compile", "waiting on a build slot", "tests"];
+            let got = load_by(&dir, since, first);
+            let cats: Vec<_> = got
+                .iter()
+                .map(|p| (p.cat, p.step.as_str(), p.make.as_str()))
+                .collect();
+            // the cache's span and a hand-in's step are none
+            let want = [
+                (Some("compile"), "build", ""),
+                (Some("waiting on a build slot"), "slot-wait", ""),
+                (Some("tests"), "test", "rust-test"),
+                (None, "format", "builder-checks"),
+            ];
             assert_eq!(cats, want, "{first}");
         }
         let one = load(&dir, since).pop().unwrap();

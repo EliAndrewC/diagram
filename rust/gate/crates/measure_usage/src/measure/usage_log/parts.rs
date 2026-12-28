@@ -6,6 +6,7 @@
 //   count of its own turns in each class: a reviewer's are told from its builder's so.
 // - `activity`: the turns and tokens by what each turn was for ([`super::activity`]).
 // - `minutes`: the clock by the categories `make task-time` prints, and `unattributed`, summing to `wall`.
+// - `held`: the minutes that held the task up and those that ran beside them, a row a kind of work ([`held`]).
 // - `builds`: the compiles its runs held.
 // - `rule_block`: the turns its builders spent on the six questions on a process change, and the tokens, a turn's by the part of its calls
 //   that was for them. A reviewer's are the review's cost and no part of it.
@@ -28,6 +29,8 @@ use super::activity;
 use super::phases::Phase;
 use super::read::{Agent, Call, Head, Tok};
 use super::rule_block;
+
+mod held;
 
 type Spans = Vec<(f64, f64)>;
 
@@ -84,7 +87,7 @@ pub fn fields(
     let (minutes, builds) = clock(&agents, phases);
     let row = json!({
         "turns": turns, "tokens": tokens(all), "parts": parts, "activity": activity, "minutes": minutes, "builds": builds,
-        "rule_block": rule_block::spent(&agents),
+        "rule_block": rule_block::spent(&agents), "held": held::of(&agents, phases),
     });
     row.as_object().cloned()
 }
@@ -223,13 +226,12 @@ fn builder(agent: &Agent, tree: &std::path::Path, phases: &[Phase]) -> (Vec<Laye
         .collect();
     let bash = |c: &&Call| c.tool == "Bash";
     let runs = union(agent.calls.iter().filter(bash).map(span).collect());
-    let held: Vec<(&Phase, Spans)> = phases
+    let split: Vec<(&'static str, Spans)> = phases
         .iter()
         .filter(|p| p.sid == agent.sid && (p.tree == tree || p.tree.as_os_str().is_empty()))
-        .map(|p| (p, inside(p.span, &runs)))
+        .filter_map(|p| Some((p.cat?, inside(p.span, &runs))))
         .filter(|(_, s)| !s.is_empty())
         .collect();
-    let split: Vec<(&'static str, Spans)> = held.iter().map(|(p, s)| (p.cat, s.clone())).collect();
     for (col, spans) in Split::of(&split).parts {
         out.push(layer(Rank::Step, phase_cat(col).to_owned(), spans));
     }
@@ -246,7 +248,7 @@ fn builder(agent: &Agent, tree: &std::path::Path, phases: &[Phase]) -> (Vec<Laye
         };
         out.push(layer(rank, cat, vec![span(call)]));
     }
-    let compiles = held.iter().filter(|(p, _)| p.cat == "compile").count();
+    let compiles = split.iter().filter(|(cat, _)| *cat == "compile").count();
     (out, compiles)
 }
 
@@ -257,7 +259,7 @@ fn inside((a, b): (f64, f64), runs: &[(f64, f64)]) -> Spans {
 }
 
 // The time a task lay between two of its builders: `make pace` reads it by this name.
-const BETWEEN: &str = "idle: between two builders";
+pub const BETWEEN: &str = "idle: between two builders";
 
 // The seconds of the gaps in `taken` that lie between two builders: one had ended, another had not begun, and none was between two wakes.
 fn between(agents: &[Agent], taken: &[(f64, f64)]) -> f64 {

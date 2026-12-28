@@ -5,6 +5,9 @@
 // TIME, TURNS AND TOKENS ARE READ FROM THE USAGE LOG ALONE ([`super`]), never a transcript: what the log lacks is named, with the
 // command that fills it in.
 //
+// THE FIRST TABLE says what held the median task up and what ran beside it ([`held`]); with `--task` that table of one task is all there is.
+// Tasks are ranked by the minutes that held them up: the time one lay idle is in a column of its own.
+//
 // A TASK'S FIGURES ARE ITS WHOLE, whenever it was spent: its last line without `after` and the `after` lines that follow. Its minutes
 // are those lines' own, so the time between a hand-in and its close-out is in none. A repair or a fix round that names the task in its
 // `for` has a row of its own, its tokens counted once; the percentile tasks are picked among the tasks alone.
@@ -36,6 +39,7 @@ use super::sources::{self, hour_of, Counts, HOUR, NAMES};
 use super::{log, secs, utc_of};
 use crate::Reply;
 
+mod held;
 mod memory;
 
 type Row = Map<String, Value>;
@@ -55,6 +59,9 @@ const BASE: &str = "claude-opus-5-5";
 
 // The category [`super::parts`] books a compile to.
 const COMPILE: &str = "compile";
+// The two of the time a task lay idle.
+const UNATTRIBUTED: &str = "unattributed";
+const IDLE: [&str; 2] = [UNATTRIBUTED, super::parts::BETWEEN];
 // What fills in what the log lacks.
 const FILL: &str = "`make usage-fill` fills in those whose transcripts still stand";
 
@@ -71,6 +78,7 @@ struct Sum {
     activity: BTreeMap<String, (i64, i64)>,
     // By agent and model: minutes, then turns, fresh, cache written, cache read and output.
     agents: BTreeMap<(String, String), (f64, [i64; 5])>,
+    held: held::Rows,
 }
 
 // What the log holds of a line's work.
@@ -121,6 +129,16 @@ fn known(row: &Row) -> Known {
 }
 
 impl Sum {
+    // The minutes the task lay idle.
+    fn idle(&self) -> f64 {
+        IDLE.iter().filter_map(|c| self.by.get(*c)).sum()
+    }
+
+    // The minutes that held the task up: all but those.
+    fn at_work(&self) -> f64 {
+        self.minutes - self.idle()
+    }
+
     fn line(&mut self, row: &Row) {
         let get = |k: &str| row.get(k).unwrap_or(&Value::Null);
         let map = |v: &Value| v.as_object().cloned().unwrap_or_default();
@@ -129,10 +147,11 @@ impl Sum {
         self.builds += int(get("builds"));
         let clock = get("minutes");
         self.minutes += clock["wall"].as_f64().unwrap_or(0.0);
-        let idle = ("unattributed".to_owned(), clock["unattributed"].clone());
+        let idle = (UNATTRIBUTED.to_owned(), clock["unattributed"].clone());
         for (cat, min) in map(&clock["by"]).into_iter().chain([idle]) {
             *self.by.entry(cat).or_default() += min.as_f64().unwrap_or(0.0);
         }
+        held::add(&mut self.held, get("held"));
         for (class, c) in map(get("activity")) {
             let e = self.activity.entry(class).or_default();
             *e = (e.0 + int(&c["turns"]), e.1 + int(&c["tokens"]["total"]));
@@ -266,7 +285,7 @@ fn once(mut lines: Vec<(Vec<(String, String)>, Task)>) -> Vec<Task> {
         }
         rows.push(task);
     }
-    rows.sort_by(|a, b| b.sum.minutes.total_cmp(&a.sum.minutes));
+    rows.sort_by(|a, b| b.sum.at_work().total_cmp(&a.sum.at_work()));
     rows
 }
 
@@ -393,7 +412,8 @@ fn task_row(out: &mut String, t: &Task) {
     let cells = [
         name,
         t.kind.clone(),
-        when(Known::Whole, fixed(t.sum.minutes, 1)),
+        when(Known::Whole, fixed(t.sum.at_work(), 1)),
+        when(Known::Whole, fixed(t.sum.idle(), 1)),
         when(Known::Totals, millions(float(t.sum.tokens))),
         when(Known::Totals, t.sum.turns.to_string()),
         when(Known::Whole, t.sum.builds.to_string()),
@@ -402,9 +422,9 @@ fn task_row(out: &mut String, t: &Task) {
     line(out, &[&cells[..], &memory::cells(t)].concat());
 }
 
-// What `sum`'s minutes, tokens and turns went on, under headings opening with `level`.
-fn went(out: &mut String, sum: &Sum, level: &str) {
-    let _ = writeln!(out, "\n{level} Minutes by category\n");
+// The minutes of `sum` by the categories of `make task-time`, the idle ones among them.
+fn categories(out: &mut String, sum: &Sum) {
+    let _ = writeln!(out, "\n### Minutes by category\n");
     head(out, &["category", "min", "share"]);
     let mut by: Vec<_> = sum.by.iter().filter(|(_, m)| **m > 0.0).collect();
     by.sort_by(|a, b| b.1.total_cmp(a.1));
@@ -412,7 +432,11 @@ fn went(out: &mut String, sum: &Sum, level: &str) {
         let cells = [cat.clone(), fixed(*m, 1), share(*m, sum.minutes)];
         line(out, &cells);
     }
-    let _ = writeln!(out, "\n{level} By agent (tokens in millions)\n");
+}
+
+// What `sum`'s tokens and turns went on.
+fn went(out: &mut String, sum: &Sum) {
+    let _ = writeln!(out, "\n### By agent (tokens in millions)\n");
     head(
         out,
         &[
@@ -444,10 +468,7 @@ fn went(out: &mut String, sum: &Sum, level: &str) {
         cells.extend(n[1..].iter().map(|x| millions(float(*x))));
         line(out, &cells);
     }
-    let _ = writeln!(
-        out,
-        "\n{level} By what a turn was for (tokens in millions)\n"
-    );
+    let _ = writeln!(out, "\n### By what a turn was for (tokens in millions)\n");
     head(out, &["activity", "tokens", "share", "turns"]);
     let all: i64 = sum.activity.values().map(|(_, t)| t).sum();
     let mut activity: Vec<_> = sum.activity.iter().collect();
@@ -463,7 +484,7 @@ fn went(out: &mut String, sum: &Sum, level: &str) {
     }
 }
 
-// The task at each of the 10th percentile, the median and the 90th by minutes (nearest rank) of `tasks`, longest first: each once,
+// The task at each of the 10th percentile, the median and the 90th by the minutes that held it up (nearest rank) of `tasks`, longest first: each once,
 // with all it is.
 fn percentiles<'a>(tasks: &[&'a Task]) -> Vec<(String, &'a Task)> {
     let mut out: Vec<(usize, String)> = Vec::new();
@@ -742,16 +763,23 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
         &of(Known::None),
     );
     named(
-        &format!("Turns and tokens logged but no minutes nor what they went on, so in the first table alone ({FILL})"),
+        &format!("Turns and tokens logged but no minutes nor what they went on, so in the table of the tasks alone ({FILL})"),
         &of(Known::Totals),
     );
+    let timed: Vec<&Task> = read
+        .tasks
+        .iter()
+        .filter(|t| t.known == Known::Whole)
+        .collect();
+    held::median(&mut out, &timed);
     out.push_str("## The tasks, longest first (tokens in millions)\n\n");
     head(
         &mut out,
         &[
             "task",
             "kind",
-            "min",
+            "min held up",
+            "min idle",
             "tokens",
             "turns",
             "builds",
@@ -773,24 +801,21 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
         sum.turns,
         sum.builds
     );
-    went(&mut out, &sum, "###");
-    let timed: Vec<&Task> = read
-        .tasks
-        .iter()
-        .filter(|t| t.known == Known::Whole)
-        .collect();
+    categories(&mut out, &sum);
+    went(&mut out, &sum);
     for (name, t) in percentiles(&timed) {
         let _ = writeln!(
             out,
-            "\n## The {name} task by minutes: {} ({})\n\n{} min, {} million tokens, {} turns, {} builds.",
+            "\n## The {name} task by the minutes that held it up: {} ({})\n\n{} min, {} million tokens, {} turns, {} builds.\n",
             t.name,
             t.kind,
-            fixed(t.sum.minutes, 1),
+            fixed(t.sum.at_work(), 1),
             millions(float(t.sum.tokens)),
             t.sum.turns,
             t.sum.builds
         );
-        went(&mut out, &t.sum, "###");
+        held::table(&mut out, &t.sum);
+        went(&mut out, &t.sum);
     }
     let window_tasks: Vec<&Task> = read.tasks.iter().collect();
     memory::section(&mut out, &window_tasks);
@@ -799,9 +824,28 @@ fn render(read: &Read, rows: &[Row], window: (f64, f64), now: f64) -> String {
 }
 
 // The report of `root`'s repository over `since` to `until` (none: `now`).
-fn run(root: &Path, (since, until): (&str, &str), now: u64) -> Result<String, String> {
+fn run(
+    root: &Path,
+    (since, until): (&str, &str),
+    task: Option<(String, String)>,
+    now: u64,
+) -> Result<String, String> {
     let common = l7r_text::layout::common_dir(root)
         .ok_or_else(|| format!("{} is in no repository", root.display()))?;
+    let rows = log(&common);
+    let mut lines: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+    let mut kind = |feature: &str, id: &str| {
+        let of = lines.entry(feature.to_owned());
+        let of = of.or_insert_with(|| change_kind::lines(root, feature));
+        let tag = change_kind::of(of.get(&id_key(id))?)?.ok()?;
+        Some(tag.written())
+    };
+    if let Some(of) = task {
+        return held::of_task(
+            &read(&held::rows_of(rows, &of), &[of.clone()], &mut kind),
+            &of,
+        );
+    }
     let hi = if until.is_empty() {
         secs(now)
     } else {
@@ -819,14 +863,6 @@ fn run(root: &Path, (since, until): (&str, &str), now: u64) -> Result<String, St
         .into_iter()
         .map(|(_, k)| k)
         .collect();
-    let mut lines: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
-    let mut kind = |feature: &str, id: &str| {
-        let of = lines.entry(feature.to_owned());
-        let of = of.or_insert_with(|| change_kind::lines(root, feature));
-        let tag = change_kind::of(of.get(&id_key(id))?)?.ok()?;
-        Some(tag.written())
-    };
-    let rows = log(&common);
     let mut got = read(&rows, &done, &mut kind);
     let mem = memory::read(&common);
     let all = got.tasks.iter_mut().chain(&mut got.mends);
@@ -834,16 +870,17 @@ fn run(root: &Path, (since, until): (&str, &str), now: u64) -> Result<String, St
     Ok(render(&got, &rows, (lo, hi), secs(now)))
 }
 
-// `l7r-gate measure task-time-turns-and-tokens [--root <tree>] [--since 24h|last|ISO] [--until ISO]`. `last` starts where the last
+// `l7r-gate measure task-time-turns-and-tokens [--root <tree>] [--since 24h|last|ISO] [--until ISO] [--task <id> [--feature <feature>]]`: a
+// task with no feature is a standalone one. `last` starts where the last
 // `make task-time SINCE=last` ended, and leaves that marker where it is.
 // PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone
 #[must_use]
 pub fn cli(args: &[String], now: u64) -> Reply {
-    let specs = ["--since", "--until", "--root"].map(Spec::value);
+    let specs = ["--since", "--until", "--root", "--task", "--feature"].map(Spec::value);
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
         Err(why) => {
-            let usage = format!("usage: l7r-gate measure task-time-turns-and-tokens [--root <tree>] [--since 24h|last|ISO] [--until ISO]\n{why}\n");
+            let usage = format!("usage: l7r-gate measure task-time-turns-and-tokens [--root <tree>] [--since 24h|last|ISO] [--until ISO] [--task <id> [--feature <feature>]]\n{why}\n");
             return reply(String::new(), usage, 2);
         }
     };
@@ -852,7 +889,14 @@ pub fn cli(args: &[String], now: u64) -> Reply {
     if since == "last" {
         since = asked::last(&asked::marker(root)).unwrap_or_else(|| "24h".to_owned());
     }
-    match run(root, (&since, p.text("--until", "")), now) {
+    let task = Some(p.text("--task", "")).filter(|t| !t.is_empty());
+    let task = task.map(|t| {
+        (
+            number(p.text("--feature", "standalone")).to_owned(),
+            t.to_owned(),
+        )
+    });
+    match run(root, (&since, p.text("--until", "")), task, now) {
         Ok(said) => reply(said, String::new(), 0),
         Err(why) => reply(
             String::new(),

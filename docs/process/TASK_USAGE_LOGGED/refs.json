@@ -93,6 +93,7 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
+    "docs/process/GATE_TIME_ATTRIBUTED/history.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/audits/usage-log-sweep.md",
@@ -178,6 +179,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "rule": "TASK_USAGE_LOGGED.reported_from_log_alone"
+    },
     {
       "file": "docs/process/audits/usage-log-sweep.md",
       "rule": "TASK_USAGE_LOGGED.later_work_its_own_line"
