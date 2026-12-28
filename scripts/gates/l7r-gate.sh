@@ -240,10 +240,11 @@ own_detached() {
 # refresh and with none after it is refused, and a hook's query is skipped (exit 75). L7R_GATE_OWN_BUILD=1 is the one way to
 # the tree's own there, said and logged. L7R_GATE_STALE_OK and L7R_GATE_TOOLS are needed by no caller there and change nothing but the
 # wait. The search and browser programs (embed, browser) are kept the same way, in a place of their own (`tools_side_build`). The drawing
-# programs (building-maps, hamlet) are engines and stay their tree's, but a light tree's, which is refused (497 T09, 501 T23). A call with the
-# target or cargo seam and no `L7R_TOOLS_DIR` is a test's fixture.
+# programs (building-maps, hamlet) are engines: until S1416 each tree that runs them builds its own, an exception to the one place, and a
+# light tree is refused them (497 T09, 501 T23). A call with the target or cargo seam and no `L7R_TOOLS_DIR` is a test's fixture.
 # PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
+# PROCESS: DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through
 SEAM= TOOLS_OWED=; [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ] || SEAM=1
 TOOLS_WHICH=own SIDE=; case $SHARED in l7r-embed|l7r-browser) SIDE=1 ;; esac
 if [ -z "$SEAM" ]; then

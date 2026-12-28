@@ -103,3 +103,12 @@
   (S94).
 - **Rejected**: every kept build asked in turn: an input that crashes one may crash each, and the call waits for all of them.
 - **Reopens**: a `develop-crashed` entry in the guard log where the build before crashed too.
+
+## Where the tools are still compiled outside `develop`'s refresh (2026-12-27, S2249)
+
+- **Weighed**: each place that RN-259 names or that `tests/hooks/test-one-build.sh` lists, changed, filed or kept.
+- **Taken**: `guard_from_develop` as it stands. Promotion's tree and the coordinating session's compile nothing since 2026-12-24. A
+  builder's tree builds a tool that its task changes, by the GM's words of 2026-12-23. The map-drawing programs are still compiled in each
+  tree that runs them: filed as S1416, for when map work resumes, and put to the GM as an exception until then.
+- **Rejected**: the drawing programs converted now: no tree built one in the 24 hours before, map work being off.
+- **Reopens**: a build of a drawing program in a tree while S1416 is open and map work is on.

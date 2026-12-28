@@ -92,3 +92,14 @@
 - **Rejected**: a new question for a structural task: question 6 of `docs/process/question-lists/moves.md` asks who uses each part, the
   thing that the look of 2026-12-17 found to matter.
 - **Reopens**: a design, a size or a limit taken from a measurement and found to have a standard answer that nobody had looked for.
+
+## Exceptions that only a comment tells of, looked for by their words (2026-12-27, S2249)
+
+- **Weighed**: a first attempt at finding those that stood before `agreed_rule_carried_through` (530 T13). Each marked comment read against
+  the rule it bends, or a check that refuses such words in a comment.
+- **Taken**: the reading, under `agreed_rule_carried_through`. Of 179 lines none hides such an exception. The one found, the map-drawing
+  programs, is in `docs/process/HOOK_AND_GUARD_BRANCH/history.md`.
+- **Rejected**: the check: it would stop 179 lines for nothing, and the one exception found uses none of the words.
+- **Measurements**: the reading.
+  - `measurements/results/2026-12-28T04-25-19Z/` - each line with its class, and what the reading leaves out.
+- **Reopens**: an exception to an agreed rule found in one of the lines classed there as none.
