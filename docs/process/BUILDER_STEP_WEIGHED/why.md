@@ -15,7 +15,8 @@ one at a time summed to hours a day.
   step that writes no line to the log and is no refusal of its first pass. `day_told` is what catches those that take time.
 - **`own_page_told`: the one who can mend it cheaply hears first.** From 2026-12-23 to 2026-12-27 a page past its row was the commonest single
   reason a promotion went red, and each such page wanted a few lines cut by someone who still had it open. A new step for it was refused
-  (history.md), so it is said by a check that runs there already, and only as a note.
+  (history.md), so it is said by a check that runs there already, and only as a note. A step or an ask with no row is told the same way:
+  it is seen seldom, and each time a finished change was sent back for it.
 - **`waits_apart`: only waiting holds work back.** A step beside the work costs memory, processor time and tokens, and may still be worth
   them; summing its minutes with waited ones would condemn it for time nobody lost. A claim of `parallel` is accepted on what the logs
   show. `not measured` is an honest answer and is read as waiting.

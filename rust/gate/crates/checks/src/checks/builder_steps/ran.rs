@@ -12,6 +12,8 @@ const BRIEF: &str = "rust/gate/crates/task_brief/src/builder_brief";
 // What a task's procedure says reaches the builders of that kind alone, in place of the default's steps, so a document it names is no step
 // of the others.
 const OF_A_KIND: &str = "procedure.rs";
+// Where the recipe of `make builder-checks` may stand.
+const RECIPES: [&str; 2] = ["Makefile", "scripts/make/builder-checks.mk"];
 const READ: &str = "docs/instructions/builder";
 const AGENT: &str = ".claude/agents/builder.md";
 const REPORT: &str = "docs/instructions/builder-report-format.md";
@@ -35,6 +37,14 @@ pub(super) enum Pointed {
     Written(u64),
 }
 
+impl Pointed {
+    fn size(self) -> u64 {
+        match self {
+            Self::Document(n) | Self::Written(n) => n,
+        }
+    }
+}
+
 #[derive(Debug, Default)]
 pub(super) struct Ran {
     // The steps of the two commands, as the list names them.
@@ -50,6 +60,46 @@ fn found(pattern: &str, text: &str) -> Vec<String> {
         .map_while(Result::ok)
         .filter_map(|c| c.get(1).map(|m| m.as_str().to_owned()))
         .collect()
+}
+
+// Where the text of a builder's steps is read: the tree as it stands or, with `old`, as it stood at a revision, given every file that
+// has moved since.
+#[derive(Clone, Copy)]
+struct Tree<'a> {
+    root: &'a Path,
+    old: Option<(&'a str, &'a [String])>,
+}
+
+impl Tree<'_> {
+    // A file the revision lacked says nothing.
+    fn text(&self, rel: &str) -> Result<String, String> {
+        match self.old {
+            Some((rev, moved)) if moved.iter().any(|m| m == rel) => {
+                Ok(l7r_gate_core::record::repo::git_show(self.root, rev, rel).unwrap_or_default())
+            }
+            _ => read(&self.root.join(rel)),
+        }
+    }
+
+    // The files under `dir` ending in `ext`, tests left out, those taken out since the revision too.
+    fn files(&self, dir: &str, ext: &str) -> Vec<String> {
+        let held = files(&self.root.join(dir), ext).into_iter();
+        let named = |f: PathBuf| {
+            f.strip_prefix(self.root)
+                .unwrap_or(&f)
+                .display()
+                .to_string()
+        };
+        let mut out: BTreeSet<String> = held.map(named).collect();
+        let moved = self.old.map_or(&[][..], |(_, moved)| moved);
+        let ours = |m: &&String| {
+            let within = m.strip_prefix(dir).and_then(|r| r.strip_prefix('/'));
+            within
+                .is_some_and(|r| r.ends_with(ext) && !r.split('/').any(|p| p.starts_with("tests")))
+        };
+        out.extend(moved.iter().filter(ours).cloned());
+        out.into_iter().collect()
+    }
 }
 
 fn read(path: &Path) -> Result<String, String> {
@@ -80,38 +130,17 @@ fn files(dir: &Path, ext: &str) -> Vec<PathBuf> {
 //
 // A source that cannot be read, or none of a kind found: a check that finds no step would be green over anything.
 pub(super) fn steps(root: &Path) -> Result<Ran, String> {
+    let tree = Tree { root, old: None };
     let mut ran = Ran {
         steps: recipe(&expanded(root)?),
         told: BTreeMap::new(),
     };
-    let checks = ran.steps.len();
-    for f in files(&root.join(HAND_IN), ".rs") {
-        ran.steps
-            .extend(hand_in(&read(&f)?, f.ends_with("hand_in.rs")));
-    }
-    if checks == 0 || ran.steps.len() == checks {
+    let handed = hand_ins(tree)?;
+    if ran.steps.is_empty() || handed.is_empty() {
         return Err(format!("no step was found in the recipe of make builder-checks, or none under {HAND_IN}: what is read there has moved, so mend {}\n", file!()));
     }
-    let mut brief = read(&root.join(format!("{BRIEF}.rs")))?;
-    let mut points = pointed(root, &brief);
-    for f in files(&root.join(BRIEF), ".rs") {
-        let text = read(&f)?;
-        if !f.ends_with(OF_A_KIND) {
-            points.extend(pointed(root, &text));
-        }
-        points.extend(written(root, &f, &text));
-        brief += &text;
-    }
-    let spoken: String = brief
-        .lines()
-        .filter(|l| !l.trim_start().starts_with("//"))
-        .fold(String::new(), |a, l| a + l + "\n");
-    let told = Told {
-        commands: commands(&spoken),
-        bytes: None,
-        points,
-    };
-    ran.told.insert("brief".to_owned(), told);
+    ran.steps.extend(handed);
+    ran.told.insert("brief".to_owned(), brief(tree)?);
     let mut docs = files(&root.join(READ), ".md");
     if docs.is_empty() {
         return Err(format!("no file a builder reads was found under {READ}: what is read there has moved, so mend {}\n", file!()));
@@ -123,6 +152,84 @@ pub(super) fn steps(root: &Path) -> Result<Ran, String> {
         ran.told.insert(format!("read: {name}"), page(&text));
     }
     Ok(ran)
+}
+
+// The hand-in's steps, all its sources together.
+fn hand_ins(tree: Tree) -> Result<BTreeSet<String>, String> {
+    let mut out = BTreeSet::new();
+    for f in tree.files(HAND_IN, ".rs") {
+        out.extend(hand_in(&tree.text(&f)?, f.ends_with("/hand_in.rs")));
+    }
+    Ok(out)
+}
+
+// What the brief tells a builder: the commands it names and the files it points to.
+fn brief(tree: Tree) -> Result<Told, String> {
+    let mut all = tree.text(&format!("{BRIEF}.rs"))?;
+    let mut points = pointed(tree, &all);
+    for f in tree.files(BRIEF, ".rs") {
+        let text = tree.text(&f)?;
+        if !f.ends_with(OF_A_KIND) {
+            points.extend(pointed(tree, &text));
+        }
+        points.extend(written(tree, &f, &text));
+        all += &text;
+    }
+    let spoken: String = all
+        .lines()
+        .filter(|l| !l.trim_start().starts_with("//"))
+        .fold(String::new(), |a, l| a + l + "\n");
+    Ok(Told {
+        commands: commands(&spoken),
+        bytes: None,
+        points,
+    })
+}
+
+// What the change since `rev` itself adds to the two commands and to the brief: the steps, the commands and the files pointed to that
+// `rev` lacked, and each of those files that grew. Pages are not among them: [`page`] is asked of each.
+// PROCESS: BUILDER_STEP_WEIGHED.own_page_told
+pub(super) fn added(root: &Path, rev: &str) -> Result<Ran, String> {
+    use l7r_gate_core::record::repo::{git_out, git_show};
+    let brief_top = format!("{BRIEF}.rs");
+    let specs = [HAND_IN, BRIEF, &brief_top, "docs", RECIPES[0], RECIPES[1]];
+    let diff = ["diff", "--name-only", "--no-renames", rev, "--"];
+    let named = git_out(root, &[&diff[..], &specs[..]].concat());
+    let mut moved: Vec<String> = named.lines().map(str::to_owned).collect();
+    moved.extend(l7r_base::untracked::under(root, &specs));
+    let mut ran = Ran::default();
+    if moved.is_empty() {
+        return Ok(ran);
+    }
+    let now = Tree { root, old: None };
+    let was = Tree {
+        root,
+        old: Some((rev, &moved)),
+    };
+    if moved.iter().any(|m| m.starts_with(HAND_IN)) {
+        ran.steps = &hand_ins(now)? - &hand_ins(was)?;
+    }
+    if moved.iter().any(|m| RECIPES.contains(&m.as_str())) {
+        let old = RECIPES.map(|f| git_show(root, rev, f).unwrap_or_default());
+        ran.steps
+            .extend(&recipe(&expanded(root)?) - &recipe(&unexpanded(&old.join("\n"))));
+    }
+    let (mut told, before) = (brief(now)?, brief(was)?);
+    told.commands = &told.commands - &before.commands;
+    told.points
+        .retain(|f, p| before.points.get(f).is_none_or(|b| p.size() > b.size()));
+    ran.told.insert("brief".to_owned(), told);
+    Ok(ran)
+}
+
+// The recipe of `make builder-checks` as `text`, a makefile, writes it, a shell's `$` given back: what a knob holds off is in it too, so
+// it says what a revision had, whatever its knobs, without its tree.
+fn unexpanded(text: &str) -> String {
+    let from = text
+        .lines()
+        .skip_while(|l| !l.starts_with("builder-checks:"));
+    let own = from.skip(1).take_while(|l| l.starts_with('\t'));
+    own.collect::<Vec<_>>().join("\n").replace("$$", "$")
 }
 
 // Whether `rel` is a page every builder reads.
@@ -148,11 +255,11 @@ fn code(text: &str) -> String {
 
 // The documents a source of the brief names, but for the pages every builder reads, which have rows of their own.
 // PROCESS: BUILDER_STEP_WEIGHED.row_judged
-fn pointed(root: &Path, text: &str) -> BTreeMap<String, Pointed> {
+fn pointed(tree: Tree, text: &str) -> BTreeMap<String, Pointed> {
     let named = found(r"\b(docs/[\w/.-]+?\.md)\b", &code(text));
     let ours = named.into_iter().filter(|p| !is_read(p));
     ours.map(|p| {
-        let text = std::fs::read_to_string(root.join(&p)).unwrap_or_default();
+        let text = tree.text(&p).unwrap_or_default();
         (p, Pointed::Document(told_bytes(&text)))
     })
     .collect()
@@ -160,17 +267,17 @@ fn pointed(root: &Path, text: &str) -> BTreeMap<String, Pointed> {
 
 // The file the source at `f` writes for a builder, if it writes one, with the words of the source and of the modules under it.
 // PROCESS: BUILDER_STEP_WEIGHED.row_judged
-fn written(root: &Path, f: &Path, text: &str) -> Option<(String, Pointed)> {
+fn written(tree: Tree, f: &str, text: &str) -> Option<(String, Pointed)> {
     let own = code(text);
     if found(r"\b(write\w*|create|rename)\(", &blanked(&own)).is_empty() {
         return None;
     }
     let mut letters = words(&own);
-    for part in files(&f.with_extension(""), ".rs") {
-        letters += words(&code(&std::fs::read_to_string(part).unwrap_or_default()));
+    for part in tree.files(f.trim_end_matches(".rs"), ".rs") {
+        letters += words(&code(&tree.text(&part).unwrap_or_default()));
     }
-    let name = f.strip_prefix(root.join(BRIEF)).unwrap_or(f);
-    Some((name.display().to_string(), Pointed::Written(letters)))
+    let name = f.strip_prefix(BRIEF).unwrap_or(f).trim_start_matches('/');
+    Some((name.to_owned(), Pointed::Written(letters)))
 }
 
 // The letters in the strings of `code`.

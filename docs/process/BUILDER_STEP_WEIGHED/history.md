@@ -100,3 +100,15 @@
 - **Rejected**: taking the refused steps out here: each loses something its reader names, which its own task weighs first.
 - **Reopens**: a refused step found worth its cost by its task, whose row is then judged again.
 - **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md`.
+
+## 2026-12-28: a new step, or an ask of the brief, told to the builder who added it (S1958)
+
+- **Weighed**: a further attempt after S1904 and S2208, not enough because S1904 changed nothing and S2208 told of the pages alone and left
+  the rest to this task. The ways: the whole check in a builder; a check of its own for these sources; or S2208's note, widened.
+- **Taken**: the last, in `own_page_told`, by S1904's three conditions as S2208 met them. The size check compares the hand-in's sources, the
+  brief's and the recipe of `make builder-checks` with the change's base, only where one of them or a document under `docs/` moved, and
+  says what the change itself added that no row covers; a new page with no row is told too. A step whose knob a change turns on by default is still met at promotion alone.
+- **Rejected**: the whole check in a builder, refused by S1904's reader; a check of its own, which would be a new step. Telling of a row
+  that waits for its verdict: no promotion was red over one to 2026-12-28.
+- **Reopens**: a promotion red over a step or an ask of the brief whose builder was told and went on, twice in a week. S2228's builder was told
+  of a page (2026-12-28, repair r748) and handed it in all the same: the first such case, which counts toward S2208's own line.

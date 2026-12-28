@@ -5,8 +5,8 @@
 // It is asked where `staging` is promoted to `develop` (`make builder-steps`, which the correctness tier runs after its own checks) and
 // nowhere in a builder: a check of what builders pay must not be one more thing they pay for.
 //
-// One thing is told sooner: a change that takes a page builders read past its row hears so from `check md-size`, which reads the page's size
-// already ([`pages_told`]). It is a note: no red, no verdict waited for.
+// One thing is told sooner: a change that takes a page builders read past its row, or adds a step or an ask of the brief that no row
+// covers, hears so from `check md-size`, which runs in its tree already ([`told`]). It is a note: no red, no verdict waited for.
 //
 // - `ran.rs`: the steps the tree's own recipe, hand-in, brief and builder files hold.
 // - `list.rs`: the list read, and what is wrong with it.
@@ -49,10 +49,20 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     }
 }
 
+// What the change since `since` itself asks of every builder past the list, in its pages, its steps and its brief: a note, for `check
+// md-size` to say.
+// PROCESS: BUILDER_STEP_WEIGHED.own_page_told
+pub(super) fn told(root: &Path, since: &str, changed: &[(String, Option<String>)]) -> String {
+    let anew =
+        ran::added(root, since).and_then(|new| Ok(list::told_anew(&list::read(root)?, &new)));
+    // what cannot be read is promotion's to say
+    pages_told(root, since, changed) + &anew.ok().flatten().unwrap_or_default()
+}
+
 // What `changed`, each document a change touches with the path a move took it from, asks of every builder past its row, a line a page.
 // Nothing where no page builders read is among them, or the list cannot be read: promotion says that.
 // PROCESS: BUILDER_STEP_WEIGHED.own_page_told
-pub(super) fn pages_told(root: &Path, since: &str, changed: &[(String, Option<String>)]) -> String {
+fn pages_told(root: &Path, since: &str, changed: &[(String, Option<String>)]) -> String {
     let pages: Vec<_> = changed.iter().filter(|(f, _)| ran::is_read(f)).collect();
     if pages.is_empty() {
         return String::new();
@@ -61,7 +71,10 @@ pub(super) fn pages_told(root: &Path, since: &str, changed: &[(String, Option<St
     let said = pages.into_iter().filter_map(|(page, from)| {
         let now = std::fs::read_to_string(root.join(page)).ok()?;
         let old = from.as_ref().unwrap_or(page);
-        let was = l7r_gate_core::record::repo::git_show(root, since, old).unwrap_or_default();
+        // a document moved in from where no builder read it is new to them, whole
+        let stood =
+            ran::is_read(old).then(|| l7r_gate_core::record::repo::git_show(root, since, old));
+        let was = stood.flatten().unwrap_or_default();
         list::told_of(&rows, page, &ran::page(&was), &ran::page(&now))
     });
     said.collect()

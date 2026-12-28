@@ -243,22 +243,124 @@ fn a_builder_s_file_that_grew_or_names_a_new_command_is_refused() {
     w.refused(&["asks more than it did"]);
 }
 
+// What the size check, green, tells the change in `w`.
+fn told(w: &World) -> String {
+    let args = ["--base", "HEAD"].map(str::to_owned);
+    let got = super::super::md_size::cli(&args, w.root());
+    assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+    got.stdout
+}
+
+// CHECK-3991 AND 4117 REPLAYED, small: a hand-in with a part no row names, a brief that names a new command, and a recipe with a new
+// check. Each is told to the change that adds it, a step moved to another file is not, nor is what another change left.
+// Asserts BUILDER_STEP_WEIGHED.own_page_told
+#[test]
+fn a_change_is_told_in_its_own_tree_of_a_step_or_an_ask_it_adds() {
+    const HAND: &str = "rust/gate/crates/land_hand_in/src/hand_in";
+    const BRIEF: &str = "rust/gate/crates/task_brief/src/builder_brief";
+    let w = World::new("steps-own-ask");
+    // a step moved from one file to a new one is no new step
+    std::fs::remove_file(w.root().join(format!("{HAND}/turn.rs"))).unwrap();
+    w.put(&format!("{HAND}/moved.rs"), "f.part(\"turn\", began);\n");
+    assert_eq!(told(&w), "");
+    w.put(&format!("{HAND}/rows.rs"), "f.part(\"rows\", began);\n");
+    w.put(
+        &format!("{BRIEF}/more.rs"),
+        "\"first `make rule-history`\"\n",
+    );
+    w.put(
+        "Makefile",
+        &(MAKEFILE.trim_end().to_owned() + "; \"$$g\" check anew .\n"),
+    );
+    let said = told(&w);
+    let want = "promotion refuses it: \"builder-checks: check anew\" has no row; \"builder-done: part rows\" has no row; the brief names `make rule-history`, which its row lacks. Take";
+    assert!(said.contains(want), "{said}");
+    let promotion = w.ask(&[]).stderr;
+    assert!(promotion.contains(" 3 problem(s)"), "{promotion}");
+    git(w.root(), &["add", "-A"]);
+    git(w.root(), &["commit", "-qm", "another's steps"]);
+    w.put(
+        &format!("{HAND}/rows.rs"),
+        "f.part(\"rows\", began); // reworded\n",
+    );
+    w.put(
+        "Makefile",
+        &(MAKEFILE.trim_end().to_owned() + "; \"$$g\" check anew ..\n"),
+    );
+    w.put(&format!("{BRIEF}/more.rs"), "\"now `make rule-history`\"\n");
+    assert_eq!(told(&w), "", "what another left is no word to this change");
+}
+
+// A file the brief points to is told of where the change adds or grows it, and a step the GM had taken out where it runs again.
+// Asserts BUILDER_STEP_WEIGHED.own_page_told
+#[test]
+fn a_change_is_told_of_a_file_it_points_builders_to_and_of_a_step_taken_out() {
+    const BRIEF: &str = "rust/gate/crates/task_brief/src/builder_brief";
+    let w = World::new("steps-own-point");
+    w.put("docs/list.md", "short\n");
+    w.put(&format!("{BRIEF}/more.rs"), "\"answer docs/list.md\"\n");
+    let lint = MAKEFILE.replace(
+        "$(if $(filter 1,$(BUILDER_LINT)),; \"$$g\" rust lint)",
+        "; \"$$g\" rust lint",
+    );
+    w.put("Makefile", &lint);
+    let said = told(&w);
+    let want = "points_to lacks, \"docs/list.md\" (6 bytes)";
+    assert!(said.contains(want), "{said}");
+    let mut rows = w.rows();
+    rows[3]["points_to"] = json!({"docs/list.md": 6});
+    w.list(&rows);
+    // a row covers it, and the base held the step behind its knob
+    assert_eq!(told(&w), "");
+    git(w.root(), &["add", "-A"]);
+    git(w.root(), &["commit", "-qm", "the point"]);
+    w.put("docs/list.md", &"a rule\n".repeat(150));
+    assert!(told(&w).contains("\"docs/list.md\", now 1050 bytes, and its row says 6"));
+    git(w.root(), &["add", "-A"]);
+    git(w.root(), &["commit", "-qm", "another's growth"]);
+    w.put("docs/list.md", &"a rule\n".repeat(149));
+    assert_eq!(told(&w), "", "made smaller");
+    w.put(
+        "Makefile",
+        "builder-checks:\n\t@g=scripts/gates/l7r-gate.sh; \"$$g\" rust format\n",
+    );
+    git(w.root(), &["add", "-A"]);
+    git(w.root(), &["commit", "-qm", "no lint"]);
+    w.put("Makefile", &lint);
+    assert!(told(&w).contains("\"builder-checks: rust lint\" was taken out on the GM's word"));
+    w.list(&rows[..3]);
+    w.put(
+        &format!("{BRIEF}/more.rs"),
+        "\"answer docs/list.md with `make anew`\"\n",
+    );
+    // promotion says that the brief has no row
+    assert!(!told(&w).contains("anew"));
+}
+
 // CHECK-4212 REPLAYED, small: a page past its row by what others left and this change added to. The size check tells the change of its own
 // growth and its own new command, stays green, and says nothing of another's, of a page made smaller or of a list it cannot read.
 // Asserts BUILDER_STEP_WEIGHED.own_page_told
 #[test]
 fn a_change_is_told_in_its_own_tree_of_a_page_it_took_past_its_row() {
     const PAGE: &str = "docs/instructions/builder/common.md";
-    let told = |w: &World| {
-        let args = ["--base", "HEAD"].map(str::to_owned);
-        let got = super::super::md_size::cli(&args, w.root());
-        assert_eq!((got.code, got.stderr.as_str()), (0, ""));
-        got.stdout
-    };
     let w = World::new("steps-own-page");
     w.put("docs/other.md", &"a rule\n".repeat(200));
     w.put("docs/instructions/builder/new.md", "a page with no row\n");
-    assert_eq!(told(&w), "", "no page with a row");
+    let said = told(&w);
+    let want = "docs/instructions/builder/new.md is a new page every builder reads, with no row";
+    assert!(said.contains(want) && said.lines().count() == 1, "{said}");
+    git(w.root(), &["add", "-A"]);
+    git(w.root(), &["commit", "-qm", "another's page"]);
+    let (from, to) = ("docs/other.md", "docs/instructions/builder/other.md");
+    git(w.root(), &["mv", from, to]);
+    let said = told(&w);
+    assert!(said.contains("other.md is a new page"), "{said}");
+    git(w.root(), &["mv", to, from]);
+    w.put(
+        "docs/instructions/builder/new.md",
+        "another's page, reworded\n",
+    );
+    assert_eq!(told(&w), "", "the page another added");
     w.put(PAGE, &"a rule\n".repeat(140));
     assert_eq!(told(&w), "", "980 bytes are within the 1,000 allowed");
     w.put(PAGE, &("a rule\n".repeat(150) + "Run `make new-thing`.\n"));

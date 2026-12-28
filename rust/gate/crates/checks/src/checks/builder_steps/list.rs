@@ -136,11 +136,16 @@ fn past<'a>(r: &Value, told: &'a Told) -> (Vec<&'a str>, Option<u64>) {
     )
 }
 
-// What one change took a page every builder reads past its row by, `was` the page before it: none where it added neither a byte nor a
+// What one change took a page every builder reads past its row by, or that it added one with no row, `was` the page before it: none where it added neither a byte nor a
 // command, so that a builder is told of nothing another left.
 // PROCESS: BUILDER_STEP_WEIGHED.own_page_told
 pub(super) fn told_of(rows: &[Value], page: &str, was: &Told, now: &Told) -> Option<String> {
-    let r = row(rows, &format!("read: {page}"))?;
+    let Some(r) = row(rows, &format!("read: {page}")) else {
+        // one that stood without a row is another's
+        return (was.bytes == Some(0)).then(|| {
+            format!("md-size: note - {page} is a new page every builder reads, with no row in {LIST}, and promotion refuses it: take it out, or have its row judged\n")
+        });
+    };
     let (new, stated) = past(r, now);
     let new: Vec<&str> = new
         .into_iter()
@@ -158,6 +163,32 @@ pub(super) fn told_of(rows: &[Value], page: &str, was: &Told, now: &Told) -> Opt
         format!(
             "md-size: note - {page} asks more of every builder than its row in {LIST} says, and promotion refuses it: {}, or have the row judged\n",
             said.join(", and ")
+        )
+    })
+}
+
+// What one change asks anew of every builder with no row for it, `new` being what it adds to the two commands and to the brief: none
+// where the rows cover it all.
+// PROCESS: BUILDER_STEP_WEIGHED.own_page_told
+pub(super) fn told_anew(rows: &[Value], new: &Ran) -> Option<String> {
+    let mut said: Vec<String> = Vec::new();
+    for step in &new.steps {
+        match row(rows, step) {
+            None => said.push(format!("{step:?} has no row")),
+            Some(r) if out(r) => said.push(format!("{step:?} was taken out on the GM's word")),
+            Some(_) => {}
+        }
+    }
+    for (step, told) in &new.told {
+        let Some(r) = row(rows, step) else { continue };
+        let named = past(r, told).0.into_iter();
+        said.extend(named.map(|c| format!("the {step} names `make {c}`, which its row lacks")));
+        said.extend(pointed(r, told));
+    }
+    (!said.is_empty()).then(|| {
+        format!(
+            "md-size: note - this change asks more of every builder than {LIST} says, and promotion refuses it: {}. Take each out, or have its row judged: docs/process/builder-step-checklist.md\n",
+            said.join("; ")
         )
     })
 }
