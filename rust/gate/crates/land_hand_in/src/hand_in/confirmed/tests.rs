@@ -11,7 +11,7 @@ use super::super::super::tests::has;
 use super::super::tests::staged::{second, two};
 use super::super::tests::{handed, landed, nothing_done};
 use super::super::{none as clear, Named};
-use super::{named, shown, WRITER};
+use super::{named, shown, KEEPER, WRITER};
 
 mod e2e;
 

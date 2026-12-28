@@ -39,7 +39,7 @@ serde_json = { workspace = true }
 
 # `confirmed`'s tests keep their greens with the script `make builder-checks` runs
 [package.metadata.l7r]
-reads = ["scripts/gates/builder-green.sh"]
+reads = ["scripts/gates/builder-green.sh", "scripts/gates/last-run.sh"]
 readers = ["hand_in::confirmed::tests::"]
 
 [dev-dependencies]

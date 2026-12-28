@@ -34,6 +34,8 @@ runs it once for a batch. The price, accepted, is that some faults live on `deve
   `staging`'s newer work become together is promotion's to test. A repair is asked for less because its own first pass, or the later
   stages, ask the rest. A tree whose base is older than `scripts/gates/builder-green.sh`, told by that file missing from it, has nothing
   to keep a green with, so a refusal there could not be answered; promotion tests its work.
+  A hand-in that goes on after a stop stands on `staging`'s newer text, which its builder never checked, so a green of it would cost a run
+  after nearly every stop. A red the builder has already been given costs none to ask, and nothing excuses handing it in.
 - **`documents_moved_keep_green`: a builder writes its plan section while its tests run, as its rules ask.** The crates were tested over the
   code that still stands, so their green is true. The checks that read documents are quick, and are asked of the new text in the same run,
   so that the builder has no second command to give. The run stops looking after a few times, since a file written without end would hold it.

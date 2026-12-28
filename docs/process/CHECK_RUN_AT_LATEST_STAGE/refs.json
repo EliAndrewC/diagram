@@ -38,6 +38,10 @@
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
@@ -130,6 +134,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
+    "rust/gate/crates/lane/src/flow/tests/hand_in_red.rs",
     "rust/gate/crates/lane_tier/src/snapshot.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/base_lint.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/reported.rs",
@@ -180,6 +185,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S1777"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S1808"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -239,6 +248,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "525 T02"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "528 T08"
     },
     {
@@ -284,6 +297,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S1808"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
@@ -602,6 +619,26 @@
       "name": "529 T06"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1808-red-hand-ins/results.md",
+      "name": "S1808"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1808-red-hand-ins/results.md",
+      "name": "516 T21"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1808-red-hand-ins/results.md",
+      "name": "525 T02"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1808-red-hand-ins/results.md",
+      "name": "529 T10"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1808-red-hand-ins/steps.py",
+      "name": "516 T01"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/callers.py",
       "name": "rust/Cargo.toml"
     },
@@ -753,6 +790,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/hand_in_red.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {

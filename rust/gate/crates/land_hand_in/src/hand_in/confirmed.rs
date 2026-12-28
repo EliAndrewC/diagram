@@ -13,7 +13,8 @@
 // A stop leaves the work applied on `staging`'s tip, where no green can be of the whole tree without compiling what `staging` gained. So
 // a resume is asked only for the crates whose code was edited since the stop, a conflict resolved by hand among them ([`edited`]). What
 // the two sides become together is promotion's to test: compiling each such meeting at the hand-in took some five minutes, and none of
-// 33 was found broken.
+// 33 was found broken. Its documents are not asked about, but for one thing that costs no run: where the tree's last check is red over exactly
+// what it holds, the resume is refused with that check's output named ([`red`]).
 //
 // A repair - a batch's fix-up, an integrate repair - is asked for its crates' green alone ([`repair_refused`]), which `make crate-checks`
 // keeps too: what reads the whole delta its own first pass asks, or the tiers.
@@ -34,6 +35,9 @@ const WRITER: &str = "scripts/gates/builder-green.sh";
 // The paths a refusal names, the rest counted.
 // PROCESS: GUESS
 const SHOWN: usize = 5;
+
+// The script that keeps what the tree's last checks answered.
+const KEEPER: &str = "scripts/gates/last-run.sh";
 
 // The word that marks a green of the crates' tests alone, `make crate-checks`'.
 const TESTS: &str = "--tests";
@@ -218,7 +222,23 @@ pub(super) fn applied(hand: &Hand) {
     let _ = std::fs::remove_file(left_at(hand));
 }
 
-// Why a resume may not go on: the crates whose code was edited since the stop, with no green over them as they stand.
+// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
+// Why the work may not go in where the tree's last kept check ended red and nothing has moved since; none where the script cannot say.
+fn red(tree: &Path) -> Option<String> {
+    let mut script = std::process::Command::new("bash");
+    script.arg(tree.join(KEEPER)).args(["--last", "0"]);
+    let out = l7r_os::spawn::output(script.current_dir(tree)).ok()?;
+    let said = String::from_utf8_lossy(&out.stdout).into_owned();
+    let fields: Vec<&str> = said.trim_end().split('\t').collect();
+    let [goals, exit, _, "stands", log, command] = fields[..] else {
+        return None;
+    };
+    // `make decide` is kept there too, and its red says nothing of the work's checks
+    (exit != "0" && goals.contains("-checks")).then(|| format!("hand-in: refused - nothing committed: this tree's last check, `{command}`, is red over exactly what it holds - mend what {log} names, run that check to its green, then this again\n"))
+}
+
+// Why a resume may not go on: the crates whose code was edited since the stop, with no green over them as they stand, or a check known to be
+// red over what the tree holds.
 pub(super) fn edited(hand: &Hand) -> Result<Option<String>, String> {
     let left = std::fs::read_to_string(left_at(hand)).unwrap_or_default();
     if left.is_empty() || !hand.tree.join(WRITER).is_file() {
@@ -230,7 +250,10 @@ pub(super) fn edited(hand: &Hand) -> Result<Option<String>, String> {
     let now = kept_work::snapshot(&hand.tree)?;
     let changed = code(&hand.tree, &left, &now)?;
     let crates = owed(&hand.tree, &changed, &now, &greens(&hand.tree)?);
-    Ok((!crates.is_empty()).then(|| untested(&crates)))
+    if crates.is_empty() {
+        return Ok(red(&hand.tree));
+    }
+    Ok(Some(untested(&crates)))
 }
 
 #[cfg(test)]

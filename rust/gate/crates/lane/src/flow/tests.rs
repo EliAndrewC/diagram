@@ -48,6 +48,7 @@ mod hand_fix_filed;
 mod hand_in;
 mod hand_in_build;
 mod hand_in_green;
+mod hand_in_red;
 mod hand_moved;
 mod held_idle;
 mod held_place;

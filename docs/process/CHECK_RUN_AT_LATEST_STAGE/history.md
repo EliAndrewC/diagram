@@ -181,3 +181,15 @@
   such greens in ten busy hours 41 followed an edit of that file alone and 46 no edit seen; of 128 in the next 24 hours, 11 and 14
   (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2230-greens/results.md`).
 - **Reopens**: a promotion red on a standalone task's own file in work whose green stood so.
+
+## A hand-in that goes on after a stop is refused over a known red (2026-12-27, S1808)
+
+- **Weighed**: a further attempt after 516 T01, not enough because the rule was too loose: a hand-in going on after a stop was asked for
+  the code edited since and nothing else, so 525 T02's edit of a history file went in seconds after its own check had found it at fault.
+  Asking a green of the documents too; the hand-in asking the checks itself; or refusing only what the builder's last check found red.
+- **Rejected**: a green of the documents: 148 of 363 such hand-ins had no check since their stop, so each would owe one more run and a
+  builder's turn, for faults that have held up no promotion; and 1 of 99 of them landed one, against 3 of 89 whose green was confirmed.
+- **Rejected**: the hand-in asking them itself: the GM ruled that out in 516 T01.
+- **Taken**: the third, in `green_confirmed_at_hand_in`. Of 1,461 hand-ins in 4.5 days 2 went in over a check that had ended red
+  (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1808-red-hand-ins/results.md`).
+- **Reopens**: a promotion red for a document edited between a hand-in's stop and its going on, with no check run between.

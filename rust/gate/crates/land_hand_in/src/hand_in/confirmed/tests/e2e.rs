@@ -67,6 +67,45 @@ fn a_resume_is_asked_for_the_code_edited_since_its_stop() {
     has(&said.stdout, "refs/heads/staging moved to it");
 }
 
+// `make builder-checks`' or another check's end in `tree`, its output kept by the live script as a builder's own run is: `code` its exit.
+fn checked(tree: &Path, goal: &str, code: u8) {
+    let rules = tree.join("../rules.mk");
+    std::fs::write(&rules, format!("{goal}:\n\t@exit {code}\n")).unwrap();
+    let live = script().with_file_name("last-run.sh");
+    let mut c = Command::new("bash");
+    c.arg(live).arg(goal).current_dir(tree);
+    // whoever runs the test hands down names that make, git and the script read
+    c.env_clear().env("PATH", std::env::var_os("PATH").unwrap());
+    let out = c.env("MAKEFILES", &rules).output().unwrap();
+    assert_eq!(out.status.success(), code == 0);
+}
+
+// Would catch a resume that takes in documents its builder's last check found at fault, as 525 T02's was, and one refused for a red mended
+// since or for the red of a plan's own check. One tree for the three, since each run of the live script takes seconds.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
+#[test]
+fn a_resume_over_a_red_of_what_the_tree_holds_is_refused() {
+    on_git();
+    let (_dir, root, t01, t02) = world("confirmed-red");
+    let live = script().with_file_name("last-run.sh");
+    put(&t01, "docs/a.md", "ours\n");
+    put(&t01, KEEPER, &std::fs::read_to_string(live).unwrap());
+    green(&t01, &[]);
+    put(&t02, "docs/a.md", "theirs\n");
+    green(&t02, &[]);
+    landed(&second(&t02));
+    nothing_done(&root, &handed(&t01, &clear), 2, "STOPPED");
+    put(&t01, "docs/a.md", "ours\ntheirs\n");
+    git(&t01, &["add", "--", "docs/a.md"]);
+    checked(&t01, "builder-checks", 1);
+    let why = "last check, `make builder-checks`, is red over exactly what it holds";
+    nothing_done(&root, &handed(&t01, &clear), 2, why);
+    // the red is of a text since mended, and the plan's red, the last there is, of no check of the work
+    put(&t01, "docs/a.md", "ours\ntheirs\nmended\n");
+    checked(&t01, "decide", 1);
+    landed(&handed(&t01, &clear));
+}
+
 // Would catch `ONTO_STAGING=1`, which asks no green, opening a way in for work nobody tested: its stop resumed by a plain hand-in, and the
 // work it left on the tip, are each asked for every crate the work changes and for the quick checks.
 // Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.

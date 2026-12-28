@@ -17,6 +17,7 @@ readers = [
   "flow::tests::cut_call::",
   "flow::tests::hand_in::a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries",
   "flow::tests::hand_in_green::",
+  "flow::tests::hand_in_red::",
   "flow::tests::last_check::",
   "flow::tests::standalone::a_standalone_task_s_restart_and_stop_reach_the_lane_with_its_key",
   "segment::tests::script::",
