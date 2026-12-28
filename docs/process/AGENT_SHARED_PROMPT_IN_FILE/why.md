@@ -7,11 +7,12 @@ measured then was of the 5-minute kind, and a proxy capture of the requests show
 
 - **`unchanging_first`: the cache matches from the first byte.** One early byte that differs makes everything after it a fresh write, so
   what varies goes last. First means inside the system prompt: a headless launch, too, shares no cache point after its end
-  (measured 2026-12-04). Of the headless launches only the lane's are built to the rule so far. They therefore drop the skills list and the claude.ai
-  connectors, which none of its agents uses. They also keep the user's CLAUDE.md out of the messages: a tier review's launch carries it
-  in the system prompt, a builder's not at all. Measured that day on a first request, with the user's file in the system prompt for both,
-  this took 53% off a builder's input cost and 23% off a tier review's. Nothing refuses a launch in another order, so the rule has no
-  escape. The working directory and the git status are placed by Claude Code, after that point, and are left there.
+  (measured 2026-12-04). The lane's launches and the page sessions' therefore drop the skills list and the claude.ai
+  connectors, which none of them uses. They also keep the user's CLAUDE.md out of the messages: a tier review and a page session carry it
+  in the system prompt, a builder not at all. A model trial's run does neither, since it replays a recorded launch.
+  Measured 2026-12-04 on a first request, with the user's file in the system prompt for both, this took 53% off a builder's input cost and
+  23% off a tier review's; for a page session, whose user's file alone was moved, 19% (2026-12-28). Nothing refuses a launch in another
+  order, so the rule has no escape. The working directory and the git status are placed by Claude Code, after that point, and are left there.
 - **`cache_kept_as_needed`: a write kept an hour costs 2, one kept 5 minutes 1.25, and a cache that ran out is written again whole.** So the
   longer life pays only where an agent waits. Of 253 past runs of the other agents 226 would have cost less at 5 minutes; builders, which wait
   on checks and reviews, would have lost a third of their price from 12-04 to 12-26. A tier-cycle waits on its reviewer, and none ran to be

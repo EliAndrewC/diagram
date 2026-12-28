@@ -73,7 +73,7 @@ pub(super) fn write_brief(n: usize) -> String {
 fn the_floor_s_flags_exclude_both_root_files_and_append_the_rules() {
     let d = l7r_gate_core::ci::fixtures::scratch("runner-floor");
     let root = tree(&d);
-    let flags = floor_flags(&format!("{root}/"));
+    let flags = floor_flags(&format!("{root}/"), None);
     let main = checkout(&root);
     assert_eq!(
         &flags[..4],
@@ -100,15 +100,43 @@ fn the_floor_s_flags_exclude_both_root_files_and_append_the_rules() {
     let at = Path::new(&root);
     std::fs::create_dir(at.join("scripts")).unwrap();
     std::fs::rename(at.join("docs/instructions"), at.join("scripts/container")).unwrap();
-    assert_eq!(floor_flags(&root)[6..], flags[6..]);
-    assert_eq!(floor_flags("/plain").len(), 6);
+    assert_eq!(floor_flags(&root, None)[6..], flags[6..]);
+    assert_eq!(floor_flags("/plain", Some("")).len(), 6);
     assert_eq!(
-        floor_flags("/plain")[5],
+        floor_flags("/plain", None)[5],
         "{\"claudeMdExcludes\": [\"/plain/CLAUDE.md\"]}"
     );
     let id = uuid4();
     assert_eq!((id.len(), &id[14..15]), (36, "4"));
     assert!(matches!(&id[19..20], "8" | "9" | "a" | "b"));
+}
+
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.unchanging_first. Catches a session that writes the user's CLAUDE.md fresh in its first message, one
+// that has it twice, and one that loses it.
+#[test]
+fn a_session_has_the_user_s_file_in_its_system_prompt_and_not_in_its_message() {
+    let d = l7r_gate_core::ci::fixtures::scratch("runner-user-file");
+    let root = tree(&d);
+    let home = d.join("home").to_string_lossy().into_owned();
+    let var = |k: &str| (k == "HOME").then(|| home.clone());
+    let esc = escape_log::Env {
+        var: &var,
+        cwd: PathBuf::from(&root),
+        command: "runner".to_owned(),
+    };
+    let after = |flag: &str| {
+        let cmd = command(&ctx(&root, &esc), "/b.md", "s");
+        cmd[cmd.iter().position(|a| a == flag).unwrap() + 1].clone()
+    };
+    let user = format!("{home}/.claude/CLAUDE.md");
+    // no such file: nothing is excluded for it
+    assert!(!after("--settings").contains(&user));
+    put(Path::new(&user), "the user's rules\n");
+    assert!(after("--settings").contains(&user));
+    assert_eq!(
+        after("--append-system-prompt"),
+        "the user's rules\n\nthe standing authorization\n\nthe rules"
+    );
 }
 
 #[test]

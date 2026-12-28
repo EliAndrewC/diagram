@@ -134,3 +134,15 @@
 - **Rejected**: a shorter list for the session's desk, 90 runs a day: what it starts is not settled, as it does whatever is asked of it.
 - **Reopens**: a kind of agent whose gaps cost it more than the cheaper writes save, or a builder refused an agent its work needed.
 - **Measurements**: `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2556-headless-launch/results.md`.
+
+## The headless launches outside the lane (2026-12-28, S1635)
+
+- **Weighed**: each of the four found, given the lane's flags or left. Answers RN-071 with `unchanging_first`.
+- **Taken**: a page session (`rust/gate/crates/pages/src/runner.rs`) had the lane's flags but for the user's CLAUDE.md, which it now has in its
+  system prompt: 19% off its first request.
+- **Rejected**: the user's file left out of a page session, as it is of a builder's: no one has shown that its rules are not used there.
+- **Rejected**: the flags for the two one-shot readers (`bug_origins/read.rs`, `escalation_hooks/lapse.rs`): their unchanging text is already
+  the whole system prompt, and a read wrote the same tokens with the flag that drops the skills.
+- **Rejected**: the flags for a model trial's run (`model_trial/runs.rs`): it stands for the launch it replays and is compared with earlier runs.
+- **Reopens**: a further headless launch outside the lane.
+- **Measurements**: `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s1635-other-launches/results.md`.

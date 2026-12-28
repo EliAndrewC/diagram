@@ -37,6 +37,8 @@ pub struct Said {
 }
 
 // One read by the small model, with no tool, setting, hook or server of the account's.
+// Its unchanging text is the whole system prompt and nothing of the account's is loaded, so the lane's flags would drop nothing more:
+// with `--disable-slash-commands` a read wrote the same tokens (S1635).
 #[must_use]
 pub fn small(prompt: &str) -> Option<String> {
     asked("claude", prompt)

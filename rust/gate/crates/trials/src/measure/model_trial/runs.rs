@@ -40,6 +40,8 @@ fn clock() -> String {
 
 impl Trial {
     // The headless session a run is: the check itself, or (`as_subagent`) a Sonnet session that dispatches it once.
+    // It takes none of the lane's cache flags: a run stands for the recorded launch and is compared with earlier runs, and the flags would
+    // change what the check opens on.
     pub fn run_command(&self, out: &Path, meta: &Value) -> Vec<String> {
         let agent = meta["agent"].as_str().unwrap_or("");
         let off = [

@@ -42,6 +42,10 @@
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
     },
     {
+      "file": "rust/gate/crates/pages/src/runner.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
+    },
+    {
       "file": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
     },
@@ -126,6 +130,8 @@
     "rust/gate/crates/lane_tier/src/snapshot/copies.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
+    "rust/gate/crates/pages/src/runner.rs",
+    "rust/gate/crates/pages/src/runner/tests.rs",
     "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
     "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks.rs",
@@ -155,7 +161,15 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "rust/gate/crates/pages/src/runner.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "S1577"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "S1635"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
@@ -239,6 +253,14 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "rust/gate/crates/pages/src/runner.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "rust/gate/crates/pages/src/runner/tests.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs"
     },
     {
@@ -259,6 +281,10 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "S1635"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "S1777"
     },
     {
@@ -272,6 +298,22 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-04/470-t105-prompt-cache-order/results.md",
       "name": "470 T105"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s1635-other-launches/results.md",
+      "name": "rust/gate/crates/measure/src/measure/bug_origins/read.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s1635-other-launches/results.md",
+      "name": "rust/gate/crates/pages/src/runner.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s1635-other-launches/results.md",
+      "name": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s1635-other-launches/results.md",
+      "name": "S1635"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2556-headless-launch/results.md",
@@ -390,6 +432,14 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.copy_written_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/tests.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
     },
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",

@@ -15,7 +15,8 @@
 // no MCP servers, no skill listing, and neither root CLAUDE.md: the main checkout's, which sits above every tree and otherwise loads
 // beside the tree's own, and the tree's, most of which (the feature workflow, the gate, the guard table) a research session never uses.
 // The rules it does act on, `docs/instructions/page-session-rules.md`, are appended after the standing authorizations in one
-// `--append-system-prompt`.
+// `--append-system-prompt`. The user's CLAUDE.md goes before both, moved there from the first message: sessions share the prompt cache to
+// the end of the system prompt and no further, so in the message each session wrote it fresh.
 //
 // THE WRITE CAP ([`crate::brief_load`] says why). Every new brief is counted before its session starts - the ones listed at launch before
 // anything detaches (a refusal exits 2), the ones a `then:` step prints when it runs (a refusal writes `STOPPED <brief>: <reason>` and
@@ -136,9 +137,11 @@ pub fn git_dir(root: &str, name: &str) -> Result<String, String> {
         .ok_or_else(|| format!("{root}: no git directory above it"))
 }
 
-// The launch flags that lower a page session's fixed floor, and the reason for each in the module's words above.
+// The launch flags that lower a page session's fixed floor, and the reason for each in the module's words above; `home` holds the user's
+// CLAUDE.md, which is excluded only where its text is appended.
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.unchanging_first
 #[must_use]
-pub fn floor_flags(root: &str) -> Vec<String> {
+pub fn floor_flags(root: &str, home: Option<&str>) -> Vec<String> {
     let mut flags: Vec<String> = [
         "--disable-slash-commands",
         "--strict-mcp-config",
@@ -155,21 +158,29 @@ pub fn floor_flags(root: &str) -> Vec<String> {
             excludes.insert(0, format!("{}/CLAUDE.md", text(&main)));
         }
     }
+    let read = |path: &str| l7r_text::py_text::strip(&read_lossy(Path::new(path))).to_owned();
+    let user = home
+        .filter(|h| !h.is_empty())
+        .map(|h| py_join(h, ".claude/CLAUDE.md"))
+        .map(|path| (read(&path), path))
+        .filter(|(words, _)| !words.is_empty());
+    excludes.extend(user.iter().map(|(_, path)| path.clone()));
     flags.push("--settings".to_owned());
     flags.push(l7r_text::pyjson::dumps(
         &json!({"claudeMdExcludes": excludes}),
         None,
         true,
     ));
-    let appended: Vec<String> = PROMPT_FILES
-        .iter()
-        .filter_map(|f| {
-            PROMPT_DIRS
-                .iter()
-                .map(|dir| read_lossy(Path::new(&py_join(root, &format!("{dir}/{f}")))))
-                .map(|t| l7r_text::py_text::strip(&t).to_owned())
-                .find(|t| !t.is_empty())
-        })
+    let own = PROMPT_FILES.iter().filter_map(|f| {
+        PROMPT_DIRS
+            .iter()
+            .map(|dir| read(&py_join(root, &format!("{dir}/{f}"))))
+            .find(|t| !t.is_empty())
+    });
+    let appended: Vec<String> = user
+        .map(|(words, _)| words)
+        .into_iter()
+        .chain(own)
         .collect();
     if !appended.is_empty() {
         flags.push("--append-system-prompt".to_owned());
@@ -245,7 +256,7 @@ pub fn command(ctx: &Ctx, brief: &str, sid: &str) -> Vec<String> {
     .map(str::to_owned)
     .to_vec();
     cmd.extend(["--permission-mode", "bypassPermissions"].map(str::to_owned));
-    cmd.extend(floor_flags(&ctx.root));
+    cmd.extend(floor_flags(&ctx.root, (ctx.escape.var)("HOME").as_deref()));
     cmd.extend(ctx.extra.iter().cloned());
     cmd.extend(["--output-format", "json"].map(str::to_owned));
     cmd

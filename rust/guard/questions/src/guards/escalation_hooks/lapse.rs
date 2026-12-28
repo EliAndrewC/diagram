@@ -125,6 +125,8 @@ fn object(reply: &str) -> Option<Value> {
 }
 
 // One read by `model`, with no tool, setting, hook or server of the account's.
+// Its unchanging text is the whole system prompt and nothing of the account's is loaded, so the lane's flags would drop nothing more:
+// with `--disable-slash-commands` a read wrote the same tokens (S1635).
 fn claude(model: &str, system: &str, prompt: &str) -> Option<Value> {
     let args = [
         "-p",
