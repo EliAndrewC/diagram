@@ -62,3 +62,9 @@ state = "4"
 why = "S168: no slower builds measured at 2 to 4 cores; the GM, 2026-12-21: adjust the threshold"
 who = "Eli Courtwright"
 utc = "2026-12-25T17:58:03Z"
+
+[builders]
+state = "6"
+why = "the GM, 2026-12-28 1:16 PM ET: 'There is no point in making our token savings tasks take longer to land on develop'"
+who = "Eli Courtwright"
+utc = "2026-12-28T18:17:46Z"
