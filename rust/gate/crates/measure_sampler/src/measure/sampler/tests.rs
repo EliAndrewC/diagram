@@ -80,6 +80,7 @@ pub(super) fn world(tag: &str) -> (TempDir, Env) {
         common,
         cgroup,
         proc,
+        sys: dir.join("sys"),
         every_s: 10,
         max_s: 3600,
         max_bytes: 1 << 20,
@@ -116,6 +117,11 @@ fn a_sample_reads_the_cgroup_and_proc_and_leaves_out_what_its_file_does_not_give
             "host": {"cpu_some": [8.95, 9.13, 8.84]}, "own": {"mem_full": [0.0, 0.0, 0.0]}
         })
     );
+    // how fast the processor is let run, where the host shows it
+    let speed = "devices/system/cpu/cpu0/cpufreq/scaling_cur_freq";
+    put(&env.sys.join(speed), "650000\n");
+    assert_eq!(sample(&env, 0)["cpu_ghz"], 0.65);
+    std::fs::remove_dir_all(&env.sys).unwrap();
     // no limit, no CPU pressure file, no pool, a pressure file with no such line: left out, never a zero
     put(&env.cgroup.join("memory.max"), "max\n");
     put(&env.cgroup.join("memory.pressure"), "some avg10=0.00\n");
@@ -509,10 +515,11 @@ fn the_report_reads_the_hand_logs_of_2026_11_26_a_table_a_file() {
     assert!(got[0].starts_with("sampler-report: mem-samples-two.log - 2 samples, 2026-11-26T12:39:22Z to 2026-11-26T12:39:32Z (0.2 minutes); memory.max 10.00 GiB, 22 cores"), "{}", got[0]);
     assert_eq!(got[3], "     2 |    ? |       2 | 0.00 | 2.00 / 3.00 / 3.00 / 3.00 | 30% | 0 | 0 | 2.5 / - | - | 1.9 / 2.5 / 2.5 | 0.1x | - | - | 0, 0.00 | 0.00 | -");
     assert!(got[4].starts_with("  memory.current: sampled peak 8.49 GiB; the cgroup's memory.peak 9.99 GiB at the last sample"), "{}", got[4]);
-    assert!(got[8].starts_with("sampler-report: mem-samples-three.log - 1 samples"));
-    assert_eq!(got[11], "     ? |    ? |       1 | 0.00 | 2.00 / 2.00 / 2.00 / 2.00 | 20% | 0 | 0 | - / - | - | 0.9 / 0.9 / 0.9 | 0.0x | 4 | - | 0, - | - | -");
+    assert!(got[8].contains("no speed in these samples"));
+    assert!(got[9].starts_with("sampler-report: mem-samples-three.log - 1 samples"));
+    assert_eq!(got[12], "     ? |    ? |       1 | 0.00 | 2.00 / 2.00 / 2.00 / 2.00 | 20% | 0 | 0 | - / - | - | 0.9 / 0.9 / 0.9 | 0.0x | 4 | - | 0, - | - | -");
     assert_eq!(
-        got[12],
+        got[13],
         "  memory.current: sampled peak 8.68 GiB; no memory.peak in these samples"
     );
     // no limit anywhere, and a sample with no load

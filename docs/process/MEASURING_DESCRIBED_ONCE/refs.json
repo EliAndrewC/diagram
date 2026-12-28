@@ -11,6 +11,10 @@
     },
     {
       "file": "docs/process/measurement/part-3.md",
+      "citation": "<!-- PROCESS: MEASURING_DESCRIBED_ONCE.one_document -->"
+    },
+    {
+      "file": "docs/process/measurement/part-3.md",
       "citation": "<!-- PROCESS: MEASURING_DESCRIBED_ONCE.others_ruled_out -->"
     },
     {
@@ -50,6 +54,7 @@
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/measurement.md",
     "docs/process/measurement/part-1.md",
     "docs/process/measurement/part-3.md",
@@ -93,7 +98,19 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "S1435"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
       "name": "S2018"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "S2300"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "S2306"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
@@ -168,6 +185,22 @@
       "name": "S72"
     },
     {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
+      "name": "S2300"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/2026-12-28/s2300-processor-speed/results.md",
+      "name": "docs/process/measurement.md"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/2026-12-28/s2300-processor-speed/results.md",
+      "name": "S2300"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/2026-12-28/s2300-processor-speed/results.md",
+      "name": "S2306"
+    },
+    {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
       "name": "docs/process/measurement"
     },
@@ -211,6 +244,10 @@
     },
     {
       "file": "docs/process/measurement/part-1.md",
+      "rule": "MEASURING_DESCRIBED_ONCE.one_document"
+    },
+    {
+      "file": "docs/process/measurement/part-3.md",
       "rule": "MEASURING_DESCRIBED_ONCE.one_document"
     },
     {

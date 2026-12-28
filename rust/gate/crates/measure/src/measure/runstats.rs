@@ -25,6 +25,7 @@ use serde_json::{json, Map, Value};
 use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
 
 use super::reply;
+use l7r_gate_measure_where::measure::shared::processor::{cpu_temp_c, throttle_ms};
 
 const START: &str = "gate-stats-start.json";
 const FAILURES: &str = "gate-failures";
@@ -46,18 +47,6 @@ struct Host {
 
 fn read(path: &Path) -> Option<String> {
     std::fs::read_to_string(path).ok()
-}
-
-fn sorted_children(dir: &Path, wanted: impl Fn(&str) -> bool) -> Vec<PathBuf> {
-    let mut out: Vec<PathBuf> = std::fs::read_dir(dir)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| wanted(&e.file_name().to_string_lossy()))
-        .map(|e| e.path())
-        .collect();
-    out.sort();
-    out
 }
 
 fn load(proc: &Path) -> Value {
@@ -107,83 +96,6 @@ fn stall_us(proc: &Path) -> Map<String, Value> {
         }
     }
     out
-}
-
-// One hwmon's temperatures, keyed by label.
-fn temperatures(hw: &Path) -> Vec<(String, f64)> {
-    let inputs = sorted_children(hw, |n| n.starts_with("temp") && n.ends_with("_input"));
-    inputs
-        .iter()
-        .filter_map(|inp| {
-            let raw = read(inp)?;
-            let digits = raw.trim();
-            let bare = digits.strip_prefix('-').unwrap_or(digits);
-            if bare.is_empty() || !bare.chars().all(|c| c.is_ascii_digit()) {
-                return None;
-            }
-            let name = inp
-                .file_name()?
-                .to_string_lossy()
-                .replace("_input", "_label");
-            let label = read(&inp.with_file_name(name))
-                .unwrap_or_default()
-                .trim()
-                .to_owned();
-            digits.parse::<f64>().ok().map(|v| (label, v / 1000.0))
-        })
-        .collect()
-}
-
-// The coretemp package sensor, or the hottest coretemp sensor when none is labeled package.
-fn cpu_temp_c(sys: &Path) -> Value {
-    for hw in sorted_children(&sys.join("class/hwmon"), |n| n.starts_with("hwmon")) {
-        if read(&hw.join("name")).unwrap_or_default().trim() != "coretemp" {
-            continue;
-        }
-        let temps = temperatures(&hw);
-        let package: Vec<f64> = temps
-            .iter()
-            .filter(|(k, _)| k.starts_with("Package"))
-            .map(|(_, v)| *v)
-            .collect();
-        let pool: Vec<f64> = if package.is_empty() {
-            temps.iter().map(|(_, v)| *v).collect()
-        } else {
-            package
-        };
-        if let Some(most) = pool.into_iter().reduce(f64::max) {
-            return Value::from(most);
-        }
-    }
-    Value::Null
-}
-
-// Thermal-throttle time so far: core time summed over CPUs, package time from its busiest CPU.
-fn throttle_ms(sys: &Path) -> Map<String, Value> {
-    let (mut core, mut package, mut seen) = (0_i64, 0_i64, false);
-    for cpu in sorted_children(&sys.join("devices/system/cpu"), |n| {
-        n.strip_prefix("cpu")
-            .is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit()))
-    }) {
-        let t = cpu.join("thermal_throttle");
-        let number = |name: &str| read(&t.join(name)).and_then(|v| v.trim().parse::<i64>().ok());
-        if let Some(c) = number("core_throttle_total_time_ms") {
-            core += c;
-            seen = true;
-        }
-        if let Some(p) = number("package_throttle_total_time_ms") {
-            package = package.max(p);
-            seen = true;
-        }
-    }
-    if seen {
-        Map::from_iter([
-            ("core".to_owned(), Value::from(core)),
-            ("package".to_owned(), Value::from(package)),
-        ])
-    } else {
-        Map::new()
-    }
 }
 
 fn now() -> f64 {

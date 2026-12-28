@@ -104,21 +104,6 @@ fn the_snapshot_reads_every_figure_and_a_bare_host_gives_none() {
 }
 
 #[test]
-fn coretemp_without_a_package_label_reports_its_hottest_and_with_no_sensor_none() {
-    let root = scratch("temp");
-    let hw = root.join("sys/class/hwmon/hwmon0");
-    put(&hw.join("name"), "coretemp\n");
-    put(&hw.join("temp1_input"), "60000\n");
-    put(&hw.join("temp2_input"), "72000\n");
-    put(&hw.join("temp3_input"), "bad\n");
-    put(&hw.join("temp4_input"), "-\n");
-    assert_eq!(super::cpu_temp_c(&root.join("sys")), 72.0);
-    let none = scratch("nosensor");
-    put(&none.join("sys/class/hwmon/hwmon0/name"), "coretemp\n");
-    assert!(super::cpu_temp_c(&none.join("sys")).is_null());
-}
-
-#[test]
 fn end_without_a_start_is_empty_and_end_reports_both_ends_and_the_deltas() {
     let dir = scratch("end");
     let h1 = host(&dir, 1.5, 4_194_304, 2_000_000, 61_000, &[10, 20], 7);

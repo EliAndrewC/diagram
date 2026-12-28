@@ -46,6 +46,12 @@ Part 3 of [measurement.md](../measurement.md), which lists every part; split by 
   one reading is uncertain by a factor of two, a target that got slower may have met a slower core, and more workers soon make it
   worse. Where a time matters: a quiet machine, `taskset` to pin it, the kind of core named, the median of three. A whole suite's time is not
   read from one run, and less work shortens the wait only where it shortens the longest item.
+<!-- PROCESS: MEASURING_DESCRIBED_ONCE.one_document -->
+- **Processor seconds grow as the processor slows, and the load does not show it** (measured 2026-12-28, `docs/process/MEASURING_DESCRIBED_ONCE/measurements/2026-12-28/s2300-processor-speed/results.md`).
+  The firmware lowers the power limit as the package warms, and the cores ran at 0.4 to 2.9 GHz within minutes. One fixed compile took
+  three times the processor seconds in some runs that it took in others; seconds times the core's speed is within a fifth, and times
+  the mean speed of all the cores (`cpu_ghz` of each sampler line, `make sampler-report`) within a third. Work that waits on memory
+  follows the speed by under half, so for it that product is no better than the seconds alone.
 - **"Turn" means three things** (section 2): the breakdown's model turn (a gap before a tool call), `measure turn-time`'s reply after a
   tool result, and the turns table's model calls. Compare only like with like.
 - **A stop's own token sum is short.** A `SubagentStop`'s `tok` sum fell short of its transcript's rows on 16 of the 17 stops that

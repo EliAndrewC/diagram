@@ -59,7 +59,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make holder-peaks` | each build-slot holder kind's memory over its base, read alone, beside no other wide holder, and as an upper bound | `rust/gate/crates/measure_lane/src/measure/holders.rs` |
 | `make census` | a live census of every compiler process for some seconds: each one's tree, profile, crate, build slot and origin | `rust/gate/crates/measure_lane/src/measure/census.rs` |
 | `make sampler`, `make sampler-start`, `make sampler-stop` | the one memory and load sampler: its state, start it (a JSON line every ten seconds into `<git common dir>/l7r-events/samples/`), stop it | `rust/gate/crates/measure_sampler/src/measure/sampler.rs` |
-| `make sampler-report` | the samples of a window as a table, a row for each count of pool trees held: memory, stalls, load, compilers, OOM kills | `rust/gate/crates/measure_sampler/src/measure/sampler.rs` (its `report`, `rust/gate/crates/measure_sampler/src/measure/sampler/report.rs`) |
+| `make sampler-report` | the samples of a window as a table, a row for each count of pool trees held: memory, stalls, load, compilers, OOM kills; beneath it the processor's speed, temperature, power limit and throttled time | `rust/gate/crates/measure_sampler/src/measure/sampler.rs` (its `report`, `rust/gate/crates/measure_sampler/src/measure/sampler/report.rs`) |
 | `make callgrind` | a gate tool under valgrind's callgrind at a given commit: its total instructions | `scripts/gates/callgrind.sh` |
 
 **The engine's counted work and the maps**

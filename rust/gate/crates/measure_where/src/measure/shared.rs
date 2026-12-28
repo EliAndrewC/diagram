@@ -5,6 +5,7 @@
 pub mod asked;
 pub mod cats;
 pub mod held;
+pub mod processor;
 pub mod program;
 pub mod samples;
 pub mod ticked;

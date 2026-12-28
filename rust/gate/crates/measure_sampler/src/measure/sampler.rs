@@ -39,6 +39,7 @@ use l7r_lane::builder_auto::{self, began};
 use l7r_text::builder_pool;
 use serde_json::{json, Value};
 
+use super::shared::processor;
 use super::shared::samples::rotated;
 pub use super::shared::samples::{files, DIR, FILE};
 use super::usage_log::after;
@@ -83,6 +84,8 @@ pub struct Env {
     pub cgroup: PathBuf,
     // `/proc`.
     pub proc: PathBuf,
+    // `/sys`.
+    pub sys: PathBuf,
     // The seconds between samples.
     pub every_s: u64,
     // The seconds a sampler runs.
@@ -132,6 +135,7 @@ impl Env {
             common: common.to_path_buf(),
             cgroup: PathBuf::from("/sys/fs/cgroup"),
             proc: PathBuf::from("/proc"),
+            sys: PathBuf::from("/sys"),
             every_s: var("L7R_SAMPLE_S").parse().unwrap_or(EVERY_S).max(1),
             max_s: var("L7R_SAMPLE_MAX_H").parse().unwrap_or(MAX_H) * 3600,
             max_bytes: MAX_BYTES,
@@ -342,6 +346,7 @@ fn now() -> u64 {
 // held pool tree but the light ones. `top` and the fields beside it are the largest process outside the builds ([`largest`]),
 // `pids` and `pid_top` the process slots in use and the command names holding the most threads, and `tree_pss` each held tree's
 // memory ([`pss`]), and `kinds` the memory and processor time of each tree by the kind of its work ([`kinds`]). `off_pool` names the cargo whose compilers are outside the token pool, in a sample past its count ([`off_pool`]).
+// `cpu_ghz`, `cpu_temp_c`, `cpu_limit_w` and `pkg_throttle_ms` say how fast the processor is let run ([`processor::sampled`]).
 //
 // A figure its file does not give is left out (`max` where the limit is the word `max`, `cpu_some_us` where `/proc/pressure/cpu` is
 // not there).
@@ -385,6 +390,10 @@ pub fn sample(env: &Env, secs: u64) -> Value {
         if !top.args.is_empty() {
             fields.insert("top_args".to_owned(), Value::from(top.args));
         }
+    }
+    // how fast the processor is let run
+    if let Some(fields) = row.as_object_mut() {
+        fields.extend(processor::sampled(&env.sys));
     }
     // the process slots and the names holding them: a container that reaches its `pids.max` can start nothing, and says nothing of
     // what filled it

@@ -18,6 +18,7 @@
 // - The hours a row rests on are its counted pairs' seconds, booked to the earlier sample's row, which is what the sampler saw over
 //   the span. A hand-in (the pool log's `done` lines) and a slot wait are booked in the same way: a hand-in's line is written the
 //   second before its tree's release, so booking it to the sample after would put most at a tree fewer.
+// - The processor's speed, temperature, power limit and throttled time are a line beneath the table ([`speed`]).
 // - `top` is the largest process outside the builds that the samples name ([`super::largest`]).
 // - The cgroup's `memory.peak` is of `memory.current`, page cache included, so the report sets the sampled `cur` peak beside it: a
 //   sampled peak over the cgroup's own is a broken report. How far `memory.peak` rose in the window is what the samples can have
@@ -35,6 +36,7 @@ use crate::Reply;
 pub mod beside;
 pub mod contention;
 pub mod short;
+pub mod speed;
 use beside::Beside;
 
 // The seconds between two samples past which the pair is a gap. GUESS: twelve of the default interval, so a late sample under
@@ -382,6 +384,7 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
     at_work(&mut out, window, beside, env, (max, cores));
     let rows: Vec<(f64, &Map<String, Value>)> = window.iter().map(|s| (s.at, &s.row)).collect();
     out += &super::kinds::lines(&rows, GAP_S);
+    out += &speed::line(&rows, GAP_S);
     out += &short::line(&env.slots, (first.at, last.at));
     out + &contention::lines(window, &env.common)
 }

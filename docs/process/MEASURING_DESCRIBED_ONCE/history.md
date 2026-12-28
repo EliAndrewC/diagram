@@ -79,3 +79,12 @@
 - **Taken**: `module_named` over the `src/measure/` of every crate of the gate, read from the tree, and the 6 modules named. No list is left to forget.
 - **Weighed**: `make note-marks` (S2018), which counts the notes in each state: ruled out, since it lists what is to be worked on.
 - **Reopens**: a module in such a directory that measures nothing and helps no measurement.
+
+## How near processor seconds times speed is to the work done (2026-12-28, S2300)
+
+- **Weighed**: a further attempt after 440 and S1435 (`TARGET_TIME_RATCHETED.quick_net_of_load`), not enough because other: both corrected one
+  target's time by the host's slowdown, and nothing recorded why the host was slow. The sampler's lines now hold the processor's speed, temperature, power limit and throttled time. Whether a time can be corrected by
+  the speed was tried on three fixed commands on three kinds of core: `measurements/2026-12-28/s2300-processor-speed/results.md`.
+- **Taken**: `one_document` as it stands: part 3 says in its limits what the product is good for, a compile, and what it is not, waits on memory.
+- **Rejected**: a correction built into every report here: a report cannot tell how much of a step waited on memory. S2306 tries it on real steps.
+- **Reopens**: S2306 finding that real steps scatter no less with the speed than without it.
