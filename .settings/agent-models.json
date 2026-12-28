@@ -45,11 +45,11 @@
   "source-filter": {"model":"opus","effort":"medium","why":"judges a source with no question in hand, and a wrong NOT-KEPT tells every later session to skip the page; no lower tier tried","tried":"no","when":"","where":""},
   "source-reader": {"model":"opus","effort":"high","why":"Sonnet missed known findings, NOT-FOUND on two claims whose passages Opus found","tried":"trial","when":"2026-09-19","where":"F251/research.md"},
   "spec-amend": {"model":"opus","effort":"high","why":"drafts the amendment spec-fidelity judges, on its tier (a GUESS)","tried":"no","when":"","where":""},
-  "spec-cycle": {"model":"sonnet","effort":"medium","why":"moved to Sonnet ahead of its trial by the GM, 2026-12-28: runs the amend-and-judge loop, judging nothing itself; no run there yet when S2582 read the others","tried":"no","when":"","where":""},
+  "spec-cycle": {"model":"sonnet","effort":"medium","why":"moved to Sonnet ahead of its trial by the GM, 2026-12-28: runs the amend-and-judge loop, judging nothing itself; no run there yet when S2582 read the others","tried":"no","when":"","where":"S2653"},
   "spec-fidelity": {"model":"opus","effort":"high","why":"Sonnet missed known findings","tried":"trial","when":"2026-10-17","where":"F383/research.md"},
   "spec-fidelity-verify": {"model":"opus","effort":"high","why":"Opus at medium missed known findings","tried":"trial","when":"2026-09-19","where":"F251/research.md"},
-  "tier-cycle": {"model":"sonnet","effort":"medium","why":"moved to Sonnet ahead of its trial by the GM, 2026-12-28: runs one tier review to its recorded reply, judging nothing itself; no run there yet when S2582 read the others","tried":"no","when":"","where":""},
+  "tier-cycle": {"model":"sonnet","effort":"medium","why":"moved to Sonnet ahead of its trial by the GM, 2026-12-28: runs one tier review to its recorded reply, judging nothing itself; no run there yet when S2582 read the others","tried":"no","when":"","where":"S2653"},
   "translation-check": {"model":"opus","effort":"medium","why":"a judgment of meaning; no lower tier tried","tried":"no","when":"","where":""},
-  "verdict-apply": {"model":"sonnet","effort":"medium","why":"moved to Sonnet ahead of its trial by the GM, 2026-12-28: applies a process-format verdict's quoted fixes to one ident's text; no run there yet when S2582 read the others","tried":"no","when":"","where":""},
+  "verdict-apply": {"model":"sonnet","effort":"medium","why":"moved to Sonnet ahead of its trial by the GM, 2026-12-28: applies a process-format verdict's quoted fixes to one ident's text; no run there yet when S2582 read the others","tried":"no","when":"","where":"S2653"},
   "work-budget": {"model":"opus","effort":"high","why":"judges a budget's arithmetic, and the landed code against it; no lower tier tried","tried":"no","when":"","where":""}
 }

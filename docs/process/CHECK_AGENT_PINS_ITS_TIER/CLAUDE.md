@@ -12,7 +12,8 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
 - `set_by_command`: an agent's model and effort are a setting. `make agent-model A=<agent> MODEL= EFFORT= WHY="<why>"` writes its row of
   `.settings/agent-models.json` and its file together, and in the coordinator's tree commits both and files them onto `staging`. No task,
   plan or hand-fix answers are owed, and nothing is compiled. It refuses, nothing written, a set with no reason, one that changes nothing,
-  and the builder's. An agent whose modes want different models is split into two files, which no setting does.
+  and the builder's. An agent whose modes want different models is split into two files, which no setting does. The rules of
+  `SETTING_CHANGED_WITHOUT_TASK` on `knobs.json`, a setting's place, its trial and the coordinator's record do not hold for these rows.
 - `unmeasured_listed`: a row says whether its tier was tried on recorded cases, its real runs read, or neither, with when and where. A new
   model or effort counts as neither until a set says otherwise (`TRIED=`, `WHERE=`). `make agent-model` lists those first, and the
   builders' two settings last. An agent's own file does not say its model in words, which nothing would keep true.

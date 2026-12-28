@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: Sonnet 5.6 for the agents that follow a procedure
-for: which agents run on Sonnet 5.6 - the rows of rust/gate/crates/checks/src/checks/documents/agent_models.rs
+for: which agents run on Sonnet 5.6 - the rows of .settings/agent-models.json, set by make agent-model
 measured: 2026-12-28
 measurement: docs/process/CHECK_AGENT_PINS_ITS_TIER/measurements/2026-12-28/sonnet-5-6/results.md - the plan review passed 9 of 9 runs at 37% less price; note-mark-check and builder-step-check failed; nine live desk runs held nothing wrong
 command: scripts/gates/l7r-gate.sh measure model-trial (prepare, run); the cases and the key beside results.md

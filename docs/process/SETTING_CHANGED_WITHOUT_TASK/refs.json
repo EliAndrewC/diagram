@@ -42,6 +42,10 @@
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers -->"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
@@ -164,6 +168,9 @@
     ".settings/sheets/builders-light.md",
     ".settings/sheets/general.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
+    "docs/process/CHECK_AGENT_PINS_ITS_TIER/CLAUDE.md",
+    "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+    "docs/process/CHECK_AGENT_PINS_ITS_TIER/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -194,6 +201,7 @@
     "docs/process/audits/setting-trials.md",
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/task-handling.md",
+    "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/trials.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs",
     "rust/gate/crates/lane_dispatch/src/review/setting.rs",
@@ -326,6 +334,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2635"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "451 T284"
     },
     {
@@ -350,6 +362,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "499 T83"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "503 T70"
     },
     {
@@ -359,6 +375,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "503 T104"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "519 T27"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -769,6 +789,10 @@
     {
       "file": "docs/process/question-lists/task-handling.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/trials.rs",

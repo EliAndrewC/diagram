@@ -71,6 +71,8 @@
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/audits/builder-model.md",
     "docs/process/audits/small-changes-on-sonnet.md",
     "docs/process/audits/sonnet-5-6-agents.md",
@@ -169,7 +171,15 @@
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "499 T83"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/history.md",
+      "name": "519 T27"
     },
     {
       "file": "docs/process/CHECK_AGENT_PINS_ITS_TIER/ident.json",
@@ -404,6 +414,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.set_by_command"
     },
     {
       "file": "docs/process/feature-work/part-2.md",

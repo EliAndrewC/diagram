@@ -4,9 +4,10 @@
 // - A set is refused with no reason, with the old row's reason for a new tier, and where it changes nothing. The builder's is refused
 //   whole: the lane's runner starts it on what two settings say, and a pinned file would stand over them.
 // - A new tier has not been measured, whatever was known of the old: its `tried` is `no` unless `TRIED=` and `WHERE=` say otherwise. A set of
-//   the same tier with those two is how a trial or a reading is recorded.
+//   the same tier with those two is how a trial or a reading is recorded, or, with `TRIED=no`, the task that will read it.
 // - In the coordinator's tree the recipe then commits both files whole, so a set there is refused while either holds an edit of someone's.
 // PROCESS: CHECK_AGENT_PINS_ITS_TIER.set_by_command
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -121,7 +122,7 @@ fn asked(old: Option<&Row>, ask: &Ask<'_>, today: &str) -> Result<Row, String> {
     }
     if row.same_tier(was) && ask.tried.is_empty() {
         return Err(format!(
-            "{} is on {} {} already; to record a trial or a reading of it, give TRIED={TRIAL}|{LIVE} WHERE=<its record>",
+            "{} is on {} {} already; to record a trial or a reading of it, give TRIED={TRIAL}|{LIVE} WHERE=<its record>; to name the task that will read it, TRIED={NO} WHERE=<the task>",
             ask.agent, was.model, was.effort
         ));
     }

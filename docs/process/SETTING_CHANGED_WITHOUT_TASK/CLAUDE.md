@@ -1,7 +1,8 @@
 A count or toggle of how the process runs is a recorded setting, changed by one command, never by a task or code
 
-- `set_without_a_task`: how many of a thing run at once (builders, compiler places, research trees), and any other number or switch of
-  the tooling that is moved to see how it goes, is a setting. To change one: `make tiers SET=<knob>=<value> REASON="<why>"` in the
+- `set_without_a_task`: how many of a thing run at once (builders, compiler places, research trees), and any other number, switch or choice of
+  the tooling that is moved to see how it goes, a model's name too, is a setting. An agent's model and effort are set by a command and a file of
+  their own, outside this card's other rules (`CHECK_AGENT_PINS_ITS_TIER.set_by_command`). To change any other: `make tiers SET=<knob>=<value> REASON="<why>"` in the
   coordinator's tree, which records the value, the reason, who and when, or takes the entry out where the value is the default, and commits it; it also files
   that commit onto `staging`, as the claims, port and research switches do. `make tiers` names a setting that
   differs from `staging`'s, with the command that ends the difference. No task is filed for the change; one is filed

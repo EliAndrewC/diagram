@@ -73,7 +73,10 @@ fn a_set_writes_the_row_and_the_file_together() {
     want.place = "S9".to_owned();
     assert_eq!(rows::read(&dir).unwrap()["a"], want);
     commit(&dir);
-    // its trial recorded, the tier as it was
+    // the task that will read it named, then its trial recorded, the tier as it was
+    let owed = run(&dir, &["set", "a", "", "", "it reads", NO, "S10"]);
+    assert!(owed.stdout.contains("it reads [to be read by S10]"));
+    commit(&dir);
     let read = run(&dir, &["set", "a", "", "", "it found all", TRIAL, "r.md"]);
     assert!(
         read.stdout
@@ -122,7 +125,7 @@ fn each_refusal_says_what_to_give_and_writes_nothing() {
         ),
         (
             &["set", "a", "opus", "high", "again", "", ""],
-            "a is on opus high already",
+            "read it, TRIED=no WHERE=<the task>",
         ),
         (
             &["set", "a", "sonnet", "", "judges", "", ""],

@@ -160,3 +160,14 @@
 - **Measurements**: `measurements/2026-12-28/s2626-price-and-reds/results.md`.
 - **Reopens**: a value kept on BETTER that is found to have cost more a task or put more out, with nothing said of it; or three possible rises told that a
   longer run does not bear out.
+
+## A choice in words is a setting too: the agents' models (2026-12-28, S2635, the GM)
+
+- **Weighed**: a further attempt after 499 T83 and 519 T27, not enough because the rule was too loose: it spoke of a number or a switch, so the sweep of
+  the code took counts, and the table of the agents' models stayed a constant. The GM found it: "it is not just a setting that we can tweak".
+- **Taken**: `set_without_a_task` says a choice, a model's name too.
+- **Taken**: the agents stand outside the card's other rules. Claude Code reads an agent's model from its file in the tree a session stands in, so no
+  record of the coordinator's tree can hold it, and an agent's move is judged by reading its runs, not by tasks an hour.
+- **Taken**: a second command, which 499 T83 rejected as two ways to set one record. This is another record: `make tiers` sets none of its rows, and
+  `make agent-model` refuses the builder, whose model and effort `make tiers` sets.
+- **Reopens**: another choice found in the code by whoever wanted it moved.

@@ -72,6 +72,8 @@
 
 ## A table in the code, or a setting (2026-12-28, S2635, the GM)
 
+- **Weighed**: a further attempt after 499 T83 and 519 T27, not enough because the rule was too loose: `SETTING_CHANGED_WITHOUT_TASK` spoke of
+  numbers and switches, and no one took a model's name for one.
 - **Weighed**: the table in the Rust with the file edited beside it, against a file under `.settings/` and one command for both. The entry "A
   table in the code, or a decision" reopened. The GM: "Why does changing Opus to Sonnet require a code change? ... it means that it is not
   just a setting that we can tweak, which will make it slow to fix in the future."
