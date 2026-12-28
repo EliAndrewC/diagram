@@ -168,11 +168,11 @@
 - **Taken**: the first, `builder_checks_cheap_first` served and unchanged. The tree is written as one git tree before the first step, as the
   green that is kept needed already, and each step compares git's objects to it: no look at the disk. It is read again only where the
   format or process-idents wrote a file. The test run has it for its pick alone: the tests it starts read the disk. The record of file
-  times is left as it is where nothing compiled.
+  times is left as it is where nothing compiled. Given up: a file written after the reading is not in that run's lists; the end of
+  the run compares the tree and refuses the green, as before.
 - **Measurements**: comments, spec-lint, md-size and comment-form together, 8 runs of each side by turns, by a tree's own unoptimized build
   (2026-12-28): a median of 2.0 processor seconds without the reading and 0.8 with it, `make how-sure` BETTER; the four answers alike. The
   optimized build, the format and the pick were not timed.
-- **Gives up**: a file written after the reading is not in that run's lists. The end of the run compares the tree and refuses the green, as before.
 - **Rejected**: a file watcher: S2286's reason stands.
 - **Rejected**: the reading handed to the tests too: a test must see the files it writes.
 - **Reopens**: a problem of a builder's own files first named at promotion that its checks had not been told of, or one of the four steps at 0.4
