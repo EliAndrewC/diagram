@@ -70,15 +70,26 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
     *out = kept;
 }
 
+// The file `path` as `rev` holds it in `clone`, none where it lacks it. Asked of the reading's one `git cat-file` ([`l7r_os::objects`]):
+// the Makefile stands in some twenty pieces, and a `git show` apiece at `develop` and at `staging` was 44 of a listing's 97 gits.
+fn file_at(clone: &Path, rev: &str, path: &str) -> Option<String> {
+    let said = l7r_os::objects::batch(clone, format!("{rev}:{path}\n"))?;
+    // `<oid> <type> <size>`, then the body; `<name> missing` gives no size
+    let end = said.iter().position(|b| *b == b'\n')?;
+    let size = String::from_utf8_lossy(&said[..end]);
+    let size: usize = size.rsplit(' ').next()?.parse().ok()?;
+    let body = said.get(end + 1..end + 1 + size)?;
+    Some(String::from_utf8_lossy(body).into_owned())
+}
+
 // The Makefile's targets at `rev` in `clone`, none where it cannot be read. Kept while a ranking's memo stands
 // ([`super::super::memo`]), since one ranking asks for each rev's Makefile several times.
 fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
     super::super::memo::kept("makefile-targets", &clone.join(rev), || {
+        let _one_git = l7r_os::ref_tips::Reading::begin();
         l7r_lane_facts::builder_brief::targets(
-            &l7r_text::makefile::text_by(|path| {
-                git_ok(clone, &["show", &format!("{rev}:{path}")]).ok_or(())
-            })
-            .unwrap_or_default(),
+            &l7r_text::makefile::text_by(|path| file_at(clone, rev, path).ok_or(()))
+                .unwrap_or_default(),
         )
     })
 }

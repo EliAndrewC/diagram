@@ -92,7 +92,10 @@ fn with_no_develop_nothing_is_passed_over_for_its_line() {
         )],
     );
     // the handout refuses on its own, the ranking holds nothing back for it
-    git(&clone, &["update-ref", "-d", "refs/heads/develop"]);
+    git(
+        &clone,
+        &["update-ref", "refs/heads/develop", "refs/heads/staging"],
+    );
     assert!(names(&ranked(&clone, "").work).contains(&"461 T90".to_owned()));
 }
 
@@ -300,4 +303,37 @@ fn a_light_task_waiting_on_a_command_only_staging_holds_is_passed_over() {
         &["update-ref", "refs/heads/develop", "refs/heads/staging"],
     );
     assert!(names(&ranked(&clone, "").work).contains(&"461 T90".to_owned()));
+}
+
+// Catches a piece of the Makefile read wrong at a branch (cut short, or run into the next), and a rev or a piece that is not there read as
+// anything but no target.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+#[test]
+fn the_targets_of_a_branch_are_those_of_its_pieces_and_a_missing_piece_leaves_none() {
+    let clone = l7r_os::testkit::memory_clone_at("unpromoted-pieces");
+    put(
+        &clone.join("Makefile"),
+        "include $(MAKE_PARTS)a.mk\ninclude $(MAKE_PARTS)b.mk\n",
+    );
+    put(&clone.join("scripts/make/a.mk"), "one-\u{e9}:\nfirst:\n");
+    put(&clone.join("scripts/make/b.mk"), "second:\n");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "split"]);
+    git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
+    std::fs::remove_file(clone.join("scripts/make/b.mk")).unwrap();
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "a piece gone"]);
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    std::fs::remove_file(clone.join("Makefile")).unwrap();
+    let known = crate::builder_queue::policy::unpromoted::known(&clone);
+    assert!(
+        known.contains("first") && known.contains("second"),
+        "{known:?}"
+    );
+    git(
+        &clone,
+        &["update-ref", "refs/heads/develop", "refs/heads/staging"],
+    );
+    let known = crate::builder_queue::policy::unpromoted::known(&clone);
+    assert!(known.is_empty(), "{known:?}");
 }
