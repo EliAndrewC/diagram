@@ -283,6 +283,6 @@ fn short(sha: &str) -> &str {
 fn grown_take(p: &Pool, env: &Env, tree: &Path, holder: &str) {
     log_line(
         p,
-        &serde_json::json!({"utc": env.now, "event": "take", "tree": tree, "detail": holder, "builders": env.builders, "grown": true}),
+        &serde_json::json!({"utc": env.now, "event": "take", "tree": tree, "detail": holder, "builders": env.builders, "lights": env.lights, "grown": true}),
     );
 }

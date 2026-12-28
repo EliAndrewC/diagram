@@ -1,23 +1,3 @@
-## A free tree's bound: from its release, or from the task's first offer too (2026-12-26, S1250)
-
-- **Weighed**: a further attempt after 497 T16 and the light trees' change of 2026-12-24 (below), not enough because a plain bug: with no
-  refusal on the log each clock ran from the trees' times alone ("not filled it in 509 minutes", 2026-12-25T21:45:52Z, of S1464, which a builder had held until 41 minutes before).
-- **Taken**: `watchdog_idle_wake` as it stands, its bound and the light trees' hour run from the first offer where that is later.
-- **Reopens**: a pick never said because its offers came and went.
-
-## Two alarms that a rest or a filing silenced (2026-12-26, S1251)
-
-- **Measurements**: in the 4 days to 2026-12-26 promotion stood still over an hour 14 times, 228 minutes at the longest, and
-  `develop`'s reflog showed 5 to 60 filings in each; the watchdog said none. The first nine began in the 54 hours when a hold
-  silenced every stall; the last five had no such cause (`l7r-lane/lane.jsonl`, `watchdog.jsonl`).
-- **Weighed**: a further attempt after 497 T01 (`promoted` for the heartbeat alone), 501 T34 and 477 T750, not enough because a filing moves `develop` too, and a
-  line written under a hold stayed counted as said: `develop`'s moves told apart by the files each changed, or promotion's own lines of the lane's log.
-- **Rejected**: the files: a promotion of documents under `specs/` alone would read as a filing.
-- **Weighed**: a repair named under a lane hold said at the hold's end, or 15 minutes after.
-- **Rejected**: at its end: the runner has had no time to brief it.
-- **Taken**: `progress_judged` and `unheld_repair_said`, as they now stand.
-- **Reopens**: `develop` said to take nothing while promotion worked as it should.
-
 ## A repair whose builder's start hangs beside promotion's step (2026-12-26, 525 T09)
 
 - **Weighed**: a repair promotion leaves to its thread counted the runner's until a builder starts, or counted open once none has in 15
@@ -225,3 +205,14 @@
   Answers RN-024 with `slow_climb_told`. Answers RN-192 with `slow_climb_told`. The regular look and the judgment they ask for are the process reviewer's.
 - **Reopens**: a climb told where no step had grown, or a week in which a stage's median and minutes a change both stood at
   twice those of its best earlier week with nothing told.
+
+## Builders past a count lowered under them (2026-12-28, S1891)
+
+- **Measurements**: of the 6 wakes over the builder count to 2026-12-28, 3 followed the count being lowered with no
+  builder started since (2026-12-24T10:51Z, 2026-12-26T08:10Z and 12:10Z, `l7r-lane/watchdog.jsonl` beside `builder-pool.log`), which no
+  act could mend. From 2026-12-20 to 2026-12-28, 99 in 100 waits from one compiling builder's release to the next were under 55 minutes.
+- **Weighed**: a further attempt after 511 T21 (`history/07.md`), not enough because too loose: it compared the builders with the count now in
+  force alone. The start past the count told by the number rising between two checks, or by the count each taken tree's line carries.
+- **Rejected**: the number rising: a builder back in a tree it held raises it with no new task started.
+- **Taken**: `watchdog_idle_wake` as it now reads. A wake for a builder started past the count stands at 10 minutes.
+- **Reopens**: a builder started past the count and not said, or one hung under a lowered count found by hand first.

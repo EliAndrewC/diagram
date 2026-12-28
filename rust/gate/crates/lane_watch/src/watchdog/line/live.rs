@@ -70,9 +70,18 @@ pub fn asked(common: &Path, proc: &Path, shown: &Shown, briefs: &[String], log: 
     let stands = empty(common, &held, shown, log, &|| all.as_ref());
     let priorities = priorities(common, &clone, &held, shown, count, &|| all.as_ref());
     drop(all);
+    let lights = l7r_lane::tiers::lights(common);
+    // the pool's log is read only where one is past its count
+    let (count_then, lights_then) = if shown.builders > count || shown.light > lights {
+        counts_then(common)
+    } else {
+        (None, None)
+    };
     Asked {
         count,
-        lights: l7r_lane::tiers::lights(common),
+        lights,
+        count_then,
+        lights_then,
         empty: stands,
         off,
         idle,
@@ -80,6 +89,44 @@ pub fn asked(common: &Path, proc: &Path, shown: &Shown, briefs: &[String], log: 
         research: crate::research::look(common, proc),
         clone,
     }
+}
+
+// The counts in force when the newest builder's task and the newest light one's took their trees, each as its line of the pool's log
+// carries it. A tree taken for a builder the lane's runner starts, its brief marked `outside`, stands outside the count and is passed over.
+fn counts_then(common: &Path) -> (Option<usize>, Option<usize>) {
+    let lines = crate::log::pool_holding(common, &["\"take\"", "\"make\"", "\"brief\""]);
+    let mut outside = HashSet::new();
+    let (mut count, mut lights) = (None, None);
+    for l in lines.iter().rev() {
+        let path = l["tree"].as_str().unwrap_or_default();
+        if l["event"] == "brief" {
+            if l["outside"] == true {
+                outside.insert(path);
+            } else {
+                outside.remove(path);
+            }
+            continue;
+        }
+        // one made for a role of the lane's names no task
+        let task = l["detail"].as_str().is_some_and(|d| d.contains(' '));
+        if outside.remove(path) || !task {
+            continue;
+        }
+        let light = l7r_text::builder_pool::is_light(Path::new(path));
+        let (then, field) = if light {
+            (&mut lights, "lights")
+        } else {
+            (&mut count, "builders")
+        };
+        if then.is_none() {
+            // a line with no such count leaves it unsaid, never an older line's
+            *then = Some(l[field].as_u64().and_then(|n| usize::try_from(n).ok()));
+        }
+        if count.is_some() && lights.is_some() {
+            break;
+        }
+    }
+    (count.flatten(), lights.flatten())
 }
 
 // The last part of tree `t`'s path, as the line names it.

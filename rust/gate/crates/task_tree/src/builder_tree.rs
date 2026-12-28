@@ -140,12 +140,12 @@ pub fn pool(cwd: &Path) -> Result<Pool, NoPool> {
     })
 }
 
-// A line of the pool's log. It carries the builder count the pool runs at, so a later report reads the count of its window and not the
+// A line of the pool's log. It carries the builder count the pool runs at, and the light builders', so a later report reads the count of its window and not the
 // knob as it stands when the report is made.
 fn note(p: &Pool, env: &Env, event: &str, tree: &Path, detail: &str) {
     log_line(
         p,
-        &json!({"utc": env.now, "event": event, "tree": tree, "detail": detail, "builders": env.builders}),
+        &json!({"utc": env.now, "event": event, "tree": tree, "detail": detail, "builders": env.builders, "lights": env.lights}),
     );
 }
 

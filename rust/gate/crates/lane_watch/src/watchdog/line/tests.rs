@@ -6,12 +6,13 @@ use serde_json::{json, Value};
 
 use super::{
     found, live::Wait, noted, unexplained, Asked, Bounds, Record, Shown, Tree, Waiting, EMPTY,
-    FILE, GAP_S, LINE_KNOB, LINE_S, OVER, PRIORITY, PRIORITY_S, STAGE,
+    FALL_S, FILE, GAP_S, LINE_KNOB, LINE_S, OVER, PRIORITY, PRIORITY_S, STAGE,
 };
 use crate::watchdog::Finding;
 
 const B: Bounds = Bounds {
     line_s: LINE_S,
+    fall_s: FALL_S,
     priority_s: PRIORITY_S,
 };
 
@@ -179,6 +180,80 @@ fn a_fault_no_wake_has_said_is_still_found() {
         let got = found((&shown, &asked), &mut r, &[], now, &B);
         assert_eq!(got.len(), usize::from(now >= 600.0), "{now}");
     }
+}
+
+// Would catch builders called a fault for a count lowered under them, as on 2026-12-26 at 08:10:19Z: 9 past 8, all taken under 12.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_count_lowered_under_builders_is_said_only_once_none_has_finished_for_an_hour() {
+    let (mut shown, mut asked) = quiet();
+    (shown.builders, shown.light) = (10, 6);
+    (asked.count, asked.count_then) = (8, Some(12));
+    (asked.lights, asked.lights_then) = (5, Some(6));
+    let (mut r, mut log) = (Record::default(), Vec::new());
+    let mut at = |shown: &Shown, asked: &Asked, span: (f64, f64)| {
+        checks((shown, asked), &mut r, &mut log, span)
+    };
+    assert_eq!(at(&shown, &asked, (0.0, 3540.0)), []);
+    // one compiling builder done, and its place not filled: an hour more for those left, and none for the light ones
+    shown.builders = 9;
+    let said = at(&shown, &asked, (3600.0, 7140.0));
+    assert_eq!(kinds(&said), [OVER]);
+    let light = "watchdog: 6 light builders still run past the count of 5";
+    assert!(said[0].line.starts_with(light));
+    // one of an idle tree back at work is no builder done: the hour goes on
+    shown.builders = 10;
+    let said = at(&shown, &asked, (7200.0, 9000.0));
+    assert_eq!(kinds(&said), [OVER]);
+    assert_eq!(said[0].line, "watchdog: 10 builders still run past the count of 8 (make tiers), lowered while they were at work, and none has finished for 60 minutes, repairs not counted - see what holds each (make lane)");
+    // the count lowered again is another fault, with its own hour
+    asked.count = 7;
+    assert_eq!(at(&shown, &asked, (9060.0, 12600.0)), []);
+    assert_eq!(kinds(&at(&shown, &asked, (12660.0, 12660.0))), [OVER]);
+}
+
+// Would catch a builder started past the count passed over because the count was lowered before it: 9 past 8 on 2026-12-24 at 20:46Z, the
+// newest taken under 8.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_builder_started_past_the_count_then_in_force_is_said_after_ten_minutes() {
+    let (mut shown, mut asked) = quiet();
+    shown.builders = 9;
+    (asked.count, asked.count_then) = (8, Some(12));
+    let (mut r, mut log) = (Record::default(), Vec::new());
+    let mut at = |shown: &Shown, asked: &Asked, span: (f64, f64)| {
+        checks((shown, asked), &mut r, &mut log, span)
+    };
+    assert_eq!(at(&shown, &asked, (0.0, 1200.0)), []);
+    (shown.builders, asked.count_then) = (10, Some(8));
+    assert_eq!(at(&shown, &asked, (1260.0, 1800.0)), []);
+    let said = at(&shown, &asked, (1860.0, 9000.0));
+    assert_eq!(kinds(&said), [OVER]);
+    let past = "10 builders have run past the count of 8 (make tiers) for 10 minutes";
+    assert!(said[0].line.contains(past));
+}
+
+// The hour goes on from one watchdog to the next, and so do the fewest builders seen: 9 at work again after 8 is no fall.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_fewest_builders_seen_go_from_one_watchdog_to_the_next() {
+    let t = told::dir("line-low");
+    std::fs::create_dir_all(l7r_text::names::lane_dir(t.path())).unwrap();
+    let (mut shown, mut asked) = quiet();
+    (shown.builders, asked.count_then) = (8, Some(12));
+    let (mut r, mut log) = (Record::default(), Vec::new());
+    let span = |to: f64| (to - 3540.0, to);
+    assert_eq!(checks((&shown, &asked), &mut r, &mut log, span(3540.0)), []);
+    r.write(t.path());
+    let mut next = Record::read(t.path());
+    assert_eq!(next, r);
+    shown.builders = 9;
+    let said = found((&shown, &asked), &mut next, &[], 3600.0, &B);
+    assert_eq!(kinds(&said), [OVER]);
+    // the read one falls below what the first saw: afresh
+    shown.builders = 7;
+    let mut next = Record::read(t.path());
+    assert_eq!(found((&shown, &asked), &mut next, &[], 3600.0, &B), []);
 }
 
 // Time with no watchdog is not time the fault was seen to stand: a gap counts for GAP_S at most.

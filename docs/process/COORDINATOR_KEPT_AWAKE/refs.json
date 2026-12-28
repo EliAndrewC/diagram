@@ -227,6 +227,14 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/line.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/line.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/line.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
     {
@@ -1046,23 +1054,11 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1250"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1251"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1273"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1419"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "S1464"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1094,6 +1090,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1891"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1925"
     },
     {
@@ -1118,10 +1118,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "477 T750"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "489 T78"
     },
     {
@@ -1134,10 +1130,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "497 T01"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "497 T16"
     },
     {
@@ -1147,10 +1139,6 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "498 T36"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "501 T34"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1581,6 +1569,34 @@
       "name": "498 T32"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/09.md",
+      "name": "S1250"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/09.md",
+      "name": "S1251"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/09.md",
+      "name": "S1464"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/09.md",
+      "name": "477 T750"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/09.md",
+      "name": "497 T01"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/09.md",
+      "name": "497 T16"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/09.md",
+      "name": "501 T34"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/declines.rs"
     },
@@ -1695,6 +1711,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S1844"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S1891"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",

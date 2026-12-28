@@ -39,7 +39,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `watchdog_idle_wake`: `make watchdog`, started at session start and each Stop, checks each minute, and wakes the session on a finding
   once idle a minute (GUESS), on the lane's owed lines at once. Its findings: what the Stop rules hold a stop over, a tree held 10
   minutes (GUESS) with no live builder, whose end no live runner has yet to read, a read of its own failing, and four faults of the status line, which neither the pool's pause
-  nor a `make lane-hold` silences. While `make designate` stands, a tree or a priority of work outside it is no finding, nor is a `LAST=` one that waits. A priority that waits for a reason on record is no finding; one owed only its tick is said as that. Each
+  nor a `make lane-hold` silences. Builders past a count lowered while they worked are a fault only once none has finished for an hour (GUESS). While `make designate` stands, a tree or a priority of work outside it is no finding, nor is a `LAST=` one that waits. A priority that waits for a reason on record is no finding; one owed only its tick is said as that. Each
   10 minutes (GUESS) a listed priority takes its task's new id, or comes off if closed or found nowhere twice; a GM's mark so lost wakes the session once. `make watchdog-stop REASON=` stops it; no escape.
 - `progress_judged`: the watchdog also says a promotion check or validation batch that has run 3 times (GUESS) the median of its
   tier's last ten (GUESS) green runs and at least 30 minutes (GUESS), a flag under `slow_run_answered`; and, then hourly, `develop` or

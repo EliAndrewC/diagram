@@ -107,6 +107,49 @@ impl World {
     }
 }
 
+// Each count then in force is its newest task's own: not an older task's, a runner's builder's, whose brief is marked `outside`, or a
+// tree's made for a role; and a line written before it carried the light builders' leaves theirs unsaid.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_count_then_in_force_is_read_from_the_newest_builder_s_take() {
+    let w = World::new("line-live-then");
+    let count = json!({"builders": {"state": "8"}, "builders-light": {"state": "2"}});
+    l7r_os::testkit::knobs::write(w.dir.path(), &count.to_string());
+    let line = |event: &str, tree: &str, detail: &str, n: usize| json!({"event": event, "tree": format!("/w/{tree}"), "detail": detail, "builders": n, "lights": n + 1});
+    let mut old = line("take", "light1", "505 T70", 4);
+    old.as_object_mut().unwrap().shift_remove("lights");
+    let mut runner = line("brief", "b3", "main r9", 8);
+    runner["outside"] = json!(true);
+    let mut rows = vec![
+        line("take", "light2", "505 T69", 3),
+        old,
+        line("take", "b1", "505 T71", 5),
+        line("make", "b2", "505 T72", 12),
+        line("brief", "b2", "505 T72", 12),
+        line("take", "b3", "main r9", 8),
+        runner,
+        line("make", "check", "check", 8),
+    ];
+    let then = |rows: &[Value], builders: usize, light: usize| {
+        w.pool(rows);
+        let shown = Shown {
+            builders,
+            light,
+            ..Shown::default()
+        };
+        let got = w.ask(&shown, &[], &[]);
+        (got.count_then, got.lights_then)
+    };
+    assert_eq!(then(&rows, 9, 0), (Some(12), None));
+    // asked only where one is past its count
+    assert_eq!(then(&rows, 8, 2), (None, None));
+    // the runner's builder gone, its tree is a task's again
+    rows.push(line("take", "b3", "505 T73", 8));
+    rows.push(line("brief", "b3", "505 T73", 8));
+    rows.push(line("take", "light1", "505 T74", 6));
+    assert_eq!(then(&rows, 0, 3), (Some(8), Some(7)));
+}
+
 // The recorded count, never the environment's; and the holds of the empty trees, one the orphan finding has said left to it.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
 #[test]

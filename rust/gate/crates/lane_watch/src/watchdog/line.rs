@@ -6,8 +6,10 @@
 // things. Each fault below is said ONCE, not hourly as the stalls are: it is keyed by the time it began, and one that ends and
 // comes back is another.
 //
-// - [`OVER`]: the builders past the count `make tiers` records, or the light ones past theirs, for [`LINE_S`]. The builders of repairs
-//   and fix-ups stand outside the count.
+// - [`OVER`]: the builders past the count `make tiers` records, or the light ones past theirs, for [`LINE_S`], where they are past the
+//   count in force when the newest of them took its task too. Where they are not, the count was lowered under builders at work, who
+//   finish and are not replaced: that is a fault only once their number has not fallen for [`FALL_S`]. The builders of repairs and
+//   fix-ups stand outside the count.
 // - [`EMPTY`]: a held tree the line calls empty for [`LINE_S`], but one `super::orphan` has said for the same hold. One the line calls
 //   waiting is idle on purpose, and no fault.
 // - [`STAGE`]: a stage the line shows at work with no process of it alive for [`LINE_S`]; or validation shown at work that long while it
@@ -35,6 +37,12 @@ use super::{research, Finding};
 pub const LINE_S: f64 = 600.0;
 // The knob's variable.
 pub const LINE_KNOB: &str = "LANE_WATCHDOG_LINE_S";
+// Knob (`LANE_WATCHDOG_FALL_S`): how long the builders a lowered count left past it may go with none of them done. GUESS: 99 in 100 of
+// the waits from one compiling builder's release to the next were under 55 minutes, 2026-12-20 to 2026-12-28 (builder-pool.log).
+// PROCESS: COORDINATOR_KEPT_AWAKE.watchdog_idle_wake
+pub const FALL_S: f64 = 3600.0;
+// The knob's variable.
+pub const FALL_KNOB: &str = "LANE_WATCHDOG_FALL_S";
 // Knob (`LANE_WATCHDOG_PRIORITY_S`): how long a priority may go without a move.
 // PROCESS: COORDINATOR_KEPT_AWAKE.watchdog_idle_wake
 pub const PRIORITY_S: f64 = 3600.0;
@@ -73,6 +81,7 @@ pub struct Shown {
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Bounds {
     pub line_s: f64,
+    pub fall_s: f64,
     pub priority_s: f64,
 }
 
@@ -84,6 +93,7 @@ impl Bounds {
     pub fn of(env: &dyn Fn(&str) -> Option<String>) -> Result<Self, String> {
         Ok(Self {
             line_s: crate::locks::knob(env, LINE_KNOB, LINE_S)?,
+            fall_s: crate::locks::knob(env, FALL_KNOB, FALL_S)?,
             priority_s: crate::locks::knob(env, PRIORITY_KNOB, PRIORITY_S)?,
         })
     }
@@ -115,6 +125,9 @@ pub struct Asked {
     // The recorded builder count, and the light builders'.
     pub count: usize,
     pub lights: usize,
+    // The count in force when the newest builder's task took its tree, and the newest light one's; none where the pool's log does not say.
+    pub count_then: Option<usize>,
+    pub lights_then: Option<usize>,
     pub empty: Vec<Tree>,
     // How validation is switched off, where it is.
     pub off: Option<String>,
@@ -131,6 +144,8 @@ struct Stood {
     since: f64,
     last: f64,
     watched: f64,
+    // The fewest builders seen meanwhile, for a count lowered under them.
+    low: Option<u64>,
 }
 
 // The record ([`FILE`]): each fault standing, by name.
@@ -158,6 +173,7 @@ impl Record {
                             since,
                             last,
                             watched,
+                            low: s["low"].as_u64(),
                         },
                     ))
                 })
@@ -173,7 +189,10 @@ impl Record {
             .stood
             .iter()
             .map(|(k, s)| {
-                let v = json!({"since": s.since, "last": s.last, "watched": s.watched});
+                let mut v = json!({"since": s.since, "last": s.last, "watched": s.watched});
+                if let Some(low) = s.low {
+                    v["low"] = json!(low);
+                }
                 (k, v)
             })
             .collect();
@@ -189,9 +208,27 @@ impl Record {
             since: now,
             last: now,
             watched: 0.0,
+            low: None,
         });
         s.watched += (now - s.last).clamp(0.0, GAP_S);
         s.last = now;
+        *s
+    }
+
+    // The fault `name` seen standing at `now` with `n` builders, its time counted afresh from each check that finds fewer than any before.
+    fn see_unfallen(&mut self, name: &str, now: f64, n: usize) -> Stood {
+        let n = n as u64;
+        if self
+            .stood
+            .get(name)
+            .and_then(|s| s.low)
+            .is_some_and(|low| n < low)
+        {
+            self.stood.remove(name);
+        }
+        self.see(name, now);
+        let s = self.stood.get_mut(name).expect("just seen");
+        s.low.get_or_insert(n);
         *s
     }
 }
@@ -309,7 +346,8 @@ pub fn found(
     out
 }
 
-// [`OVER`], of the builders and of the light ones.
+// [`OVER`], of the builders and of the light ones: started past the count, or left past it by a lower one and not falling.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 fn over(
     (shown, asked): (&Shown, &Asked),
     record: &mut Record,
@@ -318,27 +356,50 @@ fn over(
     b: &Bounds,
 ) -> Vec<Finding> {
     let mut out = Vec::new();
-    for (what, n, max, knob) in [
-        ("builders", shown.builders, asked.count, "make tiers"),
+    for (what, n, max, then, knob) in [
+        (
+            "builders",
+            shown.builders,
+            asked.count,
+            asked.count_then,
+            "make tiers",
+        ),
         (
             "light builders",
             shown.light,
             asked.lights,
+            asked.lights_then,
             "make tiers SET=builders-light=",
         ),
     ] {
         if n <= max {
             continue;
         }
-        let name = format!("over:{what}");
-        let s = record.see(&name, now);
+        // no more than the count in force when the newest started: it was lowered since, and none was started past it
+        let lowered = then.is_some_and(|c| n <= c);
+        let (name, s, bound) = if lowered {
+            let name = format!("lowered:{what}:{max}");
+            let s = record.see_unfallen(&name, now, n);
+            (name, s, b.fall_s)
+        } else {
+            let name = format!("over:{what}");
+            let s = record.see(&name, now);
+            (name, s, b.line_s)
+        };
         seen.push(name.clone());
-        if s.watched >= b.line_s {
-            let line = format!(
-                "{n} {what} have run past the count of {max} ({knob}) for {:.0} minutes, repairs not counted - brief none until they \
-                 are back under it, and find what started them past it",
-                minutes(now - s.since)
-            );
+        if s.watched >= bound {
+            let m = minutes(now - s.since);
+            let line = if lowered {
+                format!(
+                    "{n} {what} still run past the count of {max} ({knob}), lowered while they were at work, and none has finished for \
+                     {m:.0} minutes, repairs not counted - see what holds each (make lane)"
+                )
+            } else {
+                format!(
+                    "{n} {what} have run past the count of {max} ({knob}) for {m:.0} minutes, repairs not counted - brief none until \
+                     they are back under it, and find what started them past it"
+                )
+            };
             out.push(finding(
                 OVER,
                 &name,
