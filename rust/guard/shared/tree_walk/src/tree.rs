@@ -42,6 +42,7 @@ use git_run::Runs;
 pub use marks::glob_is;
 pub use posix::normpath;
 use posix::{join, relpath};
+pub use py_c::files::changes_files;
 use python::{
     carry_heredocs, program_of, program_reads, python_c, stdin_dash, with_argv, Judge, Program,
     Stdin, HEREDOC_WORD, PYTHON,

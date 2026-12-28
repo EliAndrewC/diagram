@@ -186,6 +186,10 @@ pub(super) fn walked_write(
                 .filter(|_| t.program.is_none())
                 .is_some_and(|p| (held(p) || (kept && named(p))) && text_tool(&t.whole))
             || t.program.as_deref().is_some_and(|b| {
+                // a program that changes no file writes none it names, though the walk may count it a writer where it stands
+                if !interp::changes_files(b, t.path.as_deref()) {
+                    return false;
+                }
                 // its literals are read where the program itself spells them, not inside another string
                 let b = &interp::code(b);
                 interp::program_names_guard(b, t.path.as_deref(), true)

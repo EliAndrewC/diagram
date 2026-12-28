@@ -384,7 +384,10 @@ fn writes_project_makefile(cmd: &str, here: &str, depth: usize) -> bool {
         let at = t.path.as_deref();
         t.program.as_deref().map_or_else(
             || at.is_some_and(|p| root(p) && text_tool(&t.whole)),
-            |b| interp::program_names(&interp::code(b), at, true, false, &root).is_some(),
+            |b| {
+                interp::changes_files(b, at)
+                    && interp::program_names(&interp::code(b), at, true, false, &root).is_some()
+            },
         )
     });
     placed

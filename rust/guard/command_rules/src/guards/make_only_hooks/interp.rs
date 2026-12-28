@@ -20,6 +20,7 @@ use l7r_text::regex::Lazy;
 use super::foreign;
 use crate::guards::guard_file_hooks::{held, named};
 use l7r_text::shape::{DELIMITER, DELIMITER_END};
+pub(super) use l7r_tree_walk::tree::changes_files;
 pub(crate) use l7r_tree_walk::tree::program::{code, joined, program_names};
 
 fn re(pattern: &str) -> Regex {

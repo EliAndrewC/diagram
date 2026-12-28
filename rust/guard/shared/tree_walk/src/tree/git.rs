@@ -6,7 +6,7 @@ use super::{known_place, path_write, resolve, strip_quote_chars, words, Env, Kno
 // PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed
 // PROCESS: SESSION_WRITES_IN_OWN_TREE.git_forms_read
 // `revert` writes the tree and commits, as `cherry-pick` does.
-const GIT_WRITES: &[&str] = &[
+pub(super) const GIT_WRITES: &[&str] = &[
     "commit",
     "add",
     "merge",

@@ -134,6 +134,10 @@
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
+      "file": "rust/guard/shared/tree_walk/src/tree/py_c/files.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
       "file": "scripts/make/hooks.mk",
       "citation": "# PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour"
     }
@@ -184,6 +188,8 @@
     "rust/guard/shared/tree_walk/src/tree/program/joins/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/program/lands.rs",
     "rust/guard/shared/tree_walk/src/tree/program/lands/tests.rs",
+    "rust/guard/shared/tree_walk/src/tree/py_c/files.rs",
+    "rust/guard/shared/tree_walk/src/tree/py_c/files/tests.rs",
     "scripts/make/hooks.mk",
     "tests/hooks/test-guard-file-hooks.sh",
     "tests/hooks/test-make-only-hooks.sh"
@@ -853,6 +859,14 @@
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/program/lands/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/py_c/files.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/py_c/files/tests.rs",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {

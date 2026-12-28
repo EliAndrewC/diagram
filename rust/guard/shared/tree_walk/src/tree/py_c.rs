@@ -27,6 +27,8 @@ use fancy_regex::Regex;
 use super::{marks, path_write, program_of, quoted, substituted, Env, Known, Program, Write};
 use l7r_text::regex::Lazy;
 
+pub(super) mod files;
+
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("a guard's own pattern: {e}"))
 }
@@ -477,6 +479,11 @@ pub(super) fn only_reads(program: &str, dir: Option<&str>) -> bool {
     let Some(names) = imports(program) else {
         return false;
     };
+    outside_dir(&names, dir)
+}
+
+// Whether no module of `names` is one the directory a program runs in would answer, the tree's own code; unknown, it may be any.
+fn outside_dir(names: &[String], dir: Option<&str>) -> bool {
     match dir {
         None => names.is_empty(),
         Some(d) => !names.iter().any(|n| {

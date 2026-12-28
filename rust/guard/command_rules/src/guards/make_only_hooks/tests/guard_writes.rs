@@ -705,3 +705,34 @@ fn a_word_of_a_program_is_no_file_of_the_directory_it_stands_in() {
     let kept = super::super::interp::program_names_named("open(p,'w')", src.to_str());
     assert_eq!((asks("inner"), asks("outer"), kept), (true, false, false));
 }
+
+// Would catch: a script that only counts refused as a write of a make file it names, as S862's `count.py` was (S2340), with a comment
+// or without; or the same script no longer refused once it writes that file.
+#[test]
+fn a_script_that_only_reads_writes_no_guard_file_it_names() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let d = world("counts");
+    let script = d.join("count.py");
+    let reads = "import subprocess, sys\ndef g(*a):\n    return subprocess.run(['git', '-C', sys.argv[1], *a], text=True).stdout\n\
+        for line in open('/x/log'):\n    print('the files it moved', line.startswith(('scripts/make/a.mk', 'Makefile')))\n";
+    let judged = |text: &str, note: &str| {
+        std::fs::write(&script, text).unwrap();
+        let cmd = format!(
+            "timeout 170 python3 -I {} /x 2026-11-28{note}",
+            script.display()
+        );
+        classify_at(&cmd, d.to_str().unwrap())
+    };
+    // the comment is taken, where a write of the project's Makefile would refuse it (`root-makefile-comment`)
+    let note = " # GUARD_EDIT_OK: the script only reads";
+    assert_eq!(judged(reads, ""), "ok");
+    assert_eq!(judged(reads, note), "guard-edit-ok");
+    for write in [
+        "open('Makefile', 'w').write('x')",
+        "p = 'scripts/make/a.mk'\nopen(p, 'a')",
+        "subprocess.run(['sed', '-i', 's/a/b/', 'Makefile'])",
+        "g('checkout', '--', 'Makefile')",
+    ] {
+        assert_ne!(judged(&format!("{reads}{write}\n"), ""), "ok", "{write}");
+    }
+}
