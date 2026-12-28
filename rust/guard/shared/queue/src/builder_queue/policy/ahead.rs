@@ -2,7 +2,7 @@
 // ([`super::designated`]) brings in with one. A wait is read from:
 //
 // - its line's `(waits: ...)` clause, `after T<n>` and `once T<n> lands`, each naming a task of its own feature or, written `<feature>
-//   T<n>`, of another, and what its own file waits on outside its feature;
+//   T<n>` or `F<feature>.T<n>`, of another, and what its own file waits on outside its feature;
 // - an open line that says it `lands before` it, in its own feature, or naming it `<feature> T<n>` in a feature in play.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -23,15 +23,16 @@ fn re(pattern: &str) -> Regex {
 static WAITS: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\[[^\]\n]*\] +)*(\(waits: ([^)\n]+)\))"));
 // A task or a range of them inside a wait clause (`T07`, `T02-T21`, `470 T59`), its feature's number or none.
 static NAMED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\b(?:(\d{3,4}) )?T(\d+)([a-z]?)(?:-T(\d+))?\b"));
+    LazyLock::new(|| re(r"\b(?:F?(\d{3,4})[ .])?T(\d+)([a-z]?)(?:-T(\d+))?\b"));
 // A task the line comes after, a feature's number allowed before it.
-static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter (?:(\d{3,4}) )?([ST]\d+[a-z]?)\b"));
+static AFTER: LazyLock<Regex> =
+    LazyLock::new(|| re(r"\bafter (?:F?(\d{3,4})[ .])?([ST]\d+[a-z]?)\b"));
 // A task whose landing the line waits for (`once T05 lands`, `once 470 T59 lands`).
 static ONCE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\bonce (?:(\d{3,4}) )?([ST]\d+[a-z]?) lands?\b"));
+    LazyLock::new(|| re(r"\bonce (?:F?(\d{3,4})[ .])?([ST]\d+[a-z]?) lands?\b"));
 // An open line saying it lands before another.
 static BEFORE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\blands before (?:(\d{3,4}) )?([ST]\d+[a-z]?)\b"));
+    LazyLock::new(|| re(r"\blands before (?:F?(\d{3,4})[ .])?([ST]\d+[a-z]?)\b"));
 
 // A feature's open boxes (id, the rest of the line).
 pub type Open = Vec<(String, String)>;

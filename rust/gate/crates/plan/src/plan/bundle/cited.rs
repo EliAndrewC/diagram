@@ -50,9 +50,9 @@ pub(super) static SECTION_DECISION: LazyLock<Regex> = LazyLock::new(|| {
         r"(?m)^[ \t]*(?:#{2,4} |- \*\*|\*\*|- (?=D\d+[a-z]? - ))(?:[ST]\d+[a-z]?-)?(D\d+[a-z]?)(?: - |\*\*|\.|,| |$)",
     )
 });
-// A task's labeled decision, `T259-D1` or `451 T259-D1`: the feature group 1, the task group 2, the decision group 3.
+// A task's labeled decision, `T259-D1`, `451 T259-D1` or `F451.T259-D1`: the feature group 1, the task group 2, the decision group 3.
 static LABEL: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?<![-\w])(?:(\d{3})\s+)?([ST]\d+[a-z]?)-(D\d+[a-z]?)\b"));
+    LazyLock::new(|| re(r"(?<![-\w])(?:F?(\d{3})(?:\s+|\.))?([ST]\d+[a-z]?)-(D\d+[a-z]?)\b"));
 // The task a qualified run names before it, `451 T274's D3`.
 static RUN_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"\b([ST]\d+[a-z]?)'s\s"));
 
@@ -228,7 +228,7 @@ pub(super) fn ids_in(text: &str) -> Vec<String> {
 // not the number's before the run: in "449 T233's FR-023 and FR-024, and D5 and D11 in 451's sections", D5 is not 449's. A clause naming a
 // feature by its number, group 1, makes that part that feature's; one naming a source by another name leaves it bare.
 static ANOTHER: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"^\s+(?:in|of|from)\s+(?:(?:[Ff]eature\s+)?(\d{3})\b|(?:the\s+)?[A-Za-z][\w.-]*'s)")
+    re(r"^\s+(?:in|of|from)\s+(?:(?:[Ff]eature\s+|F)?(\d{3})\b|(?:the\s+)?[A-Za-z][\w.-]*'s)")
 });
 
 // The feature a clause after a run of ids names by its number ("of feature 134", "in 451's sections"), if it names one.

@@ -185,7 +185,7 @@ fn a_number_joined_to_a_letter_or_a_hyphen_is_a_figure_in_item_4() {
         "The 2nd form, since 4a904a67fb.",
         "The p90 of T59b on 2026-12-20.",
         "The log of 2026-12-10 to 12-16.",
-        "As 489 T22 and 486-T06 said, in 477-lane-builder-followups, the run 20261121T180351Z.",
+        "As 489 T22, F489.T22 and 486-T06 said, in 477-lane-builder-followups, the run 20261121T180351Z.",
     ] {
         assert_eq!(unlabeled_figure(&item(fine)), [], "{fine}");
     }

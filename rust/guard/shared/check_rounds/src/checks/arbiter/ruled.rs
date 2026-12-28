@@ -9,8 +9,8 @@ use serde_json::Value;
 use super::{re, task_id, text, TASK};
 use l7r_records::features::{moved::moved_to, tasks::id_key};
 
-// A task an ask's question names, with its feature's number where it gives one: `490 T92`, `T92`.
-static ASKED: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:(\d{3})[ :-])?([ST]\d+[a-z]?)\b"));
+// A task an ask's question names, with its feature's number where it gives one: `490 T92`, `F490.T92`, `T92`.
+static ASKED: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:F?(\d{3})[ .:-])?([ST]\d+[a-z]?)\b"));
 
 // The tasks of feature `home` (its number) that the ruling `trigger`, its fix open in `rows`, is about, each as [`id_key`] reads it: every
 // task its trigger names (`ask:t92-...`, `round:...#T24@3`), else the first its question names. None where neither names a task of `home`:

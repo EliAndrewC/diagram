@@ -6,7 +6,7 @@ use l7r_gate_plan::plan::questions::CHANGE;
 use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::{blocks, report, tasks, End};
+use super::{blocks, report, spoken, tasks, End, JUDGED, UNCALLED};
 
 fn put(root: &Path, at: &str, text: &str) {
     let to = root.join(at);
@@ -63,7 +63,7 @@ fn world() -> TempDir {
     }
     let open = file("S7", "serves A.one", "2");
     put(root, "specs/open/standalone-tasks/S7.md", &open);
-    put(root, "docs/process/A/history.md", "# A\n\n## One (2026-12-01, S1)\n\n- **Taken**: `one`.\n\n## Again (2026-12-02, S2)\n\n- **Weighed**: a further attempt after S1, 529 T03, not enough because the rule was\n  too loose: x.\n");
+    put(root, "docs/process/A/history.md", "# A\n\n## One (2026-12-01, S1)\n\n- **Taken**: `one`.\n\n## Again (2026-12-02, S2)\n\n- **Weighed**: a further attempt after S1, F529.T03, not enough because the rule was\n  too loose: x.\n");
     put(root, "docs/process/B/history/01.md", "# B\n\n## Two (2026-12-03, 483 T46, T47)\n\n- **Weighed**: a further attempt after S9, not enough because other: y.\n- S3 was a further attempt after S9.\n");
     let log = [
         line("S1", None, 5, Some(5)),
@@ -168,4 +168,22 @@ fn a_block_ends_by_the_clear_verdict_that_follows_it() {
     assert_eq!(ends(&[clear("a", who), block("a")]), [End::Open]);
     let named: Vec<String> = tasks("483 T46, T47 and S12, RN-1").into_iter().collect();
     assert_eq!(named, ["483 T46", "483 T47", "S12"]);
+}
+
+// Would catch a task named by its whole id, `F529.T04`, counted as none, or as another than `529 T04`.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted.
+#[test]
+fn a_whole_id_is_the_task_its_spaced_form_names() {
+    let of = |t: &str| tasks(t).into_iter().collect::<Vec<_>>();
+    assert_eq!(
+        of("F529.T04, 529 T04, F483.T46, T47"),
+        ["483 T46", "483 T47", "529 T04"]
+    );
+    let first = |r: &fancy_regex::Regex, t: &str| spoken(&r.captures(t).unwrap().unwrap()[1]);
+    assert_eq!(
+        first(&UNCALLED, "F529.T04 was a further attempt after"),
+        "529 T04"
+    );
+    assert_eq!(first(&JUDGED, "a pass (F529.T04, the rule)"), "529 T04");
+    assert_eq!(first(&JUDGED, "a pass (standalone S7, the rule)"), "S7");
 }

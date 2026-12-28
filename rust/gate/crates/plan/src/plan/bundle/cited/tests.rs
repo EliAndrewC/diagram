@@ -130,6 +130,15 @@ fn a_decision_named_with_another_feature_s_task_is_that_task_s() {
     let ours = "- **D2**: NOT FOUND - feature 461-x has no T61 section";
     assert!(cited.contains(ours) && !cited.contains("OURS"));
     assert!(cited.contains("<!-- feature 451 -->\n- **FR-001**: NOT FOUND"));
+    // a whole id reads as the spaced one does, in a run, a label and a clause
+    let body = "F451.T274's D3, D13; F451.T274-D5; D1 of F999.\n";
+    let m = build(&dir, &out, "T63", &under(&[("T63", body)]), &[], "h").unwrap();
+    let cited = read(m.parent().unwrap(), "spec-cited.md");
+    for theirs in ["D3. The sampler", "D13. The knobs", "D5. Started through"] {
+        let want = format!("<!-- feature 451 T274 -->\n  - **{theirs}");
+        assert!(cited.contains(&want), "{want}\n{cited}");
+    }
+    assert!(!cited.contains("OURS"), "{cited}");
 }
 
 // A task's numbered decision, `T16's Decision 3` (`Decisions 2 and 5`, `451 T16's Decision 1`), is read from that task's `**Decisions**`
@@ -157,7 +166,7 @@ fn a_task_s_numbered_decision_and_a_spec_file_s_entry_are_carried() {
     )
     .unwrap();
     let out = scratch("out");
-    let body = "Label: data-model.md, \"A repair entry\", as T16's Decision 3 states it; T16's Decisions 2 and 5; 451 T16's Decision 1; data-model.md's repair entry; data-model.md, \"the earlier one's entry\"; T16's Decision 4; T17's Decision 1; T99's Decision 1; 999 T1's Decision 1; data-model.md, \"No such words\"; data-model.md's batch entry; research.md, \"A\"; request.md, \"words\".\n";
+    let body = "Label: data-model.md, \"A repair entry\", as T16's Decision 3 states it; T16's Decisions 2 and 5; F451.T16's Decision 1; data-model.md's repair entry; data-model.md, \"the earlier one's entry\"; T16's Decision 4; T17's Decision 1; T99's Decision 1; 999 T1's Decision 1; data-model.md, \"No such words\"; data-model.md's batch entry; research.md, \"A\"; request.md, \"words\".\n";
     let m = build(&dir, &out, "T65", &under(&[("T65", body)]), &[], "h").unwrap();
     let cited = read(m.parent().unwrap(), "spec-cited.md");
     for want in [

@@ -278,6 +278,8 @@ fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
         ("Filed as 489 T16; lands before T750.", &b, 0),
         ("Filed as `489 T16`; lands before 477 T750.", &b, 0),
         ("Filed as T750; lands before 489 T16.", &b, 0),
+        ("Filed as F489.T16; lands before F477.T750.", &b, 0),
+        ("Filed as T750; lands before `F489.T16`.", &b, 0),
         (
             "Filed as 477 T750; lands before T700, 489 T16 and `489  T16`.",
             &b,

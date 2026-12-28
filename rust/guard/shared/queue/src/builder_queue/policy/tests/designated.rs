@@ -2,6 +2,7 @@
 // each repair and each new showstopper. Everything else is passed over and nothing is held.
 
 use super::*;
+use crate::builder_queue::policy::ahead::Lines;
 use crate::builder_queue::policy::designated::{self, standing, LAST, OFF, OUTSIDE, REPAIR};
 use l7r_lane::pool_hold;
 use l7r_lane::pool_hold::designated::{change, filed, Designated, OF_REPAIR, SHOWSTOPPER};
@@ -111,7 +112,7 @@ fn only_the_designated_work_and_what_comes_of_it_is_offered() {
 #[test]
 fn waits_are_followed_to_their_end_and_a_dropped_cause_takes_its_own_out() {
     let (_dir, clone) = world("designated-walk", "");
-    tasks(&clone, "470-dep", "- [x] T1 done\n- [x] T2 done (after T1)\n- [ ] T3 of T1\n- [ ] T4 (waits: T5) a ring\n- [ ] T5 (waits: T4) a ring\n- [ ] T6 lands before 480 T1\n- [ ] T7 plain\n");
+    tasks(&clone, "470-dep", "- [x] T1 done\n- [x] T2 done (after T1)\n- [ ] T3 of T1\n- [ ] T4 (waits: T5) a ring\n- [ ] T5 (waits: T4) a ring\n- [ ] T6 lands before F480.T1\n- [ ] T7 plain\n");
     tasks(&clone, "480-other", "- [ ] T1 plain\n- [ ] T2 more\n");
     tasks(&clone, "490-more", "- [x] T1 done\n- [ ] T2 of 470 T1\n");
     designate(&clone, &["470 T4", "480", "490", "470 T2"], &[]);
@@ -150,7 +151,7 @@ fn the_last_ones_wait_for_every_other_member_but_a_held_one() {
     tasks(
         &clone,
         "480-other",
-        "- [ ] T1 [perf] faster\n- [ ] T2 (after 470 T4) more\n",
+        "- [ ] T1 [perf] faster\n- [ ] T2 (after F470.T4) more\n",
     );
     designate(&clone, &["470"], &["480"]);
     pool_hold::set(&git, &["470 T2".to_owned()], "the GM's go", UTC).unwrap();
@@ -268,4 +269,18 @@ fn what_stands_still_is_told_of_the_members_alone() {
         ..tree("", &["lane"])
     };
     assert_eq!(set.untold(&lane), !lane.reserved());
+}
+
+// Would catch a wait that names another feature's task by its whole id, `F480.T3`, read as none.
+//
+// Asserts POOL_TREES_KEPT_BUSY.designated_only, BUILDER_SCHEDULING_POLICY.rank_order.
+#[test]
+fn a_wait_on_a_whole_id_is_read() {
+    let mut lines = Lines::new(&|_| None);
+    let said = lines.said(
+        "470",
+        "(waits: F480.T3) x, once F490.T4 lands, after F500.T5",
+    );
+    let on: Vec<String> = said.iter().map(|(k, t, _)| format!("{k} {t}")).collect();
+    assert_eq!(on, ["480 T3", "500 T5", "490 T4"]);
 }

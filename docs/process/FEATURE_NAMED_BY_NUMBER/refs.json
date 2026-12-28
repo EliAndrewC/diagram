@@ -22,6 +22,10 @@
       "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.wrong_folder_refused"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs",
+      "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/lookup.rs",
       "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.one_lookup"
     },
@@ -51,6 +55,9 @@
     "rust/gate/crates/checks/src/checks/spec_paths/tests.rs",
     "rust/gate/crates/cohort/src/open_features.rs",
     "rust/gate/crates/cohort/src/open_features/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/capture.rs",
     "rust/guard/shared/records/src/features/lookup.rs",
     "rust/guard/shared/records/src/features/lookup/tests.rs",
     "rust/guard/shared/records/src/features/shelf.rs",
@@ -89,6 +96,26 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "S1311"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "S1859"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "S1935"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "S2095"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "S2117"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
       "name": "498 T01"
     },
     {
@@ -121,6 +148,10 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
       "name": "rust/gate/crates/checks/src/checks/spec_paths.rs"
     },
     {
@@ -130,6 +161,10 @@
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
       "name": "rust/gate/crates/cohort/src/open_features/tests.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
@@ -149,7 +184,15 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "S1935"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
       "name": "498 T13"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "498 T14"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/replay.py",
@@ -244,6 +287,14 @@
     {
       "file": "rust/gate/crates/cohort/src/open_features/tests.rs",
       "rule": "FEATURE_NAMED_BY_NUMBER.wrong_folder_refused"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.number_not_path"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.number_not_path"
     },
     {
       "file": "rust/guard/shared/records/src/features/lookup.rs",

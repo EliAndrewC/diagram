@@ -52,11 +52,11 @@ static WAITS: Lazy = Lazy::new(
     |t| words::task(t) && said(t, &["waiting"]),
     || {
         re(
-            r"(?i)\bI(?:'m| am)\s+(?:\w+\s+){0,2}?waiting\s+(?:on|for)\s+(?:(?:the|both|tasks?)\s+){0,2}(?:\d{3}\s+)?[ST]\d+\b(?!'s)(?:(?:,\s*(?:and\s+)?|\s+and\s+|/)(?:\d{3}\s+)?[ST]\d+\b(?!'s))*",
+            r"(?i)\bI(?:'m| am)\s+(?:\w+\s+){0,2}?waiting\s+(?:on|for)\s+(?:(?:the|both|tasks?)\s+){0,2}(?:F?\d{3}(?:\s+|\.))?[ST]\d+\b(?!'s)(?:(?:,\s*(?:and\s+)?|\s+and\s+|/)(?:F?\d{3}(?:\s+|\.))?[ST]\d+\b(?!'s))*",
         )
     },
 );
-static TASK: Lazy = Lazy::new(words::task, || re(r"\b(?:(\d{3})\s+)?([ST]\d+)\b"));
+static TASK: Lazy = Lazy::new(words::task, || re(r"\b(?:F?(\d{3})(?:\s+|\.))?([ST]\d+)\b"));
 
 // The tasks `text` names, in order, with where each starts: a bare `T<n>` is the feature's `known` gives it, else the last feature
 // `text` named before it; with neither it is left out. A standalone task (`S2`) has no feature, so its id alone names it.
@@ -143,7 +143,7 @@ fn conditions(tasks: &[Task]) -> Vec<String> {
 pub(crate) fn worded(when: &str) -> Option<String> {
     static SAID: Lazy = Lazy::new(
         |t| words::task(t) && said(t, &["land"]),
-        || re(r"(?i)^.*\b(?:\d{3}\s+T|S)\d+\b.*\b(?:lands?|landed)\b"),
+        || re(r"(?i)^.*\b(?:F?\d{3}(?:\s+|\.)T|S)\d+\b.*\b(?:lands?|landed)\b"),
     );
     let m = SAID.on(when)?.find(when).ok().flatten()?;
     let named: Vec<Task> = tasks(m.as_str(), &BTreeMap::new())

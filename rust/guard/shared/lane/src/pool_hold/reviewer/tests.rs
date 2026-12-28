@@ -25,6 +25,8 @@ fn a_clause_saying_held_for_holds_the_tasks_named_before_it() {
         "n.md",
     );
     assert_eq!(names(&h), ["468 T5", "468 T6a", "470 T2"]);
+    let h = held("F444.T33, T34 are held for it", "n.md");
+    assert_eq!(names(&h), ["444 T33", "444 T34"]);
     // lifted in words; a task with no feature before it; a count of other digits
     assert!(held(
         "477 T31 is no longer held for this; 477 T32 is not held for it",

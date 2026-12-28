@@ -37,6 +37,8 @@ fn a_ruling_is_about_the_tasks_its_trigger_names_else_its_question_s_first() {
     let asked = |q: &str| about("ask:report-over-size-bar", &json!({"asked": q}));
     assert_eq!(asked("490 T28's report is over, as 490 T8's was"), ["T28"]);
     assert_eq!(asked("T28's report is over"), ["T28"]);
+    assert_eq!(asked("F490.T28's report is over"), ["T28"]);
+    assert!(asked("F480.T28's report is over").is_empty());
     assert_eq!(asked("485 T24's report is over"), ["T7"]);
     // another feature's task, and none at all
     assert!(asked("485 T9's report is over").is_empty());

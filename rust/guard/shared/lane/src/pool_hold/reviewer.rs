@@ -5,7 +5,7 @@
 //
 // The note's own line is the hold, no copy written: edited to lift it, it lifts it, and a task's tick lifts it as a `make
 // pool-hold` hold's does. A note's clause - its text between line ends, `;` and sentence ends - saying `held for` holds every
-// `<feature> T<n>` named before those words in it; one saying `no longer held for` or `not held for` holds nothing. A feature is a
+// `<feature> T<n>` or `F<feature>.T<n>` named before those words in it; one saying `no longer held for` or `not held for` holds nothing. A feature is a
 // number of [`FEATURE_DIGITS`] digits, so a count beside a task ("3 changes held") is never read as one.
 //
 // Read where the queue reads a feature's tasks (`builder_queue::facts::spec_text`): as `staging` holds
@@ -85,8 +85,14 @@ pub fn held(text: &str, file: &str) -> Vec<Held> {
         {
             if word.len() == FEATURE_DIGITS && word.chars().all(|c| c.is_ascii_digit()) {
                 feature = Some(word);
-            } else if let (Some(f), true) = (feature, super::is_task(word)) {
-                let name = format!("{f} {word}");
+                continue;
+            }
+            // a whole id, `F477.T31`, names its feature for the bare ids after it too
+            let whole = l7r_records::features::lookup::task_file(word);
+            feature = whole.map(|(f, _)| f).or(feature);
+            let id = whole.map_or(word, |(_, id)| id);
+            if let (Some(f), true) = (feature, super::is_task(id)) {
+                let name = format!("{f} {id}");
                 if !out.iter().any(|h| h.name == name) {
                     out.push(Held {
                         name,

@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::super::{owed, stop};
-use super::{waited, waits};
+use super::{waited, waits, Task};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 
@@ -251,4 +251,23 @@ fn each_branch_of_a_landing_passes_its_word_check() {
         ],
     );
     matched(&super::TASK, &["490 T54", "T5"]);
+}
+
+// Would catch a landing awaited by its task's whole id, `F490.T54`, read as no feature's, so that the promise is never asked for.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn a_landing_awaited_by_a_whole_id_is_read() {
+    let want = |ids: &[&str]| -> Vec<Task> {
+        ids.iter()
+            .map(|t| ("490".to_owned(), (*t).to_owned()))
+            .collect()
+    };
+    for (said, ids) in [
+        ("I'm waiting on F490.T54 and F490.T55.", &["T54", "T55"][..]),
+        ("Once F490.T54 lands, I'll resume.", &["T54"][..]),
+    ] {
+        let got = waits(said);
+        assert_eq!(got.len(), 1, "{said}");
+        assert_eq!(got[0].1, want(ids), "{said}");
+    }
 }

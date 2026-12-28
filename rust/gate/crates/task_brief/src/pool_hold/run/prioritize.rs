@@ -52,7 +52,7 @@ fn re(pattern: &str) -> Regex {
 
 // A line naming itself a task's follow-up (`(477 T416's follow-up)`), its feature's number or none.
 static FOLLOW_UP: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\b(?:(\d+) )?([ST]\d+[a-z]?)'s follow-up"));
+    LazyLock::new(|| re(r"\b(?:F?(\d+)[ .])?([ST]\d+[a-z]?)'s follow-up"));
 
 // `l7r-gate prioritize` from `cwd`, its words read from `PRIORITIZE_T`, `PRIORITIZE_F` and `PRIORITIZE_CLEAR` (the Makefile's `T=`,
 // `F=` and `CLEAR=`), and `PRIORITIZE_NAMED` (its `NAMED=`).

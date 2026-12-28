@@ -48,18 +48,18 @@ fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// Tasks as a page names them: `529 T04`, `483 T46, T47`, `S2005`.
+// Tasks as a page names them: `529 T04`, `F529.T04`, `483 T46, T47`, `S2005`.
 static TASKS: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\b(\d{3}) (T\d+[a-z]?(?:, T\d+[a-z]?)*)|\bS\d+[a-z]?\b"));
+    LazyLock::new(|| re(r"\bF?(\d{3})[ .](T\d+[a-z]?(?:, T\d+[a-z]?)*)|\bS\d+[a-z]?\b"));
 static CITED: LazyLock<Regex> = LazyLock::new(|| re(r"\b[A-Z][A-Z0-9_]*\.[a-z][a-z0-9_]*"));
 static REPEAT: LazyLock<Regex> =
     LazyLock::new(|| re(r"a further attempt after (.+?),? not enough because (.{1,60})"));
 static UNCALLED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(\d{3} T\d+[a-z]?|\bS\d+[a-z]?) was a further attempt after"));
+    LazyLock::new(|| re(r"(F?\d{3}[ .]T\d+[a-z]?|\bS\d+[a-z]?) was a further attempt after"));
 static WALL: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+(?:\.\d+)?) s$"));
 static TOKENS: LazyLock<Regex> = LazyLock::new(|| re(r"([\d.]+)k in .*/ ([\d.]+)k out"));
 static JUDGED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\((?:standalone )?((?:\d{3} )?[ST]\d+[a-z]?),"));
+    LazyLock::new(|| re(r"\((?:standalone )?((?:F?\d{3}[ .])?[ST]\d+[a-z]?),"));
 
 // The tasks `text` names, each as `529 T04` or `S2005`.
 fn tasks(text: &str) -> BTreeSet<String> {
@@ -184,7 +184,7 @@ fn repeats(root: &Path) -> Repeats {
                 }
             }
             let uncalled = UNCALLED.captures_iter(&flat).map_while(Result::ok);
-            out.uncalled.extend(uncalled.map(|c| c[1].to_owned()));
+            out.uncalled.extend(uncalled.map(|c| spoken(&c[1])));
         }
     }
     out
@@ -325,7 +325,7 @@ fn passes(root: &Path) -> BTreeMap<String, Vec<Pass>> {
                 number(&TOKENS, &cells[9], 1) + number(&TOKENS, &cells[9], 2),
             );
             for c in JUDGED.captures_iter(&cells[2]).map_while(Result::ok) {
-                out.entry(c[1].to_owned()).or_default().push(pass);
+                out.entry(spoken(&c[1])).or_default().push(pass);
             }
         }
     }

@@ -64,7 +64,10 @@ pub(super) const STALE_START_S: f64 = 72.0 * 3600.0;
 pattern!(FEATURE_ARG, r#"(?:^|\s)F=["']?([A-Za-z0-9][\w.-]*)"#);
 // a brief's feature: the number before its task (`451 T26: ...`, `spec-fidelity on 451 T03's section`), or the word before a
 // standalone task's (`standalone S2`) ...
-pattern!(FEATURE_BEFORE_TASK, r"\b(\d+|standalone)\s+[ST]\d+[a-z]?\b");
+pattern!(
+    FEATURE_BEFORE_TASK,
+    r"\bF?(\d+|standalone)(?:\s+|\.)[ST]\d+[a-z]?\b"
+);
 // ... else a number standing alone - never one inside a hyphenated word (`FR-008`, `qingshigao-122`, `375-a1`)
 pattern!(BARE_NUMBER, r"(?<![\w-])(\d+)(?![\w-])");
 // a coordinator's correction: `T101, not T100`. A GUESS knob, fitted to one real case. A correction worded otherwise is missed
@@ -590,6 +593,9 @@ mod moved_tests {
         let brief = "BUILDER-BRIEF standalone S2 KIND=fix";
         let named = super::brief_feature(brief, &|n| specs.named(n), &|_| false);
         assert_eq!(named.as_deref(), home);
+        let brief = "the review of F451.T26, 12 of its claims";
+        let named = super::brief_feature(brief, &|n| specs.named(n), &|_| false);
+        assert_eq!(named.as_deref(), Some("451-a"));
         for (word, name) in [
             ("451", Some("451-a")),
             ("12", Some("12-d")),

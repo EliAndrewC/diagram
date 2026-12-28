@@ -16,7 +16,7 @@ use super::{
 // `[<feature> ]T<n>'s Decision <k>` or `Decisions <k> and <m>`: the feature group 1, the task 2, the numbers 3.
 static TASK_DECISION: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?<![-\w])(?:(\d{3})\s+)?([ST]\d+[a-z]?)'s\s+Decisions?\s+(\d+(?:(?:,\s*|,?\s+(?:and|or)\s+)\d+\b)*)",
+        r"(?<![-\w])(?:F?(\d{3})(?:\s+|\.))?([ST]\d+[a-z]?)'s\s+Decisions?\s+(\d+(?:(?:,\s*|,?\s+(?:and|or)\s+)\d+\b)*)",
     )
 });
 // A numbered decision of a task's `**Decisions**` list, `3. **...**`.

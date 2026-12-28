@@ -52,9 +52,9 @@ pub(super) const SPECS: &str = "specs/";
 // The four lists, in the file's order.
 const LISTS: [&str; 4] = ["citations", "named_by", "names", "rules"];
 
-// A feature and task id, `461 T148`, or a standalone task's, `S12`.
+// A feature and task id, `461 T148` or `F461.T148`, or a standalone task's, `S12`.
 pub(super) static ID: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\b(?:(\d{3}) T|S)(\d+)[a-z]?\b")
+    l7r_text::regex::build(r"\b(?:F?(\d{3})[ .]T|S)(\d+)[a-z]?\b")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -349,7 +349,8 @@ fn names(text: &str, paths: &BTreeSet<String>, own: &str) -> BTreeSet<Named> {
             out.insert(Named::Id(
                 num(1).unwrap_or(0),
                 task,
-                all.as_str().to_owned(),
+                // one task once, whichever way it is named
+                all.as_str().trim_start_matches('F').replace('.', " "),
             ));
         }
     }

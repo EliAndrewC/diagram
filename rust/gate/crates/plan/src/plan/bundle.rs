@@ -32,7 +32,7 @@ const RUN_ON: &str = r"(?:(?:\s*\((?:(?!(?:FR|SC)-\d|\bD\d)[^()])*\))?(?:,\s*|,?
 // carry the reviewed feature's same-named id.
 static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r"(?<![-\w])(?:[Ff]eature\s+)?(\d{{3}})(?:'s|,)?\s+(?:amendment\s+\d+,?\s+)?(?:[ST]\d+[a-z]?'s\s+)?\(?(?:(?:plan|spec)\s+)?({ID}\b{RUN_ON})|(?<![-\w])({ID}\b{RUN_ON})(?=\s+(?:in|of|from)\s+(?:[Ff]eature\s+)?\d{{3}}\b)"
+        r"(?<![-\w])(?:[Ff]eature\s+|F)?(\d{{3}})(?:(?:'s|,)?\s+|\.(?=[ST]\d))(?:amendment\s+\d+,?\s+)?(?:[ST]\d+[a-z]?'s\s+)?\(?(?:(?:plan|spec)\s+)?({ID}\b{RUN_ON})|(?<![-\w])({ID}\b{RUN_ON})(?=\s+(?:in|of|from)\s+(?:[Ff]eature\s+|F)?\d{{3}}\b)"
     ))
 });
 // An id named with a possessive that is no feature number ("house style's D11", "the spec's FR-002"): the name before `'s` says whose it

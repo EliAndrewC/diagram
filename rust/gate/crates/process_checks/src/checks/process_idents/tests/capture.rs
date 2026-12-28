@@ -306,3 +306,46 @@ fn a_task_that_is_a_file_changing_a_rule_wants_its_entry_too() {
     let refs = std::fs::read_to_string(root.join(format!("{DIR}/NEW_RULE/refs.json"))).unwrap();
     assert!(refs.contains("\"S2a\""), "{refs}");
 }
+
+// Would catch an entry that names its task by the whole id `F483.T06`, as FEATURE_NAMED_BY_NUMBER teaches it, taken as no entry of that
+// task (498 T14, 2026-12-26), and the text it names left out of the bundle.
+#[test]
+fn a_whole_id_names_its_task_as_the_spaced_one_does() {
+    use super::super::capture::{decision_ids, ids, last_id};
+    let named: Vec<String> = ids("F483.T06, T07 and 483 T06, F484.T8, F485.T9; G483.T1, F1483.T2")
+        .into_iter()
+        .map(|(.., id)| id)
+        .collect();
+    assert_eq!(named, ["483 T06", "483 T07", "484 T8", "485 T9"]);
+    assert_eq!(last_id("F483.T06 (its"), Some(("483", "T06")));
+    let both = decision_ids("F461.T136, D21 and F485 D2");
+    let want = [("461", "D21"), ("485", "D2")].map(|(f, d)| (f.to_owned(), d.to_owned()));
+    assert_eq!(both, want);
+
+    let root = repo("pi-capture-whole-id");
+    new_ident(&root, "NEW_RULE");
+    history(&root);
+    let at = format!("{DIR}/NEW_RULE/history.md");
+    let entry = std::fs::read_to_string(root.join(&at)).unwrap();
+    put(
+        &root,
+        &at,
+        &entry.replace("483 T06)", "F483.T06; F483.T06's plan section)"),
+    );
+    task_files(
+        &root.join("specs/open/features/483-some-feature"),
+        "- [x] T06 the first, changes `NEW_RULE.the_rule`\n",
+    );
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    let refs = std::fs::read_to_string(root.join(format!("{DIR}/NEW_RULE/refs.json"))).unwrap();
+    assert!(refs.contains("\"483 T06\"") && !refs.contains("F483"));
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    let out = run(&root, &["--format-bundle", "--idents", "NEW_RULE"]);
+    let path = out.stdout.split("Read the bundle ").nth(1).unwrap();
+    let text = std::fs::read_to_string(path.split(" and rule").next().unwrap()).unwrap();
+    assert!(
+        text.contains("- 483 T06 (specs/open/features/483-some-feature/tasks/closed/F483.T06.md)")
+    );
+    assert!(text.contains("483 T06's plan section"), "{text}");
+}

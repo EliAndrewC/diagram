@@ -6,7 +6,7 @@ use crate::checks::process_idents::DIR;
 use crate::checks::tests::{commit, git, held, put};
 use l7r_gate_core::ci::fixtures::task_files;
 
-// Asserts DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources.
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources, FEATURE_NAMED_BY_NUMBER.number_not_path.
 #[test]
 fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_history_s() {
     let root = held("hq-trace");
@@ -22,7 +22,7 @@ fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_
         &format!("{dir}/refs.json"),
         "{\"citations\": [{\"file\": \"rust/guard/x.rs\"}], \"names\": []}\n",
     );
-    put(&root, &format!("{dir}/why.md"), "Weighed in 470 T13.\n");
+    put(&root, &format!("{dir}/why.md"), "Weighed in F470.T13.\n");
     put(
         &root,
         &format!("{dir}/history.md"),
@@ -135,7 +135,7 @@ fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
 
 // A search for the ident in backticks alone would trace nothing from code that `make process-cite` has rewritten; one for its bare
 // letters would take a longer ident that opens with it.
-// Asserts DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources.
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources, FEATURE_NAMED_BY_NUMBER.number_not_path.
 #[test]
 fn a_bare_citation_is_traced_in_each_form_and_a_longer_ident_s_is_not() {
     let root = held("hq-trace-forms");

@@ -41,8 +41,8 @@ static REASON: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)\bnot fixed (?:here|in this task)\b\s*(?:[:(;,-]|because\b|since\b|as\b)\s*[^\s.]+\s+[^\s.]+",
     )
 });
-// A task id, its feature's number before it where it is filed in another feature (`489 T16`).
-const TASK: &str = r"(?:\d{3}\s+)?[ST]\d+[a-z]?";
+// A task id, its feature's number before it where it is filed in another feature (`489 T16`, `F489.T16`).
+const TASK: &str = r"(?:F?\d{3}(?:\s+|\.))?[ST]\d+[a-z]?";
 static FILED: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r"(?i)\b(?:filed as|added to|folded into)\s+`?({TASK})\b"
@@ -56,7 +56,7 @@ static ORDER: LazyLock<Regex> = LazyLock::new(|| {
 });
 static ID: LazyLock<Regex> = LazyLock::new(|| re(TASK));
 // A feature-qualified id's two halves: `489 T16`.
-static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{3})\s+([ST]\d+[a-z]?)$"));
+static QUALIFIED: LazyLock<Regex> = LazyLock::new(|| re(r"^F?(\d{3})(?:\s+|\.)([ST]\d+[a-z]?)$"));
 // A class of defect ("every writer", "each of the forms", "all the files"): the nouns a defect's class is named by, after each of
 // the three openings ("each of the tests" names none). "every crate", "every test" and "every suite" name what a tool or a run covers,
 // not a defect's reach ("`make format` formats every crate"), so they are left out.

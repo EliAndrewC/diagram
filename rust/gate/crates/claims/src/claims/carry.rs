@@ -29,9 +29,10 @@ pub const ACCEPTED: &str = "a known drift accepted by the round arbiter";
 const BY_ARBITER: &str = "accepted by the round arbiter";
 
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[( |x)\] ([ST]\d+[a-z]?)\b(.*)$"));
-// The task a claim's text names: a feature's, or a standalone one.
-static TASK_NAMED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"feature (\d{3}) (T\d+[a-z]?)|\b(?:standalone|task) (S\d+[a-z]?)\b"));
+// The task a claim's text names: a feature's (`feature 451 T3`, `F451.T3`), or a standalone one.
+static TASK_NAMED: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?:feature |\bF)(\d{3})[ .](T\d+[a-z]?)|\b(?:standalone|task) (S\d+[a-z]?)\b")
+});
 static KNOWN_LINE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"\Aknown: (.*) - a known drift \((\d{3}|standalone) ([ST]\d+[a-z]?)\) to record")
 });

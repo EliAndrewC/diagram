@@ -23,7 +23,7 @@ const TASKS: &str = "# Tasks\n\n\
 - [ ] T08 the wait of a wait\n\
 - [x] T09 done\n\
 - [ ] T10 a task that lands before T04\n\
-- [ ] T11 a fix (9001 T04's follow-up)\n\
+- [ ] T11 a fix (F9001.T04's follow-up)\n\
 - [ ] T12 named by none\n\
 - [ ] T13 a follow-up of another feature's task (9002 T04's follow-up), after T01\n";
 

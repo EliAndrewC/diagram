@@ -82,3 +82,13 @@
 - **Rejected**: the landing's first pass mended alone: five other readers held the same fault, each shown by a test red on the old code.
 - **Taken**: `one_lookup` as it stands; the six ask `lookup::pointed`. No tool refuses a reader written later that joins the path itself.
 - **Reopens**: a reader of the pointer found to join its path as written.
+
+## A whole id is read wherever a task is named in prose (2026-12-28, S1935)
+
+- **Weighed**: a further attempt after S2095, S1859, S1311 and S2117, not enough because other: each taught its own reader the whole id
+  and left the rest, which wanted a space between feature and task. The hand-in of 498 T14 so asked which rule had changed, though the
+  entry stood (2026-12-26).
+- **Rejected**: `capture.rs` mended alone: 25 more patterns, an ejection and a held task held the same fault.
+- **Rejected**: the whole id rewritten to the spaced form before each reading, as S2095 did: a place in the text then moves.
+- **Taken**: `number_not_path` as it stands; each such pattern reads both forms, and `refs.json` lists a task once, as `498 T14`.
+- **Reopens**: a new reader that knows one form alone.

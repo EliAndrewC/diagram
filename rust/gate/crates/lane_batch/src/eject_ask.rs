@@ -177,7 +177,9 @@ fn ejects(what: &str, feature: &str, task: &str) -> bool {
     } else {
         format!("{feature} {task}").to_lowercase()
     };
-    let what = what.to_lowercase();
+    // a feature's task may be named by its whole id, `F454.T15`
+    let whole = format!("f{feature}.{task}").to_lowercase();
+    let what = what.to_lowercase().replace(&whole, &id);
     let mut clause = Vec::new();
     let mut clauses = Vec::new();
     for word in what.split_whitespace() {

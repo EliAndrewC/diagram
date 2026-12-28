@@ -38,7 +38,7 @@ use super::pool::{first_record, Holds};
 use super::{open, re, Landing, Side};
 
 // A task id, and the feature number before it where one stands there.
-static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?:\b(\d{3})\s+)?\b(T\d+[a-z]?)\b"));
+static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?:\bF?(\d{3})(?:\s+|\.))?\b(T\d+[a-z]?)\b"));
 // A check bundle's directory named for its task: `/tmp/l7r-check/q-0229-quote-check-t283/`.
 static BUNDLE: LazyLock<Regex> = LazyLock::new(|| re(r"/l7r-check/[^/\s]*-t(\d+[a-z]?)/"));
 // A page-session brief's file name: `t283-checks.md`.

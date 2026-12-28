@@ -24,9 +24,10 @@ fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// A feature's number, where what follows it is something a feature holds: `243 D1`, `375 plan amendment 1`, `379's amendment 2`.
+// A feature's number, where what follows it is something a feature holds: `243 D1`, `375 plan amendment 1`, `379's amendment 2`,
+// `F477.T381`.
 static FEATURE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"\b(\d{3})(?:'s)?(?= (?:[TDR]\d|FR-|SC-|[Aa]mendment|plan\b|spec\b|research\b))")
+    re(r"\bF?(\d{3})(?:'s)?(?= (?:[TDR]\d|FR-|SC-|[Aa]mendment|plan\b|spec\b|research\b)|\.T\d)")
 });
 
 // The forms read here, a group each: research sections, amendments, a decision, a task's plan section or brief, the plan section

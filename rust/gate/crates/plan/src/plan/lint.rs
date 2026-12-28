@@ -30,10 +30,10 @@ static ITEM4: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?ms)^4\. \*\*.*?(?=^\d+\. \*\*|^#|^<!--|\z)"));
 static SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"`([^`\n]*)`"));
 // Dates, a range's short end too ("2026-12-10 to 12-16"), and ids. An id is read whole - a task with its feature's number ("489 T22",
-// "486-T06"), a feature's name ("477-lane-builder-followups"), a run's stamp - or its digits would be left standing as a number.
+// "486-T06", "F489.T22"), a feature's name ("477-lane-builder-followups"), a run's stamp - or its digits would be left standing as a number.
 static NOT_A_FIGURE: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"\b\d{8}T\d{6}Z?\b|\b\d{3}(?:\s+|-)[ST]\d+[a-z]?\b|\b\d{3}(?:-[A-Za-z]\w*){2,}|\b\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d)?Z?|\s+(?:to|and)\s+\d\d-\d\d)?\b|\b\d\d:\d\d(?::\d\d)?Z?\b|\b(?:FR|SC)-\d+[a-z]?\b|\b[STDA]\d+[a-z]?\b|\b0\d{3}\b",
+        r"\b\d{8}T\d{6}Z?\b|\bF?\d{3}(?:\s+|[-.])[ST]\d+[a-z]?\b|\b\d{3}(?:-[A-Za-z]\w*){2,}|\b\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d)?Z?|\s+(?:to|and)\s+\d\d-\d\d)?\b|\b\d\d:\d\d(?::\d\d)?Z?\b|\b(?:FR|SC)-\d+[a-z]?\b|\b[STDA]\d+[a-z]?\b|\b0\d{3}\b",
     )
 });
 static NAMED: LazyLock<Regex> = LazyLock::new(|| {

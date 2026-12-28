@@ -21,9 +21,10 @@ use l7r_text::names::STANDALONE;
 
 use super::{format, refs, review, DIR};
 
-// A feature and its task ids, `481 T10, T20` - a bare id after a comma continuing the feature before it - or a standalone task's, `S12`.
+// A feature and its task ids, `481 T10, T20` or `F481.T10` - a bare id after a comma continuing the feature before it - or a standalone
+// task's, `S12`.
 static IDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\b(\d{3}) (T\d+[a-z]?(?:, T\d+[a-z]?)*)\b|\b(S\d+[a-z]?)\b")
+    l7r_text::regex::build(r"\bF?(\d{3})[ .](T\d+[a-z]?(?:, T\d+[a-z]?)*)\b|\b(S\d+[a-z]?)\b")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -267,7 +268,7 @@ pub(super) fn task_line(
 // and the list as written.
 static DECISIONS: LazyLock<Regex> = LazyLock::new(|| {
     l7r_text::regex::build(
-        r"\b(\d{3}) (?:plan )?(?:T\d+, )*(D\d+[a-z]?(?:(?:, and |, | and | to |-|/)D\d+[a-z]?)*)",
+        r"\bF?(\d{3})(?: |\.(?=T))(?:plan )?(?:T\d+, )*(D\d+[a-z]?(?:(?:, and |, | and | to |-|/)D\d+[a-z]?)*)",
     )
     .unwrap_or_else(|e| unreachable!("{e}"))
 });

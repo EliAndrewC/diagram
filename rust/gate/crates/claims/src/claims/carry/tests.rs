@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::{
     carry, claims_mode, file_keys, filed, files_into, key_of, open_ids, recorded_known, rows,
-    spec_glob, target, tasks, touches_engine,
+    spec_glob, target, tasks, touches_engine, TASK_NAMED,
 };
 use crate::claims::tests::{claims, commit_as_origin, fixture};
 use crate::record::testkit::{git, put};
@@ -701,4 +701,13 @@ fn a_new_carry_is_a_file_under_the_next_free_id() {
     let home = root.join("specs/open/standalone-tasks");
     let said = file_keys(&home, "", &["d".into()], "").unwrap();
     assert!(said.contains(" S4; commit S4.md and"), "{said}");
+}
+
+// Would catch a claim that names its task by the whole id, `F405.T01`, taken to name none, so that its drift is carried nowhere.
+#[test]
+fn a_claim_names_its_task_by_the_whole_id_too() {
+    for text in ["feature 405 T01", "feature F405.T01", "see F405.T01."] {
+        let c = TASK_NAMED.captures(text).unwrap().unwrap();
+        assert_eq!((&c[1], &c[2]), ("405", "T01"), "{text}");
+    }
 }

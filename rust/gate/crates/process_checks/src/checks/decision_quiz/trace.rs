@@ -1,36 +1,30 @@
 // The question-writer's source beyond the ident's name. A decision's early tasks may have been decided before its ident existed,
 // and a search for the name whole-word misses them. So the tasks are traced from what the decision's enforcement and its own files
 // say: the commit subjects of every file holding a `PROCESS:` citation of it, those files' text, and the ident's own files but
-// history.md, `refs.json` (whose `names` carry history.md's ids) and `measurements/`. Each `<three digits> T<digits>` id found
+// history.md, `refs.json` (whose `names` carry history.md's ids) and `measurements/`. Each feature's task id found
 // there is resolved to the files holding its task box.
 //
 // The result is a reading list, wider than the decision's own tasks: a citing file's commits and text name other work too.
 
 use std::collections::BTreeSet;
 use std::path::Path;
+use std::sync::LazyLock;
+
+use fancy_regex::Regex;
 
 use super::git;
 use crate::checks::process_idents::DIR;
 
-// Each `<three digits> T<digits>` id of `text`, its task number read without its leading zeros.
+// A feature's task as a text names it, `461 T255` or `F461.T255`.
+// PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path
+static TASK: LazyLock<Regex> = LazyLock::new(|| {
+    l7r_text::regex::build(r"\bF?(\d{3})[ .]T(\d+)\b").unwrap_or_else(|e| unreachable!("{e}"))
+});
+
+// Each such id of `text`, its task number read without its leading zeros.
 fn ids(text: &str, into: &mut BTreeSet<(String, u32)>) {
-    let b = text.as_bytes();
-    let word = |i: usize| b.get(i).is_some_and(u8::is_ascii_alphanumeric);
-    for i in 0..b.len().saturating_sub(5) {
-        let feature = &b[i..i + 3];
-        if !feature.iter().all(u8::is_ascii_digit)
-            || (i > 0 && word(i - 1))
-            || &b[i + 3..i + 5] != b" T"
-        {
-            continue;
-        }
-        let digits = b[i + 5..].iter().take_while(|c| c.is_ascii_digit()).count();
-        if digits == 0 || word(i + 5 + digits) {
-            continue;
-        }
-        let n = text[i + 5..i + 5 + digits].parse().unwrap_or(0);
-        into.insert((text[i..i + 3].to_owned(), n));
-    }
+    let all = TASK.captures_iter(text).map_while(Result::ok);
+    into.extend(all.map(|c| (c[1].to_owned(), c[2].parse().unwrap_or(0))));
 }
 
 // The ident's own files a writer may trace from: never history.md or its parts, `refs.json` or `measurements/`.

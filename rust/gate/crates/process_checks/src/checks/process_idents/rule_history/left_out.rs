@@ -10,18 +10,10 @@
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked
 
 use std::path::Path;
-use std::sync::LazyLock;
-
-use fancy_regex::Regex;
 
 use super::{all, parted, tasks, Entry, NOTE, SAME};
 
 pub(super) const FLAG: &str = "--left-out";
-
-// A feature's task as a file's field gives it, `F529.T05`, where an entry's heading says `529 T05`.
-static DOTTED: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\bF(\d{3})\.(?=T\d)").unwrap_or_else(|e| unreachable!("{e}"))
-});
 
 // Does `said` name `e`?
 fn named(e: &Entry, said: &str) -> bool {
@@ -49,13 +41,12 @@ pub(super) fn report(
     files: &[String],
     (task, said): (&str, &str),
 ) -> String {
-    let said = DOTTED.replace_all(said, "$1 ");
     let entries = all(root);
     let (first, near) = parted(root, &entries, rule, files);
     let near = near.into_iter().filter(|(_, why)| why == SAME).collect();
     let mut md = String::new();
     for (title, of) in [("FIRST", first), ("NEAR", near)] {
-        let lines = missing(&of, task, &said);
+        let lines = missing(&of, task, said);
         if !lines.is_empty() {
             md += &format!("{title}: {}\n{}", lines.len(), lines.concat());
         }
