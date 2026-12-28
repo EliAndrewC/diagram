@@ -88,10 +88,13 @@ procedure-sort: ## [project] a last format run's findings sorted as make procedu
 	@if [ -z "$(IDENT)" ] || [ -z "$(VERDICT)" ] || [ -z "$$NEW" ]; then printf 'make procedure-sort: IDENT=, VERDICT= and NEW= are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-sort "$(IDENT)" "$(abspath $(VERDICT))" "$$(realpath -ms -- "$$NEW")"
 
-procedure-take: ## [project] the close-out's tree takes the task it closes (485 T76): a pool tree it runs in held first, as make procedure-hold does (500 T06); where the tree (the coordinator's) lacks a commit carrying the task that staging holds, staging's tip taken in by scripts/take-tip.sh, its uncommitted edits kept or the take refused, nothing moved; a commit carrying the task that staging lacks named, not taken - the close-out cycle's first step   F=485 T=T57
+procedure-take: ## [project] the close-out's tree takes the task it closes (485 T76): a pool tree it runs in held first, as make procedure-hold does (500 T06), a hold it made dropped where the take is refused (S1283); where the tree (the coordinator's) lacks a commit carrying the task that staging holds, staging's tip taken in by scripts/take-tip.sh, its uncommitted edits kept or the take refused, nothing moved; a commit carrying the task that staging lacks named, not taken - the close-out cycle's first step   F=485 T=T57
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make procedure-take: F= and T= are required\n' >&2; exit 2; fi
-	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree close-out "$(F)" "$(T)"
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-take "$(F)" "$(T)"
+	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; since="$$(date -u +%Y-%m-%dT%H:%M:%SZ)"; \
+	$(UNBUILT) "$$gate" builder-tree close-out "$(F)" "$(T)" || exit $$?; \
+	code=0; said="$$("$$gate" plan procedure-take "$(F)" "$(T)" 2>&1)" || code=$$?; \
+	[ "$$code" = 0 ] || $(UNBUILT) "$$gate" builder-tree close-out-free "$(F)" "$(T)" "since=$$since"; \
+	printf '%s\n' "$$said"; exit "$$code"
 
 # PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree
 procedure-hold: ## [project] a close-out holds the pool tree it runs in from its take to its record (500 T06): kept beside the pool's registry (close-out-holds.json), whoever holds the tree there - a handout passes it over, a release leaves it where it stands, the shed keeps it; a tool's tree or one no pool entry names holds nothing, said; a second close-out's ask refused   F=500 T=T04

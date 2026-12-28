@@ -6,6 +6,11 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+# What its tests read of the tree: the Makefile's own `procedure-take` recipe, run by the one test named.
+[package.metadata.l7r]
+reads = ["Makefile", "scripts/make/"]
+readers = ["builder_tree::tests::close_out::make_procedure_take_s_recipe_frees_after_a_refused_take_alone"]
+
 [features]
 testkit = ["dep:l7r_git_seam"]
 

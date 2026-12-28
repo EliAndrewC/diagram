@@ -1,7 +1,8 @@
 // A close-out holds its pool tree from its take to its record: `l7r-gate builder-tree close-out <feature> <task>` (`make procedure-hold`,
 // which `make procedure-take` asks before its take) records a hold of the pool tree it runs in, in [`FILE`] under the registry's turn;
 // `close-out-free <feature> <task>` (`make procedure-free`, the close-out workflow's last step, after its filing) drops it. Each writes
-// a line of the pool's log. While the hold stands, whoever the registry says holds the tree:
+// a line of the pool's log. `close-out-free ... since=<UTC>` is a refused take's: it drops the hold only where it was made at that time
+// or later, so a take asked again in a close-out under way leaves the hold its uncommitted work stands under. While the hold stands, whoever the registry says holds the tree:
 // - a handout passes the tree over, and says so: free in the registry, it is still no free tree;
 // - a release leaves the tree where it stands, never parked at another commit: the close-out's commits and edits stay;
 // - the shed never drops it (`shed.rs`).
@@ -25,6 +26,9 @@ use super::{lock, note, reply, Env, Pool};
 // The close-outs' holds, in the git common directory beside the registry: `{"holds": [{"tree", "feature", "task", "since"}]}`.
 // PROCESS: BUILDER_TREES_FROM_POOL.close_out_holds_tree
 pub const FILE: &str = "close-out-holds.json";
+
+// The word a refused take's free opens its time with.
+pub(super) const SINCE: &str = "since=";
 
 // One close-out's hold: its tree, the feature and task it closes, since when.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -142,13 +146,18 @@ pub(super) fn hold(p: &Pool, feature: &str, task: &str, env: &Env) -> Reply {
     reply(said, String::new(), 0)
 }
 
-// `l7r-gate builder-tree close-out-free <feature> <task>`: `task`'s close-out hold dropped, wherever it stands.
-pub(super) fn free(p: &Pool, feature: &str, task: &str, env: &Env) -> Reply {
+// `l7r-gate builder-tree close-out-free <feature> <task>`: `task`'s close-out hold dropped, wherever it stands; with `since`,
+// only one made then or later.
+pub(super) fn free(p: &Pool, feature: &str, task: &str, since: Option<&str>, env: &Env) -> Reply {
     let _turn = lock(&p.common, env.lock_tries);
-    let (gone, kept): (Vec<Hold>, Vec<Hold>) = holds(&p.common)
-        .into_iter()
-        .partition(|h| h.feature == feature && h.task == task);
+    let (gone, kept): (Vec<Hold>, Vec<Hold>) = holds(&p.common).into_iter().partition(|h| {
+        h.feature == feature && h.task == task && since.is_none_or(|at| h.since.as_str() >= at)
+    });
     if gone.is_empty() {
+        // a refused take's: it made no hold, and one that stood before it is no fault to tell
+        if since.is_some() {
+            return reply(String::new(), String::new(), 0);
+        }
         let said = format!("builder-tree: no tree is held for {feature} {task}'s close-out\n");
         return reply(said, String::new(), 0);
     }

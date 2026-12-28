@@ -122,6 +122,8 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/instructions/builder/fixup.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/CLAUDE.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
@@ -262,6 +264,10 @@
     {
       "file": "docs/instructions/builder/fixup.md",
       "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.opening_check_first"
     },
     {
       "file": "docs/process/CLAUDE.md",

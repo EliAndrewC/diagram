@@ -826,7 +826,8 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             close_out::hold(&p, &feature_key(f), arg(2), env)
         }
         ("close-out-free", f) if !f.is_empty() && !arg(2).is_empty() => {
-            close_out::free(&p, &feature_key(f), arg(2), env)
+            let since = arg(3).strip_prefix(close_out::SINCE);
+            close_out::free(&p, &feature_key(f), arg(2), since, env)
         }
         ("list", _) => list(&p, env),
         ("pushed", _) => pushed::pushed(&p),

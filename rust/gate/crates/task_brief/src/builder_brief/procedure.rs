@@ -239,7 +239,8 @@ pub fn of(
     Ok(Some(p))
 }
 
-// A close-out task's opening check: one task naming one conversion, open still, that no paperwork tree closes out; what the block
+// A close-out task's opening check: one task naming one conversion, open still, that no paperwork tree closes out, and found from that
+// conversion as `make procedure-take`, the workflow's first step, looks for it (a brief it passed was a builder spent, 519 T39); what the block
 // says is the workflow's args, `brief_at` the conversion's last brief in the pool's log.
 fn close_out_args(o: &Of, lines: &[(&String, String)]) -> Result<String, String> {
     let [(own, line)] = lines else {
@@ -258,6 +259,16 @@ fn close_out_args(o: &Of, lines: &[(&String, String)]) -> Result<String, String>
     }
     if let Some(tree) = closing::elsewhere(o.common, &feature, &task) {
         return Err(format!("{feature} {task} is being closed out in {tree}"));
+    }
+    // the take's own lookup (`close_out::open_task`), read where the tree starts
+    let found = closing::own_task(o.clone, &feature, &task);
+    if !found
+        .as_ref()
+        .is_some_and(|(home, t)| home == o.key && t == *own)
+    {
+        let finds = found.map_or("none".to_owned(), |(home, t)| format!("{home} {t}"));
+        let read = close_out::keys(o.clone, &feature).join(", ");
+        return Err(format!("make procedure-take would refuse its tree: looking for the open close-out task of {feature} {task} it finds {finds}, not {} {own} (features read, by the `**Successors**:` line of each spec: {read}) - mend that line, or withdraw the double", o.key));
     }
     // named with its own feature where its conversion's was at its task cap and it stands in the successor
     let other = Some(o.key).filter(|k| *k != feature);

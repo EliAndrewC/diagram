@@ -53,7 +53,9 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
 - **`close_out_holds_tree`: a tree the registry reads free would be handed out under its close-out**, whose record is not yet committed,
   and a second close-out's work there would mix with the first's. The hold stands in a file beside the registry, `close-out-holds.json`,
   and outlasts the closed task's landing. A tree already held by a task whose own work is that close-out takes no second hold, and a tool's
-  tree or one outside the pool takes none, as neither is handed out.
+  tree or one outside the pool takes none, as neither is handed out. `make procedure-take` holds the tree before it asks whether the
+  take may run, so a take refused drops that hold: the close-out never began, and nothing would free the tree. A hold older than the
+  ask stands, since a close-out under way asks again as it resumes.
 - **`removed_by_pool`'s exception: the layout migration's rollback.** `make layout-restore STEP=trees` removes pool trees by
   design, warm or not, since it puts back the layout from before them. It is no way to give a tree's disk back: that is the
   drop.

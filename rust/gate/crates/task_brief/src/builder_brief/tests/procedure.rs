@@ -712,7 +712,7 @@ fn a_conversion_s_scope_is_built_at_its_brief() {
 }
 
 // A close-out's brief hands its builder the workflow's args and its own record step; its opening check refuses a line naming no
-// conversion, a conversion closed already or being closed in a paperwork tree, and two close-outs in one tree, before any is taken.
+// conversion, a conversion closed already or being closed in a paperwork tree, a task the workflow's first step would not find, and two close-outs in one tree, before any is taken.
 // Asserts PROCEDURE_BY_TASK_KIND.opening_check_first.
 #[test]
 fn a_close_out_s_brief_carries_the_workflow_s_args() {
@@ -723,9 +723,10 @@ fn a_close_out_s_brief_carries_the_workflow_s_args() {
     filed(&root);
     let own = |t: &str| l7r_records::procedure::close_out::title("9001", t, "NO_POLLING");
     let tasks = format!(
-        "{TASKS}- [ ] T40 {}\n- [ ] T41 {}\n- [ ] T42 [procedure: close-out] close `NO_POLLING` out\n",
+        "{TASKS}- [ ] T40 {}\n- [ ] T41 {}\n- [ ] T42 [procedure: close-out] close `NO_POLLING` out\n- [ ] T43 {}\n",
         own("T20"),
-        own("T99")
+        own("T99"),
+        own("T20")
     );
     task_files(&root.join("specs/open/features/9001-x"), &tasks);
     put(&root, "docs/process/procedures/close-out.md", CONVERSION);
@@ -741,6 +742,11 @@ fn a_close_out_s_brief_carries_the_workflow_s_args() {
     for (tasks, why) in [
         ("T41", "9001 T99 is no open task: closed out already"),
         ("T42", "T42's line names no one conversion"),
+        // a second close-out of one conversion: the take would find the first
+        (
+            "T43",
+            "the open close-out task of 9001 T20 it finds 9001 T40, not 9001 T43",
+        ),
         (
             "T40,T41",
             "a close-out is briefed alone, one conversion a tree",
@@ -772,4 +778,42 @@ fn a_close_out_s_brief_carries_the_workflow_s_args() {
         out.contains("is yours, your hand-in its last") && !out.contains("the session's"),
         "{out}"
     );
+}
+
+// A close-out filed in a feature its conversion's own feature leads to by no `**Successors**:` line is refused before a tree is taken,
+// as `make procedure-take` would refuse it after; the line written, it is briefed. Would catch a builder spent finding it (519 T39).
+// Asserts PROCEDURE_BY_TASK_KIND.opening_check_first.
+#[test]
+fn a_close_out_the_take_would_not_find_is_refused_at_its_brief() {
+    let (dir, root) = world("brief-procedure-unfound");
+    let mut e = env(&dir);
+    e.sched = "the fixture's own order".to_owned();
+    e.cap = 2;
+    filed(&root);
+    let own = l7r_records::procedure::close_out::title("9001", "T20", "NO_POLLING");
+    let next = root.join("specs/open/features/9002-y");
+    std::fs::create_dir_all(&next).unwrap();
+    task_files(&next, format!("- [ ] T39 {own}\n"));
+    put(&root, "specs/open/features/9002-y/spec.md", "# y\n");
+    put(&root, "docs/process/procedures/close-out.md", CONVERSION);
+    let commit = |what: &str| {
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", what]);
+        l7r_gate_task_tree::world::develops(&root);
+    };
+    commit("the close-out filed in the successor");
+    let ask = || past(&words(&["T39", "9002", "fix"]), &root, &e, "");
+    let r = ask();
+    let why = "the open close-out task of 9001 T20 it finds none, not 9002 T39 (features read, by the `**Successors**:` line of each spec: 9001)";
+    assert!(r.code == 2 && r.stderr.contains(why), "{}", r.stderr);
+    assert!(pool_of(&root).is_empty());
+    put(
+        &root,
+        "specs/open/features/9001-x/spec.md",
+        "# x\n\n**Successors**: 9002\n",
+    );
+    commit("the successor named");
+    let r = ask();
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    drop(dir);
 }

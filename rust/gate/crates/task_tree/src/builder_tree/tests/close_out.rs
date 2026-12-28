@@ -192,3 +192,79 @@ fn a_tree_held_for_the_close_out_task_itself_takes_no_second_hold() {
     );
     assert!(!common_of(&root).join("close-out-holds.json").exists());
 }
+
+// A refused take drops the hold it made, and leaves one that stood before it, a close-out's under way. Would catch the tree of a take
+// refused held on, no handout taking it (light1, 2026-12-24), and a second ask of the take freeing the tree under uncommitted work.
+// Asserts BUILDER_TREES_FROM_POOL.close_out_holds_tree.
+#[test]
+fn a_refused_take_s_free_drops_the_hold_it_made_and_no_earlier_one() {
+    let (dir, root) = layout_world("pool-close-out-refused");
+    let e = env(&dir);
+    let b1 = dir.join("repo/.worktrees/b1");
+    assert_eq!(run(&words(&["take", "T01", "9001-x"]), &root, &e).code, 0);
+    assert_eq!(run(&words(&["close-out", "9001", "T97"]), &b1, &e).code, 0);
+    let free = |since: &str| {
+        let said = run(&words(&["close-out-free", "9001", "T97", since]), &b1, &e);
+        assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+        said.stdout
+    };
+    // the hold is of 12:00:00
+    assert_eq!(free("since=2026-11-26T12:00:01Z"), "");
+    let held = run(&words(&["close-out", "9001", "T97"]), &b1, &e);
+    assert!(held.stdout.contains("already"), "{}", held.stdout);
+    let freed = free("since=2026-11-26T12:00:00Z");
+    assert!(freed.contains("is no longer held by"), "{freed}");
+}
+
+// `make procedure-take` by the Makefile's own recipe, over a gate that notes its calls and answers each verb with the code asked. Would
+// catch a refused take that frees nothing or loses its exit code or its words, a taken one that frees, and a take run past a refused hold.
+// Asserts BUILDER_TREES_FROM_POOL.close_out_holds_tree.
+#[test]
+fn make_procedure_take_s_recipe_frees_after_a_refused_take_alone() {
+    let scratch = l7r_os::tempdir::TempDir::new("pool-procedure-take-make");
+    let top = scratch.path();
+    let inited = std::process::Command::new("git")
+        .args(["init", "-q"])
+        .current_dir(top)
+        .status();
+    assert!(inited.unwrap().success());
+    let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    l7r_text::makefile::copy(&tree, top);
+    let gate = top.join("scripts/gates/l7r-gate.sh");
+    std::fs::create_dir_all(gate.parent().unwrap()).unwrap();
+    let script = "#!/bin/sh\n[ \"$1\" != log ] || exit 0\necho \"$*\" >> asked\necho \"said $2\"\ncase \"$2\" in close-out) exit \"$HOLD\";; procedure-take) exit \"$TAKE\";; esac\n";
+    l7r_gate_core::write_executable(&gate, script);
+    let make = |hold: &str, take: &str| {
+        let _ = std::fs::remove_file(top.join("asked"));
+        let mut make = std::process::Command::new("make");
+        make.args(["procedure-take", "F=9001", "T=T97"])
+            .current_dir(top)
+            .env("HOLD", hold)
+            .env("TAKE", take);
+        for name in ["MAKEFLAGS", "MFLAGS", "MAKELEVEL"] {
+            make.env_remove(name);
+        }
+        let done = make.output().unwrap();
+        let asked = std::fs::read_to_string(top.join("asked")).unwrap();
+        let said = String::from_utf8(done.stdout).unwrap();
+        let last = said.lines().last().unwrap_or_default().to_owned();
+        (done.status.success(), asked, last)
+    };
+    let (hold, take) = (
+        "builder-tree close-out 9001 T97\n",
+        "plan procedure-take 9001 T97\n",
+    );
+    let taken = "said procedure-take".to_owned();
+    assert_eq!(
+        make("0", "0"),
+        (true, format!("{hold}{take}"), taken.clone())
+    );
+    assert_eq!(
+        make("1", "0"),
+        (false, hold.to_owned(), "said close-out".to_owned())
+    );
+    let (ok, asked, last) = make("0", "1");
+    assert_eq!((ok, last), (false, taken));
+    let freed = format!("{hold}{take}builder-tree close-out-free 9001 T97 since=20");
+    assert!(asked.starts_with(&freed), "{asked}");
+}

@@ -182,6 +182,7 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/POOL_TREE_PREWARMED/history.md",
     "docs/process/POOL_TREE_PREWARMED/refs.json",
+    "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
     "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/why.py",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
@@ -256,10 +257,6 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "docs/process/worktrees/part-3.md"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "scripts/hooks/lib/put-back.sh"
     },
     {
@@ -268,19 +265,15 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "S1009"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "S1203"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "S1205"
+      "name": "S1277"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "S1277"
+      "name": "S1283"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -332,79 +325,7 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "451 T285"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "463 T140"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "477 T248"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "477 T547"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "477 T554"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "477 T582"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "486 T17"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "490 T81"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "490 T82"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "490 T83"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "490 T84"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "490 T88"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "490 T89"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "494 T49"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "494 T61"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "495 T97"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "497 T07"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "499 T89"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "500 T04"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -412,11 +333,11 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "524 T71"
+      "name": "502 T61"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "528 T56"
+      "name": "524 T71"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
@@ -469,6 +390,102 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
       "name": "490 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "docs/process/worktrees/part-3.md"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "S167"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "S1009"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "S1205"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "451 T285"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "463 T140"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "477 T547"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "477 T554"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "477 T582"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "486 T17"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "490 T81"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "490 T82"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "490 T83"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "490 T84"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "490 T88"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "490 T89"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "494 T49"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "494 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "495 T97"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "497 T07"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "499 T89"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "500 T04"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "500 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/02.md",
+      "name": "528 T56"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -656,6 +673,10 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "S1283"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "S1749"
     },
     {
@@ -713,6 +734,14 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "501 T97"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "502 T61"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "519 T39"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
