@@ -274,6 +274,10 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md",
       "name": "511 T81"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",
+      "name": "S1937"
     }
   ],
   "rules": [
