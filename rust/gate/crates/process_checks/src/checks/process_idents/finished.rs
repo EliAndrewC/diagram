@@ -148,16 +148,16 @@ fn look_owed(root: &Path, rule: &Named, id: &str, answers: &Answers) -> Vec<Stri
     out
 }
 
-// What `named`, the rules of one task, owe: `(feature, n)` is the task, `id` its name in a trigger, `kind` its builder's, `answers` what its
-// own answers ask of its trigger.
+// What `named`, the rules of one task, owe of the files `changed`: `(feature, n)` is the task, `id` its name in a trigger, `kind` its
+// builder's, `answers` what its own answers ask of its trigger.
 fn owing(
     root: &Path,
+    changed: &[String],
     named: &[Named],
     (feature, n, id): (&str, capture::Number, &str),
     kind: &str,
     answers: &Answers,
 ) -> Vec<String> {
-    let changed = delta_files(root);
     let mut out = Vec::new();
     for (at, rule) in named.iter().enumerate() {
         let (ident, cited) = (&rule.ident, rule.cited());
@@ -184,7 +184,7 @@ fn owing(
         if !stands {
             continue;
         }
-        if !carried(root, rule, &changed, (&said(feature, id), kind)) {
+        if !carried(root, rule, changed, (&said(feature, id), kind)) {
             out.push(format!("a line `PROCESS: {cited}` above what carries the rule, in a file this work changes"));
         }
         if at == 0 {
@@ -208,6 +208,17 @@ pub(super) fn said(feature: &str, id: &str) -> String {
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded
 #[must_use]
 pub fn owed(root: &Path, feature: &str, tasks: &[String], kind: &str) -> Vec<String> {
+    owed_of(root, &delta_files(root), feature, tasks, kind)
+}
+
+// [`owed`], `changed` the files the work changes.
+pub(super) fn owed_of(
+    root: &Path,
+    changed: &[String],
+    feature: &str,
+    tasks: &[String],
+    kind: &str,
+) -> Vec<String> {
     if kind == BUILD {
         return Vec::new();
     }
@@ -241,7 +252,7 @@ pub fn owed(root: &Path, feature: &str, tasks: &[String], kind: &str) -> Vec<Str
             damage: answered(&dir, task, tasks, damage_named),
             past: share,
         };
-        let mut owes = owing(root, &named, (feature, n, &id), kind, &answers);
+        let mut owes = owing(root, changed, &named, (feature, n, &id), kind, &answers);
         if let Some(why) = open {
             // the builder's own checks, which tell of it beforehand, know no kind and refuse nothing
             if !kind.is_empty() {

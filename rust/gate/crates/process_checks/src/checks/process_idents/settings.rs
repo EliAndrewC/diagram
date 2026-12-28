@@ -478,22 +478,21 @@ fn in_files(root: &Path, paths: &[String]) -> Vec<Setting> {
     each(paths, read).into_iter().flatten().collect()
 }
 
-// The settings a builder's check judges `delta` by, the files its work changes: theirs, the baseline's and those `idents`, the changed
-// decisions, state a value of. Every file's where these do not settle it: the baseline is changed, a changed file holds an uncited
-// setting the baseline does not list, whose line may be a longer-standing setting's elsewhere (`carried`), or a line of a changed file
-// is used by none of these. Reading every file's took over half of the check's processor time.
-pub(super) fn for_delta(root: &Path, delta: &[String], idents: &[&String]) -> Vec<Setting> {
+// The settings a builder's check judges `delta` by, the files its work changes: theirs and those `idents`, the changed decisions, state a
+// value of. Every file's where these do not settle what the baseline is held to, and then the second is true and [`judge`] is owed: the
+// baseline is changed, a changed file holds an uncited setting the baseline does not list, whose line may be a longer-standing setting's
+// elsewhere (`carried`), or a line of a changed file is used by none of these. Where it is false no line of a changed file is at fault.
+pub(super) fn for_delta(root: &Path, delta: &[String], idents: &[&String]) -> (Vec<Setting>, bool) {
     if delta
         .iter()
         .any(|f| l7r_text::settings_dir::named(f) == BASELINE)
     {
-        return read(root);
+        return (read(root), true);
     }
     let text =
         std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).unwrap_or_default();
     let listed: BTreeSet<Key> = rows(&text).into_iter().collect();
-    let mut files: BTreeSet<String> = listed.iter().map(|k| k.0.clone()).collect();
-    files.extend(delta.iter().filter(|f| read_here(f)).cloned());
+    let mut files: BTreeSet<String> = delta.iter().filter(|f| read_here(f)).cloned().collect();
     for name in idents {
         files.extend(valued(root, name));
     }
@@ -508,9 +507,9 @@ pub(super) fn for_delta(root: &Path, delta: &[String], idents: &[&String]) -> Ve
     let unsettled = uncited.iter().any(|k| own(k) && !listed.contains(k))
         || listed.iter().any(|k| own(k) && !uncited.contains(k));
     if unsettled {
-        return read(root);
+        return (read(root), true);
     }
-    found
+    (found, false)
 }
 
 // Whether a change of `path` can move what the baseline is held to: a file whose settings are read, or the baseline itself.

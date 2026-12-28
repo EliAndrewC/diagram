@@ -8,37 +8,24 @@
 // - `checklist.rs`: a `self-assessment.md` anywhere in the tree is a checklist.
 // A change that may move either of the last two is given to the whole check, and so is one touching any path outside `specs/`.
 //
-// What the change cannot have turned red is not asked, since a check handed a base answers for the change; only `history_on_change`
-// reads more, every ticked line of the tree. Validation names no base and runs the whole check. A judgment added to the check that
-// reads `specs/` is added here too.
+// What the change cannot have turned red is not asked, since a check handed a base answers for the change: of the task lines, those of
+// its own files alone. Validation names no base and runs the whole check. A judgment added to the check that reads `specs/` is added
+// here too.
 
 use std::path::Path;
 
-use super::{capture, git_lines, refs, Verdict};
+use super::{capture, refs, Verdict};
 
-// The verdict on what `root` changes against `base` - committed, uncommitted and untracked - where all of it is under `specs/` and
-// the change moves no more than `history_on_change`; none where the whole check is wanted: no change at all, or one git cannot list, too.
-pub(super) fn judged(root: &Path, base: &str) -> Option<Verdict> {
-    // a rename as its two paths; a name git quotes opens with `"`, so it is no path under `specs/` here
-    let diff = ["diff", "--name-status", "--no-renames", base];
-    let mut changed = Vec::new();
-    let mut placed = l7r_base::untracked::files(root)?;
-    for line in git_lines(root, &diff).ok()? {
-        let (status, path) = line.split_once('\t')?;
-        if status == "M" {
-            changed.push(path.to_owned());
-        } else {
-            placed.push(path.to_owned());
-        }
-    }
+// The verdict on the files `changed`, `placed` those of them added or deleted, where all are under `specs/` and move no more than
+// `history_on_change`; none where the whole check is wanted, no change at all too.
+pub(super) fn judged(root: &Path, changed: &[String], placed: &[String]) -> Option<Verdict> {
     let alone = |p: &String| p.starts_with(refs::SPECS) && !p.ends_with("self-assessment.md");
-    let count = changed.len() + placed.len();
-    let all = changed.iter().chain(&placed).all(alone);
-    if count == 0 || !all || refs::placed_named(root, &placed) {
+    let (count, all) = (changed.len(), changed.iter().all(alone));
+    if count == 0 || !all || refs::placed_named(root, placed) {
         return None;
     }
     let mut problems = Vec::new();
-    capture::check(root, None, &mut problems);
+    capture::check(root, Some(changed), &mut problems);
     Some(Verdict {
         problems,
         owed: Vec::new(),
@@ -46,7 +33,7 @@ pub(super) fn judged(root: &Path, base: &str) -> Option<Verdict> {
         events: Vec::new(),
         unwritten: Vec::new(),
         summary: format!(
-            "{count} file(s) changed, all under {}, where no citation, setting or ident is read; its ticked task lines read, the rest left to validation",
+            "{count} file(s) changed, all under {}, where no citation, setting or ident is read; their ticked task lines read, the rest left to validation",
             refs::SPECS
         ),
     })

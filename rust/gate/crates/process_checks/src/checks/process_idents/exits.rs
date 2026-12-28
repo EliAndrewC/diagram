@@ -32,8 +32,8 @@ use l7r_base::diff::{Reader, Row};
 
 use super::cite::{self, Citation};
 use super::settings::Setting;
-use super::{capture, history, review, rules, settings, streamed, DIR};
-use crate::checks::{delta_base, delta_files, git_text};
+use super::{capture, changed_since, history, review, rules, settings, streamed, DIR};
+use crate::checks::delta_base;
 use l7r_gate_core::record::repo::cat_blobs;
 
 // A Rust line that refuses: a refusal built or returned, a guard's block, a check's problem, an exit's code.
@@ -80,13 +80,14 @@ type Lines = BTreeMap<String, Vec<usize>>;
 
 // The lines the delta adds and, numbered in the base's files, those it removes, by file, a line only moved in neither.
 fn moved_apart(root: &Path, base: &str, files: &[String]) -> (Lines, Lines) {
-    let mut diff = Diff::of(root, base);
+    let mut diff = Diff::of(root, base, files);
+    let untracked = l7r_base::untracked::under(root, &[]);
     let shown: HashSet<usize> = diff.added.iter().map(|l| l.file).collect();
     let shown: HashSet<String> = shown.into_iter().map(|f| diff.files[f].clone()).collect();
     for file in files.iter().filter(|f| tooling(f) && !shown.contains(*f)) {
         // an untracked file, which no diff shows, is new whole
         let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
-        if !text.is_empty() && git_text(root, &["ls-files", "--", file]).is_empty() {
+        if !text.is_empty() && untracked.contains(file) {
             diff.files.push(file.clone());
             let file = diff.files.len() - 1;
             let all = text.lines().enumerate();
@@ -158,13 +159,19 @@ struct Diff {
     removed: Vec<Line>,
 }
 
+// The most files named to git, whose command line has a bound (GUESS); past it the diff is of the whole tree.
+// PROCESS: NONE - a bound of the operating system's, no process decision lies behind it.
+const NAMED_AT_MOST: usize = 1_000;
+
 impl Diff {
-    fn of(root: &Path, base: &str) -> Self {
+    // The diff of `files`, all that changed, named to git so that it looks at no other file.
+    fn of(root: &Path, base: &str, files: &[String]) -> Self {
         let mut out = Self::default();
         // each side's file
         let (mut old, mut new) = (0_usize, 0_usize);
         let mut reader = Reader::default();
-        let args = [
+        let mut args = vec![
+            "--literal-pathspecs",
             "diff",
             "-U0",
             "--no-color",
@@ -173,7 +180,11 @@ impl Diff {
             "--src-prefix=a/",
             "--dst-prefix=b/",
             base,
+            "--",
         ];
+        if files.len() <= NAMED_AT_MOST {
+            args.extend(files.iter().map(String::as_str));
+        }
         let ended = streamed::git_each(root, &args, &mut |raw| match reader.read(raw) {
             Row::Old(path) => {
                 out.files.push(path.unwrap_or_default().to_owned());
@@ -468,11 +479,14 @@ fn set(root: &Path, these: &[Setting], keeps: impl Fn(&Setting) -> bool) -> Vec<
 }
 
 // Each exit and setting the delta adds or changes that a new-layout ident governs, in file order, then each it takes out or changes
-// by a removed line alone, which stands `gone`: read in the base's text, and left out where the new text's own reading has it.
-pub(super) fn changed(root: &Path) -> Vec<Exit> {
-    let (base, files) = (delta_base(root), delta_files(root));
-    let (new, old) = moved_apart(root, &base, &files);
-    let read: Vec<String> = files.into_iter().filter(|f| tooling(f)).collect();
+// by a removed line alone, which stands `gone`: read in the base's text, and left out where the new text's own reading has it. `files` is
+// what the delta changes against `base`.
+pub(super) fn changed(root: &Path, base: &str, files: &[String]) -> Vec<Exit> {
+    let read: Vec<String> = files.iter().filter(|f| tooling(f)).cloned().collect();
+    if read.is_empty() {
+        return Vec::new();
+    }
+    let (new, old) = moved_apart(root, base, files);
     let now = read.iter().map(|f| {
         let text = std::fs::read_to_string(root.join(f)).unwrap_or_default();
         (f, text)
@@ -497,6 +511,14 @@ pub(super) fn changed(root: &Path) -> Vec<Exit> {
         out.push(g);
     }
     out
+}
+
+// [`changed`] of the whole delta of `root`, and the files it changes.
+pub(super) fn work(root: &Path) -> (Vec<Exit>, Vec<String>) {
+    let base = delta_base(root);
+    // a renamed file by both its paths, or its lines would stand as new
+    let files = changed_since(root, &base).map_or_else(|_| Vec::new(), |(all, _)| all);
+    (changed(root, &base, &files), files)
 }
 
 // An exit or setting at `(file, line)` kept where an ident governs it; `line`, a shell exit's own text and its decisions, names it apart in its file.
@@ -560,11 +582,11 @@ fn unchanged(message: &str, ident: &str) -> bool {
 // saying no rule of it changed: its ident, its exits' places.
 fn unanswered(
     root: &Path,
+    files: &[String],
     exits: &[Exit],
     (feature, tasks): (&str, &[String]),
     message: &str,
 ) -> BTreeMap<String, Vec<String>> {
-    let files = delta_files(root);
     let mut out: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for e in exits {
         for ident in e.idents.keys() {
@@ -602,20 +624,24 @@ pub fn owed(
     } else {
         format!("{feature} {}", tasks.join(", "))
     };
-    let mut exits = changed(root);
-    if let Some(tip) = merged {
-        let there = l7r_gate_core::delta_base::with(tip, || changed(root));
-        exits.retain(|e| there.iter().any(|t| t.item == e.item));
-    }
-    unanswered(root, &exits, (feature, tasks), message)
+    // it writes nothing, so all its asks for the untracked files can share one scan
+    let (exits, files) = l7r_base::untracked::held(|| {
+        let (mut exits, files) = work(root);
+        if let Some(tip) = merged {
+            let (there, _) = l7r_gate_core::delta_base::with(tip, || work(root));
+            exits.retain(|e| there.iter().any(|t| t.item == e.item));
+        }
+        (exits, files)
+    });
+    unanswered(root, &files, &exits, (feature, tasks), message)
         .iter()
         .map(|(ident, at)| format!("this work changes what {ident} governs: {} - which rule of it does it add or change? Its rules: {}. Owed in this hand-in: that rule in {DIR}/{ident}/CLAUDE.md, its reason in why.md where that moves, and a history.md entry naming {task}, PROCESS: {ident}.<rule> above the exit. Where no rule's behavior changed, say so on a line of MSG's body instead: {UNCHANGED} {ident} - <why>. Then run make builder-done again (483 T19)", at.join(", "), card(root, ident)))
         .collect()
 }
 
 // The same question as the builder's own checks say it, before any hand-in: a line a decision, never a refusal.
-pub(super) fn notice(root: &Path, exits: &[Exit]) -> String {
-    unanswered(root, exits, ("", &[]), "")
+pub(super) fn notice(root: &Path, files: &[String], exits: &[Exit]) -> String {
+    unanswered(root, files, exits, ("", &[]), "")
         .iter()
         .map(|(ident, at)| format!("check-process-idents: the hand-in will ask which rule of {ident} this work adds or changes ({}): a history.md entry naming the task, or MSG's line {UNCHANGED} {ident} - <why>\n", at.join(", ")))
         .collect::<Vec<_>>()
@@ -627,7 +653,7 @@ mod tests {
     // Would catch the lines of a diff git broke off read as the whole of it.
     #[test]
     fn a_diff_git_could_not_make_holds_no_line() {
-        let none = super::Diff::of(std::path::Path::new("/"), "no-such-commit");
+        let none = super::Diff::of(std::path::Path::new("/"), "no-such-commit", &[]);
         assert!(none.files.is_empty() && none.added.is_empty() && none.removed.is_empty());
     }
 

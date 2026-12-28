@@ -12,16 +12,18 @@ use crate::checks::tests::{based, commit, held as repo, put};
 const CODE: &str = "rust/gate/crates/y/src/q.rs";
 const TESTS: &str = "rust/gate/crates/y/src/q/tests.rs";
 
-// The delta form's answer, and the wide reads it asked: `log`, `settings` (every file's) and `task lines` (a feature's).
+// The delta form's answer, and the wide reads it asked: `log`, `settings` and `citations` (every file's), `task lines` (a feature's) and
+// `own files` (an ident's).
 fn reads(root: &Path) -> (crate::checks::Outcome, Vec<&'static str>) {
     ASKED.with(|a| a.borrow_mut().clear());
     let out = run(root, &["--delta"]);
     let mut wide = ASKED.with(|a| a.borrow().clone());
-    wide.retain(|w| *w != "grep");
+    wide.retain(|w| !["grep", "diff"].contains(w));
     (out, wide)
 }
 
 // Catches a small change's check reading develop's log for what is owed, every setting or every feature's task lines.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
 #[test]
 fn a_small_change_reads_no_log_no_other_setting_and_no_task_line() {
     let root = repo("pi-delta-reads");
@@ -35,19 +37,99 @@ fn a_small_change_reads_no_log_no_other_setting_and_no_task_line() {
     put(&root, CODE, "fn q() { }\n");
     let (out, wide) = reads(&root);
     assert_eq!((out.code, wide), (0, vec![]), "{}", out.stderr);
-    // a feature's own task file asks for that feature's lines and the standalone tasks', not the other feature's
+    // a task file changed is read itself, and no feature's others
     put(&root, "specs/open/features/901-a/tasks.md", "- [x] T01 a\n");
-    assert_eq!(reads(&root).1, ["task lines", "task lines"]);
-    // an ident's file asks for every feature's
+    assert_eq!(reads(&root).1, Vec::<&str>::new());
+}
+
+// Catches a small change's check asking git of the whole tree once for each of its readers.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn git_is_asked_once_what_changed() {
+    let root = repo("pi-delta-once");
+    new_ident(&root, "NEW_RULE");
+    put(&root, CODE, "fn q() {}\n");
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    commit(&root);
+    based(&root);
+    put(&root, CODE, "fn q() { }\n");
+    let _ = l7r_base::untracked::scans();
+    ASKED.with(|a| a.borrow_mut().clear());
+    assert_eq!(run(&root, &["--delta"]).code, 0);
+    assert_eq!(l7r_base::untracked::scans(), 1);
+    assert_eq!(ASKED.with(|a| a.borrow().clone()), ["diff"]);
+}
+
+// Catches every ticked line of the tree read for an entry added to a history, which can turn none red; and one missed that a change does:
+// its task's entry taken out, or its decision new to the layout.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn every_task_line_is_read_only_where_a_history_loses_a_task() {
+    let root = repo("pi-delta-history");
+    new_ident(&root, "NEW_RULE");
+    let history = format!("{DIR}/NEW_RULE/history.md");
+    let named = "- 2026-12-08: weighed (S7).\n";
+    put(&root, &history, named);
+    let task = "specs/closed/standalone-tasks/S7.md";
+    let text = "---\nid: S7\ntitle: a change that changes NEW_RULE.bites\ntype: Tool\ndone: 2026-12-08\n---\n";
+    put(&root, task, text);
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    commit(&root);
+    based(&root);
     put(
         &root,
-        &format!("{DIR}/SOME_RULE/history.md"),
-        "- 2026-12-08: b.\n",
+        &history,
+        &format!("{named}- 2026-12-09: another (S8).\n"),
     );
-    assert_eq!(reads(&root).1, ["task lines"; 3]);
+    let (out, wide) = reads(&root);
+    assert!(!wide.contains(&"task lines"), "{wide:?} {}", out.stderr);
+    put(&root, &history, "- 2026-12-09: another (S8).\n");
+    let (out, wide) = reads(&root);
+    assert!(wide.contains(&"task lines"), "{wide:?}");
+    let said = format!("{task}:1: standalone S7 changes NEW_RULE.bites");
+    assert!(out.stderr.contains(&said), "{}", out.stderr);
+    // the task's own file changed, its decision not
+    put(&root, &history, named);
+    put(&root, &task.replace("S7", "S9"), &text.replace("S7", "S9"));
+    let (out, wide) = reads(&root);
+    assert!(
+        out.stderr.contains("S9 changes NEW_RULE.bites"),
+        "{}",
+        out.stderr
+    );
+    assert!(!wide.contains(&"task lines"), "{wide:?}");
+    std::fs::remove_file(root.join(task.replace("S7", "S9"))).unwrap();
+    // the decision's card new since the base
+    std::fs::remove_file(root.join(format!("{DIR}/NEW_RULE/why.md"))).unwrap();
+    commit(&root);
+    based(&root);
+    put(&root, &format!("{DIR}/NEW_RULE/why.md"), "why\n");
+    assert!(reads(&root).1.contains(&"task lines"));
+}
+
+// Catches a decision taken away with its citers unread, since its stored list, which names them, went with it.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn every_citation_is_read_where_a_decision_goes() {
+    let root = repo("pi-delta-gone");
+    new_ident(&root, "NEW_RULE");
+    put(
+        &root,
+        CODE,
+        &format!("{}fn q() {{}}\n", super::cite("//", "NEW_RULE")),
+    );
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    commit(&root);
+    based(&root);
+    std::fs::remove_dir_all(root.join(format!("{DIR}/NEW_RULE"))).unwrap();
+    let (out, wide) = reads(&root);
+    assert!(wide.contains(&"citations"), "{wide:?}");
+    let said = format!("{CODE}:1 cites NEW_RULE, which has no directory");
+    assert!(out.stderr.contains(&said), "{}", out.stderr);
 }
 
 // Catches a test added with no rule stated, in a file that names no ident, passing because no ident is named by the change.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
 #[test]
 fn a_test_file_naming_no_ident_is_judged_by_the_ident_its_code_cites() {
     let root = repo("pi-delta-untold");
@@ -93,6 +175,7 @@ fn a_test_file_naming_no_ident_is_judged_by_the_ident_its_code_cites() {
 }
 
 // Catches a changed setting left unread where only a decision the change does not touch states its value.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
 #[test]
 fn a_setting_changed_is_held_to_the_value_an_unchanged_decision_states() {
     let root = repo("pi-delta-value");
@@ -128,6 +211,7 @@ fn a_setting_changed_is_held_to_the_value_an_unchanged_decision_states() {
 
 // Catches a partial reading judging what only the whole one settles: a new uncited setting, a baseline line whose setting went, and the
 // baseline itself changed.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
 #[test]
 fn every_setting_is_read_where_the_changed_files_do_not_settle_the_baseline() {
     let root = repo("pi-delta-settings");

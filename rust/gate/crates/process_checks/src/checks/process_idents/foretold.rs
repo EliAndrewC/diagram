@@ -12,6 +12,7 @@ use l7r_gate_plan::plan::{
     approach_refusal, builds, not_small, replaces_plan_review, size_note, small_change,
     task_section,
 };
+use l7r_records::features::task_view;
 use l7r_text::names::{own, STANDALONE};
 use l7r_text::{builder_pool, layout};
 
@@ -45,16 +46,32 @@ fn section_owes(root: &Path, dir: &Path, task: &str) -> Vec<String> {
 }
 
 // The code lines the tree changes beside the bound of a small change, so that a builder knows them before the section is written, and a
-// line for each thing the hand-in of the tasks held in `root` would refuse as they stand; "" where `root` is no builder's held tree.
+// line for each thing the hand-in of the tasks held in `root` would refuse as they stand, `changed` the files its work changes; "" where `root` is no builder's held tree.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
-pub(super) fn notice(root: &Path) -> String {
+pub(super) fn notice(root: &Path, changed: &[String]) -> String {
     let trees = layout::common_dir(root).map_or_else(Vec::new, |c| builder_pool::read(&c));
     let Some(hold) = trees.into_iter().find(|t| !t.free() && t.tree == root) else {
         return String::new();
     };
+    l7r_os::held::held(|| told_of(root, changed, &hold))
+}
+
+// [`notice`]'s lines for the tree `hold` says is held.
+fn told_of(root: &Path, changed: &[String], hold: &builder_pool::Tree) -> String {
     let dirs = capture::features(root);
-    let mut whys = finished::owed(root, &hold.feature, &hold.tasks, "");
+    // of over a thousand standalone tasks, those these name: each reader below asks for them all, once a run of the checks
+    if let Some((_, home)) = dirs.iter().find(|(f, _)| f == STANDALONE) {
+        if hold
+            .tasks
+            .iter()
+            .all(|t| own(&hold.feature, t).1.starts_with('S'))
+        {
+            let ids: Vec<&str> = hold.tasks.iter().map(|t| own(&hold.feature, t).1).collect();
+            task_view::hold_named(&root.join(home), &ids);
+        }
+    }
+    let mut whys = finished::owed_of(root, changed, &hold.feature, &hold.tasks, "");
     for held in &hold.tasks {
         let (feature, task) = own(&hold.feature, held);
         let feature = if task.starts_with('S') {

@@ -74,6 +74,10 @@
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST`"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/cite.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/side.rs",
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first"
     },
@@ -164,6 +168,8 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/order.rs",
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/cite.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/delta_reads.rs",
     "rust/gate/crates/rustc/src/rustc/side.rs",
     "rust/gate/crates/rustc/src/rustc/tests/built_first.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
@@ -210,6 +216,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S2225"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2288"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -394,6 +404,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S2225"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S2288"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -664,6 +678,14 @@
     {
       "file": "rust/gate/crates/measure/src/preflight/tests.rs",
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/cite.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/delta_reads.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/side.rs",

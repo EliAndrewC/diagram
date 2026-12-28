@@ -9,6 +9,7 @@
 // PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
 // PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -58,6 +59,51 @@ pub fn of_dir(d: &Path) -> Vec<Listed> {
 #[must_use]
 pub fn once_of(d: &Path) -> Rc<Vec<Listed>> {
     l7r_os::held::made("task files", d, || read_dir(d))
+}
+
+// For a call that holds its reads and asks of the standalone tasks `ids` alone, `d` their home: [`once_of`] gives it those, each task
+// whose id their texts hold, and each that those texts' hold in turn, and no other is read. A reader that counts or lists every task
+// is not for such a call.
+pub fn hold_named(d: &Path, ids: &[&str]) {
+    let _ = l7r_os::held::made("task files", d, || named_from(&place_of(d).0, ids));
+}
+
+// How far [`hold_named`] follows the ids: those asked, those they name, and those these name (GUESS).
+// PROCESS: NONE - a reader's bound, no process decision lies behind it.
+const FOLLOWED: usize = 3;
+
+// The files [`hold_named`] holds, of the tree at `root`.
+fn named_from(root: &Path, ids: &[&str]) -> Vec<Listed> {
+    let mut asked: BTreeSet<String> = ids.iter().map(|id| (*id).to_owned()).collect();
+    let mut found: BTreeMap<String, Listed> = BTreeMap::new();
+    for _ in 0..FOLLOWED {
+        let mut named = BTreeSet::new();
+        for id in asked {
+            for folder in [Folder::Open, Folder::Closed] {
+                let path = format!(
+                    "{}/{}/standalone-tasks/{id}.md",
+                    lookup::SPECS,
+                    folder.name()
+                );
+                let Ok(text) = std::fs::read_to_string(root.join(&path)) else {
+                    continue;
+                };
+                named.extend(standalone_ids(&text).map(str::to_owned));
+                let task = super::task_file::read(&format!("{id}.md"), &text);
+                let open = folder == Folder::Open;
+                found.insert(id.clone(), Listed { path, open, task });
+            }
+        }
+        named.retain(|id| !found.contains_key(id));
+        asked = named;
+    }
+    in_order(found.into_values().collect())
+}
+
+// Each word of `text` in a standalone task's form, `S12` or `S12a`.
+fn standalone_ids(text: &str) -> impl Iterator<Item = &str> {
+    text.split(|c: char| !c.is_ascii_alphanumeric())
+        .filter(|w| lookup::is_standalone(w))
 }
 
 // The task files [`of_dir`] gives, read from disk.

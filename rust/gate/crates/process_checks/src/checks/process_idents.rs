@@ -175,9 +175,10 @@ pub fn refs_reached(root: &Path, base: &str) -> Result<bool, String> {
 
 // The paths `root` changes against `base`, a renamed file's two among them, and its untracked files; then those of them added or deleted.
 fn changed_since(root: &Path, base: &str) -> Result<(Vec<String>, Vec<String>), String> {
-    let diff = git_lines(root, &["diff", "--name-status", "--no-renames", base])?;
+    let diff = git_said(root, &["diff", "-z", "--name-status", "--no-renames", base])?;
     let (mut changed, mut placed) = (Vec::new(), Vec::new());
-    for (status, path) in diff.iter().filter_map(|l| l.split_once('\t')) {
+    let mut words = diff.split('\0');
+    while let (Some(status), Some(path)) = (words.next(), words.next()) {
         changed.push(path.to_owned());
         if matches!(status, "A" | "D") {
             placed.push(path.to_owned());
@@ -189,20 +190,17 @@ fn changed_since(root: &Path, base: &str) -> Result<(Vec<String>, Vec<String>), 
     Ok((changed, placed))
 }
 
-// `git <args>` in `root`, its output's lines; a failure is the error, git's own words in it.
-fn git_lines(root: &Path, args: &[&str]) -> Result<Vec<String>, String> {
+// What `git <args>` prints in `root`; a failure is the error, git's own words in it.
+fn git_said(root: &Path, args: &[&str]) -> Result<String, String> {
+    #[cfg(test)]
+    asked("diff");
     let out = l7r_os::spawn::output(Command::new("git").current_dir(root).args(args))
         .map_err(|e| format!("git {}: {e}", args.join(" ")))?;
     if !out.status.success() {
         let why = String::from_utf8_lossy(&out.stderr);
         return Err(format!("git {}: {}", args.join(" "), why.trim()));
     }
-    let text = String::from_utf8_lossy(&out.stdout);
-    Ok(text
-        .lines()
-        .filter(|l| !l.is_empty())
-        .map(str::to_owned)
-        .collect())
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 // `--refresh-work BASE [ROOT]`: [`refresh_since`]'s lists, each file written said as a [`WRITTEN`] line. A hand-in whose work changes
@@ -259,7 +257,14 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
     };
     let mut problems = Vec::new();
     // read once here: the new-layout idents' references read the same citations
-    let mut cited = cite::read(root);
+    let mut cited = match change.and_then(|files| refs::citers(root, files, own)) {
+        Some(files) => cite::in_files(root, &files),
+        None => {
+            #[cfg(test)]
+            asked("citations");
+            cite::read(root)
+        }
+    };
     let idents = ident::read(root, &cited, reach, &mut problems);
     let checklists = checklist::judge(root, &mut problems);
     cited.extend(checklists.cited);
@@ -308,16 +313,16 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
     capture::check(root, change, &mut problems);
     // the idents whose stated values are held to the code: a changed file's setting against every ident's, an ident's own where it is asked
     let stated = |n: &&String| only.is_none_or(|o| o.name == n.as_str());
-    let found = match (only.filter(|o| !o.settings), change) {
-        (Some(o), _) => settings::named_by(root, o.name),
+    let (found, whole) = match (only.filter(|o| !o.settings), change) {
+        (Some(o), _) => (settings::named_by(root, o.name), false),
         (None, Some(files)) => {
             let asked = |n: &&String| own.is_none_or(|own| own.contains(*n));
             let reached: Vec<&String> = idents.keys().filter(asked).collect();
             settings::for_delta(root, files, &reached)
         }
-        (None, None) => settings::read(root),
+        (None, None) => (settings::read(root), true),
     };
-    if only.is_none_or(|o| o.settings) {
+    if whole {
         settings::judge(root, &found, &mut problems);
     }
     settings::values(
@@ -441,28 +446,35 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 // The references are judged over the files the change can move and no others (`Scan::read`), and an ident's own files, references and
 // tests only where the change reaches that ident (`refs::judged`): a builder waits on this at every check. The settings are
 // read so too (`settings::for_delta`). What stands elsewhere is therefore not counted.
+//
+// The change is asked of git once, one status and one diff, and handed to every reader below, its base named for those that ask.
 fn delta(root: &Path) -> Outcome {
-    let files = super::delta_files(root);
     let base = super::delta_base(root);
-    let (changed, placed) = match changed_since(root, &base) {
-        Ok(both) => both,
-        Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
-    };
+    match changed_since(root, &base) {
+        Ok((changed, placed)) => {
+            l7r_gate_core::delta_base::with(&base, || delta_of(root, &base, &changed, &placed))
+        }
+        Err(e) => Outcome::refuse(format!("check-process-idents: {e}\n")),
+    }
+}
+
+// [`delta`], of the files `changed` against `base`, `placed` those of them added or deleted.
+fn delta_of(root: &Path, base: &str, changed: &[String], placed: &[String]) -> Outcome {
     // written before anything is judged, so that every reader below meets the file as it now stands
-    let bared = match own_rules::settle(root, &changed) {
+    let bared = match own_rules::settle(root, changed) {
         Ok(done) => done,
         Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
     };
-    let verdict = specs_alone::judged(root, &base).unwrap_or_else(|| {
+    let verdict = specs_alone::judged(root, changed, placed).unwrap_or_else(|| {
         let today = l7r_gate_core::record::bundle::today();
-        let own = refs::judged(root, &changed, &placed);
-        judge_for(root, &today, None, Reach::Change(&changed, own.as_ref()))
+        let own = refs::judged(root, changed, placed);
+        judge_for(root, &today, None, Reach::Change(changed, own.as_ref()))
     });
-    let exits = exits::changed(root);
+    let exits = exits::changed(root, base, changed);
     let bare = exits::bare(root, &exits);
-    let tests = l7r_gate_comments::test_files::of(root, &files);
+    let tests = l7r_gate_comments::test_files::of(root, changed);
     let stated = format::rule("tested_behaviors_stated");
-    let own = refs::moved(root, &verdict.unwritten, &changed);
+    let own = refs::moved(root, &verdict.unwritten, changed);
     let wrote = match refs::settle(root, own.clone()) {
         Ok(done) => done,
         Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
@@ -472,7 +484,7 @@ fn delta(root: &Path) -> Outcome {
         !written
     });
     let mut mine: Vec<&String> = left
-        .filter(|p| named(p, &files) || (p.contains(&stated) && named(p, &tests)))
+        .filter(|p| named(p, changed) || (p.contains(&stated) && named(p, &tests)))
         .collect();
     mine.extend(&bare);
     let wrote: String = bared
@@ -482,13 +494,13 @@ fn delta(root: &Path) -> Outcome {
         .collect();
     let counts = format!(
         "in the delta's {} file(s); what stands elsewhere is the landing's",
-        files.len()
+        changed.len()
     );
     if mine.is_empty() {
         return Outcome::out(format!(
             "{wrote}check-process-idents: no problem {counts}\n{}{}",
-            exits::notice(root, &exits),
-            foretold::notice(root)
+            exits::notice(root, changed, &exits),
+            foretold::notice(root, changed)
         ));
     }
     let mut refused: Vec<String> = mine
@@ -646,7 +658,8 @@ fn judged(root: &Path, owed_flag: bool) -> Outcome {
     } else {
         l7r_base::untracked::held(|| {
             l7r_gate_core::delta_base::named(root)
-                .and_then(|base| specs_alone::judged(root, &base))
+                .and_then(|base| changed_since(root, &base).ok())
+                .and_then(|(changed, placed)| specs_alone::judged(root, &changed, &placed))
                 .unwrap_or_else(|| judge(root, &today, None))
         })
     };

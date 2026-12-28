@@ -217,3 +217,15 @@
   the machine stood still.
 - **Rejected**: a kept reading: it wants a key and a place for what is now read in under two seconds.
 - **Reopens**: picks of 13 crates or more at 5 s or above in the mean of a week.
+
+## A change asked of git once, and only its own files read (2026-12-28, S2288)
+
+- **Weighed**: a further attempt after S156, S2077 and S2202, not enough because other: S156 cut the search for the lists alone, S2077
+  made the patterns cheaper, and S2202, timed at a quiet hour, left the readings that cost little then. Every reader of the check asked the
+  tree for itself, as the whole-tree form must. The change handed to them all, against an index of what each file cites (S1111).
+- **Taken**: the first, `builder_checks_cheap_first` served and unchanged: one status and one diff, and the files of the change with those the
+  touched decisions' lists hold. A decision come or gone, a history that lost a task, or an uncited setting still has every file read.
+- **Measurements**: old and new built alike and unoptimized, six runs each by turns (2026-12-28): comments in seven files, a median of 9.7
+  processor seconds to 1.8; a change of 17 files, 19.4 to 7.4. The optimized build that runs after landing was not timed.
+- **Rejected**: the index, here: S1111 holds it, for what is left.
+- **Reopens**: a problem of a builder's own files first named at promotion, or a median of 1 processor second or above in a week's lines.

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_os::tempdir::TempDir;
 
-use super::super::exits::{changed, owed};
+use super::super::exits::{owed, work};
 use super::super::DIR;
 use super::layouts::new_ident;
 use super::{cite, ident, run, GOOD};
@@ -31,7 +31,7 @@ fn at_base(tag: &str, files: &[(&str, &str)]) -> TempDir {
 
 // The places of the exits the tree changes.
 fn places(root: &Path) -> Vec<String> {
-    changed(root).into_iter().map(|e| e.at).collect()
+    work(root).0.into_iter().map(|e| e.at).collect()
 }
 
 fn rust(words: &str, body: &str) -> String {
@@ -420,7 +420,7 @@ fn a_shell_exit_is_governed_by_the_comments_above_its_condition() {
     based(&root);
     put(&root, "scripts/a.sh", &text("z &&", "a &&\n    c &&"));
     let idents = |root: &Path| -> Vec<String> {
-        let all = changed(root).into_iter();
+        let all = work(root).0.into_iter();
         all.flat_map(|e| e.idents.into_keys()).collect()
     };
     assert_eq!(idents(&root), ["NEW_RULE"]);

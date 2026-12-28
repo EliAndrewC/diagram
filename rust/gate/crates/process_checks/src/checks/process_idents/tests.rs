@@ -587,7 +587,7 @@ mod view;
 // A tree git cannot be run in is the error, its command named.
 #[test]
 fn a_git_that_cannot_start_is_said() {
-    let why = super::git_lines(Path::new("/no/such/tree"), &["status"]).unwrap_err();
+    let why = super::git_said(Path::new("/no/such/tree"), &["status"]).unwrap_err();
     assert!(why.starts_with("git status: "), "{why}");
 }
 

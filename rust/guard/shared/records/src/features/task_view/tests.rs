@@ -368,3 +368,33 @@ fn every_task_s_text_lists_the_task_files_once() {
     assert!(text.contains(LINE) && text.contains(CLOSED_LINE), "{text}");
     assert_eq!(l7r_os::held::makes()["task files"], 1);
 }
+
+// Catches a task that a held one names by a deferral read as gone, or a call that asks of one task reading every one there is.
+#[test]
+fn a_call_that_asks_of_a_few_standalone_tasks_holds_those_and_the_ones_they_name() {
+    let t = TempDir::new("task-view-named");
+    let put = |folder: &str, id: &str, words: &str| {
+        let dir = t.path().join("specs").join(folder).join("standalone-tasks");
+        std::fs::create_dir_all(&dir).unwrap();
+        let text = format!("---\nid: {id}\ntitle: t\ntype: Tool\n---\n\n{words}\n");
+        std::fs::write(dir.join(format!("{id}.md")), text).unwrap();
+    };
+    put("open", "S1", "Filed as S10; lands before S2, S404.");
+    put("open", "S10", "after S3");
+    put("closed", "S2", "none");
+    put("closed", "S3", "after S4");
+    put("open", "S4", "too far");
+    put("open", "S5", "unnamed");
+    let home = t.path().join("specs/open/standalone-tasks");
+    let ids = || -> Vec<(String, bool)> {
+        let files = of_dir(&home);
+        files.iter().map(|f| (f.id().to_owned(), f.open)).collect()
+    };
+    let held = l7r_os::held::held(|| {
+        hold_named(&home, &["S1"]);
+        ids()
+    });
+    let want = [("S1", true), ("S2", false), ("S3", false), ("S10", true)];
+    assert_eq!(held, want.map(|(id, open)| (id.to_owned(), open)));
+    assert_eq!(ids().len(), 6);
+}

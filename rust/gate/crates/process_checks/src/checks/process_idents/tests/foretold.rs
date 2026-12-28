@@ -83,3 +83,46 @@ fn the_checks_tell_what_the_hand_in_would_refuse_of_the_held_task() {
         "{out}"
     );
 }
+
+// Catches every standalone task read to tell one of them what its hand-in would refuse, or that task told nothing.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
+#[test]
+fn a_standalone_task_is_told_from_its_own_file_and_those_it_names() {
+    let root = world("foretold-alone", "serves NEW_RULE.bites");
+    let tier = "{\"review-tier\": {\"state\": \"builder\"}}";
+    l7r_os::testkit::knobs::write(&root, tier);
+    put(
+        &root,
+        "docs/process/approach-checklist.md",
+        "## A. The approach\n\n1. **The goal.** x\n",
+    );
+    let home = "specs/open/standalone-tasks";
+    let task = |id: &str, more: &str| {
+        let text = format!("---\nid: {id}\ntitle: a slow check\ntype: Tool\nrule: serves NEW_RULE.bites\n---\n{more}");
+        put(&root, &format!("{home}/{id}.md"), &text);
+    };
+    task(
+        "S7",
+        "\n### S7 (a slow check)\n\n- **Approach**: it asks once.\n",
+    );
+    task("S8", "");
+    commit(&root);
+    based(&root);
+    put(&root, CODE, &"fn f() {}\n".repeat(12));
+    let tree = l7r_text::builder_pool::Tree {
+        tree: root.to_path_buf(),
+        feature: "standalone".to_owned(),
+        tasks: vec!["S7".to_owned()],
+        since: String::new(),
+    };
+    let common = l7r_text::layout::common_dir(&root).unwrap();
+    l7r_text::builder_pool::write(&common, &[tree]).unwrap();
+    let out = super::run(&root, &["--delta"]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    for wants in [
+        "S7 is a change to our process by its field `rule`",
+        "S7 has no `### S7 Approach` block",
+    ] {
+        assert!(out.stdout.contains(wants), "{wants}: {}", out.stdout);
+    }
+}

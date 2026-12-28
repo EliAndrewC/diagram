@@ -39,7 +39,8 @@ mod kept;
 mod refresh;
 use refresh::listed_in;
 pub(super) use refresh::{
-    judged, moved, placed_named, reached, refresh, regenerate, settle, shared, since, stands,
+    citers, judged, moved, placed_named, reached, refresh, regenerate, settle, shared, since,
+    stands,
 };
 
 // The generated file's name in an ident's directory.
@@ -137,11 +138,17 @@ impl<'a> Scan<'a> {
         #[cfg(test)]
         super::asked("grep");
         let known: BTreeSet<&str> = names.iter().copied().collect();
+        // a stored list leaves out its ident's own files
+        let own = |f: &str| {
+            let rest = f.strip_prefix(DIR).and_then(|r| r.strip_prefix('/'));
+            rest.and_then(|r| r.split_once('/'))
+                .is_some_and(|(name, _)| known.contains(name))
+        };
         let files: Vec<String> = self
             .files
             .iter()
             .filter(|f| !f.starts_with(SPECS))
-            .filter(|f| within.is_none_or(|w| f.starts_with(DIR) || w.contains(*f)))
+            .filter(|f| within.is_none_or(|w| own(f) || w.contains(*f)))
             .cloned()
             .collect();
         let found = each(&files, |file| naming(&root.join(file), &known));
@@ -255,7 +262,8 @@ fn paths_of(files: &[String]) -> BTreeSet<String> {
     };
     for file in files.iter().flat_map(named) {
         let mut at = file.as_str();
-        while let Some((dir, _)) = at.rsplit_once('/') {
+        // one that stands already stands with those over it
+        while let Some((dir, _)) = at.rsplit_once('/').filter(|(d, _)| !paths.contains(*d)) {
             paths.insert(dir.to_owned());
             at = dir;
         }

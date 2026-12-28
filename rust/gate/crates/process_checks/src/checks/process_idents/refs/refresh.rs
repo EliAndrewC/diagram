@@ -105,6 +105,19 @@ pub(super) fn listed_in(
     Some(files)
 }
 
+// The files whose citations a judgment of `change` needs, `own` the idents it reaches: its own, and those the stored lists of those idents
+// hold. None, for every file of the tree, where `own` is, or where a reached name has no list: a decision new or taken away, whose citers
+// no list tells.
+pub(in super::super) fn citers(
+    root: &Path,
+    change: &[String],
+    own: Option<&BTreeSet<String>>,
+) -> Option<Vec<String>> {
+    let form = |n: &&str| crate::checks::process_coverage::ledger::ident_form(n);
+    let names: Vec<&str> = own?.iter().map(String::as_str).filter(form).collect();
+    Some(listed_in(root, &names, change)?.into_iter().collect())
+}
+
 // Those of `unwritten`, idents whose `refs.json` is not as it would be written, that `changed` touches: the rest stood so without it.
 pub(in super::super) fn moved(
     root: &Path,
@@ -182,11 +195,13 @@ pub(in super::super) fn judged(
     // a directory that holds other files stood before the change and stands after it: were it read here, one new file under `rust/`
     // would have nearly every ident judged
     let mut paths = paths_of(placed);
-    let new: BTreeSet<&String> = placed.iter().collect();
-    let mut all = l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default();
-    all.retain(|f| !new.contains(f));
-    for standing in paths_of(&all) {
-        paths.remove(&standing);
+    if !placed.is_empty() {
+        let new: BTreeSet<&String> = placed.iter().collect();
+        let mut all = l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default();
+        all.retain(|f| !new.contains(f));
+        for standing in paths_of(&all) {
+            paths.remove(&standing);
+        }
     }
     let mut out: BTreeSet<String> = touched_by(root, changed, &paths).into_iter().collect();
     out.extend(changed.iter().filter_map(|f| {
@@ -245,6 +260,12 @@ pub(in super::super) fn placed_named(root: &Path, placed: &[String]) -> bool {
 
 // Whether `name`'s own files name one of `paths`.
 fn names_one(root: &Path, name: &str, paths: &BTreeSet<String>) -> bool {
+    // most changes add and delete no file, and there are thousands of these to read
+    if paths.is_empty() {
+        return false;
+    }
+    #[cfg(test)]
+    super::super::asked("own files");
     let own = place(name);
     own_files(&root.join(&own)).iter().any(|f| {
         let text = std::fs::read_to_string(f).unwrap_or_default();

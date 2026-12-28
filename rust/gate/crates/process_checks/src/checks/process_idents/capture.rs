@@ -16,10 +16,13 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_plan::plan::rule::{self, Said, Way};
+use l7r_records::features::lookup::holder_of;
+use l7r_records::features::task_file::{self, Listed};
 use l7r_records::features::{rulings, task_view};
 use l7r_text::names::STANDALONE;
 
-use super::{format, refs, review, DIR};
+use super::{format, review, DIR};
+use crate::checks::delta_base;
 
 pub(super) use l7r_gate_plan::plan::histories::{
     ids, last_id, md_files, number, HistoryRow, Number,
@@ -120,28 +123,74 @@ fn list_files(root: &Path, dir: &str) -> Vec<String> {
     out
 }
 
-// Whether a problem of `dir`'s task lines can name one of `delta`'s files: each names its task file and its ident, so it is one of the
-// directory's own files, or any file of an ident. The standalone tasks stand in more than one folder, so any file under `specs/`
-// asks for theirs.
-fn reached(delta: &[String], feature: &str, dir: &str) -> bool {
-    let under = |f: &str, dir: &str| f.strip_prefix(dir).is_some_and(|r| r.starts_with('/'));
-    delta.iter().any(|f| {
-        under(f, DIR) || under(f, dir) || feature == STANDALONE && f.starts_with(refs::SPECS)
+// The task files of the feature directory `dir` among `delta`, each with its text as [`task_files`] gives it; a file of another kind, one
+// that is gone and a malformed one hold no line.
+fn changed_files(root: &Path, dir: &str, delta: &[String]) -> Vec<(String, String)> {
+    let lists = list_files(root, dir);
+    let own = delta
+        .iter()
+        .filter(|f| holder_of(f).as_deref() == Some(dir));
+    own.filter_map(|file| {
+        let text = std::fs::read_to_string(root.join(file)).ok()?;
+        if lists.contains(file) {
+            return Some((file.clone(), l7r_records::features::tasks::listed_in(&text)));
+        }
+        let task = task_file::read(file.rsplit('/').next()?, &text).ok()?;
+        // a finished one stands in a folder `closed`, a standalone task's outside `dir`
+        let open = file
+            .strip_prefix(dir)
+            .is_some_and(|rest| !rest.starts_with("/tasks/closed/"));
+        let line = task_view::line(&Listed {
+            path: file.clone(),
+            open,
+            task: Ok(task),
+        });
+        Some((file.clone(), line))
+    })
+    .collect()
+}
+
+// Whether `delta` can turn a task line of a file it does not hold red: it makes an ident of the new layout, or takes a task's id out of an
+// ident's history. An entry added, which most work on a rule brings, cannot.
+fn unnamed(root: &Path, delta: &[String]) -> bool {
+    let of_ident = |f: &String| {
+        let (name, file) = f.strip_prefix(DIR)?.strip_prefix('/')?.split_once('/')?;
+        let read = super::history::holds(Path::new(file)) || LAYOUT.contains(&file);
+        read.then(|| (f.clone(), name.to_owned(), file.to_owned()))
+    };
+    let files: Vec<(String, String, String)> = delta.iter().filter_map(of_ident).collect();
+    let base = delta_base(root);
+    let asks: Vec<String> = files.iter().map(|(f, ..)| format!("{base}:{f}")).collect();
+    let was = l7r_gate_core::record::repo::cat_blobs(root, &asks);
+    files.iter().zip(was).any(|((_, name, file), was)| {
+        if LAYOUT.contains(&file.as_str()) {
+            return was.is_empty() || file == OLD;
+        }
+        let now = ids(&super::history::text(&root.join(DIR).join(name)));
+        ids(&was).iter().any(|id| !now.contains(id))
     })
 }
 
+// An old-layout ident's one file, and it with those that [`review::new_layout`] tells the new layout by.
+const OLD: &str = "decision.md";
+const LAYOUT: [&str; 3] = ["CLAUDE.md", "why.md", OLD];
+
 // `history_on_change`: each ticked, marked task line whose task the marked ident's history.md does not name. With `delta`, the files a
-// builder's work changes, only the task lines a problem of theirs could name: every feature's took a third of a builder's check, and
-// each builder waits on it several times a task.
+// change is made of, only the lines it can have turned red: those of its own task files, but every feature's where [`unnamed`]. All of
+// them are over a hundred megabytes, and each builder waits on this several times a task.
 pub(super) fn check(root: &Path, delta: Option<&[String]>, problems: &mut Vec<String>) {
+    let delta = delta.filter(|d| !unnamed(root, d));
     let mut histories: BTreeMap<String, Option<Vec<HistoryRow>>> = BTreeMap::new();
     for (feature, dir) in features(root) {
-        if delta.is_some_and(|d| !reached(d, &feature, &dir)) {
-            continue;
-        }
-        #[cfg(test)]
-        super::asked("task lines");
-        for (file, text) in task_files(root, &dir) {
+        let files: Box<dyn Iterator<Item = (String, String)>> = match delta {
+            Some(delta) => Box::new(changed_files(root, &dir, delta).into_iter()),
+            None => {
+                #[cfg(test)]
+                super::asked("task lines");
+                Box::new(task_files(root, &dir))
+            }
+        };
+        for (file, text) in files {
             if !text.contains("changes ") && !text.contains("[rule: ") {
                 continue;
             }
