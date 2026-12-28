@@ -11,6 +11,7 @@
 #   the check is not counted (S1971).
 # And its order (497 T36): the checks that compile nothing first, all of them, and any red there ends it before a build.
 # And the arbiter's and the record's recipes (511 T76): each asked of develop's shared tools, but the judges case 10 names.
+# And the own build a caller asks for (S1921): handed on by those recipes, which name no kept build then.
 # Run: tests/hooks/test-makefile-layout.sh   (exit 0 = all green)
 #
 # The world is the new shape: a main checkout $M (holding a .clones/ directory, as /diagram does while its live entries wait for
@@ -24,7 +25,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_c
 SRC="$HERE/../.."
 PASS=0; FAIL=0
 T=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$T"' EXIT
-unset GIT_DIR GIT_WORK_TREE DIAGRAM_ALLOW_MAIN L7R_GATE_STALE_OK L7R_GATE_TOOLS SET REASON L7R_LAST_RUN
+unset GIT_DIR GIT_WORK_TREE DIAGRAM_ALLOW_MAIN L7R_GATE_STALE_OK L7R_GATE_TOOLS L7R_GATE_OWN_BUILD SET REASON L7R_LAST_RUN
 PATH=$(printf %s "$PATH" | tr : "\n" | grep -v "/scripts/gates/last-run$" | paste -sd:)  # a wrapped call's own make shim answered 16 cases here
 export GIT_CONFIG_NOSYSTEM=1
 ok() { if eval "$2"; then echo "  ok      $1"; PASS=$((PASS+1)); else echo "  FAIL    $1"; echo "          rc=$RC out: $OUT"; FAIL=$((FAIL+1)); fi; }
@@ -43,7 +44,7 @@ if [ "\$1" = layout ]; then
   exit 0
 fi
 [ "\$1 \${2:-}" = "measure gatecost" ] || case \$1 in log | measure) exit 0 ;; esac
-echo "\$0\${L7R_GATE_TOOLS:+ TOOLS=\$L7R_GATE_TOOLS} STALE_OK=\${L7R_GATE_STALE_OK:-} \$*" >> "$T/calls"
+echo "\$0\${L7R_GATE_TOOLS:+ TOOLS=\$L7R_GATE_TOOLS} STALE_OK=\${L7R_GATE_STALE_OK:-}\${L7R_GATE_OWN_BUILD:+ OWN=\$L7R_GATE_OWN_BUILD} \$*" >> "$T/calls"
 EOF
 chmod +x "$M/scripts/gates/l7r-gate.sh"
 printf '.worktrees/\n.clones/\n' > "$M/.git/info/exclude"
@@ -115,6 +116,18 @@ unbuilt "research-claims claim 0060" research-claim Q=0060 FEATURE=1
 built='arbiter gate-held|record (check |\$\(if \$\(CHECK\),check|sources mark-filled|money-|source-tags-contract)|research-claims move'
 OUT=$(grep -nE 'l7r-gate\.sh"? (arbiter|record|research-[a-z]+) ' <(makefile_text "$SRC") | grep -vF '$(UNBUILT)' | grep -vE "l7r-gate\\.sh\"? ($built)")
 RC=0; ok "no other arbiter or record recipe runs a tree's own build" '[ -z "$OUT" ]'
+
+echo "case: the own build a caller asks for is not withheld by a recipe that runs develop's tools (S1921: make agent-sync read a moved page at its old path)"
+# Would catch UNBUILT naming the kept build beside L7R_GATE_OWN_BUILD: the launcher takes the kept one of the two.
+# Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built.
+answer 0; run "$C" agent-sync
+ok "agent-sync, nothing asked: develop's tools" '[ "$RC" = 0 ] && [ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh TOOLS=1 STALE_OK=1 reviews agent-sync" ]'
+L7R_GATE_OWN_BUILD='' run "$C" agent-sync
+ok "...the setting there but empty: the same" '[ "$RC" = 0 ] && [ "$(sort -u "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh TOOLS=1 STALE_OK=1 reviews agent-sync" ]'
+for how in "agent-sync|reviews agent-sync" "footnote-census|record footnote-census"; do
+  answer 0; L7R_GATE_OWN_BUILD=1 run "$C" "${how%%|*}"
+  ok "${how%%|*}, the own build asked: left to the launcher" '[ "$RC" = 0 ] && case $(cat "$T/calls" 2>/dev/null) in "$C/scripts/gates/l7r-gate.sh STALE_OK= OWN=1 ${how#*|}"*) true ;; *) false ;; esac'
+done
 
 echo "case: a name nobody gave reads as empty (530 T23: make's own AS=as went to make note-mark, which refused every mark)"
 # Asserts REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store.

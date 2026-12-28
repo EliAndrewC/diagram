@@ -419,8 +419,8 @@ for k in b1 b12 tool-rule; do
   mkdir -p "$TMP/as/.worktrees/$k" "$TMP/as/.git/worktrees/$k"; echo "gitdir: $TMP/as/.git/worktrees/$k" > "$TMP/as/.worktrees/$k/.git"
   is "$k is a tree work is done in" yes "$(builder "$TMP/as/.worktrees/$k")"
 done
-roles=$(sed -n 's/^pub const ROLES: .*= \[\(.*\)\];/\1/p' "$ROOT/rust/guard/shared/text/src/builder_pool.rs" | tr -d '",' | sed 's/COORDINATOR/coordinator/; s/CHECK/check/')
-is "the roles are read from the pool's own list" 6 "$(wc -w <<< "$roles")"
+roles=$(sed -n '/^pub const ROLES: /,/\];/p' "$ROOT/rust/guard/shared/text/src/builder_pool.rs" | tr '\n' ' ' | sed 's/.*= \[//; s/\];.*//; s/COORDINATOR/coordinator/; s/CHECK_DEVELOP/check-develop/; s/CHECK/check/' | tr -d '",')
+is "the roles are read from the pool's own list, on one line or several" 7 "$(wc -w <<< "$roles")"
 for k in $roles pages2; do
   mkdir -p "$TMP/as/.worktrees/$k" "$TMP/as/.git/worktrees/$k"; echo "gitdir: $TMP/as/.git/worktrees/$k" > "$TMP/as/.worktrees/$k/.git"
   is "$k, a role's tree, is no builder's" no "$(builder "$TMP/as/.worktrees/$k")"
@@ -488,6 +488,8 @@ is "its kept answer pins no build (tools_prune keeps .tools-same.* alone)" "" "$
 is "print-fresh, after a kept answer: the tree's own build, which a suite tests" "$TMP/b1-target/cheap/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
 btree; edit crates/lane/lib.rs
 is "L7R_GATE_OWN_BUILD=1: the tree's own" "cheap plan decide" "$(L7R_GATE_OWN_BUILD=1 lgate plan decide)"
+# why UNBUILT in the project's make file names no kept build beside the setting (S1921); a runner's calls stay develop's whatever is exported
+is "...beside a runner's setting: develop's" "develop v32 l7r-gate plan decide" "$(L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1 L7R_GATE_OWN_BUILD=1 lgate plan decide)"
 for v in lane task-add builder-next queue tick land; do
   btree; edit crates/lane/lib.rs
   label="a lane edit, $v, which runs lane code: the kept build, said" kept_said v32 "$v"

@@ -86,7 +86,11 @@ SCRATCH_TREES = "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" -
 # 18 to 22 minutes each. Left on the tree's own build: tick and the checks (they judge), docs, process-refs and the claims writers (a
 # check compares what they write).
 # test-makefile-layout.sh case 10 holds every arbiter and record recipe to it but the ones it names: a judge, or a writer of a file a check compares.
-UNBUILT = L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1
+# A CALLER THAT ASKS FOR THE TREE'S OWN BUILD (`L7R_GATE_OWN_BUILD=1`) has no other named here (S1921): the launcher takes develop's copy
+# where both are set, so a task that moved a page and the program's path to it could run no such recipe on its own code. The launcher
+# still passes the setting over where the task changed no tool.
+# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
+UNBUILT = $(if $(L7R_GATE_OWN_BUILD),,L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1)
 # A STEP TIMED INTO ITS PHASE LINE (feature 451 T153; the GM 2026-11-22: "we want everything measured so we know where our time goes"):
 # $(call TIMED,<src>,<step>,<command>) runs the command, then hands its span and exit to the one Phase writer, and exits as it did
 # (its lines feed the task time breakdown, make task-time, 451 T243)

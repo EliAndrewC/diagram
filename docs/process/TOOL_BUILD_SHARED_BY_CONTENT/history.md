@@ -180,3 +180,12 @@
 - **Weighed**: the session woken to find the cause and file it, as it was 5 times in the week to 2026-12-26, or the task filed at once.
 - **Taken**: `unchanged_tool_not_built`: the task is filed with the builds named, since to find the cause is the task's own work.
 - **Reopens**: such builds going on for days while their task stands open.
+
+## A make command gives way to the own build asked (2026-12-28, S1921)
+
+- **Weighed**: the setting that names develop's tools left out by the make commands where the caller asks for the tree's own build, or the
+  launcher taking the own build of the two. On 2026-12-26 503 T80, which had changed the program behind `make agent-sync`, got develop's
+  copy with the setting and without.
+- **Rejected**: the launcher: a lane runner's calls and the hand-in carry the same setting and are to compile nothing whatever is exported.
+- **Taken**: `unchanged_tool_not_built`, unchanged: the command names no copy, and the launcher rules on the own build as on any call.
+- **Reopens**: an own build so made for a task that changed no tool.

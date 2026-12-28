@@ -585,7 +585,7 @@ tools_builder_tree() {
   local at
   tools_common_of "$1"; at=${TOOLS_COMMON%/.git}/.worktrees
   if [ -n "$TOOLS_COMMON" ] && [ "${1%/*}" = "$at" ]; then
-    case ${1##*/} in coordinator|land|check|review|tooling|pages|pages[0-9]*) ;; *) return 0 ;; esac
+    case ${1##*/} in coordinator|land|check|check-develop|review|tooling|pages|pages[0-9]*) ;; *) return 0 ;; esac
   fi
   case $(git -C "$1" symbolic-ref -q --short HEAD 2>/dev/null) in task/*) return 0 ;; esac
   return 1
