@@ -162,6 +162,10 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/rule.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
     },
@@ -410,6 +414,7 @@
     "rust/gate/crates/plan/src/plan/questions/answers/change/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/change.rs",
     "rust/gate/crates/plan/src/plan/questions/change/tests.rs",
+    "rust/gate/crates/plan/src/plan/record.rs",
     "rust/gate/crates/plan/src/plan/rule.rs",
     "rust/gate/crates/plan/src/plan/rule/tests.rs",
     "rust/gate/crates/plan/src/plan/rule_first.rs",
@@ -480,27 +485,11 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S1175"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S1218"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S1401"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S1811"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S1836"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -512,23 +501,11 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S1972"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2010"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2030"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2037"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2042"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -548,23 +525,11 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2212"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2227"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2228"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2229"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2260"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -577,10 +542,6 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2304"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2308"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -612,51 +573,11 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2535"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2544"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2550"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2561"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2565"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2568"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2583"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S2587"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "529 T01"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "529 T03"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "529 T05"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "529 T08"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -995,6 +916,142 @@
       "name": "529 T17"
     },
     {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/results.md"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S144"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S1175"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S1218"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S1907"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S1919"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S1972"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2030"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2037"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2042"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2095"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2117"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2212"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2228"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2260"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2308"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2535"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2550"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2561"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2565"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2568"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2583"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2586"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "S2587"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "451 T308"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "489 T90"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "529 T01"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "529 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "529 T08"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "529 T12"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/06.md",
+      "name": "529 T18"
+    },
+    {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "docs/process"
     },
@@ -1261,6 +1318,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S2550"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2586"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
@@ -1561,6 +1622,90 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2565-blocks/saved.py",
       "name": "S2544"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/count.py",
+      "name": "S2117"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/count.py",
+      "name": "S2586"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S1267"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S1455"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S1486"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S1536"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S1877"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S1948"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S1950"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S2056"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S2081"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S2099"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S2103"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S2117"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S2220"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S2311"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S2312"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S2366"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S2583"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "S2586"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/results.md",
+      "name": "532 T01"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2587-looks-let-off/count.py",
@@ -3095,6 +3240,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/change/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule.rs",

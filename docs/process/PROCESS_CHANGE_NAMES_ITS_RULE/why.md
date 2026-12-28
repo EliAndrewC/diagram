@@ -56,7 +56,10 @@ it is. "No rule" is judged there as in a plan, for a false one is the easiest wa
 which can change nothing of our process, is asked nothing.
 An attempt left out is still added, since the next one to mend the trouble needs it, but a second review of an answer that asks nothing more
 of the work only read that a name was there, which a tool can see. What is given up is that nobody judges the words added. So the rest of the
-answers must stand as they were judged, and a reviewer in doubt whether an attempt asks more says that it does.
+answers must stand as they were judged, and a reviewer in doubt whether an attempt asks more says that it does. An answer whose words alone are
+wrong is settled in the same way, on the GM's word: more than half of the blocked plan reviews refused nothing but answers. An answer can be
+wrong because the work is, or its figure, so only the reviewer, who knows which, may say that no more is asked. One builder who thinks the
+verdict wrong would otherwise pass by writing so, hence `disputed:`.
 
 `hand_fix_asked_too`: repeats are as often made in haste by hand. The scripts that ask for a hand fix's answers are the coordinating
 session's own, outside the repository; `hand_fix_answers_kept` is the command for them to ask by. The answers are kept by commit and outside

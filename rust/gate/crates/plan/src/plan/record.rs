@@ -181,13 +181,17 @@ pub(super) fn record_task(
             "declined: only the `{REVIEWER}` subagent records a decision preflight (AS={REVIEWER})"
         )));
     }
-    left_out_said(review)?;
+    let plan = super::once::text(&spec_dir.join("plan.md"));
+    if let Some(section) = task_sections(&plan).get(task) {
+        more_said(review, section)?;
+    }
     task_judged(spec_dir, task, review, declared, when)
 }
 
-// A verdict that blocks for an attempt left out says whether it asks more of the work.
-fn left_out_said(review: &Value) -> Result<(), Stop> {
-    rule_first::alone::named::fault(review).map_or(Ok(()), refused)
+// A verdict on `text` that blocks says of each decision it refuses whether that asks more of the work.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review
+fn more_said(review: &Value, text: &str) -> Result<(), Stop> {
+    rule_first::alone::named::fault(review, text).map_or(Ok(()), refused)
 }
 
 // `review`, a BLOCKED plan review of `task` that its answers settled, recorded CLEAR by `by`, no reviewer: a section's, or its blocks'.
@@ -504,8 +508,11 @@ pub(super) fn record_blocks(
             "declined: only the `{REVIEWER}` subagent records a plan review (AS={REVIEWER})"
         )));
     }
-    left_out_said(review)?;
     let named = review.get("blocks").and_then(Value::as_object);
+    let own = |k: &str| named.is_some_and(|n| n.contains_key(k));
+    let all = blocks(&super::once::text(&spec_dir.join("plan.md"))).into_iter();
+    let judged: String = all.filter(|(k, ..)| own(k)).map(|(_, b, _)| b).collect();
+    more_said(review, &judged)?;
     let keys = named.into_iter().flatten();
     let found = found(spec_dir, review, keys.map(|(k, _)| k.as_str()))?;
     let mut review = review.clone();

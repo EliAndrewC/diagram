@@ -539,6 +539,12 @@ fn headed(line: &str) -> bool {
         && (line.contains("(docs/process/question-lists/") || line.contains(CHANGE.page))
 }
 
+// The list whose block `line` heads, None where it heads none.
+pub(super) fn list_of(line: &str) -> Option<&str> {
+    let (_, rest) = line.split_once(" Questions: ").filter(|_| headed(line))?;
+    rest.split_once(',').map(|(of, _)| of.trim())
+}
+
 // Is `block` one of `task`'s lists as it was filed: no place filled, and nothing written beside them?
 pub(super) fn filed(block: &str, task: &str) -> bool {
     let places = [

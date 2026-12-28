@@ -9,6 +9,13 @@
   `REVIEW_OWED_ON_OCCASION`: when a map's review is due. `GM_ESCALATIONS_FILTERED`: its `answered_question_cut` cuts any answered question, and needs no second rule.
 - **Reopens**: a review ended by the bars whose sort of work then shows a serious fault in 5% of what landed.
 
+## A plan review that blocks for answers alone has no later round (2026-12-28, S2586)
+
+- **Weighed**: a further attempt after S2117, not enough because the rule was too loose: it spoke of left-out attempts alone.
+- **Taken**: the same writer in `reviewer_records`, for any answer to a question list whose words the reviewer says are all that is wrong; the GM said
+  yes on 2026-12-28 to S2583's first proposal. Why, and what is given up: the history of `PROCESS_CHANGE_NAMES_ITS_RULE`, the same task.
+- **Reopens**: a section cleared so whose text changed in more than those answers.
+
 ## What each type of task should get in reviews: put to the GM as four changes (2026-12-28, S2583)
 
 - **Weighed**: the reviews that each type and sort of task gets, by their price beside the building's and by what 80 of them, read by hand, changed.

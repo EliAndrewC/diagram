@@ -34,7 +34,7 @@ fn section(dir: &Path) -> String {
 }
 
 fn block(id: &str, left: &Value) -> Value {
-    json!({"id": id, "summary": "s", "class": "narrowing", "ruling": "NOT LEGITIMATE", "why": "w", "left_out": left})
+    json!({"id": id, "summary": "s", "class": "narrowing", "ruling": "NOT LEGITIMATE", "why": "w", "asks_more": true, "left_out": left})
 }
 
 // The verdict of `decisions` on the answers as they stand, recorded.
@@ -120,7 +120,7 @@ fn naming_attempts_that_ask_nothing_more_settles_the_block() {
     assert_eq!(settle(&dir, "T01", &text), Ok(None));
     assert!(owed(&dir, "T01", Some(&text), &[]).is_some());
     let (_, last) = bundled(&root, &dir, &text);
-    assert!(last.contains("The verdict: CLEAR.\n\nIt was BLOCKED for the attempts below alone"));
+    assert!(last.contains("The verdict: CLEAR.\n\nIt was BLOCKED for its answers alone, as below"));
 }
 
 // Would catch the rule cleared unread where a reviewer must judge: an attempt that asks more of the work, a block for anything else beside
@@ -323,4 +323,157 @@ fn both_verbs_settle_a_plan_review() {
     plan_files(&dir, &whole("after S3, S12 and 400 T02", "the wake goes"));
     let done = decide();
     assert!(done.stdout.contains("T01 is CLEAR"), "{}", done.stderr);
+}
+
+// A decision refused for the words of `answers` alone.
+fn worded(id: &str, answers: &[&str]) -> Value {
+    let mut d = block(id, &json!(null));
+    d["asks_more"] = json!(false);
+    d["answers"] = json!(answers);
+    d
+}
+
+// [`whole`] with a list on the lane answered beside it, and the same list copied there for another task.
+fn with_lane(two: &str, note: &str, lane: &str) -> String {
+    let list = |whose: &str, a: &str| {
+        format!("\n### T01 Questions: Lane, changed (docs/process/question-lists/lane.md){whose}\n\n1. **q**\n   - **Answer**: {a}\n2. **q**\n   - **Answer**: the runner\n")
+    };
+    whole(two, note) + &list("", lane) + &list(", for T07", "its own")
+}
+
+// Would catch a second plan review sent for answers whose words alone were wrong, once they are mended; the section cleared with one of them
+// as it was, or respelled alone; and its end told as a reviewer's.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
+#[test]
+fn a_block_for_answers_alone_is_settled_once_they_change() {
+    let refused = json!([
+        worded("Lane 1", &["Lane 1"]),
+        worded("Process change 4", &["Process change 4"]),
+        block("Attempts", &two_left()),
+    ]);
+    for by_blocks in [true, false] {
+        let (_root, dir) = world();
+        plan_files(&dir, &with_lane("after S3", "a", "it waits on nothing"));
+        plan_judged(&dir, by_blocks, &refused);
+        let settled = || settle_plan(&dir, "T01", &section(&dir));
+        let why = settled().unwrap_err();
+        assert!(why.contains("S12 (2026-12-01), F400.T02, with why"));
+        assert!(why.contains("Mend as the verdict says: Lane 1, Process change 4."));
+        let two = "after S3, S12 and 400 T02";
+        plan_files(&dir, &with_lane(two, "a", "It waits, on nothing."));
+        let why = settled().unwrap_err();
+        assert!(why.contains("Lane 1, Process change 4.") && !why.contains("Name in answer 2"));
+        let mended = with_lane(two, "a", "it waits on the runner's own tick");
+        plan_files(&dir, &mended);
+        assert!(settled().unwrap_err().contains("says: Process change 4."));
+        plan_files(&dir, &mended.replace("`make x`: 1", "`make x`: 9 a day"));
+        let done = settled().unwrap().unwrap();
+        assert!(done.contains("T01 is CLEAR"));
+        assert!(done.contains("F400.T02; Lane 1, Process change 4 changed"));
+        let kept = review_record::value(&dir).unwrap();
+        let of = &kept["blocks"]["### T01 Quieter"];
+        assert_eq!(
+            (&of["verdict"], &of["declared"]),
+            (&json!("CLEAR"), &json!("make decide"))
+        );
+        assert_eq!(settled(), Ok(None));
+    }
+}
+
+// Would catch a section cleared unread where a reviewer must judge: a refused decision that asks more of the work, an answer disputed or taken
+// out, and any change but to the answers named - another answer, the same number of another list or of its copy, a decision, or the rule on
+// the task's line.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
+#[test]
+fn a_change_beside_the_answers_named_is_judged() {
+    let (_root, dir) = world();
+    let now = |text: &str| {
+        plan_files(&dir, text);
+        settle_plan(&dir, "T01", &section(&dir))
+    };
+    let was = with_lane("after S3", "a", "nothing");
+    let mended = with_lane("after S3", "a", "the runner's tick");
+    let judged = |decisions: &Value| {
+        plan_files(&dir, &was);
+        plan_judged(&dir, true, decisions);
+    };
+    judged(&json!([
+        worded("Lane 1", &["Lane 1"]),
+        block("D1", &json!(null))
+    ]));
+    assert_eq!(now(&mended), Ok(None));
+    judged(&json!([worded("Lane 1", &["Lane 1"])]));
+    let taken_out = mended.split("\n### T01 Questions: Lane").next().unwrap();
+    for text in [
+        &with_lane("after S3", "a", "disputed: the verdict misread it"),
+        taken_out,
+        &with_lane("after S3", "b", "the runner's tick"),
+        &with_lane("after S3, S12", "a", "the runner's tick"),
+        &mended.replace("`make x`: 1", "`make x`: 9"),
+        &mended.replace("S3: a bug", "S3: too loose"),
+        &mended.replace("its own", "its other"),
+        &mended.replace("Answer**: the runner\n", "Answer**: the watchdog\n"),
+    ] {
+        assert_eq!(now(text), Ok(None), "{text}");
+    }
+    let line = LINE.replace("changes A.one", "serves A.two");
+    task_files(&dir, &format!("# Tasks\n\n{line}"));
+    assert_eq!(now(&mended), Ok(None));
+    task_files(&dir, &format!("# Tasks\n\n{LINE}"));
+    assert!(now(&mended).unwrap().is_some());
+}
+
+// Would catch a rule judged alone sent to a second reviewer for the words of a reason, or cleared with the answer as it was.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
+#[test]
+fn a_reason_in_a_rule_judged_alone_is_settled_too() {
+    let (_root, dir) = after(&[worded("Reasons", &["Process change 3"])]);
+    let two = "after S3, none else";
+    let why = settle(&dir, "T01", &section(&dir)).unwrap_err();
+    assert!(why.contains("says: Process change 3."));
+    assert_eq!(now(&dir, two, "too loose", "`make y`: 2"), Ok(None));
+    let done = now(&dir, two, "not recorded, by its entry", "`make x`: 1");
+    assert!(done.unwrap().unwrap().contains("Process change 3 changed"));
+}
+
+// Would catch a refused decision that does not say whether it asks more of the work, or names no answer that is there; and a reviewer not told
+// of the form.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
+#[test]
+fn a_refused_decision_says_whether_it_asks_more() {
+    let (root, dir) = world();
+    plan_files(&dir, &with_lane("after S3", "a", "nothing"));
+    let mut silent = worded("Lane 1", &["Lane 1"]);
+    silent.as_object_mut().unwrap().remove("asks_more");
+    for bad in [
+        silent,
+        worded("Lane 1", &[]),
+        worded("Lane 1", &["Lane"]),
+        worded("Lane 1", &["Lane 0"]),
+        worded("Lane 9", &["Lane 9"]),
+        worded("Hook 1", &["Lane 1", "Hook 1"]),
+    ] {
+        let sha = digest(section(&dir).as_bytes());
+        let v = json!({"section_sha256": sha, "process_rule": row(), "decisions": [bad]});
+        let said = record_task(&dir, "T01", &v, WHO, None);
+        assert!(matches!(said, Err(Stop::Refused(w)) if w.contains(super::MORE)));
+    }
+    let (manifest, _) = bundled(&root, &dir, &section(&dir));
+    assert!(manifest.contains(super::MORE));
+    // a list of another task's, and one of this task's that was not judged
+    let other = "\n### T02 Roof\n\n**D2 - a roof.** z\n\n### T02 Questions: Hook, a new hook (docs/process/question-lists/hooks.md)\n\n1. **q**\n   - **Answer**: x\n";
+    plan_files(&dir, &(with_lane("after S3", "a", "nothing") + other));
+    let hook = json!([worded("Hook 1", &["Hook 1"])]);
+    let sha = digest(section(&dir).as_bytes());
+    let v = json!({"section_sha256": sha, "process_rule": row(), "decisions": hook});
+    assert!(record_task(&dir, "T01", &v, WHO, None).is_err());
+    let text = whole_plan(&dir);
+    let mut own = blocks(&text)
+        .into_iter()
+        .filter(|b| b.0 == "### T01 Quieter");
+    let (key, body, _) = own.next().unwrap();
+    let mut named = json!({});
+    named[key] = json!(block_digest(&body));
+    let v = json!({"blocks": named, "process_rule": row(), "decisions": [worded("Lane 1", &["Lane 1"])]});
+    assert!(record_blocks(&dir, &v, WHO, None).is_err());
 }

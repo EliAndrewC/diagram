@@ -119,7 +119,7 @@ fn verdict(dir: &Path, ruling: &str) -> Value {
         LINE.trim_end(),
         section.get("T01").map_or("", String::as_str),
     );
-    json!({"answers_sha256": sha, "process_rule": row(), "decisions": [{"id": "Process rule", "summary": "s", "class": "narrowing", "ruling": ruling, "why": "w"}]})
+    json!({"answers_sha256": sha, "process_rule": row(), "decisions": [{"id": "Process rule", "summary": "s", "class": "narrowing", "ruling": ruling, "why": "w", "asks_more": true}]})
 }
 
 // Would catch a verdict that settles nothing, a BLOCKED one that lets the work by, one that stands for answers changed since, one with no

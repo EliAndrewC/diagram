@@ -1,11 +1,13 @@
-// AN EARLIER ATTEMPT LEFT OUT OF THE ANSWERS, SETTLED BY NAMING IT. Where all that a verdict blocked on is earlier attempts left out, each of
-// which, as the reviewer says of it (`left_out`, [`fault`]), asks nothing more of the work, `make decide` clears the rule itself once
-// answer 2 names them, and no reviewer runs again.
+// A BLOCK FOR ANSWERS ALONE, SETTLED BY MENDING THEM. Where all that a verdict blocked on is earlier attempts left out, or answers to a question
+// list, and as the reviewer says of each ([`fault`]) none asks anything more of the work, `make decide` clears the rule or the section itself
+// once answer 2 names those attempts and each of those answers has changed, and no reviewer runs again.
 //
 // WHY: of the 13 blocks of the first twenty process changes 11 were for a left-out attempt, and none asked for a change to the code
-// (2026-12-27, 529 T08). WHAT IS GIVEN UP, on the GM's word of that day: nobody judges the words added.
-// So nothing else may change with them: the rule, the rest of a section whose plan was reviewed, and every other answer but the third, which
-// holds the reasons, stand as they were judged ([`mended`]). A rule judged alone is settled by [`settle`], a plan review by [`settle_plan`].
+// (2026-12-27, 529 T08); of 95 blocked plan reviews of 2026-12-28, 54 refused nothing but answers (S2583). WHAT IS GIVEN UP, on the GM's word
+// of each day: nobody judges the words written.
+// So nothing else may change with them: the rule, the rest of a section whose plan was reviewed, and every answer not named, but the third
+// where an attempt was left out, which holds the reasons, stand as they were judged ([`mended`]). A rule judged alone is settled by
+// [`settle`], a plan review by [`settle_plan`].
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -13,17 +15,18 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::review_record::{self, RULES};
+use l7r_records::features::review_record::{self, RULES, RULE_ROUNDS};
 use serde_json::{json, Value};
 
 use super::super::super::history::History;
 use super::super::super::lint::task_line::line_of;
+use super::super::super::questions::list_of;
 use super::super::super::record::{settled, starting_record, store, Stop};
 use super::super::super::rule;
-use super::super::super::sections::{block_digest, blocks, digest, re, strip_archive};
+use super::super::super::sections::{block_digest, blocks, digest, re, strip_archive, typo_only};
 use super::super::super::status::text_of;
 use super::super::super::{once, today};
-use super::super::{rounds, split, FOUND};
+use super::super::{rounds, FOUND};
 use super::{answers_sha, last};
 
 // The criterion's id of a block for an attempt left out.
@@ -33,6 +36,12 @@ pub(in crate::plan) const LEFT_OUT: &str = "left_out";
 // The form of it, as the MANIFEST and a refusal give it.
 pub(in crate::plan) const FORM: &str =
     "\"left_out\": [{\"attempt\": \"<its task, or its date>\", \"asks_more\": <true or false>}]";
+// What a verdict must say of every other decision it refuses, as each MANIFEST and a refusal give it.
+pub(in crate::plan) const MORE: &str = "`\"asks_more\": true` where something must change in what is built or decided, or in a figure that the work reports or rests on, where another rule must be named, or where something must be looked into before that can be said, and wherever what must change is no answer to a question list; `\"asks_more\": false, \"answers\": [\"Hook 3\"]` where the answers named, each by its list and number, are all that must be put right or filled in";
+// The list of the six questions on a process change.
+const CHANGE: &str = "Process change";
+// The word by which an answer disputes its verdict.
+const DISPUTED: &str = "disputed:";
 // Who cleared a rule so settled.
 const SETTLER: &str = "make decide";
 // The words that say of an entry that it is no earlier attempt at this trouble.
@@ -79,23 +88,31 @@ fn as_attempts(answer: &str) -> String {
     own.join("\n")
 }
 
-// The answers on a process change in `section`, each under its question's number, its spaces made one; what stands under no question is 0's.
-fn answers(section: &str) -> BTreeMap<usize, String> {
-    let mut out: BTreeMap<usize, String> = BTreeMap::new();
-    let mut n = 0;
-    for line in split(&strip_archive(section)).1.lines() {
+// An answer's place: its list, and its question's number. What stands under no question is a list's 0, and what stands in no list is ""'s.
+type Place = (String, usize);
+
+// What `section` says at each place, its spaces made one. A list's second block, copied there for another task, is a list of its own.
+fn answers(section: &str) -> BTreeMap<Place, String> {
+    let mut out: BTreeMap<Place, String> = BTreeMap::new();
+    let mut at: Place = (String::new(), 0);
+    for line in strip_archive(section).lines() {
         let opened = ITEM.captures(line).ok().flatten();
-        if let Some(found) = opened.and_then(|c| c[1].parse().ok()) {
-            n = found;
-        } else if line.starts_with('#') || line.starts_with("**") {
-            n = 0;
+        if line.starts_with('#') {
+            at = (list_of(line).unwrap_or_default().to_owned(), 0);
+            while !at.0.is_empty() && out.contains_key(&at) {
+                at.0 += " again";
+            }
+        } else if let Some(found) = opened.and_then(|c| c[1].parse().ok()) {
+            at.1 = if at.0.is_empty() { 0 } else { found };
+        } else if line.starts_with("**") {
+            at.1 = 0;
         }
         let words = line.split_whitespace().collect::<Vec<_>>().join(" ");
         if !words.is_empty() {
-            *out.entry(n).or_default() += &format!("{words}\n");
+            *out.entry(at.clone()).or_default() += &format!("{words}\n");
         }
     }
-    for (_, text) in out.iter_mut().filter(|(n, _)| **n != 0) {
+    for (_, text) in out.iter_mut().filter(|((_, n), _)| *n != 0) {
         *text = text.split_once(ANSWER).unwrap_or(("", text)).1.to_owned();
     }
     out
@@ -117,35 +134,99 @@ fn left_out(decision: &Value) -> Option<Vec<(&str, bool)>> {
     rows.iter().map(one).collect()
 }
 
-// What is wrong with `review`: it blocks for an attempt left out and does not say of each whether it asks more.
-pub(in crate::plan) fn fault(review: &Value) -> Option<String> {
-    let mut own = against(review).filter(|d| d["id"] == ATTEMPTS);
-    own.any(|d| left_out(d).is_none()).then(|| format!("the decision `{ATTEMPTS}` must say of each attempt left out whether it asks more of the work, a change to what is built or decided and not to the answers alone: add {FORM} to it, each attempt by its task (`S1509`, `529 T05`), or its date if it has none"))
+// The answers that `decision` says are all that must change, by their places; None where it asks more of the work, or does not say so whole.
+fn worded(decision: &Value) -> Option<Vec<Place>> {
+    let rows = decision["answers"].as_array().filter(|r| !r.is_empty())?;
+    let one = |r: &Value| {
+        let (list, n) = r.as_str()?.rsplit_once(' ')?;
+        Some((list.to_owned(), n.parse().ok().filter(|n| *n > 0)?))
+    };
+    let all: Option<Vec<Place>> = rows.iter().map(one).collect();
+    all.filter(|_| decision["asks_more"] == false)
 }
 
-// The attempts that `verdict` blocked for, where they are all it blocked for and none asks more of the work.
-fn only_names(verdict: &Value) -> Option<Vec<&str>> {
-    let mut out = Vec::new();
-    for decision in against(verdict) {
-        let rows = left_out(decision).filter(|_| decision["id"] == ATTEMPTS)?;
-        if rows.iter().any(|(_, more)| *more) {
-            return None;
+// What a bundle's MANIFEST asks of each decision its reviewer refuses, by which the block may be settled with no second review.
+pub(in crate::plan) fn asked() -> String {
+    format!("Each one ruled NOT LEGITIMATE, but `{ATTEMPTS}`, says whether it asks more of the work, or the verdict is refused: {MORE}. Where\nnone asks more, `{SETTLER}` clears the block once those answers have changed, and no reviewer reads the new words: in doubt, `true`.")
+}
+
+// What is wrong with `review` of a plan that says `text`: it blocks for an attempt left out and does not say of each whether it asks more, or
+// for something else and does not say so of that, or names an answer that is not there.
+pub(in crate::plan) fn fault(review: &Value, text: &str) -> Option<String> {
+    let there = answers(text);
+    for decision in against(review) {
+        if decision["id"] == ATTEMPTS {
+            if left_out(decision).is_none() {
+                return Some(format!("the decision `{ATTEMPTS}` must say of each attempt left out whether it asks more of the work, a change to what is built or decided and not to the answers alone: add {FORM} to it, each attempt by its task (`S1509`, `529 T05`), or its date if it has none"));
+            }
+        } else if decision["asks_more"] != true
+            && !worded(decision).is_some_and(|all| all.iter().all(|p| there.contains_key(p)))
+        {
+            let id = text_of(decision, "id").unwrap_or("?");
+            return Some(format!("the decision `{id}` is NOT LEGITIMATE and must say whether it asks more of the work: {MORE}. A name there is a list's as its heading has it, and a question it holds"));
         }
-        out.extend(rows.iter().map(|(attempt, _)| *attempt));
     }
-    (!out.is_empty()).then_some(out)
+    None
+}
+
+// What a verdict that blocked for answers alone wants of them.
+struct Wanted<'v> {
+    // the attempts to be named
+    names: Vec<&'v str>,
+    // the answers to be changed
+    places: Vec<Place>,
+}
+
+impl Wanted<'_> {
+    // What was done, once it was.
+    fn told(&self) -> String {
+        let mut all = Vec::new();
+        if !self.names.is_empty() {
+            all.push(format!("answer 2 now names {}", self.names.join(", ")));
+        }
+        if !self.places.is_empty() {
+            all.push(format!("{} changed", listed(&self.places)));
+        }
+        all.join("; ")
+    }
+}
+
+fn listed(places: &[Place]) -> String {
+    let all: Vec<String> = places.iter().map(|(l, n)| format!("{l} {n}")).collect();
+    all.join(", ")
+}
+
+// What `verdict` blocked for, where that is answers alone and none asks more of the work.
+fn wanted(verdict: &Value) -> Option<Wanted<'_>> {
+    let (mut names, mut places) = (Vec::new(), Vec::new());
+    for decision in against(verdict) {
+        if decision["id"] == ATTEMPTS {
+            let rows = left_out(decision).filter(|r| r.iter().all(|(_, more)| !more))?;
+            names.extend(rows.iter().map(|(attempt, _)| *attempt));
+        } else {
+            places.extend(worded(decision)?);
+        }
+    }
+    places.sort();
+    places.dedup();
+    (!names.is_empty() || !places.is_empty()).then_some(Wanted { names, places })
 }
 
 // Whether all that `verdict` blocked for is a name that the answers lack, which asks nothing more of the work.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look
 #[must_use]
 pub fn names_alone(verdict: &Value) -> bool {
-    only_names(verdict).is_some()
+    wanted(verdict).is_some_and(|w| w.places.is_empty())
 }
 
-// Do the answers `now` say what `was` said, but for the second and the third, which name what they named, in the second as earlier attempts too?
-fn else_as_judged(was: &BTreeMap<usize, String>, now: &BTreeMap<usize, String>) -> bool {
-    let of = |all: &BTreeMap<usize, String>, n| all.get(&n).cloned().unwrap_or_default();
+// Does `now` say what `was` said, but for the answers that `wanted` names? Where it wants attempts named, the second and the third on a
+// process change may change too, and name what they named, in the second as earlier attempts still.
+fn else_as_judged(
+    wanted: &Wanted<'_>,
+    was: &BTreeMap<Place, String>,
+    now: &BTreeMap<Place, String>,
+) -> bool {
+    let of = |all: &BTreeMap<Place, String>, at| all.get(at).cloned().unwrap_or_default();
     let told = |text: &str| {
         let mut out = all(&NAME, text);
         out.extend(all(&DAY, text));
@@ -153,49 +234,74 @@ fn else_as_judged(was: &BTreeMap<usize, String>, now: &BTreeMap<usize, String>) 
     };
     let kept = |was: &str, now: &str| told(was).is_subset(&told(now));
     let mut every = was.keys().chain(now.keys());
-    every.all(|&n| {
-        let (was, now) = (of(was, n), of(now, n));
-        match n {
-            2 => kept(&was, &now) && kept(&as_attempts(&was), &as_attempts(&now)),
-            3 => kept(&was, &now),
-            _ => was == now,
+    every.all(|at| {
+        let (was, now) = (of(was, at), of(now, at));
+        let named = wanted.places.contains(at);
+        let open = named || !wanted.names.is_empty();
+        match at.1 {
+            2 if at.0 == CHANGE && open => {
+                kept(&was, &now) && kept(&as_attempts(&was), &as_attempts(&now))
+            }
+            3 if at.0 == CHANGE && open => named || kept(&was, &now),
+            _ => named || was == now,
         }
     })
 }
 
-// Do the answers in `now` name each attempt that `verdict`, on the text `was`, blocked for? `Ok(Some)` holds those attempts where they do and
-// nothing else changed; `Ok(None)` is a reviewer's to judge.
+// Do the answers in `now` mend all that `verdict`, on the text `was`, blocked for? `Ok(Some)` says what was done where they do and nothing else
+// changed; `Ok(None)` is a reviewer's to judge. Of a rule judged `alone` the answers on a process change are all that is read.
 //
 // # Errors
-// The attempts not named yet.
-fn mended<'v>(
+// What is not mended yet.
+fn mended(
     task: &str,
-    verdict: &'v Value,
+    verdict: &Value,
     (was, now): (&str, &str),
-) -> Result<Option<Vec<&'v str>>, String> {
-    let Some(wanted) = only_names(verdict) else {
+    alone: bool,
+) -> Result<Option<String>, String> {
+    let Some(wanted) = wanted(verdict) else {
         return Ok(None);
     };
-    let (was, now) = (answers(was), answers(now));
-    // a text judged that holds no answer 2 has nowhere to name them
-    let (Some(second), true) = (now.get(&2), was.contains_key(&2)) else {
+    let (mut was, mut now) = (answers(was), answers(now));
+    if alone {
+        was.retain(|(list, _), _| list == CHANGE);
+        now.retain(|(list, _), _| list == CHANGE);
+    }
+    // a text judged that holds no such answer has nowhere to mend it
+    let second = (CHANGE.to_owned(), 2);
+    let needed = (!wanted.names.is_empty()).then_some(&second);
+    let mut needed = wanted.places.iter().chain(needed);
+    if !needed.all(|p| was.contains_key(p) && now.contains_key(p)) {
         return Ok(None);
-    };
+    }
+    let said = |p: &Place| now.get(p).map_or("", String::as_str);
+    if wanted.places.iter().any(|p| said(p).contains(DISPUTED)) {
+        return Ok(None);
+    }
     let lacks = |of: &str| -> Vec<&str> {
-        let all = wanted.iter().copied();
+        let all = wanted.names.iter().copied();
         all.filter(|a| !mentions(of, a)).collect()
     };
-    let missing = lacks(second);
+    let missing = lacks(said(&second));
+    let mut same = wanted.places.clone();
+    same.retain(|p| typo_only(&was[p], said(p)));
+    let mut owed = String::new();
     if !missing.is_empty() {
-        return Err(format!("{task} was judged BLOCKED only for earlier attempts left out, none of which asks more of the work. Name in answer 2, as earlier attempts, {}, with why each was not enough in answer 3, change nothing else, and run this again: the block is then clear, with no second review. One that is no earlier attempt: name it there after the words `{OTHER}:`, and a reviewer judges it", missing.join(", ")));
+        owed += &format!("Name in answer 2, as earlier attempts, {}, with why each was not enough in answer 3. One that is no earlier attempt: name it there after the words `{OTHER}:`, and a reviewer judges it. ", missing.join(", "));
     }
-    let whole = lacks(&as_attempts(second)).is_empty() && else_as_judged(&was, &now);
-    Ok(whole.then_some(wanted))
+    if !same.is_empty() {
+        owed += &format!("Mend as the verdict says: {}. One that is right as it stands: say why in it after the word `{DISPUTED}`, and a reviewer judges it. ", listed(&same));
+    }
+    if !owed.is_empty() {
+        return Err(format!("{task} was judged BLOCKED only for its answers, none of which asks more of the work. {owed}Change nothing else, and run this again: the block is then clear, with no second review"));
+    }
+    let whole = lacks(&as_attempts(said(&second))).is_empty();
+    Ok((whole && else_as_judged(&wanted, &was, &now)).then(|| wanted.told()))
 }
 
-// What is said of `task`, cleared once its answers named `attempts`.
-fn done(task: &str, attempts: &[&str]) -> String {
-    format!("{SETTLER}: {task} is CLEAR: its answers now name each earlier attempt it was blocked for ({}), and none asks more of the work, so no reviewer judges it again. A block changed beside it is still owed its own review (make plan-delta)\n", attempts.join(", "))
+// What is said of `task`, cleared once `mended`.
+fn done(task: &str, mended: &str) -> String {
+    format!("{SETTLER}: {task} is CLEAR: it was blocked for its answers alone, none of which asks more of the work, and they are mended ({mended}), so no reviewer judges it again. A block changed beside it is still owed its own review (make plan-delta)\n")
 }
 
 fn why_of(stop: Stop) -> String {
@@ -207,7 +313,7 @@ fn why_of(stop: Stop) -> String {
 // The rule of `task`, judged alone and last ruled BLOCKED, cleared with no review where its `section` mends that ([`mended`]): what to say of it.
 //
 // # Errors
-// The attempts that no answer names yet, or a record that cannot be written.
+// What the answers do not mend yet, or a record that cannot be written.
 pub(in crate::plan) fn settle(
     spec_dir: &Path,
     task: &str,
@@ -223,9 +329,9 @@ pub(in crate::plan) fn settle(
     };
     let sha = answers_sha(line, section);
     let was = text_of(judged, "section").unwrap_or_default();
-    let named = mended(task, judged, (was, section))?;
+    let done_so = mended(task, judged, (was, section), true)?;
     // the very answers that were judged: naming them is not what that verdict asks
-    let Some(named) = named.filter(|_| text_of(judged, "answers_sha256") != Some(&sha)) else {
+    let Some(done_so) = done_so.filter(|_| text_of(judged, "answers_sha256") != Some(&sha)) else {
         return Ok(None);
     };
     let (before, mut out) = starting_record(spec_dir);
@@ -242,13 +348,16 @@ pub(in crate::plan) fn settle(
     out[RULES][task] = row;
     rounds::cleared(&mut out, spec_dir, task, (SETTLER, &today()));
     store(spec_dir, &before, &out).map_err(why_of)?;
-    Ok(Some(done(task, &named)))
+    Ok(Some(done(task, &done_so)))
 }
 
-// `text` less its answers on a process change, its spaces made one.
-fn beside(text: &str) -> String {
-    let kept = split(&strip_archive(text)).0;
-    kept.split_whitespace().collect::<Vec<_>>().join(" ")
+// Does the line of `task` name the rule that its last verdict judged? One with no row kept of it is taken to.
+fn rule_stands(spec_dir: &Path, record: &Value, task: &str) -> bool {
+    let rows = record[RULE_ROUNDS].as_array().into_iter().flatten();
+    let last = rows.filter(|r| r["task"] == task).last();
+    let boxes = once::text(&spec_dir.join("tasks.md"));
+    let field = line_of(&boxes, task).and_then(rule::of_line);
+    last.is_none_or(|r| r["rule"] == field.unwrap_or_default())
 }
 
 // The last plan review of `section`, `task`'s own, where it ruled it BLOCKED: its row, the text it judged and that text as it stands now, and the
@@ -301,7 +410,7 @@ fn reviewed(
 // The plan review of `task`, whose last verdict is BLOCKED, cleared so: the rest of its `section` stands as it was judged too.
 //
 // # Errors
-// The attempts that no answer names yet, or a record that cannot be written.
+// What the answers do not mend yet, or a record that cannot be written.
 pub(in crate::plan) fn settle_plan(
     spec_dir: &Path,
     task: &str,
@@ -311,21 +420,20 @@ pub(in crate::plan) fn settle_plan(
     let Some((verdict, was, now, mut to)) = reviewed(spec_dir, &record, task, section) else {
         return Ok(None);
     };
-    let named = mended(task, &verdict, (&was, &now))?;
-    let same = beside(&was) == beside(&now);
-    let Some(named) = named.filter(|_| same && was != now) else {
+    let done_so = mended(task, &verdict, (&was, &now), false)?;
+    let stands = rule_stands(spec_dir, &record, task);
+    let Some(done_so) = done_so.filter(|_| stands && was != now) else {
         return Ok(None);
     };
-    let summary = format!("answer 2 now names {}", named.join(", "));
-    to["decisions"] = json!([{"id": ATTEMPTS, "summary": summary, "class": "within"}]);
+    to["decisions"] = json!([{"id": "Answers", "summary": done_so, "class": "within"}]);
     settled(spec_dir, task, &to, SETTLER).map_err(why_of)?;
-    Ok(Some(done(task, &named)))
+    Ok(Some(done(task, &done_so)))
 }
 
 // What the next reviewer is told of `verdict` where it was so settled; "" of any other.
 pub(super) fn told(verdict: &Value) -> &'static str {
     if verdict["declared"] == SETTLER {
-        "It was BLOCKED for the attempts below alone, and cleared by `make decide` once the answers named them: no reviewer read the words added.\n\n"
+        "It was BLOCKED for its answers alone, as below, and cleared by `make decide` once they were mended: no reviewer read the words written.\n\n"
     } else {
         ""
     }

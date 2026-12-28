@@ -224,15 +224,15 @@ pub(in crate::plan) fn record(
     declared: &str,
 ) -> Result<Value, Stop> {
     let (decisions, verdict) = ruled(review, declared)?;
-    if let Some(why) = named::fault(review) {
-        return Err(Stop::Refused(why));
-    }
     let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).unwrap_or_default().to_owned();
     let plan = super::super::once::text(&spec_dir.join("plan.md"));
     let section = super::super::sections::task_sections(&plan)
         .remove(task)
         .unwrap_or_default();
+    if let Some(why) = named::fault(review, &section) {
+        return Err(Stop::Refused(why));
+    }
     let sha = answers_sha(&line, &section);
     if text_of(review, "answers_sha256") != Some(&sha) {
         return Err(Stop::Refused(format!("answers_sha256 does not match {task}'s rule and answers - they changed while they were judged, or this is not the tree they were judged in")));

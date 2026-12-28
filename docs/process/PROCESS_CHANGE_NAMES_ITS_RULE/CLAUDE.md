@@ -67,10 +67,11 @@ A process change is any change to how our process behaves or what it asks: a rul
   checklist, a page of how the work is done. "No rule" said of such work is judged too.
   The first verdict names all that blocks. A later one is given it, with what it judged, and judges the answers to it alone, with no new
   search, unless a rule is named that it never met.
-  A verdict that blocks for an earlier attempt left out says of each whether it asks more of the work, or it is refused. Where that is all
-  it blocks for and none does, there is no later round: `make decide` clears the rule once answer 2 names each as an earlier attempt, and
-  refuses while one is not named. Any other change to the rule or the answers, but to answer 3, is judged as before. A plan review that blocks
-  for nothing else is settled so too, there or at `make plan-delta`, where the rest of the section stands as it was judged.
+  A verdict that blocks, a plan review's too, says of each decision it refuses, and of each earlier attempt left out, whether it asks more of
+  the work, or it is refused; where only the words of an answer to a question list are wrong it names that answer. Where nothing it blocks for
+  asks more, there is no later round: `make decide`, or `make plan-delta` for a plan review, clears it once answer 2 names each such attempt and
+  each answer named has changed by more than a typo, and refuses until then. An answer that says `disputed:`, and any other change to the rule,
+  the answers or the rest of the section, but to answer 3 where an attempt was left out, is judged as before.
 - `hand_fix_asked_too`: a fix made by hand answers the same six, as the tenth question of `docs/process/hand-edit-checklist.md`.
 - `hand_fix_answers_kept`: `make hand-fix COMMIT=<commit> ANSWERS=<file>` keeps the answers to that page by the commit, in
   `l7r-hand-fixes/` of the git common directory. `DO=bundle` prints the dispatch that judges the landed fix's rule, and the verdict is kept

@@ -21,6 +21,9 @@ rule`.
   step, checklist or reviewer, a new setting, or what a setting does). A new value for a setting is none, nor is a file split, nor a bug
   that bears on no rule.
 
+Each refused but `Attempts` says `asks_more` as the MANIFEST has it: `true` where another rule must be named, `false` where answers alone
+must be put right.
+
 **One verdict names all of it.** Rule on every entry `open-last.md` prints under TO READ FIRST, and where you ask for another rule, run its
 history and name its attempts too. What stands in no card or history, a commit or an audit's page alone, is noted and does not block.
 

@@ -15,7 +15,7 @@ pub(super) const TASKS: &str = "# Tasks\n\n- [ ] T01 plan review\n- [ ] T02 buil
 pub(super) const PLAN_TASKS: &str = "# plan\n\n**D1 - a decision.** Each tub by a door.\n\n## T05 the bath (amendment 1)\n\n- the bath 10 x 8 ft (GUESS)\n\n## T06 the wells\n\n- a well by the kitchen\n";
 
 pub(super) fn narrow_bad() -> Value {
-    json!({"id": "P1", "summary": "a cutoff", "class": "narrowing", "ruling": "NOT LEGITIMATE", "why": "w"})
+    json!({"id": "P1", "summary": "a cutoff", "class": "narrowing", "ruling": "NOT LEGITIMATE", "asks_more": true, "why": "w"})
 }
 
 pub(super) fn narrow_ok() -> Value {
