@@ -32,6 +32,8 @@ Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`
     `nothing`, neither good nor a miss, and is asked again at the next look; at the third it counts as one nobody could read. Those that
     nobody could read are one task together. The hand-in refuses a new one with no `no_command`, the reason why
     no command could print it: instead, name the command.
+  - Each figure counts what is so when the look is taken. One that counts what a saved reading or results file says, or runs a script whose
+    dates are fixed, gives the same number for ever: instead, name what is to be read again, or say that the dates are moved.
 - `time_judged_with_load`: a tool that prints or judges a clock time sets the machine's load beside it, from the sampler's lines: how much
   of the time work waited for a processor, the disk and memory, and the processors' mean speed, which is said and judges nothing. A figure
   of a `looks` trigger that is a clock time says `"clock": true`;

@@ -28,7 +28,7 @@
           "by_hand": "the session: own copies of a library never noted, by copies.py of measurements/2026-12-27/standalone-s2215-fill-short, 505 on 2026-12-27, to be under 50"
         },
         "unbroken": {
-          "by_hand": "the session: the slowest tenth of promotion's runs, by promotion.py of measurements/2026-12-27/standalone-s1811-share-served, no longer by a half than 10.5 minutes",
+          "by_hand": "the session: the slowest tenth of promotion's runs, by promotion.py of measurements/2026-12-27/standalone-s1811-share-served, the dates of its last line moved to the days looked at (as it stands it prints 2026-12-25 to 12-27 again), no longer by a half than 10.5 minutes",
           "ongoing": true
         },
         "used": {
@@ -58,7 +58,7 @@
       "rule": "unchanged_from_cache",
       "figures": {
         "works": {
-          "by_hand": "the session: libraries on develop missed in a day of builders' test builds, by e.py of measurements/2026-12-26/standalone-s2033-cache-misses, none of 161 on 2026-12-26"
+          "by_hand": "the session: libraries on develop missed in a day of builders' test builds, by ex.py, g.py and e.py of measurements/2026-12-26/standalone-s2033-cache-misses, their dates moved to the day looked at (as it stands ex.py takes the lines of 2026-12-26 alone), none of 161 on 2026-12-26"
         },
         "unbroken": {
           "by_hand": "the session: the minutes of promotion's slowest tenth, no longer by a half than the 13.6 of S1947's record"
@@ -74,7 +74,7 @@
       "rule": "unchanged_from_cache",
       "figures": {
         "works": {
-          "by_hand": "the session: libraries on develop missed in a day of builders' test builds, by e.py of measurements/2026-12-26/standalone-s2033-cache-misses, none of 161 on 2026-12-26"
+          "by_hand": "the session: libraries on develop missed in a day of builders' test builds, by ex.py, g.py and e.py of measurements/2026-12-26/standalone-s2033-cache-misses, their dates moved to the day looked at (as it stands ex.py takes the lines of 2026-12-26 alone), none of 161 on 2026-12-26"
         },
         "unbroken": {
           "by_hand": "the session: the free space of the disk that holds ~/.cache/l7r-sccache, 20 GB or more",

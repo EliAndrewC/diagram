@@ -193,3 +193,18 @@
   those nobody could read. `make process-looks COUNT=1` counts them as NOTHING.
 - **Rejected**: S1309's line alone put right: any floor meets a quiet time. The answer `early` widened: it is for a time the figure names.
 - **Reopens**: a figure settled as `nothing` though its occasion had come, or a miss filed for one that never came.
+
+## A look counts what is so when it is taken (2026-12-28, S2440, `process_change_looked_at`)
+
+- **Weighed**: a first attempt at this trouble. S2042 had an agent read the figures left to a person; six of them could only give an old number,
+  whoever read them. F503.T75's counted the findings of one saved reading, so its first look filed S2426 for faults S2193 had put right.
+- **Taken**: `process_change_looked_at` says that a figure counts what is so at the look, and question 4 of `docs/process/tooling-checklist.md`
+  asks it of whoever writes one. The six are mended: F503.T75's and S2193's count the guides as they stand; S2215's, S2033's, S2045's and
+  S1808's name scripts with fixed dates, and now say to move them.
+- **Rejected**: more of the 1,144 figures left to a person mended. Left as they are: those whose script is given its times, or reads all there is; S1309's, which
+  says to move its date; S2048's, whose `results.md` is named for its method (its second look counted 0, the file 6); 503 T71's, which holds
+  the folder as it stands against a sorted list. S2211's and S2208's scripts begin at a fixed day and have no end: they show a new
+  fault, among the days before the change too.
+- **Rejected**: a check that refuses a figure naming a saved file: most that name one name a list or a method, and a wrong refusal stops a hand-in.
+- **Rejected**: the scripts changed to take their dates: each is the record of how its own results were got.
+- **Reopens**: a miss filed over what an old file says, or a seventh such figure.

@@ -9,7 +9,8 @@
       "rule": "kept_where_needed",
       "figures": {
         "works": {
-          "by_hand": "the session: statements of the ten guides F503/sweep/moved.md lists that F503/readings/moved-1.md (F503.T76) finds the tree does not bear out, at least 6 on 2026-12-27 before it landed, above 2 is a miss (GUESS)",
+          "by_hand": "the session: statements that the tree does not bear out in the ten guides F503/sweep/moved.md lists, guides and tree both read on develop on the day of the look: the lines changed since the newest reading of them (F503/readings/moved-2.md, at df65bbf892, or a later one), and each path, target, name and count that a guide gives; what an older reading found counts only where it still stands. 6 findings, 4 of them untrue, at 1ab2868e66 on 2026-12-27; 0 on 2026-12-28; above 2 is a miss (GUESS)",
+          "no_command": "whether a sentence is true of the tree is read, not counted",
           "ongoing": true
         },
         "unbroken": {
@@ -26,7 +27,8 @@
       "rule": "kept_where_needed",
       "figures": {
         "works": {
-          "by_hand": "the session: statements of map-data/CLAUDE.md, .settings/CLAUDE.md and .tooling/logs/CLAUDE.md that F503/readings/moved-2.md (S2194) finds the tree does not bear out, 4 on 2026-12-27 before it landed, above 0 is a miss"
+          "by_hand": "the session: statements that the tree does not bear out in map-data/CLAUDE.md, .settings/CLAUDE.md and .tooling/logs/CLAUDE.md, read on develop on the day of the look as F503.T75's first figure says; 4 on 2026-12-27 before it landed, 0 on 2026-12-28, above 0 is a miss",
+          "no_command": "whether a sentence is true of the tree is read, not counted"
         },
         "unbroken": {
           "by_hand": "the session: git show origin/main:map-data/CLAUDE.md | wc -c, 14038 on 2026-12-27 before it landed, 13848 after, above 15500 is a miss (GUESS)"

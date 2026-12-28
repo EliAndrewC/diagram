@@ -57,6 +57,10 @@
     },
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+      "name": "S2440"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
       "name": "503 T04"
     },
     {
@@ -101,15 +105,7 @@
     },
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/ident.json",
-      "name": "S2194"
-    },
-    {
-      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/ident.json",
       "name": "503 T75"
-    },
-    {
-      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/ident.json",
-      "name": "503 T76"
     },
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/looks.jsonl",

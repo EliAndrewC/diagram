@@ -51,3 +51,11 @@
   Question 2 of `docs/process/question-lists/moves.md` now has the guides of the folder left and of the one gone to opened and put right.
 - **Rejected**: a check of a guide's words: RN-234 weighs whether one should stand.
 - **Reopens**: a statement of the three guides that S2194's reading finds untrue, or a guide left stale by a move that answered question 2.
+
+## The looks at those guides read them afresh (2026-12-28, S2440)
+
+- **Weighed**: a first attempt. The first figures of 503 T75 and S2193 counted what one saved reading says, so the one stayed at 4 with all put
+  right and the other could never leave 0.
+- **Taken**: both count what the guides say on the day of the look, from the newest reading on. No rule's words change. On 2026-12-28 the lines
+  changed since S2194's reading all hold.
+- **Reopens**: a look at these guides that gives the number of an old reading.

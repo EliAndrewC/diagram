@@ -18,7 +18,8 @@
     {
       "kind": "event",
       "case": "a decision found by hand to be out of date while no trigger of its own was due"
-    }
+    },
+    {"kind": "looks", "task": "S2440", "rule": "process_change_looked_at", "past_cases": "caught 6 of 6, stopped 0 of 1138", "figures": {"works": {"by_hand": "the session: figures of the looks triggers in docs/process/*/ident.json on develop that count what one saved reading or results file says, or name a script whose dates are fixed at both ends and do not say to move them; 6 of 1,144 left to a person before it landed, 0 after, above 0 is a miss", "no_command": "a file named for its method or its list is no fault, so each figure that names one is read"}, "unbroken": {"target": "process-looks COUNT=1", "figure": "UNREAD ([0-9]+)", "above": 20, "before": 14}, "used": {"by_hand": "the session: looks since the landing at the six figures S2440 mended (F503.T75, S2193, S2215, S2033, S2045, S1808) whose record in measurements/looks.jsonl says in `how` that the guides or the dates of the day were read; below 1 at the third look is a miss", "no_command": "what an agent says it read is a sentence in its record"}}}
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/process_checks/src/checks/process_idents/looks/clock.rs says which figures are clock times and what a look makes of one, and finished.rs refuses a hand-in whose trigger does not say; rust/guard/shared/lane_facts/src/machine_load.rs reads the load"},
