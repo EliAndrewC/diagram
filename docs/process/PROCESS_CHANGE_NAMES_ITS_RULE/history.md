@@ -1,3 +1,13 @@
+## A row that `make decide` cleared is not settled again (2026-12-28, S2639, `judged_without_a_plan_review`, `rule_judged_apart`)
+
+- **Weighed**: a further attempt after S2054 and S2026, not enough because other: they mended the digest of the answers. S2117 and S2586
+  brought this fault: the cleared row keeps the decisions that refused it, and
+  `make decide` run again compared the judged text with itself (S2605). **The cause**: the settling read a row's refusals without its verdict.
+- **Taken**: only a blocked row is settled. A second read's block of answers so cleared holds them, where it was passed over; a second read's
+  verdict says `"read": 2`, and is refused without `RULE=2`, which S2605 dropped.
+- **Rejected**: taking the refusing decisions out of the cleared row: the next reviewer is told of them.
+- **Reopens**: a task refused after `make decide` cleared it, its answers unchanged.
+
 ## A landed change's rule goes to the rule's judge, its sum to the plan's (2026-12-28, S2601, `hand_fix_judged_at_first_look`)
 
 - **Weighed**: a further attempt after S2592, not enough because other: it moved the rule's check before the hand-in to Sonnet and left the look

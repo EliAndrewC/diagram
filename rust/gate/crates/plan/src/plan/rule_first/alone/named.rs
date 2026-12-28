@@ -43,7 +43,7 @@ const CHANGE: &str = "Process change";
 // The word by which an answer disputes its verdict.
 const DISPUTED: &str = "disputed:";
 // Who cleared a rule so settled.
-const SETTLER: &str = "make decide";
+pub(super) const SETTLER: &str = "make decide";
 // The words that say of an entry that it is no earlier attempt at this trouble.
 const OTHER: &str = "another trouble";
 
@@ -323,7 +323,9 @@ pub(in crate::plan) fn settle(
     let line = line_of(&boxes, task).unwrap_or_default();
     let field = rule::of_line(line).unwrap_or_default();
     let record = review_record::value(spec_dir).unwrap_or_default();
-    let judged = standing(&record, task).filter(|l| text_of(l, "rule") == Some(field));
+    // a block alone is settled: a row once cleared so keeps the decisions that refused it
+    let judged = standing(&record, task)
+        .filter(|l| l["verdict"] == "BLOCKED" && text_of(l, "rule") == Some(field));
     let Some(judged) = judged else {
         return Ok(None);
     };

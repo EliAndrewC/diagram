@@ -209,12 +209,20 @@ fn cleared_in_plan(record: &Value, task: &str, sha: &str) -> bool {
 }
 
 // The verdict on the rule of `task` that `record` holds, whatever answers it judged: the first read's, with what the second blocked on the
-// same answers put to it. One that the round arbiter wrote, or that naming an attempt settled, ends both.
+// same answers put to it. One that the round arbiter wrote ends both. Where `make decide` cleared the first, what that one refused is mended,
+// and a second read's block of the mended answers stands alone.
 pub(super) fn standing(record: &Value, task: &str) -> Option<Value> {
     let mut row = record.get(RULES)?.get(task)?.clone();
     let second = &record[SECONDS][task];
-    let same = second["answers_sha256"] == row["answers_sha256"] && row["declared"] == RULE_CHECK;
-    if same && second["verdict"] == "BLOCKED" {
+    let same = second["answers_sha256"] == row["answers_sha256"];
+    let settled = row["declared"] == named::SETTLER;
+    if same && (settled || row["declared"] == RULE_CHECK) && second["verdict"] == "BLOCKED" {
+        if settled {
+            if let Some(all) = row["decisions"].as_array_mut() {
+                all.retain(|d| d["ruling"] != "NOT LEGITIMATE");
+            }
+            row["declared"] = json!(RULE_CHECK);
+        }
         let more = second["decisions"].as_array().into_iter().flatten();
         let more = more.filter(|d| d["ruling"] == "NOT LEGITIMATE").cloned();
         if let Some(all) = row["decisions"].as_array_mut() {
@@ -314,6 +322,9 @@ pub(in crate::plan) fn prompt(
     Ok(out.trim_end().to_owned())
 }
 
+// The field by which a second read's verdict says that it is one.
+const READ: &str = "read";
+
 // Which read of a rule: the agent's own, or the one that a change in five gets on Opus beside it.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(in crate::plan) enum Read {
@@ -331,17 +342,17 @@ fn dispatch(
 ) -> Result<String, String> {
     let feature = feature_name(spec_dir);
     let later = last.is_some_and(|l| later(l, line));
-    let (which, apart) = if read == Read::First {
-        (1, "rule")
+    let (which, apart, mark) = if read == Read::First {
+        (1, "rule", String::new())
     } else {
-        (2, "second")
+        (2, "second", format!("\"{READ}\": 2, "))
     };
     let search = if later {
         String::new()
     } else {
         format!(", \"{FOUND}\": [...]")
     };
-    let how = format!("ITS PROCESS RULE ALONE. Of all the above, judge its process rule and nothing else: no aim, no other decision, no question list.\nRecord it: the JSON is `{{\"answers_sha256\": \"{}\", \"decisions\": [...]{search}}}`, written under /tmp, then `make -C {} plan-verdict F={} TASK={task} RULE={which} FILE=<it> AS={RULE_CHECK}`.", answers_sha(line, section), bundle::tree_of(spec_dir), feature.split('-').next().unwrap_or_default());
+    let how = format!("ITS PROCESS RULE ALONE. Of all the above, judge its process rule and nothing else: no aim, no other decision, no question list.\nRecord it: the JSON is `{{\"answers_sha256\": \"{}\", {mark}\"decisions\": [...]{search}}}`, written under /tmp, then `make -C {} plan-verdict F={} TASK={task} RULE={which} FILE=<it> AS={RULE_CHECK}`.", answers_sha(line, section), bundle::tree_of(spec_dir), feature.split('-').next().unwrap_or_default());
     let alone = Alone {
         how,
         before: last.map(told).unwrap_or_default(),
@@ -378,6 +389,12 @@ pub(in crate::plan) fn record(
     read: Read,
 ) -> Result<Value, Stop> {
     let (decisions, verdict) = ruled(review, declared)?;
+    // taken for the first read's, it would replace that verdict, and the second be asked for again
+    if read == Read::First && review[READ] == 2 {
+        return Err(Stop::Refused(
+            "this is the second read's verdict: record it with RULE=2".to_owned(),
+        ));
+    }
     let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).unwrap_or_default().to_owned();
     let section = answered_in(spec_dir, task);

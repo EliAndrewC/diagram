@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use super::super::super::record::Stop;
 use super::super::super::tests::{repo_at, run};
 use super::super::tests::{put, row, world, LINE};
-use super::{later, owed, prompt, shapes_process, Read};
+use super::{later, named, owed, prompt, shapes_process, standing, Read};
 use l7r_records::features::review_record::{self, RULE_CHECK, RULE_ROUNDS, SECONDS};
 
 // The first read's verdict recorded.
@@ -508,6 +508,50 @@ fn one_change_in_five_is_read_twice_and_either_block_holds_it() {
     assert!(!prompt(&dir, &dir, "T10", &section)
         .unwrap()
         .contains("MODEL"));
+}
+
+// Would catch Opus's block of answers that `make decide` cleared passed over, what that clearing mended asked for with it, and a second read's
+// verdict recorded as the first's.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart, PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
+#[test]
+fn a_second_read_holds_answers_that_make_decide_cleared() {
+    let (_tmp, dir, section) = reviewed("T10");
+    let mut worded = on("T10", &section, true);
+    worded["decisions"][0]["asks_more"] = json!(false);
+    worded["decisions"][0]["answers"] = json!(["Process change 4"]);
+    record(&dir, "T10", &worded, RULE_CHECK).unwrap();
+    let mended = section.replacen(
+        "4. **q**\n   - **Answer**: ",
+        "4. **q**\n   - **Answer**: now ",
+        1,
+    );
+    let mended = mended.replacen(
+        "now `make rule-history` shows 400 T01",
+        "`make other`: 7",
+        1,
+    );
+    plan_files(&dir, &format!("# Plan\n\n{mended}"));
+    assert!(named::settle(&dir, "T10", &mended).unwrap().is_some());
+    let asked = prompt(&dir, &dir, "T10", &mended).unwrap();
+    let only = asked.starts_with("AGENT: rule-check MODEL: opus\n");
+    assert!(only, "{asked}");
+    let at = asked
+        .split_whitespace()
+        .find(|w| w.ends_with("MANIFEST.md"));
+    let told = std::fs::read_to_string(at.unwrap()).unwrap();
+    assert!(told.contains("\"read\": 2, \"decisions\""), "{told}");
+
+    let mut second = on("T10", &mended, true);
+    second["read"] = json!(2);
+    let dropped = record(&dir, "T10", &second, RULE_CHECK);
+    assert!(matches!(dropped, Err(Stop::Refused(w)) if w.contains("RULE=2")));
+    super::record(&dir, "T10", &second, RULE_CHECK, Read::Second).unwrap();
+    let owes = owed(&dir, "T10", Some(&mended), &[]).unwrap();
+    assert!(owes.contains("was judged BLOCKED"), "{owes}");
+    // what the second asks is more work, and nothing of the mended block is asked beside it
+    assert_eq!(named::settle(&dir, "T10", &mended), Ok(None));
+    let row = standing(&review_record::value(&dir).unwrap(), "T10").unwrap();
+    assert_eq!(row["decisions"].as_array().map(Vec::len), Some(1));
 }
 
 // Would catch the rule of a task built inside another asked for by its tick and printed by no `make decide`, its verdict looked for in its own

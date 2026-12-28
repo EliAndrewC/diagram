@@ -434,6 +434,10 @@ fn a_reason_in_a_rule_judged_alone_is_settled_too() {
     assert_eq!(now(&dir, two, "too loose", "`make y`: 2"), Ok(None));
     let done = now(&dir, two, "not recorded, by its entry", "`make x`: 1");
     assert!(done.unwrap().unwrap().contains("Process change 3 changed"));
+    // the row so cleared keeps what refused it, which a second run must not ask to have mended again
+    assert_eq!(settle(&dir, "T01", &section(&dir)), Ok(None));
+    let again = now(&dir, two, "not recorded, by its entry", "`make z`: 3");
+    assert_eq!(again, Ok(None));
 }
 
 // Would catch a refused decision that does not say whether it asks more of the work, or names no answer that is there; and a reviewer not told
