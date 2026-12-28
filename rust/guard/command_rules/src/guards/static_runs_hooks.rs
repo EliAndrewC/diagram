@@ -483,12 +483,12 @@ pub fn crates_of<'a>(root: &Path, paths: impl Iterator<Item = &'a str>) -> Vec<S
 // named once in one command because a few lines for each crate made a message of thousands of characters; its longest case, every
 // crate of the workspace, is held by `rust/guard/src/suite_tools/messages/worst.rs`. Where it finds no crate it says what it measured.
 // The tree is named on the guard log's line and never in the message, whose key a path would change at every run.
+// PROCESS: GUARD_MESSAGE_TERSE.review_owed
 // PROCESS: GUARD_MESSAGE_TERSE.list_capped
 #[must_use]
 pub fn refusal(feature: &str, task: &str, runs: usize, crates: &[String]) -> String {
     let checks = if crates.is_empty() {
-        "  make quick   (this tree has no Rust crate change against its merge base with develop, uncommitted edits included)\n"
-            .to_owned()
+        "  make quick   (this tree changes no Rust crate)\n".to_owned()
     } else {
         format!("  make crate-checks CRATE=\"{}\"\n", crates.join(" "))
     };
@@ -496,7 +496,7 @@ pub fn refusal(feature: &str, task: &str, runs: usize, crates: &[String]) -> Str
     format!(
         "\nBLOCKED: {task} of {feature} has run `make static` {runs} times since its last landing.\n\n\
 While iterating, run:\n\n{checks}\n\
-then `make static` once before your hand-in, or `{run}` in the background. A landing resets it.\n\n\
+then `make static` once before your hand-in, or `{run}` in the background.\n\n\
 Escape: {TOKEN}=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
     )
 }

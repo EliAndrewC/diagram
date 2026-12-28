@@ -175,3 +175,13 @@
 - **Rejected**: the payloads of the guards' own suites copied into it: they match only until either side changes.
 - **Rejected**: 17 reviews recorded: each new case or changed payload would owe another, of words already ruled on.
 - **Reopens**: a message found that `test-guard-log.sh` alone renders (above 0).
+
+## The wordings left red by moved folders: carried, or their key made blind to a path (2026-12-28, S1988)
+
+- **Weighed**: a further attempt after S1282, not enough because a hand applies its form a key at a time and it swept no wording
+  already red: 17 were counted over five guards on 2026-12-26 (S109, S1985).
+- **Taken**: `review_owed` as it stands. Three coordinator-hooks wordings carry their old `BASELINE`, each proved by recomputing its old key
+  with the old path put back; the 17th, static-runs-hooks' refusal, was a rewording and no name alone, so it was cut and reviewed. 68 rows
+  no suite rendered were pruned. No behavior of the rule changed.
+- **Rejected**: masking a relative path in the key, for S1282's reason: two messages differing by one path would share a verdict.
+- **Reopens**: a third sweep of wordings red by a moved path alone, over 10 of them (a GUESS).

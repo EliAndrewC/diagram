@@ -154,7 +154,7 @@ fn the_third_run_since_the_first_start_is_refused_naming_the_crates_checks() {
     ] {
         assert!(text.contains(want), "{want} in {text}");
     }
-    assert!(refusal(F, "T06", 2, &[]).contains("no Rust crate change against"));
+    assert!(refusal(F, "T06", 2, &[]).contains("changes no Rust crate"));
 }
 
 // Asserts STATIC_RUNS_PER_TASK.count_from_landing.
@@ -802,7 +802,7 @@ fn the_crates_are_those_of_the_tree_the_make_runs_in() {
     }
     // the refusal says what it measured where it found no crate
     let text = refusal(F, "T06", 2, &[]);
-    let want = "make quick   (this tree has no Rust crate change against its merge base with develop, uncommitted edits included)";
+    let want = "make quick   (this tree changes no Rust crate)";
     assert!(text.contains(want), "{text}");
 }
 

@@ -30,6 +30,10 @@
       "citation": "// PROCESS: GUARD_MESSAGE_TERSE.list_capped"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
+      "citation": "// PROCESS: GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->"
     },
@@ -232,11 +236,23 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "S109"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "S1282"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "S1462"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "S1985"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "S1988"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
@@ -421,6 +437,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "S1676"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "S1988"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -627,6 +647,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/static_runs_hooks.rs",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
     },
     {
       "file": "rust/guard/guide/04-writing-a-guard.md",
