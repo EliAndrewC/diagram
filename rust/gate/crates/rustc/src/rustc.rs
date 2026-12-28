@@ -105,6 +105,8 @@ pub struct World {
     make: String,
     // The span from which a step that only reads or waits has a phase line (`phase.rs`'s `UNSAID`).
     unsaid: std::time::Duration,
+    // when the program began, for a step whose line spans all it did
+    began: std::time::SystemTime,
     // Says a line at once on the run's own output, and not at its end (`again.rs`).
     at_once: Box<dyn Fn(&str) + Send + Sync>,
     // The machine's build slots, one held around each cargo call that compiles (`slot.rs`).
@@ -742,6 +744,7 @@ fn target_of(home: &Path, tree: &str, set: Option<&str>) -> PathBuf {
 }
 
 fn world_here(make: String) -> World {
+    let began = l7r_event_log::guards::event_log_hooks::began();
     let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(crate::top, PathBuf::from);
     let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
     let name = tree
@@ -779,6 +782,7 @@ fn world_here(make: String) -> World {
         cover_work: std::env::var_os("L7R_RUST_COVER_WORK").map(PathBuf::from),
         make,
         unsaid: phase::UNSAID,
+        began,
         at_once: Box::new(again::to_stdout),
         tmpfs: tmpfs::Tmpfs::of(&|k| std::env::var(k).ok()),
         root,

@@ -1,3 +1,14 @@
+## 2026-12-28: the format reads the tree only where it writes a file, and has one line a run (S2501)
+
+- **Weighed**: a further attempt after S2274, not enough because other: its row counted from the first file's line, and its reader found 2.0 s a run before it. After
+  S2361, which made each reading of the tree cheap and left both in every run. **The cause**: the format said its rewrite to the kept output (`own_writes`) whether it
+  wrote or not.
+- **Taken**: by `row_judged`, unchanged: the readings are made at the first write (`own_writes::Rewrite`), and one line spans the program whole, so what
+  is done before the first file is in the row's minutes and its runs are runs. The whole went from 0.80 s at the median to about 0.31 (`measurements/2026-12-28/s2501-format-lead/`).
+- **Rejected**: a line of its own for the lead. It would be a second row to judge, and the step's cost would stand in two places.
+- **Rejected**: the step taken out, the test run parsing the changed files in its place. The lead could be cut, and 68 runs a day end there before they wait for a slot.
+- **Reopens**: the format's whole above 0.6 s at the median over a day, or its row refused again.
+
 ## 2026-12-28: a program weighs a step's figures, and a reader's refusal holds nobody (S2625)
 
 - **Weighed**: a further attempt after S2460, not enough because the rule was too loose: a refusal still held promotion, on one reading that does not

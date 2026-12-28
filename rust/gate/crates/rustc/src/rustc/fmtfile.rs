@@ -137,36 +137,54 @@ fn rustfmt(world: &World, dir: &Path, words: &[&str], text: &str) -> Result<Stri
     }
 }
 
-// What rustfmt makes of `text`, and whether that was `known`: such a text is given back as it is, and no rustfmt started. One that
-// rustfmt now leaves as it was is kept.
+// What rustfmt makes of `text`; a `known` text is given back as it is, and no rustfmt started. One that rustfmt now leaves as it was is
+// kept.
 fn answer(
     world: &World,
     known: Option<&Known>,
     dir: &Path,
     edition: &str,
     text: &str,
-) -> (Result<String, String>, bool) {
+) -> Result<String, String> {
     let line = known.and_then(|k| Some((k, k.line(world, dir, edition, text)?)));
     if line.as_ref().is_some_and(|(k, line)| k.has(line)) {
-        return (Ok(text.to_owned()), true);
+        return Ok(text.to_owned());
     }
     let got = rustfmt(world, dir, &["--edition", edition], text);
     if let (Some((k, line)), true) = (line, got.as_ref().is_ok_and(|g| g == text)) {
         k.keep(line);
     }
-    (got, false)
+    got
+}
+
+// `formatted` written to `file` in place of `text`, once `first` has run. That may take part of a second, so an edit made meanwhile is
+// looked for after it and kept: the file is then refused, not written over.
+pub(super) fn written(
+    file: &Path,
+    text: &str,
+    formatted: &str,
+    first: &(dyn Fn() + Sync),
+) -> std::io::Result<()> {
+    first();
+    if std::fs::read_to_string(file)? != text {
+        return Err(std::io::Error::other(
+            "it was edited while it was formatted, and is left as edited - run this again",
+        ));
+    }
+    std::fs::write(file, formatted)
 }
 
 // PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named
 // One file formatted, or checked: its line for the reply, and whether it failed. `base` is the text against which an assert's message on
 // a line of its own is judged new. With none it is the text before the format pass, so what the pass made is named; the builder's
-// format gives the file at the tree's HEAD, so what the tree made is named, by the pass or by hand.
+// format gives the file at the tree's HEAD, so what the tree made is named, by the pass or by hand. `first` is called before a write.
 fn one(
     world: &World,
     named: &str,
     check: bool,
     base: Option<&str>,
     known: Option<&Known>,
+    first: &(dyn Fn() + Sync),
 ) -> Result<(String, bool), String> {
     let file = world.root.join(named);
     let shown = file
@@ -184,7 +202,7 @@ fn one(
     let text = std::fs::read_to_string(&file).map_err(|e| format!("{named}: {e}"))?;
     let began = l7r_event_log::guards::event_log_hooks::began();
     let dir = file.parent().unwrap_or(&world.root);
-    let (got, stood) = answer(world, known, dir, &edition, &text);
+    let got = answer(world, known, dir, &edition, &text);
     let changes = got.as_ref().is_ok_and(|g| *g != text);
     // an assert's message on a line of its own is named here, where it is written: one the pass made, or, given a base, one the tree
     // made, even where rustfmt left the file as it was
@@ -199,8 +217,8 @@ fn one(
         _ => Vec::new(),
     };
     let failed = got.is_err() || (check && changes) || !made.is_empty();
-    // a text known to be formatted ran nothing, so it has no line but for what is red in it
-    if failed || !stood {
+    // the builder's format has one line for its whole run (`format_changed`)
+    if base.is_none() {
         phase::wrote(world, "format", &[&manifest], began, i32::from(failed));
     }
     Ok(match got {
@@ -211,7 +229,7 @@ fn one(
             format!("rust-checks: format FAILED on {shown}: rustfmt would change it - run `make format FILE={shown}`\n"),
             true,
         ),
-        Ok(formatted) => match std::fs::write(&file, formatted) {
+        Ok(formatted) => match written(&file, &text, &formatted, first) {
             Ok(()) if made.is_empty() => (format!("rust-checks: format on {shown}: formatted\n"), false),
             Ok(()) => (assertline::listing(&[(shown, made)]), true),
             Err(e) => (format!("rust-checks: format FAILED on {shown}: {e}\n"), true),
@@ -262,7 +280,7 @@ pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
             met.insert(std::fs::canonicalize(&at).unwrap_or(at))
         })
         .collect();
-    for ran in at_once(files, |named| one(world, named, check, None, None)) {
+    for ran in at_once(files, |named| one(world, named, check, None, None, &|| ())) {
         match ran {
             Err(why) => return usage(&why),
             Ok((line, false)) => stdout.push_str(&line),
@@ -315,6 +333,10 @@ fn head_texts(root: &Path, files: &[String]) -> Vec<String> {
 // (`assertline.rs`). `format --check` is the landing tier's.
 //
 // A text rustfmt has left as it was is not given to it again (`fmtfile/known.rs`), and the line says how many were known.
+//
+// THE CODE IS READ FOR THE KEPT OUTPUT ONLY WHERE A FILE IS WRITTEN (`own_writes::Rewrite`): most runs write none, and the two reads were
+// most of what this took. ONE PHASE LINE A RUN, from the program's start to its answer, known texts or not: a line a file left out
+// all that is done before the first rustfmt, and what follows the last.
 pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     let mut crates: Vec<String> = Vec::new();
     let mut rest = args.iter().skip(1).filter(|a| *a != CHANGED);
@@ -330,26 +352,28 @@ pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     let files = changed_files(&world.root, &crates);
     let (mut rewrote, mut stderr) = (Vec::new(), String::new());
     let known = (!files.is_empty()).then(|| Known::of(world)).flatten();
-    own_writes::own(world, || {
-        // against the file as HEAD holds it: a message HEAD already had is no message this tree wrote
-        let heads = head_texts(&world.root, &files);
-        let jobs = files.iter().zip(heads).collect();
-        let ran = at_once(jobs, |(named, head): (&String, String)| {
-            one(world, named, false, Some(&head), known.as_ref())
-        });
-        for (named, ran) in files.iter().zip(ran) {
-            match ran {
-                Err(why) => {
-                    stderr.push_str(&["rust-checks: format FAILED on ", &why, "\n"].concat());
-                }
-                Ok((line, true)) => stderr.push_str(&line),
-                Ok((line, false)) if line.ends_with(": formatted\n") => {
-                    rewrote.push(named.as_str());
-                }
-                Ok(_) => {}
-            }
-        }
+    let rewrite = own_writes::Rewrite::of(world);
+    // against the file as HEAD holds it: a message HEAD already had is no message this tree wrote
+    let heads = head_texts(&world.root, &files);
+    let jobs = files.iter().zip(heads).collect();
+    let ran = at_once(jobs, |(named, head): (&String, String)| {
+        one(world, named, false, Some(&head), known.as_ref(), &|| {
+            rewrite.first()
+        })
     });
+    for (named, ran) in files.iter().zip(ran) {
+        match ran {
+            Err(why) => {
+                stderr.push_str(&["rust-checks: format FAILED on ", &why, "\n"].concat());
+            }
+            Ok((line, true)) => stderr.push_str(&line),
+            Ok((line, false)) if line.ends_with(": formatted\n") => {
+                rewrote.push(named.as_str());
+            }
+            Ok(_) => {}
+        }
+    }
+    rewrite.end();
     let stood = known.map_or(0, Known::close);
     let stood = if stood > 0 {
         format!("{stood} known as formatted, ")
@@ -361,13 +385,16 @@ pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
     } else {
         format!("rewrote {}", rewrote.join(", "))
     };
+    let code = i32::from(!stderr.is_empty());
+    let named = serde_json::Map::from_iter([("crates".to_owned(), serde_json::json!(crates))]);
+    phase::wrote_with(world, "format", (world.began, code), named);
     Reply {
         stdout: format!(
             "rust-checks: format --changed over {}: {} changed Rust file(s), {stood}{said}\n",
             crates.join(" "),
             files.len()
         ),
-        code: i32::from(!stderr.is_empty()),
+        code,
         stderr,
     }
 }

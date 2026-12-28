@@ -34,7 +34,8 @@
 //
 // WHAT A STEP USED: the line of a step that ran programs - `build`, `check`, `cover-build`, `cover-run`, `test`, a joined call's
 // `lint-joined` - says their processor seconds, `cpu` (`spent.rs`), so that a slow one is told from a waiting one. A `lint` line has none,
-// since its passes may have run on other threads, nor has `format`. `shared-build` says its server's own.
+// since its passes may have run on other threads, nor has `format`, whose line for a builder's checks is one a run and spans the program
+// from its start (`fmtfile.rs`). `shared-build` says its server's own.
 //
 // WHICH CRATES, AND WHY EACH: the same lines carry `units` (`rustc_base`'s `why.rs`), a red build's too.
 //

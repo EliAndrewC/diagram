@@ -458,6 +458,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2361"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2403"
     },
     {
@@ -1459,6 +1463,22 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2425-shared-calls/results.md",
       "name": "S2425"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2501-format-lead/results.md",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2501-format-lead/results.md",
+      "name": "S2361"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2501-format-lead/results.md",
+      "name": "S2501"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2501-format-lead/runs.py",
+      "name": "S2501"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2528-tests-row/results.md",

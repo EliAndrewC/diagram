@@ -107,28 +107,38 @@
     {
       "step": "builder-checks: rust format",
       "does": "formats the changed Rust files",
-      "catches": "a file that does not parse, or that a mod line names and nobody wrote, before the run waits for a build slot; and it leaves the tests and lint a formatted text",
-      "seen": "39 red runs on 2026-12-28 to 14:50Z, 97 on 2026-12-26 (the event log, S2274)",
+      "catches": "a file that does not parse, one that a mod line names and nobody wrote, or an assert's message on a line of its own, which the landing's coverage refuses, before the run waits for a build slot; and it leaves the tests and lint a formatted text",
+      "seen": "68 red runs of 953 on 2026-12-28 to 20:20Z (the event log, S2501); 97 on 2026-12-26 (S2274)",
+      "faults": {
+        "what": "a run red at the format, before it waits for a slot",
+        "count": 68,
+        "days": 1,
+        "when": "caught",
+        "min_each": 0.43,
+        "from": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2501-format-lead/results.md"
+      },
       "minutes_day": 8,
       "gb_min_day": 16.1,
-      "runs_day": 7668,
+      "runs_day": 950,
       "waited": "not measured",
-      "measured": "2026-12-28 to 14:50Z, by the clock from a run's first format line to its last: 5.0 minutes over 671 runs, some 8 a day; the 19.1 before added up crates formatted side by side (S2274). gb_min_day is 2026-12-22's",
-      "later": "The commit hook and validation could format. But the 39 runs would each have waited for a slot, 17 s in the mean, and compiled, 9 s at the median when red: about 17 minutes against 5. The hook skips the texts this found formatted, so it would pay for them.",
-      "approved": "refused by its first reader (S2256), and again on S2274's answers by a second (a7c23f8a4fce64514, 2026-12-28); S2501 finds and cuts the 2.0 s a run it spends before it formats, or takes the step out",
+      "measured": "2026-12-28 to 20:20Z, from the program's start to its answer: 0.27, 0.31 and 0.38 s in three runs of S2501's build at a load of 41 to 45, put down as 0.5 s a run for a cold start. Before it, from 16:00Z, the whole was 1.11 s in the mean, 0.38 of it before the first file, and until 15:00Z some 4 s (S2501). gb_min_day is 2026-12-22's",
+      "later": "The commit hook and validation could format. But the 68 red runs would each have waited for a slot, 17 s in the mean, and compiled, 9 s at the median when red (S2274): about 29 minutes against 8. The hook skips the texts this found formatted, so it would pay for them.",
+      "approved": "refused by its first reader (S2256), and again on S2274's answers by a second (a7c23f8a4fce64514, 2026-12-28), over the 2.0 s a run before it formats; S2501 cut that and counts it, for a reader to judge anew",
       "logged": [
         "builder-checks:format"
       ],
       "should": 0.15,
-      "should_sum": "a start 0.05, rustfmt over the few changed files, some 1,500 lines, 0.1 (GUESS from measured parts, S2311, 2026-12-28; takes: the clock on a quiet machine)",
-      "takes": 0.17,
+      "should_sum": {
+        "1 start of a kept build": 0.05,
+        "rustfmt over the few changed files, some 1,500 lines (GUESS from measured parts, S2311, 2026-12-28)": 0.1
+      },
+      "takes": 0.31,
       "judged": {
         "verdict": "refuse",
         "by": "a7c23f8a4fce64514",
         "on": "2026-12-28",
         "key": "80acbb73b6a504dc"
-      },
-      "task": "S2501"
+      }
     },
     {
       "step": "builder-checks: check md-size",

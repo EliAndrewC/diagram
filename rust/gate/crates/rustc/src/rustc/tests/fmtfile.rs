@@ -7,6 +7,7 @@ use std::time::{Duration, SystemTime};
 
 use super::fakes::{commit, give, held, reads, rustfmt, says};
 use super::{dispatch, two_crates, world_with};
+use crate::rustc::fmtfile::written;
 use crate::rustc::World;
 
 pub(super) mod e2e;
@@ -473,4 +474,18 @@ fn a_file_named_twice_is_formatted_once() {
         (0, "rust-checks: format on rust/a/src/k.rs: formatted\n")
     );
     assert_eq!(rustfmt_calls(&world).len(), 1);
+}
+
+// An edit made between the file's reading and its writing, while the code is read, is never written over.
+#[test]
+fn an_edit_made_while_a_file_is_formatted_is_kept() {
+    let (root, ..) = two_crates();
+    let file = root.join("rust/a/src/lib.rs");
+    let text = read(&root, "rust/a/src/lib.rs");
+    let edit = || std::fs::write(&file, "fn edited() {}\n").unwrap();
+    let refused = written(&file, &text, "fn f() {}\n", &edit).unwrap_err();
+    assert!(refused.to_string().contains("edited while"), "{refused}");
+    assert_eq!(read(&root, "rust/a/src/lib.rs"), "fn edited() {}\n");
+    written(&file, "fn edited() {}\n", "fn f() {}\n", &|| ()).unwrap();
+    assert_eq!(read(&root, "rust/a/src/lib.rs"), "fn f() {}\n");
 }

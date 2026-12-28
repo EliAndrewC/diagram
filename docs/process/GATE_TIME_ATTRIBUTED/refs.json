@@ -164,6 +164,7 @@
     "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/rustc/src/rustc/tests/asleep.rs",
     "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/phases.rs",
     "rust/gate/crates/rustc_base/src/why.rs",
     "rust/gate/crates/rustc_base/src/why/tests.rs",
     "rust/guard/builders/src/guards/last_run_hooks/tests/decisions.rs",
@@ -673,6 +674,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/phases.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
     },
     {
       "file": "rust/gate/crates/rustc_base/src/why.rs",

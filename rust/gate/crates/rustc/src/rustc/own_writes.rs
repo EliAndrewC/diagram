@@ -14,6 +14,7 @@
 // end: nothing vouches for the run's answer, but nothing ends the run either, as an edit would.
 
 use std::process::Command;
+use std::sync::OnceLock;
 
 use super::run::Ran;
 use super::World;
@@ -54,6 +55,34 @@ pub(super) fn own<T>(world: &World, rewrite: impl FnOnce() -> T) -> T {
     let done = rewrite();
     say(world, stood);
     done
+}
+
+// [`own`] for a rewrite that seldom writes: the code is read before its first write and after its end, and not at all where it wrote
+// nothing, since the file then still says the code the run began on. An edit of a builder's is found all the same, by the next rewrite
+// or at the run's end.
+pub(super) struct Rewrite<'a> {
+    world: &'a World,
+    stood: OnceLock<Option<bool>>,
+}
+
+impl<'a> Rewrite<'a> {
+    pub(super) fn of(world: &'a World) -> Self {
+        Self {
+            world,
+            stood: OnceLock::new(),
+        }
+    }
+
+    // Called before each write, on any thread: the first call reads the code, and the others wait for it.
+    pub(super) fn first(&self) {
+        self.stood.get_or_init(|| stood(self.world));
+    }
+
+    pub(super) fn end(self) {
+        if let Some(stood) = self.stood.into_inner() {
+            say(self.world, stood);
+        }
+    }
 }
 
 // [`own`] for a pass over the crates in `dirs` that takes time: said only where nothing but their sources moved while it ran. Where the
