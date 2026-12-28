@@ -39,6 +39,9 @@ A step added in prose counts: a rule every builder must read or follow is paid f
 The author does not. The coordinating session dispatches the `builder-step-check` agent on the row, and records its verdict with
 `make builder-step-judged STEP="<step>" VERDICT=adopt|refuse BY=<the agent's id>`. Changing an answer afterward asks for a new verdict.
 
+A step that stood before the list is judged the same way, with its measured minutes and reds beside the row. Refused, it runs on until a
+task of its own takes it out or moves it, and the row's `approved` names that task.
+
 ## What holds it
 
 - `make builder-steps` compares the list with what the tree runs. The correctness tier runs it at each promotion of `staging` to

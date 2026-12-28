@@ -212,6 +212,8 @@
     "docs/process/BUILDER_CONTEXT_CAP/history.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_MODEL_BY_WORK_KIND.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/BUILDER_BRIEF_FROM_TOOLING.md",

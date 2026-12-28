@@ -84,6 +84,8 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",

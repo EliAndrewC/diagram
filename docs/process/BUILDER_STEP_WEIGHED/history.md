@@ -90,3 +90,13 @@
 - **Rejected**: all the brief's strings, most of which are refusals said to the session. The documents a procedure names: they reach the
   builders of that kind alone, in place of the default's steps.
 - **Reopens**: an ask that reached builders by a file this does not see, or one made of more builders with no new words, which it cannot see.
+
+## 2026-12-28: the steps that stood before the list are judged (S2256)
+
+- **Weighed**: judging only rows whose `later` gave no reason, or all 58 never judged; leaving a refused step's row unjudged until it goes.
+- **Taken**: all 58, by `row_judged`'s own reader: 31 kept, 27 refused. The refusal stands on the row while the step runs, naming the task
+  that acts on it (S2274 to S2279, S2289). The brief, kept at first, was read again once S1913 put `points_to` on its row, and refused. `builder-done`'s own waits and builds, gone since 516 T01, now say `out`, so `taken_out_stays_out` holds
+  them.
+- **Rejected**: taking the refused steps out here: each loses something its reader names, which its own task weighs first.
+- **Reopens**: a refused step found worth its cost by its task, whose row is then judged again.
+- **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md`.

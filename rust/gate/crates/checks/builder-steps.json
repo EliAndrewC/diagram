@@ -9,9 +9,15 @@
       "gb_min_day": 0,
       "waited": "not measured",
       "measured": "GUESS: about 600 runs of builder-checks a day at the time of one; it wrote no line to the log before 516 T08",
-      "later": "nothing after it can be asked without it",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
-      "logged": []
+      "later": "Every builder starts from a different commit, so only its own tree can say where its change begins. Read from develop's merge base instead, other tasks' staged work would count as its own, and every check after it would judge the wrong files.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
+      "logged": [],
+      "judged": {
+        "verdict": "adopt",
+        "by": "a54f09726edf69bb8",
+        "on": "2026-12-28",
+        "key": "aef72fdd9d7fb1a2"
+      }
     },
     {
       "step": "builder-checks: rust comments",
@@ -22,9 +28,15 @@
       "gb_min_day": 0,
       "waited": "not measured",
       "measured": "GUESS: about 600 runs of builder-checks a day at the time of one; it wrote no line to the log before 516 T08",
-      "later": "it exists to spare the builder the compile",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
-      "logged": []
+      "later": "The test run already reads the same delta and could answer this itself, only where CRATE= is named. With no CRATE= nothing compiles whatever the answer. The GM's wish of 2026-12-15 that comments compile nothing would still be met, and nothing is lost.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2274 acts on (S2256)",
+      "logged": [],
+      "judged": {
+        "verdict": "refuse",
+        "by": "a54f09726edf69bb8",
+        "on": "2026-12-28",
+        "key": "0a50db3e520f16c5"
+      }
     },
     {
       "step": "builder-checks: rust format",
@@ -35,41 +47,59 @@
       "gb_min_day": 16.1,
       "waited": "not measured",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "no reason recorded but its small cost: promotion could format once for all",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "The commit hook already formats every staged Rust file at the hand-in, and validation runs format --check. Lost: a syntax error is told by the compile, after any slot wait, instead of in under a second, and the hook must format texts it now skips as known.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2274 acts on (S2256)",
       "logged": [
         "builder-checks:format"
-      ]
+      ],
+      "judged": {
+        "verdict": "refuse",
+        "by": "a54f09726edf69bb8",
+        "on": "2026-12-28",
+        "key": "0384b4480ea37797"
+      }
     },
     {
       "step": "builder-checks: check spec-lint",
       "does": "reads the spec files the change touches",
       "catches": "an unlabeled figure in a spec",
-      "seen": "2 tasks, 14 figures, on 2026-12-01",
+      "seen": "2 tasks, 14 figures, on 2026-12-01; 3 red runs of 6,064 from 2026-12-23 to 28, by the reader's count",
       "minutes_day": 5,
       "gb_min_day": 0,
       "waited": "not measured",
       "measured": "GUESS: about 600 runs of builder-checks a day at the time of one; it wrote no line to the log before 516 T08",
-      "later": "it stopped whole batches at validation",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Validation's make static already runs spec-lint --delta once for the batch, and the lane gives its findings to one fix-up instead of ejecting. Lost: an unlabeled figure stands on develop until then, and the mender must ask its writer how it was measured.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2274 acts on (S2256)",
       "logged": [
         "builder-checks:check:spec-lint"
-      ]
+      ],
+      "judged": {
+        "verdict": "refuse",
+        "by": "a54f09726edf69bb8",
+        "on": "2026-12-28",
+        "key": "c379f985017c4fc4"
+      }
     },
     {
       "step": "builder-checks: check md-size",
       "does": "reads the size of each document the change touches",
       "catches": "a document past its size, which its readers load whole",
-      "seen": "not counted: it was asked at the hand-in before",
+      "seen": "63 red runs of 2,836, in 49 tasks, on 2026-12-26 and 27 (the event log)",
       "minutes_day": 5,
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "GUESS: about 600 runs of builder-checks a day at half a second; no line of it was in the log when this list was made",
-      "later": "not shown: it was the hand-in's question and moved here when the hand-in stopped asking",
-      "approved": "516 T01, on the GM's word of 2026-12-23 that a hand-in tests nothing; its own cost was weighed by nobody (516 T08)",
+      "later": "A page over the bar on develop refuses the next builder who touches it, for growth not its own. A page builders read that outgrew its row turned promotion red 6 times in under 5 days; this step now tells its writer first. Promotion does not ask the bar itself.",
+      "approved": "516 T01, on the GM's word of 2026-12-23 that a hand-in tests nothing; its own cost was weighed by nobody (516 T08); the verdict below is the first on its cost (S2256)",
       "logged": [
         "builder-checks:check:md-size"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "a54f09726edf69bb8",
+        "on": "2026-12-28",
+        "key": "97fac73defe8c731"
+      }
     },
     {
       "step": "builder-checks: scripts/gates/meets-staging.sh",
@@ -99,39 +129,57 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "GUESS: about 600 runs of builder-checks a day at half a second; no line of it was in the log when this list was made",
-      "later": "it replaces the hand-in's own checks, whose line took 3,442 minutes of a day, measured 2026-12-23 (make builder-steps-cost)",
-      "approved": "516 T01, on the GM's word of 2026-12-23 that a hand-in tests nothing; its own cost was weighed by nobody (516 T08)",
-      "logged": []
+      "later": "Only the builder's own run knows which files its green was given on. Without the record the hand-in must run the checks again, a line that took 3,442 minutes of a day, or take work nobody checked.",
+      "approved": "516 T01, on the GM's word of 2026-12-23 that a hand-in tests nothing; its own cost was weighed by nobody (516 T08); the verdict below is the first on its cost (S2256)",
+      "logged": [],
+      "judged": {
+        "verdict": "adopt",
+        "by": "a54f09726edf69bb8",
+        "on": "2026-12-28",
+        "key": "6e1620f8d043e369"
+      }
     },
     {
       "step": "builder-checks: check process-idents",
       "does": "reads the process decisions the change touches",
       "catches": "a citation or a decision's file that is not whole",
-      "seen": "4 tasks on 2026-12-09 (477 T292)",
+      "seen": "580 red runs of 2,835, in 270 tasks, on 2026-12-26 and 27 (the event log)",
       "minutes_day": 40,
       "gb_min_day": 0,
       "waited": "not measured",
       "measured": "GUESS: about 4 s, measured 2026-12-09, times about 600 runs a day; the program it builds first is counted in tool-build",
-      "later": "it ejected tasks at validation",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Most tasks meet it, and much of the mend is the writer's own: which decision a setting rests on, which rule the work changed, what was weighed. Left to validation, about 290 red runs' faults a day would fall to one repairer without those reasons.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-checks:check:process-idents"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "a54f09726edf69bb8",
+        "on": "2026-12-28",
+        "key": "8f2f8e21dfb3bbcc"
+      }
     },
     {
       "step": "builder-checks: check comment-form",
       "does": "reads the changed lines' comment form",
       "catches": "a /// or //! comment",
-      "seen": "not counted: the step stood before this list",
+      "seen": "1 red run of 2,835 on 2026-12-26 and 27 (the event log); 21 in 2 tasks from 2026-12-23 to 28, by the reader's count",
       "minutes_day": 5,
       "gb_min_day": 0,
       "waited": "not measured",
       "measured": "GUESS: about 600 runs of builder-checks a day at the time of one; it wrote no line to the log before 516 T08",
-      "later": "no reason recorded: promotion could rewrite them once for all",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Validation could run make comment-form-fix ALL=1 once for the batch, a mechanical rewrite that needs nobody's judgment; make static has no such step today and would need it. Lost: until then a marker written in a `///` comment is not seen by the tools that read `//` alone.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2274 acts on (S2256)",
       "logged": [
         "builder-checks:check:comment-form"
-      ]
+      ],
+      "judged": {
+        "verdict": "refuse",
+        "by": "a54f09726edf69bb8",
+        "on": "2026-12-28",
+        "key": "88f8c6c36417bad8"
+      }
     },
     {
       "step": "builder-checks: check feature-sets",
@@ -163,12 +211,18 @@
       "gb_min_day": 1044.9,
       "waited": "not measured",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), the dependents' tests and every test build among them",
-      "later": "a fault here breaks develop for every builder who starts from it",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "A fault here breaks `develop` for all who start from it. Left to promotion, the reds builders now mend themselves would reach it: 147 tasks in two days, against 166 promotions. Each would turn a shared batch red and need a repair.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-checks:test",
         "builder-checks:build"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "a2b0e2c5c4d0cbd24",
+        "on": "2026-12-28",
+        "key": "7d2ed17057e855d1"
+      }
     },
     {
       "step": "builder-checks: rust check --dependents",
@@ -207,8 +261,8 @@
       "gb_min_day": 228.3,
       "waited": "not measured",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "the machine runs out of memory without the slots",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "This is no check but the turn-taking for compilers, so there is nothing to ask afterward. It must act while builders compile, or together they pass the memory at which the guard kills. Its count of 8 places is a GUESS.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-checks:slot-wait",
         "builder-checks:slot-tell",
@@ -217,7 +271,13 @@
         "builder-checks:link-heal",
         "builder-checks:tool-wait"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "adopt",
+        "by": "a2b0e2c5c4d0cbd24",
+        "on": "2026-12-28",
+        "key": "4d2d6bf0f7495dd4"
+      }
     },
     {
       "step": "builder-checks: rust lint",
@@ -284,11 +344,17 @@
       "gb_min_day": 654.4,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Only the builder's tree holds the uncommitted work and only its builder can answer a conflict there, so promotion has nothing to take until this has run. This is the total of the rows below, not a cost beside them.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:end"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "914f05d4cd159c49"
+      }
     },
     {
       "step": "builder-done: found",
@@ -299,26 +365,38 @@
       "gb_min_day": 2.0,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It finds which pool tree the named tasks hold, and every later step acts on that tree. Promotion sees only commits on `staging`, so it cannot find a tree not yet handed in.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:found"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "7d770aa32a1d3735"
+      }
     },
     {
       "step": "builder-done: ready",
       "does": "reads the tree's start and asks what refuses it",
       "catches": "a tree not fit to hand in",
-      "seen": "not counted: the step stood before this list",
+      "seen": "45 red runs of 1,229, in 41 tasks, on 2026-12-26 and 27 (the event log)",
       "minutes_day": 26.8,
       "gb_min_day": 4.0,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It refuses an unfinished merge, conflict markers, an empty tree or work with no green, while its builder still has the tree. Past it, ungreen work goes onto `staging` and turns a promotion red for the others in it.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:ready"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "205fdc5841f996f3"
+      }
     },
     {
       "step": "builder-done: base",
@@ -329,11 +407,17 @@
       "gb_min_day": 0.8,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), before the line it waits in was live",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "The work must be laid on `staging`'s tip as it is at that moment, and the swap compares against it. It is one ref read with no fetch, so nothing is saved by moving it.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:base"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "9d89a12b16996621"
+      }
     },
     {
       "step": "builder-done: resume",
@@ -344,26 +428,38 @@
       "gb_min_day": 0.9,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "A conflict resolved by hand stands only in the builder's tree. Without this the next run would lay the work afresh and ask for the same resolution again; promotion never sees a stopped hand-in.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:resume"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "156e75d4499b3cdb"
+      }
     },
     {
       "step": "builder-done: apply",
       "does": "puts the work onto staging's tip",
       "catches": "work that does not apply",
-      "seen": "not counted: the step stood before this list",
+      "seen": "197 red runs of 928, in 124 tasks, on 2026-12-26 and 27 (the event log)",
       "minutes_day": 94.2,
       "gb_min_day": 11.8,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Conflicts with other hand-ins are common, and the builder who knows the work resolves them here. Left to promotion, each would stop a batch and need a repair by someone who did not write the work.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:apply"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "159b43b36e476291"
+      }
     },
     {
       "step": "builder-done: part sweep",
@@ -374,11 +470,17 @@
       "gb_min_day": 2.5,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It can go with nothing put in its place: `.gitignore` names `*.profraw`, so the hand-in's staging never takes a new one. Lost: stray ignored files stay on disk, for a disk sweep and not a builder's wait.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2275 acts on (S2256)",
       "logged": [
         "builder-done:apply:sweep"
-      ]
+      ],
+      "judged": {
+        "verdict": "refuse",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "c6680ff2c080b54b"
+      }
     },
     {
       "step": "builder-done: part scratch",
@@ -389,27 +491,39 @@
       "gb_min_day": 7.3,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Promotion cannot do it, but the hand-in's first step already commits the same work to a ref. Use that commit, and make a new one only where commits were folded back or a resume resolved more. Lost: nothing if those two cases stay.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2275 acts on (S2256)",
       "logged": [
         "builder-done:apply:scratch"
-      ]
+      ],
+      "judged": {
+        "verdict": "refuse",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "6b88ad8cb27f625b"
+      }
     },
     {
       "step": "builder-done: part detach",
-      "does": "moves the tree to the tip",
-      "catches": "nothing of its own",
+      "does": "writes the scratch ref and base file a stopped hand-in is resumed from",
+      "catches": "a stopped hand-in that cannot be taken up again",
       "seen": "not counted: the step stood before this list",
       "minutes_day": 16.1,
       "gb_min_day": 4.6,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It writes the scratch ref and base file that a stopped hand-in is resumed from, in the builder's own tree. No later stage could write them, and it costs almost nothing.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:apply:detach",
         "builder-done:carry:detach"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "9624a4ad9b307ab4"
+      }
     },
     {
       "step": "builder-done: part pick",
@@ -420,12 +534,18 @@
       "gb_min_day": 7.1,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "This is the join of the work with `staging`'s tip, where a conflict shows while the builder can still resolve it. At promotion the same conflict would stop a batch of other builders' work.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:apply:pick",
         "builder-done:carry:pick"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "247d79c24baa82da"
+      }
     },
     {
       "step": "builder-done: settle",
@@ -436,14 +556,20 @@
       "gb_min_day": 11.0,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It is the last look at the joined files before the commit. History is never rewritten, so a marker committed here stays and reaches every tree cut from `staging`; the scan at `make static` and the push comes after that.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:settle",
         "builder-done:generate",
         "builder-done:page",
         "builder-done:render"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "0fe9df6690e66b73"
+      }
     },
     {
       "step": "builder-done: write",
@@ -538,15 +664,21 @@
       "gb_min_day": 64.9,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), its asks within it",
-      "later": "each ask is weighed in its own row",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It only holds the asks, and its cost is theirs. It runs in the builder's tree before the commit; promotion sees the work once the builder is gone and the tree freed. This adopts the place, not any ask in it.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:first-pass",
         "builder-done:pass:review-gate.sh",
         "builder-done:pass:claims-gate.sh",
         "builder-done:pass:entry-gate.sh",
         "builder-done:pass:plan-gate.sh"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "f6da4cab74e43e9c"
+      }
     },
     {
       "step": "builder-done: ask wording",
@@ -557,9 +689,15 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "counted in first-pass; GUESS: it reads text and starts no program",
-      "later": "only the builder can answer it",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
-      "logged": []
+      "later": "The hand-in's own tick makes the same call on the same changed paths seconds later, before anything is committed. Lost: the refusal comes one step later, and a task the tick skips (build half, left open) is not asked until its own tick.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2276 acts on (S2256)",
+      "logged": [],
+      "judged": {
+        "verdict": "refuse",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "25efea1799e81816"
+      }
     },
     {
       "step": "builder-done: ask process_exits",
@@ -570,9 +708,15 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "counted in first-pass; GUESS: it reads text and starts no program",
-      "later": "only the builder can answer it",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
-      "logged": []
+      "later": "Only the author knows whether a changed refusal changed its rule, and one line or entry says so. At promotion a session would have to re-read each such change to write it. Unasked, the decision and the code drift apart unseen.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
+      "logged": [],
+      "judged": {
+        "verdict": "adopt",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "1c2d50afda1d8f46"
+      }
     },
     {
       "step": "builder-done: ask completes",
@@ -583,9 +727,15 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "counted in first-pass; GUESS: it reads text and starts no program",
-      "later": "only the builder can answer it",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
-      "logged": []
+      "later": "The promotion's review can read the messages once and reopen a task ticked with work unbuilt; no other builder is broken by it. Lost: a wrong tick stands until then. If kept at all, ask measurements only, not every message saying \"filed as\".",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2276 acts on (S2256)",
+      "logged": [],
+      "judged": {
+        "verdict": "refuse",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "163b12ce4895cd03"
+      }
     },
     {
       "step": "builder-done: ask review_again",
@@ -596,9 +746,15 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "counted in first-pass; GUESS: it reads text and starts no program",
-      "later": "only the builder can answer it",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
-      "logged": []
+      "later": "Promotion runs the checks that ejected the change again on its repair, and a session filing the repair can ask for a new review there. Lost: a repair under an unchanged plan section may land on its old verdict.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2276 acts on (S2256)",
+      "logged": [],
+      "judged": {
+        "verdict": "refuse",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "26c89cf9df556963"
+      }
     },
     {
       "step": "builder-done: ask decisions",
@@ -609,9 +765,15 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "counted in first-pass; GUESS: it reads text and starts no program",
-      "later": "only the builder can answer it",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
-      "logged": []
+      "later": "The batched review that reads the list can ask for a missing one, once a batch. Lost nothing today: review-tier is `builder`, where this ask returns at once. Weigh it again if the knob moves.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2276 acts on (S2256)",
+      "logged": [],
+      "judged": {
+        "verdict": "refuse",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "9104771ea7dbe8ef"
+      }
     },
     {
       "step": "builder-done: tick",
@@ -622,14 +784,20 @@
       "gb_min_day": 24.7,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Work and tick are one commit, so staging never holds work whose task reads open. A tick at promotion was weighed and rejected: a second writer of the task's state. Its refusals are answers only the builder can give.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:tick",
         "builder-done:tick:tick",
         "builder-done:tick:root",
         "builder-done:tick:report"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "a41640aafb6bb9d5"
+      }
     },
     {
       "step": "builder-done: part stage",
@@ -640,26 +808,38 @@
       "gb_min_day": 14.9,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "The commit is made from the index, and the first pass and record writes change the tree after the first staging. Nothing later can add a file the builder's commit left out.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:tick:stage"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "40263cb2f9108376"
+      }
     },
     {
       "step": "builder-done: part index",
-      "does": "writes the archive's index",
-      "catches": "an archive with no index",
+      "does": "saves the staged index before the tick",
+      "catches": "a refused tick's writes left staged in the builder's tree",
       "seen": "not counted: the step stood before this list",
       "minutes_day": 2.1,
       "gb_min_day": 2.0,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It saves the staged index just before the tick, so a refused tick's writes can be put back in the builder's tree. That is needed within the same run.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:tick:index"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "d022b01ae70af346"
+      }
     },
     {
       "step": "builder-done: commit",
@@ -670,11 +850,17 @@
       "gb_min_day": 11.4,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "This is the hand-in itself: promotion takes commits from staging, so there is nothing to promote until it is made.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:commit"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "7b50255d3658bf95"
+      }
     },
     {
       "step": "builder-done: swap",
@@ -685,11 +871,17 @@
       "gb_min_day": 1.8,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It puts the commit on staging, where promotion reads it. The compare-and-swap keeps one hand-in from overwriting another, and no hand-in waits in line for it.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:swap"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "2af4f45d2070b1f8"
+      }
     },
     {
       "step": "builder-done: carry",
@@ -700,12 +892,18 @@
       "gb_min_day": 13.7,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It runs only after a lost swap, when staging has moved. Without it the builder starts the hand-in over, and a conflict is best resolved by the one who wrote the work.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:carry",
         "builder-done:carry:log"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "e680fb793b568799"
+      }
     },
     {
       "step": "builder-done: keep",
@@ -716,8 +914,8 @@
       "gb_min_day": 19.8,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), its parts counted again beside it",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It writes the done line and refs the lane reads and frees the tree for the next task. Left to promotion, every tree would stay held until then.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:keep",
         "builder-done:keep:claims",
@@ -728,7 +926,13 @@
         "builder-done:keep:log",
         "builder-done:keep:marks",
         "builder-done:keep:arbiter"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "aad5ff0aedb6bcd6e",
+        "on": "2026-12-28",
+        "key": "87ec34da286c8e0c"
+      }
     },
     {
       "step": "builder-done: lane-start",
@@ -739,11 +943,17 @@
       "gb_min_day": 0.0,
       "waited": "blocking",
       "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "A runner's supervisor ends when no work waits, and the next hand-in is what starts it again. Without this the work could sit on `staging` until some other filing or tick came.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-done:lane-start"
-      ]
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "53fcac00a606debe"
+      }
     },
     {
       "step": "builder-done: direct",
@@ -754,23 +964,29 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "0 on 2026-12-22: no line in the log",
-      "later": "part of the hand-in as it is built; T01 of 516 weighs what of it can go",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Promotion's runner already tries a promoted `[blocking]` task on `main` by itself. Lost: a fix in `tests/` or `scripts/` alone would wait for its promotion; `make develop-fix` serves where promotion is stopped.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2275 acts on (S2256)",
       "logged": [
         "builder-done:direct"
-      ]
+      ],
+      "judged": {
+        "verdict": "refuse",
+        "by": "ac6576f2b848989c2",
+        "on": "2026-12-28",
+        "key": "758a76856f451777"
+      }
     },
     {
       "step": "builder-done: waits and builds",
       "does": "waits for a build slot and builds the hand-in's own checks program, waits for a build another tree is making",
       "catches": "the hand-in judged by checks older than the work",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 1471.4,
-      "gb_min_day": 322.5,
+      "minutes_day": 0,
+      "gb_min_day": 0,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown; 516 T01 takes the build out",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "measured": "the event log: 0 runs on 2026-12-26 and 27; 1,471.4 minutes on the day it was listed",
+      "later": "Already gone: a hand-in confirms the builder's green and builds nothing, and promotion builds the checks fresh. Lost: a list written by an older build is found at promotion. Mark the row `out` so it cannot come back unasked.",
+      "approved": "taken out by 516 T01 on the GM's words of 2026-12-23: \"we *never* recompile or retest our tooling unless there's a strong reason. And certainly not at builder hand-in\" (quoted in rust/gate/crates/land_hand_in/src/hand_in/own_check.rs)",
       "logged": [
         "builder-done:slot-wait",
         "builder-done:slot-tell",
@@ -781,7 +997,8 @@
         "builder-done:format",
         "builder-done:tool-wait"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "state": "out"
     },
     {
       "step": "brief",
@@ -792,8 +1009,8 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "a builder reads it before anything else",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Keep the block: tree, kind, stop point and hand-in line must exist before any work. Leave an unsettled rule, and the placement checklist with it, to make decide, which refuses it already, and write the rule file only where something changed since the filing. Lost: a builder settles its rule once the work is known, not before it.",
+      "approved": "it stood before this list; the verdict below is a refusal, which S2289 acts on (S2256)",
       "logged": [],
       "commands": [
         "builder-done",
@@ -816,6 +1033,12 @@
       "points_to": {
         "docs/process/placement-checklist.md": 2133,
         "rule.rs": 1388
+      },
+      "judged": {
+        "verdict": "refuse",
+        "by": "ad9453c25a6ae4eb4",
+        "on": "2026-12-28",
+        "key": "ccff8a456020ac33"
       }
     },
     {
@@ -827,8 +1050,8 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "a builder's rules are read by the builder",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Keep the page. Put A LIGHT TREE in a page the light brief names, and leave STOP POINT, A FUNCTION REFUSED and the verdict steps of A CHANGED GUARD to the commands that refuse. Lost: a turn (median 14 s) where a rule is met late.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [],
       "commands": [
         "builder-brief",
@@ -848,7 +1071,13 @@
         "tiers",
         "wait-reply"
       ],
-      "bytes": 14810
+      "bytes": 14810,
+      "judged": {
+        "verdict": "refuse",
+        "by": "aa91762c383ebd0bc",
+        "on": "2026-12-28",
+        "key": "3feed5272b90c42b"
+      }
     },
     {
       "step": "read: docs/instructions/builder/common-end.md",
@@ -859,8 +1088,8 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "a builder's rules are read by the builder",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Keep the hand-in, report, ALREADY_BUILT and conflict rules. The `make task-add` arguments can be said by that command's own refusals, and ARBITER_FIX by the brief. Lost: perhaps one refused filing, a turn each.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [],
       "commands": [
         "arbiter-fix-done",
@@ -869,7 +1098,13 @@
         "repair-moot",
         "task-add"
       ],
-      "bytes": 7397
+      "bytes": 7397,
+      "judged": {
+        "verdict": "refuse",
+        "by": "aa91762c383ebd0bc",
+        "on": "2026-12-28",
+        "key": "d86ce5ae86c53a14"
+      }
     },
     {
       "step": "read: docs/instructions/builder/fix.md",
@@ -880,8 +1115,8 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "a builder's rules are read by the builder",
-      "approved": "the GM 2026-12-23 (RN-243) for the plan reviewed while the work goes on (516 T28); for the rest nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Keep plan-beside-work, small change, process change, and fix the cause. The three repair passages belong in a page named only by a brief with a REPAIR line, which the brief already knows. Lost: nothing for a repair; other builders read less.",
+      "approved": "the GM 2026-12-23 (RN-243) for the plan reviewed while the work goes on (516 T28); for the rest nobody: it stood before this list and was never weighed (516 T08); the verdict below is the first on its cost, a refusal, which S2279 acts on (S2256)",
       "logged": [],
       "commands": [
         "builder-checks",
@@ -892,7 +1127,13 @@
         "task-add",
         "wait-reply"
       ],
-      "bytes": 5376
+      "bytes": 5376,
+      "judged": {
+        "verdict": "refuse",
+        "by": "aa91762c383ebd0bc",
+        "on": "2026-12-28",
+        "key": "706ca182066f0bcf"
+      }
     },
     {
       "step": "read: docs/instructions/builder/measurement.md",
@@ -903,14 +1144,20 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "a builder's rules are read by the builder",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Keep the kind's rule, the Measurement questions, time in a record, where the record goes and its decision entry. The old filing checklist can be printed by `make decide` where a section has none. Lost: nothing found.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [],
       "commands": [
         "decide",
         "task-add"
       ],
-      "bytes": 3738
+      "bytes": 3738,
+      "judged": {
+        "verdict": "refuse",
+        "by": "aa91762c383ebd0bc",
+        "on": "2026-12-28",
+        "key": "1eda44b153892089"
+      }
     },
     {
       "step": "read: docs/instructions/builder/build-half.md",
@@ -921,11 +1168,17 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "a builder's rules are read by the builder",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Keep the handoff, what may go onto `staging`, and the one-hand-in ending: only this builder can act on them. The history of why the hand-in puts off two asks can stand in the decision's why.md. Lost: nothing a builder acts on.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [],
       "commands": [],
-      "bytes": 1611
+      "bytes": 1611,
+      "judged": {
+        "verdict": "refuse",
+        "by": "aa91762c383ebd0bc",
+        "on": "2026-12-28",
+        "key": "21fae8e66fb7450f"
+      }
     },
     {
       "step": "read: docs/instructions/builder/closing-half.md",
@@ -936,15 +1189,21 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "a builder's rules are read by the builder",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Keep it, less two clauses of history. The handoff, the review beside the owed tests and the build half's code in the tree must be known before the work. Lost: nothing.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [],
       "commands": [
         "builder-done",
         "builder-tree",
         "crate-checks"
       ],
-      "bytes": 1144
+      "bytes": 1144,
+      "judged": {
+        "verdict": "refuse",
+        "by": "aa91762c383ebd0bc",
+        "on": "2026-12-28",
+        "key": "8e0541ab5ac82794"
+      }
     },
     {
       "step": "read: docs/instructions/builder/fixup.md",
@@ -955,8 +1214,8 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "a builder's rules are read by the builder",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Keep the merge, head start, coverage in one run, small findings and what one pass cannot fix: a batch has one fix-up, so a rule learned late costs the batch. The function-length rule is said by the lint. Lost: nothing found.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [],
       "commands": [
         "builder-done",
@@ -966,7 +1225,13 @@
         "task-add",
         "tier-review"
       ],
-      "bytes": 6401
+      "bytes": 6401,
+      "judged": {
+        "verdict": "refuse",
+        "by": "aa91762c383ebd0bc",
+        "on": "2026-12-28",
+        "key": "3ffefa49f8eb4afb"
+      }
     },
     {
       "step": "read: docs/instructions/builder-report-format.md",
@@ -977,8 +1242,8 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "a builder's rules are read by the builder",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Keep the headline, the three-line small report and the field list. No command checks a report, so nothing else can say the form. The adoption history and WHYs can stand in the decision's why.md. Lost: nothing a builder writes by.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [],
       "commands": [
         "builder-checks",
@@ -986,7 +1251,13 @@
         "claims-owed",
         "task-add"
       ],
-      "bytes": 7178
+      "bytes": 7178,
+      "judged": {
+        "verdict": "refuse",
+        "by": "aa91762c383ebd0bc",
+        "on": "2026-12-28",
+        "key": "af45ec6c0480210f"
+      }
     },
     {
       "step": "read: .claude/agents/builder.md",
@@ -997,13 +1268,19 @@
       "gb_min_day": 0,
       "waited": "blocking",
       "measured": "GUESS: the time to read it at each builder's start, with no wait in it",
-      "later": "a builder's rules are read by the builder",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Keep the file: it makes a builder launch without the root CLAUDE.md, and says how to start. Its account of the model setting and of its own origin is for the session, and stands in audits/builder-agent.md. Lost: nothing.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [],
       "commands": [
         "builder-brief"
       ],
-      "bytes": 1904
+      "bytes": 1904,
+      "judged": {
+        "verdict": "refuse",
+        "by": "aa91762c383ebd0bc",
+        "on": "2026-12-28",
+        "key": "4408ac7e2acd7278"
+      }
     },
     {
       "step": "make rust-test",
@@ -1014,12 +1291,18 @@
       "gb_min_day": 220.4,
       "waited": "not measured",
       "measured": "2026-12-22, the 454 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It answers the builder while the code is being written, which no later stage can do. Without it each try would be a whole `make builder-checks`, or the fault would reach promotion. The builds it makes stay in the tree for the closing check.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "make rust-test"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "adopt",
+        "by": "a2b0e2c5c4d0cbd24",
+        "on": "2026-12-28",
+        "key": "4477eeddd40a3eb5"
+      }
     },
     {
       "step": "make task-add",
@@ -1030,12 +1313,18 @@
       "gb_min_day": 67.1,
       "waited": "not measured",
       "measured": "2026-12-22, the 210 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Only the builder saw the fault; no gate can find what was seen and left. Listing it in the report instead moves each filing to the one coordinating session, which must then rebuild its paths and figures.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "make task-add"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "adopt",
+        "by": "a57186d92c607c715",
+        "on": "2026-12-28",
+        "key": "d0789245e5298e5e"
+      }
     },
     {
       "step": "make hooks-test",
@@ -1046,12 +1335,18 @@
       "gb_min_day": 52.1,
       "waited": "not measured",
       "measured": "2026-12-22, the 10 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It is already done once for all: promotion runs the suites of changed guards and validation runs every one. Lost: nothing a builder is asked for, since common.md tells them not to run it.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [
         "make hooks-test"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "refuse",
+        "by": "a57186d92c607c715",
+        "on": "2026-12-28",
+        "key": "760f6d7ca516c863"
+      }
     },
     {
       "step": "make decide",
@@ -1062,12 +1357,18 @@
       "gb_min_day": 51.1,
       "waited": "not measured",
       "measured": "2026-12-22, the 316 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "It builds the bundle the plan review reads, and that review steers the work while it is being built. At promotion the builder and its tree are gone, so a BLOCKED plan would need a repair by a fresh builder.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "make decide"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "adopt",
+        "by": "a57186d92c607c715",
+        "on": "2026-12-28",
+        "key": "063fa1c2f66d8382"
+      }
     },
     {
       "step": "make plan-section",
@@ -1078,12 +1379,18 @@
       "gb_min_day": 11.5,
       "waited": "not measured",
       "measured": "2026-12-22, the 355 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "A builder needs its task's section before it can build, so nothing after the hand-in can stand in for it. The other way is reading whole plan files, which costs more context.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "make plan-section"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "adopt",
+        "by": "a57186d92c607c715",
+        "on": "2026-12-28",
+        "key": "31324686b61fe59d"
+      }
     },
     {
       "step": "make crate-checks",
@@ -1094,12 +1401,18 @@
       "gb_min_day": 0.0,
       "waited": "not measured",
       "measured": "2026-12-22, the 6 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Validation has already found the fault. Only a builder sent to mend coverage, or a fix-up, runs this, to see its lines covered before handing in. Without it each try would cost another validation round. Other builders never run it.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "make crate-checks"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "adopt",
+        "by": "a2b0e2c5c4d0cbd24",
+        "on": "2026-12-28",
+        "key": "18ab4fa0d6ee183d"
+      }
     },
     {
       "step": "make guard-messages",
@@ -1110,12 +1423,18 @@
       "gb_min_day": 19.3,
       "waited": "not measured",
       "measured": "2026-12-22, the 38 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Validation's full hooks-test already judges every wording, and promotion runs the suites of changed guards. One message-check over all owed wordings there would do. Lost: a red suite or wording is seen later, by someone other than its author.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2277 acts on (S2256)",
       "logged": [
         "make guard-messages"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "refuse",
+        "by": "a57186d92c607c715",
+        "on": "2026-12-28",
+        "key": "4bb5b0f46df3107d"
+      }
     },
     {
       "step": "make wait-reply",
@@ -1126,12 +1445,18 @@
       "gb_min_day": 7.5,
       "waited": "blocking",
       "measured": "2026-12-22, the 44 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "The verdict is needed only at the hand-in, so one read just before make builder-done would do, with a wait only if it is still owed. Lost: a BLOCKED is learned later, after more has been built on the plan.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2278 acts on (S2256)",
       "logged": [
         "make wait-reply"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "refuse",
+        "by": "a57186d92c607c715",
+        "on": "2026-12-28",
+        "key": "8c477ea87374c223"
+      }
     },
     {
       "step": "make plan-delta",
@@ -1142,12 +1467,18 @@
       "gb_min_day": 5.4,
       "waited": "not measured",
       "measured": "2026-12-22, the 60 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "A plan block changed after its CLEAR needs its own review before the tick, and this bundles only the changed blocks. Left to the landing, the plan gate refuses the whole batch that carries it.",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "make plan-delta"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "adopt",
+        "by": "a57186d92c607c715",
+        "on": "2026-12-28",
+        "key": "e504b96e320cedf3"
+      }
     },
     {
       "step": "make claims-triage",
@@ -1186,12 +1517,18 @@
       "gb_min_day": 7.2,
       "waited": "not measured",
       "measured": "2026-12-22, the 15 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "The brief could print the one word a builder needs, whether research is open or deferred, once for all. Lost: nothing, unless the switch is thrown while a builder works.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [
         "make switches"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "refuse",
+        "by": "a57186d92c607c715",
+        "on": "2026-12-28",
+        "key": "4675d59ae4d9b1a2"
+      }
     },
     {
       "step": "make builder-next",
@@ -1202,12 +1539,18 @@
       "gb_min_day": 0.2,
       "waited": "not measured",
       "measured": "2026-12-22, the 13 calls builders made, from the event log (make builder-steps-cost DAY=2026-12-22)",
-      "later": "not shown",
-      "approved": "nobody: it stood before this list and was never weighed (516 T08)",
+      "later": "Handing out work is the coordinating session's job, and make builder-done already prints the next pick. Lost: nothing; a fix-up's task comes in its brief.",
+      "approved": "it stood before this list; the verdict below is its first, a refusal, which S2279 acts on (S2256)",
       "logged": [
         "make builder-next"
       ],
-      "logged_only": true
+      "logged_only": true,
+      "judged": {
+        "verdict": "refuse",
+        "by": "a57186d92c607c715",
+        "on": "2026-12-28",
+        "key": "83853b77eea6c927"
+      }
     }
   ]
 }

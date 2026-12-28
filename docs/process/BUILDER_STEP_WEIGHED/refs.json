@@ -85,21 +85,31 @@
   "named_by": [
     ".claude/agents/builder-step-check.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
+    "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
+    "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/history.md",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
+    "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/builder-steps.md",
     "docs/process/builder-step-checklist.md",
     "rust/gate/crates/checks/src/checks/builder_steps.rs",
@@ -159,6 +169,22 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2279"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "464 T123"
     },
     {
@@ -172,6 +198,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "503 T58"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "516 T01"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -239,6 +269,22 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2279"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "529 T01"
     },
     {
@@ -272,6 +318,282 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2208-promotion-reds/results.md",
       "name": "S2208"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md",
+      "name": "S1913"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md",
+      "name": "S2275"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md",
+      "name": "S2276"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md",
+      "name": "S2279"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/results.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "docs/instructions/builder/common.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "docs/instructions/builder/fix.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "docs/process/COMPILER_PLACES_SHARED/why.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "docs/process/RUST_FORMATTED_ON_COMMIT/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "rust/gate/crates/checks/src/checks/md_size.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "rust/gate/crates/lane_base/src/attribute.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "rust/gate/crates/rustc/src/rustc/reaching.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "rust/gate/crates/rustc/src/rustc/shared.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "rust/gate/crates/rustc/src/rustc/start.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "scripts/gates/builder-green.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "scripts/gates/static-run.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "scripts/make/builder-checks.mk"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "S1811"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "S2208"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "S2225"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "S2274"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-checks.md",
+      "name": "477 T292"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+      "name": "docs/process/CONFLICT_MARKERS_NEVER_STAGED/why.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+      "name": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+      "name": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+      "name": "scripts/land-tooling.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+      "name": "S2275"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+      "name": "S2276"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+      "name": "464 T69"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+      "name": "477 T217"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+      "name": "483 T19"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": ".claude/agents/builder.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "docs/instructions/builder-report-format.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "docs/instructions/builder/build-half.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "docs/instructions/builder/closing-half.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "docs/instructions/builder/common-end.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "docs/instructions/builder/common.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "docs/instructions/builder/fix.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "docs/instructions/builder/fixup.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "docs/instructions/builder/measurement.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "docs/process/audits/builder-agent.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "rust/gate/crates/task_brief/src/builder_brief.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "S1104"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "S1282"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "S1840"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "S1913"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "S2277"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "S2278"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "S2279"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "451 T289"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "451 T308"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "451 T499"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "461 T60"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "470 T103"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+      "name": "494 T42"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",

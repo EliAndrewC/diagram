@@ -391,6 +391,8 @@
     "docs/process/BUILDER_PRE_REVIEW/why.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
