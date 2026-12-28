@@ -114,3 +114,15 @@
 - **Rejected**: the first: it needs a reader of Perl's calls, and no wrongly refused command there held one. Ruby and Node are left as they
   were: none of the 2,568 was refused for the text of such a program. A Python program that writes through its own function is S2056's.
 - **Reopens**: a guard file written by a Perl program that this reading let through; or a Ruby or Node edit refused for its text.
+
+## 2026-12-28: a program that writes through a function of its own (S2056)
+
+- **Weighed**: a further attempt after S1330, not enough because it left this shape refused on purpose: a path that is a function's
+  parameter is spelled at each call, not where it is written. Each call's argument read as the path, or the shape left to its reason.
+- **Taken**: the first, `shell_route`: every call's argument must be a path the program spells, and none a guard file. A name bound
+  several times is read the same way, each binding a path. A path joined around a parameter is no longer guessed from the program's other
+  literals once every write is placed. Of 340 refusals of commands naming python, 8 pass, and none of the 8 writes a guard file that owes
+  a reason; of 1,401 other programs none is newly refused.
+- **Rejected**: following a call by a loop's name, a star, a default or `map`: what it hands is not spelled, and such a write could land on
+  the file named.
+- **Reopens**: a guard file written by a Python program through its own function that this reading let through.

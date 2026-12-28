@@ -2,15 +2,16 @@
 // counts each literal naming such a file as one the program could write then has nothing to count: the other literals are data. A
 // program that writes a decision's `ident.json` holding `{"tests": "rust/guard/.../make_only_hooks.rs"}` writes no guard file.
 //
-// It says yes only where nothing is left to guess. Each write's path is a literal, a join of literals and roots, a name bound once to
-// one, or an f-string whose file name is spelled (`f'docs/process/{i}/ident.json'`). The program with those writes taken out must then
-// be one that `py_c` judges to read only, so a writer not followed here (a copy, a subprocess, an `open` whose mode is computed)
-// leaves every literal counted as before.
+// It says yes only where nothing is left to guess. Each write's path is a literal, a join of literals and roots, a name bound to
+// such alone, or an f-string whose file name is spelled (`f'docs/process/{i}/ident.json'`). A path that a function of the program's own builds
+// from its parameter (`def ed(p, a, b): open(p, 'w')`) lands where each call's argument puts it, and each must be such a path. The
+// program with those writes taken out must then be one that `py_c` judges to read only, so a writer not followed here (a copy, a
+// subprocess, an `open` whose mode is computed) leaves every literal counted as before.
 // PROCESS: GUARD_EDIT_STATES_REASON.shell_route
 
 use std::path::Path;
 
-use super::parse::{closing, split, word, Program};
+use super::parse::{closing, split, top_level, word, Def, Program};
 use super::{literals, resolve};
 use crate::tree::py_c;
 
@@ -31,6 +32,15 @@ pub(super) fn elsewhere(body: &str, dir: Option<&str>, wanted: &dyn Fn(&str) -> 
     if ["chdir", "lambda"].iter().any(|w| p.mask.contains(w)) {
         return false;
     }
+    // a function whose parameters cannot be read (defined twice, `async`) or that a decorator wraps hides what a name in it is
+    let defs = p.defs();
+    if p.mask.split(|c| !word(c)).filter(|w| *w == "def").count() != defs.len()
+        || p.mask
+            .lines()
+            .any(|line| line.trim_start().starts_with('@'))
+    {
+        return false;
+    }
     let writes = p.writes((0, body.len()));
     let at = |path: &str| resolve(path, dir.unwrap_or("/"));
     // the files asked about that the program spells whole: a write under one that is a directory is a write there
@@ -47,38 +57,99 @@ pub(super) fn elsewhere(body: &str, dir: Option<&str>, wanted: &dyn Fn(&str) -> 
             .chain(&["_"])
             .any(|lit| taken(&pieces.join(lit))),
     };
-    let spelled = |&at: &(usize, usize)| landing(&p, at, true).is_some_and(free);
+    let spelled = |&at: &(usize, usize)| {
+        landings(&p, &defs, at, &[]).is_some_and(|lands| lands.into_iter().all(free))
+    };
     !writes.is_empty()
         && writes.iter().all(spelled)
         && without_writes(&p, &writes).is_some_and(|rest| py_c::only_reads(&rest, dir))
 }
 
-// Where the path a span spells lands; a name is followed to what it is bound to where `follow`.
-fn landing(p: &Program, span: (usize, usize), follow: bool) -> Option<Landing> {
-    let defs = p.defs();
-    let shadow: Vec<_> = defs.iter().flat_map(|d| d.params.iter().copied()).collect();
+// Every place the path a span names can land: the one it spells or, where the function it stands in builds it from a parameter, the
+// one each call's argument makes. `within` holds the functions already followed, so one that calls itself is not followed again.
+fn landings(
+    p: &Program,
+    defs: &[Def],
+    span: (usize, usize),
+    within: &[&str],
+) -> Option<Vec<Landing>> {
+    if let Some(spelled) = landing(p, defs, span, true) {
+        return Some(spelled);
+    }
+    let def = around(defs, span).min_by_key(|d| d.body.1 - d.body.0)?;
+    // a method, or a function inside another, is called in ways this does not read
+    if !top_level(&p.mask, def.at) || within.contains(&def.name) {
+        return None;
+    }
+    let mut params = def.params.iter();
+    let (param, pos, place) =
+        params.find_map(|&(param, pos)| Some((param, pos, p.place(def, param, span)?)))?;
+    let (s, e) = p.unparenthesized(span);
+    if [param, &p.text[s..e]]
+        .iter()
+        .any(|n| unpacked(p, def.body, n))
+    {
+        return None;
+    }
+    let handed = p.handed(def.name, param, pos);
+    // a parameter bound again may still be as given where the write is made
+    let rebound = p.binds(def.body, param) > 0;
+    let within = [within, &[def.name]].concat();
+    let mut out = Vec::new();
+    for arg in &handed {
+        for given in landings(p, defs, (*arg)?, &within)? {
+            out.push(match &given {
+                Landing::Path(path) => Landing::Path(place.with(path)),
+                // the holes marked by a byte no path holds, so that the place is built around them
+                Landing::Holes(pieces) => {
+                    let whole = place.with(&pieces.join("\0"));
+                    Landing::Holes(whole.split('\0').map(str::to_owned).collect())
+                }
+            });
+            out.extend(rebound.then_some(given));
+        }
+    }
+    (!out.is_empty()).then_some(out)
+}
+
+// The functions whose body a span stands in.
+fn around<'d, 'a>(
+    defs: &'d [Def<'a>],
+    (s, e): (usize, usize),
+) -> impl Iterator<Item = &'d Def<'a>> {
+    defs.iter().filter(move |d| d.body.0 <= s && e <= d.body.1)
+}
+
+// Where the path a span spells lands; a name is followed to each thing it is bound to where `follow`, every one of them read.
+fn landing(p: &Program, defs: &[Def], span: (usize, usize), follow: bool) -> Option<Vec<Landing>> {
+    // a parameter hides a name only inside its function
+    let shadow: Vec<_> = around(defs, span)
+        .flat_map(|d| d.params.iter().copied())
+        .collect();
     let all = (0, p.text.len());
     let (s, e) = p.unparenthesized(span);
     let t = &p.text[s..e];
     let named = t.chars().all(word);
-    if named && (p.binds(all, t) != 1 || unpacked(p, t) || shadow.iter().any(|(n, _)| *n == t)) {
+    if named && (unpacked(p, all, t) || shadow.iter().any(|(n, _)| *n == t)) {
         return None;
     }
     if let Some(place) = p.join((s, e), None, &shadow) {
-        return Some(Landing::Path(place.with("")));
+        return Some(vec![Landing::Path(place.with(""))]);
     }
     if let Some(path) = p.spelled((s, e), &shadow) {
-        return Some(Landing::Path(path));
+        return Some(vec![Landing::Path(path)]);
     }
     if named && follow {
-        let bound = p
-            .statements(all)
-            .into_iter()
-            .filter_map(|st| p.assigned(st));
-        let (_, rhs) = bound.into_iter().find(|(n, _)| *n == t)?;
-        return landing(p, rhs, false);
+        let bound = p.statements(all).into_iter();
+        let bound = bound.filter_map(|st| p.assigned(st).filter(|(n, _)| *n == t));
+        let read: Vec<_> = bound
+            .map(|(_, rhs)| landing(p, defs, rhs, false))
+            .collect::<Option<_>>()?;
+        // a binding that is no statement of its own (`for`, `as`, `+=`) is counted and not read
+        let whole = !read.is_empty() && p.binds(all, t) == read.len();
+        return whole.then(|| read.into_iter().flatten().collect());
     }
-    holes(t)
+    holes(t).map(|one| vec![one])
 }
 
 // The pieces of an f-string that starts with a directory and ends with a file's whole name, its placeholders between them.
@@ -96,12 +167,13 @@ fn holes(t: &str) -> Option<Landing> {
     (fixed && !pieces.iter().any(|text| text.contains('}'))).then_some(Landing::Holes(pieces))
 }
 
-// Whether a name is bound among others, which `Program::binds` does not count: `for i, p in x`, `p, q = x`.
-fn unpacked(p: &Program, n: &str) -> bool {
+// Whether a name is bound among others in a span, which `Program::binds` does not count: `for i, p in x`, `p, q = x`.
+fn unpacked(p: &Program, span: (usize, usize), n: &str) -> bool {
+    let mask = &p.mask[span.0..span.1];
     let holds = |text: &str| text.split(|c: char| !word(c)).any(|w| w == n);
-    let looped = |(i, _): (usize, &str)| p.mask[i + 4..].split(" in ").next().is_some_and(holds);
-    p.mask.match_indices("for ").any(looped)
-        || p.statements((0, p.text.len())).into_iter().any(|st| {
+    let looped = |(i, _): (usize, &str)| mask[i + 4..].split(" in ").next().is_some_and(holds);
+    mask.match_indices("for ").any(looped)
+        || p.statements(span).into_iter().any(|st| {
             let sides = split(&p.mask, st, b"=");
             let left = &p.mask[sides[0].0..sides[0].1];
             sides.len() > 1 && left.contains([',', '(', '[']) && holds(left)

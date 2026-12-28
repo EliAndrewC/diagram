@@ -635,6 +635,8 @@ fn a_guard_file_named_in_the_data_a_program_writes_elsewhere_is_no_guard_write()
         "p='docs/process/A/ident.json'; s=open(p).read()\ns=s.replace('\"tests\": []',json.dumps(d)); json.loads(s); open(p,'w').write(s)",
         "for i,w in [('A',1),('B',2)]:\n    p=f'docs/process/{i}/ident.json'; s=open(p).read()\n    open(p,'w').write(s+w)",
         "from pathlib import Path\nPath('docs/process/A/ident.json').write_text(json.dumps(d))",
+        "def ed(p,a,b):\n    s=open(p).read(); assert a in s; open(p,'w').write(s.replace(a,b,1))\ned('docs/process/A/why.md','x',d[0])",
+        "def fill(i,rows):\n    p='docs/process/'+i+'/ident.json'; open(p,'w').write(rows)\nfill('A',d[1])\nfill('B',d[1])",
     ] {
         assert_eq!(run(write), "ok", "{write}");
     }
@@ -642,6 +644,8 @@ fn a_guard_file_named_in_the_data_a_program_writes_elsewhere_is_no_guard_write()
         "open(d[1],'w').write('x')",
         "open('docs/process/A/ident.json','w').write('x'); open(d[2],'w').write('x')",
         "for i in ['A']: open(T+'/'+i,'w')",
+        "def ed(p,s): open(p,'w').write(s)\ned('docs/process/A/why.md','x')\ned(d[1],'x')",
+        "def ed(p,s): open(p,'w').write(s)\ned('docs/process/A/why.md','x')\ned(T+'/writes.rs','x')",
     ] {
         assert_eq!(run(write), "guard-write", "{write}");
     }

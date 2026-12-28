@@ -20,9 +20,44 @@ fn a_literal_is_data_where_every_write_is_spelled_elsewhere() {
         "p = 'd' + '/i.json'\nwith open((p), mode='w') as f: json.dump(d, f)",
         "for i, w in [('A', 1), ('B', 2)]:\n    p = f'd/{i}/i.json'\n    open(p, 'w').write(w)",
         "import subprocess\nsubprocess.run(['git', 'log'])\nopen('d/i.json', 'w').write(d)",
+        // a name bound to one path after another
+        "p = 'd/i.json'\nopen(p, 'w').write(w)\np = 'd/a.md'\nopen(p, 'w').write(w)",
+        "def ed(p, s): open(p, 'w').write(s)\nP = 'd/a.md'\ned(P, d[1])\nP = 'd/b.md'\ned(P, d[1])",
+        // a function's parameter: as given, joined, named, handed on, bound again, by position and by keyword
+        "def ed(p, a, b):\n    s = open(p).read()\n    open(p, 'w').write(s.replace(a, b))\ned('d/a.md', d[1], 'x')\ned('d/b.md', 'x', d[1])",
+        "R = 'd/'\ndef ed(p, *prs):\n    open(p, 'w').write(prs)\ned(R + 'a.md', d)\np = 'd/b.md'\ned(p, *d)",
+        "R = 'd/'\ndef ed(a, p):\n    q = R + p\n    open(q, 'w').write(a)\ned(d[1], p='a.md')",
+        "def put(p, s): open(p, 'w').write(s)\ndef ed(f, s): put('d/' + f, s)\ned('a.md', d[1])",
+        "def ed(p, s):\n    p = 'd/' + p\n    open(p, 'w').write(s)\ned('a.md', d[1])",
+        "def ed(i, s): open('d/' + i + '/i.json', 'w').write(s)\ned('A', d[1])",
+        "def ed(i, s):\n    p = f'd/{i}/i.json'\n    open(p, 'w').write(s)\ned('A', d[1])",
+        "def ed(p, s): open('d/' + p, 'w').write(s)\nfor i in ['A']: ed(f'e/{i}/i.json', d[1])",
     ] {
         let body = format!("import json\nd = ['tests', 'g/writes.rs']\n{write}\nprint(d)");
         assert_eq!(named(&body), None, "{body}");
+    }
+}
+
+// Would catch: a path built around a parameter refused for the file a guard's path would make in its place, which no
+// call hands it; or let through where a call does. The first is a shape refused on 2026-12-25.
+#[test]
+fn a_joined_path_is_read_with_what_the_calls_hand_it() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let named = |write: &str| {
+        let body = format!("d = ['src/a.rs']\n{write}\nprint(d)");
+        program_names(&body, Some("/w"), true, false, &|p| p.contains("/src/"))
+    };
+    for write in [
+        "def ed(i, s): open('d/' + i + '/i.json', 'w').write(s)\ned('A', d[0])",
+        "def ed(i, s):\n    p = 'd/' + i\n    open(p, 'w').write(s)\ned('A.json', d[0])",
+    ] {
+        assert_eq!(named(write), None, "{write}");
+    }
+    for write in [
+        "def ed(i, s): open('d/' + i + '/i.json', 'w').write(s)\ned('src', d[0])",
+        "def ed(i, s): open('d/' + i, 'w').write(s)\ned(d[0], d[0])",
+    ] {
+        assert!(named(write).is_some(), "{write}");
     }
 }
 
@@ -38,9 +73,32 @@ fn a_literal_counts_where_a_write_could_land_on_it() {
         "p = d[1]\nopen(p, 'w')",
         "p = 'd/i.json'\np = d[1]\nopen(p, 'w')",
         "p = 'd/i.json'\np, q = d[1], 1\nopen(p, 'w')",
+        "p = 'd/i.json'\nopen(p, 'w')\np = 'g/a.rs'\nopen(p, 'w')",
+        "p = 'g/'\np += 'a.rs'\nopen(p, 'w')",
+        "p = 'd/i.json'\nwith x as p: open(p, 'w')",
         "p = 'd/i.json'\nfor k, p in d: open(p, 'w')",
         "p = 'd/i.json'\ndef put(p): open(p, 'w')\nput(d[1])",
         "p = 'd/i.json'\nput = lambda p: open(p, 'w')\nput(d[1])",
+        // a function's parameter that one call hands it, or hands what is not spelled, by a loop, a star or a default
+        "def ed(p): open(p, 'w')\ned('d/a.md')\ned('g/a.rs')",
+        "def ed(p): open('g/' + p, 'w')\ned('a.rs')",
+        "def ed(p): open(p, 'w')\ned('d/a.md')\ned(d[1])",
+        "def ed(p): open(p, 'w')\nfor p in d: ed(p)",
+        "def ed(p): open(p, 'w')\ned(*d)",
+        "def ed(p=d[1]): open(p, 'w')\ned('d/a.md')\ned()",
+        // the parameter bound again, before the write or after it
+        "def ed(p):\n    for p in d: open(p, 'w')\ned('d/a.md')",
+        "def ed(p):\n    for i, p in d: open(p, 'w')\ned('d/a.md')",
+        "def ed(p):\n    open(p, 'w')\n    p = 'd/' + p\ned('g/a.rs')",
+        // a function called in a way that is not followed, by nobody, or by itself
+        "def ed(p): open(p, 'w')\ned('d/a.md')\nlist(map(ed, d))",
+        "def ed(p): open(p, 'w')",
+        "def ed(p):\n    open(p, 'w')\n    ed(p)\ned('d/a.md')",
+        "class C:\n    def ed(self, p): open(p, 'w')\nC().ed(d[1])",
+        "def out(p):\n    def ed(): open(p, 'w')\n    ed()\nout('d/a.md')",
+        "@each(d)\ndef ed(p): open(p, 'w')\ned('d/a.md')",
+        // a function defined twice hides the name its parameter has
+        "p = 'd/i.json'\ndef ed(p): pass\ndef ed(p): open(p, 'w')\ned(d[1])",
         // an f-string whose computed part can be it, or whose directory or file name is computed
         "for i in ['../g']: open(f'd/{i}/i.json', 'w')",
         "open(f'{x}/i.json', 'w')",

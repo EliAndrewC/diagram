@@ -569,7 +569,8 @@ fn could_root(line: &str) -> bool {
 
 // The first path a program's literals name, resolved in `dir`, that `wanted` takes - the make-only guard's guard file, readme's
 // README, the gate-write guard's file the gate would see; `reads` exempts the literals it only reads, `placed` as [`each`]. Where no
-// literal names one and `placed` is not asked, the paths the program joins from pieces are read as well (`joins`).
+// literal names one and `placed` is not asked, the paths the program joins from pieces are read as well (`joins`). That reading tries
+// every literal in a computed piece's place, a function's parameter among them, so it is not heard where every write lands elsewhere.
 #[must_use]
 pub fn program_names(
     body: &str,
@@ -586,7 +587,8 @@ pub fn program_names(
         });
         first
     };
-    let joined = || find(&joined(body, dir, wanted)?);
+    let elsewhere = || reads && lands::elsewhere(&without_text(&code(body)), dir, wanted);
+    let joined = || find(&joined(body, dir, wanted)?).filter(|_| !elsewhere());
     find(body).or_else(|| (!placed).then(joined).flatten())
 }
 

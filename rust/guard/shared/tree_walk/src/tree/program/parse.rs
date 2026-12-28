@@ -40,9 +40,10 @@ impl Place {
     }
 }
 
-// A function the program defines: its name, each parameter a call can bind (its name and its position, `None` where it is
-// keyword-only), and the span of its body.
+// A function the program defines: where its `def` starts, its name, each parameter a call can bind (its name and its position, `None`
+// where it is keyword-only), and the span of its body.
 pub(super) struct Def<'a> {
+    pub(super) at: usize,
     pub(super) name: &'a str,
     pub(super) params: Vec<(&'a str, Option<usize>)>,
     pub(super) body: (usize, usize),
@@ -282,6 +283,7 @@ impl<'a> Program<'a> {
                 }
             }
             out.push(Def {
+                at: s,
                 name: n,
                 params,
                 body: self.body_of(s, colon),
@@ -312,42 +314,33 @@ impl<'a> Program<'a> {
         (eol, end)
     }
 
-    // Each place `def` writes its parameter `param`: each write in its body whose path is the parameter joined onto a root or a
-    // literal, the parameter as given (`bare`: `def edit(p): open(p, 'w')`), or a name the body binds once to either. Where the
-    // body rebinds the parameter, a write counts only through a name bound once to such a join, the parameter's own name among
-    // them.
+    // Each place `def` writes its parameter `param`, one for each write in its body that `place` can read.
     pub(super) fn places(&self, def: &Def, param: &str) -> Vec<Place> {
+        let writes = self.writes(def.body).into_iter();
+        writes
+            .filter_map(|path| self.place(def, param, path))
+            .collect()
+    }
+
+    // How `def` builds `path`, a path its body names, from its parameter `param`: the parameter joined onto a root or a literal, the
+    // parameter as given (`bare`: `def edit(p): open(p, 'w')`), or a name the body binds once to either. Where the body rebinds the
+    // parameter, only through a name bound once to such a join, the parameter's own name among them.
+    pub(super) fn place(&self, def: &Def, param: &str, path: (usize, usize)) -> Option<Place> {
         let rebound = self.binds(def.body, param) > 0;
-        let mut names: Vec<(&str, Place)> = Vec::new();
-        for st in self.statements(def.body) {
-            if let Some((n, rhs)) = self.assigned(st) {
-                let given = || self.bare(rhs, param).filter(|_| !rebound);
-                if let Some(place) = self
-                    .join(rhs, Some(param), &def.params)
-                    .or_else(given)
-                    .filter(|_| self.binds(def.body, n) == 1)
-                {
-                    names.push((n, place));
-                }
-            }
+        // a name in parentheses is the name: `(n).write_text(s)`
+        let (s, e) = self.unparenthesized(path);
+        let t = &self.text[s..e];
+        let built = |span| {
+            let given = || self.bare(span, param).filter(|_| !rebound);
+            self.join(span, Some(param), &def.params).or_else(given)
+        };
+        if name(t) && (t != param || rebound) {
+            let bound = self.statements(def.body).into_iter();
+            let mut bound = bound.filter_map(|st| self.assigned(st));
+            let (_, rhs) = bound.find(|(n, _)| *n == t)?;
+            return built(rhs).filter(|_| self.binds(def.body, t) == 1);
         }
-        let local = |n: &str| names.iter().find(|(m, _)| *m == n).map(|(_, p)| p.clone());
-        let mut out = Vec::new();
-        for path in self.writes(def.body) {
-            // a name in parentheses is the name: `(n).write_text(s)`
-            let (s, e) = self.unparenthesized(path);
-            let t = &self.text[s..e];
-            let place = if name(t) && (t != param || rebound) {
-                local(t)
-            } else if rebound {
-                None
-            } else {
-                self.join(path, Some(param), &def.params)
-                    .or_else(|| self.bare(path, param))
-            };
-            out.extend(place);
-        }
-        out
+        built(path).filter(|_| !rebound)
     }
 
     // A span trimmed, each pair of parentheses around the whole of it dropped: `( (n) )` is `n`.
@@ -627,21 +620,37 @@ impl<'a> Program<'a> {
         pos: Option<usize>,
         place: &Place,
     ) -> Vec<(usize, String)> {
+        let handed = self.handed(f, param, pos).into_iter().flatten();
+        handed
+            .filter_map(|v| Some((v.0 + 1, place.with(self.literal(v)?))))
+            .collect()
+    }
+
+    // What each use of the function `f` but its `def` hands its parameter `param` (at `pos`, or by keyword): the argument's span, or
+    // None where the use is no call (`map(f, x)`) or a call that does not spell the argument (`f(*x)`, one left to its default).
+    pub(super) fn handed(
+        &self,
+        f: &str,
+        param: &str,
+        pos: Option<usize>,
+    ) -> Vec<Option<(usize, usize)>> {
         let mut out = Vec::new();
         for (i, _) in self.mask.match_indices(f) {
             let before = &self.mask[..i];
             let after = self.mask[i + f.len()..].trim_start();
             if before.ends_with(|c: char| word(c) || c == '.')
+                || self.mask[i + f.len()..].starts_with(word)
                 || before.trim_end().ends_with("def")
-                || !after.starts_with('(')
             {
                 continue;
             }
             let open = self.mask.len() - after.len();
-            let Some(close) = closing(&self.mask, open) else {
+            let close = closing(&self.mask, open).filter(|_| after.starts_with('('));
+            let Some(close) = close else {
+                out.push(None);
                 continue;
             };
-            let mut at = Some(0);
+            let (mut at, mut given) = (Some(0), None);
             for a in split(&self.mask, (open + 1, close), b",") {
                 let (s, e) = trimmed(&self.mask, a);
                 let value = match self.assigned((s, e)) {
@@ -656,10 +665,9 @@ impl<'a> Program<'a> {
                         here.then_some((s, e))
                     }
                 };
-                if let Some((v, lit)) = value.and_then(|v| Some((v, self.literal(v)?))) {
-                    out.push((v.0 + 1, place.with(lit)));
-                }
+                given = given.or(value);
             }
+            out.push(given);
         }
         out
     }
