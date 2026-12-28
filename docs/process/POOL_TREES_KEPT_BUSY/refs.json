@@ -2441,6 +2441,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S2450"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "S2452"
     },
     {
@@ -2450,6 +2454,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "S2465"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "S2471"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
@@ -2522,6 +2530,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
       "name": "531 T03"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/looks.jsonl",
+      "name": "532 T01"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/2026-12-15T21-08-28Z/answers-no-history.md",
