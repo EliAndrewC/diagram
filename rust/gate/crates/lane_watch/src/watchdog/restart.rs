@@ -11,7 +11,6 @@
 // woken by its exit; one started from here would wake no session. The command waits until the new one's start is on the log.
 
 use std::fs::File;
-use std::os::unix::process::CommandExt as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -79,7 +78,7 @@ pub fn asked(common: &Path, since: f64) -> bool {
 // This process replaced by `c`'s program: it returns only where that failed.
 #[must_use]
 pub fn live(c: &mut Command) -> std::io::Error {
-    c.exec()
+    l7r_os::signal::exec(c)
 }
 
 // The watch replaced by a new one, its lock `held` let go first. The reply is the failure's.

@@ -40,9 +40,23 @@ fn the_new_watch_runs_in_the_old_one_s_place_with_its_lock_free_and_its_build_un
 }
 
 // The command run whole: asked once it runs, the watch ends and gives its place to the program named - here none, the failure said.
+// Its real `exec` changes the environment, so it runs in a child of the test binary: a failing one among other threads frees the
+// environment under another test's spawn (486 T18, `lane_runner`'s `exec_tests`).
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
 #[test]
 fn a_running_watch_that_is_asked_gives_its_place() {
+    const IN_CHILD: &str = "L7R_WATCHDOG_EXEC_CHILD";
+    if std::env::var_os(IN_CHILD).is_none() {
+        let test = "watchdog::restart::tests::a_running_watch_that_is_asked_gives_its_place";
+        let ran = Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", test, "--test-threads=1"])
+            .env(IN_CHILD, "1")
+            .output()
+            .unwrap();
+        let said = String::from_utf8_lossy(&ran.stdout);
+        assert!(ran.status.success() && said.contains("1 passed"), "{said}");
+        return;
+    }
     let t = l7r_gate_task_tree::told::dir("lane-watchdog-restart-run");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(l7r_text::names::lane_dir(&common)).unwrap();

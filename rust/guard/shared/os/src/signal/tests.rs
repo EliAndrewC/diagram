@@ -49,3 +49,20 @@ fn a_child_of_this_test_is_reached() {
     let _ = child.kill();
     let _ = child.wait();
 }
+
+// Whether this process ignores SIGPIPE (13), by the kernel's own word.
+fn pipe_signal_ignored() -> bool {
+    let status = std::fs::read_to_string("/proc/self/status").unwrap();
+    let mask = status.lines().find_map(|l| l.strip_prefix("SigIgn:"));
+    u64::from_str_radix(mask.unwrap().trim(), 16).unwrap() & (1 << 12) != 0
+}
+
+// Catches a failed `exec` that leaves SIGPIPE at its default, as std's does: the process's next write to a closed pipe then
+// ends it with no word (the `lane_watch` tests, code 141, 2026-12-28).
+#[test]
+fn an_exec_that_failed_leaves_the_pipe_signal_ignored() {
+    assert!(pipe_signal_ignored());
+    let failed = super::exec(&mut Command::new("/no/such/program"));
+    assert_eq!(failed.kind(), std::io::ErrorKind::NotFound);
+    assert!(pipe_signal_ignored());
+}

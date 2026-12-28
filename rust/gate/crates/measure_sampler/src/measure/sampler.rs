@@ -200,11 +200,10 @@ fn host_diag(given: Option<&str>) -> Vec<String> {
 
 // This process replaced by `argv`'s program, `exec(3)`: it returns only where that failed.
 fn exec_live(argv: &[String]) -> std::io::Error {
-    use std::os::unix::process::CommandExt as _;
     let Some((program, words)) = argv.split_first() else {
         return std::io::Error::other("no program");
     };
-    Command::new(program).args(words).exec()
+    l7r_os::signal::exec(Command::new(program).args(words))
 }
 
 fn reply(stderr: String, code: i32) -> Reply {

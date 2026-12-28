@@ -6,8 +6,11 @@
 // The signal is sent by kill(2) itself, never by a started `kill` program: that parses the number once more (procps-ng's
 // `/bin/kill` reads 4294967295 as -1), and at the container's `pids.max` it cannot start, and then fails without a word.
 //
-// The module's one use of `unsafe`: `kill(2)` from the C library std already links, there being no safe form of it in std.
+// The module's uses of `unsafe`: `kill(2)` and `signal(2)` from the C library std already links, there being no safe form of
+// either in std.
 
+use std::os::unix::process::CommandExt as _;
+use std::process::Command;
 use std::sync::Mutex;
 
 // `SIGTERM` (Linux's number).
@@ -29,6 +32,29 @@ static SAID: Mutex<Vec<(Target, i32)>> = Mutex::new(Vec::new());
 
 extern "C" {
     fn kill(pid: i32, sig: i32) -> i32;
+    fn signal(signum: i32, handler: usize) -> usize;
+}
+
+// `SIGPIPE` (Linux's number), and `SIG_IGN`, the disposition that ignores a signal.
+// PROCESS: NONE - Linux's number.
+const SIGPIPE: i32 = 13;
+// PROCESS: NONE - `SIG_IGN`, as signal(2) takes it.
+const IGNORE: usize = 1;
+
+// This process replaced by `c`'s program, `exec(3)`: it returns only where that failed. The one way the tools `exec`: std sets
+// SIGPIPE to its default for the new program and leaves it so where the `exec` fails, and this process's next write to a closed
+// pipe would end it with no word. It is put back as it was.
+pub fn exec(c: &mut Command) -> std::io::Error {
+    // SAFETY: signal(2) on SIGPIPE with `SIG_IGN` and then with the disposition it gave back, neither a handler of ours
+    let before = unsafe {
+        let before = signal(SIGPIPE, IGNORE);
+        signal(SIGPIPE, before);
+        before
+    };
+    let failed = c.exec();
+    // SAFETY: as above
+    unsafe { signal(SIGPIPE, before) };
+    failed
 }
 
 // kill(2)'s pid argument for `target`: the pid, or its negative for a group; none where it is 0, 1 or past `i32::MAX`.

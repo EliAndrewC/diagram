@@ -154,12 +154,11 @@ fn exec_live(launcher: &Path, common: &Path, fd: i32) -> std::io::Error {
 // Replaces this process with `words`, the program first, naming the lock's descriptor `fd` in [`LOCK_FD`]. Both runners replace
 // themselves through it. It returns only where the `exec` failed.
 fn exec_words(words: &[String], fd: i32) -> std::io::Error {
-    use std::os::unix::process::CommandExt as _;
     #[cfg(test)]
     let child = std::env::var_os(EXEC_CHILD).is_some();
     #[cfg(test)]
     assert!(child, "486 T18: a test's exec runs in a child (exec_tests)");
-    exec_command(words, fd).exec()
+    l7r_os::signal::exec(&mut exec_command(words, fd))
 }
 
 // [`exec_words`]'s command. The caller's words and builder settings are taken off here as they are at the spawn, in case the
