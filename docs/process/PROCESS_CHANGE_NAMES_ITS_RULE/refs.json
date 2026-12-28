@@ -22,6 +22,10 @@
       "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_asked_too -->"
     },
     {
+      "file": "docs/process/question-lists/answering.md",
+      "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted -->"
+    },
+    {
       "file": "docs/process/tooling-checklist.md",
       "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked -->"
     },
@@ -333,6 +337,7 @@
     "docs/process/audits/process-changes-learn.md",
     "docs/process/feature-work/part-1.md",
     "docs/process/hand-edit-checklist.md",
+    "docs/process/question-lists/answering.md",
     "docs/process/tooling-checklist.md",
     "rust/gate/crates/lane_flow/src/flow/tests/domain.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/hand_fix.rs",
@@ -1947,6 +1952,10 @@
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
     {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted"
+    },
+    {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
@@ -1957,6 +1966,10 @@
     {
       "file": "docs/process/hand-edit-checklist.md",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_asked_too"
+    },
+    {
+      "file": "docs/process/question-lists/answering.md",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted"
     },
     {
       "file": "docs/process/tooling-checklist.md",

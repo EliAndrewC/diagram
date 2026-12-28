@@ -23,11 +23,12 @@ from the start.
 An answer has to name something that can be looked up: a decision, a test, a line in a log. "Yes" or "no" alone is not an answer.
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked -->
+<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted -->
 In a task's file each question has a place for its answer, and `make plan-section` prints the two lines above under it. `make decide`
 wants the answers due before the work, and the hand-in wants all of them, with the trial's notes; neither asks any of a change under ten
 code lines (S1839), nor more than the three aims, in one paragraph, of one under 100 whose section says `**Small change.**` (S1912). A speed-up of any size is
-asked for the sum of what its work should take, in one line where it answers no list (S2303). The six
-questions on a process change are asked at any size where the task names a rule (529 T05). Where a list marks a question `both`,
+asked for the sum of what its work should take, in one line where it answers no list (S2303). The
+questions on a process change are asked at any size where the task names a rule (529 T05): six, and a seventh where it adds or changes one (S2302). Where a list marks a question `both`,
 its second place says what the work showed. A list for a type the work turned out not to be is taken out by a line of its own:
 `Questions taken out: Hook - <why>`, the reason naming what shows it, as an answer does.
 

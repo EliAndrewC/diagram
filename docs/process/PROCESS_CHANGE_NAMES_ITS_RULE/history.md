@@ -11,6 +11,9 @@
 - **Rejected**: asked of work that only serves a rule, of a hand fix, or of an `unsettled` filing: the first adds nothing to catch by, the second
   keeps the six it is judged on, and the third is told by `make decide`, where it asks for the rule.
 - **Rejected**: a refusal where under half are caught or over one sound case in ten is stopped: both lines are a GUESS, and the reviewer reads them.
+- **Weighed**: what others do, looked up 2026-12-28 in one search: Datadog runs a new detection rule over stored logs before it is switched on
+  (datadoghq.com/blog/cloud-siem-historical-jobs), and writers on finance warn that a rule tuned over and over on the same past looks better than
+  it is. Read from the search's own summary, not the pages, so fairly sure of the first and less of the second.
 - **Reopens**: counts given that nothing lists, or a change whose looks fall far short of the share it named.
 
 ## The rule of a change of documents alone is judged once it has landed (2026-12-27, S2228)
