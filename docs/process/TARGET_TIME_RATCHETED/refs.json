@@ -949,6 +949,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "S1092"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "name": "S1216"
     },
     {
@@ -1045,6 +1049,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "S2417"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "name": "S2418"
     },
     {
@@ -1066,6 +1074,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "name": "S2528"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "S2717"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-26T23-55-00Z/commands.txt",
