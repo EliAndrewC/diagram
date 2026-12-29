@@ -236,13 +236,6 @@ impl Reading {
     pub fn pool_read(&self) -> &[Value] {
         self.pool()
     }
-
-    // Whether the lane's log holds any line, which the Stop asks where no hand-in starts the runner ([`super::holds_at`]): asked of
-    // [`Reading::lane`], and of the whole log only where none of its lines is a reader's.
-    #[must_use]
-    pub fn lane_has_lines(&self) -> bool {
-        !self.lane().is_empty() || !lines_of(&lane_dir(&self.common).join(LANE_LOG)).is_empty()
-    }
 }
 
 // The lane log's lines a reading's readers read, a superset by quoted text: [`LANE_RULES`]' and the ranking's - the runner's owed
