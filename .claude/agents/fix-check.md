@@ -3,7 +3,7 @@ name: fix-check
 description: Verifies a fix to a defect the GM reported by eye - answers the GM's own complaint at fit zoom, checks that the fix actually fired, and that its record measured the thing complained of - run only when a feature declares a gm-fix occasion.
 tools: Read, Bash, Grep
 model: sonnet
-effort: high
+effort: low
 omitClaudeMd: true
 ---
 
