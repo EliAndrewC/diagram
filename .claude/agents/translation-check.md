@@ -2,7 +2,7 @@
 name: translation-check
 description: Judges each owed translated quotation - is the English a faithful translation of the original - run only on the pairs `make translation-owed` names (a translation or an original new or changed), from a check bundle.
 model: opus
-effort: medium
+effort: low
 omitClaudeMd: true
 tools: Read, Grep
 ---
