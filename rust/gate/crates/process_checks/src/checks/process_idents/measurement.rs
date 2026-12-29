@@ -23,11 +23,27 @@ static MEASURED: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-// Each value of a new-layout ident's `ident.json` (`v`), its directory `dir`, judged under `root`.
-pub(super) fn check(root: &Path, ident: &str, dir: &Path, v: &Value, problems: &mut Vec<String>) {
+// Each value of a new-layout ident's `ident.json` (`v`), its directory `dir`, that `moved` takes by the file it stands in, judged under `root`.
+pub(super) fn check(
+    root: &Path,
+    ident: &str,
+    dir: &Path,
+    v: &Value,
+    moved: &dyn Fn(&str) -> bool,
+    problems: &mut Vec<String>,
+) {
+    let file = |value: &Value| {
+        let at = value["at"].as_str().unwrap_or_default();
+        at.split(':').next().is_some_and(moved)
+    };
+    let values = v["values"].as_array().into_iter().flatten().enumerate();
+    let mut values = values.filter(|(_, value)| file(value)).peekable();
+    if values.peek().is_none() {
+        return;
+    }
     let history = super::history::text(dir);
     let lines = std::fs::read_to_string(dir.join("measurements.jsonl")).unwrap_or_default();
-    for (n, value) in v["values"].as_array().into_iter().flatten().enumerate() {
+    for (n, value) in values {
         let Some(name) = value["name"].as_str() else {
             continue;
         };

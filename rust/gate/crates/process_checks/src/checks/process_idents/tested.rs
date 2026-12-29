@@ -22,7 +22,7 @@
 // scope: a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`, and for a
 // guard's file, one under the `src/guards/` of a crate of `rust/guard/` or of the project's own guards, its suite `tests/hooks/test-<guard>.sh`.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::Path;
 
 use l7r_gate_comments::{comment_form, ident_scope, test_files};
@@ -69,6 +69,8 @@ impl Listed {
 pub(super) struct Stood<'a> {
     changed: &'a [String],
     was: HashSet<(String, String)>,
+    // The test files a judgment of the change can turn on: its own, those gone among them, and those of the code it holds.
+    near: BTreeSet<String>,
 }
 
 impl<'a> Stood<'a> {
@@ -86,7 +88,21 @@ impl<'a> Stood<'a> {
         Self {
             changed,
             was: was.into_iter().map(|t| (t.name, t.code)).collect(),
+            near: files
+                .into_iter()
+                .cloned()
+                .chain(test_files::of(root, changed))
+                .collect(),
         }
+    }
+
+    pub(super) fn near(&self) -> &BTreeSet<String> {
+        &self.near
+    }
+
+    // Whether the change holds `file`.
+    pub(super) fn changes(&self, file: &str) -> bool {
+        self.changed.iter().any(|f| f == file)
     }
 
     fn holds(&self, t: &Listed) -> bool {
@@ -150,20 +166,24 @@ fn rust_tests(rel: &str, text: &str, out: &mut Vec<Listed>) {
 // states a rule of it. Taken for code citing the ident, it would owe a rule from every other test it holds (S2312).
 fn asserts_alone(root: &Path, name: &str, file: &str) -> bool {
     let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
-    let mut naming = text
-        .lines()
-        .filter(|l| !super::rules::in_line(name, l).is_empty())
-        .peekable();
+    // the text searched once, not each of its lines
+    let lines = super::rules::spans(name, &text).into_iter().map(|s| {
+        let from = text[..s.start].rfind('\n').map_or(0, |n| n + 1);
+        text[from..].lines().next().unwrap_or_default()
+    });
+    let mut naming = lines.peekable();
     naming.peek().is_some()
         && naming.all(|l| ident_scope::asserted(l).is_some())
         && !ident_scope::cites(&text, name)
 }
 
 // The test files that owe a rule of the ident `name`: those of `code`, less the files there that name its rules in a test's own
-// statement alone ([`asserts_alone`]).
+// statement alone ([`asserts_alone`]). With `near`, no code is read but that of a test file it holds.
 // PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule
-fn owing(root: &Path, name: &str, code: &[String]) -> Vec<String> {
-    let cites = |f: &&String| !asserts_alone(root, name, f);
+fn owing(root: &Path, name: &str, code: &[String], near: Option<&BTreeSet<String>>) -> Vec<String> {
+    let of = |f: &String| test_files::of(root, std::slice::from_ref(f));
+    let tested = |f: &String| near.is_none_or(|near| of(f).iter().any(|t| near.contains(t)));
+    let cites = |f: &&String| tested(f) && !asserts_alone(root, name, f);
     let citing: Vec<String> = code.iter().filter(cites).cloned().collect();
     test_files::of(root, &citing)
 }
@@ -180,10 +200,12 @@ fn tests_in(rel: &str, text: &str, out: &mut Vec<Listed>) {
     }
 }
 
-// The tests of `code`, the files citing an ident, in the order found.
-pub(super) fn listed(root: &Path, code: &[String]) -> Vec<Listed> {
+// The tests of `code`, the files citing an ident, in the order found; of the test files `near` holds alone, where it is given.
+pub(super) fn listed(root: &Path, code: &[String], near: Option<&BTreeSet<String>>) -> Vec<Listed> {
     let mut out = Vec::new();
-    for rel in test_files::of(root, code) {
+    let mut files = test_files::of(root, code);
+    files.retain(|f| near.is_none_or(|near| near.contains(f)));
+    for rel in files {
         let text = std::fs::read_to_string(root.join(&rel)).unwrap_or_default();
         tests_in(&rel, &text, &mut out);
     }
@@ -253,6 +275,31 @@ struct Entry {
     owed: bool,
 }
 
+// Whether the entry naming `tests` covers a test file `near` holds: that file, a test of it, or a directory above it.
+fn reaches(tests: &str, near: &BTreeSet<String>) -> bool {
+    let place = tests.split("::").next().unwrap_or(tests);
+    near.iter().any(|f| super::untested::covers(place, f, ""))
+}
+
+// `near` with every test file of `code` under an entry of the ident.json `v` that [`reaches`] it: read in part, a directory whose one
+// test the change took would be called empty while another stands there.
+fn widened(root: &Path, code: &[String], v: &Value, near: &BTreeSet<String>) -> BTreeSet<String> {
+    let entries = v.get(DESIGN).and_then(Value::as_array);
+    let reached: Vec<&str> = entries
+        .into_iter()
+        .flatten()
+        .filter_map(|e| e.get("tests").and_then(Value::as_str))
+        .filter(|tests| reaches(tests, near))
+        .collect();
+    let mut wide = near.clone();
+    if !reached.is_empty() {
+        let mut files = test_files::of(root, code);
+        files.retain(|f| reached.iter().any(|e| super::untested::covers(e, f, "")));
+        wide.extend(files);
+    }
+    wide
+}
+
 // The refusal of each entry of `design`, the list in `json`, that nothing asks for: it covers no test found, or tests only of files
 // that owe the ident `name` no rule. Left in silence, the second kind had grown to 193 of 2,208 entries (S2322, S2353).
 // PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule
@@ -273,20 +320,23 @@ fn unasked(json: &str, name: &str, design: &[Entry], problems: &mut Vec<String>)
 
 // PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule
 // `tested_behaviors_stated` of the new-layout ident `name`, cited by the files `code`, its `ident.json` `v`; `stood` the tests a change
-// leaves as they were, none given by a check of no change, which asks no test for a rule.
+// leaves as they were, none given by a check of no change, which asks no test for a rule. With `near`, the change leaves the ident's own
+// files alone, and only the test files it holds are read, with the rest of a directory an entry names above one of them ([`widened`]): an
+// entry of any other covers what it did.
 pub(super) fn check(
     root: &Path,
     name: &str,
     code: &[String],
     v: &Value,
-    stood: Option<&Stood<'_>>,
+    (stood, near): (Option<&Stood<'_>>, Option<&BTreeSet<String>>),
     problems: &mut Vec<String>,
 ) {
     let mut scratch = Vec::new();
     let card = super::rules::card(root, name, &mut scratch);
     let rules: Vec<String> = card.iter().map(|(r, _)| format!("{name}.{r}")).collect();
-    let tests = listed(root, code);
-    let owing = owing(root, name, code);
+    let wide = near.map(|near| widened(root, code, v, near));
+    let tests = listed(root, code, wide.as_ref());
+    let owing = owing(root, name, code, wide.as_ref());
     bare(name, &card, &tests, problems);
     // the entries listed untested by design
     let json = format!("{}ident.json", place(name));
@@ -339,6 +389,8 @@ pub(super) fn check(
                 .push(t.name.clone());
         }
     }
+    // an entry none of whose files the change can move says nothing here
+    design.retain(|e| near.is_none_or(|near| reaches(&e.tests, near)));
     unasked(&json, name, &design, problems);
     let cite = |file: &str| {
         rules.first().map_or_else(

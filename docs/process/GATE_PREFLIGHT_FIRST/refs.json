@@ -86,6 +86,10 @@
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/settings/kin.rs",
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -335,6 +339,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S2821"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2897"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -611,6 +619,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S2821"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S2897"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",

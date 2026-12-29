@@ -180,7 +180,7 @@ fn a_test_file_naming_no_ident_is_judged_by_the_ident_its_code_cites() {
     assert!(out.stderr.contains(said), "{}", out.stderr);
     let own = |files: &[&str]| {
         let files: Vec<String> = files.iter().map(|f| (*f).to_owned()).collect();
-        let own = refs::judged(&root, &files, &[]);
+        let own = refs::moves(&root, "HEAD", &files, &[]).judged;
         own.into_iter().collect::<Vec<_>>()
     };
     assert_eq!(own(&[TESTS]), vec!["NEW_RULE".to_owned()]);
@@ -203,7 +203,7 @@ fn a_test_file_naming_no_ident_is_judged_by_the_ident_its_code_cites() {
     let placed = |file: &str| {
         put(&root, file, "a\n");
         let files = [file.to_owned()];
-        refs::judged(&root, &files, &files).len()
+        refs::moves(&root, "HEAD", &files, &files).judged.len()
     };
     page("Why: `docs/made`, `rust/gate/crates/y` and `docs/named.md`.\n");
     assert_eq!(placed("docs/named.md"), 1);
@@ -273,4 +273,101 @@ fn every_setting_is_read_where_the_baseline_itself_changed_alone() {
     assert_eq!(asks(CODE, "fn q() {}\n", old), (1, vec![]));
     let both = row(4) + &row(9);
     assert_eq!(asks(BASELINE, &both, &row(4)), (1, vec!["settings"]));
+}
+
+// Catches every file of a decision judged again where a change only names it, edits the code citing it or holds the list the check itself
+// wrote; and one passed over whose own files the change moves: by an edit there, by a path they name added, or with no list to tell it by.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn a_decision_is_judged_whole_only_where_its_own_files_move() {
+    let root = repo("pi-delta-inside");
+    for name in ["NEW_RULE", "OTHER_RULE"] {
+        new_ident(&root, name);
+    }
+    let own = |file: &str| format!("{DIR}/NEW_RULE/{file}");
+    put(&root, &own("why.md"), "Why: `docs/made.md`.\n");
+    let cited = super::cite("//", "NEW_RULE");
+    put(&root, CODE, &format!("{cited}fn q() {{}}\n"));
+    for name in ["NEW_RULE", "OTHER_RULE"] {
+        assert_eq!(run(&root, &["--refs", name]).code, 0);
+    }
+    commit(&root);
+    based(&root);
+    let told = |files: &[&str], placed: &[&str]| {
+        let owned = |files: &[&str]| files.iter().map(|f| (*f).to_owned()).collect::<Vec<_>>();
+        let moves = refs::moves(&root, "HEAD", &owned(files), &owned(placed));
+        assert!(moves.judged.contains("NEW_RULE"), "{files:?}");
+        (moves.inside.contains("NEW_RULE"), moves.inside.len())
+    };
+    assert_eq!(told(&[CODE], &[]), (false, 0));
+    assert_eq!(told(&[CODE, &own("refs.json")], &[]), (false, 0));
+    assert_eq!(told(&[&own("why.md")], &[]), (true, 1));
+    put(&root, "docs/made.md", "a\n");
+    assert_eq!(told(&["docs/made.md"], &["docs/made.md"]), (true, 1));
+    std::fs::remove_file(root.join(own("refs.json"))).unwrap();
+    assert_eq!(told(&[CODE, &own("refs.json")], &[]), (true, 1));
+}
+
+// Catches a fault that a changed file makes of a decision passed over because the decision's own files stand: a rule named that it has
+// not, the last test gone that an entry of its list covers, by its file or by a directory, and a value's comment that comes to say it was measured. A fault that stood in
+// a file the change leaves alone stays the landing's.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn what_a_changed_file_says_of_a_decision_left_alone_is_refused() {
+    let root = repo("pi-delta-outside");
+    new_ident(&root, "NEW_RULE");
+    let at = format!("{DIR}/NEW_RULE/ident.json");
+    let text = std::fs::read_to_string(root.join(&at)).unwrap();
+    let mut v: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let away = "rust/gate/crates/y/src/away/tests.rs";
+    let under = "rust/gate/crates/y/src/q/tests/";
+    v["untested_by_design"] = serde_json::json!([
+        {"tests": format!("{TESTS}::older"), "why": "a seam"},
+        {"tests": away, "why": "a seam"},
+        {"tests": under, "why": "a seam"},
+    ]);
+    v["values"] = serde_json::json!([{"name": "keep", "value": 4, "date": "2026-12-08", "measurement": null, "at": format!("{CODE}:KEEP")}]);
+    put(&root, &at, &v.to_string());
+    let cited = super::cite("//", "NEW_RULE");
+    let code = format!("// Kept.\n{cited}const KEEP: u32 = 4;\n");
+    let tests = "#[test]\nfn older() {}\n";
+    put(&root, CODE, &code);
+    put(&root, TESTS, tests);
+    let (one, two) = (format!("{under}one.rs"), format!("{under}two.rs"));
+    for file in [&one, &two] {
+        put(&root, file, tests);
+    }
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    commit(&root);
+    based(&root);
+    let told = |file: &str, text: &str, back: &str| {
+        put(&root, file, text);
+        let out = run(&root, &["--delta"]);
+        put(&root, file, back);
+        assert!(!out.stderr.contains(away), "{}", out.stderr);
+        (out.code, out.stderr)
+    };
+    assert_eq!(told(CODE, &format!("{code}\n"), &code), (0, String::new()));
+    let said = told(CODE, &format!("{code}// NEW_RULE.lost\n"), &code).1;
+    assert!(
+        said.contains(&format!("{CODE}:4 names NEW_RULE.lost")),
+        "{said}"
+    );
+    let said = told(CODE, &format!("// Measured 2026-12-08.\n{code}"), &code).1;
+    assert!(said.contains("says it was measured"), "{said}");
+    let said = told(TESTS, "// none\n", tests).1;
+    assert!(
+        said.contains(&format!("{TESTS}::older names no test")),
+        "{said}"
+    );
+    // a directory's entry holds while one test of it stands, and falls with the last, or with the citation of the code they test
+    let empty = format!("entry {under} names no test");
+    assert_eq!(told(&one, "// none\n", tests), (0, String::new()));
+    let bare = told(CODE, "// Kept.\nconst KEEP: u32 = 4;\n", &code).1;
+    assert!(bare.contains(&empty), "{bare}");
+    std::fs::remove_file(root.join(&one)).unwrap();
+    assert_eq!(run(&root, &["--delta"]).code, 0);
+    std::fs::remove_file(root.join(&two)).unwrap();
+    let said = run(&root, &["--delta"]).stderr;
+    assert!(said.contains(&empty), "{said}");
 }

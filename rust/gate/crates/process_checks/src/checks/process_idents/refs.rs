@@ -39,8 +39,8 @@ mod kept;
 mod refresh;
 use refresh::listed_in;
 pub(super) use refresh::{
-    citers, judged, moved, placed_named, reached, refresh, regenerate, settle, shared, since,
-    stands,
+    citers, moves, placed_named, reached, refresh, regenerate, settle, settle_since, shared, since,
+    stands, Moves,
 };
 
 // The generated file's name in an ident's directory.
@@ -83,6 +83,8 @@ pub(super) struct Scan<'a> {
     cited: &'a [cite::Citation],
     // Each ident's citations, file and line as written, where they were told from a base's lists and not read (`kept.rs`).
     kept: Option<BTreeMap<String, Vec<(String, String)>>>,
+    // Each ident's `names` as a base's list holds it, where the change moves none of its own files (`kept.rs`).
+    still: BTreeMap<String, Value>,
     // Every file git tracks or would (untracked, not ignored), sorted.
     files: Vec<String>,
     // Those files and the directories holding them.
@@ -107,6 +109,7 @@ impl<'a> Scan<'a> {
         let mut scan = Self {
             cited,
             kept: None,
+            still: BTreeMap::new(),
             files: Vec::new(),
             paths: Paths::default(),
             named_by: names
@@ -235,6 +238,8 @@ impl<'a> Scan<'a> {
             .iter()
             .filter(|c| c.names.iter().any(|n| n == name))
             .map(|c| &c.path);
+        let kept = self.kept.iter().filter_map(|k| k.get(name)).flatten();
+        let cited = cited.chain(kept.map(|(file, _)| file));
         let ruled = self.rules(name).iter().map(|r| &r.file).filter(|f| code(f));
         let mut files: Vec<String> = Vec::new();
         for f in cited.chain(ruled) {
@@ -415,7 +420,9 @@ fn assemble(root: &Path, name: &str, scan: &Scan<'_>) -> Value {
         .filter(|f| !f.starts_with(&own))
         .collect();
     let mut referenced = Vec::new();
-    for file in scan.files.iter().filter(|f| f.starts_with(&own)) {
+    let still = scan.still.get(name);
+    let files = scan.files.iter().filter(|f| f.starts_with(&own));
+    for file in files.filter(|_| still.is_none()) {
         if *file == format!("{own}{FILE}") {
             continue;
         }
@@ -437,7 +444,7 @@ fn assemble(root: &Path, name: &str, scan: &Scan<'_>) -> Value {
         MARK: MARKED,
         "citations": citations.into_iter().map(|(file, citation)| json!({"file": file, "citation": citation})).collect::<Vec<_>>(),
         "named_by": named,
-        "names": referenced,
+        "names": still.cloned().unwrap_or(Value::Array(referenced)),
         "rules": rules.into_iter().map(|(file, rule)| json!({"file": file, "rule": rule})).collect::<Vec<_>>(),
     })
 }
