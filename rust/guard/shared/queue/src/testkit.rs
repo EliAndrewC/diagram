@@ -45,3 +45,12 @@ pub fn branch_asks<T>(read: impl FnOnce() -> T) -> (T, Vec<String>) {
     let asks = asks.borrow().clone();
     (out, asks)
 }
+
+// The project of the tree `root` asks the shell script `script` what it has wait.
+pub(crate) fn parks(root: &std::path::Path, script: &str) {
+    let list = root.join(l7r_project::listed::file(l7r_project::listed::TASKS));
+    std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+    let program = root.join(".settings/parks.sh");
+    std::fs::write(&program, format!("{script}\n")).unwrap();
+    std::fs::write(list, format!("parked = \"sh {}\"\n", program.display())).unwrap();
+}

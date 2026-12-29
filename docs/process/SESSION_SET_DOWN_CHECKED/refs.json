@@ -141,6 +141,7 @@
     "docs/process/claims-index.json",
     "rust/gate/crates/task_tick/src/set_down.rs",
     "rust/gate/crates/task_tick/src/set_down/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/parked/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/readings.rs",
     "rust/guard/shared/queue/src/builder_queue/readings/holds.rs",
     "rust/guard/shared/queue/src/builder_queue/readings/tests.rs",
@@ -237,6 +238,10 @@
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
       "name": "528 T67"
+    },
+    {
+      "file": "docs/process/SESSION_SET_DOWN_CHECKED/history.md",
+      "name": "532 T90"
     },
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
@@ -355,6 +360,10 @@
     {
       "file": "rust/gate/crates/task_tick/src/set_down/tests.rs",
       "rule": "SESSION_SET_DOWN_CHECKED.open_work_told"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/parked/tests.rs",
+      "rule": "SESSION_SET_DOWN_CHECKED.parked_unnamed"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/readings.rs",

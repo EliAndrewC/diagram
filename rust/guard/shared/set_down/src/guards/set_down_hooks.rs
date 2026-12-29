@@ -16,13 +16,17 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_os::listed::start_in_hook;
 use l7r_os::log::{self, Entry};
 use l7r_os::session::Session;
 use l7r_os::tool::ask;
+use l7r_project::listed::{read, TASKS};
+use l7r_queue::builder_queue::memo::Scope;
+use l7r_queue::builder_queue::parked;
 use l7r_queue::builder_queue::readings::{
     active, holds, instant, landings, now, open_boxes, policy_pick, rows, waits_on, Lands,
 };
@@ -319,17 +323,16 @@ pub(crate) fn verdict(
     }
     let number = |f: &str| f.split('-').next().unwrap_or(f).to_owned();
     // PROCESS: SESSION_SET_DOWN_CHECKED.parked_unnamed
-    // only parked stages are left: stopping before them is what their ruling asks, `make set-down` takes it, and none of them is
-    // named as the next
-    if free
-        .iter()
-        .all(|(_, t)| l7r_tree_walk::parked::held_task(root, &git_dir, t).is_some())
-    {
+    // only tasks that the project has wait are left: stopping before them is what its ruling asks, `make set-down` takes it, and none of
+    // them is named as the next
+    let _memo = Scope::begin(); // the project is asked once for this block and the policy's pick
+    let waits = parked::of(root);
+    if free.iter().all(|(_, t)| waits.why(t).is_some()) {
         return Ok(Some(format!(
-            "BLOCKED: feature {feature} has {} open task(s), every one a parked hamlet stage the GM stops before (feature 449 T244) - do not start one; stop and set it down, which this ruling lets through: make set-down F={} WHY=\"the parked stages wait for the GM, 2026-11-21\"\n\n{}",
+            "BLOCKED: feature {feature} has {} open task(s), and the project has every one wait - do not start one; stop and set it down, which its ruling lets through: make set-down F={} WHY=\"every open task waits by the project's ruling\"\n\n{}",
             boxes.len(),
             number(feature),
-            l7r_tree_walk::parked::RULING
+            ruling(root, feature, &free)
         )));
     }
     // the next task named is the scheduling policy's pick, where work of a class it puts first can start in any feature, else the
@@ -358,10 +361,10 @@ pub(crate) fn verdict(
             ))
         }
         // PROCESS: SESSION_SET_DOWN_CHECKED.parked_unnamed
-        // the first task that can start. A read error of its wait counts as no wait, and a parked stage's task is never named
+        // the first task that can start. A read error of its wait counts as no wait, and a task the project has wait is never named
         None => free
             .iter()
-            .filter(|(_, t)| l7r_tree_walk::parked::held_task(root, &git_dir, t).is_none())
+            .filter(|(_, t)| waits.why(t).is_none())
             .find(|(id, t)| {
                 !matches!(
                     waits_on(root, feature, &boxes, (id, t), &mut lands),
@@ -379,6 +382,22 @@ pub(crate) fn verdict(
     Ok(Some(format!(
         "BLOCKED: feature {feature} has {n} open task(s) and nothing is running - {ask}"
     )))
+}
+
+// Why the project has every task of `open` wait, as its `all-wait` words it; each task's own reason where that gives no answer.
+fn ruling(root: &Path, feature: &str, open: &[&(String, String)]) -> String {
+    let tasks = open.iter().map(|(id, t)| json!({"id": id, "text": t}));
+    let input = json!({"feature": feature, "tasks": tasks.collect::<Vec<_>>()}).to_string();
+    let list = read(root, TASKS).unwrap_or_default();
+    let one = list.iter().find(|l| l.name == "all-wait");
+    let said = one.and_then(|l| start_in_hook(root, l, &input).ok());
+    if let Some(said) = said.filter(|s| s.ok() && !s.out.is_empty()) {
+        return said.out;
+    }
+    let waits = parked::of(root);
+    let each = open.iter();
+    let each = each.filter_map(|(id, t)| Some(format!("{id}: {}", waits.why(t)?)));
+    each.collect::<Vec<_>>().join("\n")
 }
 
 // The tree a turn's feature is read in: `seam` where one is given, else the session's clone, else the work tree `cwd` stands in.

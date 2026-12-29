@@ -40,6 +40,9 @@ logs = [
 ]
 # The files of a feature that keep the value that was tested, so that `make stale-terms` finds no old value in them.
 kept-as-tested = ["research.md", "measurements.json"]
+# The project's own files that grow by the day and are rolled over into parts at the md-size bar as they are filed, each `<feature>/<file>.md`
+# with its parts in the folder `<file>/` beside it: `roll-over` of `landing.toml` does it. A row `- ...` taken out of one has the record's money checked.
+rolling-files = ["413-money-tooltip-on-the-record/backfill.md"]
 # The project's lists that stood in the settings folder, each at its home beside the tool that reads it (F503 FR-024).
 settings-moved = [
   "rust/gate/crates/claims/claims-deferred.json",

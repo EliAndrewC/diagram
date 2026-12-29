@@ -671,14 +671,34 @@ fn nothing_running_names_the_first_task_that_can_start() {
     assert!(none, "{text}");
 }
 
-// A parked stage's task is never named as the next. With only those open, the refusal names the GM's ruling and the set-down that
-// takes it, until a row resumes the stage.
+// A task that the project has wait is never named as the next. With only those open, the refusal prints the project's ruling and the
+// set-down that takes it, until the project has them wait no longer.
 // Asserts SESSION_SET_DOWN_CHECKED.parked_unnamed.
 #[test]
-fn a_parked_stage_s_task_is_never_the_next_and_only_those_left_name_the_ruling() {
+fn a_task_the_project_has_wait_is_never_the_next_and_only_those_left_print_its_ruling() {
     let (_dir, c, tr) = world("parked", "no");
-    std::fs::create_dir_all(c.join("rust/parked/src")).unwrap();
-    std::fs::write(c.join("rust/parked/src/homesteads.rs"), "").unwrap();
+    let lists = |lines: &[(&str, &str)]| {
+        let list = c.join(l7r_project::listed::file(l7r_project::listed::TASKS));
+        std::fs::create_dir_all(list.parent().unwrap()).unwrap();
+        let mut text = String::new();
+        for (name, script) in lines {
+            let program = common(&c).join(format!("{name}.sh"));
+            std::fs::write(&program, format!("{script}\n")).unwrap();
+            text += &format!("{name} = \"sh {}\"\n", program.display());
+        }
+        std::fs::write(list, text).unwrap();
+    };
+    let parks = (
+        "parked",
+        "printf 'phase: homesteads\\tthe stage is parked\\n'",
+    );
+    lists(&[
+        parks,
+        (
+            "all-wait",
+            "grep -q '\"id\":\"T03\"' && echo 'the GM: \"stop\"'",
+        ),
+    ]);
     let tasks = |rest: &str| {
         format!("- [ ] T02 phase: homesteads - every household\n- [ ] T03 [perf] phase: homesteads - faster{rest}\n- [ ] GM review (make gm-reviewed F=385)\n")
     };
@@ -693,17 +713,17 @@ fn a_parked_stage_s_task_is_never_the_next_and_only_those_left_name_the_ruling()
     assert!(ok1, "{text}");
     l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), tasks(""));
     let text = said(&c, &tr).unwrap();
-    let ok2 = text.contains("every one a parked hamlet stage the GM stops before");
+    let ok2 = text.contains("the project has every one wait - do not start one");
     assert!(ok2, "{text}");
-    let ok3 = text.contains("2026-11-21, stop before the parked hamlet stages (T244)");
-    assert!(ok3, "{text}");
     assert!(text.contains("make set-down F=385 WHY="), "{text}");
-    // resumed: the stage's task is work again
-    std::fs::write(
-        common(&c).join("parked-resumed.jsonl"),
-        "{\"stage\": \"homesteads\"}\n",
-    )
-    .unwrap();
+    assert!(text.ends_with("\n\nthe GM: \"stop\""), "{text}");
+    // no ruling to be had: each task's own reason
+    lists(&[parks]);
+    let text = said(&c, &tr).unwrap();
+    let each = "\n\nT02: the stage is parked\nT03: the stage is parked";
+    assert!(text.ends_with(each), "{text}");
+    // the project has them wait no longer: the tasks are work again
+    lists(&[("parked", "true")]);
     let text = said(&c, &tr).unwrap();
     assert!(text.contains("start the next (T03 "), "{text}");
 }

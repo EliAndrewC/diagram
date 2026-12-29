@@ -150,8 +150,8 @@ fn every_open_performance_task_of_every_active_feature_is_listed() {
     let t06 = l7r_os::testkit::tasks::path(&c.join("specs/open/features/385-x"), "T06", true);
     let own = std::fs::read_to_string(&t06).unwrap();
     std::fs::write(&t06, own + "\n### T06 Performance checklist (prompts)\n").unwrap();
-    std::fs::create_dir_all(c.join("rust/parked/src")).unwrap();
-    std::fs::write(c.join("rust/parked/src/homesteads.rs"), "").unwrap();
+    let parks = "printf 'phase: homesteads\\tthe stage homesteads is parked\\n'";
+    crate::testkit::parks(&c, parks);
     second(
         &c,
         "- [ ] T04 [perf] split the suite\n",

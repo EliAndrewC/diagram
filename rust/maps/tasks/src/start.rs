@@ -148,6 +148,20 @@ pub(crate) fn unstarted(cwd: &Path, stdin: &mut dyn Read) -> Reply {
     })
 }
 
+// How the title of each task opens that waits for the GM, a tab, and why: the parked stages that no row has resumed, a line each.
+pub(crate) fn parked_openings(cwd: &Path) -> Reply {
+    let lines = |root: PathBuf| {
+        let common = PathBuf::from(common_text(&root)?);
+        let held = parked::stages(&root).into_iter();
+        let held = held.filter(|stage| !parked::resumed(&common, stage));
+        let line =
+            |s: String| format!("phase: {s}\tits stage {s} is parked, which waits for the GM\n");
+        Ok(reply(held.map(line).collect(), String::new(), 0))
+    };
+    let done = toplevel_or_dot(cwd).and_then(lines);
+    done.unwrap_or_else(|why: String| raised(crate::NAME, String::new(), "", &why))
+}
+
 // Does every open task wait for the GM, each of a parked stage that no row has resumed? That is a stop he asked for, so no arbiter ruling or
 // usage cap holds the set-down back. It answers with the ruling, a line for the set-down's record and then what the session is told; nothing
 // where any task is other work.

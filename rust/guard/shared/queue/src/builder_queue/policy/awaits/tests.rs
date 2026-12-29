@@ -53,7 +53,7 @@ fn a_reason_that_is_its_own_explanation_is_told_from_one_somebody_must_lift() {
         "it waits on the time its line gives, 2026-12-25T20:30:00Z",
         "held for the process reviewer in docs/process/reviewer-notes/n.md (the note's line holds it; edit it there to lift)",
         "a ruling holds it by name",
-        "its stage fields is parked",
+        "the project holds it: the stage fields is parked",
         "its run-list builder stopped before building (S1 has not landed): held off not before 2026-12-27T05:00:00Z",
     ] {
         assert_eq!(awaits("519", own), Awaits::Itself, "{own}");

@@ -22,6 +22,8 @@ use own_paths::{the_draft_stands, with_a_foreign_draft, PLAN_MD};
 pub(super) const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 // The directory of the feature these worlds file on.
 pub(super) const HOME: &str = "specs/open/features/451-x";
+// The names of a project that has a rolling file of its own.
+pub(super) const ROLLING: &str = "[lists]\nrolling-files = [\"413-amounts/backfill.md\"]\n";
 // A spec the review gate passes: its Review history records FAITHFUL.
 const FAITHFUL_SPEC: &str =
     "# Feature\n\n**Status**: Draft\n**Approved**: the GM, 2026-12-01, \"please build this one\"\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";

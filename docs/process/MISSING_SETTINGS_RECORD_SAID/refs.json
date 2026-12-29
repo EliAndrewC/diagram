@@ -38,6 +38,10 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/rolled.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/cheap.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
@@ -114,6 +118,10 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/parked.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/maps/checks/src/switches.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
     },
@@ -153,6 +161,8 @@
     "rust/gate/crates/core/src/cohort.rs",
     "rust/gate/crates/core/src/cohort/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs",
+    "rust/gate/crates/land_filing/src/file_staged/rolled.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/plan.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/claims_owed/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
@@ -187,6 +197,8 @@
     "rust/guard/shared/project/src/settings.rs",
     "rust/guard/shared/project/src/settings/tests.rs",
     "rust/guard/shared/project/src/tests.rs",
+    "rust/guard/shared/queue/src/builder_queue/parked.rs",
+    "rust/guard/shared/queue/src/builder_queue/parked/tests.rs",
     "rust/maps/checks/src/switches.rs",
     "rust/maps/checks/src/switches/tests.rs",
     "rust/maps/guards/src/lib.rs",
@@ -678,6 +690,14 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/rolled.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/plan.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/claims_owed/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
@@ -820,6 +840,14 @@
     {
       "file": "rust/guard/shared/project/src/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/parked.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/parked/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
       "file": "rust/maps/checks/src/switches.rs",

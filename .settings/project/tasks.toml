@@ -1,12 +1,15 @@
 # What this project asks of its own tasks, `<name> = "<program and its words>"` (F532.T60); what each does is `rust/maps/tasks/`.
 # `may-start`, `started`, `unstarted` and `all-wait` are asked by `make task-start`, `task-unstart` and `set-down`, told the feature and its
 # tasks as JSON on the input: exit 0, what is printed is told; 2, refused. `phase-read` is `make phase-read`.
+# `parked` prints how the title of each task opens that is not to be named or started, a tab, and why, a line each: the queue and the idle
+# check ask it once a ranking.
 # `boxes` judges the boxes under a task as it is ticked, `filed` what its filing gives of its research, `briefed` adds to its builder's
 # brief; `close-owed` is given a closing feature's directory and prints what each owes, a list of lists.
 # PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
 may-start = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks may-start"
 started = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks started"
 unstarted = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks unstarted"
+parked = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks parked"
 all-wait = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks all-wait"
 phase-read = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks phase-read"
 boxes = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks boxes"

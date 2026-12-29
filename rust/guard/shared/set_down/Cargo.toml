@@ -25,8 +25,8 @@ l7r_text = { path = "../text" }
 l7r_os = { path = "../os" }
 l7r_base = { path = "../base" }
 l7r_records = { path = "../records" }
-# the walk of a command and its parked stages, out of `l7r_records` (499 T97)
-l7r_tree_walk = { path = "../tree_walk" }
+# the project's list of what it asks of its tasks: why every open one waits (F532.T90)
+l7r_project = { path = "../project" }
 l7r_hooks = { path = "../hooks" }
 l7r_lane_facts = { path = "../lane_facts" }
 # the agent readers the guard reads a running builder by (497 T93)

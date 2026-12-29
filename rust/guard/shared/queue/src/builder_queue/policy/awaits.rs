@@ -9,8 +9,8 @@ use l7r_text::py_text::is_standalone;
 // What a reason says its task waits for.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Awaits {
-    // Nothing anybody owes: it is in work or handed in, a time given for it is still to come, or a ruling, a reviewer's note or its
-    // parked stage holds it on record.
+    // Nothing anybody owes: it is in work or handed in, a time given for it is still to come, or a ruling, a reviewer's note or the
+    // project holds it on record.
     Itself,
     // The task that has its files in a held tree (`491 T61`).
     Tasks(Vec<String>),
@@ -29,10 +29,10 @@ pub fn awaits(key: &str, why: &str) -> Awaits {
         "it waits on the time its line gives",
         "held for the process reviewer in ",
         "a ruling holds it by name",
+        crate::builder_queue::parked::HELD,
     ]
     .iter()
     .any(|w| why.starts_with(w))
-        || (why.starts_with("its stage ") && why.ends_with(" is parked"))
     {
         return Awaits::Itself;
     }

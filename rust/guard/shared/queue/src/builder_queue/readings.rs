@@ -440,6 +440,7 @@ fn open_where(
     prefer: &str,
     perf: bool,
 ) -> Result<Vec<OpenTask>, String> {
+    let _memo = crate::builder_queue::memo::Scope::begin(); // the project is asked once what waits
     let downs = rows(&git_dir.join("set-downs.jsonl"))?;
     let mut order = started(git_dir)?;
     // an open feature whose spec is ruled FAITHFUL is walked too, though it has no start
@@ -474,7 +475,7 @@ fn open_where(
                     || crate::builder_queue::policy::measurement(&title)
             };
             // PROCESS: SESSION_SET_DOWN_CHECKED.parked_unnamed
-            if class && l7r_tree_walk::parked::held_task(root, git_dir, &title).is_none() {
+            if class && crate::builder_queue::parked::of(root).why(&title).is_none() {
                 out.push(OpenTask {
                     feature: feature.clone(),
                     id,

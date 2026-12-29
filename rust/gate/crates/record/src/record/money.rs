@@ -14,8 +14,8 @@ use serde_json::Value;
 
 use super::reply;
 use crate::Reply;
+use l7r_maps_record::backfill_parts;
 use l7r_os::html_text::unescape;
-use l7r_records::features::archive::backfill_parts;
 
 const QUESTIONS: &str = "research/questions";
 const TABLE: &str = "research/assets/money-conversions.json";

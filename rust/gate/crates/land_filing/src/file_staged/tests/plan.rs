@@ -6,7 +6,7 @@ use l7r_records::features::archive::MD_BOUND;
 
 use super::super::super::branches::STAGING;
 use super::super::file;
-use super::{own, the_draft_stands, with_a_foreign_draft, with_task, HOME, SPEC_MD};
+use super::{own, the_draft_stands, with_a_foreign_draft, with_task, World, HOME, SPEC_MD};
 
 const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
 
@@ -86,7 +86,7 @@ fn a_plain_filing_under_an_edit_to_a_carried_plan_past_the_bar_files_it_rolled_o
     assert_eq!(std::fs::read_to_string(w.root.join(PLAN_MD)).unwrap(), edit);
 }
 
-const BACKFILL_MD: &str = "specs/open/features/413-money-tooltip-on-the-record/backfill.md";
+const BACKFILL_MD: &str = "specs/open/features/413-amounts/backfill.md";
 
 // A backfill.md of feature 413: its head and `n` passed-over lines, each about 600 bytes.
 fn backfill_of(n: usize) -> String {
@@ -100,14 +100,31 @@ fn backfill_of(n: usize) -> String {
         .collect()
 }
 
-// Feature 413's backfill.md, which every money write session appends to, past the md-size bar: the filing rolls it over into its
-// `backfill/` parts - the file it commits, and one a commit of the clone carried, in a commit of its own - its lines read back whole.
+// The project of `w` lists the backfill as its rolling file, and a stand-in of the program that rolls it: all rows but the last 20 are
+// moved to a part named by how many stand. `alone` is the answer of its other program.
+fn rolls(w: &World, alone: &str) {
+    let over = r#"read -r f; d=${f%.md}; n=$(wc -l < "$f"); mkdir -p "$d"; p=$d/$n.md; head -n -20 "$f" > "$p"; tail -n 20 "$f" > "$f.new"; mv "$f.new" "$f"; echo "$p""#;
+    put(&w.root, l7r_project::FILE, super::ROLLING);
+    put(&w.root, ".git/over.sh", over);
+    put(&w.root, ".git/alone.sh", alone);
+    let list = "roll-over = \"sh .git/over.sh\"\nroll-over-alone = \"sh .git/alone.sh\"\n";
+    put(&w.root, ".settings/project/landing.toml", list);
+    git(&w.root, &["add", "--", ".settings"]);
+    git(
+        &w.root,
+        &["commit", "-qm", "the project's lists", "--allow-empty"],
+    );
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+}
+
+// A rolling file of the project's past the md-size bar: the filing has the project's program roll it over - the file it commits, and one a
+// commit of the clone carried, in a commit of its own - and files the parts it names.
 #[test]
-fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
-    use l7r_records::features::archive::backfill_parts;
+fn a_filing_has_the_project_roll_its_file_past_the_bar_over_into_its_parts() {
     let w = with_a_foreign_draft("file-staged-backfill-roll");
+    rolls(&w, "");
     put(&w.root, BACKFILL_MD, &backfill_of(3));
-    let spec = "specs/open/features/413-money-tooltip-on-the-record/spec.md";
+    let spec = "specs/open/features/413-amounts/spec.md";
     put(
         &w.root,
         spec,
@@ -125,16 +142,17 @@ fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
         None,
     );
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    assert!(said.stdout.contains(&format!("file-staged: {BACKFILL_MD} was past the 20000-byte md-size bar, so it rolled over (487 T08) and was filed with its parts: specs/open/features/413-money-tooltip-on-the-record/backfill/01-0001-to-")), "{}", said.stdout);
+    assert!(said.stdout.contains(&format!("file-staged: {BACKFILL_MD} was past the 20000-byte md-size bar, so it rolled over (487 T08) and was filed with its parts: specs/open/features/413-amounts/backfill/44.md")), "{}", said.stdout);
     let size = git(&w.root, &["cat-file", "-s", &format!("HEAD:{BACKFILL_MD}")]);
     assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
-    let d = w
-        .root
-        .join("specs/open/features/413-money-tooltip-on-the-record");
-    assert_eq!(backfill_parts::full(&d), whole);
+    let part = |n: usize| {
+        let part = BACKFILL_MD.replace(".md", &format!("/{n}.md"));
+        git(&w.root, &["show", &format!("{STAGING}:{part}")]).len()
+    };
+    assert!(part(44) > MD_BOUND / 2);
     // a commit of the clone carrying it past the bar again: rolled over in a commit of its own before the filing
     let now = std::fs::read_to_string(w.root.join(BACKFILL_MD)).unwrap();
-    let more: String = backfill_of(80)
+    let more: String = backfill_of(60)
         .lines()
         .skip(44)
         .map(|l| [l, "\n"].concat())
@@ -148,7 +166,7 @@ fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
     assert!(said.stdout.contains(&format!("file-staged: {BACKFILL_MD} was past the 20000-byte md-size bar, so it rolled over (487 T08) in a commit of its own")), "{}", said.stdout);
     let size = git(&w.root, &["cat-file", "-s", &format!("HEAD:{BACKFILL_MD}")]);
     assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
-    assert!(backfill_parts::full(&d).ends_with(&more));
+    assert!(part(40) > MD_BOUND / 2);
     the_draft_stands(&w);
 }
 
@@ -157,7 +175,8 @@ fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
 #[test]
 fn a_carried_backfill_past_the_bar_with_an_uncommitted_edit_refuses_the_msg_filing() {
     let w = with_a_foreign_draft("file-staged-backfill-edited");
-    let spec = "specs/open/features/413-money-tooltip-on-the-record/spec.md";
+    rolls(&w, "");
+    let spec = "specs/open/features/413-amounts/spec.md";
     put(
         &w.root,
         spec,
@@ -179,5 +198,30 @@ fn a_carried_backfill_past_the_bar_with_an_uncommitted_edit_refuses_the_msg_fili
     assert_eq!(
         std::fs::read_to_string(w.root.join(BACKFILL_MD)).unwrap(),
         edit
+    );
+}
+
+// Would catch a filing that takes a roll-over the session staged for work somebody began, or work beside it for a roll-over; and one that
+// takes a program's silence for its word.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn a_staged_roll_over_of_the_project_s_file_is_its_program_s_to_tell() {
+    use super::super::rolled::{only, rolled};
+    let w = with_a_foreign_draft("file-staged-backfill-alone");
+    assert!(!only(&w.root, BACKFILL_MD), "a file of nobody's");
+    let part = BACKFILL_MD.replace(".md", "/44.md");
+    rolls(&w, "cat");
+    assert!(only(&w.root, BACKFILL_MD) && only(&w.root, &part));
+    assert!(!only(&w.root, &BACKFILL_MD.replace("413-", "414-")));
+    for no in ["true", "exit 1"] {
+        rolls(&w, no);
+        assert!(!only(&w.root, &part), "{no}");
+    }
+    put(&w.root, ".settings/project/landing.toml", "");
+    put(&w.root, BACKFILL_MD, &backfill_of(40));
+    let said = rolled(&w.root, &[BACKFILL_MD.to_owned()]).unwrap_err();
+    assert!(
+        said.contains("no `roll-over` in its landing.toml"),
+        "{said}"
     );
 }

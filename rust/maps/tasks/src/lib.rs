@@ -41,13 +41,14 @@ fn answer(args: &[String], cwd: &Path, stdin: &mut dyn Read, env: Env) -> Reply 
         "may-start" => start::may_start(cwd, stdin, env),
         "started" => start::started(cwd, stdin),
         "unstarted" => start::unstarted(cwd, stdin),
+        "parked" => start::parked_openings(cwd),
         "all-wait" => start::all_wait(cwd, stdin),
         "boxes" => boxes::boxes(cwd, stdin),
         "filed" => filed::filed(stdin),
         "briefed" => briefed::briefed(cwd, stdin),
         _ => reply(
             String::new(),
-            format!("usage: {NAME} tasks phase-read|may-start|started|unstarted|all-wait|boxes|filed|briefed ...\n"),
+            format!("usage: {NAME} tasks phase-read|may-start|started|unstarted|parked|all-wait|boxes|filed|briefed ...\n"),
             2,
         ),
     }

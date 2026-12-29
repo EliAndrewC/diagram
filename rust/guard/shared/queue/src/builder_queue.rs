@@ -27,6 +27,8 @@ pub mod unqueued;
 // one ranking's repeated reads, kept for its length
 pub mod hold_on;
 pub mod memo;
+// what the project has wait, asked of its own program
+pub mod parked;
 // a wait on a lane condition, which the tool checks
 pub mod lane;
 // a task line's own waits

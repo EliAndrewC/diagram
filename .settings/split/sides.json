@@ -182,8 +182,6 @@
     "rust/guard/shared/lane_facts/src/research_boxes.rs",
     "rust/guard/shared/lane_facts/src/switches.rs",
     "rust/guard/shared/lane_facts/src/switches/",
-    "rust/guard/shared/records/src/features/archive/backfill_parts.rs",
-    "rust/guard/shared/records/src/features/archive/backfill_parts/",
     "rust/guard/shared/tree_walk/src/parked.rs",
     "rust/guard/shared/tree_walk/src/parked/",
     "rust/maps/",

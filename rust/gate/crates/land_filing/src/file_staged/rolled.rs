@@ -1,5 +1,5 @@
-// The files a filing rolls over in the clone, by each one's own tool, before it is filed by ref: a request.md, feature 413's money backfill
-// and a crate's row index, where the filing commits one past the md-size bar or the clone's commits carried one past it. Without this the
+// The files a filing rolls over in the clone, by each one's own tool, before it is filed by ref: a request.md, a file of
+// the project's own (`rolling-files` of its names, rolled by its `roll-over`) and a crate's row index, where the filing commits one past the md-size bar or the clone's commits carried one past it. Without this the
 // file would be filed whole: the filing's md-size check lets a rolling file run to twice the bar once, and refuses the filing past that.
 //
 // A feature's plan.md is not rolled here: the clone's commit keeps it as written, and the filing rolls it over on the
@@ -8,14 +8,74 @@
 use std::path::Path;
 
 use l7r_gate_core::spec_dir;
-use l7r_records::features::archive::{self, backfill_parts, plan_parts, series::Series};
+use l7r_project::{listed::LANDING, Names};
+use l7r_records::features::archive::{self, plan_parts, series::Series};
 
 use super::super::unfinished::git;
 use crate::guides;
 
-// The rolling files whose staged roll-over a filing recognizes as such ([`only`]): the plan and feature 413's money
-// backfill.
-const SERIES: [Series; 2] = [plan_parts::SERIES, backfill_parts::SERIES];
+// A file of the project's own that rolls over, as `rolling-files` of its names lists it: `<feature>/<file>.md`, its parts in `<file>/`.
+#[derive(Clone)]
+pub(super) struct Rolling {
+    pub(super) feature: String,
+    file: String,
+    dir: String,
+}
+
+// The project's own rolling files.
+pub(super) fn of_project(tree: &Path) -> Vec<Rolling> {
+    let names = Names::at(tree);
+    let one = |name: &str| {
+        let (feature, file) = name.split_once('/')?;
+        let dir = file.strip_suffix(".md")?;
+        Some(Rolling {
+            feature: feature.to_owned(),
+            file: file.to_owned(),
+            dir: dir.to_owned(),
+        })
+    };
+    let all = names.list("rolling-files").into_iter();
+    all.filter_map(one).collect()
+}
+
+impl Rolling {
+    // The file rolled over by the project's program where it stands past the bar, with its parts staged; the parts written, from the
+    // tree's top.
+    fn roll(&self, tree: &Path) -> Result<Vec<String>, String> {
+        let home = spec_dir::rel(tree, &self.feature);
+        let at = format!("{home}/{}", self.file);
+        let size = std::fs::metadata(tree.join(&at)).map_or(0, |m| m.len());
+        if size <= archive::MD_BOUND as u64 {
+            return Ok(Vec::new());
+        }
+        let parts = asked(tree, "roll-over", &at)?;
+        if !parts.is_empty() {
+            super::must(tree, &["add", "--", &at, &format!("{home}/{}", self.dir)])?;
+        }
+        Ok(parts)
+    }
+
+    // Whether `path` is the file or one of its parts.
+    fn holds(&self, path: &str) -> bool {
+        let under = |file: &str| {
+            file.strip_prefix(&self.dir)
+                .is_some_and(|r| r.starts_with('/'))
+        };
+        spec_dir::feature_of(path).is_some_and(|(feature, file)| {
+            feature == self.feature && (file == self.file || under(file))
+        })
+    }
+}
+
+// What the project's program `verb` prints of `path`, a line each.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+fn asked(tree: &Path, verb: &str, path: &str) -> Result<Vec<String>, String> {
+    let said = l7r_os::listed::told(tree, (LANDING, verb), path)?;
+    let said = said.ok_or_else(|| {
+        format!("the project lists {path} as a rolling file and no `{verb}` in its landing.toml")
+    })?;
+    Ok(said.lines().map(str::to_owned).collect())
+}
 
 // The feature directory name of a feature's file of `series` or of a file under its parts, none for any other path.
 pub(super) fn feature_in<'a>(series: &Series, path: &'a str) -> Option<&'a str> {
@@ -43,34 +103,40 @@ pub fn tasks_at(tree: &Path, rev: &str, feature: &str) -> Option<String> {
     (rc == 0).then_some(out)
 }
 
-// Whether a staged `path` is a roll-over's alone, which the filing's refusal of staged work spares: a file of one of [`SERIES`] or one of
-// its parts, where the file the index holds, read whole with its parts, is HEAD's - a roll-over changes no byte of it as it reads.
+// Whether a staged `path` is a roll-over's alone, which the filing's refusal of staged work spares: a plan.md or one of
+// its parts, where the file the index holds, read whole with its parts, is HEAD's - a roll-over changes no byte of it as it reads. Of a file of
+// the project's own, its program says so; one that gives no answer is said, and the path stays unfinished work.
 pub fn only(tree: &Path, path: &str) -> bool {
-    SERIES.iter().any(|s| {
-        feature_in(s, path)
-            .is_some_and(|f| whole_in(s, tree, "", f) == whole_in(s, tree, "HEAD", f))
-    })
+    let plan = &plan_parts::SERIES;
+    if let Some(f) = feature_in(plan, path) {
+        return whole_in(plan, tree, "", f) == whole_in(plan, tree, "HEAD", f);
+    }
+    if !of_project(tree).iter().any(|r| r.holds(path)) {
+        return false;
+    }
+    let alone = asked(tree, "roll-over-alone", path).unwrap_or_else(|why| {
+        eprintln!("file-staged: {why}");
+        Vec::new()
+    });
+    alone.iter().any(|p| p == path)
 }
 
 // Each rolling file of `mine` (the paths the filing commits) past the md-size bar rolled over by its own tool and staged with its parts, so
-// the commit takes them: feature 413's money backfill and a crate's row index; a line said for each. An index within the bar is rolled too
+// the commit takes them: a file of the project's own and a crate's row index; a line said for each. An index within the bar is rolled too
 // where it holds a row whose topic one of its parts claims.
 pub fn rolled(tree: &Path, mine: &[String]) -> Result<Vec<String>, String> {
     let mut said = Vec::new();
-    // feature 413's money backfill, which every money write session appends to by hand
-    for p in mine {
-        let Some(feature) = feature_in(&backfill_parts::SERIES, p)
-            .filter(|_| p.ends_with(&format!("/{}", backfill_parts::FILE)))
-        else {
+    for own in of_project(tree) {
+        let at = format!("{}/{}", spec_dir::rel(tree, &own.feature), own.file);
+        if !mine.contains(&at) {
             continue;
-        };
-        let parts = backfill_parts::write(&spec_dir::dir(tree, feature))?;
-        let home = spec_dir::rel(tree, feature);
+        }
+        let parts = own.roll(tree)?;
         if !parts.is_empty() {
             said.push(format!(
-                "file-staged: {p} was past the {}-byte md-size bar, so it rolled over (487 T08) and was filed with its parts: {}",
+                "file-staged: {at} was past the {}-byte md-size bar, so it rolled over (487 T08) and was filed with its parts: {}",
                 archive::MD_BOUND,
-                parts.iter().map(|part| format!("{home}/{part}")).collect::<Vec<_>>().join(", ")
+                parts.join(", ")
             ));
         }
     }
@@ -112,33 +178,48 @@ fn parts_of(paths: &[String]) -> String {
         .join(", ")
 }
 
-// A rolling file of a feature directory as [`carried`] rolls it: the file, its parts' directory, its writer (which stages the file
-// and its parts and names the parts written, none where the file stood within the bar) and what the line says was done.
-type Roll = (
-    &'static str,
-    &'static str,
-    fn(&Path) -> Result<Vec<String>, String>,
-    &'static str,
-);
+// A rolling file of a feature directory as [`carried`] rolls it.
+struct Roll {
+    // the project's own file, of its one feature; none for the GM's words, which every feature has
+    own: Option<Rolling>,
+    file: String,
+    // its parts' directory
+    dir: String,
+    // what the line says was done
+    done: &'static str,
+}
 
-// The two rolling files of a feature directory that a filing rolls over where the clone's commits carried them: the GM's words, and feature
-// 413's money backfill, whose writer rolls that feature's alone.
-const ROLLS: &[Roll] = &[
-    (
-        archive::request::REQUEST,
-        archive::request::DIR,
-        archive::request::write,
-        "it was split (make request-split, 477 T294)",
-    ),
-    (
-        backfill_parts::FILE,
-        backfill_parts::DIR,
-        backfill_parts::write,
-        "it rolled over (487 T08)",
-    ),
-];
+impl Roll {
+    // The rolling files that a filing rolls over where the clone's commits carried them: the GM's words, and the project's own.
+    fn all(tree: &Path) -> Vec<Self> {
+        let words = Self {
+            own: None,
+            file: archive::request::REQUEST.to_owned(),
+            dir: archive::request::DIR.to_owned(),
+            done: "it was split (make request-split, 477 T294)",
+        };
+        let own = of_project(tree).into_iter().map(|own| Self {
+            file: own.file.clone(),
+            dir: own.dir.clone(),
+            own: Some(own),
+            done: "it rolled over (487 T08)",
+        });
+        std::iter::once(words).chain(own).collect()
+    }
 
-// Each rolling file ([`ROLLS`]) that a commit on `tree`'s HEAD changed and `staging` lacks (`staging...HEAD`), standing past the md-size
+    // The file of `feature` rolled over by its own tool, which stages it and its parts: the parts written, from the tree's top, none
+    // where the file stood within the bar.
+    fn write(&self, tree: &Path, feature: &str) -> Result<Vec<String>, String> {
+        if let Some(own) = &self.own {
+            return own.roll(tree);
+        }
+        let parts = archive::request::write(&spec_dir::dir(tree, feature))?;
+        let home = spec_dir::rel(tree, feature);
+        Ok(parts.iter().map(|part| format!("{home}/{part}")).collect())
+    }
+}
+
+// Each rolling file ([`Roll::all`]) that a commit on `tree`'s HEAD changed and `staging` lacks (`staging...HEAD`), standing past the md-size
 // bar, rolled over by its own tool and committed on HEAD in a commit of its own (`git commit -- <file> <parts>`: nothing else staged or
 // changed is taken); then each changed crate's row index, as [`rolled`] rolls one. A line said for each. Both forms of `make file-staged`
 // ask it before they file by ref, since [`rolled`] sees only what the filing commits itself: a file another agent's commit grew in the
@@ -152,14 +233,18 @@ pub fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
     // asked once for the whole of `specs/`, and of a feature's own files only where something there is uncommitted
     let clean = super::must(tree, &["status", "--porcelain", "--", "specs"])?.is_empty();
     let mut said = Vec::new();
-    for &(file, dir, write, done) in ROLLS {
+    for roll in Roll::all(tree) {
+        let (file, dir, done) = (&roll.file, &roll.dir, roll.done);
         let mut features: Vec<&str> = changed
             .lines()
             .filter_map(|p| {
                 let (feature, rest) = spec_dir::feature_of(p)?;
-                let ours =
-                    rest == file || rest.strip_prefix(dir).is_some_and(|r| r.starts_with('/'));
-                (ours && !feature.is_empty()).then_some(feature)
+                let ours = rest == file
+                    || rest
+                        .strip_prefix(dir.as_str())
+                        .is_some_and(|r| r.starts_with('/'));
+                let its = roll.own.as_ref().is_none_or(|own| own.feature == feature);
+                (ours && its && !feature.is_empty()).then_some(feature)
             })
             .collect();
         features.dedup();
@@ -177,7 +262,7 @@ pub fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
                 }
                 continue;
             }
-            let parts = write(&spec_dir::dir(tree, feature))?;
+            let parts = roll.write(tree, feature)?;
             if parts.is_empty() {
                 continue;
             }
@@ -192,7 +277,7 @@ pub fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
             said.push(format!(
                 "file-staged: {at} was past the {}-byte md-size bar, so {done} in a commit of its own on the clone's HEAD, its parts: {}",
                 archive::MD_BOUND,
-                parts.iter().map(|part| format!("{home}/{part}")).collect::<Vec<_>>().join(", ")
+                parts.join(", ")
             ));
         }
     }

@@ -598,7 +598,6 @@ One row a record, not a part: `index.json` lists every part (477 T214).\n\n\
     out
 }
 
-pub mod backfill_parts;
 pub mod history_parts;
 pub mod less;
 pub mod merge;

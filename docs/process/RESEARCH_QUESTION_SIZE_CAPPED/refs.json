@@ -4,6 +4,22 @@
     {
       "file": ".claude/agents/size-exception.md",
       "citation": "<!-- PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.own_limit -->"
+    },
+    {
+      "file": "rust/maps/checks/src/question_size.rs",
+      "citation": "// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed"
+    },
+    {
+      "file": "rust/maps/checks/src/question_size.rs",
+      "citation": "// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.own_limit"
+    },
+    {
+      "file": "rust/maps/checks/src/question_size.rs",
+      "citation": "// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.prose_capped"
+    },
+    {
+      "file": "rust/maps/checks/src/question_size.rs",
+      "citation": "// PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.prose_capped"
     }
   ],
   "named_by": [

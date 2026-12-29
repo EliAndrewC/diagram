@@ -37,7 +37,7 @@
     {"tests": "rust/gate/crates/land_filing/src/file_staged/settled.rs", "why": "how a changed path names its feature; the filing's own test asserts the roll-over"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs", "why": "a file within the bar left as it is, and which of a task's stub and its filled section is kept"},
     {"tests": "rust/gate/crates/tree/src/checks/tests.rs", "why": "the helpers every check shares: its delta, its outcome and its frontmatter"},
-    {"tests": "rust/guard/shared/records/src/features/archive/backfill_parts/tests.rs", "why": "the file name of a part whose line has no question number"},
+    {"tests": "rust/maps/record/src/backfill_parts/tests.rs", "why": "the file name of a part whose line has no question number"},
     {"tests": "rust/guard/shared/records/src/features/archive/plan_parts/tests.rs", "why": "a plan with nothing to roll, the tidying of an emptied part, and how a part's path and a heading are read"},
     {"tests": "rust/guard/shared/records/src/features/archive/request/tests.rs", "why": "a request with nothing to roll, and how the helpers read text that is no part"},
     {"tests": "rust/guard/shared/records/src/features/archive/tests.rs", "why": "the cut of a feature's finished records, PLAN_READ_BY_SECTION's"}

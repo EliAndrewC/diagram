@@ -1,4 +1,4 @@
-// WHY AN UNLISTED TASK CANNOT START, said by what holds it: a ruling naming it, its parked stage, or a wait, read by the set-down
+// WHY AN UNLISTED TASK CANNOT START, said by what holds it: a ruling naming it, the project, or a wait, read by the set-down
 // hook's one reading (`readings::waits`).
 //
 // A TASK LEFT OPEN HOLDS ITS REST BY NO WAIT: a task whose placed hand-in says `Leaves open: T06 -> T27` ticks only once T27
@@ -10,7 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::on_main::Left;
-use crate::builder_queue::readings;
+use crate::builder_queue::{parked, readings};
 
 // One feature's open boxes with what may hold them.
 pub(super) struct Holds<'a> {
@@ -49,7 +49,7 @@ impl<'a> Holds<'a> {
         (id, title): (&str, &str),
         lands: &mut readings::Lands,
     ) -> Option<String> {
-        if let Some(why) = ruled_or_parked(self.clone, &self.common, &self.ruled, (id, title)) {
+        if let Some(why) = ruled_or_parked(self.clone, &self.ruled, (id, title)) {
             return Some(why);
         }
         readings::waits(self.clone, self.name, &self.open, (id, title), lands)
@@ -59,18 +59,20 @@ impl<'a> Holds<'a> {
     }
 }
 
-// Why the task `id`, its line `title`, is held whatever it waits on: a ruling of `ruled` names it, or its stage is parked.
+// Why the task `id`, its line `title`, is held whatever it waits on: a ruling of `ruled` names it, or the project has it wait
+// ([`parked`]).
 pub(super) fn ruled_or_parked(
     clone: &Path,
-    common: &Path,
     ruled: &[String],
     (id, title): (&str, &str),
 ) -> Option<String> {
     if ruled.iter().any(|t| t == id) {
         return Some("a ruling holds it by name".to_owned());
     }
-    l7r_tree_walk::parked::held_task(clone, common, title)
-        .map(|stage| format!("its stage {stage} is parked"))
+    let parked = parked::of(clone);
+    parked
+        .why(title)
+        .map(|why| format!("{}{why}", parked::HELD))
 }
 
 // Every task `name` (`489 T06`) is left open to by `left`, its rests' own rests too, each as `<key> <task>`.

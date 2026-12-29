@@ -1,5 +1,5 @@
 // The money tooltips' `backfill.md` ([`FEATURE`]'s) rolled over into parts, as a feature's plan rolls over
-// ([`super::plan_parts`]): where it runs past [`MD_BOUND`](super::MD_BOUND), the md-size bar, its oldest passed-over lines
+// (`plan_parts` of the archive): where it runs past `MD_BOUND`, the md-size bar, its oldest passed-over lines
 // (each a column-0 `- ` line, `- <stem> | <amount> | <reason>`) move, whole and in order, to
 // `backfill/<nn>-<first>-to-<last>.md` beside it, and `backfill.md` keeps its head, a list of the parts where the lines stood,
 // and its newer lines after the list's end mark, where a money write session appends as before. Every such session appends its
@@ -7,11 +7,11 @@
 //
 // WHO READS IT: `make money-candidates` (the gate's `record/money.rs`) reads [`full`], byte for byte the file as it stood
 // unsplit; an amount is named wherever its line stands. WHO ROLLS IT OVER: `make file-staged`, both a file it commits itself
-// and one that a commit it files already holds, as it rolls a plan.md ([`write`]).
+// and one that a commit it files already holds, as it rolls a plan.md ([`write`]), by the verb `roll-over` of `rust/maps/landing`.
 
 use std::path::Path;
 
-use super::series::Series;
+use l7r_records::features::archive::series::Series;
 
 // The one feature whose `backfill.md` this rolls (another feature's file of that name is a record of its own kind).
 pub const FEATURE: &str = "413-money-tooltip-on-the-record";

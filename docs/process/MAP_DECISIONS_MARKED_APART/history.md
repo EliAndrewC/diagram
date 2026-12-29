@@ -6,6 +6,14 @@
 - **Rejected**: a listed program given that part of the check state: it would start under the lock that every tree waits on, at each check's return too.
 - **Reopens**: a count of the map project's found in `check_rounds` at a look, or a reply kept and never counted.
 
+## 2026-12-29: What is parked and the money backfill's roll-over asked of the project (F532.T90)
+
+- **Weighed**: a further attempt after F532.T60 and F532.T65, and after F532.T09 to F532.T26, F532.T63, F532.T64, F532.T66 to F532.T68, F532.T71, F532.T75, F532.T77, F532.T79 and F532.T82, not enough because F532.T65 left this for its size and each of the others moved other code or none. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `parked` of `tasks.toml` prints how the titles of parked tasks open, asked once a ranking; `rolling-files` of `names.toml` names the file, `roll-over` and `roll-over-alone` of `landing.toml` act on it.
+- **Taken**: a `parked` that gives no answer is said and logged, and holds nothing: `may-start` refuses such a task's start all the same.
+- **Rejected**: the program asked of each task or feature: 0.17 to 0.5 s for each through the launcher, many times a ranking.
+- **Reopens**: a parked stage's task offered as the next, or a filing stopped by one of the two verbs, 1 at a look.
+
 ## 2026-12-29: The record's blocked sites, sources consulted and attempts leave the guards' shared libraries (F532.T65)
 
 - **Weighed**: a further attempt after F532.T09 to F532.T26, F532.T64, F532.T66, F532.T68, F532.T71, F532.T75, F532.T77, F532.T79 and F532.T82, not enough because each moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.

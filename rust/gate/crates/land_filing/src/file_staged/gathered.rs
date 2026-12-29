@@ -68,7 +68,7 @@ pub(super) fn committed(
         }
     }
     mine.sort();
-    // a money backfill or a crate's row index past the md-size bar is rolled over into its parts, which go into the commit; plan.md
+    // a rolling file of the project's or a crate's row index past the md-size bar is rolled over into its parts, which go into the commit; plan.md
     // is rolled over later, on the commit `staging` takes ([`settled`])
     split.extend(rolled::rolled(tree, &mine)?);
     let staged = git(tree, &["diff", "--cached", "--quiet"])?.0 != 0;

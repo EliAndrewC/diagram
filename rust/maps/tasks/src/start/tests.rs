@@ -3,7 +3,7 @@
 use l7r_gate_core::ci::fixtures::put;
 use serde_json::{json, Value};
 
-use super::{all_wait, may_start, started, unstarted};
+use super::{all_wait, may_start, parked_openings, started, unstarted};
 use crate::tests::{held_repo, root_of};
 use crate::Reply;
 
@@ -125,4 +125,20 @@ fn only_parked_stages_left_is_the_stop_the_gm_asked_for() {
         "{\"stage\": \"homesteads\"}\n",
     );
     assert_eq!(ask(&[title]), "");
+}
+
+// Catches a parked stage left out of what the queue passes over, one held on after the GM resumed it, or a line the queue cannot read.
+#[test]
+fn each_parked_stage_is_told_by_how_its_task_opens_until_it_is_resumed() {
+    let dir = held_repo("start-openings");
+    let root = root_of(&dir);
+    let said = || parked_openings(&root).stdout;
+    assert_eq!(said(), "");
+    put(&root, "rust/parked/src/homesteads.rs", "");
+    put(&root, "rust/parked/src/ways/a.rs", "");
+    let line = |s: &str| format!("phase: {s}\tits stage {s} is parked, which waits for the GM\n");
+    assert_eq!(said(), line("homesteads") + &line("ways"));
+    let resumed = "{\"stage\": \"homesteads\"}\n";
+    put(&root, ".git/parked-resumed.jsonl", resumed);
+    assert_eq!(said(), line("ways"));
 }

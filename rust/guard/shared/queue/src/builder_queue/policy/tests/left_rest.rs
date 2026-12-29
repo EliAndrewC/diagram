@@ -65,14 +65,18 @@ fn a_task_held_is_said_with_the_hold_that_holds_it() {
         &clone.join("specs/open/features/462-efficiency-backlog/arbiter.jsonl"),
         "{\"trigger\": \"ask:set-down-462-x\", \"ruling\": \"continue\", \"utc\": \"2026-11-29T00:00:00Z\", \"what\": \"Do not start T01\"}\n",
     );
-    put(&clone.join("rust/parked/src/homesteads.rs"), "");
+    let parks = "printf 'phase: homesteads\\tthe stage homesteads is parked\\n'";
+    crate::testkit::parks(&clone, parks);
     let r = ranked(&clone, "");
     let why = |n: &str| {
         let p = r.passed.iter().find(|p| p.name == n);
         p.map(|p| p.why.clone()).unwrap_or_default()
     };
     assert_eq!(why("462 T01"), "a ruling holds it by name");
-    assert_eq!(why("462 T02"), "its stage homesteads is parked");
+    assert_eq!(
+        why("462 T02"),
+        "the project holds it: the stage homesteads is parked"
+    );
     assert_eq!(why("462 T03"), "it waits on T01");
     assert_eq!(why("462 T04"), "it waits on T01, T02");
     assert_eq!(why("462 T05"), "it waits on T06");

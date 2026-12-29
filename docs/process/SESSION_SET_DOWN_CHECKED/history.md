@@ -1,3 +1,10 @@
+## 2026-12-29: What waits is the project's to say (F532.T90)
+
+- **Weighed**: a first attempt at this: the check read the parked hamlet stages itself, so in another project it named the map project's ruling.
+- **Taken**: `parked_unnamed`: the project's programs `parked` and `all-wait` say which tasks wait and by what ruling. The same tasks are passed over.
+- **Rejected**: the check stopping where the program gives no answer: it would hide every other open task.
+- **Reopens**: a block that names a task the project has wait, 1 at a look.
+
 ## A turn that ends quietly, or one held until the feature is set down (2026-10-18, 385 T70)
 
 - **Weighed**: a check every ten minutes, a guard at each Stop, and a turn that ends on a question as a second way out.

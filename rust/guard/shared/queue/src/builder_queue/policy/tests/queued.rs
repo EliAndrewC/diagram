@@ -78,7 +78,8 @@ fn a_task_something_holds_or_no_builder_takes_is_not_queued() {
         );
     };
     ruling("Do not start T01");
-    put(&clone.join("rust/parked/src/homesteads.rs"), "");
+    let parks = "printf 'phase: homesteads\\tthe stage homesteads is parked\\n'";
+    crate::testkit::parks(&clone, parks);
     put(
         &clone.join("specs/open/features/462-efficiency-backlog/gm-review.jsonl"),
         "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"may they go? (T03, T04)\"}\n",

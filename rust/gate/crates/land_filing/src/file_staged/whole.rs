@@ -16,7 +16,6 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_gate_checks::checks::introduced;
 use l7r_gate_core::{delta_base, spec_dir, Reply};
-use l7r_records::features::archive::backfill_parts;
 use l7r_records::features::numbered::{numbered, Reader};
 use l7r_text::measurements;
 use serde_json::Value;
@@ -51,7 +50,7 @@ struct Change {
     removed: Vec<String>,
     in_specs: String,
     outside: String,
-    // a line of the money backfill, which passes an amount over, gone from the file and its parts alike
+    // a row of a rolling file of the project's, which passes an amount of money over, gone from the file and its parts alike
     passed_over_lost: bool,
 }
 
@@ -96,7 +95,6 @@ impl Change {
                 .filter_map(|l| l.strip_prefix(sign).map(str::to_owned))
                 .collect())
         };
-        let backfill = l7r_gate_core::spec_dir::rel_at(tree, to, backfill_parts::FEATURE);
         let (paths, removed) = (
             listed("--diff-filter=ACDMRTUXB")?,
             listed("--diff-filter=D")?,
@@ -108,16 +106,19 @@ impl Change {
             let said = |l: &&str| l.starts_with("title: ") || l.starts_with("rule: ");
             in_specs.extend(text.lines().filter(said).map(str::to_owned));
         }
-        let kept = lines('+', &backfill, "--no-renames")?;
-        let lost = lines('-', &backfill, "--no-renames")?;
+        let mut passed_over_lost = false;
+        for own in super::rolled::of_project(tree) {
+            let home = spec_dir::rel_at(tree, to, &own.feature);
+            let kept = lines('+', &home, "--no-renames")?;
+            let mut lost = lines('-', &home, "--no-renames")?.into_iter();
+            passed_over_lost |= lost.any(|l| l.starts_with("- ") && !kept.contains(&l));
+        }
         Ok(Self {
             paths,
             removed,
             in_specs: in_specs.join("\n"),
             outside: lines('+', ":(exclude)specs", "-M")?.join("\n"),
-            passed_over_lost: lost
-                .iter()
-                .any(|l| l.starts_with("- ") && !kept.contains(l)),
+            passed_over_lost,
         })
     }
 

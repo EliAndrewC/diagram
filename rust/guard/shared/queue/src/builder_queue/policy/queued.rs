@@ -217,7 +217,7 @@ impl Walk<'_> {
         if !self.listed.contains(name) || self.under_way(key, id) {
             return None;
         }
-        let (clone, common) = (self.clone, self.reads.common.clone());
+        let clone = self.clone;
         let holds = self.holds.clone();
         let f = self.feature(key)?;
         let title = f.facts.open.get(id)?;
@@ -232,7 +232,7 @@ impl Walk<'_> {
         let mut lands = readings::Lands::new();
         let asked = readings::waits_on(clone, &f.name, &[], (id, ""), &mut lands);
         if f.held
-            || blocked::ruled_or_parked(clone, &common, &f.ruled, (id, title)).is_some()
+            || blocked::ruled_or_parked(clone, &f.ruled, (id, title)).is_some()
             || asked.is_ok_and(|a| a.is_some())
         {
             return None;

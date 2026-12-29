@@ -11,13 +11,14 @@ use l7r_gate_tree::{checks, delta, stamp};
 
 pub mod claims;
 pub mod cohort;
+pub mod rolls;
 pub mod work_budget_view;
 
 // The program's name, its `[[bin]]`.
 pub const NAME: &str = "l7r-maps-landing";
 
 // The verbs, by their names in the list.
-const VERBS: [&str; 10] = [
+const VERBS: [&str; 12] = [
     "cohort",
     "engine-files",
     "work-budget-view",
@@ -28,6 +29,8 @@ const VERBS: [&str; 10] = [
     "claims-rekey",
     "open-claims",
     "follow-ups",
+    "roll-over",
+    "roll-over-alone",
 ];
 
 // The command line `landing <verb> <word>...`, asked about the tree it is started in; its usage for any other, by which the build that is
@@ -57,6 +60,8 @@ fn run(root: &Path, args: &[String], input: &mut dyn Read) -> Reply {
         "claims-owed" => all(input).and_then(|files| claims::owed(root, &files)),
         "open-claims" => all(input).and_then(|of| claims::open(root, &of)),
         "follow-ups" => all(input).and_then(|of| claims::follow_ups(root, &of)),
+        "roll-over" => all(input).and_then(|paths| rolls::over(root, &paths)),
+        "roll-over-alone" => all(input).map(|paths| rolls::alone(root, &paths)),
         _ => {
             let usage = format!("usage: {NAME} landing {}\n", VERBS.join("|"));
             return reply(String::new(), usage, 2);
