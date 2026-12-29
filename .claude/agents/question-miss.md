@@ -2,7 +2,7 @@
 name: question-miss
 description: Answers the GM's corrections that stand open, once a day and all together - which question of docs/process/question-lists/ should have caught each, or the task that adds or rewords one - started by the lane's runner, never dispatched by hand.
 model: opus
-effort: medium
+effort: low
 tools: Read, Grep, Bash
 omitClaudeMd: true
 ---
