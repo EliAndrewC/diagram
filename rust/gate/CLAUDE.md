@@ -96,6 +96,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | [`measure_lane`](crates/measure_lane/CLAUDE.md) | the lane's, the builder trees' and the build slots' reports |
 | [`measure_session`](crates/measure_session/CLAUDE.md) | the sessions', the hooks' and the reviews' reports |
 | [`split`](crates/split/CLAUDE.md) | `make split-count`: which files are the factory's, the map project's and the project settings, and what ties the two (F532) |
+| [`places`](crates/places/CLAUDE.md) | the turns that heavy commands take on the machine |
 | [`trials`](crates/trials/CLAUDE.md) | model trials, trials of settings, what subagents cost |
 | [`diffrun`](crates/diffrun/CLAUDE.md) | `make diff-run`, two programs compared case by case |
 
@@ -103,7 +104,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 
 | crate | open it for |
 |---|---|
-| [`record`](crates/record/CLAUDE.md) | `l7r-gate record <verb>`'s dispatch, and its small verbs |
+| [`record`](crates/record/CLAUDE.md) | `l7r-gate record <verb>`'s dispatch, and its small verbs; `rust/maps/commands` starts it |
 | [`research`](crates/research/CLAUDE.md) | the record's core: its pages and sources read |
 | [`registry`](crates/registry/CLAUDE.md) | the kinds of thing a map draws, and each one's pop-up |
 | [`owed`](crates/owed/CLAUDE.md) | what record checks a change owes |

@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_project::listed::Listed;
 
-use super::{by_name, each, named, start, start_in_hook, told, told_in_hook, told_within};
+use super::{by_name, each, handed, named, start, start_in_hook, told, told_in_hook, told_within};
 use crate::tempdir::TempDir;
 
 fn project(name: &str, checks: &str) -> TempDir {
@@ -268,4 +268,41 @@ fn a_build_that_does_not_know_the_words_gave_no_answer() {
             .code,
         2
     );
+}
+
+// Catches a command's input read or its output kept on the way, its words parted, another folder than the caller's, and an exit changed.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn one_handed_over_has_the_callers_words_folder_input_and_output() {
+    let dir = project("listed-handed", "run = \"sh run.sh a\"\n");
+    let at = TempDir::new("listed-handed-at");
+    let text =
+        "fds=$(for n in 0 1 2; do readlink /proc/$$/fd/$n; done)\necho \"$fds\" > at\necho \"$1|$2\" >> at\nexit 5\n";
+    script(at.path(), "run.sh", text);
+    let words = ["b c".to_owned()];
+    let given = handed((dir.path(), at.path()), ("checks", "run"), &words);
+    assert_eq!(given, Ok(Some(5)));
+    let ours = |n: i32| std::fs::read_link(format!("/proc/self/fd/{n}")).unwrap();
+    let ours = [0, 1, 2].map(|n| ours(n).display().to_string());
+    let told = std::fs::read_to_string(at.path().join("at")).unwrap();
+    assert_eq!(told, format!("{}\na|b c\n", ours.join("\n")));
+}
+
+// Catches a program that never ran, or was ended before its answer, taken as one that passed.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+#[test]
+fn one_handed_over_that_gave_no_answer_is_an_error() {
+    let dir = project(
+        "listed-handed-gone",
+        "gone = \"tools/gone\"\ncut = \"sh cut.sh\"\n",
+    );
+    // the shell's own pid, and no other
+    script(dir.path(), "cut.sh", "kill -KILL $$\n");
+    let asked = |name| handed((dir.path(), dir.path()), ("checks", name), &[]);
+    assert!(asked("gone").unwrap_err().contains("could not be started"));
+    assert!(asked("cut").unwrap_err().contains("a signal ended it"));
+    assert!(asked("none").unwrap_err().contains("has no line `none`"));
+    let bare = TempDir::new("listed-handed-bare");
+    let none = handed((bare.path(), bare.path()), ("checks", "run"), &[]);
+    assert_eq!(none, Ok(None));
 }

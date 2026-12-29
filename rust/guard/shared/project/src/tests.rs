@@ -65,6 +65,28 @@ fn checkout(at: &Path) -> [PathBuf; 2] {
     })
 }
 
+// Catches a list that a tree is too old to have read as one with nothing in it, and an empty one of the tree's own passed over.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_list_the_tree_is_too_old_to_have_is_its_checkout_s() {
+    let at = TempDir::new("project-list-kept");
+    let [b1, b2] = checkout(&at);
+    let kept = |tree: &Path| Names::at(tree).list_kept("heavy");
+    project(&b1, "[lists]\nlogs = [\"a\"]\n");
+    assert!(kept(&b1).is_empty() && Names::default().list_kept("heavy").is_empty());
+    let coordinator = at.join(".worktrees/coordinator");
+    project(
+        &coordinator,
+        "[lists]\nheavy = [\"from the coordinator\"]\n",
+    );
+    project(&at, "<<<<<<< a\n");
+    assert_eq!(kept(&b1), ["from the coordinator"]);
+    project(&at, "[lists]\nheavy = [\"from the checkout\"]\n");
+    assert_eq!(kept(&b1), ["from the checkout"]);
+    project(&b2, "[lists]\nheavy = []\n");
+    assert!(kept(&b2).is_empty());
+}
+
 // Catches a tree older than the file left without its project's names, and one tree's names given to the next.
 // Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]

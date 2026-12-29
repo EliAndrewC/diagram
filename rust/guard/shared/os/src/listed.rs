@@ -289,5 +289,31 @@ pub fn named(root: &Path, listed: (&str, &str), more: &[String]) -> Result<Optio
     by_name((root, root), listed, &more, "")
 }
 
+// The program `name` of the list of `kind` that the project of the tree at `root` has, started in the folder `at` with the words `more` and
+// this process's own input, output and errors, and its exit; None where the project has no such list. For a command handed over whole, whose
+// text may be long, or is to be seen before it ends. A tree whose list is from before the line is answered by its checkout's
+// ([`listed::line`]). It ends with this process, as it did when it was one with it.
+//
+// # Errors
+// As [`listed::line`]'s, or the program could not be started or was ended by a signal. What a shell or launcher in between says of a
+// program it could not run has been printed, and its code, never 0, is the exit.
+pub fn handed(
+    (root, at): (&Path, &Path),
+    (kind, name): (&str, &str),
+    more: &[String],
+) -> Result<Option<i32>, String> {
+    let Some(one) = listed::line(root, kind, name)? else {
+        return Ok(None);
+    };
+    let (program, words) = one.program();
+    let mut asked = command(&program);
+    asked.args(words).args(more).current_dir(at);
+    crate::signal::ends_with_asker(&mut asked);
+    let ended = crate::spawn::spawn(&mut asked).and_then(|mut child| child.wait());
+    let ended = ended.map_err(|e| one.failed(&format!("it could not be started: {e}")))?;
+    let cut = || one.failed("a signal ended it before it answered");
+    ended.code().ok_or_else(cut).map(Some)
+}
+
 #[cfg(test)]
 mod tests;

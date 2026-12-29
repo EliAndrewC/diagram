@@ -130,6 +130,10 @@
       "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {
+      "file": "rust/maps/commands/Cargo.toml",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
       "file": "rust/maps/guards/src/guards/check_bundle_hooks.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
@@ -250,6 +254,7 @@
     "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
     "rust/maps/bundles/Cargo.toml",
     "rust/maps/bundles/src/tests.rs",
+    "rust/maps/commands/Cargo.toml",
     "rust/maps/guards/src/guards/check_bundle_hooks.rs",
     "rust/maps/landing/Cargo.toml",
     "rust/maps/landing/src/claims.rs",
@@ -323,7 +328,15 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "rust/gate/crates/places"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "rust/guard/shared/os/src/listed.rs"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -336,6 +349,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "rust/maps/checks"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "rust/maps/commands"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -496,6 +513,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T96"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T97"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -1143,6 +1164,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/programs/rest/Cargo.toml"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/guard"
     },
     {
@@ -1384,6 +1409,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T96"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T97"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -2117,6 +2146,10 @@
     },
     {
       "file": "rust/maps/bundles/src/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
+    },
+    {
+      "file": "rust/maps/commands/Cargo.toml",
       "rule": "MAP_DECISIONS_MARKED_APART.marked_stay_behind"
     },
     {

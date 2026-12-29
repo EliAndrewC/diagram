@@ -1,0 +1,39 @@
+# The map project's commands: the research record's, the registry's, the claims', the page sessions' and the pool's. A program of its own that
+# the gate starts by `.settings/project/commands.toml` and is built on nowhere (F532.T97).
+# PROCESS: MAP_DECISIONS_MARKED_APART.marked_stay_behind
+[package]
+name = "l7r_maps_commands"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# What the tests read of the tree at run time: the project's list of these commands
+[package.metadata.l7r]
+reads = [".settings/project/"]
+
+[dependencies]
+l7r_gate_claims = { path = "../../gate/crates/claims" }
+l7r_gate_core = { path = "../../gate/crates/core" }
+l7r_gate_pages = { path = "../../gate/crates/pages" }
+l7r_gate_pool = { path = "../../gate/crates/pool" }
+l7r_gate_program = { path = "../../gate/programs/common" }
+l7r_gate_record = { path = "../../gate/crates/record" }
+l7r_gate_registry = { path = "../../gate/crates/registry" }
+l7r_gate_tree = { path = "../../gate/crates/tree" }
+
+[dev-dependencies]
+l7r_gate_cohort = { path = "../../gate/crates/cohort" }
+l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
+# one feature set a library in every test build (feature 451 T325): named for `testkit` alone
+l7r_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
+l7r_gate_archive = { path = "../../gate/crates/archive", features = ["testkit"] }
+l7r_gate_registry = { path = "../../gate/crates/registry", features = ["testkit"] }
+l7r_gate_research = { path = "../../gate/crates/research", features = ["testkit"] }
+l7r_held_git = { path = "../../guard/shared/held_git" }
+
+[[bin]]
+name = "l7r-maps-commands"
+path = "src/main.rs"
+
+[lints]
+workspace = true

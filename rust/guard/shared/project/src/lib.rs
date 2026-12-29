@@ -89,6 +89,29 @@ impl Names {
         let list = list.and_then(Value::as_array).into_iter().flatten();
         list.filter_map(Value::as_str).collect()
     }
+
+    // The list of the key `key`, for a reader to whom an empty one lets something by: where the file has no such key, as in a tree whose base
+    // is older than the list, that of its checkout or of that checkout's coordinator; empty where none of the three has it.
+    // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
+    #[must_use]
+    pub fn list_kept(&self, key: &str) -> Vec<String> {
+        let has = |names: &Self| {
+            names
+                .tables
+                .get("lists")
+                .is_some_and(|t| t.get(key).is_some())
+        };
+        let own = |names: &Self| names.list(key).into_iter().map(str::to_owned).collect();
+        if has(self) {
+            return own(self);
+        }
+        let older = self.top.as_deref().map(trees).unwrap_or_default();
+        let texts = older
+            .iter()
+            .filter_map(|t| std::fs::read_to_string(t.join(FILE)).ok());
+        let mut names = texts.filter_map(|text| Self::read(&text).ok());
+        names.find(|n| has(n)).map(|n| own(&n)).unwrap_or_default()
+    }
 }
 
 // The trees whose file is asked for `place`, in order: the one it is in, its checkout and that checkout's coordinator's; none where it is in

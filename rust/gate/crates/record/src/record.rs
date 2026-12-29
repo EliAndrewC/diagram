@@ -13,7 +13,6 @@ pub mod apply_edits;
 mod fragment_move;
 mod merge_answers;
 mod money;
-pub mod places;
 pub mod reserve;
 pub mod sources;
 
@@ -227,7 +226,7 @@ fn adding(step: &dyn Fn() -> Reply) -> Reply {
 pub fn cli(args: &[String]) -> Reply {
     let rest = args.get(1..).unwrap_or(&[]);
     // before anything is read or locked, and let go as the verb ends (511 T04)
-    let _place = places::held_here("record", args);
+    let _place = l7r_gate_places::held_here("record", args);
     match args.first().map(String::as_str) {
         Some("canon") => canon(rest, &CANON_ROOTS.map(PathBuf::from)),
         Some("money-conversions") => money(rest, Path::new(MONEY_SOURCE), Path::new(".")),

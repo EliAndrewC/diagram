@@ -1,6 +1,5 @@
 # The gate's program for every verb no other area takes (499 T38, the split 499 T31 measured): `l7r-gate-rest`, built from the crates
-# its verbs are answered by - the plan, the claims, the record, the cohort and push, the switches, the authoring and page tools, the
-# stamps, the logs, `layout` and `find` - with the checks crate, through which `plan delta` and `plan decide` lint.
+# its verbs are answered by - the plan, the process claims, the push, the authoring tools, the stamps, the logs, `layout` and `find` - with the checks crate, through which `plan delta` and `plan decide` lint.
 [package]
 name = "l7r_gate_program_rest"
 version = "0.1.0"
@@ -19,21 +18,18 @@ l7r_gate_arbiter = { path = "../../crates/arbiter" }
 l7r_gate_author = { path = "../../crates/author" }
 l7r_gate_checks = { path = "../../crates/checks" }
 l7r_gate_ci = { path = "../../crates/ci" }
-l7r_gate_claims = { path = "../../crates/claims" }
 l7r_gate_cohort = { path = "../../crates/cohort" }
 l7r_gate_core = { path = "../../crates/core" }
 l7r_gate_diffrun = { path = "../../crates/diffrun" }
-l7r_gate_pages = { path = "../../crates/pages" }
+l7r_gate_places = { path = "../../crates/places" }
 l7r_gate_plan = { path = "../../crates/plan" }
 l7r_gate_plan_procedure = { path = "../../crates/plan_procedure" }
-l7r_gate_pool = { path = "../../crates/pool" }
 l7r_gate_process_claims = { path = "../../crates/process_claims" }
 l7r_gate_program = { path = "../common" }
-l7r_gate_record = { path = "../../crates/record" }
-l7r_gate_registry = { path = "../../crates/registry" }
 l7r_gate_reviews = { path = "../../crates/reviews" }
 l7r_gate_rustc = { path = "../../crates/rustc" }
 l7r_gate_spec_files = { path = "../../crates/spec_files" }
+l7r_gate_task_base = { path = "../../crates/task_base" }
 l7r_gate_tree = { path = "../../crates/tree" }
 l7r_project = { path = "../../../guard/shared/project" }
 l7r_records = { path = "../../../guard/shared/records" }
@@ -42,9 +38,6 @@ l7r_records = { path = "../../../guard/shared/records" }
 l7r_gate_core = { path = "../../crates/core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_task_base = { path = "../../crates/task_base", features = ["testkit"] }
-l7r_gate_archive = { path = "../../crates/archive", features = ["testkit"] }
-l7r_gate_registry = { path = "../../crates/registry", features = ["testkit"] }
-l7r_gate_research = { path = "../../crates/research", features = ["testkit"] }
 l7r_held_git = { path = "../../../guard/shared/held_git" }
 
 [[bin]]

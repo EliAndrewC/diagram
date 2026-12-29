@@ -160,6 +160,14 @@ chmod +x "$d/gates/l7r-gate.sh"
 git init -q "$d/tree"
 ok "$(cd "$d/tree" && L7R_DELTA_BASE='' "$d/gates/entry-gate.sh" 2>&1 | cat)" "record: most=900" "a landing's wait ends, and is said alone"
 ok "$(cd "$d/tree" && L7R_DELTA_BASE=abc "$d/gates/entry-gate.sh" 2>&1 | cat)" "record: most=" "a hand-in's wait has no end"
+
+# Catches a command that gave no answer read as nothing owed, and that pass stored for the content.
+# Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
+printf '#!/usr/bin/env bash\n[ "$1 $2" != "push-gate pass" ] || touch "%s/passed"\n[ "$1" = record ] || exit 1\nexit 2\n' "$d" > "$d/gates/l7r-gate.sh"
+out="$(cd "$d/tree" && "$d/gates/entry-gate.sh" 2>&1)"; ok $? 1 "no answer refuses"
+case "$out" in *"could not be read (exit 2)"*"make record-owed"*) r=0 ;; *) r=1 ;; esac
+ok "$r" 0 "the refusal says there was no answer"
+[ ! -e "$d/passed" ]; ok $? 0 "no pass is stored without an answer"
 }
 
 CASES=(case_answers case_main case_places)

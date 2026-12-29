@@ -8,18 +8,16 @@ pub use l7r_gate_arbiter::{arbiter, checks_door};
 pub use l7r_gate_author as author;
 pub use l7r_gate_checks::checks;
 pub use l7r_gate_ci::ci;
-pub use l7r_gate_claims::claims;
 pub use l7r_gate_cohort::{close_check, make_docs, open_features, push};
 pub use l7r_gate_core::{codeid, logs, word_origin, Reply};
-pub use l7r_gate_pages as pages;
+pub use l7r_gate_places as places;
 pub use l7r_gate_plan::plan;
 pub use l7r_gate_plan_procedure::procedure;
 pub use l7r_gate_process_claims::process;
-pub use l7r_gate_record::record;
-pub use l7r_gate_registry as registry;
 pub use l7r_gate_reviews::reviews;
 pub use l7r_gate_rustc::rustc;
 pub use l7r_gate_spec_files as spec_files;
+use l7r_gate_task_base::project::close_owed;
 pub use l7r_gate_tree::{delta, lock, stamp, state, top};
 use l7r_project::listed::{file, COMMANDS, LANDING};
 
@@ -114,7 +112,7 @@ fn arm_tree(verb: &str) -> Option<Arm> {
                 a,
                 &gate_tree(),
                 cache_off(std::env::var("L7R_CACHE_OFF").ok().as_deref()),
-                record::places::held_in_push,
+                places::held_in_push,
             )
         },
         "lock" => |a| lock::cli(a, Path::new("/proc")),
@@ -147,29 +145,29 @@ fn arm_records(verb: &str) -> Option<Arm> {
             if spec_files::asked(a) {
                 spec_files::cli(a)
             } else {
-                record::cli(a)
+                handed("record", a, &gate_tree())
             }
         },
-        "registry" => |a| registry::cli::cli(a),
+        "registry" => |a| handed("registry", a, &gate_tree()),
         "arbiter" => |a| {
             // its bundle is one of the record's heavy commands (511 T93)
-            let _place = record::places::held_here("arbiter", a);
+            let _place = places::held_here("arbiter", a);
             arbiter::cli(a)
         },
         "checks-close" => |a| checks_door::close_cli(a),
-        "gm-review" => |a| reviews::gm_review::cli(a, claims::impl_check::missing_each),
+        "gm-review" => |a| reviews::gm_review::cli(a, close_owed),
         "open-features" => |a| open_features::cli(a, Path::new(".")),
-        "close-check" => |a| close_check::cli(a, claims::impl_check::missing_each),
-        "impl-check" => |a| claims::impl_check::cli(a, &top()),
+        "close-check" => |a| close_check::cli(a, close_owed),
+        "impl-check" => |a| handed("impl-check", a, &gate_tree()),
         "claims" => |a| {
             if process::asked(a) {
                 process::cli(a)
             } else {
-                claims::cli(a)
+                handed("claims", a, &gate_tree())
             }
         },
-        "tunables" => |a| claims::tunables_cli(a),
-        "research-backlog" => |a| claims::backlog::backlog_cli(a),
+        "tunables" => |a| handed("tunables", a, &gate_tree()),
+        "research-backlog" => |a| handed("research-backlog", a, &gate_tree()),
         _ => return None,
     })
 }
@@ -185,15 +183,15 @@ fn arm_tools(verb: &str) -> Option<Arm> {
                 &l7r_os::tempdir::TempDir::new("gate-patch-selftest"),
             )
         },
-        // the page sessions' tools: the runner starts this binary again for its detached queue
-        "page-session" => |a| pages::cli("page-session", a),
-        "brief-load" => |a| pages::cli("brief-load", a),
+        // the page sessions' tools
+        "page-session" => |a| handed("page-session", a, &gate_tree()),
+        "brief-load" => |a| handed("brief-load", a, &gate_tree()),
         "coord" => |a| spec_files::coord_cli(a),
-        "research-claims" => |a| pages::cli("research-claims", a),
+        "research-claims" => |a| handed("research-claims", a, &gate_tree()),
         // the shared differential runner
         "diff-run" => |a| diff_run(a),
         // the pool walk and its index: `make pool-index`, and the review gate's `find`
-        "pool" => |a| pool_cli(a),
+        "pool" => |a| handed("pool", a, &gate_tree()),
         "make-docs" => |a| make_docs::cli(a, &here()),
         _ => return None,
     })
@@ -304,7 +302,7 @@ fn gate_tree() -> PathBuf {
     std::env::var_os("L7R_GATE_TREE").map_or_else(top, PathBuf::from)
 }
 
-// The working directory, where `claim`, `layout` and `make-docs` start.
+// The working directory, where `claim`, `layout`, `make-docs` and what is [`handed`] over start.
 fn here() -> PathBuf {
     std::env::current_dir().unwrap_or_default()
 }
@@ -314,23 +312,36 @@ fn cache_off(value: Option<&str>) -> bool {
     value.is_some_and(|v| !v.is_empty() && v != "0")
 }
 
-// `pool`: the pool walk and its index, its triple made a reply.
-fn pool_cli(args: &[String]) -> Reply {
-    let (stdout, stderr, code) = l7r_gate_pool::cli(args, &top());
+// `l7r-gate <name> <word>...`, handed over to the program that the project of the tools' tree `root` lists as its command `name`: it runs in
+// the caller's folder with this process's own input and output, so it is asked of a text of any length and what it says is seen at once.
+// Its exit is the answer; none listed, or one that did not run to its end, is a failure.
+// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+fn handed(name: &str, args: &[String], root: &Path) -> Reply {
+    let (code, stderr) = match l7r_os::listed::handed((root, &here()), (COMMANDS, name), args) {
+        Ok(Some(code)) => (code, String::new()),
+        Ok(None) => (2, unlisted(COMMANDS, name)),
+        Err(why) => (2, format!("l7r-gate {name}: {why}\n")),
+    };
     Reply {
-        stdout,
+        stdout: String::new(),
         stderr,
         code,
     }
+}
+
+// What is said of a command that the project's list of `kind` has no line for.
+fn unlisted(kind: &str, name: &str) -> String {
+    let list = file(kind);
+    format!("l7r-gate {name}: the project lists no command `{name}` in {list}\n")
 }
 
 // `l7r-gate <name> <word>...`, answered by the program that the project of the tree at `root` lists as `name` in its list of `kind`. None
 // listed, a list that cannot be read, or a program that gave no answer is a failure: never a cohort that is not owed, nor a step to skip.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
 fn the_projects((kind, name): (&str, &str), args: &[String], root: &Path) -> Reply {
-    let refused = |why: &str| Reply {
+    let refused = |stderr: String| Reply {
         stdout: String::new(),
-        stderr: format!("l7r-gate {name}: {why}\n"),
+        stderr,
         code: 2,
     };
     match l7r_os::listed::named(root, (kind, name), args) {
@@ -339,11 +350,8 @@ fn the_projects((kind, name): (&str, &str), args: &[String], root: &Path) -> Rep
             stderr: said.err,
             code: said.code,
         },
-        Ok(None) => refused(&format!(
-            "the project lists no command `{name}` in {}",
-            file(kind)
-        )),
-        Err(why) => refused(&why),
+        Ok(None) => refused(unlisted(kind, name)),
+        Err(why) => refused(format!("l7r-gate {name}: {why}\n")),
     }
 }
 

@@ -41,7 +41,7 @@ never taking the setting as unset.
   added there and never written in their code. `projects.toml` lists the projects the container holds, each by its path and its folder, and names
   the other one worked, read by `src/projects.rs` there: `make project-add` writes a row, `other` is changed by hand. Every other file lists programs the tools start and build on none of, one kind to a file, each
   `<name> = "<program and its words>"`, read by `src/listed.rs` there and started by `rust/guard/shared/os/src/listed.rs`: `commands.toml` holds the
-  commands (`reviews-owed`: the reviews it owes, for the hourly checkpoint), `measures.toml` the reports `l7r-gate measure` starts for a name that is none of its own. A Rust one is started as `l7r-gate.sh project <its folder>`. This project's own programs stand in `rust/maps/`. Edited by hand.
+  commands (`reviews-owed`: the reviews it owes, for the hourly checkpoint; the verbs of `l7r-gate` that are the project's), `measures.toml` the reports `l7r-gate measure` starts for a name that is none of its own. A Rust one is started as `l7r-gate.sh project <its folder>`. This project's own programs stand in `rust/maps/`. Edited by hand.
   Its place - never moved: the names of what stands in this repository, and no figure judges them.
 - `builder-policy.toml` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git); only the GM's words set it.
   Its place - never moved: the GM's words alone set it, and nobody moves it to see how it goes.

@@ -81,7 +81,15 @@ if why="$("$EG_HERE/l7r-gate.sh" push-gate skip entry 2>/dev/null)"; then printf
 # made with the lane held, ends after 15 minutes (a GUESS), the check then run with no place; a hand-in's (`L7R_DELTA_BASE` set) has no end
 # PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
 most=900; [ -z "${L7R_DELTA_BASE:-}" ] || most=""
-OWED="$(L7R_RECORD_PLACES_MOST=$most "$EG_HERE/l7r-gate.sh" record record-owed --root "$ROOT" --unanswered $SKIP 2> >(sed -n '/^record: /p' >&2) || true)"  # GUARD_EDIT_OK: 449 T87 - the port of record_owed.py
+OWED="$(L7R_RECORD_PLACES_MOST=$most "$EG_HERE/l7r-gate.sh" record record-owed --root "$ROOT" --unanswered $SKIP 2> >(sed -n '/^record: /p' >&2))"; rc=$?  # GUARD_EDIT_OK: 449 T87 - the port of record_owed.py
+# GUARD_EDIT_OK: F532.T97 - the project's program that answers may not be built or listed: no answer was read as nothing owed, and that pass stored
+# PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said
+if [ "$rc" -ne 0 ]; then
+  guard_log entry-gate blocked "no answer, exit $rc" no-answer
+  printf '\n\033[1mRECORD GATE: which record checks the delta owes could not be read (exit %s).\033[0m\n' "$rc" >&2
+  printf '`make record-owed` says why: put that right and push again. RECORD_CHECKS_OK="<why>" pushes without the answer.\n\n' >&2
+  exit 1
+fi
 case "$OWED" in ""|"record-owed: no record check is owed"*) [ -z "$SKIP" ] && "$EG_HERE/l7r-gate.sh" push-gate pass entry 2>/dev/null; exit 0 ;; esac  # an escaped pass is never stored
 
 # PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses

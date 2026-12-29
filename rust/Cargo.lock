@@ -1667,6 +1667,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "l7r_gate_places"
+version = "0.1.0"
+dependencies = [
+ "l7r_gate_core",
+ "l7r_held_git",
+ "l7r_lane",
+ "l7r_os",
+ "l7r_project",
+]
+
+[[package]]
 name = "l7r_gate_plan"
 version = "0.1.0"
 dependencies = [
@@ -1847,23 +1858,17 @@ version = "0.1.0"
 dependencies = [
  "l7r_base",
  "l7r_gate_arbiter",
- "l7r_gate_archive",
  "l7r_gate_author",
  "l7r_gate_checks",
  "l7r_gate_ci",
- "l7r_gate_claims",
  "l7r_gate_cohort",
  "l7r_gate_core",
  "l7r_gate_diffrun",
- "l7r_gate_pages",
+ "l7r_gate_places",
  "l7r_gate_plan",
  "l7r_gate_plan_procedure",
- "l7r_gate_pool",
  "l7r_gate_process_claims",
  "l7r_gate_program",
- "l7r_gate_record",
- "l7r_gate_registry",
- "l7r_gate_research",
  "l7r_gate_reviews",
  "l7r_gate_rustc",
  "l7r_gate_spec_files",
@@ -1919,6 +1924,7 @@ dependencies = [
  "l7r_gate_downloads",
  "l7r_gate_owed",
  "l7r_gate_pages",
+ "l7r_gate_places",
  "l7r_gate_registry",
  "l7r_gate_research",
  "l7r_gate_semantic",
@@ -1926,9 +1932,9 @@ dependencies = [
  "l7r_gate_uncited",
  "l7r_held_git",
  "l7r_hooks",
- "l7r_lane",
  "l7r_maps_record",
  "l7r_os",
+ "l7r_project",
  "l7r_text",
  "serde",
  "serde_json",
@@ -2615,6 +2621,25 @@ dependencies = [
  "l7r_records",
  "l7r_text",
  "serde_json",
+]
+
+[[package]]
+name = "l7r_maps_commands"
+version = "0.1.0"
+dependencies = [
+ "l7r_gate_archive",
+ "l7r_gate_claims",
+ "l7r_gate_cohort",
+ "l7r_gate_core",
+ "l7r_gate_pages",
+ "l7r_gate_pool",
+ "l7r_gate_program",
+ "l7r_gate_record",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "l7r_gate_task_base",
+ "l7r_gate_tree",
+ "l7r_held_git",
 ]
 
 [[package]]

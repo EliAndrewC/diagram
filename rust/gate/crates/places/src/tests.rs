@@ -2,47 +2,15 @@ use std::cell::RefCell;
 use std::path::Path;
 use std::time::Duration;
 
-use super::{heavy, held, held_in_push, push_var, take, Wait, DIR_VAR, HEAVY, MOST_VAR};
-use crate::checks::TempDir;
+use super::{held, held_in_push, listed, push_var, take, Wait, DIR_VAR, MOST_VAR};
+use l7r_os::tempdir::TempDir;
 
-// The record's verbs that hold no place, each with why: its peak in MB, measured 2026-12-23 on the whole record (`/usr/bin/time`), or
-// what it reads where it was not run for this list.
-const LIGHT: &[(&str, &str)] = &[
-    ("access-tags", "33"),
-    ("americanize", "not measured: the text it is given"),
-    (
-        "archive",
-        "149 and 133 (find, at the bar and not past it); 91 archiving a PDF of 40 MB",
-    ),
-    ("attempts", "114"),
-    ("canon", "9"),
-    ("downloads", "11"),
-    ("edit-route", "not measured: one edit"),
-    ("footnote-census", "25"),
-    ("fragment-move", "20"),
-    ("glossary", "69"),
-    ("merge-answers", "8, of two trees with no answers apart"),
-    ("modal-owed", "36"),
-    ("money-candidates", "32"),
-    ("money-conversions", "8"),
-    ("moved-only", "not measured: one edit"),
-    ("quote-verbatim", "37"),
-    ("record-prepass", "54"),
-    ("reserve", "not measured: the registry's keys"),
-    (
-        "search",
-        "34 by terms; its model has the archive searches' own places",
-    ),
-    (
-        "semantic",
-        "not measured: its model has the archive searches' own places",
-    ),
-    ("source-pages", "43, given a PDF of 40 MB"),
-    ("source-tags-contract", "10"),
-    ("sources", "67"),
-    ("style-prepass", "under 70"),
-    ("uncited", "75"),
-];
+// A project's list, made up.
+fn heavy() -> Vec<String> {
+    ["survey bundle", "survey check whole", "arbiter bundle"]
+        .map(str::to_owned)
+        .into()
+}
 
 // `f` with a wait of its own times (its notice and its longest, in ms; no longest, no end), and what it said. No time passes between
 // two looks.
@@ -89,7 +57,7 @@ fn a_call_past_the_count_waits_naming_the_holders_and_takes_the_place_let_go() {
     let (third, lines) = said_while(0, None, &pause, |w| take(&dir, 2, "three", w));
     assert!(third.is_some() && lines.len() == 2, "{lines:?}");
     assert_eq!(pauses.into_inner(), [Duration::from_millis(5); 2]);
-    assert!(lines[0].contains("waiting - 2 of") && lines[0].ends_with("held by one; two"));
+    assert!(lines[0].contains("waiting - 2 heavy") && lines[0].ends_with("held by one; two"));
     let mark = std::fs::read_to_string(dir.join("place-0")).unwrap();
     assert_eq!(mark, "three");
 }
@@ -137,14 +105,14 @@ fn a_heavy_command_alone_holds_a_place_and_only_where_the_wrapper_names_the_dire
     let asked = |line: &str, var: &dyn Fn(&str) -> String| {
         let words: Vec<String> = line.split(' ').map(str::to_owned).collect();
         held(
-            &words[0],
-            &words[1..],
+            &heavy(),
+            (&words[0], &words[1..]),
             var,
             Path::new("/no/such/tree"),
             (&|_| {}, &|_| {}),
         )
     };
-    for &command in HEAVY {
+    for command in &heavy() {
         assert!(asked(command, &named).is_some(), "{command}");
     }
     // each let its place go, so the last took the first one again
@@ -154,53 +122,22 @@ fn a_heavy_command_alone_holds_a_place_and_only_where_the_wrapper_names_the_dire
     assert!(!tmp.path().join("place-1").exists());
     // a stamped check of another command, which may be a heavy one itself, holds none: that command takes its own
     for command in [
-        "record search",
-        "record check glossary",
-        "record check site --inputs x -- record site",
-        "record check",
-        "record",
+        "survey search",
+        "survey check part",
+        "survey check whole-part --inputs x -- survey bundle",
+        "survey check",
+        "survey",
         "arbiter gate-held",
-        "bundle check-bundle",
+        "bundle survey",
     ] {
         assert!(asked(command, &named).is_none(), "{command}");
     }
-    assert!(asked("record check-bundle", &|_| String::new()).is_none());
-}
-
-// A verb added to the record's command line is measured and listed, or this fails (511 T93: four heavy ones stood outside the list).
-// Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
-#[test]
-fn every_verb_of_the_record_is_listed_as_heavy_or_as_light() {
-    let source = include_str!("../../record.rs");
-    let body = source.split_once("pub fn cli(").unwrap().1;
-    let arms = body.split_once("mod tests;").unwrap().0;
-    // the quoted words of the arms, a usage line's own words left out
-    let mut verbs: Vec<&str> = arms
-        .split('"')
-        .skip(1)
-        .step_by(2)
-        .filter(|w| !w.contains(' '))
-        .collect();
-    // the area's name and the paths the arms hand on are no verbs
-    verbs.retain(|v| *v != "record" && *v != ".");
-    verbs.sort_unstable();
-    let mut listed: Vec<&str> = LIGHT.iter().map(|(verb, _)| *verb).collect();
-    listed.extend(
-        HEAVY
-            .iter()
-            .filter_map(|c| c.strip_prefix("record ")?.split(' ').next()),
-    );
-    listed.sort_unstable();
-    assert_eq!(verbs, listed);
-    let light = |verb: &str| heavy("record", &[verb.to_owned()]).is_none();
-    assert!(LIGHT
-        .iter()
-        .all(|(verb, why)| light(verb) && !why.is_empty()));
+    assert!(asked("survey bundle", &|_| String::new()).is_none());
 }
 
 // Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
 #[test]
-fn the_record_gate_s_longest_wait_alone_ends_a_wait() {
+fn a_landing_s_longest_wait_alone_ends_a_wait() {
     let tmp = TempDir::new("record-places-most");
     let dir = tmp.path().display().to_string();
     // every place of the default count held, by files of this test's own
@@ -216,8 +153,8 @@ fn the_record_gate_s_longest_wait_alone_ends_a_wait() {
             _ => String::new(),
         };
         held(
-            "record",
-            &["record-owed".to_owned()],
+            &heavy(),
+            ("survey", &["bundle".to_owned()]),
             &var,
             Path::new("/no"),
             (say, &|poll| paused.borrow_mut().push(poll)),
@@ -232,7 +169,7 @@ fn the_record_gate_s_longest_wait_alone_ends_a_wait() {
         lines.borrow_mut().push(l.to_owned());
         holders.borrow_mut().clear();
     });
-    assert!(waited.is_some() && lines.borrow()[0].contains("waiting - 3 of"));
+    assert!(waited.is_some() && lines.borrow()[0].contains("waiting - 3 heavy"));
     assert_eq!(paused.take(), [super::POLL]);
 }
 
@@ -254,6 +191,25 @@ fn a_landing_s_push_checks_end_their_wait_and_a_hand_in_s_do_not() {
     assert_eq!(read("", "60", MOST_VAR), "60");
     assert_eq!(read("", "", DIR_VAR), "as it is");
     // a light row of the push, and no words at all, need no place
-    assert!(held_in_push(&["record", "check", "glossary"]).is_none());
+    assert!(held_in_push(&["survey", "search"]).is_none());
     assert!(held_in_push(&[]).is_none());
+}
+
+// Catches the calls of a tree from before the project's list, which the shared build answers too, held to no place.
+// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
+#[test]
+fn a_tree_older_than_the_list_has_its_checkout_s() {
+    let tmp = TempDir::new("record-places-list");
+    let put = |at: &str, text: &str| {
+        let file = tmp.path().join(at);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, text).unwrap();
+    };
+    let own = tmp.path().join(".git/worktrees/b1");
+    std::fs::create_dir_all(&own).unwrap();
+    put("b1/.git", &format!("gitdir: {}\n", own.display()));
+    put("b1/.settings/project/names.toml", "[lists]\nlogs = []\n");
+    let list = "[lists]\nheavy-commands = [\"survey bundle\"]\n";
+    put(".settings/project/names.toml", list);
+    assert_eq!(listed(&tmp.path().join("b1")), ["survey bundle"]);
 }

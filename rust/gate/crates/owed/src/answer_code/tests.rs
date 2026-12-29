@@ -49,6 +49,7 @@ fn a_dirty_file_mixes_only_the_answers_its_code_can_run_in() {
         ("rust/gate/programs/land/Cargo.toml", true, true),
         ("rust/maps/record/src/attempts.rs", true, true),
         ("rust/maps/bundles/src/lib.rs", true, false),
+        ("rust/maps/commands/src/lib.rs", true, false),
         ("rust/maps/landing/src/lib.rs", false, true),
         ("rust/maps/guards/src/lib.rs", false, false),
         ("rust/maps/guards/Cargo.toml", true, true),

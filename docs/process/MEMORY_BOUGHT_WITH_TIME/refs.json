@@ -6,11 +6,11 @@
       "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
-      "file": "rust/gate/crates/record/src/record/places.rs",
+      "file": "rust/gate/crates/places/src/lib.rs",
       "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
-      "file": "rust/gate/crates/record/src/record/places.rs",
+      "file": "rust/gate/crates/places/src/lib.rs",
       "citation": "// PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
@@ -63,8 +63,9 @@
     "rust/embed/src/room/tests.rs",
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
-    "rust/gate/crates/record/src/record/places.rs",
-    "rust/gate/crates/record/src/record/places/tests.rs",
+    "rust/gate/crates/places/src/lib.rs",
+    "rust/gate/crates/places/src/tests.rs",
+    "rust/gate/crates/record/src/record/tests/turns.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/lane_facts/src/knobs.rs",
@@ -144,6 +145,10 @@
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
+      "name": "rust/gate/crates/places/src/lib.rs"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
       "name": "rust/guard/shared/lane/src/tiers/tests.rs"
     },
     {
@@ -163,6 +168,10 @@
       "name": "S1609"
     },
     {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
+      "name": "532 T97"
+    },
+    {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/looks.jsonl",
       "name": "S1305"
     },
@@ -172,11 +181,11 @@
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
-      "name": "rust/building_maps/src/raster.rs"
+      "name": ".settings/project/names.toml"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
-      "name": "rust/gate/crates/record/src/record/places.rs"
+      "name": "rust/building_maps/src/raster.rs"
     }
   ],
   "rules": [
@@ -229,11 +238,15 @@
       "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
-      "file": "rust/gate/crates/record/src/record/places.rs",
+      "file": "rust/gate/crates/places/src/lib.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
-      "file": "rust/gate/crates/record/src/record/places/tests.rs",
+      "file": "rust/gate/crates/places/src/tests.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/tests/turns.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {

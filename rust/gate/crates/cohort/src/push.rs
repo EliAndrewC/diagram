@@ -324,7 +324,7 @@ fn holds(root: &Path, needs: &str) -> bool {
 }
 
 // What a row asked in process holds while it runs, by its command form: one of the machine's places where that command is one of the
-// record's heavy ones (`record::places::held_in_push`, which the caller hands in, since this crate builds on no `record`).
+// record's heavy ones (`l7r_gate_places::held_in_push`, which the caller hands in, since this crate is not built on that one).
 pub type Hold = fn(&[&str]) -> Option<l7r_os::tool::Held>;
 
 // Where the tools are, for this run.

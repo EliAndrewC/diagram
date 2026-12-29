@@ -66,11 +66,19 @@
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
+      "file": "rust/gate/crates/places/src/lib.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
       "file": "rust/gate/crates/task/src/lib.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
       "file": "rust/gate/crates/task_base/src/project.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/programs/rest/src/lib.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
@@ -115,6 +123,10 @@
     },
     {
       "file": "rust/guard/shared/project/src/lib.rs",
+      "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/guard/shared/project/src/lib.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset, MAP_DECISIONS_MARKED_APART.new_tie_refused"
     },
     {
@@ -144,12 +156,17 @@
     {
       "file": "rust/maps/shared/src/switches.rs",
       "citation": "// PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "scripts/gates/entry-gate.sh",
+      "citation": "# PROCESS: MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     }
   ],
   "named_by": [
     ".settings/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/history/02.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/NO_MACHINE_PATH_IN_CODE/refs.json",
@@ -189,6 +206,8 @@
     "rust/gate/crates/lane_dispatch/src/project_work/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
     "rust/gate/crates/measure/src/measure.rs",
+    "rust/gate/crates/places/src/lib.rs",
+    "rust/gate/crates/places/src/tests.rs",
     "rust/gate/crates/task/src/lib.rs",
     "rust/gate/crates/task/src/tests.rs",
     "rust/gate/crates/task_base/src/project.rs",
@@ -226,6 +245,8 @@
     "rust/maps/guards/src/tests.rs",
     "rust/maps/shared/src/switches.rs",
     "rust/maps/shared/src/switches/tests.rs",
+    "scripts/gates/entry-gate.sh",
+    "tests/hooks/test-entry-gate.sh",
     "tests/hooks/test-l7r-gate.20.sh",
     "tests/hooks/test-listed-hooks.sh"
   ],
@@ -625,6 +646,10 @@
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
@@ -767,6 +792,14 @@
     {
       "file": "rust/gate/crates/measure/src/measure.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "rust/gate/crates/places/src/lib.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
+    {
+      "file": "rust/gate/crates/places/src/tests.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
       "file": "rust/gate/crates/task/src/lib.rs",
@@ -923,6 +956,14 @@
     {
       "file": "rust/maps/shared/src/switches/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "scripts/gates/entry-gate.sh",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
+    },
+    {
+      "file": "tests/hooks/test-entry-gate.sh",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
       "file": "tests/hooks/test-l7r-gate.20.sh",

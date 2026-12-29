@@ -1,3 +1,12 @@
+## 2026-12-29: The record's, the registry's, the claims', the pages' and the pool's verbs are handed to the project's commands (F532.T97)
+
+- **Weighed**: a further attempt after F532.T27, not enough because it left the program `rest` for its size, and after those it names, which moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.
+- **Taken**: `marked_stay_behind` for code: `rust/maps/commands`, nine lines of `.settings/project/commands.toml`, and `claims` to `rust/maps/landing`. The program has the caller's folder, input and output (`handed` in `rust/guard/shared/os/src/listed.rs`).
+- **Taken**: which commands take turns on the machine is the project's list `heavy-commands`; the turns are the crate `rust/gate/crates/places`.
+- **Taken**: the record gate refuses where its command gives no answer (`MISSING_SETTINGS_RECORD_SAID.program_unstarted_said`): it read that as nothing owed.
+- **Rejected**: the input read and the output kept, as the other listed programs are asked: a verb that reads no input would wait for its end.
+- **Reopens**: a verb of the ten that got no answer from the project's program, 1 at a look.
+
 ## 2026-12-29: What the project runs beside the lane's builders is asked by a list of its own (F532.T95)
 
 - **Weighed**: a further attempt after F532.T27, not enough because it left the research sessions for their size, and after those it names, which moved other code. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.

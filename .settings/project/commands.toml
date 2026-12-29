@@ -10,3 +10,16 @@ reviews-owed = "scripts/gates/l7r-gate.sh reviews owed --landing --answered"
 switches = "scripts/gates/l7r-gate.sh project rust/maps/checks switches"
 # `dispatch-dropped`: `make dispatch-dropped`, a dispatch a guard refused recorded as no longer wanted, asked with `drop` and its flags (F532.T77).
 dispatch-dropped = "scripts/gates/l7r-gate.sh project rust/maps/guards dropped"
+# The verbs of the tools' `l7r-gate` that are this project's (F532.T97), each handed over whole: the program has the caller's folder, input and
+# output, and its exit is the answer. `claims` is asked for every claim but those of the process decisions, `record` for every verb but a
+# feature's own files; what each does is `rust/maps/commands/` and `rust/maps/landing/`.
+claims = "scripts/gates/l7r-gate.sh project rust/maps/landing landing claims"
+record = "scripts/gates/l7r-gate.sh project rust/maps/commands record"
+registry = "scripts/gates/l7r-gate.sh project rust/maps/commands registry"
+impl-check = "scripts/gates/l7r-gate.sh project rust/maps/commands impl-check"
+tunables = "scripts/gates/l7r-gate.sh project rust/maps/commands tunables"
+research-backlog = "scripts/gates/l7r-gate.sh project rust/maps/commands research-backlog"
+page-session = "scripts/gates/l7r-gate.sh project rust/maps/commands page-session"
+brief-load = "scripts/gates/l7r-gate.sh project rust/maps/commands brief-load"
+research-claims = "scripts/gates/l7r-gate.sh project rust/maps/commands research-claims"
+pool = "scripts/gates/l7r-gate.sh project rust/maps/commands pool"

@@ -9,8 +9,8 @@ that takes the last of the memory stops them all.
   another program since the figures were taken, and they have not been measured again. The counts of `record_takes_turns` and
   `search_model_one` are outside this rule: the first is a GUESS nobody has measured, the second the GM's.
 - **`record_takes_turns`: sessions start these commands within the same minute**, and together they fill the memory; the guard on memory
-  then kills other work, a compiler or the lane's runner. The list is `HEAVY` in `rust/gate/crates/record/src/record/places.rs`, and a
-  verb of the record in neither it nor its tests' list of light ones fails a test.
+  then kills other work, a compiler or the lane's runner. The list is `heavy-commands` in `.settings/project/names.toml`, and a
+  verb of the record in neither it nor the tests' list of light ones fails a test.
   - A wait with an end would let calls that started together run out of patience together, the same burst again. A landing's ends
     because it waits with the lane held, and everyone's work behind it: in the record gate, the preflight and the push checks. A
     hand-in holds no lane, so its wait has no end.

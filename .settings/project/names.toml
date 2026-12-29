@@ -50,6 +50,24 @@ settings-moved = [
   "rust/gate/crates/claims/claims-deferred.json",
   "rust/gate/crates/trials/work-budget.json",
 ]
+# The commands that take turns on the machine, as many at once as the knob `record-places` (`make tiers`): each took over about 150 MB when it
+# was measured. `record check` runs any command it is given, so only its own build of the site, `record check record`, is here: another would wait on the
+# place its caller holds. A verb of the record on neither this list nor that of the light ones, in
+# `rust/gate/crates/record/src/record/tests/turns.rs` with each one's peak, fails a test there. `rust/gate/crates/places` reads this.
+heavy-commands = [
+  "record check-bundle",
+  "record record-owed",
+  "record apply-edits",
+  "record modal-bundle",
+  "record site",
+  "record site-stale",
+  "record check record",
+  "record translation-owed",
+  "record open-questions",
+  "record modal-triage",
+  "record agent-census",
+  "arbiter bundle",
+]
 # The crates left out of the Rust checks while the work on them is held, each behind the tiers' knob that holds it at `off`
 # (`make tiers`): no crate of the gate or the guard is built on one.
 held-crates = ["map-work rust/building_maps", "map-work rust/phases"]

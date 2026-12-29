@@ -136,20 +136,14 @@ fn the_doors_read_stdin_to_its_end() {
     assert!(ask(&["diff-run"])
         .stderr
         .contains("the cases file is required"));
-    assert_eq!(ask(&["impl-check"]).code, 2);
-    assert_eq!(ask(&["claims"]).code, 2);
-    // a feature's findings are another crate's than the record's verbs
+    // a feature's findings are a crate's of the gate, where the record's verbs are the project's
     assert!(ask(&["record", "found"])
         .stderr
         .contains("record found list|close"));
-    assert!(ask(&["record", "frob"]).stderr.contains("record canon"));
     // the process claims' command is their own crate's: it knows no `gate`
     assert!(ask(&["claims", "gate", "--kind", "process"])
         .stderr
         .contains("invalid choice: 'gate'"));
-    assert_eq!(ask(&["tunables", "--bogus"]).code, 2);
-    assert_eq!(ask(&["research-backlog", "--bogus"]).code, 2);
-    assert!(ask(&["pool"]).stderr.starts_with("usage: pool index"));
     assert_eq!(ask(&["open-features", "--bogus"]).code, 2);
 }
 
@@ -168,14 +162,34 @@ fn the_authoring_tools_are_subcommands() {
     assert_eq!(super::gate_tree(), Path::new(&named));
 }
 
-// Each page session tool refuses an empty command line, and the runner refuses a launch it cannot make.
+// Catches a verb of the project's answered by the gate, its words changed on the way, the list of another tree than the tools' read, and a
+// program that ran to no answer taken as one: a review gate that read a map as drawn from nothing would let its delta by.
+// Asserts MISSING_SETTINGS_RECORD_SAID.program_unstarted_said.
 #[test]
-fn the_page_session_tools_are_subcommands() {
-    let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
-    for verb in ["brief-load", "coord", "research-claims"] {
-        assert_eq!(ask(&[verb]).code, 2, "{verb}");
+fn a_verb_of_the_project_s_is_handed_to_its_listed_program_and_none_is_a_failure() {
+    let root = l7r_os::tempdir::TempDir::new("rest-handed");
+    let asked = |name: &str| super::handed(name, &["two words".to_owned()], &root);
+    let none =
+        "l7r-gate pool: the project lists no command `pool` in .settings/project/commands.toml\n";
+    assert_eq!(asked("pool"), said("", none, 2));
+    std::fs::create_dir_all(root.join(".settings/project")).unwrap();
+    let script = "test \"$1 $2\" = 'index two words' || exit 9\npwd > \"$0.at\"\nexit 3\n";
+    let program = root.join("program.sh");
+    std::fs::write(&program, script).unwrap();
+    let list = format!(
+        "pool = \"sh {} index\"\nclaims = \"no-such-program-here\"\n",
+        program.display()
+    );
+    std::fs::write(root.join(".settings/project/commands.toml"), list).unwrap();
+    assert_eq!(asked("pool"), said("", "", 3));
+    // it runs where the caller stands, not at the top of the tools' tree
+    let at = std::fs::read_to_string(root.join("program.sh.at")).unwrap();
+    assert_eq!(Path::new(at.trim_end()), super::here());
+    for name in ["claims", "record"] {
+        let failed = asked(name);
+        assert_eq!((failed.code, failed.stdout.as_str()), (2, ""));
+        assert!(failed.stderr.starts_with(&format!("l7r-gate {name}: ")));
     }
-    assert_eq!(ask(&["page-session", "a", "b"]).code, 1);
 }
 
 // Catches the project's switches answered by the gate itself, their answer changed on the way, and a program that gave none taken as an
@@ -247,26 +261,7 @@ fn content_ids_answers_each_file_and_names_what_it_cannot_read() {
     assert_eq!(ask(&["content-ids"]).code, 0);
 }
 
-// What the claims tools and the modal tools read, each judged by its push gate. The test stands here because the push's crate sits below
-// the crates that own those paths.
-#[test]
-fn each_push_gate_judges_every_path_the_claims_and_modal_tools_read() {
-    use crate::push::{judged, judges};
-    let covered = |gate: &str, path: &str| {
-        let probe = if crate::checks::has_ext(path, "json") || crate::checks::has_ext(path, "md") {
-            path.to_owned()
-        } else {
-            format!("{}/x", path.trim_end_matches('/'))
-        };
-        !judged(&judges(gate).unwrap().0, &[probe]).is_empty()
-    };
-    for p in crate::claims::read_paths() {
-        assert!(covered("claims", p), "{p}");
-    }
-    assert!(covered("entry", crate::record::modals::MODALS));
-}
-
-// Every other arm reaches its crate's command line, a word it does not know refused there.
+// Every other arm reaches its command line, a word it does not know refused there: that of the project's own program, or that there is none.
 #[test]
 fn each_other_arm_reaches_its_command() {
     let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
@@ -274,6 +269,15 @@ fn each_other_arm_reaches_its_command() {
         "cohort",
         "record",
         "registry",
+        "impl-check",
+        "claims",
+        "tunables",
+        "research-backlog",
+        "page-session",
+        "brief-load",
+        "research-claims",
+        "pool",
+        "coord",
         "arbiter",
         "checks-close",
         "gm-review",

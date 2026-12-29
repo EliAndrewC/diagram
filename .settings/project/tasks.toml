@@ -15,4 +15,4 @@ phase-read = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks phase-read
 boxes = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks boxes"
 filed = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks filed"
 briefed = "scripts/gates/l7r-gate.sh project rust/maps/tasks tasks briefed"
-close-owed = "scripts/gates/l7r-gate.sh impl-check --missing-json"
+close-owed = "scripts/gates/l7r-gate.sh project rust/maps/commands impl-check --missing-json"
