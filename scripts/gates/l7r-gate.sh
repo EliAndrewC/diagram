@@ -130,15 +130,24 @@ if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/l7r-gate" ]; then
   [ ! -e "${L7R_PROJECT_TREE:-/}/.git" ] || at=$L7R_PROJECT_TREE
   # another project has no launcher of ours to hand the search and browser programs and a project's own on to: the kept program itself, the running build's
   # first where the project's own develop holds none (`tools_project_use`). Its engines are its own, built by its own Makefile
-  side= engine=exec
+  side= engine=exec mine=
   if [ "$at" = "${L7R_PROJECT_TREE:-}" ]; then
     not_here() { echo "l7r-gate: refused - '$2' is an engine of the project's own, and this build holds none: its own Makefile builds and runs it" >&2; exit 1; }
     engine=not_here
     case ${BIN##*/} in l7r-browser|l7r-embed|"${FOLDER:+${BIN##*/}}")
       . "$HERE/../hooks/lib/tool-source.sh"; TOOLS=${TREE%/*}
-      TOOLS_HOOK=$HOOK tools_project_use "$at" "${BIN##*/}" "$@"; side=$TOOLS_BIN
+      # a builder's tree that changed the program builds and runs its own, as one of the tools' own project does (S2842), by the way below
+      # GUARD_EDIT_OK: S2842 - which copy of a project's program runs in a builder's tree; no refusal changed
+      # ESCAPE RECORDED ELSEWHERE: OWN_BUILD_OK
+      ask=${L7R_GATE_OWN_BUILD:+${OWN_BUILD_OK:+own}}
+      if [ -z "$HOOK${L7R_GATE_TOOLS:-}" ] && tools_project_mine "$at" "${BIN##*/}" "$ask"; then mine=1
+      else
+        [ -z "${L7R_GATE_OWN_BUILD:-}" ] || [ -n "$HOOK" ] || echo "l7r-gate: L7R_GATE_OWN_BUILD is passed over: ${at##*/} is no builder's tree or has not changed the code of ${BIN##*/}, so a kept build runs" >&2
+        unset L7R_GATE_OWN_BUILD
+        TOOLS_HOOK=$HOOK tools_project_use "$at" "${BIN##*/}" "$@"; side=$TOOLS_BIN
+      fi
       # GUARD_EDIT_OK: S2833 - a hook's query with no build kept is skipped, as in the tools' own project; it was refused
-      if [ -z "$side" ]; then
+      if [ -z "$side$mine" ]; then
         tools_side_of "$TOOLS_CLONE"; [ -n "$SIDE_BASE" ] || SIDE_AT="$SIDE_AT: make running-build TO=newest names the build that a project's programs are built on"
         echo "l7r-gate: refused - no ${BIN##*/} is kept in $SIDE_AT (what its build said: build.log there)" >&2
         [ -z "$HOOK" ] || exit 75
@@ -146,17 +155,22 @@ if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/l7r-gate" ]; then
       fi ;;
     esac
   fi
-  case ${side:+kept}${BIN##*/}:${1:-} in
-    l7r-browser:*) exec "$at/scripts/gates/l7r-gate.sh" browser "$@" ;;
-    l7r-embed:*) exec "$at/scripts/gates/l7r-gate.sh" embed "$@" ;;
-    *) [ -z "$FOLDER" ] || [ -n "$side" ] || exec "$at/scripts/gates/l7r-gate.sh" project "$FOLDER" "$@" ;;&
-    l7r-gate:building-maps|l7r-gate:hamlet) $engine "$at/scripts/gates/l7r-gate.sh" "$@" ;;
-  esac
-  BIN=${side:-$TREE/${BIN##*/}}
-  [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || { printf '%s\n' "$BIN"; exit 0; }
-  L7R_GATE_BUILD=; [ -r "$BIN.build.json" ] && L7R_GATE_BUILD=$(< "$BIN.build.json")
-  export L7R_GATE_BUILD L7R_GATE_TREE="$at" L7R_GATE_FRESH="$BIN" L7R_GATE_STARTED="$BIN"
-  exec "$BIN" "$@"
+  if [ -n "$mine" ]; then
+    TREE=$at TARGET=${L7R_GATE_TARGET:-$real/.cache/l7r-cargo-target/${at##*/}}; BIN=$TARGET/tool/${BIN##*/}
+    tools_closure "$TREE" "${SIDE_PATHS[0]}"; tools_outside "$TREE"; SOURCES=("${TOOLS_PATHS[@]}" "${TOOLS_OUTSIDE[@]}")
+  else
+    case ${side:+kept}${BIN##*/}:${1:-} in
+      l7r-browser:*) exec "$at/scripts/gates/l7r-gate.sh" browser "$@" ;;
+      l7r-embed:*) exec "$at/scripts/gates/l7r-gate.sh" embed "$@" ;;
+      *) [ -z "$FOLDER" ] || [ -n "$side" ] || exec "$at/scripts/gates/l7r-gate.sh" project "$FOLDER" "$@" ;;&
+      l7r-gate:building-maps|l7r-gate:hamlet) $engine "$at/scripts/gates/l7r-gate.sh" "$@" ;;
+    esac
+    BIN=${side:-$TREE/${BIN##*/}}
+    [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || { printf '%s\n' "$BIN"; exit 0; }
+    L7R_GATE_BUILD=; [ -r "$BIN.build.json" ] && L7R_GATE_BUILD=$(< "$BIN.build.json")
+    export L7R_GATE_BUILD L7R_GATE_TREE="$at" L7R_GATE_FRESH="$BIN" L7R_GATE_STARTED="$BIN"
+    exec "$BIN" "$@"
+  fi
 fi
 # THE BUILDING-MAP ENGINE IS ITS OWN PROGRAM (feature 449 T168, the engine port's step 1): `building-maps <cmd>` runs `l7r-building-maps` (`rust/building_maps/`),
 # built from its own sources and the gate crates it reads (the registry, and what the registry builds on); neither `l7r-gate` nor
@@ -419,13 +433,15 @@ cargo=${L7R_GATE_CARGO:-}
 # THE BUILD'S ID (feature 451 T197): HEAD and each uncommitted file the binary is built from at its blob ("deleted" where gone),
 # written beside it, so an answer it records says what judged it - this tree holds other builders' uncommitted code
 build_id() {
-  local sep p b n d
+  local sep p b n d in=()
+  # git asked of a path outside the tree answers for none: a project's program is built on crates of the running build too
+  for p in "${SOURCES[@]}" "${GUARD_SRC[@]}"; do case $p in "$TREE"/*) in+=("$p") ;; esac; done
   {
     printf '{"commit": "%s", "dirty": {' "$(git -C "$TREE" rev-parse HEAD 2>/dev/null)"; sep=
     while IFS= read -r p; do
       b=deleted; [ -e "$TREE/$p" ] && b=$(git -C "$TREE" hash-object -- "$TREE/$p")
       p=${p//\\/\\\\}; printf '%s"%s": "%s"' "$sep" "${p//\"/\\\"}" "$b"; sep=', '
-    done < <(git -C "$TREE" -c core.quotePath=false status --porcelain=v1 -uall -- "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" \
+    done < <(git -C "$TREE" -c core.quotePath=false status --porcelain=v1 -uall -- "${in[@]}" "$TREE/rust/Cargo.toml" \
       "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" 2>/dev/null | cut -c4- | sed 's/.* -> //')
     printf '}}'
   } > "$BIN.build.json"
@@ -462,7 +478,7 @@ stale() {
   local us line
   [ -x "$BIN" ] || return 0
   look; [ $? -eq 0 ] || return 1
-  [ -r "$BIN.d" ] && read -r line < "$BIN.d" && [[ ${line#*: } == "$TREE"/* ]] || return 0
+  [ -r "$BIN.d" ] && read -r line < "$BIN.d" && [[ " ${line#*: }" == *" $TREE/"* ]] || return 0
   . "$HERE/../hooks/lib/build-slot.sh"
   # a hundredth of a second early, as a build's start is stamped: a file written from here on reads newer
   us=$((${EPOCHREALTIME/[.,]/} - 10000))
@@ -710,7 +726,7 @@ elif stale; then
   fi
   # THE LINKER (T96): the build runs from the tree's root, where cargo finds `.cargo/config.toml` (rust-lld) whatever directory called it,
   # and refuses with the fix when that file's lld is not this toolchain's
-  . "$TREE/scripts/hooks/lib/lld-path.sh"
+  . "$HERE/../hooks/lib/lld-path.sh"
   lld_missing "$TREE" && { echo "l7r-gate: not built" >&2; exit 1; }
   # A NEIGHBOR'S UNCOMPILING FILE (feature 451 T41): builders share a clone, so one builder's guard or gate-crate edit that does not
   # compile failed every other builder's gate command - `make decide`, `make format`, `make open-features`, each check - in 0.2-2.7 s, with

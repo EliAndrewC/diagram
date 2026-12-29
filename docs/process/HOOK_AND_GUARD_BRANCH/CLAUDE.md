@@ -21,7 +21,7 @@ The guards and gate tools every call runs, and the scripts that start them, are 
   commands, in place of `develop`'s newest, and nothing else moves it. It is a kept build that `develop` holds and that starts. With no
   `TO=` the command says which build runs. Until one is named, `develop`'s newest good build runs. A builder's tree may still run the
   kept build nearest its own code, or its own. Another project's own programs are built from that project's `develop` on the running
-  build's source, and again when either moves.
+  build's source, and again when either moves; a builder's tree there that changed such a program builds and runs its own.
 - `failed_build_opens_repair`: a tip of `develop` whose tools do not build for its code opens one repair, handed out before other work; a
   later failing tip joins it, and a good build closes it unless a builder holds it. A build stopped by a signal, or short of disk or
   memory, opens none and is started again after 10 minutes (a GUESS).

@@ -193,6 +193,8 @@ is "an 'on' naming another checkout's standing coordinator's tree (a .git file) 
 # to 2026-12-03 06:38Z) while every tree built its own. Against a registry's switch home, a tree its own registry no longer names
 # coordinator holds nothing: here the second checkout's, its coordinator held beside a task.
 sed -i 's/"coordinator"/"coordinator",\n        "T9"/' "$M2/.git/builder-pool.json"
+# (the switch home holds the launcher, as every tree of the tools' own project does: one without it is another project's, S2833)
+mkdir -p "$CO/scripts/gates"; : > "$CO/scripts/gates/l7r-gate.sh"
 T10="$TMP/t10"; mkdir -p "$T10"; printf '%s\n' "$C2" > "$T10/on"; git -C "$N" rev-parse develop > "$T10/failed"
 ( . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T10; tools_check "$CO" )
 is "the switch home takes 'on' from a standing tree its registry no longer names coordinator" "$CO" "$(cat "$T10/on")"

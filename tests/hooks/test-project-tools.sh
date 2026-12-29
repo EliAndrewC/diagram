@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # test-project-tools.sh - ANOTHER PROJECT'S OWN PROGRAMS, BUILT AND KEPT (S2833; `tools_project_use` in scripts/hooks/lib/tool-source.sh and the place
 # of its own that `tools_side_of` in tool-refresh.sh gives it): a project with none of our scripts, whose lists start the running build's
-# launcher, is served programs built from its own develop on that build's source, and no other's. A fake cargo logs each build and names in
+# launcher, is served programs built from its own develop on that build's source, and no other's; a builder's tree there that changed one is
+# served its own (S2842). A fake cargo logs each build and names in
 # each program the crate of the tools it was built on.
 # Asserts HOOK_AND_GUARD_BRANCH.running_build_named: red where a project's program is built by nobody, on another build than the one that runs, or
-# taken from another project
+# taken from another project; or where a builder's edit of one is answered by develop's code
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TMP=$(cd "$(mktemp -d)" && pwd -P); trap ': > "$TMP/go"; rm -rf "$TMP"' EXIT
@@ -43,18 +44,20 @@ PLACE=${P#/}; PLACE=$TOOLS/projects/${PLACE//\//+}
 cat > "$TMP/cargo" <<'EOS'
 #!/usr/bin/env bash
 tree="$*"; tree=${tree#*--manifest-path }; tree=${tree%%/rust/Cargo.toml*}
-echo "till" >> "$CALLS"; base=$L7R_TOOLS_DIR/running/source/rust/guard/base/src/main.rs; on=$(grep -c fn "$base")
+echo "till" >> "$CALLS"; b="$*"; b=${b##*--bin }; b=${b%% *} out=tool
+case " $* " in *" --profile dev "*) out=debug ;; esac
+base=$L7R_TOOLS_DIR/running/source/rust/guard/base/src/main.rs; on=$(grep -c fn "$base")
 [ ! -e "$BREAKS" ] || { echo "error: x" >&2; exit 101; }
 while [ -e "$HOLDS" ] && [ ! -e "$GO" ]; do sleep 0.05; done
-mkdir -p "$CARGO_TARGET_DIR/tool/.fingerprint/l7r_base-0"; cd "$CARGO_TARGET_DIR/tool" || exit 1
-printf '#!/usr/bin/env bash\n[ $# -gt 0 ] || { echo "usage: l7r-shop-till <cmd>" >&2; exit 2; }\necho "till%s on tools%s for ${L7R_GATE_TREE##*/}: $*"\n' "$(grep -c fn "$tree/rust/shop/till/src/main.rs")" "$on" > l7r-shop-till
-chmod +x l7r-shop-till; echo "$PWD/l7r-shop-till: $tree/rust/shop/till/src/main.rs $base $(cat "$ALSO" 2>/dev/null)" > l7r-shop-till.d
+mkdir -p "$CARGO_TARGET_DIR/$out/.fingerprint/l7r_base-0"; cd "$CARGO_TARGET_DIR/$out" || exit 1
+printf '#!/usr/bin/env bash\n[ $# -gt 0 ] || { echo "usage: %s <cmd>" >&2; exit 2; }\necho "%s%s on tools%s for ${L7R_GATE_TREE##*/}: $*"\n' "$b" "${b##*-}" "$(grep -c fn "$tree/rust/shop/${b##*-}/src/main.rs")" "$on" > "$b"
+chmod +x "$b"; echo "$PWD/$b: $base $tree/rust/shop/${b##*-}/src/main.rs $(cat "$ALSO" 2>/dev/null)" > "$b.d"
 EOS
 chmod +x "$TMP/cargo"
-export HOME="$H" CALLS="$TMP/calls" HOLDS="$TMP/holds" GO="$TMP/go" BREAKS="$TMP/breaks" ALSO="$TMP/also" L7R_TOOLS_HOME="$H" L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo" \
+export HOME="$H" CALLS="$TMP/calls" HOLDS="$TMP/holds" GO="$TMP/go" BREAKS="$TMP/breaks" ALSO="$TMP/also" L7R_TOOLS_HOME="$H" L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo" L7R_GATE_CARGO="$TMP/cargo" \
   L7R_TOOL_PHASE_GATE=/bin/true L7R_TOOLS_WAIT_SECS=40 L7R_BUILD_SLOT_DIR="$TMP/slots"
 LIB="$ROOT/scripts/hooks/lib"
-till() { local t=$1; shift; L7R_PROJECT_TREE="$t" "$TOOLS/good/scripts/gates/l7r-gate.sh" project rust/shop/till "$@" 2> "$TMP/err" < /dev/null; }
+till() { local t=$1; shift; L7R_GATE_TARGET="$TMP/target/${t##*/}" L7R_PROJECT_TREE="$t" "$TOOLS/good/scripts/gates/l7r-gate.sh" project "rust/shop/${CRATE:-till}" "$@" 2> "$TMP/err" < /dev/null; }
 built() { grep -c . "$CALLS" 2>/dev/null; : > "$CALLS"; }
 settle() { for _ in $(seq 400); do flock -n "$PLACE/lock" true 2>/dev/null && return 0; sleep 0.05; done; return 1; }
 running() { "$LIB/tool-running.sh" "$@" > "$TMP/run" 2>&1; sleep 0.3; settle; }
@@ -102,5 +105,26 @@ is "a source of the running build that the key lacks: run, never stored" "unkept
 : > "$HOLDS"; move rust/shop/till/src/main.rs; timeout 2 flock "$PLACE/lock" bash "$LIB/tool-source.sh" side "$P" > /dev/null 2>&1
 is "a build cut off leaves the last kept one" "till6 on tools1 for shop: x" "$(till "$P" x)"; : > "$GO"; settle; rm -f "$HOLDS" "$GO"
 move rust/shop/till/src/main.rs; check; is "...and the next one brings what both commits since hold" "till8 on tools1 for shop: x" "$(till "$P" x)"
+
+echo "4. a builder's tree that changed a program runs its own code of it (S2842)"
+running newest; built > /dev/null; B=$P/.worktrees/b1 D=$TMP/target/b1/cheap; git -C "$B" checkout -q develop~0
+echo 'fn s() {}' >> "$B/rust/shop/shared/src/main.rs"; mkdir "$B/rust/shop/till/tests"; echo 'fn t() {}' > "$B/rust/shop/till/tests/a.rs"
+is "it changed a crate that one builds on, and a test: develop's kept one" "till8 on tools2 for b1: x" "$(till "$B" x)"
+L7R_GATE_OWN_BUILD=1 till "$B" x > /dev/null; has "...its own asked for: passed over" "L7R_GATE_OWN_BUILD is passed over" "$(cat "$TMP/err")"; is "...and nothing compiled" 0 "$(built)"
+is "...but for a reason given" "till8 on tools2 for b1: x 1" "$(L7R_GATE_OWN_BUILD=1 OWN_BUILD_OK="a trial" till "$B" x) $(built)"
+echo 'fn e() {}' >> "$B/rust/shop/till/src/main.rs"
+is "it edited the program: its own, built once" "till9 on tools2 for b1: x 1" "$(till "$B" x) $(built)"
+is "...and not again while nothing moves" "till9 on tools2 for b1: x 0" "$(till "$B" x) $(built)"
+is "...its record names the edit" 1 "$(grep -c '"rust/shop/till/src/main.rs": ' "$D/l7r-shop-till.build.json")"
+is "...named for a call that asks which runs" "$D/l7r-shop-till" "$(L7R_GATE_PRINT_FRESH=1 till "$B")"
+is "...the project's own stays develop's" "till8 on tools2 for shop: x" "$(till "$P" x)"
+is "a hook's query and a runner's are develop's" "till8 on tools2 for b1: x till8 on tools2 for b1: x" "$(L7R_GATE_HOOK=1 till "$B" x) $(L7R_GATE_TOOLS=1 till "$B" x)"
+git -C "$B" add -A; git -C "$B" commit -qm edit; is "committed: still its own" "till9 on tools2 for b1: x" "$(till "$B" x)"
+settle; built > /dev/null; running back; built > /dev/null; is "the running build moved: built on that one" "till9 on tools1 for b1: x 1" "$(till "$B" x) $(built)"
+: > "$BREAKS"; echo 'fn f() {}' >> "$B/rust/shop/till/src/main.rs"; is "an edit that does not compile is no other's answer" " 1" "$(till "$B" x; echo " $?")"; rm "$BREAKS"
+crate "$B/rust/shop/stall" a l7r_shop_stall 'l7r_base.workspace = true
+'
+is "a program that develop does not hold yet is built there" "stall1 on tools1 for b1: x" "$(CRATE=stall till "$B" x)"
+mv "$TOOLS/running" "$TOOLS/away"; CRATE=stall till "$B" x > /dev/null; is "with no build named as running: refused" 1 "$?"; has "...saying what names one" "make running-build TO=newest" "$(cat "$TMP/err")"; mv "$TOOLS/away" "$TOOLS/running"
 [ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"
 exit "$FAILED"

@@ -10,7 +10,8 @@
     {
       "kind": "event",
       "case": "the process review ruling on which branch the guards run from, or a develop guard's wrong block locking sessions out"
-    }
+    },
+    {"kind": "looks", "task": "S2842", "rule": "running_build_named", "figures": {"works": {"by_hand": "the look's reader: once F532.T40 has landed, builders' transcripts of the map project in which a call of a program under rust/maps/ that the tree had edited was answered by ~/.cache/l7r-tools/projects/ and not by the tree's own cheap/ build; none possible on 2026-12-29; above 0 is a miss, minor", "no_command": "which program answered is seen by the call's words and the tree's state at that moment"}, "unbroken": {"by_hand": "the look's reader: programs l7r-maps-* under ~/.cache/l7r-cargo-target/*/cheap/ whose .build.json names a commit that develop holds and no edited file; none possible on 2026-12-29; above 0 is a miss, minor: a build that no change owed", "no_command": "a listing of files read against git"}, "used": {"by_hand": "the look's reader: programs l7r-maps-* under ~/.cache/l7r-cargo-target/*/cheap/ of the map project's trees; 0 on 2026-12-29; still 0 after a task there has edited rust/maps/ is a miss, minor", "no_command": "one listing of files"}}}
   ],
   "enforcement": [
     {

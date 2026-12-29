@@ -527,14 +527,18 @@ tools_which() {
   case $ask in hook|state|tools) kept=1 ;; esac
   tools_common_of "$tree"  # `tools_check` may have read another tree's
   if [ -n "$kept" ]; then TOOLS_WHICH=kept
-  # one that develop does not hold yet has no kept build to wait for (F532.T24)
-  elif [ -n "$side" ] && tools_builder_tree "$tree" && ! git -C "$tree" cat-file -e "develop:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null; then
-    TOOLS_WHICH=builder; return 0
-  elif tools_builder_tree "$tree" && { [ -z "$side" ] || [ "$ask" = own ] || tools_own_work "$tree" "${SIDE_PATHS[@]}" ':(exclude)*tests*' ':(exclude)*.md'; }; then
+  elif tools_builder_tree "$tree" && { [ -z "$side" ] || tools_side_mine "$tree" "$ask"; }; then
     TOOLS_WHICH=builder; return 0
   elif [ "$ask" = own ]; then TOOLS_ASKED=1; return 0
   else TOOLS_WHICH=kept; fi
   [ "${4:-}" = ahead ] || tools_use "$TOOLS_CLONE" "$name"
+}
+
+# tools_side_mine <tree> <ask>: true where the builder's tree <tree> builds its own copy of a program kept in a place of its own (SIDE_PATHS,
+# its code): it asks for that, it holds work of its own on the program, or develop does not hold the program yet, so no kept one is to wait for (F532.T24)
+tools_side_mine() {
+  [ "$2" = own ] || ! git -C "$1" cat-file -e "develop:${SIDE_PATHS[0]}/Cargo.toml" 2>/dev/null \
+    || tools_own_work "$1" "${SIDE_PATHS[@]}" ':(exclude)*tests*' ':(exclude)*.md'
 }
 
 # tools_never <tree>: true for a tree that compiles no tool whatever it holds and is asked (TOOLS_COMMON as `tools_clone_of` read it)
@@ -752,6 +756,17 @@ tools_project_use() {
     return 0
   fi
   for d in "$TOOLS/side/running.$name" "$TOOLS/side/$name"; do [ ! -x "$d/$name" ] || { TOOLS_BIN=$d/$name; return 0; }; done
+}
+
+# tools_project_mine <tree> <name> <ask>: true where <tree>, of another project, is a builder's that builds its own <name>, as `tools_which` has it
+# for the tools' own project (S2842): `tools_project_use` would answer from develop's code. It is built on the running build's source, so with no
+# build named as running there is none
+# PROCESS: HOOK_AND_GUARD_BRANCH.running_build_named
+tools_project_mine() {
+  tools_project_of "$1"
+  [ -n "$TOOLS_CLONE" ] && tools_project "$TOOLS_CLONE" || return 1
+  tools_side_base; [ -n "$TOOLS_LINE" ] || return 1
+  tools_side_paths "$2" && [ -e "$1/${SIDE_PATHS[0]}/Cargo.toml" ] && ! tools_never "$1" && tools_builder_tree "$1" && tools_side_mine "$1" "$3"
 }
 
 # tools_check_tree <tree>: true where <tree> is one of the correctness tier's: `check`, whose HEAD is a promotion's snapshot, or `check-develop`, where

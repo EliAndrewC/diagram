@@ -160,3 +160,12 @@
 - **Taken**: a tree is known for the map project's by `rust/phases`, no longer by the launcher, so its freeze under review holds there too.
 - **Rejected**: a launcher of its own in the map project that hands on to the running build: a copy to keep in step in each project.
 - **Reopens**: a guard or program of the map project that passes a call by for want of a launcher, or answers for another tree than it was asked about.
+
+## A builder's edit of another project's program is what runs there (2026-12-29, S2842)
+
+- **Weighed**: a further attempt after S2833, which left it: the running build's launcher built in no tree but its own, so a builder who edited
+  a listed program was answered by `develop`'s. Seen in a fixture: `tests/hooks/test-project-tools.sh`, part 4, on the scripts before this.
+- **Taken**: `running_build_named`: the launcher builds for the builder's tree by the rule of the tools' own project (`tools_side_mine`), on the
+  running build's source, in the tree's own target.
+- **Rejected**: an edit of a crate that the program only builds on builds it too: the tools' own project does not, and its tests try the change.
+- **Reopens**: a builder's edit of a listed program answered by other code than the tree's.
