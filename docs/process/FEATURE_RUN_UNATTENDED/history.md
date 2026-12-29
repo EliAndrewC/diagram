@@ -51,3 +51,10 @@
   it judges a spec once written, and this comes before one.
 - **Rejected**: asking him each time: it costs him the span he is away.
 - **Reopens**: a ruling found changed, or his words found set aside, with no message that told him.
+
+## Work past its price waits for the GM (2026-12-29, S2866)
+
+- **Weighed**: a feature run to its landing whatever it costs, against one that stops at one and a half times the price the GM was told.
+- **Taken**: `run_to_landing` gives way there, as `WORK_PRICED_BEFORE_START.stop_past_price` says. `set_down_held` is unchanged: that stop is one
+  the GM asks for, which its escape is for.
+- **Reopens**: what reopens `WORK_PRICED_BEFORE_START`.

@@ -21,6 +21,8 @@
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/WORK_PRICED_BEFORE_START/history.md",
+    "docs/process/WORK_PRICED_BEFORE_START/refs.json",
     "rust/guard/questions/src/guards/escalation_hooks/promise/estimate.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise/estimate/tests.rs",
     "tests/hooks/test-escalation-hooks.sh"

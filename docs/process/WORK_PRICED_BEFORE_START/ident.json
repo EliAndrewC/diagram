@@ -1,0 +1,15 @@
+{
+  "summary": "A feature's price in points of the week is told to the GM before it starts, and its spend is held to that price",
+  "label": "RULED",
+  "values": [],
+  "triggers": [
+    {"kind": "looks", "task": "S2866", "rule": "price_told_first", "past_cases": "caught 1 of 1, stopped 0 of 0", "figures": {"works": {"by_hand": "the session: features priced or worked since the landing that passed their price with the GM not told before it was passed, or were handed more past one and a half times it with no word from the GM; 1 (532) on 2026-12-29 before the change, above 0 is a miss", "no_command": "whether the GM was told in time is read from the session's messages", "clock": false}, "unbroken": {"by_hand": "the session: features held at one and a half times their price where the GM was not told in the same turn, or other work was held with them; 0 on 2026-12-29, above 0 is a miss", "no_command": "what was held and what was said stand in the session's messages", "clock": false, "ongoing": true}, "used": {"by_hand": "the session: features first handed out since the landing whose plan.md has a **Price** line, by grep -l '^\\*\\*Price\\*\\*:' specs/*/features/*/plan.md; 0 on 2026-12-29, below 1 at the third look is a miss, none started is unjudged", "no_command": "which features were started since is read by hand beside the search", "clock": false}}},
+    {"kind": "event", "case": "the GM finds a piece of work to have cost far more than they were told, or the program of S2865 lands"}
+  ],
+  "enforcement": [
+    {"kind": "checklist", "what": "the route in docs/process/feature-work/part-1.md and the workflow in docs/instructions/main-session.md name the price; the session keeps it by hand"}
+  ],
+  "self_assessment": [
+    {"kind": "tool", "what": "the search for **Price** lines in the features' plans, each read beside the feature's spend, recorded under measurements/results/"}
+  ]
+}

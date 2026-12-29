@@ -43,6 +43,8 @@
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/UNATTENDED_RUN_STOP_RULES/history.md",
     "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
+    "docs/process/WORK_PRICED_BEFORE_START/history.md",
+    "docs/process/WORK_PRICED_BEFORE_START/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/feature-work/part-1.md",
     "rust/gate/crates/task_tick/src/set_down.rs",
@@ -65,6 +67,10 @@
     {
       "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
       "name": "S1228"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+      "name": "S2866"
     },
     {
       "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",

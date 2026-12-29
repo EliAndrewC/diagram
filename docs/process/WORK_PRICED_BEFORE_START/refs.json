@@ -1,0 +1,120 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/instructions/main-session.md",
+      "citation": "<!-- PROCESS: WORK_PRICED_BEFORE_START.price_told_first, WORK_PRICED_BEFORE_START.told_on_course, WORK_PRICED_BEFORE_START.stop_past_price -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "citation": "<!-- PROCESS: WORK_PRICED_BEFORE_START.new_price_is_told, WORK_PRICED_BEFORE_START.no_daily_cap -->"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "citation": "<!-- PROCESS: WORK_PRICED_BEFORE_START.price_told_first, WORK_PRICED_BEFORE_START.spend_beside_share, WORK_PRICED_BEFORE_START.stop_past_price -->"
+    }
+  ],
+  "named_by": [
+    "docs/instructions/main-session.md",
+    "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/refs.json",
+    "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
+    "docs/process/FEATURE_RUN_UNATTENDED/CLAUDE.md",
+    "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+    "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
+    "docs/process/TASK_USAGE_LOGGED/refs.json",
+    "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
+    "docs/process/feature-work/part-1.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/history.md",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/history.md",
+      "name": "specs/open/features/532-factory-own-project/move-steps.md"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/history.md",
+      "name": "S2865"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/history.md",
+      "name": "S2866"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/ident.json",
+      "name": "docs/instructions/main-session.md"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/ident.json",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/ident.json",
+      "name": "S2865"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/ident.json",
+      "name": "S2866"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/CLAUDE.md",
+      "name": "S2865"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/results/2026-12-29T16-13-21Z/commands.txt",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/results/2026-12-29T16-13-21Z/commands.txt",
+      "name": "specs/open/features/532-factory-own-project/move-steps.md"
+    },
+    {
+      "file": "docs/process/WORK_PRICED_BEFORE_START/measurements/results/2026-12-29T16-13-21Z/commands.txt",
+      "name": "S2865"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/instructions/main-session.md",
+      "rule": "WORK_PRICED_BEFORE_START.price_told_first"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
+      "rule": "WORK_PRICED_BEFORE_START.stop_past_price"
+    },
+    {
+      "file": "docs/instructions/main-session.md",
+      "rule": "WORK_PRICED_BEFORE_START.told_on_course"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/CLAUDE.md",
+      "rule": "WORK_PRICED_BEFORE_START.stop_past_price"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+      "rule": "WORK_PRICED_BEFORE_START.stop_past_price"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "WORK_PRICED_BEFORE_START.new_price_is_told"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "WORK_PRICED_BEFORE_START.no_daily_cap"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "WORK_PRICED_BEFORE_START.price_told_first"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "WORK_PRICED_BEFORE_START.spend_beside_share"
+    },
+    {
+      "file": "docs/process/feature-work/part-1.md",
+      "rule": "WORK_PRICED_BEFORE_START.stop_past_price"
+    }
+  ]
+}

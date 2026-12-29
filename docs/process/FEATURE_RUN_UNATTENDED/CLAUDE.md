@@ -1,7 +1,8 @@
 A feature started is worked to its landing without stopping to ask; words that would change a ruling are weighed first
 
 - `run_to_landing`: once the GM has started a feature, the session works through its tasks until the work is on `main`. It ends no turn
-  on a question about how to go on.
+  on a question about how to go on, but for a feature past its price
+  (`WORK_PRICED_BEFORE_START.stop_past_price`).
 - `blocked_part_passed`: where one part is blocked, the parts that are not are worked meanwhile.
 - `stop_on_evidence`: a session stops only on evidence that no approach is likely to do the thing. Hard, slow, or several ways to do it is
   no such evidence; the next step when stuck is a measurement.

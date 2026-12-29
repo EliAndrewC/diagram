@@ -129,6 +129,8 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
+    "docs/process/WORK_PRICED_BEFORE_START/history.md",
+    "docs/process/WORK_PRICED_BEFORE_START/refs.json",
     "docs/process/audits/builder-effort.md",
     "docs/process/audits/usage-log-sweep.md",
     "docs/process/for-other-projects.md",
