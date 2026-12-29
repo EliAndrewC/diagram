@@ -3,6 +3,8 @@ name: decision-quiz-grader
 description: Grades each reader's answers to a process decision's quiz against the answer key alone - right, cannot tell or confidently wrong - run on the grader bundle `make decision-quiz IDENT=` writes once every reader has answered.
 omitClaudeMd: true
 tools: Read, Write
+model: opus
+effort: low
 ---
 
 ## When to dispatch this agent
