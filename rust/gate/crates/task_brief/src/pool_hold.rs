@@ -385,7 +385,7 @@ type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
 
 // [`pause`], or with `soft` the weekly soft cap's pause (`l7r_base::soft_cap`). That one records the session's reading
 // (`CLAUDE_CODE_SESSION_ID`'s `latest-<session>.json` under `USAGE_CAP_DIR` or the home's, read by `soft`) and its account's cap, so
-// that the pause lifts itself once the cap is above the figure; where no reason is given, its reason says so. It is refused where the
+// that the pause lifts itself once the cap is above the figure or the week has reset; where no reason is given, its reason says so. It is refused where the
 // session has no live reading, or its figure is under the cap: no soft cap stops the run then, and a pause for another reason is
 // `REASON=` alone.
 #[must_use]
@@ -407,7 +407,7 @@ pub fn pause_with(cwd: &Path, reason: &str, soft: Option<Env<'_>>, utc: &str) ->
     }
     let lifts = soft_cap.as_ref().map_or(String::new(), |s| {
         format!(
-            "; it lifts itself once the soft cap is above {}%",
+            "; it lifts itself once the soft cap is above {}% or the week resets",
             l7r_base::soft_cap::pct(s.usage)
         )
     });
@@ -462,6 +462,7 @@ fn soft_cap(
             account: r.account,
             usage: r.usage,
             cap,
+            resets: r.resets,
         }),
     ))
 }
@@ -476,7 +477,7 @@ pub fn soft_cap_reason(r: &l7r_base::soft_cap::Reading, cap: f64) -> String {
         format!("{}'s account", r.name)
     };
     format!(
-        "the weekly soft cap ({}%) is reached at {}% on {who}; it lifts itself once the cap is raised above {}% (python3 ~/.claude/hooks/usage_cap.py cap <N>)",
+        "the weekly soft cap ({}%) is reached at {}% on {who}; it lifts itself once the week resets or the cap is raised above {}% (python3 ~/.claude/hooks/usage_cap.py cap <N>)",
         l7r_base::soft_cap::pct(cap),
         l7r_base::soft_cap::pct(r.usage),
         l7r_base::soft_cap::pct(r.usage)

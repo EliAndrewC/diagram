@@ -65,6 +65,13 @@ if [ "$RC" -eq 0 ] && ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'pause lift
 grep -qs '"paused"' "$CM/pool-hold.json" && { fail=$((fail+1)); echo "FAIL: the lifted pause is still in the file"; } || pass=$((pass+1))
 run 'The builders are running.'
 grep -qF 'pause lifted' <<< "$OUT" && { fail=$((fail+1)); echo "FAIL: the lift said twice: $OUT"; } || pass=$((pass+1))
+# its week reset: lifted at the cap it was made at (S916)
+# Asserts COORDINATOR_KEPT_AWAKE.pause_holds_wake.
+# Asserts POOL_TREES_KEPT_BUSY.pause_silences.
+printf '{"tasks": [], "paused": {"reason": "the weekly soft cap (60%%) is reached", "utc": "t", "soft_cap": {"account": "a", "usage": 61, "cap": 60, "resets": 1000}}}\n' > "$CM/pool-hold.json"
+printf '{"a": {"cap": 60}}\n' > "$USAGE_CAP_DIR/caps.json"
+run 'The builders are running.'
+if ! grep -qF '"decision"' <<< "$OUT" && grep -qF 'pause lifted (the account'"'"'s week has reset)' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the reset's lift said with no block, got rc=$RC: $OUT"; fi
 rm -f "$CM/pool-hold.json" "$USAGE_CAP_DIR/caps.json"; unset USAGE_CAP_DIR
 # --- allowed: a builder or any subagent
 expect_allow 'a subagent' 'done' '{"agent_id": "a1b2"}'

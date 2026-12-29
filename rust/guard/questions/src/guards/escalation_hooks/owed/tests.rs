@@ -501,6 +501,7 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
             account: "acct".to_owned(),
             usage: 61.0,
             cap: 60.0,
+            resets: None,
         }),
     };
     let common = d.join(".git");

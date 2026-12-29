@@ -277,7 +277,7 @@ fn the_hold_on_filing_is_set_listed_and_lifted() {
 }
 
 // `make pool-pause SOFT_CAP=1` reads this session's usage reading and records the account, its 7-day figure and its cap with the pause,
-// its reason saying so where none is given; the pause lifts itself once that account's cap is raised above the figure. Refused where
+// its reason saying so where none is given; the pause lifts itself once that account's cap is raised above the figure or its week resets. Refused where
 // the session has no live reading or its figure is under the cap.
 // Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
 #[test]
@@ -288,7 +288,7 @@ fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
     std::fs::create_dir_all(&caps).unwrap();
     let put =
         |file: &str, v: serde_json::Value| std::fs::write(caps.join(file), v.to_string()).unwrap();
-    let reading = serde_json::json!({"seven_day": 61, "account": {"uuid": "u", "name": "Eli"}});
+    let reading = serde_json::json!({"seven_day": 61, "seven_day_resets_at": 4e9, "account": {"uuid": "u", "name": "Eli"}});
     put("latest-s1.json", reading);
     put("caps.json", serde_json::json!({"u": {"cap": 60}}));
     let caps_dir = caps.display().to_string();
@@ -310,17 +310,18 @@ fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
     assert!(
         paused
             .stdout
-            .contains("it lifts itself once the soft cap is above 61%"),
+            .contains("it lifts itself once the soft cap is above 61% or the week resets"),
         "{}",
         paused.stdout
     );
     let z = pool_hold::paused_in(&common, Some(&caps)).unwrap();
     assert_eq!(
         z.reason,
-        "the weekly soft cap (60%) is reached at 61% on Eli's account; it lifts itself once the cap is raised above 61% (python3 ~/.claude/hooks/usage_cap.py cap <N>)"
+        "the weekly soft cap (60%) is reached at 61% on Eli's account; it lifts itself once the week resets or the cap is raised above 61% (python3 ~/.claude/hooks/usage_cap.py cap <N>)"
     );
     let s = z.soft_cap.unwrap();
     assert_eq!((s.account.as_str(), s.usage, s.cap), ("u", 61.0, 60.0));
+    assert_eq!(s.resets, Some(4e9));
     // the cap raised: the pause stands no more
     put("caps.json", serde_json::json!({"u": {"cap": 85}}));
     assert_eq!(pool_hold::paused_in(&common, Some(&caps)), None);

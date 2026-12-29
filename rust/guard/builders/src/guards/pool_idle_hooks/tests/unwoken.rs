@@ -180,7 +180,7 @@ fn the_pools_pause_does_not_silence_an_open_owed_item_with_nothing_to_wake_the_s
 }
 
 // The coordinator's Stop under a soft cap's pause says nothing while the cap is not above the usage the pause was made at. Once
-// the cap is raised above that the Stop takes the pause out and says so, once. The GM's own pause is never lifted.
+// the cap is raised above that, or the week has reset, the Stop takes the pause out and says so, once. The GM's own pause is never lifted.
 // Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
 #[test]
 fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
@@ -201,6 +201,7 @@ fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
             account: "acct".to_owned(),
             usage: 61.0,
             cap: 60.0,
+            resets: None,
         }),
     };
     l7r_lane::pool_hold::pause_as(&common, &z).unwrap();
@@ -210,6 +211,15 @@ fn a_soft_cap_pause_is_lifted_at_the_stop_once_the_cap_passes_its_usage() {
     let out = guard_says(&clone, &proc, stop("done"));
     assert!(out.contains("pause lifted (the cap now 85%)"), "{out}");
     assert!(l7r_lane::pool_hold::paused(&common).is_none());
+    assert!(!guard_says(&clone, &proc, stop("done")).contains("pause lifted"));
+    // its week reset: lifted at the cap it was made at, said once
+    cap(60);
+    let mut dated = z.clone();
+    dated.soft_cap.as_mut().unwrap().resets = Some(1000.0);
+    l7r_lane::pool_hold::pause_as(&common, &dated).unwrap();
+    let out = guard_says(&clone, &proc, stop("done"));
+    let reset = "pause lifted (the account's week has reset)";
+    assert!(out.contains(reset), "{out}");
     assert!(!guard_says(&clone, &proc, stop("done")).contains("pause lifted"));
     // the GM's own pause stands whatever the cap
     l7r_lane::pool_hold::pause(&common, "the GM stopped the run", "t").unwrap();

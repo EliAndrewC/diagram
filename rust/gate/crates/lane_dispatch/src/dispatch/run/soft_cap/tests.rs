@@ -69,9 +69,10 @@ fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised(
     let said = line.contains("the weekly soft cap (60%) is reached at 61% on Eli's account");
     assert!(said, "{line}");
     assert_eq!(made[0][l7r_lane::lane_wake::INFO], true);
-    let z = l7r_lane::pool_hold::paused_in(&common, Some(&dir)).unwrap();
+    let z = l7r_lane::pool_hold::paused_at(&common, Some(&dir), resets).unwrap();
     let s = z.soft_cap.unwrap();
     assert_eq!((s.account.as_str(), s.usage, s.cap), ("a", 61.0, 60.0));
+    assert_eq!(s.resets, Some(resets));
     assert!(at_cap(&common, &env, now).is_empty());
     // a session's resume of the pause, the run list standing: not paused again at that cap
     l7r_lane::pool_hold::resume(&common).unwrap();
@@ -80,9 +81,9 @@ fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised(
     // paused again at a new cap; the pause stands no more once the cap is raised above the figure
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 61}}"#).unwrap();
     assert_eq!(at_cap(&common, &env, now).len(), 2);
-    assert!(l7r_lane::pool_hold::paused_in(&common, Some(&dir)).is_some());
+    assert!(l7r_lane::pool_hold::paused_at(&common, Some(&dir), resets).is_some());
     std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 85}}"#).unwrap();
-    assert!(l7r_lane::pool_hold::paused_in(&common, Some(&dir)).is_none());
+    assert!(l7r_lane::pool_hold::paused_at(&common, Some(&dir), resets).is_none());
     assert!(at_cap(&common, &env, now).is_empty());
     // no cap directory: nothing read
     assert!(at_cap(&common, &|_| None, now).is_empty());
@@ -125,6 +126,31 @@ fn with_no_run_list_the_runner_pauses_once_in_each_week() {
     );
     assert_eq!(paused("2026-12-27T12:00:00Z"), 2);
     assert_eq!(paused("2026-12-27T13:00:00Z"), 0);
+}
+
+// Would catch a run list that outlasts the week pausing nothing in the next: the reset lifts the first week's pause, left in the file, and
+// the cap reached again writes the second.
+// Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
+#[test]
+fn a_run_list_over_two_weeks_is_paused_in_each() {
+    let (t, common) = repo("soft-cap-list-weeks");
+    let dir = t.path().join("caps");
+    std::fs::create_dir_all(&dir).unwrap();
+    let caps = dir.to_string_lossy().into_owned();
+    let env = move |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.clone());
+    std::fs::write(dir.join("caps.json"), r#"{"a": {"cap": 60}}"#).unwrap();
+    let at = |utc: &str| l7r_os::iso::parse(utc).unwrap();
+    let (first, next) = (at("2026-12-24T00:00:00Z"), at("2026-12-31T00:00:00Z"));
+    run_list(&common, &["499 T10"], "2026-12-20T12:00:00Z");
+    reading(&dir, ("s1", Some("a")), (61.0, first), 10);
+    assert_eq!(at_cap(&common, &env, "2026-12-20T12:00:00Z").len(), 2);
+    let stands = |now: f64| l7r_lane::pool_hold::paused_at(&common, Some(&dir), now).is_some();
+    assert!(stands(first) && !stands(first + 1.0));
+    reading(&dir, ("s1", Some("a")), (5.0, next), 10);
+    assert!(at_cap(&common, &env, "2026-12-24T12:00:00Z").is_empty());
+    reading(&dir, ("s1", Some("a")), (61.0, next), 10);
+    assert_eq!(at_cap(&common, &env, "2026-12-27T12:00:00Z").len(), 2);
+    assert!(stands(next));
 }
 
 // Would catch a pause being said that its file could not hold.
@@ -189,7 +215,7 @@ fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
     // a key with budget left: no pause at the cap
     assert!(super::keyed(&common, &env));
     assert!(at_cap(&common, &env, now).is_empty());
-    assert!(l7r_lane::pool_hold::paused_in(&common, Some(&dir)).is_none());
+    assert!(l7r_lane::pool_hold::paused_at(&common, Some(&dir), resets).is_none());
     assert!(!super::passes(&common, &env));
     // a soft cap's pause standing (a session's) passes the key's builders; the GM's own does not
     let z = l7r_lane::pool_hold::Pause {
@@ -199,6 +225,7 @@ fn at_the_cap_on_an_api_key_with_budget_left_the_runner_does_not_pause() {
             account: "a".to_owned(),
             usage: 95.0,
             cap: 60.0,
+            resets: None,
         }),
     };
     l7r_lane::pool_hold::pause_as(&common, &z).unwrap();

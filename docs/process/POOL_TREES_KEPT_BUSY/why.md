@@ -65,13 +65,13 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   its command, waits for `make file-staged`. Off a `develop` start the tree stands at the coordinator's `HEAD`, and the refusal stands.
 - **`pause_silences`: a run the GM stopped has no free tree to fill.** Filings go back to the ranking at its end. `make pool-hold
   FILINGS=on` holds each filing the same way while handouts still run, with no pause. A pause set for the weekly soft cap
-  (`SOFT_CAP=1`) records its account and figure, and the first Stop after that account's cap is raised above it lifts it, said once;
+  (`SOFT_CAP=1`) records its account, figure and week's end, and lifts once the cap is above the figure or the week is over, said once at a Stop;
   the GM's own pause never lifts itself (unexplained: the source names only the soft cap's pause).
 - **`soft_cap_starts_nothing`: the runner's builders are headless and read no usage of their own**, so nothing else holds them to the cap.
   It is 90% of the account's weekly usage unless `~/.claude/usage-cap/caps.json` gives the account another figure, or turns it off: a
   default of the GM's own usage hook, for which no source gives a basis. The GM set what goes on under it. The newest live reading of any
-  session counts, the machine having one login. The pause is written once a list, account and cap, so one the session lifted is not written
-  again.
+  session counts, the machine having one login. The pause is written once a week for a list, account and cap, so one the session lifted is
+  not written again.
 - **`designated_only`: with usage short, only what the GM named and what comes of it is worked.** Without it a chosen set meant
   "putting everything ELSE on hold" (2026-12-27), each hold to be lifted again by hand. The set follows waits and follow-ups because a named
   task cannot land without them, and ends at the reset because the shortage does. `GM=` is asked for a hold since the command cannot tell whose

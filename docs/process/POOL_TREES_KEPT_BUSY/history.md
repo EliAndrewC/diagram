@@ -143,3 +143,13 @@
 - **Taken**: `listed` in `lane_dispatch`'s `dispatch/run/early.rs` begins from the stopped task's feature. A standalone task has no `T<n>`, so
   one in its report is still not read.
 - **Reopens**: a hold on a task of the stopped task's feature where its report meant another feature's.
+
+## A soft cap's pause that outlasted its week (2026-12-29, S916, `pause_silences`, `soft_cap_starts_nothing`)
+
+- **Weighed**: a first attempt at this trouble, which 477 T401 left aside and filed (`history/02.md`): the pause lifted by the cap alone,
+  against the end of its week too. Past it the figure is last week's, and the hook's own wind-down stops.
+- **Rejected**: lifting on the new week's reading: a session has to have read one first, where the recorded time needs nobody.
+- **Taken**: the week's end recorded with the pause, which stands no more past it for any reader; the next Stop takes it out and says so.
+  A pause of before this has none recorded and lifts as it did. The runner's pause was said once for good under a run list, so with the
+  first week's lifted the second week to reach the cap would have paused nothing: it is said once a week there too.
+- **Reopens**: a soft cap's pause lifted while the week of its figure still ran and its account's cap stood at or under the figure.

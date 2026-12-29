@@ -114,6 +114,7 @@ fn trees_past_the_count_no_tree_free_a_pause_or_a_landed_list_say_nothing() {
             account: "499-t40-none".to_owned(),
             usage: 100.0,
             cap: 100.0,
+            resets: None,
         }),
     };
     pool_hold::pause_as(&common, &soft).unwrap();

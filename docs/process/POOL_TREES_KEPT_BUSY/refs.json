@@ -631,6 +631,7 @@
     "rust/guard/builders/src/guards/pool_idle_hooks/tests/watched.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/session/src/guards/builder_brief_hooks/tests.rs",
+    "rust/guard/shared/base/src/soft_cap/tests.rs",
     "rust/guard/shared/lane/src/clone_refused.rs",
     "rust/guard/shared/lane/src/clone_refused/tests.rs",
     "rust/guard/shared/lane/src/lane_wake/dispatcher.rs",
@@ -695,7 +696,8 @@
     "scripts/make/builders.mk",
     "scripts/make/measure.mk",
     "scripts/make/queue.mk",
-    "scripts/make/tasks.mk"
+    "scripts/make/tasks.mk",
+    "tests/hooks/test-pool-idle-hooks.sh"
   ],
   "names": [
     {
@@ -713,6 +715,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S163"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S916"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -829,6 +835,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "477 T344"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "477 T401"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -1949,6 +1959,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "tests/hooks/test-pool-idle-hooks.sh"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S916"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -3801,6 +3815,10 @@
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
     },
     {
+      "file": "rust/guard/shared/base/src/soft_cap/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
       "file": "rust/guard/shared/lane/src/clone_refused.rs",
       "rule": "POOL_TREES_KEPT_BUSY.no_handout_passes"
     },
@@ -4175,6 +4193,10 @@
     {
       "file": "scripts/make/tasks.mk",
       "rule": "POOL_TREES_KEPT_BUSY.designated_only"
+    },
+    {
+      "file": "tests/hooks/test-pool-idle-hooks.sh",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
     }
   ]
 }

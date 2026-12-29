@@ -4008,6 +4008,10 @@
     {
       "file": "tests/hooks/test-pool-idle-hooks.sh",
       "rule": "COORDINATOR_KEPT_AWAKE.one_wake_up"
+    },
+    {
+      "file": "tests/hooks/test-pool-idle-hooks.sh",
+      "rule": "COORDINATOR_KEPT_AWAKE.pause_holds_wake"
     }
   ]
 }

@@ -1,8 +1,8 @@
 // The weekly soft cap's pause of the pool, which lifts itself. The cap is kept by the user's own hook, `usage_cap.py`, whose files
 // are read here and never written. `make pool-pause SOFT_CAP=1` records, beside the pause's reason, what the cap stood at when it
 // stopped the run: the account, its 7-day figure and its cap ([`SoftCap`], the pause's `"soft_cap"`). Once the cap in force for
-// that account (`caps.json`, [`DEFAULT_CAP`] where it names none, as the hook reads it) is above that figure, the pause stands no
-// more (`l7r_lane::pool_hold::paused`), and the coordinator's next Stop takes it out of the file, said once
+// that account (`caps.json`, [`DEFAULT_CAP`] where it names none, as the hook reads it) is above that figure, or the week the figure
+// covers has reset ([`lifted`]), the pause stands no more (`l7r_lane::pool_hold::paused`), and the coordinator's next Stop takes it out of the file, said once
 // (`l7r_lane::pool_hold::lift_raised`). The figures are recorded because a reason in words can be compared with nothing, and the
 // pause would stand on after the cap was raised.
 //
@@ -25,6 +25,10 @@ pub struct SoftCap {
     pub usage: f64,
     // The cap in force then, in percent (said when the pause lifts).
     pub cap: f64,
+    // When the week the figure covers resets, epoch seconds: the pause lifts past it too. None where the reading did not say, or the
+    // pause was made before this was recorded.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resets: Option<f64>,
 }
 
 // figures read from JSON numbers, never NaN, so equality is total
@@ -33,7 +37,11 @@ impl Eq for SoftCap {}
 // The pause's record as the hold's file stores it.
 #[must_use]
 pub fn value(s: &SoftCap) -> Value {
-    json!({"account": s.account, "usage": s.usage, "cap": s.cap})
+    let mut v = json!({"account": s.account, "usage": s.usage, "cap": s.cap});
+    if let Some(r) = s.resets {
+        v["resets"] = json!(r);
+    }
+    v
 }
 
 // The record a pause's `"soft_cap"` holds, none where it holds no account and figures.
@@ -43,6 +51,7 @@ pub fn of(v: &Value) -> Option<SoftCap> {
         account: v["account"].as_str()?.to_owned(),
         usage: v["usage"].as_f64()?,
         cap: v["cap"].as_f64()?,
+        resets: v["resets"].as_f64(),
     })
 }
 
@@ -165,6 +174,16 @@ pub fn reading(dir: &Path, sid: &str, now: f64) -> Option<Reading> {
 pub fn raised(s: &SoftCap, dir: &Path) -> Option<f64> {
     let now = cap_in_force(dir, &s.account);
     (now > s.usage).then_some(now)
+}
+
+// Why the pause `s` stands no more at `now` (epoch seconds), in words: the week its figure covers has reset, or the cap in force under
+// `caps` (none: not read) is above the figure ([`raised`]); none while it stands.
+#[must_use]
+pub fn lifted(s: &SoftCap, caps: Option<&Path>, now: f64) -> Option<String> {
+    if s.resets.is_some_and(|r| now > r) {
+        return Some("the account's week has reset".to_owned());
+    }
+    raised(s, caps?).map(|cap| format!("the cap now {}", cap_said(cap)))
 }
 
 // A percentage as the hook says one: `60`, `61.5`; `off` for the cap of an account whose cap is off ([`cap_in_force`]).

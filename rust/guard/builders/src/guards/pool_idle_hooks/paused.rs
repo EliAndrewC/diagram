@@ -1,7 +1,7 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`
 // THE POOL'S PAUSE AT THE COORDINATOR'S STOP. The pause that stands under the coordinator's clone is read and its pass recorded
 // (`pool-paused`). Before that, a soft cap's pause is lifted once the cap in force has passed the usage it was made at
-// (`l7r_base::soft_cap`): it is taken out of the file, recorded (`soft-cap-lifted`) and said once, at the end of the Stop's block
+// or the account's week has reset (`l7r_base::soft_cap`): it is taken out of the file, recorded (`soft-cap-lifted`) and said once, at the end of the Stop's block
 // where a rule holds the Stop, else printed. A subagent's Stop reads no pause and lifts none.
 
 use std::path::Path;

@@ -449,22 +449,28 @@ pub(crate) fn pause_of(z: &Value) -> Option<Pause> {
 // The reason a task filed under the pause is held for, its pause's reason after it.
 pub const FILED: &str = "filed under the pool's pause";
 
-// The pause standing under `common`, if any: a soft cap's whose cap in force has passed the figure it was made at stands no more
-// ([`soft_cap`]; the cap's directory from the environment, `USAGE_CAP_DIR` or the home's).
+// The pause standing under `common`, if any: a soft cap's whose cap in force has passed the figure it was made at, or whose week
+// has reset, stands no more ([`soft_cap`]; the cap's directory from the environment, `USAGE_CAP_DIR` or the home's).
 #[must_use]
 pub fn paused(common: &Path) -> Option<Pause> {
     paused_in(common, soft_cap::cap_dir(&l7r_text::env::opt).as_deref())
 }
 
-// [`paused`] with the cap's directory given (none: no soft cap's pause lifts).
+// [`paused`] with the cap's directory given (none: only a week's reset lifts a soft cap's pause).
 #[must_use]
 pub fn paused_in(common: &Path, caps: Option<&Path>) -> Option<Pause> {
-    stored(common).filter(|z| raised(z, caps).is_none())
+    paused_at(common, caps, l7r_os::iso::now())
 }
 
-// The cap in force where the pause `z` is a soft cap's and that cap has passed the figure it was made at.
-fn raised(z: &Pause, caps: Option<&Path>) -> Option<f64> {
-    soft_cap::raised(z.soft_cap.as_ref()?, caps?)
+// [`paused_in`] at the time `now` (epoch seconds).
+#[must_use]
+pub fn paused_at(common: &Path, caps: Option<&Path>, now: f64) -> Option<Pause> {
+    stored(common).filter(|z| lifted(z, caps, now).is_none())
+}
+
+// Why the pause `z` stands no more at `now`, where it is a soft cap's and has lifted ([`soft_cap::lifted`]).
+fn lifted(z: &Pause, caps: Option<&Path>, now: f64) -> Option<String> {
+    soft_cap::lifted(z.soft_cap.as_ref()?, caps, now)
 }
 
 // The pause as the hold's file stores it, lifted or not: what a write of the file keeps.
@@ -479,7 +485,7 @@ fn setting(common: &Path, key: &str) -> Option<Pause> {
     pause_of(&v[key])
 }
 
-// A soft cap's pause whose cap in force under `caps` has passed the figure it was made at, taken out of the file (the tasks held
+// A soft cap's pause whose cap in force under `caps` has passed the figure it was made at, or whose week has reset, taken out of the file (the tasks held
 // kept): the line saying so, once - none where no such pause stands.
 //
 // # Errors
@@ -489,13 +495,12 @@ pub fn lift_raised(common: &Path, caps: Option<&Path>) -> Result<Option<String>,
     let Some(z) = stored(common) else {
         return Ok(None);
     };
-    let Some(now) = raised(&z, caps) else {
+    let Some(why) = lifted(&z, caps, l7r_os::iso::now()) else {
         return Ok(None);
     };
     write_all(common, None, filings(common).as_ref(), &recorded(common))?;
     Ok(Some(format!(
-        "pool-idle: the weekly soft cap's pause lifted (the cap now {}); handouts resume",
-        soft_cap::cap_said(now)
+        "pool-idle: the weekly soft cap's pause lifted ({why}); handouts resume"
     )))
 }
 

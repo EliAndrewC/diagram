@@ -74,6 +74,7 @@ fn a_soft_cap_pause_ends_the_turn_quietly() {
             account: "acct".to_owned(),
             usage: 61.0,
             cap: 60.0,
+            resets: None,
         }),
     };
     l7r_lane::pool_hold::pause_as(&common, &z).unwrap();

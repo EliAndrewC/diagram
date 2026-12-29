@@ -299,6 +299,7 @@ fn a_soft_cap_pause_lifts_itself_once_the_cap_passes_its_usage() {
             account: "acct".to_owned(),
             usage: 61.0,
             cap: 60.0,
+            resets: None,
         }),
     };
     pause_as(&common, &z).unwrap();
@@ -327,12 +328,30 @@ fn a_soft_cap_pause_lifts_itself_once_the_cap_passes_its_usage() {
             account: "unnamed".to_owned(),
             usage: 89.0,
             cap: 89.0,
+            resets: None,
         }),
         ..z.clone()
     };
     pause_as(&common, &other).unwrap();
     assert_eq!(paused_in(&common, Some(&caps)), None);
     assert_eq!(paused_in(&common, None), Some(other));
+    // its week reset: it stands no more whatever the cap, said once; before the reset it stands
+    let dated = Pause {
+        soft_cap: Some(soft_cap::SoftCap {
+            account: "acct".to_owned(),
+            usage: 99.0,
+            cap: 60.0,
+            resets: Some(1000.0),
+        }),
+        ..z.clone()
+    };
+    pause_as(&common, &dated).unwrap();
+    assert_eq!(paused_at(&common, Some(&caps), 999.0), Some(dated));
+    assert_eq!(paused_in(&common, Some(&caps)), None);
+    let line = lift_raised(&common, Some(&caps)).unwrap().unwrap();
+    let says = "the weekly soft cap's pause lifted (the account's week has reset); handouts resume";
+    assert!(line.contains(says), "{line}");
+    assert_eq!(lift_raised(&common, Some(&caps)).unwrap(), None);
     // a pause made with a reason alone never lifts itself
     pause(&common, "the GM stopped the run", "t").unwrap();
     cap(99.0);

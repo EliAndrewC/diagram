@@ -344,6 +344,7 @@ fn a_builder_stopped_under_the_soft_cap_s_pause_is_briefed_again_in_its_tree() {
             account: "499-t10-none".to_owned(),
             usage: 100.0,
             cap: 100.0,
+            resets: None,
         }),
     };
     l7r_lane::pool_hold::pause_as(&h.common, &z).unwrap();

@@ -4,7 +4,9 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{cap_dir, cap_in_force, object, of, pct, raised, reading, safe, value, SoftCap};
+use super::{
+    cap_dir, cap_in_force, lifted, object, of, pct, raised, reading, safe, value, SoftCap,
+};
 use super::{Reading, DEFAULT_CAP};
 use l7r_os::tempdir::TempDir;
 
@@ -17,13 +19,19 @@ fn paused(usage: f64) -> SoftCap {
         account: "u1".to_owned(),
         usage,
         cap: 60.0,
+        resets: None,
     }
 }
 
 #[test]
 fn a_pause_s_record_round_trips_and_one_with_no_account_or_figure_is_none() {
     let s = paused(61.5);
-    assert_eq!(of(&value(&s)), Some(s));
+    assert_eq!(of(&value(&s)), Some(s.clone()));
+    let dated = SoftCap {
+        resets: Some(20.0),
+        ..s
+    };
+    assert_eq!(of(&value(&dated)), Some(dated));
     assert_eq!(of(&json!({"usage": 1.0, "cap": 2.0})), None);
     assert_eq!(of(&json!({"account": "u1", "cap": 2.0})), None);
     assert_eq!(of(&json!({"account": "u1", "usage": 1.0})), None);
@@ -58,6 +66,24 @@ fn the_cap_in_force_is_the_account_s_else_the_default_and_a_pause_lifts_above_it
     assert_eq!(raised(&paused(70.0), &d), None);
     std::fs::write(d.join("caps.json"), "[]").unwrap();
     assert!(object(&d.join("caps.json")).is_empty());
+}
+
+// Would catch a pause that outlasts the week its figure covers, or one with no week recorded lifted by the clock.
+// Asserts POOL_TREES_KEPT_BUSY.pause_silences.
+#[test]
+fn a_pause_lifts_past_its_week_s_reset_whatever_the_cap() {
+    let d = TempDir::new("soft-cap-lifted");
+    let dated = SoftCap {
+        resets: Some(20.0),
+        ..paused(95.0)
+    };
+    let week = Some("the account's week has reset".to_owned());
+    assert_eq!(lifted(&dated, Some(&d), 20.0), None);
+    assert_eq!(lifted(&dated, Some(&d), 21.0), week);
+    assert_eq!(lifted(&dated, None, 21.0), week);
+    assert_eq!(lifted(&paused(95.0), Some(&d), 21.0), None);
+    let cap = Some("the cap now 90%".to_owned());
+    assert_eq!(lifted(&paused(61.5), Some(&d), 1.0), cap);
 }
 
 #[test]
@@ -102,6 +128,7 @@ fn an_account_whose_cap_is_off_has_none() {
         account: account.to_owned(),
         usage: 95.0,
         cap: 90.0,
+        resets: None,
     };
     let lifted = ["a", "c"].map(|a| super::raised(&made(a), &dir).map(super::pct));
     std::fs::remove_dir_all(&dir).unwrap();

@@ -59,6 +59,7 @@ fn under_the_soft_cap_s_pause_the_runner_briefs_a_repair_but_no_listed_task() {
             account: "499-t10-none".to_owned(),
             usage: 100.0,
             cap: 100.0,
+            resets: None,
         }),
     };
     pool_hold::pause_as(&w.common, &soft).unwrap();

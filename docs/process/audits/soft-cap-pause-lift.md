@@ -20,5 +20,5 @@ lifts against the cap the hook itself enforces (`rust/guard/shared/base/src/soft
 default change, this copy must follow it. A pause made with `REASON=` alone (the GM's own stop) records no cap and never lifts
 itself. Weighed and not built: a `CAP=<pct>` the session types at the pause (a typed figure can be wrong; the hook's own state is
 the source), and lifting on the live figure rather than the figure the pause was made at (the task's literal rule; a live figure
-past a raised cap fires the hook's wind-down again, and the session pauses again). The week's reset lifting the pause too is 477
-T404.
+past a raised cap fires the hook's wind-down again, and the session pauses again). The week's reset lifts the pause too (S916,
+moved from 477 T404).

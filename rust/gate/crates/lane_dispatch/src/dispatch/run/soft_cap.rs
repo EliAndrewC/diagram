@@ -2,12 +2,12 @@
 // THE RUNNER PAUSES THE POOL AT THE WEEKLY SOFT CAP: work under way finishes, and no new task starts. Nothing else would hold the
 // run list's builders to the cap, since they are headless and have no usage reading of their own.
 //
-// Each sweep of the run list's handouts (`super::handouts`) reads the account's 7-day figure from the newest live reading under
-// the soft cap's directory (`~/.claude/usage-cap`, [`newest`]). Where it is at or above that account's cap in force, the runner
-// writes the soft cap's pause ([`at_cap`]), as `make pool-pause SOFT_CAP=1` does, and the pause's record lifts it once the cap is
-// raised above the figure. One `move` line [`PAUSED`] and one `owed` line say so, the second written [`INFO`] because the pause
-// owes the session nothing. They are written once for a run list, account and cap, so a pause that the session lifted is not
-// written again until a new list or a new cap stands.
+// Each sweep of the run list's handouts (`super::handouts`) reads the account's 7-day figure from the newest live reading under the
+// soft cap's directory (`~/.claude/usage-cap`, [`newest`]). Where it is at or above that account's cap in force, the runner writes
+// the soft cap's pause ([`at_cap`]), as `make pool-pause SOFT_CAP=1` does, and the pause's record lifts it once the cap is raised
+// above the figure or the week has reset. One `move` line [`PAUSED`] and one `owed` line say so, the second written [`INFO`]
+// because the pause owes the session nothing. They are written once a week for a run list, account and cap, so a pause that the
+// session lifted is not written again until a new week, list or cap stands.
 //
 // Under the pause the runner briefs no run-list task (in `crate::offer::free_verdict` the walk passes over every pick but a lane
 // repair). What is running goes on: a builder at work, its resume in its held tree (`super::resume`), the lane repairs and batch
@@ -30,7 +30,7 @@ use serde_json::{json, Value};
 use super::WHY;
 use crate::{log, moves};
 
-// The move the runner's pause at the soft cap logs, once a run list, account and cap.
+// The move the runner's pause at the soft cap logs, once a week for a run list, account and cap.
 pub const PAUSED: &str = "soft-cap-pause";
 
 pub use l7r_base::soft_cap::newest;
@@ -39,11 +39,10 @@ pub use l7r_base::soft_cap::newest;
 // PROCESS: NONE
 const WEEK_S: f64 = 7.0 * 86_400.0;
 
-// Writes the soft cap's pause at `now`, and says it, where the runner works a run list or the stand-in for one, no pause stands, the
-// newest reading is at its account's cap, the runner's builders run on no key with budget left, and the pause was not said before for
-// that run list, account and cap. The stand-in is never set anew, so under it the pause is said once a week of the account's: else the
-// second week to reach the cap would pause nothing. The cap's directory comes from `env` (`USAGE_CAP_DIR`, else the home's). Returns
-// the lines written.
+// Writes the soft cap's pause at `now`, and says it, where the runner works a run list or the stand-in for one, no pause stands,
+// the newest reading is at its account's cap, the runner's builders run on no key with budget left, and the pause was not said
+// before in the account's week for that run list, account and cap: said once for good, the second week to reach the cap would pause
+// nothing. The cap's directory comes from `env` (`USAGE_CAP_DIR`, else the home's). Returns the lines written.
 #[must_use]
 pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Vec<Value> {
     let Some(run) = pool_hold::run::dispatching(common) else {
@@ -52,10 +51,10 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     let Some(dir) = soft_cap::cap_dir(env) else {
         return Vec::new();
     };
-    if pool_hold::paused_in(common, Some(&dir)).is_some() {
+    let clock = l7r_os::iso::parse(now).unwrap_or(0.0);
+    if pool_hold::paused_at(common, Some(&dir), clock).is_some() {
         return Vec::new();
     }
-    let clock = l7r_os::iso::parse(now).unwrap_or(0.0);
     let Some(r) = newest(&dir, clock) else {
         return Vec::new();
     };
@@ -63,7 +62,7 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
     let week = r.resets.unwrap_or(clock) - WEEK_S;
     let lapsed = |l: &Value| {
         let at = l["utc"].as_str().and_then(l7r_os::iso::parse);
-        run.stands_in() && at.is_some_and(|t| t < week)
+        at.is_some_and(|t| t < week)
     };
     let told = log::read(common).iter().any(|l| {
         !lapsed(l)
@@ -84,6 +83,7 @@ pub fn at_cap(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) ->
             account: r.account.clone(),
             usage: r.usage,
             cap,
+            resets: r.resets,
         }),
     };
     if pool_hold::pause_as(common, &z).is_err() {
