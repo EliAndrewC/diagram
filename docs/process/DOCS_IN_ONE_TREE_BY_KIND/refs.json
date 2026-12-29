@@ -256,6 +256,10 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": ".settings/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
       "name": ".settings/results.json"
     },
     {

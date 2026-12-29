@@ -113,6 +113,10 @@
     },
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/looks.jsonl",
+      "name": ".tooling/logs"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/looks.jsonl",
       "name": ".tooling/logs/CLAUDE.md"
     },
     {
