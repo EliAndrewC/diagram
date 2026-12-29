@@ -133,6 +133,7 @@ mod tests {
     // Each place a test file stands, each once; a file with no tests of its own and a missing place bring nothing.
     #[test]
     fn a_code_file_s_test_files_are_found_in_each_place_once() {
+        l7r_project::testkit::shop();
         let dir = std::env::temp_dir().join(format!("l7r-core-test-files-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         for (rel, text) in [

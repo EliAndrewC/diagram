@@ -22,7 +22,14 @@ l7r_maps_shared = { path = "../shared" }
 l7r_records = { path = "../../guard/shared/records" }
 serde_json = { workspace = true }
 
+# what the tests read of the tree at run time: the project's own lists, names and pages
+[package.metadata.l7r]
+reads = [".settings/project/", "docs/process/question-lists/", "docs/process/approach-checklist.md", ".claude/agents/", ".tooling/logs/history-rewrite-301/", ".gitattributes"]
+
 [dev-dependencies]
+l7r_check_rounds = { path = "../../guard/shared/check_rounds" }
+l7r_gate_places = { path = "../../gate/crates/places" }
+l7r_gate_plan = { path = "../../gate/crates/plan" }
 l7r_gate_core = { path = "../../gate/crates/core", features = ["testkit"] }
 l7r_gate_task_base = { path = "../../gate/crates/task_base", features = ["testkit"] }
 l7r_held_git = { path = "../../guard/shared/held_git" }

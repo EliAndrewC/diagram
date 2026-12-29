@@ -19,12 +19,14 @@
 // A repair - a batch's fix-up, an integrate repair - is asked for its crates' green alone ([`repair_refused`]), which `make crate-checks`
 // keeps too: what reads the whole delta its own first pass asks, or the tiers.
 //
-// A tree whose base is older than the script keeps no greens, so it is asked for none: promotion tests its work whole.
+// A tree whose base is older than the script keeps no greens, so it is asked for none: promotion tests its work whole. A project that holds
+// none of the tools' scripts is asked for its greens by those of the running build ([`script`]).
 
 use std::path::{Path, PathBuf};
 
 use l7r_gate_comments::comment_form::only::more_than;
 use l7r_gate_task_tree::builder_tree::GREENS;
+use l7r_os::kept_build::LAUNCHER;
 
 use super::super::unfinished::{git_dir, lines};
 use super::{crates_of, io, kept_work, must, Hand};
@@ -47,6 +49,18 @@ struct Green {
     tree: String,
     quick: bool,
     crates: Vec<String>,
+}
+
+// The script `rel` that answers for `tree`: its own, or in another project (`L7R_PROJECT_TREE`, which its Makefile exports) that of the
+// kept build this program was started from. None in a tree that holds our launcher and not the script: its base is older than the script.
+fn script(tree: &Path, rel: &str) -> Option<PathBuf> {
+    let ours = tree.join(LAUNCHER).is_file();
+    let at = if ours || l7r_text::env::var("L7R_PROJECT_TREE").is_empty() {
+        tree.join(rel)
+    } else {
+        l7r_os::kept_build::script(tree, rel)
+    };
+    Some(at).filter(|s| s.is_file())
 }
 
 fn greens(tree: &Path) -> Result<Vec<Green>, String> {
@@ -127,10 +141,10 @@ fn untested(crates: &[String]) -> String {
     format!("hand-in: refused - nothing done: no green make builder-checks stands for {crates} as this tree holds it, and a hand-in tests nothing itself (516 T01) - run `make builder-checks CRATE=\"{crates}\"` to its green, then this again\n")
 }
 
-// Whether `tree`'s own script says that a green of the checks that compile nothing stands for `now`. Its word is asked, not its exit
+// Whether `writer`, the script that writes `tree`'s greens, says that a green of the checks that compile nothing stands for `now`. Its word is asked, not its exit
 // alone, since a script that knows no such question may exit 0.
-fn stands(tree: &Path, now: &str) -> bool {
-    let mut script = std::process::Command::new(tree.join(WRITER));
+fn stands(tree: &Path, writer: &Path, now: &str) -> bool {
+    let mut script = std::process::Command::new(writer);
     l7r_os::spawn::output(script.args(["stands", now]).current_dir(tree))
         .is_ok_and(|o| o.stdout == b"stands\n")
 }
@@ -139,15 +153,15 @@ fn stands(tree: &Path, now: &str) -> bool {
 // Why the work in `tree` may not be handed in yet; none where a green stands for all of it. `kept` is the work's commit where this run
 // made one ([`kept_work::keep`]).
 pub(super) fn refused(tree: &Path, kept: Option<&str>) -> Result<Option<String>, String> {
-    if !tree.join(WRITER).is_file() {
+    let Some(writer) = script(tree, WRITER) else {
         return Ok(None);
-    }
+    };
     let (greens, now) = (greens(tree)?, kept_work::tree_of(tree, kept)?);
     let crates = owed(tree, &code(tree, "HEAD", &now)?, &now, &greens);
     if !crates.is_empty() {
         return Ok(Some(untested(&crates)));
     }
-    if greens.iter().any(|g| g.quick && g.tree == now) || stands(tree, &now) {
+    if greens.iter().any(|g| g.quick && g.tree == now) || stands(tree, &writer, &now) {
         return Ok(None);
     }
     let moved = greens
@@ -164,7 +178,7 @@ pub(super) fn refused(tree: &Path, kept: Option<&str>) -> Result<Option<String>,
 // Why the repair in `tree` may not be handed in yet: the crates whose code it changes from HEAD, with no green over them as they stand. In a
 // merge of `main`, only the files that are neither side's own are the repair's.
 pub(super) fn repair_refused(tree: &Path, main: Option<&str>) -> Result<Option<String>, String> {
-    if !tree.join(WRITER).is_file() {
+    if script(tree, WRITER).is_none() {
         return Ok(None);
     }
     let now = kept_work::snapshot(tree)?;
@@ -233,7 +247,7 @@ fn red(tree: &Path) -> Option<String> {
 // red over what the tree holds.
 pub(super) fn edited(hand: &Hand) -> Result<Option<String>, String> {
     let left = std::fs::read_to_string(left_at(hand)).unwrap_or_default();
-    if left.is_empty() || !hand.tree.join(WRITER).is_file() {
+    if left.is_empty() || script(&hand.tree, WRITER).is_none() {
         return Ok(None);
     }
     if left == BROUGHT {

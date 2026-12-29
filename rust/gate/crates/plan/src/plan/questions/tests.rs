@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use super::super::lint::decide_findings;
 use super::super::template::{stub_block, without_stub, TEMPLATE};
 use super::{
-    every, held, lists, shown, List, AFTER, AFTER_PROMPT, ANSWER, CHANGE, COST, COST_PROMPT, LISTS,
-    PROMPT, TRIAL, TRIAL_PROMPT,
+    every, held, lists, shown, List, AFTER, AFTER_PROMPT, AIM, ANSWER, CHANGE, COST, COST_PROMPT,
+    LISTS, PROMPT, TRIAL, TRIAL_PROMPT,
 };
 
 pub(in crate::plan) fn root() -> PathBuf {
@@ -19,7 +19,8 @@ pub(in crate::plan) fn root() -> PathBuf {
 }
 
 pub(in crate::plan) fn of(name: &str) -> &'static List {
-    every().find(|l| l.of == name).unwrap()
+    let mut all = std::iter::once(&AIM).chain(LISTS);
+    all.find(|l| l.of == name).unwrap()
 }
 
 // The block of the list of type `name` for `sorts`, for task T07.
@@ -87,8 +88,6 @@ fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
         ),
         ("Review", &["told"], vec![2, 4, 5, 6, 8, 9, 10]),
         ("Rule text", &["put right"], vec![2, 4, 5]),
-        ("Map", &["a fault mended: 5"], vec![1, 2, 3, 4, 5, 6]),
-        ("Research", &["a finding"], vec![1, 2, 3, 4]),
         ("Move", &["moved or renamed"], vec![1, 2, 3, 4, 5, 8]),
     ] {
         let block = block(name, sorts);
@@ -124,11 +123,6 @@ fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
     let heading = "### T07 Questions: Task handling, a fault mended and an order or a limit (docs/";
     assert!(two.contains(heading), "{two}");
     assert!(two.contains(" Asked: 1, 2, 4, 6, 7, 8, 9, 10.\n"));
-    // research is new research alone (S1578): work on the record's tools or a correction is of another type
-    assert_eq!(
-        of("Research").sorts(&root()).unwrap().unwrap(),
-        "Research: a finding (docs/process/question-lists/research.md)"
-    );
 }
 
 // Would catch: a word that is no sort taken for one, a quick count that names a question there is not, a small change that names none there is, and
@@ -227,14 +221,22 @@ fn a_speed_up_is_asked_by_its_types_whether_or_not_it_is_map_work() {
 fn every_type_has_its_list_and_a_section_that_carries_it_is_seen() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let all = l7r_records::features::work_type::all();
+    let elsewhere = l7r_project::testkit::elsewhere("question lists");
     for list in LISTS {
         assert!(all.contains(list.of), "{}", list.of);
-        assert!(root().join(list.page()).is_file());
+        let there = root().join(list.page()).is_file();
+        let its = elsewhere.iter().any(|e| e == list.of);
+        assert!(there || its, "{}", list.of);
     }
     let types = all.split_once(" of ").unwrap().1;
     let types = types.split_once(", parted by").unwrap().0;
     assert_eq!(types.split(", ").count(), LISTS.len(), "{all}");
-    let named = |types: &str| lists(types).iter().map(|l| l.of).collect::<Vec<_>>();
+    let named = |types: &str| {
+        lists(&root(), types)
+            .iter()
+            .map(|l| l.of)
+            .collect::<Vec<_>>()
+    };
     assert_eq!(
         named("Lane, measurement,hook"),
         ["Aim", "Hook", "Lane", "Measurement"]
@@ -245,21 +247,40 @@ fn every_type_has_its_list_and_a_section_that_carries_it_is_seen() {
     assert!(held(&written) && !held("### T07 Questions: mine\n"));
 }
 
+// Would catch: a filing refused, or given an empty list, for a type whose page the repository does not hold.
+#[test]
+fn a_list_whose_page_is_not_there_is_no_list() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
+    let dir = l7r_os::tempdir::TempDir::new("questions-no-page");
+    let named = |types: &str| -> Vec<&str> {
+        let of = lists(dir.path(), types);
+        of.iter().map(|l| l.of).collect()
+    };
+    assert_eq!(named("Map, Lane"), Vec::<&str>::new());
+    for of in ["Aim", "Lane"] {
+        let page = dir.path().join(self::of(of).page());
+        std::fs::create_dir_all(page.parent().unwrap()).unwrap();
+        std::fs::write(page, "").unwrap();
+    }
+    assert_eq!(named("Map, Lane"), ["Aim", "Lane"]);
+    assert_eq!(named("Map"), Vec::<&str>::new());
+}
+
 // Would catch: a type whose tasks are not asked the three questions of the aim, or not first, a list written later among them; one asked them
 // twice, or by a sort its filer must say; and the wording that asks whether a fault is hidden lost.
 #[test]
 fn whatever_its_types_a_task_with_a_list_is_asked_the_aim_first_and_once() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first.
     let aims = |types: &str| -> Vec<usize> {
-        let of = lists(types).into_iter().enumerate();
+        let of = lists(&root(), types).into_iter().enumerate();
         of.filter(|(_, l)| l.of == "Aim").map(|(n, _)| n).collect()
     };
-    for list in LISTS {
+    for list in every(&root()).filter(|l| l.of != AIM.of) {
         assert_eq!(aims(list.of), [0], "{}", list.of);
         assert_eq!(aims(&format!("{}, Hook, Lane", list.of)), [0]);
     }
     assert_eq!(of("Aim").sorts(&root()), Ok(None));
-    for types in ["Hook", "Map, Move"] {
+    for types in ["Hook", "Lane, Move"] {
         let asked = of("Aim").attached(&root(), (types, &[]), true).unwrap();
         assert_eq!(numbers(&asked), [1, 2, 3]);
         assert!(asked.contains("### {T} Questions: Aim, any work ("));
@@ -339,7 +360,7 @@ fn a_list_is_part_of_the_stub_until_a_place_is_filled() {
 fn the_words_of_the_lists_pass_the_plan_lint() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let dir = l7r_os::tempdir::TempDir::new("questions-lint");
-    for list in every().chain([&CHANGE]) {
+    for list in every(&root()).chain([&CHANGE]) {
         let filed = list.attached(&root(), ("", &[]), true).unwrap();
         let section = with_trial(&filed)
             .replace("{T}", "T07")
@@ -361,7 +382,7 @@ fn the_words_of_the_lists_pass_the_plan_lint() {
 fn the_three_longest_lists_leave_most_of_a_file_for_the_answers() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let whole = |l: &List| l.attached(&root(), ("", &[]), true).unwrap().len();
-    let mut sizes: Vec<usize> = LISTS.iter().map(whole).collect();
+    let mut sizes: Vec<usize> = every(&root()).map(whole).collect();
     sizes.sort_unstable();
     let three: usize = sizes.iter().rev().take(3).sum();
     let filed = TEMPLATE.len() + three + whole(of("Aim")) + whole(&CHANGE);

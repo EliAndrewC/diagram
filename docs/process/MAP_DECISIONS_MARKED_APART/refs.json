@@ -318,6 +318,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/split/elsewhere.json"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "rust/gate/crates/measure/src/measure.rs"
     },
     {
@@ -354,6 +358,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "rust/maps/tasks/src/own_lists.rs"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "scripts/gates/l7r-gate.sh"
     },
     {
@@ -367,6 +375,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "S2826"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S2837"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -411,6 +423,14 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T38"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T39"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T53"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -1054,6 +1074,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": ".settings/split/elsewhere.json"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": ".settings/split/renaming.json"
     },
     {
@@ -1370,11 +1394,19 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "specs/open/features/532-factory-own-project/move-steps.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "S2824"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "S2826"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "S2837"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",

@@ -155,9 +155,11 @@ pub const AIM: List = List {
     }),
 };
 
-// Every list of a type there is, the aim's first.
-pub fn every() -> impl Iterator<Item = &'static List> {
-    std::iter::once(&AIM).chain(LISTS)
+// Every list of a type there is in the tree at `root`, the aim's first. A list whose page is not there is no list: a project has the pages
+// of the work it does, and the tools' own repository none on maps.
+pub fn every(root: &Path) -> impl Iterator<Item = &'static List> + '_ {
+    let all = std::iter::once(&AIM).chain(LISTS);
+    all.filter(|l| root.join(l.page).is_file())
 }
 
 // The header field of a task's file that names the lists it was filed with.
@@ -207,13 +209,15 @@ pub fn is_speed_up(types: &str) -> bool {
     has(types, SPEED)
 }
 
-// The attached lists of `types`, a task's types parted by commas: the aim's, then each type's; none where no type has one.
+// The attached lists of `types`, a task's types parted by commas, in the tree at `root`: the aim's, then each type's; none where no type has one.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first
 #[must_use]
-pub fn lists(types: &str) -> Vec<&'static List> {
-    let mut of: Vec<&List> = LISTS.iter().filter(|l| has(types, l.of)).collect();
-    if !of.is_empty() {
-        of.insert(0, &AIM);
+pub fn lists(root: &Path, types: &str) -> Vec<&'static List> {
+    let of: Vec<&List> = every(root)
+        .filter(|l| l.of == AIM.of || has(types, l.of))
+        .collect();
+    if of.iter().all(|l| l.of == AIM.of) {
+        return Vec::new();
     }
     of
 }
@@ -588,7 +592,7 @@ pub(super) fn shown(root: &Path, text: &str) -> String {
         out += line;
         if line.starts_with('#') {
             let of = |l: &&List| headed(line) && line.contains(&format!("({})", l.page));
-            let mut all = every().chain([&CHANGE]);
+            let mut all = every(root).chain([&CHANGE]);
             page = all.find(|l| of(l)).and_then(|l| l.read(root).ok());
         }
         let asked = page.as_ref().zip(titled(line));

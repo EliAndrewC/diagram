@@ -48,12 +48,3 @@ fn a_check_the_project_lists_is_its_program_s_to_answer() {
     let held_4 = broken.code == 2 && broken.stderr.contains("cannot be read");
     assert!(held_4, "{broken:?}");
 }
-
-// Catches one of this project's own checks gone from its list, which `make quick` and the push ask by `l7r-gate check <name>`.
-// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
-#[test]
-fn this_project_s_checks_are_listed() {
-    let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let usage = cli(&[], &top).stderr;
-    assert!(usage.ends_with(" | claims-rekey | entry-headings | partial-citations | question-size | research-pointers | spec-rows | tree-scans [args]\n"), "{usage}");
-}

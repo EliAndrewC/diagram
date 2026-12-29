@@ -2,7 +2,9 @@
 
 use std::path::Path;
 
-use super::{cat_blobs, cli, compute, engine_key, engine_key_worktree, is_engine, worktree_key};
+use super::{
+    cat_blobs, cli, compute, engine_key, engine_key_worktree, is_engine, prefixes, worktree_key,
+};
 
 fn git(dir: &Path, args: &[&str]) -> String {
     let said = l7r_os::testkit::git::run(&dir.to_string_lossy(), args);
@@ -38,6 +40,7 @@ fn delta(dir: &Path) -> serde_json::Value {
 
 #[test]
 fn every_path_kind_is_pinned() {
+    l7r_project::testkit::shop();
     // Asserts PAID_CI_RUN_CONDITIONS.engine_listed.
     for path in [
         "pool/hamlets/i/i.spec.json",
@@ -54,15 +57,14 @@ fn every_path_kind_is_pinned() {
         "rust/phases/Cargo.lock",
         // the building types' declaration, which the building-map engine draws every compound from and the pool walk tells every
         // sheet's tier by
-        "map-data/buildings/types.json",
-        "map-data/buildings/types.json",
+        "ledgers/buildings/types.json",
     ] {
         assert!(is_engine(path), "{path}");
     }
     for path in [
         // no `.py` is engine
-        "map-data/pipeline/gencache.py",
-        "map-data/ci/dispatch.py",
+        "ledgers/pipeline/gencache.py",
+        "ledgers/ci/dispatch.py",
         "tests/pipeline/t.py",
         // the frozen maps' notes are documentation: no sweep reads them
         "pool/legacy/hamlets/honda/honda.notes.md",
@@ -74,13 +76,13 @@ fn every_path_kind_is_pinned() {
         "Makefile",
         "pyproject.toml",
         "scripts/gates/a.py",
-        "map-data/interactive/assets/page.js",
+        "ledgers/interactive/assets/page.js",
         // what only the page reads - its modal texts, its assets, the choices table - owes no gate: a change of style is no reason to run
         // every test again
-        "map-data/interactive/assets/modals/sheet/torii.md",
-        "map-data/interactive/assets/glossary.json",
-        "map-data/interactive/assets/choices.json",
-        "map-data/buildings/types.json.bak",
+        "ledgers/interactive/assets/texts/torii.md",
+        "ledgers/interactive/assets/words.json",
+        "ledgers/interactive/assets/choices.json",
+        "ledgers/buildings/types.json.bak",
         "docs/a.md",
         "rust/phases/README.md",
     ] {
@@ -90,6 +92,7 @@ fn every_path_kind_is_pinned() {
 
 #[test]
 fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
+    l7r_project::testkit::shop();
     // Asserts PAID_CI_RUN_CONDITIONS.engine_listed.
     let dir = repo("delta");
     assert_eq!(delta(&dir)["files"], serde_json::json!([]));
@@ -97,14 +100,14 @@ fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
     commit(&dir);
     assert_eq!(delta(&dir)["engine"], serde_json::json!([]));
     // an engine file that is not Rust: any edit of its bytes counts
-    put(&dir, "map-data/buildings/types.json", "{}\n");
+    put(&dir, "ledgers/buildings/types.json", "{}\n");
     commit(&dir);
-    put(&dir, "map-data/buildings/types.json", "{\"a\": 1}\n");
+    put(&dir, "ledgers/buildings/types.json", "{\"a\": 1}\n");
     commit(&dir);
     let wording = delta(&dir);
-    let files = serde_json::json!(["docs/a.md", "map-data/buildings/types.json"]);
+    let files = serde_json::json!(["docs/a.md", "ledgers/buildings/types.json"]);
     assert_eq!(wording["files"], files);
-    let engine = serde_json::json!(["map-data/buildings/types.json"]);
+    let engine = serde_json::json!(["ledgers/buildings/types.json"]);
     assert_eq!(wording["engine"], engine);
 }
 
@@ -112,14 +115,15 @@ fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
 // longer than the tenth of a second a test may take.
 #[test]
 fn the_delta_names_each_engine_path_that_changed_and_its_base() {
+    l7r_project::testkit::shop();
     // Asserts PAID_CI_RUN_CONDITIONS.engine_listed.
     let dir = repo("delta-engine");
     put(&dir, "rust/phases/m.rs", "fn f() -> u8 {\n    2\n}\n");
-    put(&dir, "map-data/buildings/types.json", "{}\n");
+    put(&dir, "ledgers/buildings/types.json", "{}\n");
     put(&dir, "pool/a.json", "{}\n");
     commit(&dir);
     let engine = serde_json::json!([
-        "map-data/buildings/types.json",
+        "ledgers/buildings/types.json",
         "pool/a.json",
         "rust/phases/m.rs"
     ]);
@@ -129,6 +133,7 @@ fn the_delta_names_each_engine_path_that_changed_and_its_base() {
 
 #[test]
 fn the_key_moves_with_what_runs_and_the_worktree_key_equals_the_tree_key() {
+    l7r_project::testkit::shop();
     let dir = repo("key");
     let head = engine_key(&dir, "HEAD").unwrap();
     assert_eq!(engine_key_worktree(&dir).unwrap(), head);
@@ -137,9 +142,17 @@ fn the_key_moves_with_what_runs_and_the_worktree_key_equals_the_tree_key() {
     assert_eq!(engine_key(&dir, "HEAD").unwrap(), head,);
 }
 
+// Catches a project with no data folder whose key asks git for `/`, which it refuses.
+#[test]
+fn a_project_with_no_data_folder_is_keyed_by_its_other_directories() {
+    let dirs = [("rust/", &[".rs"][..]), ("/", &[]), ("a/", &[])];
+    assert_eq!(prefixes(&dirs), ["a/", "rust/"]);
+}
+
 // The second part of the key's test, on a repository of its own, since it reads nothing that the first part wrote.
 #[test]
 fn a_comment_alone_keeps_the_worktree_key() {
+    l7r_project::testkit::shop();
     let dir = repo("key-comment");
     let head = engine_key(&dir, "HEAD").unwrap();
     put(
@@ -149,15 +162,16 @@ fn a_comment_alone_keeps_the_worktree_key() {
     );
     assert_eq!(engine_key_worktree(&dir).unwrap(), head);
     // an engine file that is not Rust is keyed by its bytes, so any edit of it moves the key
-    put(&dir, "map-data/buildings/types.json", "{}\n");
+    put(&dir, "ledgers/buildings/types.json", "{}\n");
     let with_json = engine_key_worktree(&dir).unwrap();
-    put(&dir, "map-data/buildings/types.json", "{\"a\": 1}\n");
+    put(&dir, "ledgers/buildings/types.json", "{\"a\": 1}\n");
     assert_ne!(engine_key_worktree(&dir).unwrap(), with_json);
 }
 
 // The last part of the key's test, likewise on a repository of its own.
 #[test]
 fn an_untracked_engine_file_moves_the_key_and_its_commit_keeps_it() {
+    l7r_project::testkit::shop();
     let dir = repo("key-moved");
     let head = engine_key(&dir, "HEAD").unwrap();
     put(&dir, "rust/phases/a.rs", "fn f() {} // c\n");
@@ -217,6 +231,7 @@ fn a_blob_git_cannot_find_is_none_and_others_are_whole() {
 
 #[test]
 fn the_command_line_answers_and_refuses() {
+    l7r_project::testkit::shop();
     let dir = repo("cli");
     let ask = |args: &[&str]| {
         cli(

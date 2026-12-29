@@ -59,8 +59,9 @@ fn a_star_crosses_a_slash_and_the_rest_is_literal() {
 // Asserts PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing.
 #[test]
 fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
+    l7r_project::testkit::shop();
     let dir = repo("config");
-    assert_eq!(coverage_sources(&dir), ["map-data/"],);
+    assert_eq!(coverage_sources(&dir), ["ledgers/"],);
     let diagram = area_named("diagram").unwrap();
     assert_eq!(
         exclusions(diagram, &dir),
@@ -82,7 +83,7 @@ fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
     assert!(exclusions(diagram, &dir).contains(&"tests/"));
     assert!(exclusions(area_named("page").unwrap(), &dir).is_empty(),);
     put(&dir, "pyproject.toml", "[tool.coverage.run]\nsource = []\n");
-    assert_eq!(coverage_sources(&dir), ["map-data/"]);
+    assert_eq!(coverage_sources(&dir), ["ledgers/"]);
 }
 
 // Asserts PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing.
@@ -112,6 +113,7 @@ fn an_area_holds_tracked_and_new_files_and_not_its_exclusions_or_what_is_ignored
 // Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
 #[test]
 fn every_engine_path_is_in_the_diagram_area() {
+    l7r_project::testkit::shop();
     let dir = repo("engine-parity");
     let diagram = area_named("diagram").unwrap();
     let excluded = exclusions(diagram, &dir);
@@ -125,7 +127,7 @@ fn every_engine_path_is_in_the_diagram_area() {
         .filter(|path| {
             !(crate::delta::is_engine(path)
                 && !excluded.iter().any(|e| path.starts_with(e))
-                && diagram.patterns.iter().any(|p| matches(path, p)))
+                && super::listed(diagram).any(|p| matches(path, p)))
         })
         .collect();
     assert_eq!(outside, Vec::<String>::new());
@@ -774,9 +776,10 @@ fn a_stamp_for_one_attempt_is_read_by_no_other() {
 // Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
 #[test]
 fn an_area_holds_the_map_data_s_files() {
+    l7r_project::testkit::shop();
     let dir = repo("moved");
     let files = [
-        "map-data/buildings/types.json",
+        "ledgers/buildings/types.json",
         "map-data/interactive/assets/x.css",
     ];
     for file in files {

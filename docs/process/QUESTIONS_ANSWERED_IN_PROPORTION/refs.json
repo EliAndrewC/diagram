@@ -296,7 +296,8 @@
     "rust/gate/crates/task_add/src/task_add/questions.rs",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
-    "rust/gate/crates/task_tick/src/tick/tests/procedure.rs"
+    "rust/gate/crates/task_tick/src/tick/tests/procedure.rs",
+    "rust/maps/tasks/src/own_lists.rs"
   ],
   "names": [
     {
@@ -1612,6 +1613,10 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests/procedure.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "rust/maps/tasks/src/own_lists.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
     }
   ]
 }

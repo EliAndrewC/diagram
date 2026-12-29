@@ -30,6 +30,7 @@ fn engine_delta(tag: &str) -> l7r_os::tempdir::TempDir {
 
 #[test]
 fn a_gated_push_needs_a_green_local_done_of_exactly_the_merged_engine_content() {
+    l7r_project::testkit::shop();
     // Asserts PAID_CI_RUN_CONDITIONS.green_since_edit.
     let dir = engine_delta("gated");
     let none = ask(&dir, &["gated-check"]);
@@ -47,6 +48,7 @@ fn a_gated_push_needs_a_green_local_done_of_exactly_the_merged_engine_content() 
 // ran over the time a test may take.
 #[test]
 fn a_green_local_quick_is_no_green_local_done() {
+    l7r_project::testkit::shop();
     // Asserts PAID_CI_RUN_CONDITIONS.merged_engine_green.
     let dir = engine_delta("gated-quick");
     state::write(&dir, "green-local", "quick").unwrap();
@@ -58,6 +60,7 @@ fn a_green_local_quick_is_no_green_local_done() {
 // code moving after it.
 #[test]
 fn a_green_local_done_pushes_until_the_code_changes() {
+    l7r_project::testkit::shop();
     // Asserts PAID_CI_RUN_CONDITIONS.merged_engine_green.
     // Asserts PAID_CI_RUN_CONDITIONS.green_since_edit.
     let dir = engine_delta("gated-done");

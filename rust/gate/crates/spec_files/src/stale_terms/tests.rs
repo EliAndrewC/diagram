@@ -58,6 +58,7 @@ fn no_subject_no_value_or_a_pure_insertion_yields_nothing() {
 // Asserts STALE_TERMS_SEARCHED.records_not_searched.
 #[test]
 fn skipped_files_and_history_and_verify_notes_keep_their_old_values() {
+    l7r_project::testkit::shop();
     assert!(watched_lines("request.md", "x\n").is_empty());
     assert!(watched_lines("request/01-the-question.md", "x\n").is_empty());
     assert!(watched_lines("measure/a.md", "x\n").is_empty());

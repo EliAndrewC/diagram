@@ -31,6 +31,7 @@ fn lines(root: &Path) -> Vec<Value> {
 
 #[test]
 fn each_class_is_named() {
+    l7r_project::testkit::shop();
     for (path, want) in [
         ("specs/open/features/468-x/tasks.md", "spec"),
         ("specs/open/features/468-x/noted.jsonl", "spec"),

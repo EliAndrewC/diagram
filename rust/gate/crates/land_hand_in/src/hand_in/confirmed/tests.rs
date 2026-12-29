@@ -72,6 +72,24 @@ fn a_tree_with_no_green_says_so() {
     has(&why(&t01), crates);
 }
 
+// Catches work with no green handed in from a project that holds none of the tools' scripts, as one older than them would be let in.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
+#[test]
+fn a_project_with_no_scripts_is_asked_for_its_green_by_the_running_build() {
+    let (_dir, root, t01, _t02) = world("confirmed-project");
+    std::fs::remove_dir_all(t01.join("scripts")).unwrap();
+    assert_eq!(why(&t01), "", "no build said to serve it");
+    let build = TempDir::new("confirmed-build");
+    std::fs::create_dir_all(build.path().join("scripts/gates")).unwrap();
+    write_executable(&build.path().join(WRITER), "#!/bin/sh\n");
+    l7r_text::env::set("L7R_GATE_STARTED", build.path().join("l7r-gate"));
+    assert_eq!(why(&t01), "", "a tree of the tools' own");
+    l7r_text::env::set("L7R_PROJECT_TREE", &root);
+    has(&why(&t01), "(none stands in this tree)");
+    green(&t01, &[]);
+    assert_eq!(why(&t01), "");
+}
+
 #[test]
 fn a_crate_and_the_paths_shown_are_named_one_way() {
     assert_eq!(named("rust"), "rust");

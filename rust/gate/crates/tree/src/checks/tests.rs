@@ -30,6 +30,7 @@ fn based(dir: &std::path::Path) {
 
 #[test]
 fn a_rust_only_change_starts_none_of_the_python_checks() {
+    l7r_project::testkit::shop();
     let dir = repo("needs");
     put(&dir, "rust/a.rs", "fn f() {}\n");
     commit(&dir);
@@ -57,14 +58,10 @@ fn a_rust_only_change_starts_none_of_the_python_checks() {
     alone("pool/a.py", [true, true, false, false]);
     // the frozen maps' scripts are no function-cap's
     alone("pool/legacy/a.py", [true, false, false, false]);
-    alone("map-data/a.py", [true, true, false, false]);
-    alone("map-data/interactive/a.py", [true, true, false, false]);
+    alone("ledgers/a.py", [true, true, false, false]);
+    alone("ledgers/interactive/a.py", [true, true, false, false]);
     alone(
-        "map-data/interactive/assets/modals/hamlet/x.md",
-        [false, false, false, true],
-    );
-    alone(
-        "map-data/interactive/assets/modals/hamlet/x.md",
+        "ledgers/interactive/assets/texts/x.md",
         [false, false, false, true],
     );
     alone("research/x.txt", [false, false, false, false]);
@@ -96,7 +93,7 @@ fn a_rust_only_change_starts_none_of_the_python_checks() {
         [false, false, true, false],
     );
     alone(
-        "map-data/interactive/assets/siblings.json",
+        "ledgers/interactive/assets/siblings.json",
         [false, false, false, true],
     );
     alone(

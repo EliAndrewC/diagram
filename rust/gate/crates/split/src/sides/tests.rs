@@ -110,7 +110,8 @@ fn the_committed_lists_are_read() {
             Side::Factory,
         ),
     ];
-    for (path, side) in cases {
+    // a file of the other side is not here once the two repositories are parted
+    for (path, side) in cases.into_iter().filter(|(p, _)| root.join(p).exists()) {
         assert_eq!(lists.side(path), Some(side), "{path}");
     }
 }

@@ -29,6 +29,9 @@ research tools too.
   A text that the project's code writes and a file of the factory's reads, or the other way, does need one in `kept names`: it is renamed on one side alone else.
 - `branches.json` - the repository's branches, by which `TIES=one-project` tells one written out in the factory's code. One that ends in `/` begins many
   names. Under `in full` are those whose bare name says other things too, told only as `refs/heads/main` or `origin/main`.
+- `elsewhere.json` - names that the factory's code still spells though the thing stands in the map project, by kind (make targets, the gate's verbs,
+  agents, settings, question lists). A test that holds a list of the factory's against its own tree lets these alone be missing, so it passes in the
+  factory's repository by itself (`l7r_project::testkit::elsewhere`). A name that the code no longer spells goes out of it.
 
 `make builder-checks` refuses a tie of the kinds `dependencies`, `paths` and `words` that a change adds, and a new code file on no side (`check split-ties`), by
 these lists as the tree has them. It has no escape: take the name from the project's settings, or put a wrong side or word right here, with its reason, in the same change.

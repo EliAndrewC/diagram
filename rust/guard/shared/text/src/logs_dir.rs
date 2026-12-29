@@ -60,6 +60,7 @@ mod tests {
     // Catches a log left out of the list, a file beside the logs taken for one, and a name that only begins like a log's.
     #[test]
     fn a_log_is_known_by_its_old_path_and_nothing_else_is() {
+        l7r_project::testkit::shop();
         assert!(logs().count() > LOGS.len());
         for log in logs() {
             let old = before(log).unwrap();

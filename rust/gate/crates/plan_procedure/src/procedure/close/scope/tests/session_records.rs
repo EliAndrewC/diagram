@@ -126,6 +126,7 @@ fn the_ledger_rows_a_hand_in_writes_are_in_scope() {
 // `l7r_records::procedure` holds. Would catch a record a builder must write before its hand-in refused at the close-out.
 #[test]
 fn the_records_the_claims_triages_write_are_in_scope() {
+    l7r_project::testkit::shop();
     let scope = Scope {
         ident: "X_Y",
         feature: "485-f",
@@ -136,8 +137,8 @@ fn the_records_the_claims_triages_write_are_in_scope() {
         "docs/process/claims-blocks.json",
         "docs/generated/claims-index.json",
         "docs/generated/claims-pages.json",
-        ".tooling/logs/claims-section-words.jsonl",
-        ".tooling/logs/claims-triage-skips.jsonl",
+        ".tooling/logs/shop-words.jsonl",
+        ".tooling/logs/shop-skips.jsonl",
     ] {
         assert!(scope.by_path(r), "{r}");
     }

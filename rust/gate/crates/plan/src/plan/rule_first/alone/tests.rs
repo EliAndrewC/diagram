@@ -51,6 +51,7 @@ fn is_owed(dir: &Path, section: &str, changed: &[&str]) -> Option<String> {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
 #[test]
 fn only_a_process_change_that_no_review_reads_owes_it() {
+    l7r_project::testkit::shop();
     let (_root, dir) = small();
     let said = is_owed(&dir, SMALL, &[]).unwrap();
     assert!(said.contains("is not judged yet") && said.contains("make decide F=999 T=T01"),);
@@ -95,7 +96,7 @@ fn only_a_process_change_that_no_review_reads_owes_it() {
         ("docs/process/coverage.jsonl", false),
         ("docs/records/perf-log.md", false),
         ("research/farms/a.md", false),
-        ("research/source-attempts.jsonl", false),
+        (l7r_project::here().file("attempts-log").unwrap(), false),
         ("research/STYLE.md", true),
         ("docs/process/audits/CLAUDE.md", false),
         ("docs/process/A/measurements/CLAUDE.md", false),

@@ -75,6 +75,7 @@
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "rust/guard/shared/os/src/arena.rs",
     "rust/guard/shared/os/src/arena/tests.rs",
+    "rust/maps/tasks/src/own_lists.rs",
     "scripts/gates/entry-gate.sh"
   ],
   "names": [
@@ -287,6 +288,10 @@
     {
       "file": "rust/guard/shared/os/src/arena/tests.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
+    },
+    {
+      "file": "rust/maps/tasks/src/own_lists.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.record_takes_turns"
     },
     {
       "file": "scripts/gates/entry-gate.sh",

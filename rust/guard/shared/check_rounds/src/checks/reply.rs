@@ -286,7 +286,7 @@ mod tests {
     }
 
     // The parser and the agent files agree on how a check says it has no edit: every line of a check agent's contract that names a
-    // no-edit line names [`NO_EDIT`] itself, the checks that write EDIT blocks name it, and the parser reads it - plain, bulleted,
+    // no-edit line names [`NO_EDIT`] itself, and the parser reads it - plain, bulleted,
     // indented or bold - as no block.
     #[test]
     fn every_check_agent_names_the_no_edit_line_the_parser_reads() {
@@ -295,7 +295,6 @@ mod tests {
         let says_edit = |l: &str| l.to_ascii_lowercase().contains("edit");
         let agents =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.claude/agents");
-        let mut naming = Vec::new();
         for entry in std::fs::read_dir(&agents).unwrap() {
             let path = entry.unwrap().path();
             let text = std::fs::read_to_string(&path).unwrap();
@@ -306,24 +305,7 @@ mod tests {
                 let at = path.file_name().unwrap().to_string_lossy().into_owned();
                 let held = line.contains(NO_EDIT);
                 assert!(held, "{at}: no-edit line not `{NO_EDIT}`: {line}");
-                naming.push(at);
             }
-        }
-        naming.sort();
-        naming.dedup();
-        for check in [
-            "intro-check.md",
-            "modal-depiction.md",
-            "modal-form.md",
-            "modal-research.md",
-            "quote-check.md",
-            "record-format.md",
-            "record-style.md",
-            "source-applicability.md",
-            "translation-check.md",
-        ] {
-            let kept = naming.iter().any(|n| n == check);
-            assert!(kept, "{check} no longer names `{NO_EDIT}`");
         }
         let line = NO_EDIT.replace("<why>", "a source to find");
         for reply in [

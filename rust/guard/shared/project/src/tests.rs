@@ -166,24 +166,3 @@ fn a_project_is_looked_for_from_the_working_directory_first() {
     assert_eq!(all, [PathBuf::from("/work"), PathBuf::from("/session")]);
     assert!(places(None, [None, None]).is_empty());
 }
-
-// Catches this repository's own file gone, broken, or without a name that `l7r_text` asks for: elsewhere the lack of one is silent.
-// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
-#[test]
-fn this_project_s_own_names_are_read_from_its_tree() {
-    let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let names = Names::read(&std::fs::read_to_string(top.join(FILE)).unwrap()).unwrap();
-    assert!(names.folder("data").is_some() && names.folder("data-before").is_some());
-    let files = [
-        "shared-sheet",
-        "section-words",
-        "triage-skips",
-        "deferred",
-        "budget-table",
-        "budget-runs",
-    ];
-    assert_eq!(files.map(|k| names.file(k).is_some()), [true; 6]);
-    let lists = ["logs", "settings-moved", "tree-records"];
-    assert_eq!(lists.map(|k| names.list(k).is_empty()), [false; 3]);
-    assert!(here().top.is_some() && data(here()).is_some());
-}

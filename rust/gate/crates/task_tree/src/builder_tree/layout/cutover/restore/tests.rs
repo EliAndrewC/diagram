@@ -52,6 +52,7 @@ fn cut(root: &Path, dir: &Path) -> PathBuf {
 
 #[test]
 fn a_restore_after_a_hand_in_landed_post_cutover_carries_its_refs_and_rows_back() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("restore-round");
     let clone = cut(&root, &dir);
     let (c, m) = (clone.join(".git"), root.join(".git"));
@@ -143,6 +144,7 @@ fn a_restore_after_a_hand_in_landed_post_cutover_carries_its_refs_and_rows_back(
 // and said, so that freeing the tree loses nothing. One that a carried ref reaches is not: the round trip above asserts it.
 #[test]
 fn a_coordinator_commit_no_carried_ref_reaches_is_kept_in_the_clone() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("restore-kept");
     let clone = cut(&root, &dir);
     let coordinator = root.join(".worktrees/coordinator");
@@ -190,10 +192,8 @@ fn state_back(c: &Path, m: &Path) {
         std::fs::read_link(c.join("tooling-state.git/LINK")).unwrap(),
         Path::new("HEAD")
     );
-    assert_eq!(read(&c.join("claims-searched.json")), "{\"k\":1}\n");
-    assert!(!m
-        .join("worktrees/coordinator/claims-searched.json")
-        .exists());
+    assert_eq!(read(&c.join("shop-searched.json")), "{\"k\":1}\n");
+    assert!(!m.join("worktrees/coordinator/shop-searched.json").exists());
     assert_eq!(read(&c.join("layout-pause")), "2026-11-26T10:00:00Z\n");
 }
 
@@ -205,6 +205,7 @@ fn git_fails(dir: &Path, args: &[&str]) -> bool {
 
 #[test]
 fn every_ground_mirrored_from_d7_not_standing_is_named_and_nothing_is_written() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("restore-grounds");
     dir.real_locks();
     let clone = today(&root, &dir);
@@ -255,6 +256,7 @@ fn every_ground_mirrored_from_d7_not_standing_is_named_and_nothing_is_written() 
 
 #[test]
 fn a_restore_stopped_part_way_is_finished_by_a_second_run_from_the_clone() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("restore-stop");
     let clone = cut(&root, &dir);
     let c = clone.join(".git");
@@ -320,6 +322,7 @@ fn a_restore_stopped_part_way_is_finished_by_a_second_run_from_the_clone() {
 
 #[test]
 fn a_merged_file_split_where_the_clone_s_rows_stand_and_left_whole_where_they_cannot_be_told() {
+    l7r_project::testkit::shop();
     assert_eq!(split(b"a\nb\nc\n", b"b\n"), Some(2));
     assert_eq!(split(b"ab\nb\n", b"b\n"), Some(3));
     assert_eq!(split(b"a\n", b""), None);
@@ -358,6 +361,7 @@ fn a_merged_file_split_where_the_clone_s_rows_stand_and_left_whole_where_they_ca
 
 #[test]
 fn a_restore_with_nothing_to_free_says_only_what_it_did_and_names_what_it_left() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("restore-bare");
     let clone = cut(&root, &dir);
     let (c, m) = (clone.join(".git"), root.join(".git"));
@@ -395,6 +399,7 @@ fn a_restore_with_nothing_to_free_says_only_what_it_did_and_names_what_it_left()
 
 #[test]
 fn a_path_remove_cannot_take_and_a_log_line_not_written_are_said() {
+    l7r_project::testkit::shop();
     let t = l7r_os::tempdir::TempDir::new("restore-remove");
     let err = remove(t.path()).unwrap_err();
     assert!(err.starts_with(&t.path().display().to_string()), "{err}");

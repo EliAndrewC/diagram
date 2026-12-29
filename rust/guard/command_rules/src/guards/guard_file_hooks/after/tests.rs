@@ -91,6 +91,7 @@ const RECORDED: &str = "cat > /tmp/491-t56-edit4.py <<'E'\nR='/diagram/.worktree
 // Catches a script's write of a guard file that no reading of the command saw, passed with no word.
 #[test]
 fn a_guard_file_a_script_changed_with_no_reason_is_told_after_it() {
+    l7r_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let d = committed("after-told");
     assert_eq!(
@@ -120,6 +121,7 @@ fn a_guard_file_a_script_changed_with_no_reason_is_told_after_it() {
 // Catches a reason already given being asked for again, and the Makefile passed on a comment it does not take.
 #[test]
 fn a_reason_in_the_command_or_a_permit_passes_a_script() {
+    l7r_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
     let d = committed("after-reason");
@@ -142,6 +144,7 @@ fn a_reason_in_the_command_or_a_permit_passes_a_script() {
 // Catches a script blamed for what it did not do to a guard file.
 #[test]
 fn a_file_the_script_did_not_change_is_not_told() {
+    l7r_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let d = committed("after-free");
     let run = "python3 /tmp/e.py";
@@ -180,6 +183,7 @@ const SWEEP: &str = "F=$(git grep -l 'docs/settings' -- rust scripts clippy.toml
 // Catches a guard file rewritten by a sweep that names none, passed with no word; and a sweep over other files told of.
 #[test]
 fn a_guard_file_a_sweep_rewrote_unnamed_is_told_after_it() {
+    l7r_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let d = committed("after-sweep");
     let route = crate::guards::make_only_hooks::classify_at(SWEEP, "/diagram");
@@ -194,6 +198,7 @@ fn a_guard_file_a_sweep_rewrote_unnamed_is_told_after_it() {
 // Catches a guard file that an unpacked archive or a patch put in place passed with no word, though the archive gave it its old date.
 #[test]
 fn a_guard_file_an_archive_or_a_patch_holds_is_told_after_it() {
+    l7r_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let d = committed("after-archive");
     for cmd in ["tar -xf /x/a.tar", "unzip /x/a.zip", "git apply /x/p"] {
@@ -227,6 +232,7 @@ fn the_message_names_five_files_and_counts_a_long_rest() {
 // message gives its reason, laid to the script.
 #[test]
 fn a_guard_file_deleted_or_committed_by_the_command_is_told() {
+    l7r_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let d = committed("after-gone");
     let run = "python3 /tmp/e.py";
@@ -253,6 +259,7 @@ fn a_guard_file_deleted_or_committed_by_the_command_is_told() {
 // Catches a script's write in a tree that the command moves into, or that its script names, passed since it started in another.
 #[test]
 fn a_tree_the_command_or_its_script_names_is_looked_at() {
+    l7r_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
     let (d, other) = (committed("after-here"), committed("after-there"));
     l7r_text::env::set("CLONE_MAIN", other.parent().unwrap());
@@ -281,6 +288,7 @@ fn a_tree_the_command_or_its_script_names_is_looked_at() {
 // only from the file a script left. A safe form, a command that writes no Makefile and one that only prints such a line pass.
 #[test]
 fn a_shell_write_of_a_recipe_comment_that_would_run_is_refused() {
+    l7r_project::testkit::shop();
     // Asserts RECIPE_COMMENT_NEVER_RUNS.shell_write_read.
     let d = committed("after-comment");
     let runs = "\t: \"see `make b`\"";

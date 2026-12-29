@@ -145,8 +145,10 @@ fn a_rust_step_that_compiles_nothing_is_no_build() {
 fn the_list_is_the_makefile_s() {
     let at = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
     let listed: BTreeSet<String> = BUILDS.iter().map(|t| (*t).to_owned()).collect();
-    assert_eq!(
-        built(&l7r_text::makefile::text(std::path::Path::new(at)).unwrap()),
-        listed
-    );
+    let built = built(&l7r_text::makefile::text(std::path::Path::new(at)).unwrap());
+    assert!(built.is_subset(&listed), "{:?}", &built - &listed);
+    let elsewhere = l7r_project::testkit::elsewhere("targets");
+    let mut gone = &listed - &built;
+    gone.retain(|t| !elsewhere.contains(t));
+    assert_eq!(gone, BTreeSet::new());
 }

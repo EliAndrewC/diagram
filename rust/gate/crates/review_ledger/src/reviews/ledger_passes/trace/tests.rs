@@ -66,6 +66,7 @@ fn a_features_questions_come_from_the_sheet_and_its_own_files() {
 // trees, `<checkout>/.worktrees/RESEARCH-CLAIMS.md`.
 #[test]
 fn with_no_sheet_named_a_tree_of_the_new_layout_reads_the_checkout_s_sheet() {
+    l7r_project::testkit::shop();
     let (d, mut env) = world("trace-layout", &[]);
     let checkout = d.join("diagram");
     let common = checkout.join(".git");
@@ -82,7 +83,7 @@ fn with_no_sheet_named_a_tree_of_the_new_layout_reads_the_checkout_s_sheet() {
     assert_eq!(crate::layout_world::coordinator_of(&checkout), coordinator);
     put(
         &checkout,
-        ".worktrees/RESEARCH-CLAIMS.md",
+        ".worktrees/SHOP-CLAIMS.md",
         "| 451 | 0201 |\n| 449 | 0202 |\n",
     );
     env.cwd = coordinator.clone();

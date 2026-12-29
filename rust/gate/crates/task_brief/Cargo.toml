@@ -42,6 +42,8 @@ l7r_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+# the made-up project (`testkit::shop`) the tests work for
+l7r_project = { path = "../../../guard/shared/project" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
 l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }

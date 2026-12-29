@@ -27,7 +27,7 @@ fn repo() -> l7r_os::tempdir::Held<PathBuf> {
     l7r_os::log::quiet();
     let (dir, _) = crate::fixture::built(
         "push",
-        &[&[("scripts/g.sh", "gate\n"), ("map-data/a.py", "x = 1\n")]],
+        &[&[("scripts/g.sh", "gate\n"), ("ledgers/a.py", "x = 1\n")]],
         0,
     );
     let path = dir.to_path_buf();
@@ -54,6 +54,7 @@ fn covered(gate: &str, path: &str) -> bool {
 
 #[test]
 fn each_gate_judges_every_path_its_own_constants_name() {
+    l7r_project::testkit::shop();
     assert!(
         covered("claims", "specs/open/features/430-x/tasks.md")
             && covered("claims", "specs/open/features/430-x/gm-review.jsonl")
@@ -62,31 +63,25 @@ fn each_gate_judges_every_path_its_own_constants_name() {
     assert!(
         covered("claims", "rust/phases/src/sink.rs")
             && covered("claims", "rust/building_maps/src/lib.rs")
-            && covered("claims", "map-data/buildings/programs/magistracies.md")
-            && covered("claims", "map-data/buildings/types.json")
+            && covered("claims", "ledgers/buildings/programs/bakeries.md")
+            && covered("claims", "ledgers/buildings/types.json")
     );
     // a split procedure document's parts, which the claims tools read whole under its path
     assert!(
-        covered("claims", "map-data/buildings/drawing.md")
-            && covered(
-                "claims",
-                "map-data/buildings/programs/magistracies/part-1.md"
-            )
+        covered("claims", "ledgers/buildings/drawing.md")
+            && covered("claims", "ledgers/buildings/programs/bakeries/part-1.md")
     );
     // what the record gate judges: the questions and the registry's modal files
-    let log = l7r_project::here().file("attempts-log").unwrap();
     for p in [
-        log,
-        "map-data/interactive/assets/modals",
-        "map-data/interactive/classes",
-        "map-data/interactive/compound_kinds",
-        "map-data/interactive/assets/modals",
+        "research/source-attempts.jsonl",
+        "ledgers/interactive/assets/texts",
+        "ledgers/interactive/classes",
     ] {
         assert!(covered("entry", p), "{p}");
     }
     for p in [
-        "map-data/x/law.py",
-        "map-data/buildings/types.json",
+        "ledgers/x/law.py",
+        "ledgers/buildings/types.json",
         "pool/hamlets/m/m.json",
         "pool/hamlets/m/m.gen.py",
     ] {
@@ -99,6 +94,7 @@ fn each_gate_judges_every_path_its_own_constants_name() {
 
 #[test]
 fn a_records_only_delta_skips_every_gate() {
+    l7r_project::testkit::shop();
     let work = repo();
     std::fs::create_dir_all(work.join("dev/run-log")).unwrap();
     std::fs::write(work.join("dev/run-log/r.json"), "{}").unwrap();
@@ -112,9 +108,10 @@ fn a_records_only_delta_skips_every_gate() {
 // Code moved out of what a gate judges is still its to judge, staged on the tree or committed.
 #[test]
 fn code_moved_out_of_a_gate_s_paths_is_judged() {
+    l7r_project::testkit::shop();
     let work = repo();
     std::fs::create_dir_all(work.join("dev")).unwrap();
-    git(&work, &["mv", "map-data/a.py", "dev/a.py"]);
+    git(&work, &["mv", "ledgers/a.py", "dev/a.py"]);
     assert_eq!(ask(&work, "claims"), "");
     git(&work, &["commit", "-qm", "moved"]);
     assert_eq!(ask(&work, "claims"), "");
@@ -124,8 +121,9 @@ fn code_moved_out_of_a_gate_s_paths_is_judged() {
 // applied on it, still uncommitted, is.
 #[test]
 fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
+    l7r_project::testkit::shop();
     let work = repo();
-    std::fs::write(work.join("map-data/a.py"), "x = 2\n").unwrap();
+    std::fs::write(work.join("ledgers/a.py"), "x = 2\n").unwrap();
     git(&work, &["commit", "-qam", "another task's staged code"]);
     let base = git(&work, &["rev-parse", "HEAD"]);
     std::fs::create_dir_all(work.join("dev/run-log")).unwrap();
@@ -134,7 +132,7 @@ fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
     let got = l7r_gate_core::delta_base::with(&base, || ask(&work, "claims"));
     assert!(got.contains("nothing to judge"), "{got}");
     // ...and the work's own code, uncommitted on the base, is judged
-    std::fs::write(work.join("map-data/a.py"), "x = 3\n").unwrap();
+    std::fs::write(work.join("ledgers/a.py"), "x = 3\n").unwrap();
     assert_eq!(
         l7r_gate_core::delta_base::with(&base, || ask(&work, "claims")),
         ""
@@ -143,8 +141,9 @@ fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
 
 #[test]
 fn a_pass_is_served_only_for_the_same_committed_content() {
+    l7r_project::testkit::shop();
     let work = repo();
-    std::fs::write(work.join("map-data/a.py"), "x = 2\n").unwrap();
+    std::fs::write(work.join("ledgers/a.py"), "x = 2\n").unwrap();
     assert_eq!(ask(&work, "claims"), "");
     pass(&work, "claims");
     assert_eq!(ask(&work, "claims"), "");
@@ -156,12 +155,13 @@ fn a_pass_is_served_only_for_the_same_committed_content() {
 
 #[test]
 fn a_pass_is_not_served_once_the_code_moves() {
+    l7r_project::testkit::shop();
     let work = repo();
-    std::fs::write(work.join("map-data/a.py"), "x = 2\n").unwrap();
+    std::fs::write(work.join("ledgers/a.py"), "x = 2\n").unwrap();
     git(&work, &["commit", "-qam", "code"]);
     pass(&work, "claims");
     assert!(ask(&work, "claims").contains("passed already"));
-    std::fs::write(work.join("map-data/a.py"), "x = 3\n").unwrap();
+    std::fs::write(work.join("ledgers/a.py"), "x = 3\n").unwrap();
     assert_eq!(ask(&work, "claims"), "");
     git(&work, &["commit", "-qam", "more code"]);
     assert_eq!(ask(&work, "claims"), "");
@@ -169,11 +169,12 @@ fn a_pass_is_not_served_once_the_code_moves() {
 
 #[test]
 fn a_pass_stored_after_the_gate_s_own_scripts_move_is_served() {
+    l7r_project::testkit::shop();
     let work = repo();
-    std::fs::write(work.join("map-data/a.py"), "x = 2\n").unwrap();
+    std::fs::write(work.join("ledgers/a.py"), "x = 2\n").unwrap();
     git(&work, &["commit", "-qam", "code"]);
     pass(&work, "claims");
-    std::fs::write(work.join("map-data/a.py"), "x = 3\n").unwrap();
+    std::fs::write(work.join("ledgers/a.py"), "x = 3\n").unwrap();
     git(&work, &["commit", "-qam", "more code"]);
     std::fs::write(work.join("scripts/g.sh"), "gate, changed\n").unwrap();
     git(&work, &["commit", "-qam", "the gate's own code"]);
@@ -183,6 +184,7 @@ fn a_pass_stored_after_the_gate_s_own_scripts_move_is_served() {
 
 #[test]
 fn with_no_merge_base_nothing_is_skipped() {
+    l7r_project::testkit::shop();
     let tmp = scratch("nobase");
     // held in memory, the files on disk
     l7r_os::testkit::git::run(&tmp.to_string_lossy(), &["init", "-q", "-b", "main"]);
@@ -196,6 +198,7 @@ fn with_no_merge_base_nothing_is_skipped() {
 
 #[test]
 fn the_gate_verbs_answer_and_say_how_to_use_them() {
+    l7r_project::testkit::shop();
     let work = repo();
     let run = |words: &[&str]| {
         gate_cli(
@@ -204,7 +207,7 @@ fn the_gate_verbs_answer_and_say_how_to_use_them() {
         )
     };
     assert_eq!(run(&["skip", "claims"]).code, 0);
-    std::fs::write(work.join("map-data/a.py"), "x = 9\n").unwrap();
+    std::fs::write(work.join("ledgers/a.py"), "x = 9\n").unwrap();
     let judged = run(&["skip", "claims"]);
     assert_eq!((judged.code, judged.stdout.as_str()), (1, ""));
     assert_eq!(run(&["pass", "claims"]).code, 0);
@@ -274,6 +277,7 @@ fn lines(path: &Path) -> usize {
 // The landing's first pass: every refusing row said, in the table's order, and a self-test past a refusal kept.
 #[test]
 fn a_run_of_every_row_says_each_refusal_and_keeps_what_passed() {
+    l7r_project::testkit::shop();
     let root = tree();
     let rows = [OK, BAD, CLOSING, KEPT];
     let got = run_every(&tools(&root, false), &rows, &root, &[], true);
@@ -304,6 +308,7 @@ fn a_run_of_every_row_says_each_refusal_and_keeps_what_passed() {
 // bare line of its first refusal.
 #[test]
 fn under_every_each_refusing_row_s_own_last_lines_ride_its_line() {
+    l7r_project::testkit::shop();
     let root = tree();
     let loud = Row(
         "loud",
@@ -337,6 +342,7 @@ fn under_every_each_refusing_row_s_own_last_lines_ride_its_line() {
 // row's output would name no path. A row's own lines are its first lines, each cut to its head, and its last (summary) line.
 #[test]
 fn under_every_a_refusing_row_keeps_its_first_line_s_path_and_its_summary() {
+    l7r_project::testkit::shop();
     let root = tree();
     let row = Row(
         "lint",
@@ -365,6 +371,7 @@ fn under_every_a_refusing_row_keeps_its_first_line_s_path_and_its_summary() {
 // fault would be cut to a count of lines left out.
 #[test]
 fn a_refusing_row_s_problems_come_before_its_owed_notices() {
+    l7r_project::testkit::shop();
     let owed =
         "check-process-idents: owed: SOME_RULE: its date trigger fell due - measure it again";
     let problem =
@@ -397,6 +404,7 @@ const LOUD: &str = "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
 
 #[test]
 fn the_runner_stops_at_the_first_refusal_with_the_shell_s_line() {
+    l7r_project::testkit::shop();
     let root = tree();
     let got = run_checks(&tools(&root, false), &[OK, BAD, KEPT], &root, &[]);
     assert_eq!(got.code, 1);
@@ -410,6 +418,7 @@ fn the_runner_stops_at_the_first_refusal_with_the_shell_s_line() {
 
 #[test]
 fn a_row_that_needs_what_the_tree_does_not_hold_is_not_run_and_a_skip_is_honored() {
+    l7r_project::testkit::shop();
     let root = tree();
     assert_eq!(
         run_checks(
@@ -436,6 +445,7 @@ fn a_row_that_needs_what_the_tree_does_not_hold_is_not_run_and_a_skip_is_honored
 // Asserts MODAL_ENTRY_DRIFT_CHECKED.selftest_first.
 #[test]
 fn a_passed_self_test_is_kept_until_its_code_changes_and_a_failure_never_is() {
+    l7r_project::testkit::shop();
     let root = tree();
     assert_eq!(
         run_checks(&tools(&root, false), &[KEPT], &root, &[]).code,
@@ -474,6 +484,7 @@ const GATE_KEPT: Row = Row("gate-kept", Tool::Gate, &["good"], "unused", true, "
 // with the cache off, and every time where the binary's file cannot be read.
 #[test]
 fn a_passed_rust_self_test_is_kept_until_the_binary_or_the_scripts_change() {
+    l7r_project::testkit::shop();
     let root = tree();
     let binary = root.join("gate-binary");
     std::fs::write(&binary, "one").unwrap();
@@ -509,6 +520,7 @@ fn a_passed_rust_self_test_is_kept_until_the_binary_or_the_scripts_change() {
 // Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn a_closing_refusal_ends_the_run() {
+    l7r_project::testkit::shop();
     let root = tree();
     assert_eq!(
         run_checks(&tools(&root, true), &[CLOSING], &root, &[]).code,
@@ -527,6 +539,7 @@ fn a_closing_refusal_ends_the_run() {
 
 #[test]
 fn a_tool_that_cannot_start_refuses() {
+    l7r_project::testkit::shop();
     let root = tree();
     let tool = Tools {
         tree: root.join("no/such/tree"),
@@ -539,6 +552,7 @@ fn a_tool_that_cannot_start_refuses() {
 
 #[test]
 fn the_table_lists_its_rows_and_the_arguments_are_checked() {
+    l7r_project::testkit::shop();
     assert_eq!(CHECKS.len(), 30);
     let root = tree();
     let run = |words: &[&str]| {
@@ -572,14 +586,15 @@ fn the_table_lists_its_rows_and_the_arguments_are_checked() {
 
 #[test]
 fn a_key_is_the_sha_of_the_gate_the_base_the_scripts_tree_and_the_listing_with_its_newline() {
+    l7r_project::testkit::shop();
     let work = repo();
     let head = git(&work, &["rev-parse", "HEAD"]);
     let (head, scripts) = (head.trim(), git(&work, &["rev-parse", "HEAD:scripts"]));
-    let listing = git(&work, &["ls-tree", "-r", "HEAD", "--", "map-data/a.py"]);
+    let listing = git(&work, &["ls-tree", "-r", "HEAD", "--", "ledgers/a.py"]);
     let want =
         sha256::hex(format!("claims\n{head}\n{}\n{}\n", scripts.trim(), listing.trim()).as_bytes());
     assert_eq!(
-        super::store_key(&work, "claims", head, &["map-data/a.py".to_owned()]),
+        super::store_key(&work, "claims", head, &["ledgers/a.py".to_owned()]),
         want
     );
     let none = sha256::hex(format!("claims\n{head}\n{}\n", scripts.trim()).as_bytes());
@@ -603,6 +618,7 @@ fn delta_rows_that_run(root: &Path) -> Vec<&'static str> {
 
 #[test]
 fn the_checks_still_in_python_do_not_start_on_a_rust_only_change() {
+    l7r_project::testkit::shop();
     let root = repo();
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::create_dir_all(root.join("rust")).unwrap();
@@ -622,6 +638,7 @@ fn the_checks_still_in_python_do_not_start_on_a_rust_only_change() {
 
 #[test]
 fn the_push_runs_the_make_page_check_and_the_money_check() {
+    l7r_project::testkit::shop();
     let row = |name: &str| CHECKS.iter().find(|r| r.0 == name).unwrap();
     assert!(
         matches!(row("make-docs").1, Tool::InProcess(_))
@@ -637,6 +654,7 @@ fn the_push_runs_the_make_page_check_and_the_money_check() {
 
 #[test]
 fn every_makefile_line_starting_a_retained_python_check_asks_first() {
+    l7r_project::testkit::shop();
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let text = l7r_text::makefile::text(&root).unwrap();
     let names = ["partial-citations"].map(|n| format!("l7r-gate.sh\" check {n} "));
@@ -650,6 +668,7 @@ fn every_makefile_line_starting_a_retained_python_check_asks_first() {
 
 #[test]
 fn the_timing_rows_start_with_the_one_process_run() {
+    l7r_project::testkit::shop();
     let work = repo();
     let rows = super::timing_rows(&work, &work);
     assert_eq!(rows[0].0, "push checks (one process)");
@@ -660,6 +679,7 @@ fn the_timing_rows_start_with_the_one_process_run() {
 // the gate command.
 #[test]
 fn the_make_page_row_runs_in_process() {
+    l7r_project::testkit::shop();
     let root = tree();
     let docs = std::slice::from_ref(CHECKS.iter().find(|r| r.0 == "make-docs").unwrap());
     std::fs::write(
@@ -691,6 +711,7 @@ fn the_make_page_row_runs_in_process() {
 // Asserts MAP_DECISIONS_MARKED_APART.new_tie_refused.
 #[test]
 fn the_record_and_glossary_rows_are_the_gate_s_commands() {
+    l7r_project::testkit::shop();
     for name in ["record", "glossary"] {
         let row = CHECKS.iter().find(|r| r.0 == name).unwrap();
         assert!(matches!(row.1, Tool::Gate) && row.2 == ["record", "check", name]);
@@ -711,6 +732,7 @@ fn place_free() -> bool {
 // command asks for nothing: it takes its own place where it needs one.
 #[test]
 fn a_row_in_process_holds_its_place_while_its_check_runs() {
+    l7r_project::testkit::shop();
     const HEAVY: Row = Row(
         "heavy",
         Tool::InProcess(|_| super::Reply {

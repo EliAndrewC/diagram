@@ -251,6 +251,7 @@
     "rust/maps/guards/src/tests.rs",
     "rust/maps/shared/src/switches.rs",
     "rust/maps/shared/src/switches/tests.rs",
+    "rust/maps/tasks/src/own_lists.rs",
     "scripts/gates/entry-gate.sh",
     "tests/hooks/test-entry-gate.sh",
     "tests/hooks/test-l7r-gate.20.sh",
@@ -713,10 +714,6 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/own_program/tests.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/own_program/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
@@ -857,10 +854,6 @@
     },
     {
       "file": "rust/gate/programs/reviews/src/reviews/tests.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
-    },
-    {
-      "file": "rust/gate/programs/reviews/src/reviews/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.program_unstarted_said"
     },
     {
@@ -970,6 +963,10 @@
     {
       "file": "rust/maps/shared/src/switches/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
+    },
+    {
+      "file": "rust/maps/tasks/src/own_lists.rs",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
       "file": "scripts/gates/entry-gate.sh",

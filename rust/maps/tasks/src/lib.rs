@@ -75,6 +75,8 @@ use l7r_gate_task_base::testkit as tests;
 mod dispatch_tests;
 #[cfg(test)]
 mod e2e;
+#[cfg(test)]
+mod own_lists;
 // the git in memory its tests ask through `l7r_git_seam` (S2363)
 #[cfg(test)]
 use l7r_held_git as _;

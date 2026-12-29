@@ -87,6 +87,7 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
 // Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
 #[test]
 fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
+    l7r_project::testkit::shop();
     assert_eq!(
         named("- [ ] T1 fix (rust/guard/shared/records/src/tree*), `docs/guards.md`; rust/gate/crates/task/tests/a.rs and scripts/x.sh/ and the rest"),
         [
@@ -98,8 +99,8 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
     );
     assert!(named("- [ ] T2 no path at all, rust/ alone").is_empty());
     assert_eq!(
-        named("- [ ] T2 the types (map-data/buildings/types.json)"),
-        ["map-data/buildings/types.json"]
+        named("- [ ] T2 the types (ledgers/buildings/types.json)"),
+        ["ledgers/buildings/types.json"]
     );
     // a setting by either of its folder's names is one path
     assert_eq!(
@@ -219,6 +220,7 @@ fn crates_world(tag: &str) -> (TempDir, PathBuf) {
 // Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
 #[test]
 fn a_line_s_rust_names_are_the_crates_they_name() {
+    l7r_project::testkit::shop();
     let (_dir, clone) = crates_world("names");
     let crates = Crates::read(&clone);
     let shared = ["rust/guard/shared"];

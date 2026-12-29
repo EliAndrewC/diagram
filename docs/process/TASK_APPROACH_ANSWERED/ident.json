@@ -23,7 +23,6 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/core/src/change_kind/tests.rs::a_feature_s_lines_are_read_from_every_tasks_file_the_tagged_one_kept", "why": "how a task's line and its tag are found; no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::the_checklist_s_items_are_read_by_part", "why": "how the checklist and a stamp are parsed, which the rules stand on; no rule of this card"},
-    {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::part_a_holds_the_constant_the_arithmetic_and_the_before_any_fix_items", "why": "which questions the checklist holds; the card names the file, not its items"},
     {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::a_part_named_otherwise_is_shown_as_it_is", "why": "the wording of a part no trigger owes; no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::outside_a_repository_the_git_directory_is_the_conventional_one_and_nothing_is_in_flight_but_the_active", "why": "the fallback outside a repository, a seam of the tests; no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/tests.rs", "why": "the plan gate's commands, their escape and records; the plan review's, PLAN_REVIEWED_BEFORE_TICK's"},

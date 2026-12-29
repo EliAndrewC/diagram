@@ -35,7 +35,7 @@ fn built() -> Vec<String> {
 fn every_program_the_workspace_builds_is_refused() {
     // Asserts EVERYTHING_RUNS_THROUGH_MAKE.binary_refused.
     let names = built();
-    for known in ["l7r-gate", "l7r-gate-land", "l7r-pool", "hamlet"] {
+    for known in ["l7r-gate", "l7r-gate-land", "l7r-guard"] {
         assert!(names.iter().any(|n| n == known), "{known}: {names:?}");
     }
     for name in names {

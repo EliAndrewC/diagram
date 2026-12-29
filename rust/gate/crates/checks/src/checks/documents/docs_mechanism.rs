@@ -5,7 +5,6 @@
 // kept missing such a sentence, so its words are searched for.
 
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 
 use l7r_records::features::splitlines;
 use l7r_text::py_text::strip;
@@ -13,7 +12,7 @@ use l7r_text::py_text::strip;
 use super::{files_in, re, read, rel};
 
 // The files a session reads before it acts. A document not listed here is free to be a historical record; these are the ones that instruct.
-static OPERATIVE: LazyLock<[&str; 11]> = LazyLock::new(|| {
+static OPERATIVE: l7r_project::Kept<[&str; 11]> = l7r_project::Kept::new(|| {
     [
         "CLAUDE.md",
         "docs/instructions/any-session.md",
@@ -30,10 +29,11 @@ static OPERATIVE: LazyLock<[&str; 11]> = LazyLock::new(|| {
 });
 
 // A moved or renamed document must be re-pointed here: passed over in silence, it would leave its check checking nothing.
-fn missing(root: &Path) -> Vec<String> {
-    OPERATIVE
+fn missing(root: &Path, named: &[&str]) -> Vec<String> {
+    named
         .iter()
-        .filter(|p| !root.join(p).is_file())
+        // a project with no data folder has no such document of it
+        .filter(|p| !p.starts_with('/') && !root.join(p).is_file())
         .map(|p| format!("OPERATIVE names {p}, which does not exist - re-point the list in rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs"))
         .collect()
 }
@@ -109,7 +109,7 @@ fn deferred(root: &Path) -> Vec<String> {
 
 // The scan: the operative documents stand, and none tells the coverage floor wrong.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
-    [missing, prescribed, deferred]
+    [|at: &Path| missing(at, &*OPERATIVE), prescribed, deferred]
         .iter()
         .flat_map(|ask| ask(root))
         .collect()
@@ -179,12 +179,15 @@ mod tests {
     // Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
     #[test]
     fn a_seeded_document_is_caught() {
+        l7r_project::testkit::shop();
         let dir = crate::checks::scratch("docs-mechanism");
-        assert_eq!(missing(&dir).len(), OPERATIVE.len());
+        assert_eq!(missing(&dir, &*OPERATIVE).len(), OPERATIVE.len());
         for &p in OPERATIVE.iter() {
             crate::checks::tests::put(&dir, p, "");
         }
-        assert_eq!(missing(&dir), Vec::<String>::new());
+        assert_eq!(missing(&dir, &*OPERATIVE), Vec::<String>::new());
+        // a project with no data folder is not told that it lacks that folder's document
+        assert_eq!(missing(&dir, &["/CLAUDE.md"]), Vec::<String>::new());
         crate::checks::tests::put(&dir, "CLAUDE.md", "a\nPut `fail_under = 100` in the config.\nb\n\nc\nd\nThe config deliberately omits\n`fail_under = 100` in the config.\nThe floors are deferred to the full run.\nThe floors were retired; deferred to `make done FULL=1` printed.\n");
         assert_eq!(prescribed(&dir), ["CLAUDE.md:2: Put `fail_under = 100` in the config. - this tells of a coverage floor the gate does not have; the floor is `make static`'s `rust cover` step: describe that"]);
         assert_eq!(deferred(&dir), ["CLAUDE.md:9: The floors are deferred to the full run. - this describes the retired deferral as current; a plain `make done` enforces the floors"]);

@@ -36,7 +36,6 @@ const AREAS: [Area; 3] = [
         // that `make land` skipped the `make done` for want of which the push then refused it. The test
         // `every_engine_path_is_in_the_diagram_area` holds the two lists together
         patterns: &[
-            "map-data/*buildings/types.json",
             "rust/*.rs",
             "rust/*Cargo.toml",
             "rust/*Cargo.lock",
@@ -98,11 +97,18 @@ const AREAS: [Area; 3] = [
     },
 ];
 
+// The patterns of `area` that every tree has: its own, and for `diagram` the types' declaration in the project's data folder, where it has one.
+fn listed(area: &Area) -> impl Iterator<Item = &'static str> {
+    let has = area.name == "diagram" && l7r_text::data_dir::dir().is_some();
+    let types = has.then(|| l7r_text::data_dir::path("*buildings/types.json"));
+    area.patterns.iter().copied().chain(types)
+}
+
 // The patterns of `area` in the tree at `root`. Those of hooks take in the project's own guards and the libraries they judge by, which its
 // names list (`guards` and `guard-libraries`): the hooks run them and the suites test them as they do the tools' own.
 // PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
 fn patterns(area: &Area, root: &Path) -> Vec<String> {
-    let mut all: Vec<String> = area.patterns.iter().map(|&p| p.to_owned()).collect();
+    let mut all: Vec<String> = listed(area).map(str::to_owned).collect();
     if area.name == "hooks" {
         let names = l7r_project::Names::at(root);
         let own = names.folder("guards").map(str::to_owned);

@@ -530,6 +530,7 @@ mod tests {
     // Asserts RECORD_CHECKS_OWED_BY_WORDS.foreign_build_reasked.
     #[test]
     fn a_dirty_file_mixes_only_the_answers_its_code_can_run_in() {
+        l7r_project::testkit::shop();
         for (path, runs) in [
             ("rust/gate/crates/a/src/lib.rs", true),
             ("rust/gate/crates/a/NOTES.md", true),

@@ -116,7 +116,7 @@ pub(super) fn asked(
     let given = given.split(',').map(str::trim).filter(|s| !s.is_empty());
     let given: Vec<String> = given.map(str::to_owned).collect();
     let speed = format!("{types}, {SPEED}");
-    let all = lists(if performance { &speed } else { types });
+    let all = lists(root, if performance { &speed } else { types });
     let ours: Vec<&List> = all.iter().copied().filter(|l| !l.carried(text)).collect();
     let taken = taken(root, &ours, &given)?;
     let (mut blocks, mut unsaid) = (String::new(), Vec::new());
@@ -155,7 +155,7 @@ fn sorts_of(root: &Path, lists: &[&'static List]) -> Result<Vec<String>, String>
 // type picked is not refused in its turn. A page that does not read is refused once its type is given.
 // PROCESS: TASK_IS_ITS_OWN_FILE.refused_in_one
 pub(super) fn table(root: &Path, only: Option<&[&str]>) -> String {
-    let rows: String = every()
+    let rows: String = every(root)
         .filter(|l| only.is_none_or(|only| only.contains(&l.of)))
         .filter_map(|l| {
             let sorts = l.sorts(root).ok().flatten()?;
@@ -173,7 +173,7 @@ pub(super) fn table(root: &Path, only: Option<&[&str]>) -> String {
 // What is said of the types the signs of `line` show and `types`, those the filer settled on, lack; "" where they lack none. A list that
 // `text`, the task's, carries already is not named. Told and never refused (a speed-up's words alone are asked about, [`super::speed_up`]): over the 140 tasks read, 37 of the 213 types the signs gave were
 // wrong (`types.md`).
-pub(super) fn also(line: &str, types: &str, text: &str) -> String {
+pub(super) fn also(root: &Path, line: &str, types: &str, text: &str) -> String {
     let has = |t: &str| types.split(',').any(|g| g.trim().eq_ignore_ascii_case(t));
     let shown = work_type::of(line);
     let more: Vec<&str> = shown
@@ -184,7 +184,7 @@ pub(super) fn also(line: &str, types: &str, text: &str) -> String {
         return String::new();
     }
     let more = more.join(", ");
-    let lists = lists(&more);
+    let lists = lists(root, &more);
     let absent = lists.iter().filter(|l| !l.carried(text));
     let pages: Vec<&str> = absent.map(|l| l.page()).collect();
     let questions = if pages.is_empty() {

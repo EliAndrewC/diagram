@@ -29,6 +29,8 @@ readers = [
 name = "l7r_guard_command_rules"
 
 [dependencies]
+# the project's names: its own guards and its table of time budgets
+l7r_project = { path = "../shared/project" }
 # whose tree a run is (`finished_run_hooks::runs::Procs`), asked by the gate-write guard
 l7r_guard_run_state = { path = "../run_state" }
 l7r_text = { path = "../shared/text" }

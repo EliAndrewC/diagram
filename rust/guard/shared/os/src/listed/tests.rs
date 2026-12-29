@@ -1,6 +1,5 @@
 // Tests of the programs a project lists, on real ones: what is judged here is whether each was started. The projects are made up.
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 
 use l7r_project::listed::Listed;
@@ -8,6 +7,7 @@ use l7r_project::listed::Listed;
 use super::{by_name, each, handed, named, start, start_in_hook, told, told_in_hook, told_within};
 use super::{project_place, LAUNCHER};
 use crate::tempdir::TempDir;
+use crate::testkit::write_executable;
 
 fn project(name: &str, checks: &str) -> TempDir {
     let dir = TempDir::new(name);
@@ -160,8 +160,7 @@ fn shop(name: &str) -> (TempDir, Listed) {
     let put = |rel: &str, text: &str| {
         let at = top.join(rel);
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
-        std::fs::write(&at, text).unwrap();
-        std::fs::set_permissions(&at, std::fs::Permissions::from_mode(0o755)).unwrap();
+        write_executable(&at, text);
     };
     std::fs::create_dir(top.join(".git")).unwrap();
     let launcher = "scripts/gates/l7r-gate.sh";
@@ -244,8 +243,7 @@ fn a_project_without_the_launcher_is_served_by_the_running_build() {
     std::fs::create_dir_all(tools.join("good/scripts/gates")).unwrap();
     let running = tools.join("good").join(LAUNCHER);
     let says = "#!/bin/sh\necho \"running [$L7R_GATE_HOOK] $L7R_PROJECT_TREE $*\"\n";
-    std::fs::write(&running, says).unwrap();
-    std::fs::set_permissions(&running, std::fs::Permissions::from_mode(0o755)).unwrap();
+    write_executable(&running, says);
     let of = |hook: &str| {
         let top = other.path().display();
         format!("running [{hook}] {top} project rust/shop/two_words judge a")
@@ -283,7 +281,10 @@ fn a_build_that_does_not_know_the_words_gave_no_answer() {
     let (d, mut listed) = shop("listed-usage");
     let launcher = d.path().join("scripts/gates/l7r-gate.sh");
     let ask = |says: &str, listed: &Listed| {
-        std::fs::write(&launcher, format!("#!/bin/sh\necho '{says}' >&2\nexit 2\n")).unwrap();
+        write_executable(
+            &launcher,
+            &format!("#!/bin/sh\necho '{says}' >&2\nexit 2\n"),
+        );
         start(d.path(), listed, "")
     };
     let why = ask("usage: l7r-shop-two-words tasks a|b ...", &listed).unwrap_err();

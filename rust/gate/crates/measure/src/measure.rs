@@ -345,7 +345,7 @@ mod tests {
         assert_eq!((code, row), (0, true), "{reply:?}");
     }
 
-    // Catches the census gone from this door, or its line of the project's list left under another area's name: it would hold no place.
+    // Catches the census gone from this door, or its words read so that a project's line for it gives it no place.
     // Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
     #[test]
     fn agent_census_is_a_door_of_its_own_and_a_heavy_command() {
@@ -356,9 +356,7 @@ mod tests {
         let bad = cli(&["agent-census".to_owned(), "--nope".to_owned()], &dir);
         assert_eq!(bad.code, 2);
         assert!(bad.stderr.contains("measure agent-census"), "{bad:?}");
-        let settings = include_str!("../../../../../.settings/project/names.toml");
-        let list = l7r_project::Names::read(settings).unwrap();
-        let list = list.list_kept(l7r_gate_places::LIST);
+        let list = ["measure agent-census".to_owned()];
         assert!(l7r_gate_places::heavy(&list, "measure", &words("x")).is_some());
     }
 

@@ -288,6 +288,7 @@ const CHECKLIST: &str = "## T01 x\n\n### T01 Filing checklist (in place of the p
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
+    l7r_project::testkit::shop();
     let (_dir, root) = started_before("checklist");
     let d = root.join("specs/open/features/9001-x");
     let paths = |p: &[&str]| p.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
@@ -298,7 +299,7 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
         "docs/process/NO_POLLING/measurements/2026-12-18/x/count.py",
         "docs/process/X/history.md",
         // a page read for the work appends to it
-        "research/source-attempts.jsonl",
+        l7r_project::here().file("attempts-log").unwrap(),
     ];
     assert_eq!(ask(&free), "");
     for code in [

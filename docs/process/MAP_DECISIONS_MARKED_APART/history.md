@@ -1,3 +1,12 @@
+## 2026-12-29: The factory's tests read no file that only the map project has (S2837)
+
+- **Weighed**: a first attempt at this trouble, which F532.T39 found and left. The cause is the one F532.T24 names, in the tests: the tools were written for one project, so their tests read its files as if they were always there.
+- **Taken**: `marked_stay_behind` for tests: a made-up project (`l7r_project::testkit::shop`), and the tests of the map project's own files moved to `rust/maps/tasks/src/own_lists.rs`.
+- **Taken**: a question list whose page is not in the tree is no list. A page lost by accident is caught by the test that holds the lists against the tree.
+- **Taken**: `.settings/split/elsewhere.json` names what the factory's code still spells and its tree may lack, till F532.T53 takes the names out.
+- **Rejected**: the tests skipped where the project is absent: they would say nothing in the factory's own repository.
+- **Reopens**: a test of the factory's red in its repository for a file it does not hold, above 5 at a look.
+
 ## 2026-12-29: The agent census is asked of the measurements, no longer of the record's commands (S2826)
 
 - **Weighed**: a further attempt after F532.T98, not enough because it freed the census's code of the maps' crates and left its verb in the dispatch of `rust/gate/crates/record`, and after F532.T97, which handed that dispatch to the project's commands, the census with it. The cause is the one F532.T24 names: the tools were written for one project, so its code was called as a library.

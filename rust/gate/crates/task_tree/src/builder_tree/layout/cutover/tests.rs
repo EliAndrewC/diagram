@@ -109,7 +109,7 @@ pub(super) fn state(root: &Path, clone: &Path) {
     put(&c, "glyph-clock.json", "{}\n");
     put(&c, "tooling-state.git/HEAD", "ref: refs/heads/sess\n");
     std::os::unix::fs::symlink("HEAD", c.join("tooling-state.git/LINK")).unwrap();
-    put(&c, "claims-searched.json", "{\"k\":1}\n");
+    put(&c, "shop-searched.json", "{\"k\":1}\n");
     put(&c, "layout-pause", "2026-11-26T10:00:00Z\n");
     // a cache and a dead log: not moved
     put(&c, "l7r-cache/x", "cached\n");
@@ -181,6 +181,7 @@ pub(super) fn read_only(p: &Path) -> bool {
 
 #[test]
 fn every_ground_of_d7_not_standing_is_named_and_the_move_writes_nothing() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("cutover-grounds");
     dir.real_locks();
     let clone = today(&root, &dir);
@@ -246,6 +247,7 @@ fn every_ground_of_d7_not_standing_is_named_and_the_move_writes_nothing() {
 
 #[test]
 fn from_the_main_checkout_and_after_the_cutover_the_move_is_refused() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("cutover-where");
     let clone = today(&root, &dir);
     let here = layout(&root, &dir, "check", "cutover");
@@ -293,10 +295,10 @@ fn the_state_moved_by_its_rules(m: &Path, c: &Path) {
     );
     assert_eq!(read(&m.join("layout-pause")), "2026-11-26T10:00:00Z\n");
     assert_eq!(
-        read(&m.join("worktrees/coordinator/claims-searched.json")),
+        read(&m.join("worktrees/coordinator/shop-searched.json")),
         "{\"k\":1}\n"
     );
-    assert!(!m.join("claims-searched.json").exists());
+    assert!(!m.join("shop-searched.json").exists());
     assert!(read_only(&c.join("arbiter-owed.json.moved-463")));
 }
 
@@ -324,6 +326,7 @@ fn the_registry_reserves_three_and_the_layout_reads(root: &Path, m: &Path) {
 
 #[test]
 fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("cutover-move");
     let e = env(&dir);
     let clone = today(&root, &dir);
@@ -437,6 +440,7 @@ fn the_cutover_carries_fr_007_s_four_places_and_switches_the_layout() {
 
 #[test]
 fn a_move_stopped_part_way_names_the_restore_and_a_second_run_finishes_it() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("cutover-stop");
     let clone = today(&root, &dir);
     state(&root, &clone);
@@ -475,6 +479,7 @@ fn a_move_stopped_part_way_names_the_restore_and_a_second_run_finishes_it() {
 
 #[test]
 fn a_fetch_git_refuses_stops_the_move_before_anything_is_moved() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("cutover-fetch");
     let clone = today(&root, &dir);
     // a ref of the checkout where the carried refs need a directory: the fetch fails (no ref of the same name, so no ground), nothing
@@ -494,6 +499,7 @@ fn a_fetch_git_refuses_stops_the_move_before_anything_is_moved() {
 // `io`, which this reaches); and the checkout's registry with no entry for the correctness tier's tree is given one, reserved.
 #[test]
 fn a_marker_it_cannot_write_fails_the_move_naming_it() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("cutover-marker");
     let clone = today(&root, &dir);
     let (c, m) = (clone.join(".git"), root.join(".git"));
@@ -515,6 +521,7 @@ fn a_marker_it_cannot_write_fails_the_move_naming_it() {
 
 #[test]
 fn the_read_back_names_a_file_or_a_ref_that_does_not_read_back_equal() {
+    l7r_project::testkit::shop();
     let d = Path::new("/w/l7r-events/e.jsonl");
     assert_eq!(super::checked(d, b"a\n", b"a\n"), Ok(()));
     let said = super::checked(d, b"a\n", b"a\nb\n").unwrap_err();
@@ -537,6 +544,7 @@ fn the_read_back_names_a_file_or_a_ref_that_does_not_read_back_equal() {
 
 #[test]
 fn an_unreadable_clone_a_dirty_coordinator_and_a_kept_pages_ref_are_named() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("cutover-grounds-2");
     let clone = today(&root, &dir);
     // the clone's index unreadable, so git status fails; an untracked path in the coordinator's tree; a pages clone whose ref the
@@ -580,6 +588,7 @@ fn an_unreadable_clone_a_dirty_coordinator_and_a_kept_pages_ref_are_named() {
 
 #[test]
 fn a_coordinator_checkout_git_refuses_stops_the_move_before_the_registry() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("cutover-checkout");
     let clone = today(&root, &dir);
     // the coordinator's index locked: its status still reads clean, its checkout cannot write
@@ -595,6 +604,7 @@ fn a_coordinator_checkout_git_refuses_stops_the_move_before_the_registry() {
 
 #[test]
 fn a_pages_clone_git_cannot_fetch_from_stops_the_move_before_the_registry() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("cutover-pages");
     let clone = today(&root, &dir);
     // a pages clone that is no repository: it stands (its `.git` is there), its HEAD cannot be fetched
@@ -613,6 +623,7 @@ fn a_pages_clone_git_cannot_fetch_from_stops_the_move_before_the_registry() {
 
 #[test]
 fn a_rename_or_a_read_only_pass_that_fails_names_its_path() {
+    l7r_project::testkit::shop();
     let (dir, _root) = world("cutover-io");
     let gone = dir.join("gone");
     let err = super::aside(&gone, ".moved-463").unwrap_err();
@@ -627,6 +638,7 @@ fn a_rename_or_a_read_only_pass_that_fails_names_its_path() {
 // leaves the rows already there as they stand, so each is counted once.
 #[test]
 fn a_merge_writes_nothing_where_its_old_copy_s_name_is_taken_and_counts_a_row_once_on_a_re_run() {
+    l7r_project::testkit::shop();
     let (dir, _root) = world("cutover-merge");
     let (src, dst) = (dir.join("clone/l7r-said"), dir.join("checkout/l7r-said"));
     put(&src, "s.jsonl", "{\"c\":1}\n");
@@ -652,6 +664,7 @@ fn a_merge_writes_nothing_where_its_old_copy_s_name_is_taken_and_counts_a_row_on
 // are not named.
 #[test]
 fn an_entry_of_the_clone_s_git_directory_in_no_class_and_written_since_the_inventory_is_named() {
+    l7r_project::testkit::shop();
     let (dir, root) = world("cutover-unclassed");
     let clone = today(&root, &dir);
     state(&root, &clone);
@@ -714,6 +727,7 @@ fn an_entry_of_the_clone_s_git_directory_in_no_class_and_written_since_the_inven
 
 #[test]
 fn the_settled_costs_merge_copies_into_an_absent_file_adds_nothing_twice_and_names_a_non_object() {
+    l7r_project::testkit::shop();
     let (dir, _root) = world("cutover-settle-in");
     let (src, dst) = (
         dir.join("c/ledger-settled.json"),
@@ -734,6 +748,7 @@ fn the_settled_costs_merge_copies_into_an_absent_file_adds_nothing_twice_and_nam
 // coordinator's own git directory, the rest into the checkout's common one - never by a rule spelled beside it.
 #[test]
 fn every_moved_in_entry_s_home_is_home_of_s_answer() {
+    l7r_project::testkit::shop();
     let dir = l7r_os::tempdir::TempDir::new("cutover-home");
     let root = std::fs::canonicalize(dir.path()).unwrap();
     let dest = root.join("diagram/.git");

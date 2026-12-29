@@ -299,38 +299,13 @@ fn a_part_b_stamped_after_the_clock_is_refused() {
     assert!(why(&dir, &root, "T01").contains("stamped after the clock"));
 }
 
-#[test]
-fn part_a_holds_the_constant_the_arithmetic_and_the_before_any_fix_items() {
-    let text = std::fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../../docs/process/approach-checklist.md"),
-    )
-    .unwrap();
-    let items = part_items(&text, "A");
-    assert_eq!(items, (1..13).collect::<Vec<u32>>());
-    // item 12, what a reader of the map would see differently before any fix (`docs/process/feature-work/part-2.md`)
-    assert!(
-        text.contains("**Before moving a constant.**")
-            && text.contains("**Before fitting things into room.**")
-            && text.contains("**Before any fix.**")
-    );
-    let old: String = (1..10).map(|n| format!("{n}. **x.** answered\n")).collect();
-    assert_eq!(unanswered(&old, &items), [10, 11, 12]);
-    assert_eq!(split_items(&text, "A"), ((1..12).collect(), vec![12]));
-}
-
-// Item 12, asked where written: a section without its line passes, and one that writes its line answers it - on the real checklist, so its
-// marker is read where the gate reads it.
+// Item 12, asked where written: a section without its line passes, and one that writes its line answers it - on a checklist
+// of the form that the project with one has, whose own page that project tests.
 // Asserts TASK_APPROACH_ANSWERED.asked_where_written.
 #[test]
 fn item_12_is_owed_only_by_a_section_that_writes_it() {
     let (root, dir) = feature();
-    let real = std::fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../../../docs/process/approach-checklist.md"),
-    )
-    .unwrap();
-    std::fs::write(root.join("docs/process/approach-checklist.md"), &real).unwrap();
+    std::fs::write(root.join(super::MAP), twelve_items()).unwrap();
     let eleven: String = (1..12).map(|n| format!("{n}. **x.** answered\n")).collect();
     let section = |t: &str, twelve: &str| {
         format!("### {t} Approach (checklist part A)\n\n{eleven}{twelve}\n")
@@ -802,10 +777,7 @@ fn a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused() {
 #[test]
 fn a_tooling_task_is_asked_four_items_and_no_part_b() {
     let (root, dir) = feature();
-    let list = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../../docs/process/approach-checklist.md");
-    let real = std::fs::read_to_string(list).unwrap();
-    std::fs::write(root.join("docs/process/approach-checklist.md"), &real).unwrap();
+    std::fs::write(root.join(super::MAP), twelve_items()).unwrap();
     let tooling = real_tooling();
     std::fs::write(root.join(super::TOOLING), &tooling).unwrap();
     let tasks = "- [ ] T01 [kind: local/tooling] a\n- [ ] T02 [kind: local/map] b\n- [ ] T03 c\n";
@@ -897,6 +869,15 @@ fn a_tooling_task_owes_every_item_of_its_page_and_its_stub_writes_them() {
     );
     let stub = crate::plan::template::section_for("- [ ] T07 [kind: mechanism/tooling] a check");
     assert_eq!(super::numbers(&stub), part_items(&real_tooling(), "A"));
+}
+
+// A checklist of the form that page has: eleven items of part A, a twelfth asked where written, and a part B.
+fn twelve_items() -> String {
+    let items: String = (1..12)
+        .map(|n| format!("{n}. **Item {n}.** Asked.\n"))
+        .collect();
+    let last = "12. **Before any fix.** (asked where written) What is wrong?\n";
+    format!("# List\n\n## A. At task start (the Approach block)\n\n{items}{last}\n## B. Repeated failure to achieve a goal\n\n1. **What refuses?** x\n")
 }
 
 // The tooling checklist as this tree holds it.

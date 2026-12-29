@@ -528,7 +528,7 @@ pub(super) fn cli(
             settled = format!("{settled}, {}", ask.of);
         }
     }
-    let also = super::questions::also(&shows, &settled, &text);
+    let also = super::questions::also(&root, &shows, &settled, &text);
     let said = Said {
         title,
         tags,

@@ -326,7 +326,7 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
     let (_dir, root) = quick_repo("task-add-perf");
     task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     put(&root, "specs/open/features/9001-x/plan.md", "");
-    std::fs::remove_file(root.join("docs/process/question-lists/aim.md")).unwrap();
+    std::fs::write(root.join("docs/process/question-lists/aim.md"), [0xff]).unwrap();
     landed(&root);
     let gate = "[benefit: 1 min/day, GUESS] a faster gate";
     let unread = cli(&words(&["9001", "--performance"]), &root, gate);

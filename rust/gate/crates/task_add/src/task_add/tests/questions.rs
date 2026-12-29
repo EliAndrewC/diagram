@@ -175,7 +175,7 @@ fn a_sort_not_said_or_not_known_is_refused_with_the_sorts() {
     ] {
         refused(&root, &[], "t", &all, told);
     }
-    std::fs::remove_file(root.join("docs/process/question-lists/hooks.md")).unwrap();
+    std::fs::write(root.join("docs/process/question-lists/hooks.md"), [0xff]).unwrap();
     refused(
         &root,
         &[],

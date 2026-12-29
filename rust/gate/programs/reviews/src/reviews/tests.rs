@@ -81,13 +81,3 @@ fn a_verb_the_project_lists_is_its_program_s_to_answer() {
     let held_3 = broken.code == 2 && broken.stderr.contains("cannot be read");
     assert!(held_3, "{broken:?}");
 }
-
-// Catches one of this project's own reviews gone from its list, which every caller asks by `l7r-gate reviews <verb>`.
-// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
-#[test]
-fn this_project_s_reviews_are_listed() {
-    let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let usage = the_projects(&top, None, &[]).stderr;
-    let held = usage.ends_with("|owed|deferred|discharge|prereq|snapshot|agent-sync ...\n");
-    assert!(held, "{usage}");
-}

@@ -7,7 +7,7 @@ mod tree;
 
 const MESSAGES: &str = ".tooling/logs/guard-messages.tsv";
 const VARIANTS: &str = "research/assets/glossary-variants.txt";
-const GLOSSARY: &str = "map-data/interactive/assets/glossary.json";
+const GLOSSARY: &str = "ledgers/interactive/assets/glossary.json";
 const LOCK: &str = "rust/Cargo.lock";
 
 fn done(path: &str, sides: [&str; 3]) -> Result<String, String> {
@@ -25,9 +25,10 @@ fn words(w: &[&str]) -> Vec<String> {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn a_file_is_of_its_kind_and_no_other_is_merged_by_key() {
+    l7r_project::testkit::shop();
     assert_eq!(kind(MESSAGES), Some(Kind::Rows { heading: true }));
     assert_eq!(kind("specs/task-map.tsv/notes.md"), None);
-    let glossary = "map-data/interactive/assets/glossary.json";
+    let glossary = "ledgers/interactive/assets/glossary.json";
     assert_eq!(kind(glossary), Some(Kind::Object));
     assert_eq!(merged("task-map.tsv", ["", "", ""]), None);
 }
@@ -37,6 +38,7 @@ fn a_file_is_of_its_kind_and_no_other_is_merged_by_key() {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn the_claims_files_go_by_the_claims_own_rules() {
+    l7r_project::testkit::shop();
     let row = |day: &str| format!("{{\n \"k\": {{\n  \"date\": \"{day}\"\n }}\n}}\n");
     // and the two files the project names of its own
     let own = |key| l7r_project::here().file(key).unwrap();
@@ -88,6 +90,7 @@ fn a_tables_rows_are_each_the_side_that_changed_it() {
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn an_objects_records_are_merged_and_one_both_changed_stops() {
+    l7r_project::testkit::shop();
     let sides = [
         "{}",
         "{\"b\": {\"def\": \"B\"}}",

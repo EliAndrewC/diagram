@@ -18,9 +18,11 @@ pub fn dir() -> Option<&'static str> {
 // path from a tree's top is it or lies in it. Each path is kept for as long as the process runs, so ask for fixed ones alone.
 #[must_use]
 pub fn path(rest: &'static str) -> &'static str {
-    static KEPT: Mutex<BTreeMap<&str, &str>> = Mutex::new(BTreeMap::new());
-    let made = || &*format!("{}/{rest}", dir().unwrap_or_default()).leak();
-    *KEPT.lock().unwrap().entry(rest).or_insert_with(made)
+    static KEPT: Mutex<BTreeMap<(&str, &str), &str>> = Mutex::new(BTreeMap::new());
+    let dir = dir().unwrap_or_default();
+    let made = || &*format!("{dir}/{rest}").leak();
+    let mut kept = KEPT.lock().unwrap();
+    kept.entry((dir, rest)).or_insert_with(made)
 }
 
 // The folder's name today and before.

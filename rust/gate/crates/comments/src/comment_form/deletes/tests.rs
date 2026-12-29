@@ -278,6 +278,7 @@ fn a_move_that_changes_a_file_leaves_the_folders_or_is_still_named_stops() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn the_research_record_written_or_changed_is_a_document() {
+    l7r_project::testkit::shop();
     let root = repo("deletes-record");
     let [page, table] = ["research/questions/0001-a.html", "research/contents.json"];
     put(&root, page, "<p>a</p>\n");
@@ -290,7 +291,7 @@ fn the_research_record_written_or_changed_is_a_document() {
         "research/questions/0002-b.html",
         "research/questions/0002-b.notes.html",
         "research/source-attempts.jsonl",
-        "map-data/interactive/assets/glossary/1-oban.json",
+        &format!("{}1-oban.json", super::super::only::terms()),
     ];
     for path in new {
         put(&root, path, "new\n");
@@ -313,7 +314,7 @@ fn the_research_record_written_or_changed_is_a_document() {
 
     let not = [
         "research/assets/a.js",
-        "map-data/interactive/assets/choices.json",
+        "ledgers/interactive/assets/choices.json",
     ];
     let not = not.map(str::to_owned);
     for path in &not {

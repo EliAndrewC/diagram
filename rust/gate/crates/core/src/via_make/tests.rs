@@ -220,14 +220,20 @@ fn each_operation_names_a_target_that_stands() {
         .unwrap()
         .map(|f| std::fs::read_to_string(f.unwrap().path()).unwrap())
         .collect();
+    // a project's own programs answer these, and its repository holds their recipes
+    let elsewhere = l7r_project::testkit::elsewhere("verbs");
     for (words, target) in OPERATIONS.iter().copied() {
         let verb = words.split(' ').next().unwrap();
+        let its = elsewhere.iter().any(|v| v == verb);
+        if its && !text.contains(&format!("\n{target}:")) {
+            continue;
+        }
         assert!(text.contains(&format!("\n{target}:")), "{target}");
         let run = ["l7r-gate.sh\" ", "l7r-gate.sh "].iter().any(|g| {
             [" ", "\n"]
                 .iter()
                 .any(|end| text.contains(&format!("{g}{verb}{end}")))
         });
-        assert!(run, "{verb}");
+        assert!(run || its, "{verb}");
     }
 }

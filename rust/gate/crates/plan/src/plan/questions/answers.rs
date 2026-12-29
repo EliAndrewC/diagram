@@ -20,7 +20,7 @@ use l7r_records::features::task_view;
 
 use super::super::{once, sections::re};
 use super::{
-    every, has, headed, titled, AFTER, AIM, ANSWER, BOTH, CHANGE, CHANGED, COST, FIELD, LATER,
+    has, headed, titled, AFTER, AIM, ANSWER, BOTH, CHANGE, CHANGED, COST, FIELD, LATER, LISTS,
     MEASUREMENT, NOT_BEGUN, NOT_SAID, PROMPT, RULES, SPEED, TRIAL,
 };
 
@@ -440,7 +440,7 @@ fn unanswered(
     whys.retain(|w| !w.is_empty());
     let header = filed_with(dir, task);
     let in_own = read(own);
-    for list in every().filter(|l| within(l.of)) {
+    for list in std::iter::once(&AIM).chain(LISTS).filter(|l| within(l.of)) {
         let owed = has(&header, list.of) || in_own.iter().any(|b| b.of == list.of);
         let there = here.iter().any(|b| b.of.eq_ignore_ascii_case(list.of));
         // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first

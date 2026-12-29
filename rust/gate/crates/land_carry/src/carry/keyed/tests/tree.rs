@@ -217,9 +217,6 @@ fn gitattributes_names_the_driver_of_each_keyed_file() {
         .filter(|l| !l.ends_with(": merge: keyed"))
         .collect();
     assert_eq!(other, Vec::<&str>::new());
-    let seeds = "rust/phases/known-seeds.txt";
-    let said = git(&root(), &["check-attr", "merge", "--", seeds]);
-    assert!(said.ends_with(": merge: union"), "{said}");
 }
 
 // Catches a rule that writes a file otherwise than its writer does, which every merge would then leave stale.

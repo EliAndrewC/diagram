@@ -305,6 +305,7 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
 // the project the process works in.
 #[test]
 fn the_shared_sheet_stands_where_the_trees_stand_in_either_shape() {
+    l7r_project::testkit::shop();
     let name = l7r_project::here().file("shared-sheet").unwrap();
     let dir = TempDir::new("layout-sheet");
     let root = std::fs::canonicalize(dir.path()).unwrap();
@@ -333,9 +334,12 @@ fn the_shared_sheet_stands_where_the_trees_stand_in_either_shape() {
         let (got, want) = (shared_sheet(at), checkout.join(".worktrees").join(name));
         assert_eq!(got, Some(want), "{at:?}");
     }
-    // no repository above: this project's
+}
+
+// Catches the sheet of a path in no repository read anywhere but at the project the process works in, one with no sheet too.
+#[test]
+fn a_path_in_no_repository_has_the_project_s_own_sheet() {
     let own = shared_sheet(Path::new(env!("CARGO_MANIFEST_DIR")));
-    assert!(own.as_ref().is_some_and(|p| p.ends_with(name)), "{own:?}");
     assert_eq!(shared_sheet(Path::new("/no/such/tree")), own);
 }
 

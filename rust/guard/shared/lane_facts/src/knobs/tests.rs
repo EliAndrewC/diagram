@@ -20,6 +20,12 @@ fn built_in(name: &str) -> Knob {
     super::knob(Path::new("/nowhere"), name).unwrap()
 }
 
+// Is the setting `name` one of a project's own, whose list holds its row and the tools' repository none?
+fn its(name: &str) -> bool {
+    let all = l7r_project::testkit::elsewhere("knobs");
+    all.iter().any(|n| n == name)
+}
+
 // The tracked list of this crate's own tree.
 fn tracked() -> Value {
     let file = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -188,7 +194,9 @@ fn the_tracked_list_reads_whole_and_the_built_in_rows_are_its_own() {
     for name in knobs.names() {
         let k = knobs.knob(name).unwrap();
         assert_eq!(k.takes(&k.default), Ok(()));
-        assert!(!k.sets.is_empty(), "{name} says nothing of what it sets");
+        let projects = its(&name) && file.get(&name).is_none();
+        let held = !k.sets.is_empty() || projects;
+        assert!(held, "{name} says nothing of what it sets");
     }
     // the review tier staged-to-develop says the task that made it one
     assert!(file[REVIEW_TIER]["sets"]
@@ -197,6 +205,9 @@ fn the_tracked_list_reads_whole_and_the_built_in_rows_are_its_own() {
         .contains("483 T55"));
     let built: Value = serde_json::from_str(BUILT_IN).unwrap();
     for (name, row) in built.as_object().unwrap() {
+        if its(&name) && file.get(name).is_none() {
+            continue;
+        }
         for part in ["takes", "default"] {
             assert_eq!(row[part], file[name][part], "{name}'s {part}");
         }
@@ -404,6 +415,10 @@ fn misplaced(tree: &Path) -> Vec<String> {
     for name in knobs.names() {
         let k = knobs.knob(name).unwrap();
         let page = tree.join(SHEETS).join(format!("{name}.md")).exists();
+        // a setting of a project's own, which this tree's list leaves to it
+        if its(&name) && k.sets.is_empty() {
+            continue;
+        }
         match k.place {
             None => out.push(format!("{name}: {}", k.placed())),
             Some(Place::Sheet(shared)) => {

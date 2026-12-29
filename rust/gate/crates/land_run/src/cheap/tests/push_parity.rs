@@ -141,28 +141,6 @@ fn a_tree_whose_commits_or_record_cannot_be_read_is_not_passed() {
     }
 }
 
-// The two ids of a record's row, as `^ +[0-9a-f]{40} [0-9a-f]{40}$` reads it.
-fn ids(line: &str) -> Option<(&str, &str)> {
-    let (old, new) = line.strip_prefix(' ')?.trim_start().split_once(' ')?;
-    let id = |s: &str| s.len() == 40 && s.bytes().all(|b| b"0123456789abcdef".contains(&b));
-    (id(old) && id(new)).then_some((old, new))
-}
-
-// The record both copies read stands where they look for it, in the form they read: moved or reformatted, they would pass every tree.
-// Asserts UNRELATED_HISTORY_REFUSED.unrelated_tree_refused.
-#[test]
-fn the_record_of_main_s_rewrite_is_where_the_question_reads_it() {
-    let at =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.tooling/logs/history-rewrite-301");
-    let mut replaced = 0;
-    for part in std::fs::read_dir(at).unwrap() {
-        let text = std::fs::read_to_string(part.unwrap().path()).unwrap();
-        let rows = text.lines().filter_map(ids);
-        replaced += rows.filter(|(old, new)| old != new).count();
-    }
-    assert_eq!(replaced, 3204);
-}
-
 // The push's in-progress rule over every touched spec directory: another feature the delta touches with a task in progress
 // refuses the push. It is asked with none of the landing's tasks (here T1), which the push's environment names for the landed
 // feature alone, so feature 449's landing of T5 would leave 450's started T5 holding. A status line that closes the feature holds

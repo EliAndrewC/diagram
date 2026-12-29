@@ -667,6 +667,7 @@ fn the_guards_own_sources_are_held_and_granted_but_not_their_tests() {
 // user's own hooks) is held.
 #[test]
 fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
+    l7r_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.scratch_free.
     let d = world("scratch");
     let place = l7r_os::tempdir::TempDir::new("guard-gf-scratch-place");
@@ -688,7 +689,7 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
         p(&d, "Makefile"),
         p(&s, "link/Makefile"),
         "/Makefile".to_owned(),
-        "/rust/gate/crates/trials/work-budget.json".to_owned(),
+        "/rust/shop/budgets.json".to_owned(),
         format!("{home}/.claude/settings.json"),
         "/r/scripts/hooks/a-hooks.sh".to_owned(),
     ];
@@ -904,6 +905,7 @@ fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
 // never refused the permit its refusal names. The work budgets stay ungranted: their writers are the budget targets.
 #[test]
 fn every_file_the_hook_holds_is_granted_and_told_on_a_read() {
+    l7r_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.files_held.
     // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
     // Asserts GUARD_EDIT_STATES_REASON.told_on_read.
@@ -920,7 +922,7 @@ fn every_file_the_hook_holds_is_granted_and_told_on_a_read() {
         assert!(super::grantable(held), "{held} is granted");
         assert!(read_context(held).is_some(), "{held} is told on a Read");
     }
-    let budget = "/r/rust/gate/crates/trials/work-budget.json";
+    let budget = "/r/rust/shop/budgets.json";
     assert!(super::named(budget) && !super::grantable(budget));
     assert_eq!(read_context(budget), None);
     for gone in [

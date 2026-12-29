@@ -171,6 +171,7 @@ fn a_line_the_caller_keeps_stays() {
 
 #[test]
 fn a_record_is_no_kind() {
+    l7r_project::testkit::shop();
     for path in [
         ".tooling/logs/a.md",
         "docs/process/X/history.md",
@@ -200,8 +201,8 @@ fn a_record_is_no_kind() {
         ("scripts/a.py", code("#", Reader::Code)),
         (".settings/a.json", code("#", Reader::Code)),
         (".settings/a.json", code("#", Reader::Code)),
-        ("map-data/buildings/types.json", code("#", Reader::Human)),
-        ("map-data/buildings/types.json", code("#", Reader::Human)),
+        ("ledgers/buildings/types.json", code("#", Reader::Human)),
+        ("ledgers/buildings/types.json", code("#", Reader::Human)),
     ] {
         assert_eq!(kind(path), want, "{path}");
     }

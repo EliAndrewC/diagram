@@ -72,7 +72,9 @@ static RECORD: LazyLock<Regex> = LazyLock::new(|| {
 // not foreseen here is judged and not passed over.
 #[must_use]
 pub fn shapes_process(path: &str) -> bool {
-    checklist::lands_code(path) || !RECORD.is_match(path).unwrap_or(false)
+    // the project's log of its attempts is a record wherever its names place it
+    let record = checklist::attempts_log(path) || RECORD.is_match(path).unwrap_or(false);
+    checklist::lands_code(path) || !record
 }
 
 // Is `line`'s work, with `section` and the files `changed`, a change of our process, as far as its own words and files show?

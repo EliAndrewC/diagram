@@ -6,7 +6,6 @@ use std::fmt::Write as _;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::sync::LazyLock;
 
 use l7r_base::sha256;
 use serde_json::json;
@@ -31,7 +30,7 @@ use crate::codeid::{self, stated, Cache};
 // - A frozen map's `.json` counts as a live map's does, so that freezing a map does not change the route an edit of it takes.
 //
 // `tests/` is left out on purpose: it holds what exercises the engine, and none of the engine.
-pub(crate) static ENGINE_DIRS: LazyLock<[Engine; 4]> = LazyLock::new(|| {
+pub(crate) static ENGINE_DIRS: l7r_project::Kept<[Engine; 4]> = l7r_project::Kept::new(|| {
     [
         (l7r_text::data_dir::path(""), &["/buildings/types.json"]),
         ("rust/", &[".rs", "Cargo.toml", "Cargo.lock"]),
@@ -261,6 +260,14 @@ fn key_from_ids(
     Ok(sha256::hex(rows.join("\n").as_bytes()))
 }
 
+// The directories of `dirs`, sorted, but for that of a project with no data folder, which git refuses as a path outside the repository.
+fn prefixes<'a>(dirs: &[Engine]) -> Vec<&'a str> {
+    let mut all: Vec<&str> = dirs.iter().map(|(p, _)| *p).collect();
+    all.retain(|p| *p != "/");
+    all.sort_unstable();
+    all
+}
+
 // The engine key of a tree or commit: a hash over the content ids of its engine paths, taken without a checkout. Only the engine
 // directories are listed, because the whole repository is tens of thousands of entries and the cohort log keys dozens of commits a push.
 //
@@ -268,10 +275,8 @@ fn key_from_ids(
 //
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn engine_key(root: &Path, tree: &str) -> Result<String, String> {
-    let mut prefixes: Vec<&str> = ENGINE_DIRS.iter().map(|(p, _)| *p).collect();
-    prefixes.sort_unstable();
     let mut args = vec!["ls-tree", "-r", tree, "--"];
-    args.extend(prefixes);
+    args.extend(prefixes(&*ENGINE_DIRS));
     let listed = git(root, &args)?;
     let entries: Vec<(String, String)> = listed
         .lines()

@@ -26,6 +26,8 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+# the made-up project (`testkit::shop`) the tests work for
+l7r_project = { path = "../../../guard/shared/project" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 l7r_held_git = { path = "../../../guard/shared/held_git" }
 

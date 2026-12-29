@@ -3,79 +3,87 @@
 use super::*;
 use crate::guards::guard_file_hooks::{main_checkout, permitted, scratch};
 use crate::guards::readme_hooks::{through_dir, through_git, Sought};
+use l7r_project::Kept;
 use l7r_tree_walk::tree::written::conflict_side;
 
 // The patterns over the text, for what the shell walk cannot see (a write inside `find -exec`) or cannot place. A name ends at a space,
 // the end or a separator, so `do sed -i s/a/b/ Makefile; done` is caught too. Each is searched only in a text holding the word every
-// match of it holds (`Lazy`), since a guard file's name can start anywhere: on a long text a search costs milliseconds.
-static SHELL_WRITES: [Lazy; 3] = [
-    Lazy::new(
-        |t| t.contains('>'),
-        || {
-            re(&format!(
-                r"(?<![-\w])>>?\s*[\w./-]*{g}(?:[\s;&|)]|$)",
-                g = *GUARD_FILE
-            ))
-        },
-    ),
-    Lazy::new(
-        |t| t.contains("sed"),
-        // to the end of its own line, or of the lines a `\` joins to it: the next line is another command's, which may only read the file
-        || {
-            re(&format!(
-                r"sed\s+-i\b(?:\\\n|[^;|&\n])*?{g}(?:[\s;&|)]|$)",
-                g = *GUARD_FILE
-            ))
-        },
-    ),
-    Lazy::new(
-        |t| t.contains("tee"),
-        || {
-            re(&format!(
-                r"tee\s+(?:-a\s+)?[\w./-]*{g}(?:[\s;&|)]|$)",
-                g = *GUARD_FILE
-            ))
-        },
-    ),
-];
-pub(super) static PY_WRITES: [Lazy; 2] = [
-    Lazy::new(
-        |t| t.contains(".write_text"),
-        || {
-            re(&format!(
-                r#"{g}["']\s*\)?\s*\)?\s*\.write_text"#,
-                g = *GUARD_FILE
-            ))
-        },
-    ),
-    Lazy::new(
-        |t| t.contains("open("),
-        || {
-            re(&format!(
-                r#"open\(\s*["'][^"']*{g}["']\s*,\s*(?:mode\s*=\s*)?["'][wax]"#,
-                g = *GUARD_FILE
-            ))
-        },
-    ),
-];
+// match of it holds (`Lazy`), since a guard file's name can start anywhere: on a long text a search costs milliseconds. `Kept`: they are made
+// of the folders the project names.
+static SHELL_WRITES: Kept<[Lazy; 3]> = Kept::new(|| {
+    [
+        Lazy::new(
+            |t| t.contains('>'),
+            || {
+                re(&format!(
+                    r"(?<![-\w])>>?\s*[\w./-]*{g}(?:[\s;&|)]|$)",
+                    g = *GUARD_FILE
+                ))
+            },
+        ),
+        Lazy::new(
+            |t| t.contains("sed"),
+            // to the end of its own line, or of the lines a `\` joins to it: the next line is another command's, which may only read the file
+            || {
+                re(&format!(
+                    r"sed\s+-i\b(?:\\\n|[^;|&\n])*?{g}(?:[\s;&|)]|$)",
+                    g = *GUARD_FILE
+                ))
+            },
+        ),
+        Lazy::new(
+            |t| t.contains("tee"),
+            || {
+                re(&format!(
+                    r"tee\s+(?:-a\s+)?[\w./-]*{g}(?:[\s;&|)]|$)",
+                    g = *GUARD_FILE
+                ))
+            },
+        ),
+    ]
+});
+pub(super) static PY_WRITES: Kept<[Lazy; 2]> = Kept::new(|| {
+    [
+        Lazy::new(
+            |t| t.contains(".write_text"),
+            || {
+                re(&format!(
+                    r#"{g}["']\s*\)?\s*\)?\s*\.write_text"#,
+                    g = *GUARD_FILE
+                ))
+            },
+        ),
+        Lazy::new(
+            |t| t.contains("open("),
+            || {
+                re(&format!(
+                    r#"open\(\s*["'][^"']*{g}["']\s*,\s*(?:mode\s*=\s*)?["'][wax]"#,
+                    g = *GUARD_FILE
+                ))
+            },
+        ),
+    ]
+});
 // Whether a text holds one of the two writes `write_via_name` ties a bound name to; without one no binding matters.
 fn writes_a_name(text: &str) -> bool {
     text.contains(".write_text") || text.contains("open(")
 }
-static BINDS: [Lazy; 2] = [
-    Lazy::new(writes_a_name, || {
-        re(&format!(
-            r#"(\w+)\s*=\s*(?:pathlib\.)?Path\(\s*["'][^"']*{g}["']\s*\)"#,
-            g = *GUARD_FILE
-        ))
-    }),
-    Lazy::new(writes_a_name, || {
-        re(&format!(
-            r#"(\w+)\s*=\s*["'][^"']*{g}["']"#,
-            g = *GUARD_FILE
-        ))
-    }),
-];
+static BINDS: Kept<[Lazy; 2]> = Kept::new(|| {
+    [
+        Lazy::new(writes_a_name, || {
+            re(&format!(
+                r#"(\w+)\s*=\s*(?:pathlib\.)?Path\(\s*["'][^"']*{g}["']\s*\)"#,
+                g = *GUARD_FILE
+            ))
+        }),
+        Lazy::new(writes_a_name, || {
+            re(&format!(
+                r#"(\w+)\s*=\s*["'][^"']*{g}["']"#,
+                g = *GUARD_FILE
+            ))
+        }),
+    ]
+});
 
 // Whether a name is bound to a guard file's path and that same name is then written through: the two stand apart in the text, and only
 // the name ties them.

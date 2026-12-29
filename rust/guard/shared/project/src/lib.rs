@@ -22,6 +22,8 @@ pub mod listed;
 // The projects one container holds.
 pub mod projects;
 pub mod settings;
+// A made-up project, for tests.
+pub mod testkit;
 
 // The file, from the tree's top.
 pub const FILE: &str = ".settings/project/names.toml";
@@ -162,8 +164,41 @@ fn places(cwd: Option<PathBuf>, told: [Option<OsString>; 2]) -> Vec<PathBuf> {
     places.filter(|p| p.is_absolute()).collect()
 }
 
+// What is made of the project's names, once a process: a `LazyLock` that a test's made-up project ([`testkit::shop`]) has a value of its own in.
+pub struct Kept<T: 'static> {
+    own: OnceLock<T>,
+    shops: OnceLock<T>,
+    make: fn() -> T,
+}
+
+impl<T> Kept<T> {
+    pub const fn new(make: fn() -> T) -> Self {
+        Self {
+            own: OnceLock::new(),
+            shops: OnceLock::new(),
+            make,
+        }
+    }
+}
+
+impl<T> std::ops::Deref for Kept<T> {
+    type Target = T;
+
+    fn deref(&self) -> &T {
+        let kept = if testkit::open() {
+            &self.shops
+        } else {
+            &self.own
+        };
+        kept.get_or_init(self.make)
+    }
+}
+
 // The names of the project this process works in, read once.
 pub fn here() -> &'static Names {
+    if testkit::open() {
+        return testkit::names();
+    }
     static HERE: OnceLock<Names> = OnceLock::new();
     HERE.get_or_init(|| {
         let told = ["CLAUDE_PROJECT_DIR", "L7R_GATE_TREE"].map(std::env::var_os);

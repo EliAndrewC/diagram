@@ -4,7 +4,6 @@
 // (`rust/gate/crates/land_hand_in/src/hand_in/light.rs`).
 
 use std::path::Path;
-use std::sync::LazyLock;
 
 use l7r_text::builder_pool;
 use l7r_text::names::own;
@@ -99,7 +98,7 @@ fn data(path: &str) -> bool {
 // and whether such a file may lie directly in the folder, its name opening with its number. Code finds these entries by reading the
 // folder, and no crate compiles one in. A table or a frame that code opens by its name is no entry: `research/contents.json` and the map
 // data's `choices.json` lie in none of the folders, `gm-copies.json` and `_front.html` directly in one whose entries lie a folder below.
-static COLLECTIONS: LazyLock<[(&str, bool); 4]> = LazyLock::new(|| {
+static COLLECTIONS: l7r_project::Kept<[(&str, bool); 4]> = l7r_project::Kept::new(|| {
     [
         ("research/archive/", false),
         ("research/sources/", false),
@@ -110,6 +109,12 @@ static COLLECTIONS: LazyLock<[(&str, bool); 4]> = LazyLock::new(|| {
         ),
     ]
 });
+
+// The last of those folders: one term a file, whose entries are no code at all.
+#[must_use]
+pub fn terms() -> &'static str {
+    COLLECTIONS[3].0
+}
 
 // Is `path` a data file that is an entry of one of those folders? Moved from one place there to another with its text unchanged, it is no
 // change of code; gone, it is still a deletion ([`super::deletes::read`]).

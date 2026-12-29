@@ -40,6 +40,9 @@ fn each_listed_form_is_run_and_the_table_is_read_as_it_is_compiled() {
     let run: Vec<String> = every().iter().flat_map(|(_, t)| lists.run_by(t)).collect();
     assert!(run.len() > 100, "{}", run.len());
     let gone: Vec<&String> = lists.forms.iter().filter(|f| !run.contains(f)).collect();
+    let elsewhere = l7r_project::testkit::elsewhere("verbs");
+    let its = |f: &&String| elsewhere.iter().any(|v| f.split(' ').next() == Some(v));
+    let gone: Vec<&String> = gone.into_iter().filter(|f| !its(f)).collect();
     assert_eq!(gone, Vec::<&String>::new());
 }
 

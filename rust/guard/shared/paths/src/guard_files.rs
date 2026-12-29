@@ -2,9 +2,8 @@
 // builder-done` reads it because its commit is no tool call that a hook could hold to a stated reason. It stands in this crate
 // because the gate's crates may not depend on the guard's binary, and a second copy there would drift from this one.
 
-use std::sync::LazyLock;
-
 use fancy_regex::Regex;
+use l7r_project::Kept;
 use l7r_text::regex::Lazy;
 
 fn re(pattern: &str) -> Regex {
@@ -66,6 +65,18 @@ fn projects_own(file: &str) -> bool {
     })
 }
 
+// Whether `file` is the project's table of time budgets, by any path it has had.
+#[must_use]
+pub fn budgets(file: &str) -> bool {
+    budgets_name().is_some_and(|name| l7r_text::settings_dir::is_file(file, name))
+}
+
+// The file name of that table; none for a project that names no table.
+#[must_use]
+pub fn budgets_name() -> Option<&'static str> {
+    l7r_project::here().file("budget-table")?.rsplit('/').next()
+}
+
 // PROCESS: GUARD_EDIT_STATES_REASON.files_held
 // A guard file by its name alone, wherever it stands; that a scratch path is none is `guard_file_hooks::held`'s to add. A path
 // within a tree is asked with a leading `/` (`/Makefile`).
@@ -79,7 +90,8 @@ pub fn named(file: &str) -> bool {
         || file.ends_with("/.settings/project/guards.toml")
         || ["switches.toml", "work-budget.json"]
             .iter()
-            .any(|name| l7r_text::settings_dir::is_file(file, name));
+            .any(|name| l7r_text::settings_dir::is_file(file, name))
+        || budgets(file);
     (guarded && !HELD_SUITE.is_match(file)) || source(file)
 }
 
@@ -98,7 +110,7 @@ const PLACES: &[&str] = &[
 // [`PLACES`], and last the project's own guards, their libraries and its table of time budgets, which its settings name.
 #[must_use]
 pub fn places() -> &'static [&'static str] {
-    static ALL: LazyLock<Vec<&str>> = LazyLock::new(|| {
+    static ALL: Kept<Vec<&str>> = Kept::new(|| {
         let budgets = l7r_project::here().file("budget-table");
         let own = own_folders().chain(budgets);
         PLACES.iter().copied().chain(own).collect()
@@ -127,7 +139,7 @@ const MODULE_DIRS: &[&str] = &[
 // all read this one list.
 #[must_use]
 pub fn module_dirs() -> &'static [String] {
-    static ALL: LazyLock<Vec<String>> = LazyLock::new(|| {
+    static ALL: Kept<Vec<String>> = Kept::new(|| {
         let own = own_folder().map(|own| format!("{own}/src/guards/"));
         let tools = MODULE_DIRS.iter().map(|dir| (*dir).to_owned());
         tools.chain(own).collect()

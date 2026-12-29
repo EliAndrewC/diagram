@@ -87,19 +87,6 @@ fn an_older_tree_is_asked_as_its_checkout_has_it() {
     assert_eq!(weigh.program().0, at(&shop));
 }
 
-// Catches this repository's own list gone or broken, or a program in it moved with its line left behind.
-// Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
-#[test]
-fn this_project_s_own_commands_are_there() {
-    let top = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let mut all = read(&top, COMMANDS).unwrap();
-    assert!(all.iter().any(|l| l.name == "reviews-owed"));
-    let reviews = read(&top, REVIEWS).unwrap();
-    assert!(reviews.iter().any(|l| l.name == "owed"));
-    all.extend(reviews);
-    assert!(all.iter().all(|l| Path::new(&l.program().0).is_file()));
-}
-
 // Catches a tree from before a line judged with no answer and nothing said, where its checkout or that checkout's coordinator has the line.
 // Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
 #[test]

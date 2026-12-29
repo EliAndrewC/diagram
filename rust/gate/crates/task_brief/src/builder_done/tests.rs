@@ -107,6 +107,7 @@ fn a_guard_file_is_committed_only_with_its_reason_and_the_refusal_prints_the_re_
 
 #[test]
 fn a_guard_file_is_told_by_its_path() {
+    l7r_project::testkit::shop();
     for held in [
         "Makefile",
         "rust/x/Makefile",
@@ -114,7 +115,7 @@ fn a_guard_file_is_told_by_its_path() {
         ".claude/settings.json",
         "tests/rolls.py",
         ".settings/switches.toml",
-        "rust/gate/crates/trials/work-budget.json",
+        "rust/shop/budgets.json",
         "rust/guard/src/guards/a.rs",
         "rust/guard/shared/src/lib.rs",
         "rust/guard/Cargo.toml",

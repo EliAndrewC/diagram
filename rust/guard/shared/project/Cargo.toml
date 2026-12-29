@@ -9,11 +9,11 @@ publish = false
 
 # What the tests read of the tree at run time
 [package.metadata.l7r]
-reads = [".settings/project/", "scripts/gates/"]
+reads = [".settings/project/", "scripts/gates/", ".settings/split/elsewhere.json"]
 readers = [
-  "tests::this_project_s_own_names_are_read_from_its_tree",
-  "listed::tests::this_project_s_own_commands_are_there",
   "projects::tests::this_repository_s_own_list_holds_the_tools",
+  "testkit::tests::the_names_that_stand_elsewhere_are_read_by_kind",
+  "testkit::tests::the_names_that_stand_elsewhere_are_read_by_kind",
 ]
 
 [lib]

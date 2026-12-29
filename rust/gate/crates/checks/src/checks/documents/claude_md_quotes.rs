@@ -5,13 +5,12 @@
 // refusal still sends a session to `CLAUDE.md "Session clones"`. The session would then look for a section that is not there.
 
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 
 use super::{files_in, files_under, re, read, rel};
 
 const QUOTE: &str =
     r#"((?:[\w./-]+/)?CLAUDE\.md)`?[,:]?\s*(?:[-(]\s*)?\\?["']([A-Z][^"'\\\n]{3,80}?)\\?["']"#;
-static NESTED: LazyLock<[&str; 4]> = LazyLock::new(|| {
+static NESTED: l7r_project::Kept<[&str; 4]> = l7r_project::Kept::new(|| {
     [
         "research/CLAUDE.md",
         "tests/CLAUDE.md",

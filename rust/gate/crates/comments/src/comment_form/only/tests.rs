@@ -222,12 +222,12 @@ fn the_paths_that_are_more_than_comments_are_named_in_order() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn research_data_is_an_entry_of_a_folder_of_many() {
+    l7r_project::testkit::shop();
     for path in [
         "research/sources/010-works-cited/10000/1.html",
         "research/archive/00/a.json",
         "research/questions/0001-a.html",
-        "map-data/interactive/assets/glossary/1-oban.json",
-        "map-data/interactive/assets/glossary/1-oban.json",
+        &format!("{}1-oban.json", super::terms()),
     ] {
         assert!(filed(path) && recorded(path), "{path}");
     }
@@ -238,11 +238,11 @@ fn research_data_is_an_entry_of_a_folder_of_many() {
         "research/sources/010-works-cited.html",
         "research/questions/names.json",
         "research/sources/a.py",
-        "map-data/interactive/assets/choices.json",
+        "ledgers/interactive/assets/choices.json",
         ".settings/a.json",
         "rust/gate/a.json",
     ] {
         assert!(!filed(path) && !recorded(path), "{path}");
     }
-    assert!(recorded("research/source-attempts.jsonl"));
+    assert!(recorded("research/shop-attempts.jsonl"));
 }

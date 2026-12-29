@@ -5,11 +5,7 @@ use super::v;
 // The guard files `guard_file_hooks::held` names, each as (path, a directory a session `cd`s into, the name it then writes).
 const HELD: &[(&str, &str, &str)] = &[
     (".settings/switches.toml", ".settings", "switches.toml"),
-    (
-        "rust/gate/crates/trials/work-budget.json",
-        "rust/gate/crates/trials",
-        "work-budget.json",
-    ),
+    ("rust/shop/budgets.json", "rust/shop", "budgets.json"),
     (
         ".settings/project/guards.toml",
         ".settings/project",
@@ -119,6 +115,7 @@ const WRITE_FORMS: &[&str] = &[
 // A guard file written from the shell is refused in every form a session uses, and every miss is listed at once.
 #[test]
 fn every_shell_write_of_a_guard_file_is_refused() {
+    l7r_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.shell_route.
     let verdicts: Vec<(String, String)> = HELD
         .iter()

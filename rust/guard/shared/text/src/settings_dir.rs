@@ -168,6 +168,7 @@ mod tests {
     // Asserts DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it.
     #[test]
     fn a_list_is_known_by_its_home_and_by_both_old_names() {
+        l7r_project::testkit::shop();
         assert!(homes().count() > HOMES.len());
         for (name, home) in homes() {
             let (old, new) = (format!("{OLD}/{name}"), format!("{NEW}/{name}"));

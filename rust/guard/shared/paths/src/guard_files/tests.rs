@@ -6,6 +6,7 @@ use super::{module_dirs, named, places, source};
 
 #[test]
 fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
+    l7r_project::testkit::shop();
     // Asserts GUARD_EDIT_STATES_REASON.files_held.
     for held in [
         "/Makefile",
@@ -14,7 +15,7 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
         "/scripts/hooks/a-hooks.sh",
         "/.claude/settings.json",
         "/tests/rolls.py",
-        "/rust/gate/crates/trials/work-budget.json",
+        "/rust/shop/budgets.json",
         "/.settings/project/guards.toml",
         "/.settings/switches.toml",
         "/.settings/work-budget.json",
@@ -72,6 +73,7 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
 // Catches the project's own guards edited with no reason stated, whichever folder its names give for them.
 #[test]
 fn the_projects_own_guards_are_held_as_the_tools_are() {
+    l7r_project::testkit::shop();
     let own = l7r_project::here().folder("guards").unwrap();
     assert!(places().contains(&own));
     assert_eq!(module_dirs().last().unwrap(), &format!("{own}/src/guards/"));

@@ -756,7 +756,9 @@ fn every_test_target_named_is_a_target_of_the_makefile() {
         .iter()
         .filter(|t| !makefile.lines().any(|l| l.starts_with(&format!("{t}:"))))
         .collect();
-    assert_eq!(missing, Vec::<&&str>::new());
+    let elsewhere = l7r_project::testkit::elsewhere("targets");
+    let its = |t: &&&&str| elsewhere.iter().any(|e| e == **t);
+    assert!(missing.iter().all(|t| its(&t)), "{missing:?}");
 }
 
 // `own-make` is asked of the launcher by `bash`, not through its `#!/usr/bin/env bash` line, which costs time at every call: so a

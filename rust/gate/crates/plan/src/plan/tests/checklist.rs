@@ -152,6 +152,7 @@ fn an_answer_ends_at_an_html_comment() {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn the_attempts_log_a_fetch_writes_is_no_code() {
+    l7r_project::testkit::shop();
     let (root, _dir) = committed(SECTION);
     put(&root, l7r_project::here().file("attempts-log").unwrap());
     let said = run(&root, &["decide", "375", "T01"]);
@@ -161,21 +162,22 @@ fn the_attempts_log_a_fetch_writes_is_no_code() {
     // that path alone: another record a tool reads is code still
     assert!(lands_code("research/not-kept.jsonl"));
     assert!(lands_code(".settings/knobs.json") && lands_code(".settings/CLAUDE.md"));
-    assert!(lands_code("rust/research/source-attempts.jsonl"));
+    let log = l7r_project::here().file("attempts-log").unwrap();
+    assert!(lands_code(&format!("rust/{log}")));
     // the builders' rules are run on wherever they stand; the documents beside them are none
     assert!(lands_code("docs/instructions/builder/common.md"));
     assert!(!lands_code("docs/process/rust-code.md"));
     // a glossary entry is none, in its number folder too
     for term in ["w.json", "20000/20700-w.json"] {
-        assert!(!lands_code(&format!(
-            "map-data/interactive/assets/glossary/{term}"
-        )));
+        let terms = l7r_gate_comments::comment_form::only::terms();
+        assert!(!lands_code(&format!("{terms}{term}")));
     }
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn the_attempts_log_alone_is_no_work_done() {
+    l7r_project::testkit::shop();
     let (root, _dir) = committed("## T01 - a count\n\n- **Approach**: a count.\n");
     let held = l7r_text::builder_pool::Tree {
         tree: root.to_path_buf(),

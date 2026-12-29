@@ -165,6 +165,7 @@ fn a_name_kept_twice_is_one_entry_with_its_last_path() {
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.derived_from_code.
 #[test]
 fn a_suite_that_drives_the_rust_guard_is_keyed_by_its_sources() {
+    l7r_project::testkit::shop();
     let root = tree("rust");
     let t = Tree::at(&root);
     let inputs = t.rust_inputs("rusty-hooks.sh");

@@ -169,7 +169,7 @@ pub fn edit_everything(root: &Path) {
 
 #[cfg(test)]
 mod tests {
-    use super::{before_the_move, edit_everything, move_map_data, record, PAGE, WELL};
+    use super::{commit_all, edit_everything, held_in_memory, put, record};
     use crate::record::repo::{cat_blobs, git_show};
 
     #[test]
@@ -180,28 +180,30 @@ mod tests {
         assert!(std::fs::read_to_string(new).unwrap().contains("New."));
     }
 
-    // A file of the map data's folder is read at a commit from before its move and at one after it, by either name. Catches a base that
+    // A file of the project's data folder is read at a commit from before its move and at one after it, by either name. Catches a base that
     // reads as empty once the folder has moved, so that every pop-up looks new.
     #[test]
-    fn a_map_data_file_is_read_on_both_sides_of_its_move() {
-        let root = record("repo-map-data");
-        let before = before_the_move(&root);
-        let after = move_map_data(&root);
-        let (before, old) = (before.trim(), l7r_text::data_dir::other(WELL).unwrap());
-        let text = git_show(&root, before, WELL).unwrap();
-        assert!(!text.is_empty());
-        for (rev, path) in [(before, old.as_str()), (&after, WELL), (&after, &old)] {
+    fn a_data_file_is_read_on_both_sides_of_its_folder_s_move() {
+        l7r_project::testkit::shop();
+        let root = crate::checks::scratch("repo-ledgers");
+        held_in_memory(&root, &[]);
+        let [now, old, page] = ["ledgers/a.md", "old/ledgers/a.md", "research/b.html"];
+        put(&root, old, "a shelf\n");
+        put(&root, page, "Trade\n");
+        let before = commit_all(&root, "before the move");
+        std::fs::rename(root.join("old/ledgers"), root.join("ledgers")).unwrap();
+        let after = commit_all(&root, "the ledgers moved");
+        for (rev, path) in [(&before, old), (&before, now), (&after, now), (&after, old)] {
             let got = git_show(&root, rev, path);
-            assert_eq!(got.as_ref(), Some(&text), "{rev} {path}");
+            assert_eq!(got.as_deref(), Some("a shelf\n"), "{rev} {path}");
         }
         let asked = [
-            format!("{after}:{WELL}"),
-            format!("{after}:map-data/none.md"),
-            format!("{after}:{PAGE}"),
-            format!("{before}:{WELL}"),
+            format!("{after}:{now}"),
+            format!("{after}:ledgers/none.md"),
+            format!("{after}:{page}"),
+            format!("{before}:{now}"),
         ];
         let read = cat_blobs(&root, &asked);
-        assert_eq!((&read[0], &read[3], read[1].as_str()), (&text, &text, ""));
-        assert!(read[2].contains("Trade"));
+        assert_eq!(read, ["a shelf\n", "", "Trade\n", "a shelf\n"]);
     }
 }

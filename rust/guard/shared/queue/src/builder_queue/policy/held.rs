@@ -30,7 +30,6 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 
 use super::super::{overlap, Entry};
 use super::{boxes, dir_of, Source, Tree, Work};
@@ -39,7 +38,7 @@ use l7r_text::builder_pool::crates_of;
 use l7r_text::measurements;
 
 // The repository's top directories a path in a line starts with.
-static TOPS: LazyLock<[&str; 12]> = LazyLock::new(|| {
+static TOPS: l7r_project::Kept<[&str; 12]> = l7r_project::Kept::new(|| {
     [
         "rust/",
         "scripts/",

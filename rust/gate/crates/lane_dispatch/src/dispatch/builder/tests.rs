@@ -570,11 +570,16 @@ fn a_builder_is_denied_every_agent_but_those_builders_start() {
     ];
     let want = own.map(|a| format!("Agent({a})"));
     assert_eq!(settings, serde_json::json!({"permissions": {"deny": want}}));
-    // each agent let through is one this repository defines, or Claude Code's own
+    // each agent let through is one this repository defines, Claude Code's own, or one that stands in another project's
     let ours = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.claude/agents");
     let gone: Vec<_> = super::STARTS
         .iter()
         .filter(|a| !ours.join(format!("{a}.md")).is_file())
+        .collect();
+    let elsewhere = l7r_project::testkit::elsewhere("agents");
+    let gone: Vec<_> = gone
+        .into_iter()
+        .filter(|a| !elsewhere.iter().any(|e| e == **a))
         .collect();
     assert_eq!(gone, [&"general-purpose"]);
 }

@@ -433,6 +433,7 @@ fn a_method_cites_from_itself_not_its_impl_and_a_placeholder_cites_nothing() {
 // Catches the citations of a project's own tools read by nobody once those stand in a folder of their own.
 #[test]
 fn the_project_s_own_tools_cite_as_the_tooling_does() {
+    l7r_project::testkit::shop();
     let root = world("process-tools");
     let tools = l7r_project::here().list("tools");
     let rel = format!("{}/stock/src/a.rs", tools[0]);

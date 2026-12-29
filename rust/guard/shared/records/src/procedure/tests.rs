@@ -11,6 +11,7 @@ use super::{
 // Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
 #[test]
 fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
+    l7r_project::testkit::shop();
     assert_eq!(
         conversion_records("specs/open/features/9001-x"),
         [
@@ -27,8 +28,8 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
             "docs/process/claims-blocks.json",
             "docs/generated/claims-index.json",
             "docs/generated/claims-pages.json",
-            ".tooling/logs/claims-section-words.jsonl",
-            ".tooling/logs/claims-triage-skips.jsonl",
+            ".tooling/logs/shop-words.jsonl",
+            ".tooling/logs/shop-skips.jsonl",
         ]
     );
     // each listed where the feature stands, and each known as its record there

@@ -22,7 +22,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_gate_comments::comment_form::only::comments_only;
+use l7r_gate_comments::comment_form::only::{comments_only, terms};
 use l7r_gate_core::record::repo::cat_blobs;
 
 use super::questions::measured;
@@ -67,12 +67,12 @@ static NEXT_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s"));
 static ANSWER_END: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(?:\d+\.\s|<!--)"));
 static LEFT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\bnothing (?:is )?left\b|\b[ST]\d+[a-z]?\b"));
-// What lands no code: the specs, the run records, a glossary entry, the documents but the settings a tool reads, and any other prose but
+// What lands no code, beside the entries of [`terms`]: the specs, the run records, the documents but the settings a tool reads, and any other prose but
 // that of `.claude/`, `scripts/` and `docs/instructions/`, which agents run on, and `rust/`'s, which the count behind this exemption took as code. A file of no
 // kind here is code, so one not foreseen owes the review.
 static NO_CODE: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"^(?:specs/|dev/|docs/(?!settings/|instructions/)|map-data/interactive/assets/glossary/(?:\d+/)?[^/]+\.json$|(?!\.claude/|\.settings/|docs/settings/|docs/instructions/|rust/|scripts/).*\.md$)",
+        r"^(?:specs/|dev/|docs/(?!settings/|instructions/)|(?!\.claude/|\.settings/|docs/settings/|docs/instructions/|rust/|scripts/).*\.md$)",
     )
 });
 
@@ -114,7 +114,7 @@ pub fn answered(section: &str) -> bool {
 }
 
 // Is `path` the project's log of its attempts at a source (`attempts-log` of `.settings/project/names.toml`)? A project may have none.
-fn attempts_log(path: &str) -> bool {
+pub(super) fn attempts_log(path: &str) -> bool {
     l7r_project::here().file("attempts-log") == Some(path)
 }
 
@@ -123,7 +123,8 @@ fn attempts_log(path: &str) -> bool {
 // refused its checklist.
 #[must_use]
 pub fn lands_code(path: &str) -> bool {
-    !attempts_log(path) && !NO_CODE.is_match(path).unwrap_or(false)
+    let term = path.strip_prefix(terms()).unwrap_or_default();
+    !attempts_log(path) && !term.ends_with(".json") && !NO_CODE.is_match(path).unwrap_or(false)
 }
 
 // The first of `paths` whose change since commit `from` lands code: its place does ([`lands_code`]) and its text changes more than comments,

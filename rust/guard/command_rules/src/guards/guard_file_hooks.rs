@@ -73,6 +73,7 @@ fn git_out(path: &str, arg: &str) -> String {
 // only writers.
 fn budget(path: &str) -> bool {
     l7r_text::settings_dir::is_file(path, "work-budget.json")
+        || l7r_paths::guard_files::budgets(path)
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour

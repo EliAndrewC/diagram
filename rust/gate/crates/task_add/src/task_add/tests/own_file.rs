@@ -409,19 +409,27 @@ fn a_filing_gets_its_waits_the_hint_and_the_hold() {
 // The sorts of a hook's work, as a refusal lists them.
 pub(super) const HOOK_SORTS: &str = "Hook: new | changed | standing | small change <the numbers of the questions it touches> (docs/process/question-lists/hooks.md)";
 
-// The pages a filing attaches questions from, as this tree holds them.
+// A page of one question, asked of two sorts of work.
+const SMALL_LIST: &str = "# A list\n\n| # | The question | A finding | A claim alone |\n|---|---|---|---|\n| 1 | Is it so? | yes | yes |\n\n# The questions\n\n## 1. Is it so?\n\n- **SETTLED BY**: one look.\n- **DEEPER WHEN**: it is not.\n";
+
+// The pages a filing attaches questions from, as this tree holds them; for the two lists of a project's own work, whose pages the tools'
+// repository has not, a small one.
 pub(super) fn put_lists(root: &Path) {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
         .nth(4)
         .unwrap();
-    for list in l7r_gate_plan::plan::questions::every() {
+    for list in l7r_gate_plan::plan::questions::every(tree) {
         let rel = list.page().to_owned();
         put(
             root,
             &rel,
             &std::fs::read_to_string(tree.join(&rel)).unwrap(),
         );
+    }
+    let own = l7r_gate_plan::plan::questions::LISTS.iter();
+    for list in own.filter(|l| ["Map", "Research"].contains(&l.of)) {
+        put(root, list.page(), SMALL_LIST);
     }
 }
 

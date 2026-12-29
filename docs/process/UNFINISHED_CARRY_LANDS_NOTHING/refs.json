@@ -291,6 +291,7 @@
     "rust/gate/crates/lane_flow/src/flow/tests/prose.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/untested.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/untested.rs",
+    "rust/maps/tasks/src/own_lists.rs",
     "scripts/container/setup-dev-env.sh",
     "scripts/land-tooling.sh",
     "scripts/make/tiers.mk",
@@ -3473,6 +3474,10 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/untested.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
+      "file": "rust/maps/tasks/src/own_lists.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
     },
     {
       "file": "scripts/container/setup-dev-env.sh",

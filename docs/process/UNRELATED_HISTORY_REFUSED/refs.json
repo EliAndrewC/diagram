@@ -52,6 +52,7 @@
     "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
     "rust/gate/crates/land_run/src/parity.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/old_history.rs",
+    "rust/maps/tasks/src/own_lists.rs",
     "scripts/sync-with-main.sh",
     "tests/hooks/sync-with-main-cases.sync.sh"
   ],
@@ -192,6 +193,10 @@
     },
     {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/old_history.rs",
+      "rule": "UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
+    },
+    {
+      "file": "rust/maps/tasks/src/own_lists.rs",
       "rule": "UNRELATED_HISTORY_REFUSED.unrelated_tree_refused"
     },
     {

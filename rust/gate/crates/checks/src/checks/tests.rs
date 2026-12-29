@@ -45,6 +45,7 @@ fn owned(args: &[&str]) -> Vec<String> {
 
 #[test]
 fn each_check_answers_by_name_and_its_run_is_recorded() {
+    l7r_project::testkit::shop();
     let dir = repo("cli");
     assert_eq!(cli(&owned(&["nonsense"]), &dir).code, 2);
     let tree = dir.display().to_string();
