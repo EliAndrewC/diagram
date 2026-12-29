@@ -159,6 +159,27 @@
       }
     },
     {
+      "kind": "looks",
+      "task": "F532.T78",
+      "rule": "ruling_binds",
+      "figures": {
+        "works": {
+          "by_hand": "the session: hand-ins or ticks refused over a plan section's verdict after `make arbiter-nit` was run for its accept, from the builders' reports and the guard log; 1 on 2026-12-29 (F532.T67), above 0 since the landing is a miss",
+          "no_command": "a refusal and the nit run before it stand in two records that no make target joins"
+        },
+        "unbroken": {
+          "by_hand": "the session: plan verdicts that `arbiter-nit` recorded again over a section holding more than its NEW for OLD, from the arbiter.jsonl rulings' `what` beside the section's history; above 0 is a miss",
+          "ongoing": true,
+          "clock": false,
+          "no_command": "the sections before and after stand in git and the record outside it, and no make target compares them"
+        },
+        "used": {
+          "by_hand": "the session: `make arbiter-nit` runs on a `round:spec-fidelity|plan:` trigger that named a verdict it recorded again, from the builders' reports and transcripts; 0 on 2026-12-29, below 1 is a miss",
+          "no_command": "a run's output is kept in its session's transcript, which no make target reads"
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "a tripwire (reversal, red-gate or cascade) in the span of the last 50 landed tasks past 5 of the 50, each trigger taken as a task (10%, an upper bound, a GUESS), or any ARBITER_OK escape in that span"
     }

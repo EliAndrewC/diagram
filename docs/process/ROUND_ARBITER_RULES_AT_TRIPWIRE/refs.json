@@ -110,6 +110,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/record/nit.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
@@ -489,6 +493,8 @@
     "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/pending/tests.rs",
     "rust/gate/crates/plan/src/plan/record.rs",
+    "rust/gate/crates/plan/src/plan/record/nit.rs",
+    "rust/gate/crates/plan/src/plan/record/tests/accept.rs",
     "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
     "rust/gate/crates/plan/src/plan/rule_first/alone/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/dispute.rs",
@@ -694,6 +700,14 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "529 T03"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "532 T67"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "532 T78"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/01.md",
@@ -1250,6 +1264,14 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "528 T103"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "532 T67"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "532 T78"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements.jsonl",
@@ -1980,6 +2002,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record/nit.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record/tests/accept.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule_first/alone.rs",

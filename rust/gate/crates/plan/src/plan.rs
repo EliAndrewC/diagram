@@ -1099,6 +1099,19 @@ pub fn arbiter_accept_listed(dir: &Path, trigger: &str) -> Accepted {
     record::arbiter_accept(dir, trigger, None).unwrap_or_default()
 }
 
+// [`record::nit::arbiter_nit`], for `l7r-gate arbiter nit`.
+//
+// # Errors
+// A section that holds more than the fix, or the record that could not be written.
+pub fn arbiter_nit_listed(
+    dir: &Path,
+    trigger: &str,
+    old: &str,
+    new: &str,
+) -> Result<Vec<String>, String> {
+    record::nit::arbiter_nit(dir, trigger, old, new)
+}
+
 // `l7r-gate plan <verb> ...`.
 pub fn cli(words: &[String], root: &Path) -> crate::Reply {
     answer(

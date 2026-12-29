@@ -192,3 +192,52 @@ fn a_rule_judged_alone_is_bundled_and_ruled_by_its_own_rounds() {
     assert_eq!(got["process_rules"]["T01"]["verdict"], "CLEAR");
     assert!(got.get("blocks").is_none() && got.get("tasks").is_none());
 }
+
+// Catches `arbiter nit` answering nothing on a plan review, its task left undecided by the fix the accept asked for (532 T78), and a
+// NEW that holds OLD read as OLD left in.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds.
+#[test]
+fn a_plan_accept_s_nit_is_recorded_at_the_fixed_words() {
+    let root = clone_at("plan-nit");
+    python_tools(&root);
+    let plan = root.join("specs/open/features/999-x/plan.md");
+    std::fs::write(&plan, PLAN).unwrap();
+    task_files(&root.join("specs/open/features/999-x"), TASKS);
+    let trigger = "round:spec-fidelity|plan:999-x#T01@3";
+    owe(
+        &root,
+        &json!({trigger: {"kind": "round", "unit": "spec-fidelity|plan:999-x#T01", "feature": "999-x", "t": 1}}),
+    );
+    let accept = rule_file(
+        &root,
+        "a.json",
+        &json!({"ruling": "accept", "why": "fine", "what": "say the body, not body", "reviewer": "upheld"}),
+    );
+    let said = run(&root, &["ruled", trigger, &accept, "--as", "round-arbiter"]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    // the task keeps its section in its own file, where the fix is made
+    let own = root.join("specs/open/features/999-x/tasks/F999.T01.md");
+    let filed = std::fs::read_to_string(&own).unwrap();
+    std::fs::write(&own, filed.replacen("\nbody\n", "\nthe body\n", 1)).unwrap();
+    let nit = run(&root, &["nit", trigger, "body", "the body"]);
+    assert!(
+        nit.code == 0
+            && nit
+                .stdout
+                .contains("1 unit(s) answered at today's words - T01's plan verdict"),
+        "{}{}",
+        nit.stdout,
+        nit.stderr
+    );
+    std::fs::write(
+        &own,
+        filed.replacen("\nbody\n", "\nthe body, and more\n", 1),
+    )
+    .unwrap();
+    let more = run(&root, &["nit", trigger, "body", "the body"]);
+    assert!(
+        more.code == 1 && more.stderr.contains("more than the fix"),
+        "{}",
+        more.stderr
+    );
+}

@@ -971,5 +971,6 @@ fn accept_plan(out: &mut Value, spec_dir: &Path, trigger: &str, day: &str) -> Ac
     }
 }
 
+pub(super) mod nit;
 #[cfg(test)]
 mod tests;

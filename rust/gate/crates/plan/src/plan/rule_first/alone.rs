@@ -505,5 +505,17 @@ pub(in crate::plan) fn accept(
     done
 }
 
+// Is a CLEAR verdict recorded on the process rule of `task`?
+pub(in crate::plan) fn cleared(record: &Value, task: &str) -> bool {
+    standing(record, task).is_some_and(|was| was["verdict"] == "CLEAR")
+}
+
+// Is that verdict of `task`'s answers as `section` has them?
+pub(in crate::plan) fn holds(record: &Value, spec_dir: &Path, task: &str, section: &str) -> bool {
+    let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
+    let sha = answers_sha(line_of(&boxes, task).unwrap_or_default(), section);
+    standing(record, task).is_some_and(|was| text_of(&was, "answers_sha256") == Some(&sha))
+}
+
 #[cfg(test)]
 mod tests;

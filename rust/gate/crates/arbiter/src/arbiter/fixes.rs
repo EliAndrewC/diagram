@@ -441,8 +441,23 @@ pub(super) fn nit_answers(
     let unit = text(r, "unit");
     let (check, subject) = unit.split_once('|').unwrap_or((unit, ""));
     let (named, body) = nit_body(root, check, subject);
-    if !body.contains(new) || body.contains(old) {
+    // NEW may hold OLD ("tub" to "one tub"): there, what counts is OLD outside NEW
+    let left = if new.contains(old) {
+        body.replace(new, "").contains(old)
+    } else {
+        body.contains(old)
+    };
+    if !body.contains(new) || left {
         return Err(Stop::Refused(format!("{named} must hold NEW and no longer OLD - make the edit first (a page's nit is not this target's)")));
+    }
+    // a plan review's verdict is the record of the section's digest, which this edit has just voided
+    if let Some(slug) = subject
+        .split_once('#')
+        .and_then(|(feature, _)| feature.strip_prefix("plan:"))
+        .filter(|_| check == "spec-fidelity")
+    {
+        return crate::plan::arbiter_nit_listed(&spec_dir::dir(root, slug), trigger, old, new)
+            .map_err(Stop::Refused);
     }
     accept_answers(
         root,

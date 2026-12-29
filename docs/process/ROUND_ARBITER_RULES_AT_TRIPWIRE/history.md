@@ -1,3 +1,13 @@
+## The wording fix an accept asks for, in a plan section (2026-12-29, 532 T78)
+
+- **Weighed**: a first attempt at this trouble (F532.T67): `arbiter-nit` answered 0 units on a plan review, since the verdict there is the
+  section's digest and no project record, so the fix the accept allowed voided it and the hand-in refused.
+- **Rejected**: the accept recorded again with no look at what changed: any edit would ride under it.
+- **Rejected**: the verdict kept over any small difference: a wording fix may move a number or a negation, which no typo rule allows.
+- **Taken**: `ruling_binds`, its words unchanged: `arbiter-nit` records the accept again only where each voided verdict stands with NEW
+  put back to OLD.
+- **Reopens**: a hand-in refused over a plan section's wording fix an accept asked for.
+
 ## A passing reply with a bare counts line is marked nothing (2026-12-28, S2623)
 
 - **Weighed**: a further attempt after S1447, not enough because a plain bug: it read the counts only after the check's name, and

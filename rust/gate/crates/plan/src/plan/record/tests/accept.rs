@@ -13,7 +13,8 @@ use super::super::super::history::History;
 use super::super::super::sections::{block_digest, blocks, digest, task_sections};
 use super::super::super::status::{block_status, delta_keys, owed_for, task_current};
 use super::super::super::task::task_refusal;
-use super::super::super::tests::{feature, narrow_bad};
+use super::super::super::tests::{feature, git, narrow_bad};
+use super::super::nit::arbiter_nit;
 use super::super::{arbiter_accept, record_blocks, record_task};
 use super::read;
 
@@ -24,6 +25,8 @@ const AFTER: &str = "# plan\n\n## Shared\n\nthe shared rule, changed.\n\n## T01 
 // Every block of BEFORE reviewed CLEAR, then AFTER written, T01's section reviewed BLOCKED and `trigger` accepted.
 fn accepted_on(trigger: &str, review: &str) -> (Held<PathBuf>, Value) {
     let dir = feature(Some(BEFORE), None);
+    // the history a verdict is read in is asked of a git held in memory
+    git(dir.ancestors().nth(4).unwrap(), &["init", "-q"]);
     let all: serde_json::Map<String, Value> = blocks(BEFORE)
         .into_iter()
         .map(|(k, b, _)| (k, json!(block_digest(&b))))
@@ -323,4 +326,49 @@ fn a_range_of_tasks_is_every_task_in_it() {
     let got = arbiter_accept(&dir, trigger, None).unwrap();
     assert_eq!(got.tasks, ["T01", "T02", "T03"]);
     assert_eq!(got.blocks, ["## T01 a", "## T02 b", "## T03 c"]);
+}
+
+// Catches the nit an accept asked for leaving its task undecided, so the hand-in refuses (532 T78), and an edit beside the nit
+// taken in under it.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds.
+#[test]
+fn an_accept_s_nit_is_recorded_again_and_covers_no_other_edit() {
+    let trigger = "round:spec-fidelity|plan:243-x#T01@3";
+    let (dir, _) = accepted_on(trigger, "");
+    let root = dir.ancestors().nth(4).unwrap();
+    // unedited: each verdict stands, nothing is recorded again
+    assert_eq!(
+        arbiter_nit(&dir, trigger, "one tub", "a single tub"),
+        Ok(Vec::new())
+    );
+    // NEW stands at another place too ("the"), and the fix is undone at its own alone
+    let fixed = AFTER.replace("by the door", "beside the door");
+    plan_files(&dir, &fixed);
+    assert!(!task_refusal(root, "243", "T01").is_empty());
+    assert_eq!(
+        arbiter_nit(&dir, trigger, "by", "beside"),
+        Ok(vec!["T01's plan verdict".to_owned()])
+    );
+    assert_eq!(task_refusal(root, "243", "T01"), "");
+    assert_eq!(read(&dir)["tasks"]["T01"]["declared"], "round-arbiter");
+    // the fix with another edit beside it is refused, and records nothing
+    let more = AFTER
+        .replace("by the door", "near the door")
+        .replace("a bath", "two baths");
+    plan_files(&dir, &more);
+    let refused = arbiter_nit(&dir, trigger, "beside", "near").unwrap_err();
+    assert!(
+        refused.contains("T01's plan verdict") && refused.contains("more than the fix"),
+        "{refused}"
+    );
+    assert!(!task_refusal(root, "243", "T01").is_empty());
+}
+
+// Catches a section with no record, or a task the plan has no section of, taken as one to record.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds.
+#[test]
+fn a_nit_with_no_verdict_to_take_it_into_records_nothing() {
+    let dir = feature(Some(AFTER), None);
+    let trigger = "round:spec-fidelity|plan:243-x#T01-T09@3";
+    assert_eq!(arbiter_nit(&dir, trigger, "one", "two"), Ok(Vec::new()));
 }
