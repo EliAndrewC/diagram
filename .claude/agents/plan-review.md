@@ -2,7 +2,7 @@
 name: plan-review
 description: Reviews the plan section of one task - does what it decides do what was asked - on the bundle `make decide` builds, dispatched as its AGENT line says, never by hand.
 model: sonnet
-effort: medium
+effort: low
 tools: Read, Grep, Bash
 omitClaudeMd: true
 ---
