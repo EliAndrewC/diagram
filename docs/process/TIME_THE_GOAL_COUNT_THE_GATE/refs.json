@@ -2240,11 +2240,19 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/looks.jsonl",
+      "name": "S2666"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/looks.jsonl",
       "name": "S2734"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/looks.jsonl",
       "name": "S2736"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/looks.jsonl",
+      "name": "S2742"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/why.md",
