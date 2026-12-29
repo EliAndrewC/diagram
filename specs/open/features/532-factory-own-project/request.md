@@ -94,3 +94,7 @@ The session's answer: right. The one hazard: the mount comes only with a contain
 > everything that I would create would be under /host-l7r-repo anyway, so maybe the solution is that on an existing container we make /newproject a symlink to /host-l7r-project/newproject and when the container is rebuilt that just becomes volumed in. That seems elegant.
 
 (The folder is /host-l7r-repo.) The session's answer: yes, better than its own; the files are on the host from the first minute, so no copy and no check before a remake is needed. While it is a link, git gives the real path (/host-l7r-repo/newproject) where the link was named, so Karo resolves a project's path before it compares any two; and the rule that nothing under /host-l7r-repo is edited from the diagram's container gives way for the projects Karo is told to work on.
+
+## 2026-12-28, about 7:45 PM ET: when it is wanted
+
+The GM wants the `karo` repository far enough along by the start of next week (2027-01-04) that Claude Code sessions elsewhere, on another machine and with none of this project's files, can be pointed at the public repository; and wants progress early this week, to know that it will be in good shape. They raised the week's soft cap to 60% for it.
