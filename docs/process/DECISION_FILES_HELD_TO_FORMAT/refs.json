@@ -74,6 +74,10 @@
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/own_rules.rs",
+      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/refs.rs",
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.specs_left_out"
     },
@@ -214,11 +218,23 @@
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": "S2312a"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "S2322"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "S2353"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": "S2700"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": "S2736"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
@@ -374,6 +390,10 @@
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "S2312a"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
       "name": "S2322"
     },
     {
@@ -499,6 +519,30 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312-stops/sizes.py",
       "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312a-stops/ids.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312a-stops/old.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312a-stops/results.md",
+      "name": "S2179"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312a-stops/results.md",
+      "name": "S2312"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312a-stops/results.md",
+      "name": "S2312a"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312a-stops/results.md",
+      "name": "S2700"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2322-unasked/entries.py",

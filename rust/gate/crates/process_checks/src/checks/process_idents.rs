@@ -478,7 +478,8 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 // reads for it nothing. `make builder-checks` therefore asks no `--refresh-work` before it. An integrate repair's hand-in writes no
 // list, and has its own from this run.
 //
-// So is a rule named in full in its own decision's files, which it writes bare (`own_rules.rs`).
+// So is a rule named in full in its own decision's files, which it writes bare, and parentheses of task ids alone in a `why.md`, which
+// it cuts (`own_rules.rs`).
 //
 // The references are judged over the files the change can move and no others (`Scan::read`), and an ident's own files, references and
 // tests only where the change reaches that ident (`refs::judged`): a builder waits on this at every check. The settings are
@@ -526,7 +527,7 @@ fn delta_of(root: &Path, base: &str, changed: &[String], placed: &[String]) -> O
     mine.extend(&bare);
     let wrote: String = bared
         .iter()
-        .map(|rel| format!("{WRITTEN}{rel} (its own decision's rules, now bare)\n"))
+        .map(|rel| format!("{WRITTEN}{rel} (its own decision's rules, now bare, or a why.md's task ids in parentheses, cut)\n"))
         .chain(wrote.iter().map(|rel| format!("{WRITTEN}{rel}\n")))
         .collect();
     let counts = format!(

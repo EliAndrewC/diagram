@@ -45,7 +45,7 @@ fn the_delta_form_writes_a_rule_bare_in_its_own_decision_s_changed_files() {
     let out = run(&root, &["--delta"]);
     assert_eq!(out.code, 0, "{}", out.stderr);
     let said =
-        format!("check-process-idents: written: {WHY} (its own decision's rules, now bare)\n");
+        format!("check-process-idents: written: {WHY} (its own decision's rules, now bare, or a why.md's task ids in parentheses, cut)\n");
     assert!(out.stdout.contains(&said), "{}", out.stdout);
     assert_eq!(
         read(&root, WHY),
@@ -83,4 +83,40 @@ fn a_file_deleted_is_passed_over_and_one_that_cannot_be_written_is_said() {
     let e = super::super::own_rules::settle(&root, &changed).unwrap_err();
     assert!(e.starts_with(&format!("{WHY}: ")), "{e}");
     refused(&run(&root, &["--delta"]), &e);
+}
+
+// Would catch a sentence left with a stray space, a doubled stop or an empty line where the ids stood, and an id cut from other files.
+#[test]
+fn parentheses_of_task_ids_alone_are_cut_from_a_changed_why() {
+    // Asserts DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another.
+    let root = based_card("pi-own-ids");
+    put(
+        &root,
+        WHY,
+        "Why (S2281). It reads (461 T148, S12 and F461.T9) once.\n- a, as\n  the first had read\n  (S2430).\n- b was so\n  (S2546). Then c\n  (S7) d (S8)",
+    );
+    let card = format!("{DIR}/NEW_RULE/CLAUDE.md");
+    let said = CARD.replace("the rest.", "the rest (S2281).");
+    put(&root, &card, &said);
+    refused(&run(&root, &[]), "why.md:1: the task id S2281");
+    let out = run(&root, &["--delta"]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    assert_eq!(
+        read(&root, WHY),
+        "Why. It reads once.\n- a, as\n  the first had read.\n- b was so.\n  Then c\n  d"
+    );
+    assert_eq!(read(&root, &card), said);
+}
+
+// Would catch a cut that takes words with it, or that joins a paragraph to the one before.
+#[test]
+fn a_task_id_beside_other_words_is_left_for_a_person() {
+    // Asserts DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another.
+    let root = based_card("pi-own-id-words");
+    let text = "Why (measured by S2281).\n\n(S12) S13 ran it, `S14 (S15 too)`.\n";
+    put(&root, WHY, text);
+    let out = run(&root, &["--delta"]);
+    refused(&out, "why.md:1: the task id S2281");
+    refused(&out, "why.md:3: the task id S12");
+    assert_eq!(read(&root, WHY), text);
 }

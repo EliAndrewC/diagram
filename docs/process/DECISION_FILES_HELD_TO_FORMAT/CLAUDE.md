@@ -4,9 +4,9 @@ The format is `docs/process/process-format.md`, each standard named once there a
 
 - `reviewed_by_another`: `check process-idents` refuses a breach of a `checked` standard in any new-layout decision. The `judged` ones
   are ruled on by the `process-format` agent, one fresh agent a decision, for each decision a change adds or alters, and never by
-  the session or builder that wrote it. Instead of a refused text: mend it as the refusal or the finding says. One breach
+  the session or builder that wrote it. Instead of a refused text: mend it as the refusal or the finding says. Two breaches
   `make builder-checks` mends itself, in the files a change holds: a decision's rule written with the decision's name in that
-  decision's own files, which it writes bare.
+  decision's own files, which it writes bare, and parentheses in a `why.md` that hold task ids alone, which it cuts.
 - `two_fix_rounds`: a decision's review is run and fixed at most twice, and its third run is the last, its findings settled by
   the format's stopping rule. Past it stand only a run the round arbiter rules and the one `closing_run` of a close-out's later text.
 - `later_run_reads_change`: the first run judges the files whole. A later one is given the last verdict and what changed since, and

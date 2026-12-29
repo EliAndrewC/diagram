@@ -115,3 +115,15 @@
   Tried on 2026-12-28 by the new check: the 193 put back were all refused, and none of the 2,017 entries that stand.
 - **Rejected**: the check taking the entry out itself: a citation dropped by mistake makes an entry look unasked, and the refusal shows it.
 - **Reopens**: `staging` or a promotion turned red by such an entry that no builder's own check had named.
+
+## Task ids in parentheses cut from why.md by the check (2026-12-28, S2312a)
+
+- **Weighed**: a further attempt after S2221, S2309, S2312 and S2700 at the runs of `make builder-checks` stopped before a compile, not enough
+  because each took away another cause: 119 runs were stopped in the eleven hours after S2312, 14 of them for a task id in a `why.md`.
+- **Taken**: `reviewed_by_another`: parentheses holding ids alone are always mended by the same cut, so `make builder-checks` makes it, as it
+  writes a rule bare. It would have reached 7 of the 14.
+- **Rejected**: an id inside a sentence cut too: the sentence must then be written anew. Standing tests asked for no rule once their code gains
+  a citation: of 143 so asked one came to name a rule, but the whole check knows no base to tell a standing test by (S2736 weighs it).
+- **Reopens**: a `why.md` whose sentence the cut left wrong.
+- **Measurements**: what stopped the runs, how the ids stood, and what became of the tests.
+  - `measurements/2026-12-28/s2312a-stops/` - 14 of 119 stopped runs for a task id, none for a stale `refs.json`.
