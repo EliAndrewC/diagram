@@ -1,5 +1,0 @@
-# 2026-12-29, the laptop's write limit on, builders at work. The crate is rust/gate/crates/lane, 10 rounds.
-bash docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/by-turns.sh        # by-turns.txt
-bash docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/drive-writes.sh 300 # drive-writes.txt; its first two minutes overlap the trial
-# The trial's own line on the laptop's write wait read a wrong drive name and says 0.0: drive-writes.txt has the wait, and the script is mended.
-bash docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/measurements/by-turns.sh 2 rust/guard/shared/text # by-turns-small.txt, the mended script

@@ -1,3 +1,0 @@
-make tiers
-make sampler-report SINCE=2026-12-23T00:00:00Z
-make pool-count SINCE=2026-12-23T00:00:00Z

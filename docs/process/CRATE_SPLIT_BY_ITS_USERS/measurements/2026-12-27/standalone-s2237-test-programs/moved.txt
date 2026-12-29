@@ -1,5 +1,0 @@
-lines: lane 12900 (its library 4522), lane_flow 11885
-flow cases alone: 218 compiles, 126.9 min, now 62.7
-the lane's own files alone: 25 compiles, 15.6 min, now 8.3
-both: 58 compiles, 28.8 min, now 30.5
-in all 171.3 min, now 101.5: 69.8 spared, 1.02% of builders' 6865 compile minutes

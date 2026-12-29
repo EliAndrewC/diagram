@@ -1,4 +1,0 @@
-# 2026-12-29: feature 532 replayed from 2026-12-29T01:00Z (told 3 to 5 points), its own tasks and those the designation's record says came of them
-# points, risen and share: `since` of rust/gate/crates/measure_usage/src/measure/usage_log/report/spend.rs over .git/l7r-events/usage/usage.jsonl, and a
-# separate sum of the same log by a script, which agreed to a tenth of a point for 532's own tasks
-# heading: points / done * the 24 tasks planned then, the least that could have been known

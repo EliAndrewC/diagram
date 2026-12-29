@@ -1,5 +1,0 @@
-kept replies with EDIT blocks: 2335
-   that edit a page the check was not sent on: 102
-transcripts on disk: 2033
-   holding a block their kept reply lacks: 5
-since 2026-12-09, replies with blocks that ended while a sibling sent on the same page still ran, a page each: 722

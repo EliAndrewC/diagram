@@ -1,2 +1,0 @@
-- The review ledger's lines on record-format that speak of candidates: a run's `commands.txt`.
-- The bound: a line that does not say so may still have ruled on each.

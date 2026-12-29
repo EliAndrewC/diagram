@@ -1,2 +1,0 @@
-- The hamlet stages held to a count, counted by the search in a run's commands.txt.
-- The bound: it says which stages are held, not what a change to one bought in time.

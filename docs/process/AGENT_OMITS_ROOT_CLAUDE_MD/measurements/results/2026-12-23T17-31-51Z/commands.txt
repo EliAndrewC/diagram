@@ -1,3 +1,0 @@
-# at 7b4152980e
-ls .claude/agents/*.md | wc -l                              # 46
-grep -l '^omitClaudeMd: true' .claude/agents/*.md | wc -l    # 46

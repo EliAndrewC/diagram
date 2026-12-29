@@ -1,2 +1,0 @@
-make reviewer-calibration JSON=1 > calibration.json   (over the records of develop 6898a8d7c7, 2026-12-28T03-48-57Z)
-make reviewer-calibration > calibration.txt   (the same build and records)

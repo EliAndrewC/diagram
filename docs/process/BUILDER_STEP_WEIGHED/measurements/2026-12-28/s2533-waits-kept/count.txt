@@ -1,3 +1,0 @@
-660 builders' transcripts, 2026-12-27T00:00:00Z to 2026-12-28T16:00:00Z
-as timeout <n> make: 6068 calls of 488 builders, 0 sent to the background by the builder, 338 moved there by the harness
-any other way: 553 calls of 254 builders, 0 sent to the background by the builder, 7 moved there by the harness

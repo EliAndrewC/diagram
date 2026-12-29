@@ -1,8 +1,0 @@
-# S2249, 2026-12-27 evening ET, at 5735fccc4e; read-only.
-1 the lines:  git grep -nIiE '(//|#).*(exception|on purpose|deliberately|known limit|accepted)' -- rust/gate rust/guard scripts | grep -v /tests
-              179 lines; `except when` finds none. S2166's 137 were counted by a like search whose exact words it does not give.
-2 the class:  lines.tsv, a line each: read by its text, and with the lines around it and the cards of the decisions its file cites where the text did not
-              settle it
-3 the tools:  scripts/gates/l7r-gate.sh and scripts/hooks/lib/tool-source.sh, WHO STILL COMPILES; the list of tests/hooks/test-one-build.sh
-4 the cost:   docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt, the rows `l7r-mode-a` (now
-              l7r-building-maps) and `hamlet` of the day; make tool-builds for the 24 hours before the reading, 2026-12-28T04Z

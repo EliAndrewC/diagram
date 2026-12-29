@@ -1,3 +1,0 @@
-2026-12-26T00:00 to 2026-12-27T00:00: works 43 (236 s); unbroken 0; used 128
-2026-12-27T00:00 to 2026-12-28T00:00: works 2 (16 s); unbroken 0; used 3
-2026-12-28T00:00 to 2026-12-28T23:59: works 21 (207 s); unbroken 1; used 31

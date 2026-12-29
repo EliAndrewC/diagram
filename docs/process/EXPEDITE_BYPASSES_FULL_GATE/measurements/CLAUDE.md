@@ -1,2 +1,0 @@
-- The commits, on any branch, whose message names `EXPEDITE_OK`: a run's `commands.txt`.
-- The bound: a push writes no record of the escape in git, so a use its commit does not mention is not found.

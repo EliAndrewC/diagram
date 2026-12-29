@@ -1,1 +1,0 @@
-cat /diagram/.git/l7r-events/*.jsonl | grep -aE '"src": ?"overlap"' | grep -aE '"outcome": ?"stopped"' | jq -rc 'select(.form=="no-commit")|[.t//.at//.ts//"" , .task//"", .commit, .base, ([.conflicts[]]|flatten|join(" "))]|@tsv' | sort -u

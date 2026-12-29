@@ -1,9 +1,0 @@
-# PROCESS: RUST_BUILD_SETTINGS.linked_by_lld
-# Every build links with rust-lld: it linked the gate's test binaries in 4 s all told, GNU ld in 27-61 s (2026-11-11). The path is
-# named because Rust before 1.90 does not link with it by default and no toolchain is pinned; when the toolchain moves, every link
-# fails until the path below is `$(rustc --print sysroot)/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld`.
-#
-# Cargo reads this file from its working directory upward, so every build runs from the tree's root: builds that share a target must
-# have the same flags.
-[target.x86_64-unknown-linux-gnu]
-rustflags = ["-C", "link-arg=-fuse-ld=lld", "-C", "link-arg=-B/home/agent/.rustup/toolchains/1.87.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld"]

@@ -1,2 +1,0 @@
-# at 65bb5e4119
-git grep -lE '"/diagram' -- 'rust/**/*.rs' | grep -v '/tests\|tests.rs' | wc -l    # 20

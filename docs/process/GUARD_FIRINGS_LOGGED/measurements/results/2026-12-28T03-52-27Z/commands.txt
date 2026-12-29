@@ -1,1 +1,0 @@
-make guard-log SINCE=2026-12-20 FULL=1 | bash refusals.sh 2026-12-20 2026-12-26 > refusals.tsv   (from this directory; seven whole days, a day being UTC)

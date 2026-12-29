@@ -1,2 +1,0 @@
-bash ~/.claude/hooks/test-missing-program-hook.sh
-the replay (S1321): every Bash call of ~/.claude/projects/*diagram* from 2026-12-17T00:00Z to 2026-12-24T00:00Z still kept, its command and its result, handed to the hook as it was before S1321 and as S1321 left it; the names each note gave, counted

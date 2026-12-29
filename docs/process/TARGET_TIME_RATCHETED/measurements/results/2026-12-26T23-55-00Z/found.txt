@@ -1,8 +1,0 @@
-raw 31.1 s, slowdown 3.66, net 8.5 s, load 48.24
-raw 39.5 s, slowdown 4.34, net 9.1 s, load 39.34
-raw 15.3 s, slowdown 4.13, net 3.7 s, load 37.97
-raw 43.1 s, slowdown 2.43, net 17.7 s, load 35.52
-raw 65.6 s, slowdown 11.00, net 6.0 s, load 46.46
-two runs that the recipe itself judged, the loop timed after them alone:
-raw 73 s, slowdown 5.87, net 12 s
-raw 170 s, slowdown 4.75, net 36 s, load 96

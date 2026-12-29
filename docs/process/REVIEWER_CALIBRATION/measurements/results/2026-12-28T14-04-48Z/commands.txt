@@ -1,2 +1,0 @@
-make reviewer-calibration JSON=1 > calibration.json   (over the records of the coordinator's tree at e318675e91, which holds develop a63f79007d, 2026-12-28T14-04-48Z)
-make reviewer-calibration > calibration.txt   (the same build and records)

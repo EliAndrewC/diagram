@@ -1,2 +1,0 @@
-- The files of the store: a run's `commands.txt`. The store is not versioned, so the count is of the moment it was run.
-- The bound: a new shared log made somewhere else is not found by it.

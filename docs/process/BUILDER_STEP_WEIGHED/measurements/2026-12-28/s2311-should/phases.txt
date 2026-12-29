@@ -1,8 +1,0 @@
-build 112 p10 1.69 median 7.07 max 261.2
-cover-build 6 p10 -0.41 median 11.56 max 21.2
-cover-run 31 p10 1.03 median 5.26 max 31.5
-lint-fix 202 p10 0.41 median 1.0 max 884.2
-slot-small 185 p10 0.0 median 0.0 max 7.2
-slot-tell 89 p10 0.01 median 0.02 max 0.3
-test 43 p10 0.5 median 7.99 max 23.4
-[(('apply', 'swap', 'keep', 'end'), 42), (('apply', 'end'), 40), (('resume', 'swap', 'keep', 'end'), 19), (('resume', 'end'), 13), (('end',), 10), (('apply', 'resume', 'swap', 'keep', 'end'), 10), ((), 6), (('apply', 'carry', 'swap', 'keep', 'end'), 4), (('apply', 'swap'), 3), (('apply',), 2), (('apply', 'resume', 'end'), 2), (('swap', 'keep', 'end'), 1), (('carry', 'swap'), 1), (('apply', 'resume'), 1)]

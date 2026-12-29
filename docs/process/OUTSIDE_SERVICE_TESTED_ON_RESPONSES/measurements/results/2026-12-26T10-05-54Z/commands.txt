@@ -1,2 +1,0 @@
-# at 65bb5e4119
-git ls-files 'rust/**/fixtures/**' | sed 's#/fixtures/.*##' | sort -u | wc -l    # 7

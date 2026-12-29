@@ -1,8 +1,0 @@
-# Run from a tree's root, no tool of its left to build. `make -i` goes on past a red check, so a run does all of quick's work on a tree
-# that is not clean. The loop of `--calibrate`, pinned at 0.116 s, is timed before and after each run; its mean over the pin is the slowdown.
-g=scripts/gates/l7r-gate.sh
-for i in 1 2 3 4 5; do
-  a=$($g measure ratchet --calibrate 6); t0=$(date +%s.%N); make -i quick >/dev/null 2>&1; t1=$(date +%s.%N)
-  echo "$a $($g measure ratchet --calibrate 6) $t0 $t1 $(cut -d' ' -f1 /proc/loadavg)" |
-    awk '{s=($1+$2)/2/0.116; if (s<1) s=1; printf "raw %.1f s, slowdown %.2f, net %.1f s, load %s\n", $4-$3, s, ($4-$3)/s, $5}'
-done

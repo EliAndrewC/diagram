@@ -1,7 +1,0 @@
-mark	tasks	tokens M	price $	share of price	its builders $	the same tokens on Sonnet $
-mechanical	8	92	42.7	12.8%	36.9	18.7
-mixed	14	170	81.3	24.3%	70.0	35.0
-opus	49	386	210.1	62.9%	189.2	95.9
-all	71	647	334.2	100.0%	296.1	149.6
-no line in the log: T29 T46 T47 S2838
-in the log and not in marks.tsv: none

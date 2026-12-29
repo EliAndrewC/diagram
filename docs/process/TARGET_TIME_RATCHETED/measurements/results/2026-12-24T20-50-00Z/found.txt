@@ -1,5 +1,0 @@
-    665 incremental
-5959 green quick runs, 822 at or over 15 s
-    395 passed
-     42 refused
-2026-11-10T05:25:55Z

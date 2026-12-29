@@ -1,8 +1,0 @@
-2026-12-25T2 3 median 80.95 sum min 3.0
-2026-12-26T0 33 median 79.2 sum min 42.3
-2026-12-26T1 38 median 27.31 sum min 23.9
-2026-12-26T2 32 median 22.53 sum min 13.0
-2026-12-27T0 33 median 15.16 sum min 9.1
-2026-12-27T1 7 median 6.65 sum min 1.0
-2026-12-27T2 10 median 3.7 sum min 0.8
-2026-12-28T0 39 median 15.59 sum min 11.5

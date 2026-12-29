@@ -1,3 +1,0 @@
-# at 7b4152980e
-cat specs/*/arbiter.jsonl | wc -l                                      # 1478
-git grep -hi regression -- 'specs/*/arbiter.jsonl' | wc -l    # 25

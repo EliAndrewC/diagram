@@ -1,9 +1,0 @@
-# 2026-12-28T20:30Z, S1430; the log begins 2026-11-24
-make guard-log GUARD=review-round > L
-# for each blocked/stale-terms row of L, in Python (replay.py, 60 lines, not kept):
-#   old = the feature's directory at the last commit on any ref before the feature's previous dispatch (git log --all --before, git archive)
-#   new = the same before the refusal; next = the same before the feature's next dispatch
-#   l7r-gate record stale-dirs old new    # the candidates, by the search as it stood at 15f33458bf
-#   a candidate is mended where its line no longer stands whole in its file of `next`
-# 495 of 2026-12-19 is rebuilt with none: its refusal's text is in the session's transcript, and e32a6d89dc mended the two criteria 26 s after
-# the ways of refusing are filters over the 968 candidates; each was read again for the mended lines it keeps

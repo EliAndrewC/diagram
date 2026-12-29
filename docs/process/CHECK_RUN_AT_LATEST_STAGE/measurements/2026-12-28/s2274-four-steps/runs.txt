@@ -1,6 +1,0 @@
-6976 runs keyed
-2026-12-24 runs 990 | with format 624 span min 51.6 median s 2.3 red runs 45 | comments: no format 363 4.8 with 624 10.0 | slot min 1116.1 {'red_build': (144, 6.2), 'red_test': (64, 14.0)}
-2026-12-25 runs 1978 | with format 1180 span min 112.1 median s 1.2 red runs 75 | comments: no format 796 9.8 with 1180 17.0 | slot min 732.3 {'red_build': (669, 1.5), 'red_test': (211, 4.4)}
-2026-12-26 runs 2156 | with format 1178 span min 8.6 median s 0.2 red runs 97 | comments: no format 975 31.4 with 1178 12.7 | slot min 566.7 {'red_test': (274, 4.6), 'red_build': (520, 6.3)}
-2026-12-27 runs 621 | with format 306 span min 1.9 median s 0.2 red runs 24 | comments: no format 314 1.8 with 306 2.2 | slot min 59.0 {'red_build': (101, 4.2), 'red_test': (82, 3.3)}
-2026-12-28 runs 1231 | with format 676 span min 5.0 median s 0.2 red runs 39 | comments: no format 526 4.5 with 676 5.9 | slot min 190.5 {'red_build': (147, 9.0), 'red_test': (84, 9.2)}

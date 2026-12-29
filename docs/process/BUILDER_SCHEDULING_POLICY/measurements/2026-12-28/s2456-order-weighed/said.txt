@@ -1,5 +1,0 @@
-n 33 median came/said 0.69 within 2x 12 over-said >2x 14 under >2x 7 sd of ln 1.55
-rank correlation 0.27 90% -0.03 0.53 sum said 1410.0 sum came 962.6
-said 0 20 n 13 came median 14.0 mean 19
-said 20 60 n 9 came median 15.0 mean 18
-said 60 1000000000.0 n 11 came median 25.0 mean 50

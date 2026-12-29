@@ -1,2 +1,0 @@
-- The agent files, and those that carry the setting: a run's `commands.txt`.
-- The bound: it does not show what a launch really loaded. That is the audit's figure (`docs/process/audits/builder-agent.md`).

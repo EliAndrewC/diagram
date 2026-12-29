@@ -1,7 +1,0 @@
-l7r_gate_lane_dispatch base from-nothing load 26.53 wall 18.304 user 22.085 sys 2.356
-l7r_gate_lane_dispatch base body-edit load 24.38 wall 6.068 user 4.455 sys 1.404
-l7r_gate_lane_dispatch no-asserts from-nothing load 23.89 wall 20.299 user 22.385 sys 2.198
-l7r_gate_lane_dispatch no-asserts body-edit load 22.17 wall 5.808 user 4.295 sys 1.265
-l7r_gate_lane_dispatch cgu16 from-nothing load 27.48 wall 26.185 user 31.861 sys 2.465
-l7r_gate_lane_dispatch cgu16 body-edit load 34.69 wall 6.879 user 4.223 sys 1.227
-l7r_gate_lane_dispatch threads4 from-nothing load 32.61 wall 13.476 user 26.380 sys 2.282

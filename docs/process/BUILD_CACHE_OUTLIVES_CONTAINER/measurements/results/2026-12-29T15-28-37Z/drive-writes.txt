@@ -1,7 +1,0 @@
-image	8735 MB written, 29.1 MB/s, busy 82%, a write waited 62.1 ms
-laptop	9920 MB written, 33.1 MB/s, busy 67%, a write waited 19.3 ms
-external	4297 MB written, 14.3 MB/s, busy 8%, a write waited 1.5 ms
-in files, over the stretch:
-  image: builders' build folders	3384 MB in 13749 files: b11 3048, b4 209, b3 127
-  image: every other build folder	461 MB in 1125 files: check 451, by-turns-2617936 11
-  image: tool builds	3780 MB in 2518 files: target 2043, side 761, good.5ff5c5494401b7e5d5f09acf990b2c2649c45ae9 112, good.143c55f8080bd935a85a2896e291c0a7d3a9e772 112, good.452c97e9221f0132c05141a81d0e317772d71164 112

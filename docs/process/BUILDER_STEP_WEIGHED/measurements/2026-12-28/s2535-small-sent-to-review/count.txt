@@ -1,2 +1,0 @@
-{'one_commit': 317, 'under': 242, 'small': 222, 'reviewed': 7, 'neither': 13}
-reviewed, each with its code lines: S2274:58 S2348:68 S2311:0 S2289:60 S2256:0 S2120:96 S2078:0

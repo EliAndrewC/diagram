@@ -1,3 +1,0 @@
-# 2026-12-28T18-37-58Z
-sh docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/measurements/second-thing.sh 10
-sh docs/process/NO_SINGLE_MEASURE_IS_THE_AIM/measurements/second-thing.sh bytes

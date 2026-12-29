@@ -1,2 +1,0 @@
-# at 15663200ac
-grep -cE "\"accepted\"" docs/settings/work-budget.json    # 12

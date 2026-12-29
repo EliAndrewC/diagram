@@ -1,8 +1,0 @@
-old:
-PreToolUse Bash 252.4
-PostToolUse Bash 62.1
-PreToolUse Read 33.4
-new:
-PreToolUse Bash 51.8
-PostToolUse Bash 21.5
-PreToolUse Read 30.9

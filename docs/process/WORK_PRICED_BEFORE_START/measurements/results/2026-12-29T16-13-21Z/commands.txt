@@ -1,4 +1,0 @@
-# 2026-12-29, before the rule
-ls -d specs/open/features/*/ | wc -l
-grep -l '^\*\*Price\*\*:' specs/open/features/*/plan.md | wc -l
-# 532's price and spend: specs/open/features/532-factory-own-project/move-steps.md, "The price", and S2865's title for the tasks

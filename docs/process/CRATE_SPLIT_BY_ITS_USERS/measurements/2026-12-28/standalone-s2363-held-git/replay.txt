@@ -1,6 +1,0 @@
-why a unit was compiled: {'dep': 30088, 'none': 12905, 'file': 2908, 'UnitDependencyInfoChanged': 2028, 'none:': 1239, 'Stale)': 793, 'DeclaredFeaturesChanged': 215, 'gone': 21}
-2026-12-26 builds 3462; builds after its edit 128; all 5776.9 min; its test programs 10.3 min; spared libraries 67.3 min; spared 1.17%
-2026-12-27 builds 765; builds after its edit 3; all 886.3 min; its test programs 1.6 min; spared libraries 5.9 min; spared 0.66%
-2026-12-28 builds 951; builds after its edit 26; all 1402.5 min; its test programs 13.3 min; spared libraries 58.9 min; spared 4.20%
-all builds 5178; builds after its edit 157; all 8065.6 min; its test programs 25.2 min; spared libraries 132.1 min; spared 1.64%
-spared, by task, min: {'S2314': 20.4, 'S1273': 9.0, 'S2345': 8.3, 'S2348': 8.0, 'S2346': 7.6, 'S1957': 6.4, 'S1931': 6.3, 'S1903': 6.0, 'T11': 6.0, 'S2301': 5.6}

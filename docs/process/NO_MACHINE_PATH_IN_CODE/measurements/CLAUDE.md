@@ -1,2 +1,0 @@
-- The source files under `rust/`, tests left out by their names, that open a string with `/diagram`: a run's `commands.txt`.
-- The bound: they were counted and not opened, so a message that names the path is counted with code that uses it.

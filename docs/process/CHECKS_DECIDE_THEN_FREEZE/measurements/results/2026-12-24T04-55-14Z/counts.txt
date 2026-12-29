@@ -1,9 +1,0 @@
-decided_first refused: 44
-decided_first escaped, DECIDE_OK: 11
-round_not_resent refused: 0 of 276 round-open-or-capped lines
-record-edit's frozen-while-checked refusals: 298
-   round_edits_alone, an Edit no block holds: 253
-   round_edits_alone, apply-edits of a block not the round's: 39
-   plan_text_held: 3
-   round_edits_alone, no block returned: 3
-FREEZE_OK escapes: 102 - whose reason says the edit is the round's own: 94
